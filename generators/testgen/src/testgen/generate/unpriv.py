@@ -89,7 +89,6 @@ def generate_unpriv_extension_tests(
             testsuite=testsuite,
             E_ext=E_ext,
             extra_extensions=extra_extensions,
-            march_extensions=[] if testsuite == "Zilx" else None,
         )
 
     # Iterate through each instruction in the testsuite; generate separate test files for each

@@ -34,6 +34,7 @@ RVTEST_BEGIN
 /////////////////////////////////
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x1, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x3, x12) # load rd compare value: x12 = 0x000000004ffc9eb6
   RVTEST_TESTDATA_LOAD_INT(x3, x11) # load value in memory: x11 = 0x000000004ffc9eb6
   RVTEST_TESTDATA_LOAD_INT(x3, x7) # load rs2: x7 = 0x00000000a05a7a33
   LA(x1, scratch) # load base address into rs1
@@ -47,6 +48,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b1_equal:
   RVTEST_SIGUPD(x2, x5, x4, x1, Zacas_amocas_w_cg_cp_rs1_nx0_b1_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b1_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x1, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x3, x29) # load rd compare value: x29 = 0x000000008a1d8aed
   RVTEST_TESTDATA_LOAD_INT(x3, x26) # load value in memory: x26 = 0x00000000ff00fd95
   RVTEST_TESTDATA_LOAD_INT(x3, x7) # load rs2: x7 = 0x000000005f58e971
   LA(x1, scratch) # load base address into rs1
@@ -61,6 +63,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b1_not_equal:
 
   mv x12, x2 # switch signature pointer register to avoid conflict with test
 # Testcase cp_rs1_nx0 (Test source rs1 = x2, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x3, x23) # load rd compare value: x23 = 0x00000000a73918b7
   RVTEST_TESTDATA_LOAD_INT(x3, x29) # load value in memory: x29 = 0x00000000a73918b7
   RVTEST_TESTDATA_LOAD_INT(x3, x18) # load rs2: x18 = 0x000000004cdcba92
   LA(x2, scratch) # load base address into rs1
@@ -74,6 +77,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b2_equal:
   RVTEST_SIGUPD(x12, x5, x4, x2, Zacas_amocas_w_cg_cp_rs1_nx0_b2_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b2_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x2, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x3, x6) # load rd compare value: x6 = 0x000000007f4abe45
   RVTEST_TESTDATA_LOAD_INT(x3, x16) # load value in memory: x16 = 0x000000006c982925
   RVTEST_TESTDATA_LOAD_INT(x3, x9) # load rs2: x9 = 0x000000007bc624fd
   LA(x2, scratch) # load base address into rs1
@@ -88,6 +92,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b2_not_equal:
 
   mv x17, x3 # switch data pointer register to avoid conflict with test
 # Testcase cp_rs1_nx0 (Test source rs1 = x3, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x23) # load rd compare value: x23 = 0x00000000f6ad3329
   RVTEST_TESTDATA_LOAD_INT(x17, x11) # load value in memory: x11 = 0x00000000f6ad3329
   RVTEST_TESTDATA_LOAD_INT(x17, x6) # load rs2: x6 = 0x0000000006ff2c16
   LA(x3, scratch) # load base address into rs1
@@ -101,6 +106,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b3_equal:
   RVTEST_SIGUPD(x12, x5, x4, x3, Zacas_amocas_w_cg_cp_rs1_nx0_b3_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b3_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x3, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x20) # load rd compare value: x20 = 0x000000004bd34dad
   RVTEST_TESTDATA_LOAD_INT(x17, x13) # load value in memory: x13 = 0x00000000c6a0f366
   RVTEST_TESTDATA_LOAD_INT(x17, x15) # load rs2: x15 = 0x00000000e26424c3
   LA(x3, scratch) # load base address into rs1
@@ -116,6 +122,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b3_not_equal:
   mv x7, x4 # switch temp register to avoid conflict with test
   mv x8, x5 # switch link pointer register to avoid conflict with test
 # Testcase cp_rs1_nx0 (Test source rs1 = x4, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x18) # load rd compare value: x18 = 0x000000005de6dea0
   RVTEST_TESTDATA_LOAD_INT(x17, x11) # load value in memory: x11 = 0x000000005de6dea0
   RVTEST_TESTDATA_LOAD_INT(x17, x20) # load rs2: x20 = 0x000000001711f4d2
   LA(x4, scratch) # load base address into rs1
@@ -129,6 +136,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b4_equal:
   RVTEST_SIGUPD(x12, x8, x7, x4, Zacas_amocas_w_cg_cp_rs1_nx0_b4_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b4_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x4, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x14) # load rd compare value: x14 = 0x00000000181a77a4
   RVTEST_TESTDATA_LOAD_INT(x17, x1) # load value in memory: x1 = 0x00000000726baf91
   RVTEST_TESTDATA_LOAD_INT(x17, x16) # load rs2: x16 = 0x00000000a42e7e46
   LA(x4, scratch) # load base address into rs1
@@ -142,6 +150,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b4_not_equal:
   RVTEST_SIGUPD(x12, x8, x7, x4, Zacas_amocas_w_cg_cp_rs1_nx0_b4_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b4_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x5, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x31) # load rd compare value: x31 = 0x000000003543d5ff
   RVTEST_TESTDATA_LOAD_INT(x17, x18) # load value in memory: x18 = 0x000000003543d5ff
   RVTEST_TESTDATA_LOAD_INT(x17, x9) # load rs2: x9 = 0x00000000852cf4b5
   LA(x5, scratch) # load base address into rs1
@@ -155,6 +164,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b5_equal:
   RVTEST_SIGUPD(x12, x8, x7, x5, Zacas_amocas_w_cg_cp_rs1_nx0_b5_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b5_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x5, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x20) # load rd compare value: x20 = 0x0000000078c1ff64
   RVTEST_TESTDATA_LOAD_INT(x17, x15) # load value in memory: x15 = 0x000000003bca9813
   RVTEST_TESTDATA_LOAD_INT(x17, x4) # load rs2: x4 = 0x0000000004bef3f4
   LA(x5, scratch) # load base address into rs1
@@ -168,6 +178,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b5_not_equal:
   RVTEST_SIGUPD(x12, x8, x7, x5, Zacas_amocas_w_cg_cp_rs1_nx0_b5_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b5_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x6, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x3) # load rd compare value: x3 = 0x0000000087d0bb55
   RVTEST_TESTDATA_LOAD_INT(x17, x14) # load value in memory: x14 = 0x0000000087d0bb55
   RVTEST_TESTDATA_LOAD_INT(x17, x15) # load rs2: x15 = 0x000000006fbe5b74
   LA(x6, scratch) # load base address into rs1
@@ -181,6 +192,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b6_equal:
   RVTEST_SIGUPD(x12, x8, x7, x6, Zacas_amocas_w_cg_cp_rs1_nx0_b6_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b6_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x6, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x24) # load rd compare value: x24 = 0x000000000f938295
   RVTEST_TESTDATA_LOAD_INT(x17, x5) # load value in memory: x5 = 0x000000002906c7e7
   RVTEST_TESTDATA_LOAD_INT(x17, x0) # load rs2: x0 = 0x000000006bd6ab30
   LA(x6, scratch) # load base address into rs1
@@ -196,6 +208,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b6_not_equal:
   mv x4, x7 # switch temp register to avoid conflict with test
   mv x5, x8 # switch link pointer register to avoid conflict with test
 # Testcase cp_rs1_nx0 (Test source rs1 = x7, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x29) # load rd compare value: x29 = 0x0000000045c86b14
   RVTEST_TESTDATA_LOAD_INT(x17, x13) # load value in memory: x13 = 0x0000000045c86b14
   RVTEST_TESTDATA_LOAD_INT(x17, x1) # load rs2: x1 = 0x00000000b997c936
   LA(x7, scratch) # load base address into rs1
@@ -209,6 +222,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b7_equal:
   RVTEST_SIGUPD(x12, x5, x4, x7, Zacas_amocas_w_cg_cp_rs1_nx0_b7_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b7_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x7, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x2) # load rd compare value: x2 = 0x0000000014d3e5ff
   RVTEST_TESTDATA_LOAD_INT(x17, x19) # load value in memory: x19 = 0x000000000d14fab2
   RVTEST_TESTDATA_LOAD_INT(x17, x0) # load rs2: x0 = 0x0000000076ad8f69
   LA(x7, scratch) # load base address into rs1
@@ -222,6 +236,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b7_not_equal:
   RVTEST_SIGUPD(x12, x5, x4, x7, Zacas_amocas_w_cg_cp_rs1_nx0_b7_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b7_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x8, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x18) # load rd compare value: x18 = 0x00000000aeb1b3a2
   RVTEST_TESTDATA_LOAD_INT(x17, x14) # load value in memory: x14 = 0x00000000aeb1b3a2
   RVTEST_TESTDATA_LOAD_INT(x17, x9) # load rs2: x9 = 0x000000005b52bd50
   LA(x8, scratch) # load base address into rs1
@@ -235,6 +250,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b8_equal:
   RVTEST_SIGUPD(x12, x5, x4, x8, Zacas_amocas_w_cg_cp_rs1_nx0_b8_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b8_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x8, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x14) # load rd compare value: x14 = 0x0000000022dbffff
   RVTEST_TESTDATA_LOAD_INT(x17, x30) # load value in memory: x30 = 0x00000000587ac726
   RVTEST_TESTDATA_LOAD_INT(x17, x23) # load rs2: x23 = 0x00000000d47b5863
   LA(x8, scratch) # load base address into rs1
@@ -248,6 +264,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b8_not_equal:
   RVTEST_SIGUPD(x12, x5, x4, x8, Zacas_amocas_w_cg_cp_rs1_nx0_b8_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b8_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x9, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x2) # load rd compare value: x2 = 0x00000000df3be6ab
   RVTEST_TESTDATA_LOAD_INT(x17, x31) # load value in memory: x31 = 0x00000000df3be6ab
   RVTEST_TESTDATA_LOAD_INT(x17, x27) # load rs2: x27 = 0x00000000f8237ec0
   LA(x9, scratch) # load base address into rs1
@@ -261,6 +278,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b9_equal:
   RVTEST_SIGUPD(x12, x5, x4, x9, Zacas_amocas_w_cg_cp_rs1_nx0_b9_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b9_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x9, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x21) # load rd compare value: x21 = 0x000000007dfc586b
   RVTEST_TESTDATA_LOAD_INT(x17, x6) # load value in memory: x6 = 0x0000000058a3c29b
   RVTEST_TESTDATA_LOAD_INT(x17, x22) # load rs2: x22 = 0x000000000ad3d73b
   LA(x9, scratch) # load base address into rs1
@@ -274,6 +292,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b9_not_equal:
   RVTEST_SIGUPD(x12, x5, x4, x9, Zacas_amocas_w_cg_cp_rs1_nx0_b9_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b9_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x10, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x2) # load rd compare value: x2 = 0x0000000056ee66fa
   RVTEST_TESTDATA_LOAD_INT(x17, x26) # load value in memory: x26 = 0x0000000056ee66fa
   RVTEST_TESTDATA_LOAD_INT(x17, x28) # load rs2: x28 = 0x00000000f073f8a2
   LA(x10, scratch) # load base address into rs1
@@ -287,6 +306,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b10_equal:
   RVTEST_SIGUPD(x12, x5, x4, x10, Zacas_amocas_w_cg_cp_rs1_nx0_b10_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b10_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x10, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x24) # load rd compare value: x24 = 0x0000000083414d7c
   RVTEST_TESTDATA_LOAD_INT(x17, x19) # load value in memory: x19 = 0x0000000032322776
   RVTEST_TESTDATA_LOAD_INT(x17, x7) # load rs2: x7 = 0x0000000053faa5d0
   LA(x10, scratch) # load base address into rs1
@@ -300,6 +320,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b10_not_equal:
   RVTEST_SIGUPD(x12, x5, x4, x10, Zacas_amocas_w_cg_cp_rs1_nx0_b10_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b10_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x11, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x8) # load rd compare value: x8 = 0x0000000084b72a64
   RVTEST_TESTDATA_LOAD_INT(x17, x6) # load value in memory: x6 = 0x0000000084b72a64
   RVTEST_TESTDATA_LOAD_INT(x17, x10) # load rs2: x10 = 0x00000000a0f054c1
   LA(x11, scratch) # load base address into rs1
@@ -313,6 +334,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b11_equal:
   RVTEST_SIGUPD(x12, x5, x4, x11, Zacas_amocas_w_cg_cp_rs1_nx0_b11_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b11_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x11, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x8) # load rd compare value: x8 = 0x0000000072eab756
   RVTEST_TESTDATA_LOAD_INT(x17, x1) # load value in memory: x1 = 0x00000000937c76d9
   RVTEST_TESTDATA_LOAD_INT(x17, x10) # load rs2: x10 = 0x000000007b56846a
   LA(x11, scratch) # load base address into rs1
@@ -340,6 +362,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b12_equal:
   RVTEST_SIGUPD(x1, x5, x4, x12, Zacas_amocas_w_cg_cp_rs1_nx0_b12_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b12_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x12, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x15) # load rd compare value: x15 = 0x00000000257768fe
   RVTEST_TESTDATA_LOAD_INT(x17, x13) # load value in memory: x13 = 0x00000000018899a6
   RVTEST_TESTDATA_LOAD_INT(x17, x24) # load rs2: x24 = 0x00000000a5ef20cc
   LA(x12, scratch) # load base address into rs1
@@ -353,6 +376,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b12_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x12, Zacas_amocas_w_cg_cp_rs1_nx0_b12_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b12_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x13, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x11) # load rd compare value: x11 = 0x00000000bffeda35
   RVTEST_TESTDATA_LOAD_INT(x17, x6) # load value in memory: x6 = 0x00000000bffeda35
   RVTEST_TESTDATA_LOAD_INT(x17, x28) # load rs2: x28 = 0x000000000cbd8f1e
   LA(x13, scratch) # load base address into rs1
@@ -366,6 +390,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b13_equal:
   RVTEST_SIGUPD(x1, x5, x4, x13, Zacas_amocas_w_cg_cp_rs1_nx0_b13_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b13_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x13, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x10) # load rd compare value: x10 = 0x00000000c6a59de9
   RVTEST_TESTDATA_LOAD_INT(x17, x7) # load value in memory: x7 = 0x00000000dac793c6
   RVTEST_TESTDATA_LOAD_INT(x17, x30) # load rs2: x30 = 0x00000000cb05efea
   LA(x13, scratch) # load base address into rs1
@@ -379,6 +404,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b13_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x13, Zacas_amocas_w_cg_cp_rs1_nx0_b13_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b13_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x14, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x3) # load rd compare value: x3 = 0x00000000627e075a
   RVTEST_TESTDATA_LOAD_INT(x17, x12) # load value in memory: x12 = 0x00000000627e075a
   RVTEST_TESTDATA_LOAD_INT(x17, x16) # load rs2: x16 = 0x00000000917e1f3a
   LA(x14, scratch) # load base address into rs1
@@ -392,6 +418,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b14_equal:
   RVTEST_SIGUPD(x1, x5, x4, x14, Zacas_amocas_w_cg_cp_rs1_nx0_b14_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b14_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x14, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x8) # load rd compare value: x8 = 0x0000000084b2620d
   RVTEST_TESTDATA_LOAD_INT(x17, x18) # load value in memory: x18 = 0x00000000f6e56fbe
   RVTEST_TESTDATA_LOAD_INT(x17, x22) # load rs2: x22 = 0x000000005435bce2
   LA(x14, scratch) # load base address into rs1
@@ -405,6 +432,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b14_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x14, Zacas_amocas_w_cg_cp_rs1_nx0_b14_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b14_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x15, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x22) # load rd compare value: x22 = 0x00000000866c2c45
   RVTEST_TESTDATA_LOAD_INT(x17, x27) # load value in memory: x27 = 0x00000000866c2c45
   RVTEST_TESTDATA_LOAD_INT(x17, x9) # load rs2: x9 = 0x00000000adb5330b
   LA(x15, scratch) # load base address into rs1
@@ -418,6 +446,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b15_equal:
   RVTEST_SIGUPD(x1, x5, x4, x15, Zacas_amocas_w_cg_cp_rs1_nx0_b15_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b15_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x15, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x13) # load rd compare value: x13 = 0x00000000a9f01df4
   RVTEST_TESTDATA_LOAD_INT(x17, x29) # load value in memory: x29 = 0x00000000abae2a0d
   RVTEST_TESTDATA_LOAD_INT(x17, x24) # load rs2: x24 = 0x00000000399061be
   LA(x15, scratch) # load base address into rs1
@@ -431,6 +460,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b15_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x15, Zacas_amocas_w_cg_cp_rs1_nx0_b15_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b15_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x16, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x14) # load rd compare value: x14 = 0x00000000582c96c1
   RVTEST_TESTDATA_LOAD_INT(x17, x10) # load value in memory: x10 = 0x00000000582c96c1
   RVTEST_TESTDATA_LOAD_INT(x17, x9) # load rs2: x9 = 0x00000000e8524c8c
   LA(x16, scratch) # load base address into rs1
@@ -444,6 +474,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b16_equal:
   RVTEST_SIGUPD(x1, x5, x4, x16, Zacas_amocas_w_cg_cp_rs1_nx0_b16_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b16_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x16, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x17, x3) # load rd compare value: x3 = 0x00000000e23703ef
   RVTEST_TESTDATA_LOAD_INT(x17, x19) # load value in memory: x19 = 0x00000000d0d0ce74
   RVTEST_TESTDATA_LOAD_INT(x17, x13) # load rs2: x13 = 0x0000000014f28ef4
   LA(x16, scratch) # load base address into rs1
@@ -471,6 +502,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b17_equal:
   RVTEST_SIGUPD(x1, x5, x4, x17, Zacas_amocas_w_cg_cp_rs1_nx0_b17_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b17_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x17, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x8) # load rd compare value: x8 = 0x00000000785e2550
   RVTEST_TESTDATA_LOAD_INT(x2, x21) # load value in memory: x21 = 0x00000000f035054e
   RVTEST_TESTDATA_LOAD_INT(x2, x9) # load rs2: x9 = 0x000000002bd8acb1
   LA(x17, scratch) # load base address into rs1
@@ -484,6 +516,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b17_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x17, Zacas_amocas_w_cg_cp_rs1_nx0_b17_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b17_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x18, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x21) # load rd compare value: x21 = 0x000000007e090d3d
   RVTEST_TESTDATA_LOAD_INT(x2, x25) # load value in memory: x25 = 0x000000007e090d3d
   RVTEST_TESTDATA_LOAD_INT(x2, x31) # load rs2: x31 = 0x00000000e44d6bb5
   LA(x18, scratch) # load base address into rs1
@@ -497,6 +530,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b18_equal:
   RVTEST_SIGUPD(x1, x5, x4, x18, Zacas_amocas_w_cg_cp_rs1_nx0_b18_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b18_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x18, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x15) # load rd compare value: x15 = 0x00000000daaf0c88
   RVTEST_TESTDATA_LOAD_INT(x2, x19) # load value in memory: x19 = 0x000000002fa54925
   RVTEST_TESTDATA_LOAD_INT(x2, x14) # load rs2: x14 = 0x00000000b8875162
   LA(x18, scratch) # load base address into rs1
@@ -510,6 +544,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b18_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x18, Zacas_amocas_w_cg_cp_rs1_nx0_b18_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b18_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x19, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x12) # load rd compare value: x12 = 0x000000001be89d3e
   RVTEST_TESTDATA_LOAD_INT(x2, x18) # load value in memory: x18 = 0x000000001be89d3e
   RVTEST_TESTDATA_LOAD_INT(x2, x9) # load rs2: x9 = 0x0000000001f6b985
   LA(x19, scratch) # load base address into rs1
@@ -523,6 +558,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b19_equal:
   RVTEST_SIGUPD(x1, x5, x4, x19, Zacas_amocas_w_cg_cp_rs1_nx0_b19_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b19_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x19, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x8) # load rd compare value: x8 = 0x000000002823dfef
   RVTEST_TESTDATA_LOAD_INT(x2, x31) # load value in memory: x31 = 0x00000000c9912fe7
   RVTEST_TESTDATA_LOAD_INT(x2, x15) # load rs2: x15 = 0x00000000a4d5116c
   LA(x19, scratch) # load base address into rs1
@@ -536,6 +572,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b19_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x19, Zacas_amocas_w_cg_cp_rs1_nx0_b19_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b19_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x20, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x29) # load rd compare value: x29 = 0x000000004755077d
   RVTEST_TESTDATA_LOAD_INT(x2, x27) # load value in memory: x27 = 0x000000004755077d
   RVTEST_TESTDATA_LOAD_INT(x2, x25) # load rs2: x25 = 0x000000004f4c2a47
   LA(x20, scratch) # load base address into rs1
@@ -549,6 +586,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b20_equal:
   RVTEST_SIGUPD(x1, x5, x4, x20, Zacas_amocas_w_cg_cp_rs1_nx0_b20_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b20_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x20, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x3) # load rd compare value: x3 = 0x000000002eca0de0
   RVTEST_TESTDATA_LOAD_INT(x2, x9) # load value in memory: x9 = 0x00000000dcef1a91
   RVTEST_TESTDATA_LOAD_INT(x2, x6) # load rs2: x6 = 0x000000000be4be86
   LA(x20, scratch) # load base address into rs1
@@ -562,6 +600,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b20_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x20, Zacas_amocas_w_cg_cp_rs1_nx0_b20_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b20_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x21, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x14) # load rd compare value: x14 = 0x00000000af6b6460
   RVTEST_TESTDATA_LOAD_INT(x2, x17) # load value in memory: x17 = 0x00000000af6b6460
   RVTEST_TESTDATA_LOAD_INT(x2, x22) # load rs2: x22 = 0x000000002de4f9fa
   LA(x21, scratch) # load base address into rs1
@@ -575,6 +614,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b21_equal:
   RVTEST_SIGUPD(x1, x5, x4, x21, Zacas_amocas_w_cg_cp_rs1_nx0_b21_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b21_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x21, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x31) # load rd compare value: x31 = 0x00000000d6455b4a
   RVTEST_TESTDATA_LOAD_INT(x2, x6) # load value in memory: x6 = 0x00000000262263c8
   RVTEST_TESTDATA_LOAD_INT(x2, x3) # load rs2: x3 = 0x000000002c0ca0c9
   LA(x21, scratch) # load base address into rs1
@@ -588,6 +628,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b21_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x21, Zacas_amocas_w_cg_cp_rs1_nx0_b21_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b21_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x22, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x6) # load rd compare value: x6 = 0x00000000cb9d4eb2
   RVTEST_TESTDATA_LOAD_INT(x2, x21) # load value in memory: x21 = 0x00000000cb9d4eb2
   RVTEST_TESTDATA_LOAD_INT(x2, x0) # load rs2: x0 = 0x000000001ceda7e0
   LA(x22, scratch) # load base address into rs1
@@ -601,6 +642,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b22_equal:
   RVTEST_SIGUPD(x1, x5, x4, x22, Zacas_amocas_w_cg_cp_rs1_nx0_b22_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b22_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x22, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x17) # load rd compare value: x17 = 0x000000007d3dbd0c
   RVTEST_TESTDATA_LOAD_INT(x2, x18) # load value in memory: x18 = 0x00000000f9da4cae
   RVTEST_TESTDATA_LOAD_INT(x2, x30) # load rs2: x30 = 0x00000000c20d2cfd
   LA(x22, scratch) # load base address into rs1
@@ -614,6 +656,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b22_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x22, Zacas_amocas_w_cg_cp_rs1_nx0_b22_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b22_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x23, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x22) # load rd compare value: x22 = 0x00000000dc7ec8d5
   RVTEST_TESTDATA_LOAD_INT(x2, x11) # load value in memory: x11 = 0x00000000dc7ec8d5
   RVTEST_TESTDATA_LOAD_INT(x2, x20) # load rs2: x20 = 0x00000000f15f5225
   LA(x23, scratch) # load base address into rs1
@@ -640,6 +683,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b23_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x23, Zacas_amocas_w_cg_cp_rs1_nx0_b23_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b23_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x24, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x16) # load rd compare value: x16 = 0x0000000071d35cfc
   RVTEST_TESTDATA_LOAD_INT(x2, x9) # load value in memory: x9 = 0x0000000071d35cfc
   RVTEST_TESTDATA_LOAD_INT(x2, x27) # load rs2: x27 = 0x00000000b9b36cd4
   LA(x24, scratch) # load base address into rs1
@@ -653,6 +697,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b24_equal:
   RVTEST_SIGUPD(x1, x5, x4, x24, Zacas_amocas_w_cg_cp_rs1_nx0_b24_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b24_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x24, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x19) # load rd compare value: x19 = 0x0000000071e929eb
   RVTEST_TESTDATA_LOAD_INT(x2, x20) # load value in memory: x20 = 0x000000005cbc5931
   RVTEST_TESTDATA_LOAD_INT(x2, x22) # load rs2: x22 = 0x0000000001c8efef
   LA(x24, scratch) # load base address into rs1
@@ -666,6 +711,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b24_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x24, Zacas_amocas_w_cg_cp_rs1_nx0_b24_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b24_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x25, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x7) # load rd compare value: x7 = 0x00000000e01a8476
   RVTEST_TESTDATA_LOAD_INT(x2, x8) # load value in memory: x8 = 0x00000000e01a8476
   RVTEST_TESTDATA_LOAD_INT(x2, x6) # load rs2: x6 = 0x0000000005035c34
   LA(x25, scratch) # load base address into rs1
@@ -679,6 +725,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b25_equal:
   RVTEST_SIGUPD(x1, x5, x4, x25, Zacas_amocas_w_cg_cp_rs1_nx0_b25_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b25_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x25, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x17) # load rd compare value: x17 = 0x000000003db7c437
   RVTEST_TESTDATA_LOAD_INT(x2, x6) # load value in memory: x6 = 0x0000000075276317
   RVTEST_TESTDATA_LOAD_INT(x2, x19) # load rs2: x19 = 0x0000000092865dec
   LA(x25, scratch) # load base address into rs1
@@ -692,6 +739,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b25_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x25, Zacas_amocas_w_cg_cp_rs1_nx0_b25_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b25_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x26, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x15) # load rd compare value: x15 = 0x00000000a769f328
   RVTEST_TESTDATA_LOAD_INT(x2, x8) # load value in memory: x8 = 0x00000000a769f328
   RVTEST_TESTDATA_LOAD_INT(x2, x10) # load rs2: x10 = 0x00000000fd07adce
   LA(x26, scratch) # load base address into rs1
@@ -705,6 +753,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b26_equal:
   RVTEST_SIGUPD(x1, x5, x4, x26, Zacas_amocas_w_cg_cp_rs1_nx0_b26_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b26_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x26, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x10) # load rd compare value: x10 = 0x000000000c4dd600
   RVTEST_TESTDATA_LOAD_INT(x2, x8) # load value in memory: x8 = 0x00000000dfa9c4d7
   RVTEST_TESTDATA_LOAD_INT(x2, x6) # load rs2: x6 = 0x00000000aa1a05af
   LA(x26, scratch) # load base address into rs1
@@ -718,6 +767,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b26_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x26, Zacas_amocas_w_cg_cp_rs1_nx0_b26_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b26_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x27, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x21) # load rd compare value: x21 = 0x000000007c33a440
   RVTEST_TESTDATA_LOAD_INT(x2, x28) # load value in memory: x28 = 0x000000007c33a440
   RVTEST_TESTDATA_LOAD_INT(x2, x7) # load rs2: x7 = 0x0000000085782b0a
   LA(x27, scratch) # load base address into rs1
@@ -731,6 +781,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b27_equal:
   RVTEST_SIGUPD(x1, x5, x4, x27, Zacas_amocas_w_cg_cp_rs1_nx0_b27_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b27_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x27, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x24) # load rd compare value: x24 = 0x00000000aac1ba47
   RVTEST_TESTDATA_LOAD_INT(x2, x7) # load value in memory: x7 = 0x000000009075d8c6
   RVTEST_TESTDATA_LOAD_INT(x2, x11) # load rs2: x11 = 0x00000000581df4d2
   LA(x27, scratch) # load base address into rs1
@@ -744,6 +795,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b27_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x27, Zacas_amocas_w_cg_cp_rs1_nx0_b27_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b27_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x28, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x27) # load rd compare value: x27 = 0x00000000a77d5fe8
   RVTEST_TESTDATA_LOAD_INT(x2, x20) # load value in memory: x20 = 0x00000000a77d5fe8
   RVTEST_TESTDATA_LOAD_INT(x2, x23) # load rs2: x23 = 0x0000000023b1ed93
   LA(x28, scratch) # load base address into rs1
@@ -757,6 +809,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b28_equal:
   RVTEST_SIGUPD(x1, x5, x4, x28, Zacas_amocas_w_cg_cp_rs1_nx0_b28_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b28_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x28, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x21) # load rd compare value: x21 = 0x00000000f6350794
   RVTEST_TESTDATA_LOAD_INT(x2, x11) # load value in memory: x11 = 0x000000007fe74641
   RVTEST_TESTDATA_LOAD_INT(x2, x15) # load rs2: x15 = 0x00000000fb58b964
   LA(x28, scratch) # load base address into rs1
@@ -770,6 +823,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b28_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x28, Zacas_amocas_w_cg_cp_rs1_nx0_b28_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b28_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x29, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x18) # load rd compare value: x18 = 0x00000000e749a1ce
   RVTEST_TESTDATA_LOAD_INT(x2, x17) # load value in memory: x17 = 0x00000000e749a1ce
   RVTEST_TESTDATA_LOAD_INT(x2, x24) # load rs2: x24 = 0x00000000a972ef64
   LA(x29, scratch) # load base address into rs1
@@ -796,6 +850,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b29_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x29, Zacas_amocas_w_cg_cp_rs1_nx0_b29_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b29_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x30, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x3) # load rd compare value: x3 = 0x00000000b185629f
   RVTEST_TESTDATA_LOAD_INT(x2, x25) # load value in memory: x25 = 0x00000000b185629f
   RVTEST_TESTDATA_LOAD_INT(x2, x11) # load rs2: x11 = 0x000000006d1aa8e3
   LA(x30, scratch) # load base address into rs1
@@ -809,6 +864,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b30_equal:
   RVTEST_SIGUPD(x1, x5, x4, x30, Zacas_amocas_w_cg_cp_rs1_nx0_b30_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b30_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x30, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x17) # load rd compare value: x17 = 0x000000004273dd23
   RVTEST_TESTDATA_LOAD_INT(x2, x19) # load value in memory: x19 = 0x00000000d17f48d2
   RVTEST_TESTDATA_LOAD_INT(x2, x28) # load rs2: x28 = 0x000000000981e070
   LA(x30, scratch) # load base address into rs1
@@ -822,6 +878,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b30_not_equal:
   RVTEST_SIGUPD(x1, x5, x4, x30, Zacas_amocas_w_cg_cp_rs1_nx0_b30_not_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b30_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x31, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x14) # load rd compare value: x14 = 0x00000000d83b9bfb
   RVTEST_TESTDATA_LOAD_INT(x2, x24) # load value in memory: x24 = 0x00000000d83b9bfb
   RVTEST_TESTDATA_LOAD_INT(x2, x29) # load rs2: x29 = 0x00000000126eab4c
   LA(x31, scratch) # load base address into rs1
@@ -835,6 +892,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b31_equal:
   RVTEST_SIGUPD(x1, x5, x4, x31, Zacas_amocas_w_cg_cp_rs1_nx0_b31_equal, Zacas_amocas_w_cg_cp_rs1_nx0_b31_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x31, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x8) # load rd compare value: x8 = 0x00000000d465db21
   RVTEST_TESTDATA_LOAD_INT(x2, x13) # load value in memory: x13 = 0x000000007a1cf6b7
   RVTEST_TESTDATA_LOAD_INT(x2, x28) # load rs2: x28 = 0x000000005b9bed96
   LA(x31, scratch) # load base address into rs1
@@ -852,6 +910,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b31_not_equal:
 /////////////////////////////////
 
 # Testcase cp_rs2 (Test source rs2 = x0, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x15) # load rd compare value: x15 = 0x00000000bd34b68d
   RVTEST_TESTDATA_LOAD_INT(x2, x17) # load value in memory: x17 = 0x00000000bd34b68d
   RVTEST_TESTDATA_LOAD_INT(x2, x0) # load rs2: x0 = 0x00000000444cc2d2
   LA(x13, scratch) # load base address into rs1
@@ -865,6 +924,7 @@ Zacas_amocas_w_cg_cp_rs2_b0_equal:
   RVTEST_SIGUPD(x1, x5, x4, x13, Zacas_amocas_w_cg_cp_rs2_b0_equal, Zacas_amocas_w_cg_cp_rs2_b0_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x0, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x14) # load rd compare value: x14 = 0x0000000070d95352
   RVTEST_TESTDATA_LOAD_INT(x2, x7) # load value in memory: x7 = 0x00000000dbeade6c
   RVTEST_TESTDATA_LOAD_INT(x2, x0) # load rs2: x0 = 0x0000000061f08ccb
   LA(x11, scratch) # load base address into rs1
@@ -879,6 +939,7 @@ Zacas_amocas_w_cg_cp_rs2_b0_not_equal:
 
   mv x19, x1 # switch signature pointer register to avoid conflict with test
 # Testcase cp_rs2 (Test source rs2 = x1, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x30) # load rd compare value: x30 = 0x00000000505de7cb
   RVTEST_TESTDATA_LOAD_INT(x2, x15) # load value in memory: x15 = 0x00000000505de7cb
   RVTEST_TESTDATA_LOAD_INT(x2, x1) # load rs2: x1 = 0x000000007c8436ec
   LA(x31, scratch) # load base address into rs1
@@ -892,6 +953,7 @@ Zacas_amocas_w_cg_cp_rs2_b1_equal:
   RVTEST_SIGUPD(x19, x5, x4, x31, Zacas_amocas_w_cg_cp_rs2_b1_equal, Zacas_amocas_w_cg_cp_rs2_b1_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x1, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x2, x22) # load rd compare value: x22 = 0x000000005b4887b6
   RVTEST_TESTDATA_LOAD_INT(x2, x6) # load value in memory: x6 = 0x00000000d29ff27b
   RVTEST_TESTDATA_LOAD_INT(x2, x1) # load rs2: x1 = 0x000000002da4e199
   LA(x10, scratch) # load base address into rs1
@@ -906,6 +968,7 @@ Zacas_amocas_w_cg_cp_rs2_b1_not_equal:
 
   mv x28, x2 # switch data pointer register to avoid conflict with test
 # Testcase cp_rs2 (Test source rs2 = x2, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x24) # load rd compare value: x24 = 0x00000000e10fa38f
   RVTEST_TESTDATA_LOAD_INT(x28, x9) # load value in memory: x9 = 0x00000000e10fa38f
   RVTEST_TESTDATA_LOAD_INT(x28, x2) # load rs2: x2 = 0x00000000a66f401b
   LA(x3, scratch) # load base address into rs1
@@ -919,6 +982,7 @@ Zacas_amocas_w_cg_cp_rs2_b2_equal:
   RVTEST_SIGUPD(x19, x5, x4, x3, Zacas_amocas_w_cg_cp_rs2_b2_equal, Zacas_amocas_w_cg_cp_rs2_b2_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x2, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x23) # load rd compare value: x23 = 0x0000000009b372c8
   RVTEST_TESTDATA_LOAD_INT(x28, x27) # load value in memory: x27 = 0x000000000e65c3ed
   RVTEST_TESTDATA_LOAD_INT(x28, x2) # load rs2: x2 = 0x00000000bae87016
   LA(x16, scratch) # load base address into rs1
@@ -932,6 +996,7 @@ Zacas_amocas_w_cg_cp_rs2_b2_not_equal:
   RVTEST_SIGUPD(x19, x5, x4, x16, Zacas_amocas_w_cg_cp_rs2_b2_not_equal, Zacas_amocas_w_cg_cp_rs2_b2_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x3, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x10) # load rd compare value: x10 = 0x00000000f49beb03
   RVTEST_TESTDATA_LOAD_INT(x28, x16) # load value in memory: x16 = 0x00000000f49beb03
   RVTEST_TESTDATA_LOAD_INT(x28, x3) # load rs2: x3 = 0x0000000096eaf810
   LA(x23, scratch) # load base address into rs1
@@ -945,6 +1010,7 @@ Zacas_amocas_w_cg_cp_rs2_b3_equal:
   RVTEST_SIGUPD(x19, x5, x4, x23, Zacas_amocas_w_cg_cp_rs2_b3_equal, Zacas_amocas_w_cg_cp_rs2_b3_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x3, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x12) # load rd compare value: x12 = 0x000000004dee1585
   RVTEST_TESTDATA_LOAD_INT(x28, x24) # load value in memory: x24 = 0x00000000745d5331
   RVTEST_TESTDATA_LOAD_INT(x28, x3) # load rs2: x3 = 0x0000000052db7da1
   LA(x15, scratch) # load base address into rs1
@@ -960,6 +1026,7 @@ Zacas_amocas_w_cg_cp_rs2_b3_not_equal:
   mv x13, x4 # switch temp register to avoid conflict with test
   mv x14, x5 # switch link pointer register to avoid conflict with test
 # Testcase cp_rs2 (Test source rs2 = x4, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x26) # load rd compare value: x26 = 0x00000000c4352d96
   RVTEST_TESTDATA_LOAD_INT(x28, x9) # load value in memory: x9 = 0x00000000c4352d96
   RVTEST_TESTDATA_LOAD_INT(x28, x4) # load rs2: x4 = 0x00000000850fb30e
   LA(x8, scratch) # load base address into rs1
@@ -973,6 +1040,7 @@ Zacas_amocas_w_cg_cp_rs2_b4_equal:
   RVTEST_SIGUPD(x19, x14, x13, x8, Zacas_amocas_w_cg_cp_rs2_b4_equal, Zacas_amocas_w_cg_cp_rs2_b4_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x4, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x15) # load rd compare value: x15 = 0x00000000d093c73a
   RVTEST_TESTDATA_LOAD_INT(x28, x17) # load value in memory: x17 = 0x00000000792b14bd
   RVTEST_TESTDATA_LOAD_INT(x28, x4) # load rs2: x4 = 0x00000000eccbc3d3
   LA(x24, scratch) # load base address into rs1
@@ -986,6 +1054,7 @@ Zacas_amocas_w_cg_cp_rs2_b4_not_equal:
   RVTEST_SIGUPD(x19, x14, x13, x24, Zacas_amocas_w_cg_cp_rs2_b4_not_equal, Zacas_amocas_w_cg_cp_rs2_b4_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x5, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x17) # load rd compare value: x17 = 0x00000000306f039b
   RVTEST_TESTDATA_LOAD_INT(x28, x4) # load value in memory: x4 = 0x00000000306f039b
   RVTEST_TESTDATA_LOAD_INT(x28, x5) # load rs2: x5 = 0x00000000541bb67e
   LA(x16, scratch) # load base address into rs1
@@ -999,6 +1068,7 @@ Zacas_amocas_w_cg_cp_rs2_b5_equal:
   RVTEST_SIGUPD(x19, x14, x13, x16, Zacas_amocas_w_cg_cp_rs2_b5_equal, Zacas_amocas_w_cg_cp_rs2_b5_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x5, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x17) # load rd compare value: x17 = 0x000000002e070f88
   RVTEST_TESTDATA_LOAD_INT(x28, x11) # load value in memory: x11 = 0x00000000fdf11d25
   RVTEST_TESTDATA_LOAD_INT(x28, x5) # load rs2: x5 = 0x000000003c5ade38
   LA(x25, scratch) # load base address into rs1
@@ -1012,6 +1082,7 @@ Zacas_amocas_w_cg_cp_rs2_b5_not_equal:
   RVTEST_SIGUPD(x19, x14, x13, x25, Zacas_amocas_w_cg_cp_rs2_b5_not_equal, Zacas_amocas_w_cg_cp_rs2_b5_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x6, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x31) # load rd compare value: x31 = 0x00000000b40e737a
   RVTEST_TESTDATA_LOAD_INT(x28, x27) # load value in memory: x27 = 0x00000000b40e737a
   RVTEST_TESTDATA_LOAD_INT(x28, x6) # load rs2: x6 = 0x00000000f3adc13b
   LA(x20, scratch) # load base address into rs1
@@ -1025,6 +1096,7 @@ Zacas_amocas_w_cg_cp_rs2_b6_equal:
   RVTEST_SIGUPD(x19, x14, x13, x20, Zacas_amocas_w_cg_cp_rs2_b6_equal, Zacas_amocas_w_cg_cp_rs2_b6_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x6, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x16) # load rd compare value: x16 = 0x00000000bf0ce552
   RVTEST_TESTDATA_LOAD_INT(x28, x8) # load value in memory: x8 = 0x00000000aa613e5d
   RVTEST_TESTDATA_LOAD_INT(x28, x6) # load rs2: x6 = 0x00000000aa4380fe
   LA(x15, scratch) # load base address into rs1
@@ -1038,6 +1110,7 @@ Zacas_amocas_w_cg_cp_rs2_b6_not_equal:
   RVTEST_SIGUPD(x19, x14, x13, x15, Zacas_amocas_w_cg_cp_rs2_b6_not_equal, Zacas_amocas_w_cg_cp_rs2_b6_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x7, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x3) # load rd compare value: x3 = 0x0000000061f2dbba
   RVTEST_TESTDATA_LOAD_INT(x28, x22) # load value in memory: x22 = 0x0000000061f2dbba
   RVTEST_TESTDATA_LOAD_INT(x28, x7) # load rs2: x7 = 0x00000000723883c1
   LA(x9, scratch) # load base address into rs1
@@ -1051,6 +1124,7 @@ Zacas_amocas_w_cg_cp_rs2_b7_equal:
   RVTEST_SIGUPD(x19, x14, x13, x9, Zacas_amocas_w_cg_cp_rs2_b7_equal, Zacas_amocas_w_cg_cp_rs2_b7_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x7, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x1) # load rd compare value: x1 = 0x00000000981e18e4
   RVTEST_TESTDATA_LOAD_INT(x28, x27) # load value in memory: x27 = 0x00000000141b1f57
   RVTEST_TESTDATA_LOAD_INT(x28, x7) # load rs2: x7 = 0x000000006a7df2b0
   LA(x8, scratch) # load base address into rs1
@@ -1064,6 +1138,7 @@ Zacas_amocas_w_cg_cp_rs2_b7_not_equal:
   RVTEST_SIGUPD(x19, x14, x13, x8, Zacas_amocas_w_cg_cp_rs2_b7_not_equal, Zacas_amocas_w_cg_cp_rs2_b7_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x8, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x2) # load rd compare value: x2 = 0x0000000012c40312
   RVTEST_TESTDATA_LOAD_INT(x28, x12) # load value in memory: x12 = 0x0000000012c40312
   RVTEST_TESTDATA_LOAD_INT(x28, x8) # load rs2: x8 = 0x00000000dbce53a8
   LA(x24, scratch) # load base address into rs1
@@ -1077,6 +1152,7 @@ Zacas_amocas_w_cg_cp_rs2_b8_equal:
   RVTEST_SIGUPD(x19, x14, x13, x24, Zacas_amocas_w_cg_cp_rs2_b8_equal, Zacas_amocas_w_cg_cp_rs2_b8_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x8, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x25) # load rd compare value: x25 = 0x00000000e326bc08
   RVTEST_TESTDATA_LOAD_INT(x28, x7) # load value in memory: x7 = 0x00000000e3ce7c1e
   RVTEST_TESTDATA_LOAD_INT(x28, x8) # load rs2: x8 = 0x00000000850e3b56
   LA(x20, scratch) # load base address into rs1
@@ -1090,6 +1166,7 @@ Zacas_amocas_w_cg_cp_rs2_b8_not_equal:
   RVTEST_SIGUPD(x19, x14, x13, x20, Zacas_amocas_w_cg_cp_rs2_b8_not_equal, Zacas_amocas_w_cg_cp_rs2_b8_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x9, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x22) # load rd compare value: x22 = 0x00000000d015530f
   RVTEST_TESTDATA_LOAD_INT(x28, x4) # load value in memory: x4 = 0x00000000d015530f
   RVTEST_TESTDATA_LOAD_INT(x28, x9) # load rs2: x9 = 0x00000000269bb8f8
   LA(x25, scratch) # load base address into rs1
@@ -1103,6 +1180,7 @@ Zacas_amocas_w_cg_cp_rs2_b9_equal:
   RVTEST_SIGUPD(x19, x14, x13, x25, Zacas_amocas_w_cg_cp_rs2_b9_equal, Zacas_amocas_w_cg_cp_rs2_b9_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x9, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x30) # load rd compare value: x30 = 0x000000002a0366e5
   RVTEST_TESTDATA_LOAD_INT(x28, x16) # load value in memory: x16 = 0x00000000aacfecec
   RVTEST_TESTDATA_LOAD_INT(x28, x9) # load rs2: x9 = 0x0000000001a2d481
   LA(x1, scratch) # load base address into rs1
@@ -1116,6 +1194,7 @@ Zacas_amocas_w_cg_cp_rs2_b9_not_equal:
   RVTEST_SIGUPD(x19, x14, x13, x1, Zacas_amocas_w_cg_cp_rs2_b9_not_equal, Zacas_amocas_w_cg_cp_rs2_b9_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x10, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x4) # load rd compare value: x4 = 0x000000001a1e07ef
   RVTEST_TESTDATA_LOAD_INT(x28, x26) # load value in memory: x26 = 0x000000001a1e07ef
   RVTEST_TESTDATA_LOAD_INT(x28, x10) # load rs2: x10 = 0x00000000c6c46f8b
   LA(x27, scratch) # load base address into rs1
@@ -1129,6 +1208,7 @@ Zacas_amocas_w_cg_cp_rs2_b10_equal:
   RVTEST_SIGUPD(x19, x14, x13, x27, Zacas_amocas_w_cg_cp_rs2_b10_equal, Zacas_amocas_w_cg_cp_rs2_b10_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x10, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x11) # load rd compare value: x11 = 0x00000000367b6462
   RVTEST_TESTDATA_LOAD_INT(x28, x3) # load value in memory: x3 = 0x0000000057a49263
   RVTEST_TESTDATA_LOAD_INT(x28, x10) # load rs2: x10 = 0x00000000678dc17e
   LA(x23, scratch) # load base address into rs1
@@ -1142,6 +1222,7 @@ Zacas_amocas_w_cg_cp_rs2_b10_not_equal:
   RVTEST_SIGUPD(x19, x14, x13, x23, Zacas_amocas_w_cg_cp_rs2_b10_not_equal, Zacas_amocas_w_cg_cp_rs2_b10_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x11, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x1) # load rd compare value: x1 = 0x000000001cff4035
   RVTEST_TESTDATA_LOAD_INT(x28, x7) # load value in memory: x7 = 0x000000001cff4035
   RVTEST_TESTDATA_LOAD_INT(x28, x11) # load rs2: x11 = 0x00000000a4f42b7f
   LA(x26, scratch) # load base address into rs1
@@ -1155,6 +1236,7 @@ Zacas_amocas_w_cg_cp_rs2_b11_equal:
   RVTEST_SIGUPD(x19, x14, x13, x26, Zacas_amocas_w_cg_cp_rs2_b11_equal, Zacas_amocas_w_cg_cp_rs2_b11_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x11, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x10) # load rd compare value: x10 = 0x000000002ab0d0d3
   RVTEST_TESTDATA_LOAD_INT(x28, x18) # load value in memory: x18 = 0x00000000a31275aa
   RVTEST_TESTDATA_LOAD_INT(x28, x11) # load rs2: x11 = 0x00000000299e4754
   LA(x21, scratch) # load base address into rs1
@@ -1168,6 +1250,7 @@ Zacas_amocas_w_cg_cp_rs2_b11_not_equal:
   RVTEST_SIGUPD(x19, x14, x13, x21, Zacas_amocas_w_cg_cp_rs2_b11_not_equal, Zacas_amocas_w_cg_cp_rs2_b11_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x12, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x16) # load rd compare value: x16 = 0x0000000078ac69eb
   RVTEST_TESTDATA_LOAD_INT(x28, x6) # load value in memory: x6 = 0x0000000078ac69eb
   RVTEST_TESTDATA_LOAD_INT(x28, x12) # load rs2: x12 = 0x00000000efdd2ca2
   LA(x5, scratch) # load base address into rs1
@@ -1181,6 +1264,7 @@ Zacas_amocas_w_cg_cp_rs2_b12_equal:
   RVTEST_SIGUPD(x19, x14, x13, x5, Zacas_amocas_w_cg_cp_rs2_b12_equal, Zacas_amocas_w_cg_cp_rs2_b12_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x12, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x26) # load rd compare value: x26 = 0x0000000003839b36
   RVTEST_TESTDATA_LOAD_INT(x28, x27) # load value in memory: x27 = 0x00000000074461fa
   RVTEST_TESTDATA_LOAD_INT(x28, x12) # load rs2: x12 = 0x00000000cc2863a6
   LA(x3, scratch) # load base address into rs1
@@ -1196,6 +1280,7 @@ Zacas_amocas_w_cg_cp_rs2_b12_not_equal:
   mv x7, x13 # switch temp register to avoid conflict with test
   mv x8, x14 # switch link pointer register to avoid conflict with test
 # Testcase cp_rs2 (Test source rs2 = x13, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x29) # load rd compare value: x29 = 0x00000000fb57c386
   RVTEST_TESTDATA_LOAD_INT(x28, x1) # load value in memory: x1 = 0x00000000fb57c386
   RVTEST_TESTDATA_LOAD_INT(x28, x13) # load rs2: x13 = 0x0000000040fd72a9
   LA(x2, scratch) # load base address into rs1
@@ -1209,6 +1294,7 @@ Zacas_amocas_w_cg_cp_rs2_b13_equal:
   RVTEST_SIGUPD(x19, x8, x7, x2, Zacas_amocas_w_cg_cp_rs2_b13_equal, Zacas_amocas_w_cg_cp_rs2_b13_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x13, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x2) # load rd compare value: x2 = 0x000000007e4cf42a
   RVTEST_TESTDATA_LOAD_INT(x28, x12) # load value in memory: x12 = 0x000000000a18316c
   RVTEST_TESTDATA_LOAD_INT(x28, x13) # load rs2: x13 = 0x000000009da6aa75
   LA(x6, scratch) # load base address into rs1
@@ -1222,6 +1308,7 @@ Zacas_amocas_w_cg_cp_rs2_b13_not_equal:
   RVTEST_SIGUPD(x19, x8, x7, x6, Zacas_amocas_w_cg_cp_rs2_b13_not_equal, Zacas_amocas_w_cg_cp_rs2_b13_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x14, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x21) # load rd compare value: x21 = 0x0000000076de738b
   RVTEST_TESTDATA_LOAD_INT(x28, x15) # load value in memory: x15 = 0x0000000076de738b
   RVTEST_TESTDATA_LOAD_INT(x28, x14) # load rs2: x14 = 0x00000000551274a3
   LA(x1, scratch) # load base address into rs1
@@ -1235,6 +1322,7 @@ Zacas_amocas_w_cg_cp_rs2_b14_equal:
   RVTEST_SIGUPD(x19, x8, x7, x1, Zacas_amocas_w_cg_cp_rs2_b14_equal, Zacas_amocas_w_cg_cp_rs2_b14_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x14, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x30) # load rd compare value: x30 = 0x00000000770d352c
   RVTEST_TESTDATA_LOAD_INT(x28, x9) # load value in memory: x9 = 0x00000000ec8ce1a3
   RVTEST_TESTDATA_LOAD_INT(x28, x14) # load rs2: x14 = 0x00000000ec8dbfef
   LA(x31, scratch) # load base address into rs1
@@ -1248,6 +1336,7 @@ Zacas_amocas_w_cg_cp_rs2_b14_not_equal:
   RVTEST_SIGUPD(x19, x8, x7, x31, Zacas_amocas_w_cg_cp_rs2_b14_not_equal, Zacas_amocas_w_cg_cp_rs2_b14_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x15, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x6) # load rd compare value: x6 = 0x0000000062067f08
   RVTEST_TESTDATA_LOAD_INT(x28, x1) # load value in memory: x1 = 0x0000000062067f08
   RVTEST_TESTDATA_LOAD_INT(x28, x15) # load rs2: x15 = 0x000000006a97c92a
   LA(x12, scratch) # load base address into rs1
@@ -1261,6 +1350,7 @@ Zacas_amocas_w_cg_cp_rs2_b15_equal:
   RVTEST_SIGUPD(x19, x8, x7, x12, Zacas_amocas_w_cg_cp_rs2_b15_equal, Zacas_amocas_w_cg_cp_rs2_b15_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x15, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x9) # load rd compare value: x9 = 0x0000000049ef8140
   RVTEST_TESTDATA_LOAD_INT(x28, x30) # load value in memory: x30 = 0x0000000040403d9f
   RVTEST_TESTDATA_LOAD_INT(x28, x15) # load rs2: x15 = 0x0000000099955ff9
   LA(x31, scratch) # load base address into rs1
@@ -1274,6 +1364,7 @@ Zacas_amocas_w_cg_cp_rs2_b15_not_equal:
   RVTEST_SIGUPD(x19, x8, x7, x31, Zacas_amocas_w_cg_cp_rs2_b15_not_equal, Zacas_amocas_w_cg_cp_rs2_b15_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x16, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x10) # load rd compare value: x10 = 0x00000000ca961d07
   RVTEST_TESTDATA_LOAD_INT(x28, x21) # load value in memory: x21 = 0x00000000ca961d07
   RVTEST_TESTDATA_LOAD_INT(x28, x16) # load rs2: x16 = 0x000000005bc0bdc6
   LA(x25, scratch) # load base address into rs1
@@ -1287,6 +1378,7 @@ Zacas_amocas_w_cg_cp_rs2_b16_equal:
   RVTEST_SIGUPD(x19, x8, x7, x25, Zacas_amocas_w_cg_cp_rs2_b16_equal, Zacas_amocas_w_cg_cp_rs2_b16_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x16, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x24) # load rd compare value: x24 = 0x0000000019c52536
   RVTEST_TESTDATA_LOAD_INT(x28, x26) # load value in memory: x26 = 0x00000000678c1f61
   RVTEST_TESTDATA_LOAD_INT(x28, x16) # load rs2: x16 = 0x000000003cbe5fa4
   LA(x4, scratch) # load base address into rs1
@@ -1300,6 +1392,7 @@ Zacas_amocas_w_cg_cp_rs2_b16_not_equal:
   RVTEST_SIGUPD(x19, x8, x7, x4, Zacas_amocas_w_cg_cp_rs2_b16_not_equal, Zacas_amocas_w_cg_cp_rs2_b16_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x17, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x6) # load rd compare value: x6 = 0x00000000408878d0
   RVTEST_TESTDATA_LOAD_INT(x28, x29) # load value in memory: x29 = 0x00000000408878d0
   RVTEST_TESTDATA_LOAD_INT(x28, x17) # load rs2: x17 = 0x000000002ef3c18c
   LA(x30, scratch) # load base address into rs1
@@ -1313,6 +1406,7 @@ Zacas_amocas_w_cg_cp_rs2_b17_equal:
   RVTEST_SIGUPD(x19, x8, x7, x30, Zacas_amocas_w_cg_cp_rs2_b17_equal, Zacas_amocas_w_cg_cp_rs2_b17_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x17, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x16) # load rd compare value: x16 = 0x00000000ee69d061
   RVTEST_TESTDATA_LOAD_INT(x28, x4) # load value in memory: x4 = 0x00000000ad51b420
   RVTEST_TESTDATA_LOAD_INT(x28, x17) # load rs2: x17 = 0x00000000dae4152a
   LA(x23, scratch) # load base address into rs1
@@ -1326,6 +1420,7 @@ Zacas_amocas_w_cg_cp_rs2_b17_not_equal:
   RVTEST_SIGUPD(x19, x8, x7, x23, Zacas_amocas_w_cg_cp_rs2_b17_not_equal, Zacas_amocas_w_cg_cp_rs2_b17_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x18, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x25) # load rd compare value: x25 = 0x00000000f48ece8a
   RVTEST_TESTDATA_LOAD_INT(x28, x21) # load value in memory: x21 = 0x00000000f48ece8a
   RVTEST_TESTDATA_LOAD_INT(x28, x18) # load rs2: x18 = 0x00000000609d9cfa
   LA(x14, scratch) # load base address into rs1
@@ -1339,6 +1434,7 @@ Zacas_amocas_w_cg_cp_rs2_b18_equal:
   RVTEST_SIGUPD(x19, x8, x7, x14, Zacas_amocas_w_cg_cp_rs2_b18_equal, Zacas_amocas_w_cg_cp_rs2_b18_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x18, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x27) # load rd compare value: x27 = 0x00000000cebb1f8d
   RVTEST_TESTDATA_LOAD_INT(x28, x13) # load value in memory: x13 = 0x00000000ef794004
   RVTEST_TESTDATA_LOAD_INT(x28, x18) # load rs2: x18 = 0x00000000270d88f1
   LA(x30, scratch) # load base address into rs1
@@ -1353,6 +1449,7 @@ Zacas_amocas_w_cg_cp_rs2_b18_not_equal:
 
   mv x6, x19 # switch signature pointer register to avoid conflict with test
 # Testcase cp_rs2 (Test source rs2 = x19, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x26) # load rd compare value: x26 = 0x000000001cbeadfc
   RVTEST_TESTDATA_LOAD_INT(x28, x20) # load value in memory: x20 = 0x000000001cbeadfc
   RVTEST_TESTDATA_LOAD_INT(x28, x19) # load rs2: x19 = 0x000000006401d72b
   LA(x23, scratch) # load base address into rs1
@@ -1366,6 +1463,7 @@ Zacas_amocas_w_cg_cp_rs2_b19_equal:
   RVTEST_SIGUPD(x6, x8, x7, x23, Zacas_amocas_w_cg_cp_rs2_b19_equal, Zacas_amocas_w_cg_cp_rs2_b19_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x19, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x18) # load rd compare value: x18 = 0x00000000c38bc6cc
   RVTEST_TESTDATA_LOAD_INT(x28, x29) # load value in memory: x29 = 0x00000000cb96557a
   RVTEST_TESTDATA_LOAD_INT(x28, x19) # load rs2: x19 = 0x000000009705d985
   LA(x24, scratch) # load base address into rs1
@@ -1379,6 +1477,7 @@ Zacas_amocas_w_cg_cp_rs2_b19_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x24, Zacas_amocas_w_cg_cp_rs2_b19_not_equal, Zacas_amocas_w_cg_cp_rs2_b19_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x20, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x19) # load rd compare value: x19 = 0x000000000b751a67
   RVTEST_TESTDATA_LOAD_INT(x28, x29) # load value in memory: x29 = 0x000000000b751a67
   RVTEST_TESTDATA_LOAD_INT(x28, x20) # load rs2: x20 = 0x0000000069b3b0a1
   LA(x17, scratch) # load base address into rs1
@@ -1392,6 +1491,7 @@ Zacas_amocas_w_cg_cp_rs2_b20_equal:
   RVTEST_SIGUPD(x6, x8, x7, x17, Zacas_amocas_w_cg_cp_rs2_b20_equal, Zacas_amocas_w_cg_cp_rs2_b20_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x20, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x15) # load rd compare value: x15 = 0x000000008457f556
   RVTEST_TESTDATA_LOAD_INT(x28, x14) # load value in memory: x14 = 0x00000000d3a3770c
   RVTEST_TESTDATA_LOAD_INT(x28, x20) # load rs2: x20 = 0x00000000feb7b05a
   LA(x27, scratch) # load base address into rs1
@@ -1405,6 +1505,7 @@ Zacas_amocas_w_cg_cp_rs2_b20_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x27, Zacas_amocas_w_cg_cp_rs2_b20_not_equal, Zacas_amocas_w_cg_cp_rs2_b20_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x21, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x15) # load rd compare value: x15 = 0x000000007d3c8a1d
   RVTEST_TESTDATA_LOAD_INT(x28, x24) # load value in memory: x24 = 0x000000007d3c8a1d
   RVTEST_TESTDATA_LOAD_INT(x28, x21) # load rs2: x21 = 0x00000000a427dbe3
   LA(x23, scratch) # load base address into rs1
@@ -1418,6 +1519,7 @@ Zacas_amocas_w_cg_cp_rs2_b21_equal:
   RVTEST_SIGUPD(x6, x8, x7, x23, Zacas_amocas_w_cg_cp_rs2_b21_equal, Zacas_amocas_w_cg_cp_rs2_b21_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x21, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x4) # load rd compare value: x4 = 0x00000000479803e3
   RVTEST_TESTDATA_LOAD_INT(x28, x17) # load value in memory: x17 = 0x00000000a9f502e9
   RVTEST_TESTDATA_LOAD_INT(x28, x21) # load rs2: x21 = 0x00000000743e7a5e
   LA(x25, scratch) # load base address into rs1
@@ -1431,6 +1533,7 @@ Zacas_amocas_w_cg_cp_rs2_b21_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x25, Zacas_amocas_w_cg_cp_rs2_b21_not_equal, Zacas_amocas_w_cg_cp_rs2_b21_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x22, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x14) # load rd compare value: x14 = 0x000000000e3ed6e1
   RVTEST_TESTDATA_LOAD_INT(x28, x25) # load value in memory: x25 = 0x000000000e3ed6e1
   RVTEST_TESTDATA_LOAD_INT(x28, x22) # load rs2: x22 = 0x0000000041a98612
   LA(x15, scratch) # load base address into rs1
@@ -1444,6 +1547,7 @@ Zacas_amocas_w_cg_cp_rs2_b22_equal:
   RVTEST_SIGUPD(x6, x8, x7, x15, Zacas_amocas_w_cg_cp_rs2_b22_equal, Zacas_amocas_w_cg_cp_rs2_b22_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x22, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x3) # load rd compare value: x3 = 0x0000000047b76478
   RVTEST_TESTDATA_LOAD_INT(x28, x12) # load value in memory: x12 = 0x00000000350609d8
   RVTEST_TESTDATA_LOAD_INT(x28, x22) # load rs2: x22 = 0x00000000af9361de
   LA(x17, scratch) # load base address into rs1
@@ -1457,6 +1561,7 @@ Zacas_amocas_w_cg_cp_rs2_b22_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x17, Zacas_amocas_w_cg_cp_rs2_b22_not_equal, Zacas_amocas_w_cg_cp_rs2_b22_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x23, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x2) # load rd compare value: x2 = 0x00000000312fd0ee
   RVTEST_TESTDATA_LOAD_INT(x28, x4) # load value in memory: x4 = 0x00000000312fd0ee
   RVTEST_TESTDATA_LOAD_INT(x28, x23) # load rs2: x23 = 0x00000000bdfb0b4c
   LA(x15, scratch) # load base address into rs1
@@ -1470,6 +1575,7 @@ Zacas_amocas_w_cg_cp_rs2_b23_equal:
   RVTEST_SIGUPD(x6, x8, x7, x15, Zacas_amocas_w_cg_cp_rs2_b23_equal, Zacas_amocas_w_cg_cp_rs2_b23_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x23, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x9) # load rd compare value: x9 = 0x000000002a40bd55
   RVTEST_TESTDATA_LOAD_INT(x28, x17) # load value in memory: x17 = 0x000000006b3cdcbf
   RVTEST_TESTDATA_LOAD_INT(x28, x23) # load rs2: x23 = 0x00000000cb60db2c
   LA(x30, scratch) # load base address into rs1
@@ -1483,6 +1589,7 @@ Zacas_amocas_w_cg_cp_rs2_b23_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x30, Zacas_amocas_w_cg_cp_rs2_b23_not_equal, Zacas_amocas_w_cg_cp_rs2_b23_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x24, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x2) # load rd compare value: x2 = 0x00000000be4de47e
   RVTEST_TESTDATA_LOAD_INT(x28, x17) # load value in memory: x17 = 0x00000000be4de47e
   RVTEST_TESTDATA_LOAD_INT(x28, x24) # load rs2: x24 = 0x0000000021c70762
   LA(x15, scratch) # load base address into rs1
@@ -1496,6 +1603,7 @@ Zacas_amocas_w_cg_cp_rs2_b24_equal:
   RVTEST_SIGUPD(x6, x8, x7, x15, Zacas_amocas_w_cg_cp_rs2_b24_equal, Zacas_amocas_w_cg_cp_rs2_b24_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x24, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x12) # load rd compare value: x12 = 0x00000000a4cefebc
   RVTEST_TESTDATA_LOAD_INT(x28, x1) # load value in memory: x1 = 0x00000000b96d7e32
   RVTEST_TESTDATA_LOAD_INT(x28, x24) # load rs2: x24 = 0x000000001debc09f
   LA(x16, scratch) # load base address into rs1
@@ -1509,6 +1617,7 @@ Zacas_amocas_w_cg_cp_rs2_b24_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x16, Zacas_amocas_w_cg_cp_rs2_b24_not_equal, Zacas_amocas_w_cg_cp_rs2_b24_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x25, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x9) # load rd compare value: x9 = 0x00000000a1a5f156
   RVTEST_TESTDATA_LOAD_INT(x28, x24) # load value in memory: x24 = 0x00000000a1a5f156
   RVTEST_TESTDATA_LOAD_INT(x28, x25) # load rs2: x25 = 0x000000001508bb45
   LA(x13, scratch) # load base address into rs1
@@ -1522,6 +1631,7 @@ Zacas_amocas_w_cg_cp_rs2_b25_equal:
   RVTEST_SIGUPD(x6, x8, x7, x13, Zacas_amocas_w_cg_cp_rs2_b25_equal, Zacas_amocas_w_cg_cp_rs2_b25_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x25, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x22) # load rd compare value: x22 = 0x000000005cdf0412
   RVTEST_TESTDATA_LOAD_INT(x28, x24) # load value in memory: x24 = 0x00000000b6cffdc6
   RVTEST_TESTDATA_LOAD_INT(x28, x25) # load rs2: x25 = 0x00000000919bd39a
   LA(x5, scratch) # load base address into rs1
@@ -1535,6 +1645,7 @@ Zacas_amocas_w_cg_cp_rs2_b25_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x5, Zacas_amocas_w_cg_cp_rs2_b25_not_equal, Zacas_amocas_w_cg_cp_rs2_b25_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x26, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x2) # load rd compare value: x2 = 0x00000000effd3c3d
   RVTEST_TESTDATA_LOAD_INT(x28, x5) # load value in memory: x5 = 0x00000000effd3c3d
   RVTEST_TESTDATA_LOAD_INT(x28, x26) # load rs2: x26 = 0x0000000075c393fb
   LA(x10, scratch) # load base address into rs1
@@ -1548,6 +1659,7 @@ Zacas_amocas_w_cg_cp_rs2_b26_equal:
   RVTEST_SIGUPD(x6, x8, x7, x10, Zacas_amocas_w_cg_cp_rs2_b26_equal, Zacas_amocas_w_cg_cp_rs2_b26_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x26, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x21) # load rd compare value: x21 = 0x00000000d2c4cd8c
   RVTEST_TESTDATA_LOAD_INT(x28, x15) # load value in memory: x15 = 0x000000001c2e183e
   RVTEST_TESTDATA_LOAD_INT(x28, x26) # load rs2: x26 = 0x00000000c80066c2
   LA(x30, scratch) # load base address into rs1
@@ -1561,6 +1673,7 @@ Zacas_amocas_w_cg_cp_rs2_b26_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x30, Zacas_amocas_w_cg_cp_rs2_b26_not_equal, Zacas_amocas_w_cg_cp_rs2_b26_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x27, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x24) # load rd compare value: x24 = 0x00000000b102eaf1
   RVTEST_TESTDATA_LOAD_INT(x28, x16) # load value in memory: x16 = 0x00000000b102eaf1
   RVTEST_TESTDATA_LOAD_INT(x28, x27) # load rs2: x27 = 0x00000000bc0e5884
   LA(x4, scratch) # load base address into rs1
@@ -1574,6 +1687,7 @@ Zacas_amocas_w_cg_cp_rs2_b27_equal:
   RVTEST_SIGUPD(x6, x8, x7, x4, Zacas_amocas_w_cg_cp_rs2_b27_equal, Zacas_amocas_w_cg_cp_rs2_b27_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x27, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x28, x20) # load rd compare value: x20 = 0x000000006fb1956b
   RVTEST_TESTDATA_LOAD_INT(x28, x4) # load value in memory: x4 = 0x00000000d050b55b
   RVTEST_TESTDATA_LOAD_INT(x28, x27) # load rs2: x27 = 0x000000008c64f1aa
   LA(x13, scratch) # load base address into rs1
@@ -1588,6 +1702,7 @@ Zacas_amocas_w_cg_cp_rs2_b27_not_equal:
 
   mv x29, x28 # switch data pointer register to avoid conflict with test
 # Testcase cp_rs2 (Test source rs2 = x28, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x29, x13) # load rd compare value: x13 = 0x00000000e8894296
   RVTEST_TESTDATA_LOAD_INT(x29, x19) # load value in memory: x19 = 0x00000000e8894296
   RVTEST_TESTDATA_LOAD_INT(x29, x28) # load rs2: x28 = 0x00000000042f1cf8
   LA(x18, scratch) # load base address into rs1
@@ -1601,6 +1716,7 @@ Zacas_amocas_w_cg_cp_rs2_b28_equal:
   RVTEST_SIGUPD(x6, x8, x7, x18, Zacas_amocas_w_cg_cp_rs2_b28_equal, Zacas_amocas_w_cg_cp_rs2_b28_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x28, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x29, x26) # load rd compare value: x26 = 0x000000001bfcd829
   RVTEST_TESTDATA_LOAD_INT(x29, x18) # load value in memory: x18 = 0x00000000f259fe2b
   RVTEST_TESTDATA_LOAD_INT(x29, x28) # load rs2: x28 = 0x000000005be58383
   LA(x15, scratch) # load base address into rs1
@@ -1615,6 +1731,7 @@ Zacas_amocas_w_cg_cp_rs2_b28_not_equal:
 
   mv x15, x29 # switch data pointer register to avoid conflict with test
 # Testcase cp_rs2 (Test source rs2 = x29, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x12) # load rd compare value: x12 = 0x000000009ad5244a
   RVTEST_TESTDATA_LOAD_INT(x15, x27) # load value in memory: x27 = 0x000000009ad5244a
   RVTEST_TESTDATA_LOAD_INT(x15, x29) # load rs2: x29 = 0x0000000060ea4a62
   LA(x9, scratch) # load base address into rs1
@@ -1628,6 +1745,7 @@ Zacas_amocas_w_cg_cp_rs2_b29_equal:
   RVTEST_SIGUPD(x6, x8, x7, x9, Zacas_amocas_w_cg_cp_rs2_b29_equal, Zacas_amocas_w_cg_cp_rs2_b29_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x29, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x31) # load rd compare value: x31 = 0x000000005097d0e2
   RVTEST_TESTDATA_LOAD_INT(x15, x19) # load value in memory: x19 = 0x00000000cfac4d7a
   RVTEST_TESTDATA_LOAD_INT(x15, x29) # load rs2: x29 = 0x00000000420ed58e
   LA(x14, scratch) # load base address into rs1
@@ -1641,6 +1759,7 @@ Zacas_amocas_w_cg_cp_rs2_b29_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x14, Zacas_amocas_w_cg_cp_rs2_b29_not_equal, Zacas_amocas_w_cg_cp_rs2_b29_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x30, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x4) # load rd compare value: x4 = 0x000000006fe6aa73
   RVTEST_TESTDATA_LOAD_INT(x15, x1) # load value in memory: x1 = 0x000000006fe6aa73
   RVTEST_TESTDATA_LOAD_INT(x15, x30) # load rs2: x30 = 0x00000000b171535b
   LA(x3, scratch) # load base address into rs1
@@ -1654,6 +1773,7 @@ Zacas_amocas_w_cg_cp_rs2_b30_equal:
   RVTEST_SIGUPD(x6, x8, x7, x3, Zacas_amocas_w_cg_cp_rs2_b30_equal, Zacas_amocas_w_cg_cp_rs2_b30_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x30, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x9) # load rd compare value: x9 = 0x00000000b6b83c74
   RVTEST_TESTDATA_LOAD_INT(x15, x18) # load value in memory: x18 = 0x000000009052838b
   RVTEST_TESTDATA_LOAD_INT(x15, x30) # load rs2: x30 = 0x00000000920ef9f4
   LA(x14, scratch) # load base address into rs1
@@ -1667,6 +1787,7 @@ Zacas_amocas_w_cg_cp_rs2_b30_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x14, Zacas_amocas_w_cg_cp_rs2_b30_not_equal, Zacas_amocas_w_cg_cp_rs2_b30_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x31, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x29) # load rd compare value: x29 = 0x0000000094a8e5ef
   RVTEST_TESTDATA_LOAD_INT(x15, x14) # load value in memory: x14 = 0x0000000094a8e5ef
   RVTEST_TESTDATA_LOAD_INT(x15, x31) # load rs2: x31 = 0x000000001705fb6a
   LA(x25, scratch) # load base address into rs1
@@ -1680,6 +1801,7 @@ Zacas_amocas_w_cg_cp_rs2_b31_equal:
   RVTEST_SIGUPD(x6, x8, x7, x25, Zacas_amocas_w_cg_cp_rs2_b31_equal, Zacas_amocas_w_cg_cp_rs2_b31_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x31, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x2) # load rd compare value: x2 = 0x00000000aa951675
   RVTEST_TESTDATA_LOAD_INT(x15, x21) # load value in memory: x21 = 0x000000006dcc574f
   RVTEST_TESTDATA_LOAD_INT(x15, x31) # load rs2: x31 = 0x000000008631068a
   LA(x28, scratch) # load base address into rs1
@@ -1723,6 +1845,7 @@ Zacas_amocas_w_cg_cp_rd_b0_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x23, Zacas_amocas_w_cg_cp_rd_b0_not_equal, Zacas_amocas_w_cg_cp_rd_b0_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x1, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x1) # load rd compare value: x1 = 0x00000000d6e34586
   RVTEST_TESTDATA_LOAD_INT(x15, x18) # load value in memory: x18 = 0x00000000d6e34586
   RVTEST_TESTDATA_LOAD_INT(x15, x12) # load rs2: x12 = 0x000000008d5e2e05
   LA(x2, scratch) # load base address into rs1
@@ -1736,6 +1859,7 @@ Zacas_amocas_w_cg_cp_rd_b1_equal:
   RVTEST_SIGUPD(x6, x8, x7, x2, Zacas_amocas_w_cg_cp_rd_b1_equal, Zacas_amocas_w_cg_cp_rd_b1_equal_str)
 
 # Testcase cp_rd (Test destination rd = x1, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x1) # load rd compare value: x1 = 0x000000006c2950fe
   RVTEST_TESTDATA_LOAD_INT(x15, x13) # load value in memory: x13 = 0x00000000ca79b6e8
   RVTEST_TESTDATA_LOAD_INT(x15, x25) # load rs2: x25 = 0x0000000049fdb31d
   LA(x10, scratch) # load base address into rs1
@@ -1749,6 +1873,7 @@ Zacas_amocas_w_cg_cp_rd_b1_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x10, Zacas_amocas_w_cg_cp_rd_b1_not_equal, Zacas_amocas_w_cg_cp_rd_b1_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x2, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x2) # load rd compare value: x2 = 0x00000000c3ff0de0
   RVTEST_TESTDATA_LOAD_INT(x15, x22) # load value in memory: x22 = 0x00000000c3ff0de0
   RVTEST_TESTDATA_LOAD_INT(x15, x29) # load rs2: x29 = 0x00000000522001a7
   LA(x30, scratch) # load base address into rs1
@@ -1762,6 +1887,7 @@ Zacas_amocas_w_cg_cp_rd_b2_equal:
   RVTEST_SIGUPD(x6, x8, x7, x30, Zacas_amocas_w_cg_cp_rd_b2_equal, Zacas_amocas_w_cg_cp_rd_b2_equal_str)
 
 # Testcase cp_rd (Test destination rd = x2, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x2) # load rd compare value: x2 = 0x00000000e9dae6a3
   RVTEST_TESTDATA_LOAD_INT(x15, x1) # load value in memory: x1 = 0x00000000a40024e5
   RVTEST_TESTDATA_LOAD_INT(x15, x20) # load rs2: x20 = 0x0000000087b5c092
   LA(x9, scratch) # load base address into rs1
@@ -1775,6 +1901,7 @@ Zacas_amocas_w_cg_cp_rd_b2_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x9, Zacas_amocas_w_cg_cp_rd_b2_not_equal, Zacas_amocas_w_cg_cp_rd_b2_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x3, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x3) # load rd compare value: x3 = 0x00000000c7f326ef
   RVTEST_TESTDATA_LOAD_INT(x15, x13) # load value in memory: x13 = 0x00000000c7f326ef
   RVTEST_TESTDATA_LOAD_INT(x15, x19) # load rs2: x19 = 0x00000000ab24373f
   LA(x22, scratch) # load base address into rs1
@@ -1788,6 +1915,7 @@ Zacas_amocas_w_cg_cp_rd_b3_equal:
   RVTEST_SIGUPD(x6, x8, x7, x22, Zacas_amocas_w_cg_cp_rd_b3_equal, Zacas_amocas_w_cg_cp_rd_b3_equal_str)
 
 # Testcase cp_rd (Test destination rd = x3, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x3) # load rd compare value: x3 = 0x000000006accb197
   RVTEST_TESTDATA_LOAD_INT(x15, x13) # load value in memory: x13 = 0x00000000b5cc81b1
   RVTEST_TESTDATA_LOAD_INT(x15, x28) # load rs2: x28 = 0x0000000025b3c30e
   LA(x16, scratch) # load base address into rs1
@@ -1801,6 +1929,7 @@ Zacas_amocas_w_cg_cp_rd_b3_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x16, Zacas_amocas_w_cg_cp_rd_b3_not_equal, Zacas_amocas_w_cg_cp_rd_b3_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x4, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x4) # load rd compare value: x4 = 0x000000008f17f15c
   RVTEST_TESTDATA_LOAD_INT(x15, x10) # load value in memory: x10 = 0x000000008f17f15c
   RVTEST_TESTDATA_LOAD_INT(x15, x9) # load rs2: x9 = 0x00000000848170bb
   LA(x25, scratch) # load base address into rs1
@@ -1814,6 +1943,7 @@ Zacas_amocas_w_cg_cp_rd_b4_equal:
   RVTEST_SIGUPD(x6, x8, x7, x25, Zacas_amocas_w_cg_cp_rd_b4_equal, Zacas_amocas_w_cg_cp_rd_b4_equal_str)
 
 # Testcase cp_rd (Test destination rd = x4, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x4) # load rd compare value: x4 = 0x00000000c004d0f3
   RVTEST_TESTDATA_LOAD_INT(x15, x25) # load value in memory: x25 = 0x00000000ff5e8bb0
   RVTEST_TESTDATA_LOAD_INT(x15, x11) # load rs2: x11 = 0x0000000053c3f6bc
   LA(x19, scratch) # load base address into rs1
@@ -1827,6 +1957,7 @@ Zacas_amocas_w_cg_cp_rd_b4_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x19, Zacas_amocas_w_cg_cp_rd_b4_not_equal, Zacas_amocas_w_cg_cp_rd_b4_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x5, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x5) # load rd compare value: x5 = 0x00000000dacbee00
   RVTEST_TESTDATA_LOAD_INT(x15, x22) # load value in memory: x22 = 0x00000000dacbee00
   RVTEST_TESTDATA_LOAD_INT(x15, x3) # load rs2: x3 = 0x0000000019830e86
   LA(x30, scratch) # load base address into rs1
@@ -1840,6 +1971,7 @@ Zacas_amocas_w_cg_cp_rd_b5_equal:
   RVTEST_SIGUPD(x6, x8, x7, x30, Zacas_amocas_w_cg_cp_rd_b5_equal, Zacas_amocas_w_cg_cp_rd_b5_equal_str)
 
 # Testcase cp_rd (Test destination rd = x5, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x5) # load rd compare value: x5 = 0x000000008042963b
   RVTEST_TESTDATA_LOAD_INT(x15, x29) # load value in memory: x29 = 0x00000000b06f9892
   RVTEST_TESTDATA_LOAD_INT(x15, x4) # load rs2: x4 = 0x00000000522d21ae
   LA(x21, scratch) # load base address into rs1
@@ -1854,6 +1986,7 @@ Zacas_amocas_w_cg_cp_rd_b5_not_equal:
 
   mv x26, x6 # switch signature pointer register to avoid conflict with test
 # Testcase cp_rd (Test destination rd = x6, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x6) # load rd compare value: x6 = 0x00000000cfd6e8b2
   RVTEST_TESTDATA_LOAD_INT(x15, x5) # load value in memory: x5 = 0x00000000cfd6e8b2
   RVTEST_TESTDATA_LOAD_INT(x15, x20) # load rs2: x20 = 0x000000001b98c6b9
   LA(x21, scratch) # load base address into rs1
@@ -1867,6 +2000,7 @@ Zacas_amocas_w_cg_cp_rd_b6_equal:
   RVTEST_SIGUPD(x26, x8, x7, x21, Zacas_amocas_w_cg_cp_rd_b6_equal, Zacas_amocas_w_cg_cp_rd_b6_equal_str)
 
 # Testcase cp_rd (Test destination rd = x6, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x6) # load rd compare value: x6 = 0x00000000afb07251
   RVTEST_TESTDATA_LOAD_INT(x15, x3) # load value in memory: x3 = 0x000000007f288fc3
   RVTEST_TESTDATA_LOAD_INT(x15, x16) # load rs2: x16 = 0x00000000728f3d74
   LA(x18, scratch) # load base address into rs1
@@ -1882,6 +2016,7 @@ Zacas_amocas_w_cg_cp_rd_b6_not_equal:
   mv x13, x7 # switch temp register to avoid conflict with test
   mv x14, x8 # switch link pointer register to avoid conflict with test
 # Testcase cp_rd (Test destination rd = x7, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x7) # load rd compare value: x7 = 0x00000000b3849b55
   RVTEST_TESTDATA_LOAD_INT(x15, x3) # load value in memory: x3 = 0x00000000b3849b55
   RVTEST_TESTDATA_LOAD_INT(x15, x31) # load rs2: x31 = 0x00000000d4842674
   LA(x29, scratch) # load base address into rs1
@@ -1895,6 +2030,7 @@ Zacas_amocas_w_cg_cp_rd_b7_equal:
   RVTEST_SIGUPD(x26, x14, x13, x29, Zacas_amocas_w_cg_cp_rd_b7_equal, Zacas_amocas_w_cg_cp_rd_b7_equal_str)
 
 # Testcase cp_rd (Test destination rd = x7, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x7) # load rd compare value: x7 = 0x00000000a2e175be
   RVTEST_TESTDATA_LOAD_INT(x15, x31) # load value in memory: x31 = 0x000000005a38ca6c
   RVTEST_TESTDATA_LOAD_INT(x15, x9) # load rs2: x9 = 0x00000000cb42e73e
   LA(x25, scratch) # load base address into rs1
@@ -1908,6 +2044,7 @@ Zacas_amocas_w_cg_cp_rd_b7_not_equal:
   RVTEST_SIGUPD(x26, x14, x13, x25, Zacas_amocas_w_cg_cp_rd_b7_not_equal, Zacas_amocas_w_cg_cp_rd_b7_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x8, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x8) # load rd compare value: x8 = 0x000000009301493e
   RVTEST_TESTDATA_LOAD_INT(x15, x1) # load value in memory: x1 = 0x000000009301493e
   RVTEST_TESTDATA_LOAD_INT(x15, x20) # load rs2: x20 = 0x00000000ed8d7433
   LA(x23, scratch) # load base address into rs1
@@ -1921,6 +2058,7 @@ Zacas_amocas_w_cg_cp_rd_b8_equal:
   RVTEST_SIGUPD(x26, x14, x13, x23, Zacas_amocas_w_cg_cp_rd_b8_equal, Zacas_amocas_w_cg_cp_rd_b8_equal_str)
 
 # Testcase cp_rd (Test destination rd = x8, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x8) # load rd compare value: x8 = 0x00000000625098bd
   RVTEST_TESTDATA_LOAD_INT(x15, x11) # load value in memory: x11 = 0x000000008efa1d8f
   RVTEST_TESTDATA_LOAD_INT(x15, x18) # load rs2: x18 = 0x0000000055ea3982
   LA(x25, scratch) # load base address into rs1
@@ -1934,6 +2072,7 @@ Zacas_amocas_w_cg_cp_rd_b8_not_equal:
   RVTEST_SIGUPD(x26, x14, x13, x25, Zacas_amocas_w_cg_cp_rd_b8_not_equal, Zacas_amocas_w_cg_cp_rd_b8_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x9, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x9) # load rd compare value: x9 = 0x000000003b50cc74
   RVTEST_TESTDATA_LOAD_INT(x15, x10) # load value in memory: x10 = 0x000000003b50cc74
   RVTEST_TESTDATA_LOAD_INT(x15, x20) # load rs2: x20 = 0x00000000df49096b
   LA(x30, scratch) # load base address into rs1
@@ -1947,6 +2086,7 @@ Zacas_amocas_w_cg_cp_rd_b9_equal:
   RVTEST_SIGUPD(x26, x14, x13, x30, Zacas_amocas_w_cg_cp_rd_b9_equal, Zacas_amocas_w_cg_cp_rd_b9_equal_str)
 
 # Testcase cp_rd (Test destination rd = x9, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x9) # load rd compare value: x9 = 0x000000008a74865c
   RVTEST_TESTDATA_LOAD_INT(x15, x10) # load value in memory: x10 = 0x0000000053999bd6
   RVTEST_TESTDATA_LOAD_INT(x15, x4) # load rs2: x4 = 0x0000000011c2ccdb
   LA(x8, scratch) # load base address into rs1
@@ -1960,6 +2100,7 @@ Zacas_amocas_w_cg_cp_rd_b9_not_equal:
   RVTEST_SIGUPD(x26, x14, x13, x8, Zacas_amocas_w_cg_cp_rd_b9_not_equal, Zacas_amocas_w_cg_cp_rd_b9_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x10, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x10) # load rd compare value: x10 = 0x0000000015680d94
   RVTEST_TESTDATA_LOAD_INT(x15, x27) # load value in memory: x27 = 0x0000000015680d94
   RVTEST_TESTDATA_LOAD_INT(x15, x30) # load rs2: x30 = 0x000000007dd4aebe
   LA(x6, scratch) # load base address into rs1
@@ -1973,6 +2114,7 @@ Zacas_amocas_w_cg_cp_rd_b10_equal:
   RVTEST_SIGUPD(x26, x14, x13, x6, Zacas_amocas_w_cg_cp_rd_b10_equal, Zacas_amocas_w_cg_cp_rd_b10_equal_str)
 
 # Testcase cp_rd (Test destination rd = x10, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x10) # load rd compare value: x10 = 0x00000000f0ad8501
   RVTEST_TESTDATA_LOAD_INT(x15, x4) # load value in memory: x4 = 0x00000000aa6f1d34
   RVTEST_TESTDATA_LOAD_INT(x15, x19) # load rs2: x19 = 0x0000000050285057
   LA(x29, scratch) # load base address into rs1
@@ -1986,6 +2128,7 @@ Zacas_amocas_w_cg_cp_rd_b10_not_equal:
   RVTEST_SIGUPD(x26, x14, x13, x29, Zacas_amocas_w_cg_cp_rd_b10_not_equal, Zacas_amocas_w_cg_cp_rd_b10_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x11, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x11) # load rd compare value: x11 = 0x00000000238016f7
   RVTEST_TESTDATA_LOAD_INT(x15, x7) # load value in memory: x7 = 0x00000000238016f7
   RVTEST_TESTDATA_LOAD_INT(x15, x8) # load rs2: x8 = 0x00000000583c8fac
   LA(x4, scratch) # load base address into rs1
@@ -1999,6 +2142,7 @@ Zacas_amocas_w_cg_cp_rd_b11_equal:
   RVTEST_SIGUPD(x26, x14, x13, x4, Zacas_amocas_w_cg_cp_rd_b11_equal, Zacas_amocas_w_cg_cp_rd_b11_equal_str)
 
 # Testcase cp_rd (Test destination rd = x11, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x11) # load rd compare value: x11 = 0x000000005300b1b2
   RVTEST_TESTDATA_LOAD_INT(x15, x29) # load value in memory: x29 = 0x00000000cbe48d8d
   RVTEST_TESTDATA_LOAD_INT(x15, x1) # load rs2: x1 = 0x000000007a073099
   LA(x6, scratch) # load base address into rs1
@@ -2012,6 +2156,7 @@ Zacas_amocas_w_cg_cp_rd_b11_not_equal:
   RVTEST_SIGUPD(x26, x14, x13, x6, Zacas_amocas_w_cg_cp_rd_b11_not_equal, Zacas_amocas_w_cg_cp_rd_b11_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x12, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x12) # load rd compare value: x12 = 0x000000000e10721a
   RVTEST_TESTDATA_LOAD_INT(x15, x22) # load value in memory: x22 = 0x000000000e10721a
   RVTEST_TESTDATA_LOAD_INT(x15, x1) # load rs2: x1 = 0x00000000594d3170
   LA(x27, scratch) # load base address into rs1
@@ -2025,6 +2170,7 @@ Zacas_amocas_w_cg_cp_rd_b12_equal:
   RVTEST_SIGUPD(x26, x14, x13, x27, Zacas_amocas_w_cg_cp_rd_b12_equal, Zacas_amocas_w_cg_cp_rd_b12_equal_str)
 
 # Testcase cp_rd (Test destination rd = x12, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x12) # load rd compare value: x12 = 0x000000001c196d2b
   RVTEST_TESTDATA_LOAD_INT(x15, x3) # load value in memory: x3 = 0x00000000c658b92f
   RVTEST_TESTDATA_LOAD_INT(x15, x29) # load rs2: x29 = 0x00000000f18c8384
   LA(x27, scratch) # load base address into rs1
@@ -2040,6 +2186,7 @@ Zacas_amocas_w_cg_cp_rd_b12_not_equal:
   mv x4, x13 # switch temp register to avoid conflict with test
   mv x5, x14 # switch link pointer register to avoid conflict with test
 # Testcase cp_rd (Test destination rd = x13, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x13) # load rd compare value: x13 = 0x00000000d8acd1a6
   RVTEST_TESTDATA_LOAD_INT(x15, x21) # load value in memory: x21 = 0x00000000d8acd1a6
   RVTEST_TESTDATA_LOAD_INT(x15, x12) # load rs2: x12 = 0x00000000c4594ae3
   LA(x1, scratch) # load base address into rs1
@@ -2053,6 +2200,7 @@ Zacas_amocas_w_cg_cp_rd_b13_equal:
   RVTEST_SIGUPD(x26, x5, x4, x1, Zacas_amocas_w_cg_cp_rd_b13_equal, Zacas_amocas_w_cg_cp_rd_b13_equal_str)
 
 # Testcase cp_rd (Test destination rd = x13, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x13) # load rd compare value: x13 = 0x00000000a8e327c0
   RVTEST_TESTDATA_LOAD_INT(x15, x7) # load value in memory: x7 = 0x0000000058dfa105
   RVTEST_TESTDATA_LOAD_INT(x15, x19) # load rs2: x19 = 0x000000002de2ff7f
   LA(x20, scratch) # load base address into rs1
@@ -2066,6 +2214,7 @@ Zacas_amocas_w_cg_cp_rd_b13_not_equal:
   RVTEST_SIGUPD(x26, x5, x4, x20, Zacas_amocas_w_cg_cp_rd_b13_not_equal, Zacas_amocas_w_cg_cp_rd_b13_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x14, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x14) # load rd compare value: x14 = 0x00000000860357f5
   RVTEST_TESTDATA_LOAD_INT(x15, x19) # load value in memory: x19 = 0x00000000860357f5
   RVTEST_TESTDATA_LOAD_INT(x15, x30) # load rs2: x30 = 0x00000000d9b03afe
   LA(x10, scratch) # load base address into rs1
@@ -2079,6 +2228,7 @@ Zacas_amocas_w_cg_cp_rd_b14_equal:
   RVTEST_SIGUPD(x26, x5, x4, x10, Zacas_amocas_w_cg_cp_rd_b14_equal, Zacas_amocas_w_cg_cp_rd_b14_equal_str)
 
 # Testcase cp_rd (Test destination rd = x14, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x15, x14) # load rd compare value: x14 = 0x00000000e1afbf7a
   RVTEST_TESTDATA_LOAD_INT(x15, x28) # load value in memory: x28 = 0x00000000485ee413
   RVTEST_TESTDATA_LOAD_INT(x15, x12) # load rs2: x12 = 0x00000000f5cb62d5
   LA(x6, scratch) # load base address into rs1
@@ -2093,6 +2243,7 @@ Zacas_amocas_w_cg_cp_rd_b14_not_equal:
 
   mv x1, x15 # switch data pointer register to avoid conflict with test
 # Testcase cp_rd (Test destination rd = x15, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x15) # load rd compare value: x15 = 0x000000004cf0591d
   RVTEST_TESTDATA_LOAD_INT(x1, x19) # load value in memory: x19 = 0x000000004cf0591d
   RVTEST_TESTDATA_LOAD_INT(x1, x9) # load rs2: x9 = 0x000000007f28e4d6
   LA(x27, scratch) # load base address into rs1
@@ -2106,6 +2257,7 @@ Zacas_amocas_w_cg_cp_rd_b15_equal:
   RVTEST_SIGUPD(x26, x5, x4, x27, Zacas_amocas_w_cg_cp_rd_b15_equal, Zacas_amocas_w_cg_cp_rd_b15_equal_str)
 
 # Testcase cp_rd (Test destination rd = x15, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x15) # load rd compare value: x15 = 0x000000007ef4ffd8
   RVTEST_TESTDATA_LOAD_INT(x1, x25) # load value in memory: x25 = 0x000000006862e75b
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load rs2: x14 = 0x00000000eae88d41
   LA(x22, scratch) # load base address into rs1
@@ -2119,6 +2271,7 @@ Zacas_amocas_w_cg_cp_rd_b15_not_equal:
   RVTEST_SIGUPD(x26, x5, x4, x22, Zacas_amocas_w_cg_cp_rd_b15_not_equal, Zacas_amocas_w_cg_cp_rd_b15_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x16, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x16) # load rd compare value: x16 = 0x00000000790957c6
   RVTEST_TESTDATA_LOAD_INT(x1, x21) # load value in memory: x21 = 0x00000000790957c6
   RVTEST_TESTDATA_LOAD_INT(x1, x22) # load rs2: x22 = 0x0000000072159ef6
   LA(x30, scratch) # load base address into rs1
@@ -2132,6 +2285,7 @@ Zacas_amocas_w_cg_cp_rd_b16_equal:
   RVTEST_SIGUPD(x26, x5, x4, x30, Zacas_amocas_w_cg_cp_rd_b16_equal, Zacas_amocas_w_cg_cp_rd_b16_equal_str)
 
 # Testcase cp_rd (Test destination rd = x16, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x16) # load rd compare value: x16 = 0x000000001c249807
   RVTEST_TESTDATA_LOAD_INT(x1, x25) # load value in memory: x25 = 0x00000000f9cd5e5f
   RVTEST_TESTDATA_LOAD_INT(x1, x30) # load rs2: x30 = 0x000000001ad8bf39
   LA(x3, scratch) # load base address into rs1
@@ -2145,6 +2299,7 @@ Zacas_amocas_w_cg_cp_rd_b16_not_equal:
   RVTEST_SIGUPD(x26, x5, x4, x3, Zacas_amocas_w_cg_cp_rd_b16_not_equal, Zacas_amocas_w_cg_cp_rd_b16_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x17, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x17) # load rd compare value: x17 = 0x00000000c47f5a46
   RVTEST_TESTDATA_LOAD_INT(x1, x11) # load value in memory: x11 = 0x00000000c47f5a46
   RVTEST_TESTDATA_LOAD_INT(x1, x0) # load rs2: x0 = 0x000000004879e492
   LA(x25, scratch) # load base address into rs1
@@ -2158,6 +2313,7 @@ Zacas_amocas_w_cg_cp_rd_b17_equal:
   RVTEST_SIGUPD(x26, x5, x4, x25, Zacas_amocas_w_cg_cp_rd_b17_equal, Zacas_amocas_w_cg_cp_rd_b17_equal_str)
 
 # Testcase cp_rd (Test destination rd = x17, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x17) # load rd compare value: x17 = 0x00000000ec2f58f2
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load value in memory: x13 = 0x00000000d6928f8e
   RVTEST_TESTDATA_LOAD_INT(x1, x15) # load rs2: x15 = 0x00000000f227e004
   LA(x11, scratch) # load base address into rs1
@@ -2171,6 +2327,7 @@ Zacas_amocas_w_cg_cp_rd_b17_not_equal:
   RVTEST_SIGUPD(x26, x5, x4, x11, Zacas_amocas_w_cg_cp_rd_b17_not_equal, Zacas_amocas_w_cg_cp_rd_b17_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x18, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x18) # load rd compare value: x18 = 0x000000004a39ca34
   RVTEST_TESTDATA_LOAD_INT(x1, x10) # load value in memory: x10 = 0x000000004a39ca34
   RVTEST_TESTDATA_LOAD_INT(x1, x21) # load rs2: x21 = 0x0000000063233351
   LA(x2, scratch) # load base address into rs1
@@ -2184,6 +2341,7 @@ Zacas_amocas_w_cg_cp_rd_b18_equal:
   RVTEST_SIGUPD(x26, x5, x4, x2, Zacas_amocas_w_cg_cp_rd_b18_equal, Zacas_amocas_w_cg_cp_rd_b18_equal_str)
 
 # Testcase cp_rd (Test destination rd = x18, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x18) # load rd compare value: x18 = 0x000000008c92e5a3
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load value in memory: x6 = 0x00000000f5277d88
   RVTEST_TESTDATA_LOAD_INT(x1, x15) # load rs2: x15 = 0x000000008be65d23
   LA(x22, scratch) # load base address into rs1
@@ -2197,6 +2355,7 @@ Zacas_amocas_w_cg_cp_rd_b18_not_equal:
   RVTEST_SIGUPD(x26, x5, x4, x22, Zacas_amocas_w_cg_cp_rd_b18_not_equal, Zacas_amocas_w_cg_cp_rd_b18_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x19, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x19) # load rd compare value: x19 = 0x0000000090022404
   RVTEST_TESTDATA_LOAD_INT(x1, x31) # load value in memory: x31 = 0x0000000090022404
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load rs2: x14 = 0x00000000d2f3ffd4
   LA(x11, scratch) # load base address into rs1
@@ -2210,6 +2369,7 @@ Zacas_amocas_w_cg_cp_rd_b19_equal:
   RVTEST_SIGUPD(x26, x5, x4, x11, Zacas_amocas_w_cg_cp_rd_b19_equal, Zacas_amocas_w_cg_cp_rd_b19_equal_str)
 
 # Testcase cp_rd (Test destination rd = x19, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x19) # load rd compare value: x19 = 0x000000006af19230
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load value in memory: x6 = 0x00000000babe58f1
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load rs2: x14 = 0x00000000217b4c5d
   LA(x16, scratch) # load base address into rs1
@@ -2223,6 +2383,7 @@ Zacas_amocas_w_cg_cp_rd_b19_not_equal:
   RVTEST_SIGUPD(x26, x5, x4, x16, Zacas_amocas_w_cg_cp_rd_b19_not_equal, Zacas_amocas_w_cg_cp_rd_b19_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x20, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rd compare value: x20 = 0x000000009d015e6a
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load value in memory: x13 = 0x000000009d015e6a
   RVTEST_TESTDATA_LOAD_INT(x1, x12) # load rs2: x12 = 0x000000007aff4913
   LA(x16, scratch) # load base address into rs1
@@ -2236,6 +2397,7 @@ Zacas_amocas_w_cg_cp_rd_b20_equal:
   RVTEST_SIGUPD(x26, x5, x4, x16, Zacas_amocas_w_cg_cp_rd_b20_equal, Zacas_amocas_w_cg_cp_rd_b20_equal_str)
 
 # Testcase cp_rd (Test destination rd = x20, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rd compare value: x20 = 0x0000000019b4169f
   RVTEST_TESTDATA_LOAD_INT(x1, x28) # load value in memory: x28 = 0x0000000027f7132e
   RVTEST_TESTDATA_LOAD_INT(x1, x31) # load rs2: x31 = 0x00000000102bc516
   LA(x19, scratch) # load base address into rs1
@@ -2249,6 +2411,7 @@ Zacas_amocas_w_cg_cp_rd_b20_not_equal:
   RVTEST_SIGUPD(x26, x5, x4, x19, Zacas_amocas_w_cg_cp_rd_b20_not_equal, Zacas_amocas_w_cg_cp_rd_b20_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x21, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x21) # load rd compare value: x21 = 0x000000005f930393
   RVTEST_TESTDATA_LOAD_INT(x1, x27) # load value in memory: x27 = 0x000000005f930393
   RVTEST_TESTDATA_LOAD_INT(x1, x19) # load rs2: x19 = 0x00000000fda2afe6
   LA(x14, scratch) # load base address into rs1
@@ -2262,6 +2425,7 @@ Zacas_amocas_w_cg_cp_rd_b21_equal:
   RVTEST_SIGUPD(x26, x5, x4, x14, Zacas_amocas_w_cg_cp_rd_b21_equal, Zacas_amocas_w_cg_cp_rd_b21_equal_str)
 
 # Testcase cp_rd (Test destination rd = x21, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x21) # load rd compare value: x21 = 0x0000000079b6ce9b
   RVTEST_TESTDATA_LOAD_INT(x1, x7) # load value in memory: x7 = 0x0000000050d9f349
   RVTEST_TESTDATA_LOAD_INT(x1, x16) # load rs2: x16 = 0x0000000034477649
   LA(x31, scratch) # load base address into rs1
@@ -2275,6 +2439,7 @@ Zacas_amocas_w_cg_cp_rd_b21_not_equal:
   RVTEST_SIGUPD(x26, x5, x4, x31, Zacas_amocas_w_cg_cp_rd_b21_not_equal, Zacas_amocas_w_cg_cp_rd_b21_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x22, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x22) # load rd compare value: x22 = 0x00000000b9590ae0
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load value in memory: x14 = 0x00000000b9590ae0
   RVTEST_TESTDATA_LOAD_INT(x1, x7) # load rs2: x7 = 0x00000000e5bf0236
   LA(x16, scratch) # load base address into rs1
@@ -2288,6 +2453,7 @@ Zacas_amocas_w_cg_cp_rd_b22_equal:
   RVTEST_SIGUPD(x26, x5, x4, x16, Zacas_amocas_w_cg_cp_rd_b22_equal, Zacas_amocas_w_cg_cp_rd_b22_equal_str)
 
 # Testcase cp_rd (Test destination rd = x22, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x22) # load rd compare value: x22 = 0x000000000560abb4
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load value in memory: x6 = 0x00000000b6fcc608
   RVTEST_TESTDATA_LOAD_INT(x1, x25) # load rs2: x25 = 0x000000006003de25
   LA(x17, scratch) # load base address into rs1
@@ -2301,6 +2467,7 @@ Zacas_amocas_w_cg_cp_rd_b22_not_equal:
   RVTEST_SIGUPD(x26, x5, x4, x17, Zacas_amocas_w_cg_cp_rd_b22_not_equal, Zacas_amocas_w_cg_cp_rd_b22_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x23, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x23) # load rd compare value: x23 = 0x00000000db383518
   RVTEST_TESTDATA_LOAD_INT(x1, x9) # load value in memory: x9 = 0x00000000db383518
   RVTEST_TESTDATA_LOAD_INT(x1, x19) # load rs2: x19 = 0x00000000c0c49817
   LA(x3, scratch) # load base address into rs1
@@ -2314,6 +2481,7 @@ Zacas_amocas_w_cg_cp_rd_b23_equal:
   RVTEST_SIGUPD(x26, x5, x4, x3, Zacas_amocas_w_cg_cp_rd_b23_equal, Zacas_amocas_w_cg_cp_rd_b23_equal_str)
 
 # Testcase cp_rd (Test destination rd = x23, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x23) # load rd compare value: x23 = 0x000000005899e179
   RVTEST_TESTDATA_LOAD_INT(x1, x3) # load value in memory: x3 = 0x000000007c319a2b
   RVTEST_TESTDATA_LOAD_INT(x1, x0) # load rs2: x0 = 0x0000000017799c6d
   LA(x31, scratch) # load base address into rs1
@@ -2327,6 +2495,7 @@ Zacas_amocas_w_cg_cp_rd_b23_not_equal:
   RVTEST_SIGUPD(x26, x5, x4, x31, Zacas_amocas_w_cg_cp_rd_b23_not_equal, Zacas_amocas_w_cg_cp_rd_b23_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x24, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x24) # load rd compare value: x24 = 0x00000000cfce1aa3
   RVTEST_TESTDATA_LOAD_INT(x1, x31) # load value in memory: x31 = 0x00000000cfce1aa3
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load rs2: x13 = 0x000000008afc45b9
   LA(x6, scratch) # load base address into rs1
@@ -2340,6 +2509,7 @@ Zacas_amocas_w_cg_cp_rd_b24_equal:
   RVTEST_SIGUPD(x26, x5, x4, x6, Zacas_amocas_w_cg_cp_rd_b24_equal, Zacas_amocas_w_cg_cp_rd_b24_equal_str)
 
 # Testcase cp_rd (Test destination rd = x24, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x24) # load rd compare value: x24 = 0x00000000214ca299
   RVTEST_TESTDATA_LOAD_INT(x1, x7) # load value in memory: x7 = 0x0000000018bf5e52
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load rs2: x13 = 0x0000000099288ffa
   LA(x27, scratch) # load base address into rs1
@@ -2353,6 +2523,7 @@ Zacas_amocas_w_cg_cp_rd_b24_not_equal:
   RVTEST_SIGUPD(x26, x5, x4, x27, Zacas_amocas_w_cg_cp_rd_b24_not_equal, Zacas_amocas_w_cg_cp_rd_b24_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x25, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x25) # load rd compare value: x25 = 0x00000000225e1cd2
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load value in memory: x13 = 0x00000000225e1cd2
   RVTEST_TESTDATA_LOAD_INT(x1, x8) # load rs2: x8 = 0x00000000aba66973
   LA(x30, scratch) # load base address into rs1
@@ -2366,6 +2537,7 @@ Zacas_amocas_w_cg_cp_rd_b25_equal:
   RVTEST_SIGUPD(x26, x5, x4, x30, Zacas_amocas_w_cg_cp_rd_b25_equal, Zacas_amocas_w_cg_cp_rd_b25_equal_str)
 
 # Testcase cp_rd (Test destination rd = x25, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x25) # load rd compare value: x25 = 0x00000000f2615aa3
   RVTEST_TESTDATA_LOAD_INT(x1, x23) # load value in memory: x23 = 0x00000000e4efb0bf
   RVTEST_TESTDATA_LOAD_INT(x1, x30) # load rs2: x30 = 0x00000000702d4a82
   LA(x16, scratch) # load base address into rs1
@@ -2380,6 +2552,7 @@ Zacas_amocas_w_cg_cp_rd_b25_not_equal:
 
   mv x11, x26 # switch signature pointer register to avoid conflict with test
 # Testcase cp_rd (Test destination rd = x26, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x26) # load rd compare value: x26 = 0x0000000069266b77
   RVTEST_TESTDATA_LOAD_INT(x1, x8) # load value in memory: x8 = 0x0000000069266b77
   RVTEST_TESTDATA_LOAD_INT(x1, x3) # load rs2: x3 = 0x000000002e1d99eb
   LA(x22, scratch) # load base address into rs1
@@ -2393,6 +2566,7 @@ Zacas_amocas_w_cg_cp_rd_b26_equal:
   RVTEST_SIGUPD(x11, x5, x4, x22, Zacas_amocas_w_cg_cp_rd_b26_equal, Zacas_amocas_w_cg_cp_rd_b26_equal_str)
 
 # Testcase cp_rd (Test destination rd = x26, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x26) # load rd compare value: x26 = 0x000000007e8b786f
   RVTEST_TESTDATA_LOAD_INT(x1, x15) # load value in memory: x15 = 0x00000000384b7875
   RVTEST_TESTDATA_LOAD_INT(x1, x9) # load rs2: x9 = 0x0000000075eac200
   LA(x22, scratch) # load base address into rs1
@@ -2406,6 +2580,7 @@ Zacas_amocas_w_cg_cp_rd_b26_not_equal:
   RVTEST_SIGUPD(x11, x5, x4, x22, Zacas_amocas_w_cg_cp_rd_b26_not_equal, Zacas_amocas_w_cg_cp_rd_b26_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x27, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x27) # load rd compare value: x27 = 0x00000000e1365c2a
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load value in memory: x6 = 0x00000000e1365c2a
   RVTEST_TESTDATA_LOAD_INT(x1, x26) # load rs2: x26 = 0x00000000138feef2
   LA(x8, scratch) # load base address into rs1
@@ -2419,6 +2594,7 @@ Zacas_amocas_w_cg_cp_rd_b27_equal:
   RVTEST_SIGUPD(x11, x5, x4, x8, Zacas_amocas_w_cg_cp_rd_b27_equal, Zacas_amocas_w_cg_cp_rd_b27_equal_str)
 
 # Testcase cp_rd (Test destination rd = x27, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x27) # load rd compare value: x27 = 0x00000000e27b88aa
   RVTEST_TESTDATA_LOAD_INT(x1, x22) # load value in memory: x22 = 0x00000000a17a6a46
   RVTEST_TESTDATA_LOAD_INT(x1, x17) # load rs2: x17 = 0x00000000ad131e05
   LA(x19, scratch) # load base address into rs1
@@ -2432,6 +2608,7 @@ Zacas_amocas_w_cg_cp_rd_b27_not_equal:
   RVTEST_SIGUPD(x11, x5, x4, x19, Zacas_amocas_w_cg_cp_rd_b27_not_equal, Zacas_amocas_w_cg_cp_rd_b27_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x28, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rd compare value: x28 = 0x00000000adeb9c47
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load value in memory: x6 = 0x00000000adeb9c47
   RVTEST_TESTDATA_LOAD_INT(x1, x12) # load rs2: x12 = 0x00000000192cf1ba
   LA(x20, scratch) # load base address into rs1
@@ -2445,6 +2622,7 @@ Zacas_amocas_w_cg_cp_rd_b28_equal:
   RVTEST_SIGUPD(x11, x5, x4, x20, Zacas_amocas_w_cg_cp_rd_b28_equal, Zacas_amocas_w_cg_cp_rd_b28_equal_str)
 
 # Testcase cp_rd (Test destination rd = x28, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rd compare value: x28 = 0x00000000d2da4750
   RVTEST_TESTDATA_LOAD_INT(x1, x18) # load value in memory: x18 = 0x000000001b588ff7
   RVTEST_TESTDATA_LOAD_INT(x1, x23) # load rs2: x23 = 0x00000000bb7cbe78
   LA(x25, scratch) # load base address into rs1
@@ -2458,6 +2636,7 @@ Zacas_amocas_w_cg_cp_rd_b28_not_equal:
   RVTEST_SIGUPD(x11, x5, x4, x25, Zacas_amocas_w_cg_cp_rd_b28_not_equal, Zacas_amocas_w_cg_cp_rd_b28_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x29, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x29) # load rd compare value: x29 = 0x000000002a40cb61
   RVTEST_TESTDATA_LOAD_INT(x1, x12) # load value in memory: x12 = 0x000000002a40cb61
   RVTEST_TESTDATA_LOAD_INT(x1, x8) # load rs2: x8 = 0x000000000fc5cd1e
   LA(x20, scratch) # load base address into rs1
@@ -2471,6 +2650,7 @@ Zacas_amocas_w_cg_cp_rd_b29_equal:
   RVTEST_SIGUPD(x11, x5, x4, x20, Zacas_amocas_w_cg_cp_rd_b29_equal, Zacas_amocas_w_cg_cp_rd_b29_equal_str)
 
 # Testcase cp_rd (Test destination rd = x29, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x29) # load rd compare value: x29 = 0x000000006f0b7de9
   RVTEST_TESTDATA_LOAD_INT(x1, x31) # load value in memory: x31 = 0x000000000e49dc88
   RVTEST_TESTDATA_LOAD_INT(x1, x10) # load rs2: x10 = 0x0000000059d39b01
   LA(x18, scratch) # load base address into rs1
@@ -2484,6 +2664,7 @@ Zacas_amocas_w_cg_cp_rd_b29_not_equal:
   RVTEST_SIGUPD(x11, x5, x4, x18, Zacas_amocas_w_cg_cp_rd_b29_not_equal, Zacas_amocas_w_cg_cp_rd_b29_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x30, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x30) # load rd compare value: x30 = 0x000000009c994a82
   RVTEST_TESTDATA_LOAD_INT(x1, x10) # load value in memory: x10 = 0x000000009c994a82
   RVTEST_TESTDATA_LOAD_INT(x1, x27) # load rs2: x27 = 0x00000000be78931b
   LA(x21, scratch) # load base address into rs1
@@ -2497,6 +2678,7 @@ Zacas_amocas_w_cg_cp_rd_b30_equal:
   RVTEST_SIGUPD(x11, x5, x4, x21, Zacas_amocas_w_cg_cp_rd_b30_equal, Zacas_amocas_w_cg_cp_rd_b30_equal_str)
 
 # Testcase cp_rd (Test destination rd = x30, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x30) # load rd compare value: x30 = 0x000000005b72cc26
   RVTEST_TESTDATA_LOAD_INT(x1, x22) # load value in memory: x22 = 0x000000007a96ef97
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load rs2: x13 = 0x00000000722ee0b2
   LA(x15, scratch) # load base address into rs1
@@ -2510,6 +2692,7 @@ Zacas_amocas_w_cg_cp_rd_b30_not_equal:
   RVTEST_SIGUPD(x11, x5, x4, x15, Zacas_amocas_w_cg_cp_rd_b30_not_equal, Zacas_amocas_w_cg_cp_rd_b30_not_equal_str)
 
 # Testcase cp_rd (Test destination rd = x31, matching (rd_val == mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x31) # load rd compare value: x31 = 0x00000000346e7364
   RVTEST_TESTDATA_LOAD_INT(x1, x17) # load value in memory: x17 = 0x00000000346e7364
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load rs2: x13 = 0x00000000d701d09d
   LA(x30, scratch) # load base address into rs1
@@ -2523,6 +2706,7 @@ Zacas_amocas_w_cg_cp_rd_b31_equal:
   RVTEST_SIGUPD(x11, x5, x4, x30, Zacas_amocas_w_cg_cp_rd_b31_equal, Zacas_amocas_w_cg_cp_rd_b31_equal_str)
 
 # Testcase cp_rd (Test destination rd = x31, non-matching (rd_val != mem_val))
+  RVTEST_TESTDATA_LOAD_INT(x1, x31) # load rd compare value: x31 = 0x00000000f102be78
   RVTEST_TESTDATA_LOAD_INT(x1, x18) # load value in memory: x18 = 0x000000007d1246cd
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load rs2: x6 = 0x00000000dadfa95e
   LA(x28, scratch) # load base address into rs1
@@ -4757,255 +4941,377 @@ RVTEST_DATA_BEGIN
 
 // Test data
 .dword 0x000000004ffc9eb6
+.dword 0x000000004ffc9eb6
 .dword 0x00000000a05a7a33
+.dword 0x000000008a1d8aed
 .dword 0x00000000ff00fd95
 .dword 0x000000005f58e971
 .dword 0x00000000a73918b7
+.dword 0x00000000a73918b7
 .dword 0x000000004cdcba92
+.dword 0x000000007f4abe45
 .dword 0x000000006c982925
 .dword 0x000000007bc624fd
 .dword 0x00000000f6ad3329
+.dword 0x00000000f6ad3329
 .dword 0x0000000006ff2c16
+.dword 0x000000004bd34dad
 .dword 0x00000000c6a0f366
 .dword 0x00000000e26424c3
 .dword 0x000000005de6dea0
+.dword 0x000000005de6dea0
 .dword 0x000000001711f4d2
+.dword 0x00000000181a77a4
 .dword 0x00000000726baf91
 .dword 0x00000000a42e7e46
 .dword 0x000000003543d5ff
+.dword 0x000000003543d5ff
 .dword 0x00000000852cf4b5
+.dword 0x0000000078c1ff64
 .dword 0x000000003bca9813
 .dword 0x0000000004bef3f4
 .dword 0x0000000087d0bb55
+.dword 0x0000000087d0bb55
 .dword 0x000000006fbe5b74
+.dword 0x000000000f938295
 .dword 0x000000002906c7e7
 .dword 0x000000006bd6ab30
 .dword 0x0000000045c86b14
+.dword 0x0000000045c86b14
 .dword 0x00000000b997c936
+.dword 0x0000000014d3e5ff
 .dword 0x000000000d14fab2
 .dword 0x0000000076ad8f69
 .dword 0x00000000aeb1b3a2
+.dword 0x00000000aeb1b3a2
 .dword 0x000000005b52bd50
+.dword 0x0000000022dbffff
 .dword 0x00000000587ac726
 .dword 0x00000000d47b5863
 .dword 0x00000000df3be6ab
+.dword 0x00000000df3be6ab
 .dword 0x00000000f8237ec0
+.dword 0x000000007dfc586b
 .dword 0x0000000058a3c29b
 .dword 0x000000000ad3d73b
 .dword 0x0000000056ee66fa
+.dword 0x0000000056ee66fa
 .dword 0x00000000f073f8a2
+.dword 0x0000000083414d7c
 .dword 0x0000000032322776
 .dword 0x0000000053faa5d0
 .dword 0x0000000084b72a64
+.dword 0x0000000084b72a64
 .dword 0x00000000a0f054c1
+.dword 0x0000000072eab756
 .dword 0x00000000937c76d9
 .dword 0x000000007b56846a
 .dword 0x00000000354cb6ae
 .dword 0x00000000346f685b
+.dword 0x00000000257768fe
 .dword 0x00000000018899a6
 .dword 0x00000000a5ef20cc
 .dword 0x00000000bffeda35
+.dword 0x00000000bffeda35
 .dword 0x000000000cbd8f1e
+.dword 0x00000000c6a59de9
 .dword 0x00000000dac793c6
 .dword 0x00000000cb05efea
 .dword 0x00000000627e075a
+.dword 0x00000000627e075a
 .dword 0x00000000917e1f3a
+.dword 0x0000000084b2620d
 .dword 0x00000000f6e56fbe
 .dword 0x000000005435bce2
 .dword 0x00000000866c2c45
+.dword 0x00000000866c2c45
 .dword 0x00000000adb5330b
+.dword 0x00000000a9f01df4
 .dword 0x00000000abae2a0d
 .dword 0x00000000399061be
 .dword 0x00000000582c96c1
+.dword 0x00000000582c96c1
 .dword 0x00000000e8524c8c
+.dword 0x00000000e23703ef
 .dword 0x00000000d0d0ce74
 .dword 0x0000000014f28ef4
 .dword 0x00000000d465601f
 .dword 0x000000000f66fd14
+.dword 0x00000000785e2550
 .dword 0x00000000f035054e
 .dword 0x000000002bd8acb1
 .dword 0x000000007e090d3d
+.dword 0x000000007e090d3d
 .dword 0x00000000e44d6bb5
+.dword 0x00000000daaf0c88
 .dword 0x000000002fa54925
 .dword 0x00000000b8875162
 .dword 0x000000001be89d3e
+.dword 0x000000001be89d3e
 .dword 0x0000000001f6b985
+.dword 0x000000002823dfef
 .dword 0x00000000c9912fe7
 .dword 0x00000000a4d5116c
 .dword 0x000000004755077d
+.dword 0x000000004755077d
 .dword 0x000000004f4c2a47
+.dword 0x000000002eca0de0
 .dword 0x00000000dcef1a91
 .dword 0x000000000be4be86
 .dword 0x00000000af6b6460
+.dword 0x00000000af6b6460
 .dword 0x000000002de4f9fa
+.dword 0x00000000d6455b4a
 .dword 0x00000000262263c8
 .dword 0x000000002c0ca0c9
 .dword 0x00000000cb9d4eb2
+.dword 0x00000000cb9d4eb2
 .dword 0x000000001ceda7e0
+.dword 0x000000007d3dbd0c
 .dword 0x00000000f9da4cae
 .dword 0x00000000c20d2cfd
+.dword 0x00000000dc7ec8d5
 .dword 0x00000000dc7ec8d5
 .dword 0x00000000f15f5225
 .dword 0x000000008dc361fd
 .dword 0x00000000cb6dadf5
 .dword 0x0000000071d35cfc
+.dword 0x0000000071d35cfc
 .dword 0x00000000b9b36cd4
+.dword 0x0000000071e929eb
 .dword 0x000000005cbc5931
 .dword 0x0000000001c8efef
 .dword 0x00000000e01a8476
+.dword 0x00000000e01a8476
 .dword 0x0000000005035c34
+.dword 0x000000003db7c437
 .dword 0x0000000075276317
 .dword 0x0000000092865dec
 .dword 0x00000000a769f328
+.dword 0x00000000a769f328
 .dword 0x00000000fd07adce
+.dword 0x000000000c4dd600
 .dword 0x00000000dfa9c4d7
 .dword 0x00000000aa1a05af
 .dword 0x000000007c33a440
+.dword 0x000000007c33a440
 .dword 0x0000000085782b0a
+.dword 0x00000000aac1ba47
 .dword 0x000000009075d8c6
 .dword 0x00000000581df4d2
 .dword 0x00000000a77d5fe8
+.dword 0x00000000a77d5fe8
 .dword 0x0000000023b1ed93
+.dword 0x00000000f6350794
 .dword 0x000000007fe74641
 .dword 0x00000000fb58b964
+.dword 0x00000000e749a1ce
 .dword 0x00000000e749a1ce
 .dword 0x00000000a972ef64
 .dword 0x00000000d0055a9e
 .dword 0x000000000f3c0a10
 .dword 0x00000000b185629f
+.dword 0x00000000b185629f
 .dword 0x000000006d1aa8e3
+.dword 0x000000004273dd23
 .dword 0x00000000d17f48d2
 .dword 0x000000000981e070
 .dword 0x00000000d83b9bfb
+.dword 0x00000000d83b9bfb
 .dword 0x00000000126eab4c
+.dword 0x00000000d465db21
 .dword 0x000000007a1cf6b7
 .dword 0x000000005b9bed96
 .dword 0x00000000bd34b68d
+.dword 0x00000000bd34b68d
 .dword 0x00000000444cc2d2
+.dword 0x0000000070d95352
 .dword 0x00000000dbeade6c
 .dword 0x0000000061f08ccb
 .dword 0x00000000505de7cb
+.dword 0x00000000505de7cb
 .dword 0x000000007c8436ec
+.dword 0x000000005b4887b6
 .dword 0x00000000d29ff27b
 .dword 0x000000002da4e199
 .dword 0x00000000e10fa38f
+.dword 0x00000000e10fa38f
 .dword 0x00000000a66f401b
+.dword 0x0000000009b372c8
 .dword 0x000000000e65c3ed
 .dword 0x00000000bae87016
 .dword 0x00000000f49beb03
+.dword 0x00000000f49beb03
 .dword 0x0000000096eaf810
+.dword 0x000000004dee1585
 .dword 0x00000000745d5331
 .dword 0x0000000052db7da1
 .dword 0x00000000c4352d96
+.dword 0x00000000c4352d96
 .dword 0x00000000850fb30e
+.dword 0x00000000d093c73a
 .dword 0x00000000792b14bd
 .dword 0x00000000eccbc3d3
 .dword 0x00000000306f039b
+.dword 0x00000000306f039b
 .dword 0x00000000541bb67e
+.dword 0x000000002e070f88
 .dword 0x00000000fdf11d25
 .dword 0x000000003c5ade38
 .dword 0x00000000b40e737a
+.dword 0x00000000b40e737a
 .dword 0x00000000f3adc13b
+.dword 0x00000000bf0ce552
 .dword 0x00000000aa613e5d
 .dword 0x00000000aa4380fe
 .dword 0x0000000061f2dbba
+.dword 0x0000000061f2dbba
 .dword 0x00000000723883c1
+.dword 0x00000000981e18e4
 .dword 0x00000000141b1f57
 .dword 0x000000006a7df2b0
 .dword 0x0000000012c40312
+.dword 0x0000000012c40312
 .dword 0x00000000dbce53a8
+.dword 0x00000000e326bc08
 .dword 0x00000000e3ce7c1e
 .dword 0x00000000850e3b56
 .dword 0x00000000d015530f
+.dword 0x00000000d015530f
 .dword 0x00000000269bb8f8
+.dword 0x000000002a0366e5
 .dword 0x00000000aacfecec
 .dword 0x0000000001a2d481
 .dword 0x000000001a1e07ef
+.dword 0x000000001a1e07ef
 .dword 0x00000000c6c46f8b
+.dword 0x00000000367b6462
 .dword 0x0000000057a49263
 .dword 0x00000000678dc17e
 .dword 0x000000001cff4035
+.dword 0x000000001cff4035
 .dword 0x00000000a4f42b7f
+.dword 0x000000002ab0d0d3
 .dword 0x00000000a31275aa
 .dword 0x00000000299e4754
 .dword 0x0000000078ac69eb
+.dword 0x0000000078ac69eb
 .dword 0x00000000efdd2ca2
+.dword 0x0000000003839b36
 .dword 0x00000000074461fa
 .dword 0x00000000cc2863a6
 .dword 0x00000000fb57c386
+.dword 0x00000000fb57c386
 .dword 0x0000000040fd72a9
+.dword 0x000000007e4cf42a
 .dword 0x000000000a18316c
 .dword 0x000000009da6aa75
 .dword 0x0000000076de738b
+.dword 0x0000000076de738b
 .dword 0x00000000551274a3
+.dword 0x00000000770d352c
 .dword 0x00000000ec8ce1a3
 .dword 0x00000000ec8dbfef
 .dword 0x0000000062067f08
+.dword 0x0000000062067f08
 .dword 0x000000006a97c92a
+.dword 0x0000000049ef8140
 .dword 0x0000000040403d9f
 .dword 0x0000000099955ff9
 .dword 0x00000000ca961d07
+.dword 0x00000000ca961d07
 .dword 0x000000005bc0bdc6
+.dword 0x0000000019c52536
 .dword 0x00000000678c1f61
 .dword 0x000000003cbe5fa4
 .dword 0x00000000408878d0
+.dword 0x00000000408878d0
 .dword 0x000000002ef3c18c
+.dword 0x00000000ee69d061
 .dword 0x00000000ad51b420
 .dword 0x00000000dae4152a
 .dword 0x00000000f48ece8a
+.dword 0x00000000f48ece8a
 .dword 0x00000000609d9cfa
+.dword 0x00000000cebb1f8d
 .dword 0x00000000ef794004
 .dword 0x00000000270d88f1
 .dword 0x000000001cbeadfc
+.dword 0x000000001cbeadfc
 .dword 0x000000006401d72b
+.dword 0x00000000c38bc6cc
 .dword 0x00000000cb96557a
 .dword 0x000000009705d985
 .dword 0x000000000b751a67
+.dword 0x000000000b751a67
 .dword 0x0000000069b3b0a1
+.dword 0x000000008457f556
 .dword 0x00000000d3a3770c
 .dword 0x00000000feb7b05a
 .dword 0x000000007d3c8a1d
+.dword 0x000000007d3c8a1d
 .dword 0x00000000a427dbe3
+.dword 0x00000000479803e3
 .dword 0x00000000a9f502e9
 .dword 0x00000000743e7a5e
 .dword 0x000000000e3ed6e1
+.dword 0x000000000e3ed6e1
 .dword 0x0000000041a98612
+.dword 0x0000000047b76478
 .dword 0x00000000350609d8
 .dword 0x00000000af9361de
 .dword 0x00000000312fd0ee
+.dword 0x00000000312fd0ee
 .dword 0x00000000bdfb0b4c
+.dword 0x000000002a40bd55
 .dword 0x000000006b3cdcbf
 .dword 0x00000000cb60db2c
 .dword 0x00000000be4de47e
+.dword 0x00000000be4de47e
 .dword 0x0000000021c70762
+.dword 0x00000000a4cefebc
 .dword 0x00000000b96d7e32
 .dword 0x000000001debc09f
 .dword 0x00000000a1a5f156
+.dword 0x00000000a1a5f156
 .dword 0x000000001508bb45
+.dword 0x000000005cdf0412
 .dword 0x00000000b6cffdc6
 .dword 0x00000000919bd39a
 .dword 0x00000000effd3c3d
+.dword 0x00000000effd3c3d
 .dword 0x0000000075c393fb
+.dword 0x00000000d2c4cd8c
 .dword 0x000000001c2e183e
 .dword 0x00000000c80066c2
 .dword 0x00000000b102eaf1
+.dword 0x00000000b102eaf1
 .dword 0x00000000bc0e5884
+.dword 0x000000006fb1956b
 .dword 0x00000000d050b55b
 .dword 0x000000008c64f1aa
 .dword 0x00000000e8894296
+.dword 0x00000000e8894296
 .dword 0x00000000042f1cf8
+.dword 0x000000001bfcd829
 .dword 0x00000000f259fe2b
 .dword 0x000000005be58383
 .dword 0x000000009ad5244a
+.dword 0x000000009ad5244a
 .dword 0x0000000060ea4a62
+.dword 0x000000005097d0e2
 .dword 0x00000000cfac4d7a
 .dword 0x00000000420ed58e
 .dword 0x000000006fe6aa73
+.dword 0x000000006fe6aa73
 .dword 0x00000000b171535b
+.dword 0x00000000b6b83c74
 .dword 0x000000009052838b
 .dword 0x00000000920ef9f4
 .dword 0x0000000094a8e5ef
+.dword 0x0000000094a8e5ef
 .dword 0x000000001705fb6a
+.dword 0x00000000aa951675
 .dword 0x000000006dcc574f
 .dword 0x000000008631068a
 .dword 0x00000000d6331454
@@ -5013,127 +5319,189 @@ RVTEST_DATA_BEGIN
 .dword 0x000000000ff5b6d6
 .dword 0x00000000853515e3
 .dword 0x00000000d6e34586
+.dword 0x00000000d6e34586
 .dword 0x000000008d5e2e05
+.dword 0x000000006c2950fe
 .dword 0x00000000ca79b6e8
 .dword 0x0000000049fdb31d
 .dword 0x00000000c3ff0de0
+.dword 0x00000000c3ff0de0
 .dword 0x00000000522001a7
+.dword 0x00000000e9dae6a3
 .dword 0x00000000a40024e5
 .dword 0x0000000087b5c092
 .dword 0x00000000c7f326ef
+.dword 0x00000000c7f326ef
 .dword 0x00000000ab24373f
+.dword 0x000000006accb197
 .dword 0x00000000b5cc81b1
 .dword 0x0000000025b3c30e
 .dword 0x000000008f17f15c
+.dword 0x000000008f17f15c
 .dword 0x00000000848170bb
+.dword 0x00000000c004d0f3
 .dword 0x00000000ff5e8bb0
 .dword 0x0000000053c3f6bc
 .dword 0x00000000dacbee00
+.dword 0x00000000dacbee00
 .dword 0x0000000019830e86
+.dword 0x000000008042963b
 .dword 0x00000000b06f9892
 .dword 0x00000000522d21ae
 .dword 0x00000000cfd6e8b2
+.dword 0x00000000cfd6e8b2
 .dword 0x000000001b98c6b9
+.dword 0x00000000afb07251
 .dword 0x000000007f288fc3
 .dword 0x00000000728f3d74
 .dword 0x00000000b3849b55
+.dword 0x00000000b3849b55
 .dword 0x00000000d4842674
+.dword 0x00000000a2e175be
 .dword 0x000000005a38ca6c
 .dword 0x00000000cb42e73e
 .dword 0x000000009301493e
+.dword 0x000000009301493e
 .dword 0x00000000ed8d7433
+.dword 0x00000000625098bd
 .dword 0x000000008efa1d8f
 .dword 0x0000000055ea3982
 .dword 0x000000003b50cc74
+.dword 0x000000003b50cc74
 .dword 0x00000000df49096b
+.dword 0x000000008a74865c
 .dword 0x0000000053999bd6
 .dword 0x0000000011c2ccdb
 .dword 0x0000000015680d94
+.dword 0x0000000015680d94
 .dword 0x000000007dd4aebe
+.dword 0x00000000f0ad8501
 .dword 0x00000000aa6f1d34
 .dword 0x0000000050285057
 .dword 0x00000000238016f7
+.dword 0x00000000238016f7
 .dword 0x00000000583c8fac
+.dword 0x000000005300b1b2
 .dword 0x00000000cbe48d8d
 .dword 0x000000007a073099
 .dword 0x000000000e10721a
+.dword 0x000000000e10721a
 .dword 0x00000000594d3170
+.dword 0x000000001c196d2b
 .dword 0x00000000c658b92f
 .dword 0x00000000f18c8384
 .dword 0x00000000d8acd1a6
+.dword 0x00000000d8acd1a6
 .dword 0x00000000c4594ae3
+.dword 0x00000000a8e327c0
 .dword 0x0000000058dfa105
 .dword 0x000000002de2ff7f
 .dword 0x00000000860357f5
+.dword 0x00000000860357f5
 .dword 0x00000000d9b03afe
+.dword 0x00000000e1afbf7a
 .dword 0x00000000485ee413
 .dword 0x00000000f5cb62d5
 .dword 0x000000004cf0591d
+.dword 0x000000004cf0591d
 .dword 0x000000007f28e4d6
+.dword 0x000000007ef4ffd8
 .dword 0x000000006862e75b
 .dword 0x00000000eae88d41
 .dword 0x00000000790957c6
+.dword 0x00000000790957c6
 .dword 0x0000000072159ef6
+.dword 0x000000001c249807
 .dword 0x00000000f9cd5e5f
 .dword 0x000000001ad8bf39
 .dword 0x00000000c47f5a46
+.dword 0x00000000c47f5a46
 .dword 0x000000004879e492
+.dword 0x00000000ec2f58f2
 .dword 0x00000000d6928f8e
 .dword 0x00000000f227e004
 .dword 0x000000004a39ca34
+.dword 0x000000004a39ca34
 .dword 0x0000000063233351
+.dword 0x000000008c92e5a3
 .dword 0x00000000f5277d88
 .dword 0x000000008be65d23
 .dword 0x0000000090022404
+.dword 0x0000000090022404
 .dword 0x00000000d2f3ffd4
+.dword 0x000000006af19230
 .dword 0x00000000babe58f1
 .dword 0x00000000217b4c5d
 .dword 0x000000009d015e6a
+.dword 0x000000009d015e6a
 .dword 0x000000007aff4913
+.dword 0x0000000019b4169f
 .dword 0x0000000027f7132e
 .dword 0x00000000102bc516
 .dword 0x000000005f930393
+.dword 0x000000005f930393
 .dword 0x00000000fda2afe6
+.dword 0x0000000079b6ce9b
 .dword 0x0000000050d9f349
 .dword 0x0000000034477649
 .dword 0x00000000b9590ae0
+.dword 0x00000000b9590ae0
 .dword 0x00000000e5bf0236
+.dword 0x000000000560abb4
 .dword 0x00000000b6fcc608
 .dword 0x000000006003de25
 .dword 0x00000000db383518
+.dword 0x00000000db383518
 .dword 0x00000000c0c49817
+.dword 0x000000005899e179
 .dword 0x000000007c319a2b
 .dword 0x0000000017799c6d
 .dword 0x00000000cfce1aa3
+.dword 0x00000000cfce1aa3
 .dword 0x000000008afc45b9
+.dword 0x00000000214ca299
 .dword 0x0000000018bf5e52
 .dword 0x0000000099288ffa
 .dword 0x00000000225e1cd2
+.dword 0x00000000225e1cd2
 .dword 0x00000000aba66973
+.dword 0x00000000f2615aa3
 .dword 0x00000000e4efb0bf
 .dword 0x00000000702d4a82
 .dword 0x0000000069266b77
+.dword 0x0000000069266b77
 .dword 0x000000002e1d99eb
+.dword 0x000000007e8b786f
 .dword 0x00000000384b7875
 .dword 0x0000000075eac200
 .dword 0x00000000e1365c2a
+.dword 0x00000000e1365c2a
 .dword 0x00000000138feef2
+.dword 0x00000000e27b88aa
 .dword 0x00000000a17a6a46
 .dword 0x00000000ad131e05
 .dword 0x00000000adeb9c47
+.dword 0x00000000adeb9c47
 .dword 0x00000000192cf1ba
+.dword 0x00000000d2da4750
 .dword 0x000000001b588ff7
 .dword 0x00000000bb7cbe78
 .dword 0x000000002a40cb61
+.dword 0x000000002a40cb61
 .dword 0x000000000fc5cd1e
+.dword 0x000000006f0b7de9
 .dword 0x000000000e49dc88
 .dword 0x0000000059d39b01
 .dword 0x000000009c994a82
+.dword 0x000000009c994a82
 .dword 0x00000000be78931b
+.dword 0x000000005b72cc26
 .dword 0x000000007a96ef97
 .dword 0x00000000722ee0b2
 .dword 0x00000000346e7364
+.dword 0x00000000346e7364
 .dword 0x00000000d701d09d
+.dword 0x00000000f102be78
 .dword 0x000000007d1246cd
 .dword 0x00000000dadfa95e
 .dword 0x31dfb3ad1be93313

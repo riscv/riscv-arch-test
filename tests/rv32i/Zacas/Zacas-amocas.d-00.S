@@ -518,14 +518,14 @@ Zacas_amocas_d_cg_cp_rs1_nx0_b10_not_equal:
   RVTEST_SIGUPD(x19, x14, x13, x21, Zacas_amocas_d_cg_cp_rs1_nx0_b10_not_equal, Zacas_amocas_d_cg_cp_rs1_nx0_b10_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x11, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x12, x3) # load value in memory: x3 = 0xf4646ed5
+  RVTEST_TESTDATA_LOAD_INT(x12, x3) # load value in memory: x3 = 0x00000000
   RVTEST_TESTDATA_LOAD_INT(x12, x26) # load rs2: x26 = 0xc78e74b7
   RVTEST_TESTDATA_LOAD_INT(x12, x0) # load rd compare value: x0 = 0xf4646ed5
   LA(x11, scratch)
   SREG x3, 0(x11)
   RVTEST_TESTDATA_LOAD_INT(x12, x27) # load rs2 upper: x27 = 0x026dfb70
   RVTEST_TESTDATA_LOAD_INT(x12, x1) # load rd compare value upper: x1 = 0xffbe278c
-  RVTEST_TESTDATA_LOAD_INT(x12, x3) # load value in memory upper: x3 = 0xffbe278c
+  RVTEST_TESTDATA_LOAD_INT(x12, x3) # load value in memory upper: x3 = 0x00000000
   SREG x3, 4(x11)
 Zacas_amocas_d_cg_cp_rs1_nx0_b11_equal:
   amocas.d x0, x26, (x11)
@@ -2317,14 +2317,14 @@ Zacas_amocas_d_cg_cp_rs2_pair_b30_not_equal:
 /////////////////////////////////
 
 # Testcase cp_rd_pair (Test destination rd = x0, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x29, x10) # load value in memory: x10 = 0x85347fba
+  RVTEST_TESTDATA_LOAD_INT(x29, x10) # load value in memory: x10 = 0x00000000
   RVTEST_TESTDATA_LOAD_INT(x29, x16) # load rs2: x16 = 0x4732d51c
   RVTEST_TESTDATA_LOAD_INT(x29, x0) # load rd compare value: x0 = 0x85347fba
   LA(x6, scratch)
   SREG x10, 0(x6)
   RVTEST_TESTDATA_LOAD_INT(x29, x17) # load rs2 upper: x17 = 0xf877f3e9
   RVTEST_TESTDATA_LOAD_INT(x29, x1) # load rd compare value upper: x1 = 0x6ea773d3
-  RVTEST_TESTDATA_LOAD_INT(x29, x10) # load value in memory upper: x10 = 0x6ea773d3
+  RVTEST_TESTDATA_LOAD_INT(x29, x10) # load value in memory upper: x10 = 0x00000000
   SREG x10, 4(x6)
 Zacas_amocas_d_cg_cp_rd_pair_b0_equal:
   amocas.d x0, x16, (x6)
@@ -5327,12 +5327,12 @@ RVTEST_DATA_BEGIN
 .word 0x9fcd3ec6
 .word 0x0f57081b
 .word 0xaaf9f69c
-.word 0xf4646ed5
+.word 0x00000000
 .word 0xc78e74b7
 .word 0xf4646ed5
 .word 0x026dfb70
 .word 0xffbe278c
-.word 0xffbe278c
+.word 0x00000000
 .word 0x79b88830
 .word 0xa52eb41c
 .word 0x2dadba15
@@ -5771,12 +5771,12 @@ RVTEST_DATA_BEGIN
 .word 0xdce9c63f
 .word 0x0d5accd1
 .word 0xf88654d8
-.word 0x85347fba
+.word 0x00000000
 .word 0x4732d51c
 .word 0x85347fba
 .word 0xf877f3e9
 .word 0x6ea773d3
-.word 0x6ea773d3
+.word 0x00000000
 .word 0x0bf942a5
 .word 0x4056ac3e
 .word 0xfbada63a

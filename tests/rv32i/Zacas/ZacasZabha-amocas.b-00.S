@@ -168,7 +168,7 @@ ZacasZabha_amocas_b_cg_cp_rs1_nx0_b5_not_equal:
   RVTEST_SIGUPD(x20, x14, x13, x5, ZacasZabha_amocas_b_cg_cp_rs1_nx0_b5_not_equal, ZacasZabha_amocas_b_cg_cp_rs1_nx0_b5_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x6, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x15, x11) # load value in memory: x11 = 0x00000027
+  RVTEST_TESTDATA_LOAD_INT(x15, x11) # load value in memory: x11 = 0x00000000
   RVTEST_TESTDATA_LOAD_INT(x15, x29) # load rs2: x29 = 0x000000a0
   LA(x6, scratch) # load base address into rs1
   SREG x11, 0(x6) # store value into memory at address in rs1
@@ -324,7 +324,7 @@ ZacasZabha_amocas_b_cg_cp_rs1_nx0_b11_not_equal:
   RVTEST_SIGUPD(x20, x14, x13, x11, ZacasZabha_amocas_b_cg_cp_rs1_nx0_b11_not_equal, ZacasZabha_amocas_b_cg_cp_rs1_nx0_b11_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x12, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x15, x17) # load value in memory: x17 = 0x00000051
+  RVTEST_TESTDATA_LOAD_INT(x15, x17) # load value in memory: x17 = 0x00000000
   RVTEST_TESTDATA_LOAD_INT(x15, x10) # load rs2: x10 = 0x0000004d
   LA(x12, scratch) # load base address into rs1
   SREG x17, 0(x12) # store value into memory at address in rs1
@@ -1699,7 +1699,7 @@ ZacasZabha_amocas_b_cg_cp_rs2_b31_not_equal:
 /////////////////////////////////
 
 # Testcase cp_rd (Test destination rd = x0, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x12, x10) # load value in memory: x10 = 0x00000001
+  RVTEST_TESTDATA_LOAD_INT(x12, x10) # load value in memory: x10 = 0x00000000
   RVTEST_TESTDATA_LOAD_INT(x12, x27) # load rs2: x27 = 0x000000a3
   LA(x28, scratch) # load base address into rs1
   SREG x10, 0(x28) # store value into memory at address in rs1
@@ -4635,7 +4635,7 @@ RVTEST_DATA_BEGIN
 .word 0x00000069
 .word 0x000000df
 .word 0x0000008e
-.word 0x00000027
+.word 0x00000000
 .word 0x000000a0
 .word 0x000000bc
 .word 0x000000f8
@@ -4659,7 +4659,7 @@ RVTEST_DATA_BEGIN
 .word 0x0000007b
 .word 0x00000089
 .word 0x0000008d
-.word 0x00000051
+.word 0x00000000
 .word 0x0000004d
 .word 0x000000b7
 .word 0x000000a6
@@ -4867,7 +4867,7 @@ RVTEST_DATA_BEGIN
 .word 0x000000fa
 .word 0x00000020
 .word 0x000000a5
-.word 0x00000001
+.word 0x00000000
 .word 0x000000a3
 .word 0x0000005c
 .word 0x000000cb

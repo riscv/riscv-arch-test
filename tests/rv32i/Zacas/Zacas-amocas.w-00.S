@@ -327,7 +327,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b11_not_equal:
 
   mv x1, x12 # switch signature pointer register to avoid conflict with test
 # Testcase cp_rs1_nx0 (Test source rs1 = x12, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x17, x3) # load value in memory: x3 = 0x354cb6ae
+  RVTEST_TESTDATA_LOAD_INT(x17, x3) # load value in memory: x3 = 0x00000000
   RVTEST_TESTDATA_LOAD_INT(x17, x23) # load rs2: x23 = 0x346f685b
   LA(x12, scratch) # load base address into rs1
   SREG x3, 0(x12) # store value into memory at address in rs1
@@ -458,7 +458,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b16_not_equal:
 
   mv x2, x17 # switch data pointer register to avoid conflict with test
 # Testcase cp_rs1_nx0 (Test source rs1 = x17, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x2, x6) # load value in memory: x6 = 0xd465601f
+  RVTEST_TESTDATA_LOAD_INT(x2, x6) # load value in memory: x6 = 0x00000000
   RVTEST_TESTDATA_LOAD_INT(x2, x31) # load rs2: x31 = 0x0f66fd14
   LA(x17, scratch) # load base address into rs1
   SREG x6, 0(x17) # store value into memory at address in rs1
@@ -1697,7 +1697,7 @@ Zacas_amocas_w_cg_cp_rs2_b31_not_equal:
 /////////////////////////////////
 
 # Testcase cp_rd (Test destination rd = x0, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x15, x25) # load value in memory: x25 = 0xd6331454
+  RVTEST_TESTDATA_LOAD_INT(x15, x25) # load value in memory: x25 = 0x00000000
   RVTEST_TESTDATA_LOAD_INT(x15, x9) # load rs2: x9 = 0xc28961f3
   LA(x27, scratch) # load base address into rs1
   SREG x25, 0(x27) # store value into memory at address in rs1
@@ -4669,7 +4669,7 @@ RVTEST_DATA_BEGIN
 .word 0xa0f054c1
 .word 0x937c76d9
 .word 0x7b56846a
-.word 0x354cb6ae
+.word 0x00000000
 .word 0x346f685b
 .word 0x018899a6
 .word 0xa5ef20cc
@@ -4689,7 +4689,7 @@ RVTEST_DATA_BEGIN
 .word 0xe8524c8c
 .word 0xd0d0ce74
 .word 0x14f28ef4
-.word 0xd465601f
+.word 0x00000000
 .word 0x0f66fd14
 .word 0xf035054e
 .word 0x2bd8acb1
@@ -4877,7 +4877,7 @@ RVTEST_DATA_BEGIN
 .word 0x1705fb6a
 .word 0x6dcc574f
 .word 0x8631068a
-.word 0xd6331454
+.word 0x00000000
 .word 0xc28961f3
 .word 0x0ff5b6d6
 .word 0x853515e3

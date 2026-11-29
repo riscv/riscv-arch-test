@@ -721,7 +721,7 @@ Zacas_amocas_d_cg_cp_rs1_nx0_b26_not_equal:
   RVTEST_SIGUPD(x31, x5, x4, x26, Zacas_amocas_d_cg_cp_rs1_nx0_b26_not_equal, Zacas_amocas_d_cg_cp_rs1_nx0_b26_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x27, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x16, x6) # load value in memory: x6 = 0xd3a697fdb22fccc7
+  RVTEST_TESTDATA_LOAD_INT(x16, x6) # load value in memory: x6 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x16, x28) # load rs2: x28 = 0x0c1f0ae6403bab84
   LA(x27, scratch) # load base address into rs1
   SREG x6, 0(x27) # store value into memory at address in rs1
@@ -1381,7 +1381,7 @@ Zacas_amocas_d_cg_cp_rs2_b19_not_equal:
   RVTEST_SIGUPD(x21, x5, x4, x27, Zacas_amocas_d_cg_cp_rs2_b19_not_equal, Zacas_amocas_d_cg_cp_rs2_b19_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x20, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load value in memory: x15 = 0x62b316a09b076300
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load value in memory: x15 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs2: x20 = 0x66d96488e7bd3510
   LA(x12, scratch) # load base address into rs1
   SREG x15, 0(x12) # store value into memory at address in rs1
@@ -1698,7 +1698,7 @@ Zacas_amocas_d_cg_cp_rs2_b31_not_equal:
 /////////////////////////////////
 
 # Testcase cp_rd (Test destination rd = x0, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load value in memory: x26 = 0x0c5261562c0d5ea3
+  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load value in memory: x26 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs2: x17 = 0x56497044d69edce0
   LA(x29, scratch) # load base address into rs1
   SREG x26, 0(x29) # store value into memory at address in rs1
@@ -4804,7 +4804,7 @@ RVTEST_DATA_BEGIN
 .dword 0x7fe6f02d6dd38820
 .dword 0x418e936f5975fae3
 .dword 0x9b467899680f537d
-.dword 0xd3a697fdb22fccc7
+.dword 0x0000000000000000
 .dword 0x0c1f0ae6403bab84
 .dword 0x56e30b7fb40253cc
 .dword 0x405aa66cdecdc169
@@ -4904,7 +4904,7 @@ RVTEST_DATA_BEGIN
 .dword 0x48c4ffa63043e312
 .dword 0x3f7d00bbae669ea7
 .dword 0x944b2d5a4b3bc019
-.dword 0x62b316a09b076300
+.dword 0x0000000000000000
 .dword 0x66d96488e7bd3510
 .dword 0x057ed182163170b2
 .dword 0x565eeebceabb7dea
@@ -4952,7 +4952,7 @@ RVTEST_DATA_BEGIN
 .dword 0x3e48963bd6aad3de
 .dword 0x651e8f54432596fa
 .dword 0xbdbfd940429b75df
-.dword 0x0c5261562c0d5ea3
+.dword 0x0000000000000000
 .dword 0x56497044d69edce0
 .dword 0xc5819abb7a67c7f5
 .dword 0xa57fa1fa48c83411

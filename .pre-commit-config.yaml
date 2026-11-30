@@ -122,7 +122,7 @@ repos:
 
   # Validate Renovate configuration
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 3565c66f2d58f34041a13ebc6d4132c008e52a74 # frozen: 44.257.9
+    rev: ab5c6996bddbba298c12882584aa16b003bbbfd8 # frozen: 44.258.0
     hooks:
       - id: renovate-config-validator
 

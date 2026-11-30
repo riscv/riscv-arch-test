@@ -400,6 +400,7 @@ def customize_template(templates: dict[str, str], name: str, arch: str = "", ins
 
     Placeholders replaced: @INSTRNODOT@, @INSTR@, @ARCHPREFIXUPPER@, @ARCHPREFIX@,
     @ARCHUPPER@, @ARCHCASE@, @ARCH@, and (if effew is set) @TWOEFFEW@, @EFFEW@, @EFFVSEW@.
+    @AMO_WIDTH@ is the memory operand width for the AMOCAS comparison coverpoint.
     ARCHPREFIX is the arch with any trailing digits stripped (e.g. "Vx16" -> "Vx").
     """
     if name not in templates:
@@ -423,6 +424,9 @@ def customize_template(templates: dict[str, str], name: str, arch: str = "", ins
         .replace("@ARCHCASE@", arch)
         .replace("@ARCH@", arch.lower())
     )
+    if name == "cmp_rd_rs1_val_eq":
+        width = {"b": 8, "h": 16, "w": 32, "d": 64, "q": 128}[instr.rsplit(".", 1)[-1]]
+        result = result.replace("@AMO_WIDTH@", str(width))
     if effew:
         result = (
             result.replace("@TWOEFFEW@", str(2 * int(effew)))

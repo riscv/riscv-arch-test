@@ -24,8 +24,11 @@ covergroup Zacas_amocas_w_cg with function sample(ins_t ins);
         ignore_bins x0 = {x0};
     }
 
-    cmp_rd_rs1_val_eq : coverpoint (ins.current.rd_val == ins.current.rd_val_pre) iff (ins.trap == 0) {
-        // Compare rd current to rd previous value (which is the same as rs1 value for the current instruction)
+    // A nonzero rd returns the memory operand, in a register pair when wider than XLEN.
+    cmp_rd_rs1_val_eq : coverpoint (
+        32'({ins.current.rd_upper_pair_val, ins.current.rd_val}) ==
+        32'({ins.current.rd_upper_pair_val_pre, ins.current.rd_val_pre})
+    ) iff (ins.trap == 0 && ins.get_gpr_reg(ins.current.rd) != x0) {
     }
 
     cmp_rd_rs1_val_hw : coverpoint (ins.current.rd_val[15:0] == ins.current.rd_val_pre[15:0]) iff (ins.trap == 0) {
@@ -137,8 +140,11 @@ covergroup Zacas_amocas_d_cg with function sample(ins_t ins);
         bins reg_pair[] = {[$:$]} with (item % 2 == 0);
     }
 
-    cmp_rd_rs1_val_eq : coverpoint (ins.current.rd_val == ins.current.rd_val_pre) iff (ins.trap == 0) {
-        // Compare rd current to rd previous value (which is the same as rs1 value for the current instruction)
+    // A nonzero rd returns the memory operand, in a register pair when wider than XLEN.
+    cmp_rd_rs1_val_eq : coverpoint (
+        64'({ins.current.rd_upper_pair_val, ins.current.rd_val}) ==
+        64'({ins.current.rd_upper_pair_val_pre, ins.current.rd_val_pre})
+    ) iff (ins.trap == 0 && ins.get_gpr_reg(ins.current.rd) != x0) {
     }
 
     cmp_rd_rs1_val_hw : coverpoint (ins.current.rd_val[15:0] == ins.current.rd_val_pre[15:0]) iff (ins.trap == 0) {
@@ -238,8 +244,11 @@ covergroup Zacas_amocas_d_cg with function sample(ins_t ins);
         ignore_bins x0 = {x0};
     }
 
-    cmp_rd_rs1_val_eq : coverpoint (ins.current.rd_val == ins.current.rd_val_pre) iff (ins.trap == 0) {
-        // Compare rd current to rd previous value (which is the same as rs1 value for the current instruction)
+    // A nonzero rd returns the memory operand, in a register pair when wider than XLEN.
+    cmp_rd_rs1_val_eq : coverpoint (
+        64'({ins.current.rd_upper_pair_val, ins.current.rd_val}) ==
+        64'({ins.current.rd_upper_pair_val_pre, ins.current.rd_val_pre})
+    ) iff (ins.trap == 0 && ins.get_gpr_reg(ins.current.rd) != x0) {
     }
 
     cmp_rd_rs1_val_hw : coverpoint (ins.current.rd_val[15:0] == ins.current.rd_val_pre[15:0]) iff (ins.trap == 0) {
@@ -348,8 +357,11 @@ covergroup Zacas_amocas_q_cg with function sample(ins_t ins);
         bins reg_pair[] = {[$:$]} with (item % 2 == 0);
     }
 
-    cmp_rd_rs1_val_eq : coverpoint (ins.current.rd_val == ins.current.rd_val_pre) iff (ins.trap == 0) {
-        // Compare rd current to rd previous value (which is the same as rs1 value for the current instruction)
+    // A nonzero rd returns the memory operand, in a register pair when wider than XLEN.
+    cmp_rd_rs1_val_eq : coverpoint (
+        128'({ins.current.rd_upper_pair_val, ins.current.rd_val}) ==
+        128'({ins.current.rd_upper_pair_val_pre, ins.current.rd_val_pre})
+    ) iff (ins.trap == 0 && ins.get_gpr_reg(ins.current.rd) != x0) {
     }
 
     cmp_rd_rs1_val_hw : coverpoint (ins.current.rd_val[15:0] == ins.current.rd_val_pre[15:0]) iff (ins.trap == 0) {

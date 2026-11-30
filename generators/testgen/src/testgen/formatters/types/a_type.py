@@ -27,12 +27,17 @@ def format_a_type(
         test_data.int_regs.return_register(params.rs1)
         params.rs1 = test_data.int_regs.get_register(exclude_regs=[0])
 
-    setup = [
-        load_int_reg("value in memory", params.temp_reg, params.rs1val, test_data),
-        load_int_reg("rs2", params.rs2, params.rs2val, test_data),
-        f"LA(x{params.rs1}, scratch) # load base address into rs1",
-        f"SREG x{params.temp_reg}, 0(x{params.rs1}) # store value into memory at address in rs1",
-    ]
+    setup = []
+    if instr_name.startswith("amocas.") and params.rdval is not None and params.rd not in (0, params.rs1, params.rs2):
+        setup.append(load_int_reg("rd compare value", params.rd, params.rdval, test_data))
+    setup.extend(
+        [
+            load_int_reg("value in memory", params.temp_reg, params.rs1val, test_data),
+            load_int_reg("rs2", params.rs2, params.rs2val, test_data),
+            f"LA(x{params.rs1}, scratch) # load base address into rs1",
+            f"SREG x{params.temp_reg}, 0(x{params.rs1}) # store value into memory at address in rs1",
+        ]
+    )
     test = [
         f"{instr_name} x{params.rd}, x{params.rs2}, (x{params.rs1}) # perform operation",
     ]

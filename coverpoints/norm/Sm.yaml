@@ -318,7 +318,8 @@ normative_rule_definitions:
   # When MXLEN=32, the csr::[sxl] and csr::[uxl] fields do not exist, and SXLEN=32 and
   # UXLEN=32.
   - name: mstatus_sxl_uxl_sxlen_uxlen_mxlen32
-    coverpoint: ["Definition, checked through UDB"]
+    coverpoint:
+      ["No independent assertion: definition of SXLEN and UXLEN when MXLEN=32."]
 
   # When MXLEN=64, if S-mode is not supported, then SXL is read-only zero.
   # Otherwise, it is a WARL field that encodes the current value of SXLEN.
@@ -449,7 +450,7 @@ normative_rule_definitions:
   - name: mstatus_mstatush_xbe_warl
     coverpoint:
       [
-        "TODO: write MBE, SBE and UBE and check that they read back a supported endianness (0 on little-endian harts)",
+        "Needs test: write MBE, SBE and UBE and check that they read back a supported endianness (0 on little-endian harts).",
       ]
 
   # The TVM (Trap Virtual Memory) bit is a WARL field that supports intercepting
@@ -1292,7 +1293,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sm_mcsr_cg/cp_mcsr_access",
-        "Not tested: the value read back; the reference model has no parameter for the legal event selectors",
+        "Needs infrastructure: checking the value read back needs a reference-model parameter for the legal event selectors.",
       ]
 
   # The meaning of these events is defined by the platform, but event 0 is defined
@@ -1436,7 +1437,7 @@ normative_rule_definitions:
   - name: mepc_inv_addr_conv
     coverpoint:
       [
-        "TODO: write invalid (non-canonical) addresses to mepc and check that it reads back an invalid address",
+        "Needs test: write invalid (non-canonical) addresses to mepc and check that it reads back an invalid address.",
       ]
 
   - name: mepc_enc_img
@@ -1536,7 +1537,7 @@ normative_rule_definitions:
   - name: mtval_inv_addr_conv
     coverpoint:
       [
-        "TODO: write invalid (non-canonical) addresses to mtval and check that it reads back an invalid address",
+        "Needs test: write invalid (non-canonical) addresses to mtval and check that it reads back an invalid address.",
       ]
 
   # The mconfigptr register is an MXLEN-bit read-only CSR formatted as shown in mconfigptr_enc_img

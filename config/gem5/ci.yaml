@@ -1,0 +1,141 @@
+# SPDX-License-Identifier: Apache-2.0
+# Victor Soria Pardos victor.soria.pardos@upc.edu December 2026
+# CI configuration for the gem5 simulator
+# Shared across all gem5 configs. The gem5 commit is pinned in .github/scripts/install-gem5.sh.
+
+ci_enabled: true
+# Status as of gem5 develop 5d105c6ee9, by test group (other groups of these suites pass)
+exclude_extensions:
+  # Multiple issues:
+  # mstatus.XS and sstatus.XS are writable (CSRWriteMasks in regs/misc.hh include STATUS_XS_MASK), but XS is
+  # read-only zero without custom extension state. The other suites in this group also fail on:
+  # mcounteren and scounteren keep bits 63:32, which do not exist (no CSRMasks entry in regs/misc.hh);
+  # medeleg bit 11 (ECALL_MACHINE) is writable (DELEGABLE_EXCPS in fault_codes.hh);
+  # mtvec and stvec keep the reserved MODE values 2 and 3 (no setMiscReg case in isa.cc);
+  # vstart keeps all 64 bits, not only the bits that can index an element;
+  # a write to sip or sie clears mip or mie bits of interrupts that are not delegated (isa.cc writeCSR).
+  - S-
+  - S_scsr-
+  - Sm_mstatus_sd
+  - Sm_mcsr_access
+  - Sm_mcsr_walk
+  - Sm_scsr_from_m
+  - Sm_shadow
+  - Sscounterenw
+  # dcsr, dpc and dscratch0 are accessible outside Debug Mode (isa/formats/standard.isa).
+  - Sm_csr_insufficient_priv
+  # minstret counts the csrw that writes it, so it is one too high on the next read (isa.cc).
+  - Sm_mcsr_cntr
+  # misa.MXL is writable, misa can be set to unimplemented or inconsistent extensions, and misa.C can be
+  # cleared (isa.cc, MISA_MASKS in regs/misc.hh).
+  - Sm_misa
+  # pmpcfg reserved bits 6:5 are writable, pmpaddr bits 63:54 are writable, and a pmpcfg write with a locked
+  # entry keeps stale bytes of other entries because of a 32-bit shift (isa.cc, pmp.cc).
+  - PMP_Sm_pmpcfg_walk
+  - PMP_Sm_pmpaddr_upper
+  - PMP_Sm_cfg_A_all-
+  # A PMP fault on a page-table entry access is reported as a load access fault whatever the original access
+  # type (pagetable_walker.cc passes BaseMMU::Read to pmpCheck).
+  - PMP_Sv_sv39_pmp_on_pte
+  # The instruction page-fault stval of an instruction at a 2-byte offset is rounded down to 4 bytes, because
+  # the fault takes the fetch request address (pagetable_walker.cc, tlb.cc).
+  - Sv_Exceptions_sv39_exceptions
+  # fflags, frm, fcsr and the vector CSRs do not trap when mstatus.FS or VS is Off and do not set them Dirty on
+  # a write (isa/formats/standard.isa CSRExecute). vset{i}vl{i} does not set VS Dirty
+  # (isa/formats/vector_conf.isa). Vector FP instructions ignore mstatus.FS (isa/templates/vector_arith.isa).
+  - Exceptions_F
+  - Sm_F
+  - S_F
+  - U_F
+  - Sm_V_vcsr
+  - S_V_vcsr
+  - U_V_vcsr
+  - Sm_V_vset
+  - S_V_vset
+  - U_V_vset
+  - Sm_VF
+  - S_VF
+  - U_VF
+  # The PLIC clears the software-written mip.SEIP when it updates the S-mode external interrupt, because gem5
+  # keeps one ip register for both (interrupts.hh, dev/riscv/plic.cc). Interrupt selection also ranks all
+  # pending interrupts in one fixed order instead of taking M-mode interrupts before delegated ones
+  # (interrupts.cc).
+  - InterruptsSm_priority_mie
+  - InterruptsSm_priority_mip
+  - InterruptsSm_priority_mideleg_S
+  - InterruptsSm_priority_mideleg_U
+  # fcvtmod.w.d does not sign-extend its 32-bit result (isa/decoder.isa uses sext<32> on an unmasked value).
+  - ZfaD-fcvtmod.w.d
+  # A prefetch to an address with no memory behind it makes gem5 panic instead of being ignored.
+  - Zicbop
+  # Vector loads and stores: indexed segment instructions load or store only field 0 (isa/decoder.isa has
+  # no NF decode for indexed accesses), unit-stride segment instructions place field f at vd + f * the
+  # number of micro-ops instead of vd + f * EMUL (isa/templates/vector_mem.isa), and strided accesses fill
+  # masked-off and tail elements one SEW byte at a time instead of one EEW element (insts/vector.cc
+  # VPinVdMicroInst).
+  - Vls8
+  - Vls16
+  - Vls32
+  - Vls64
+  # Vector instructions ignore vstart, and vsetvl with a reserved SEW fails an assertion instead of setting
+  # vill (isa/formats/vector_conf.isa, insts/vector.hh).
+  - ExceptionsVx
+  # vxsat is a member of the shared StaticInst and is never cleared, so once an encoding saturates every later
+  # execution reports saturation (isa/templates/vector_arith.isa). Which tests fail depends on execution
+  # order; the other saturating instructions (vsmul, vnclip, vnclipu, .vi forms) are exposed too.
+  - Vx8-vsadd.vx
+  - Vx8-vsaddu.vx
+  - Vx8-vssub.vv
+  - Vx8-vssub.vx
+  - Vx8-vssubu.vv
+  - Vx16-vsadd.vx
+  - Vx16-vsaddu.vx
+  - Vx16-vssub.vv
+  - Vx16-vssub.vx
+  - Vx16-vssubu.vv
+  - Vx32-vsadd.vv
+  - Vx32-vsaddu.vv
+  - Vx32-vssubu.vx
+  - Vx64-vsadd.vx
+  - Vx64-vsaddu.vx
+  - Vx64-vssubu.vx
+  # vslideup.vx, vslidedown.vx and vrgather.vx truncate x[rs1] to SEW instead of using all XLEN bits
+  # (isa/formats/vector_arith.isa).
+  - Vx8-vrgather.vx
+  - Vx8-vslidedown.vx
+  - Vx8-vslideup.vx
+  - Vx16-vrgather.vx
+  - Vx16-vslidedown.vx
+  - Vx16-vslideup.vx
+  - Vx32-vrgather.vx
+  - Vx32-vslidedown.vx
+  - Vx32-vslideup.vx
+  # vrgatherei16.vv with SEW=8 reads index elements past the end of the vs1 register group (isa/decoder.isa).
+  - Vx8-vrgatherei16.vv
+  # Narrowing .wv instructions raise an illegal-instruction exception when vs1 overlaps vd, but vs1 and vd have
+  # the same EEW, so the overlap is legal (isa/formats/vector_arith.isa checks vs1 as a wide group).
+  - Vx8-vnclip.wv
+  - Vx8-vnclipu.wv
+  - Vx8-vnsra.wv
+  - Vx8-vnsrl.wv
+  - Vx16-vnclip.wv
+  - Vx16-vnclipu.wv
+  - Vx16-vnsra.wv
+  - Vx16-vnsrl.wv
+  - Vx32-vnclip.wv
+  - Vx32-vnclipu.wv
+  - Vx32-vnsra.wv
+  - Vx32-vnsrl.wv
+  # FP sum reductions ignore frm and round with the previous rounding mode (isa/templates/vector_arith.isa
+  # VectorReduceMicroExecute).
+  - Vf32-vfredosum.vs
+  - Vf32-vfredusum.vs
+  - Vf32-vfwredosum.vs
+  - Vf32-vfwredusum.vs
+  - Vf64-vfredosum.vs
+  - Vf64-vfredusum.vs
+install_script: ".github/scripts/install-gem5.sh"
+apt_packages: "scons python3-dev zlib1g-dev m4"
+shards: 1
+config_shards:
+  gem5-RVA23S64: 2

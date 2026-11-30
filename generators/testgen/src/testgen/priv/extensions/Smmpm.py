@@ -125,6 +125,11 @@ def make_smmpm_mprv(test_data: TestData) -> list[TestChunk]:
         "#ifdef S_SUPPORTED",
         *set_mxr(False, test_data, "mstatus"),
         "#endif // S_SUPPORTED",
+    ]
+    chunks = [test_data.end_test_chunk()]
+    # The PMM writes, which include the reserved 01, are in their own file.
+    tc = test_data.begin_test_chunk(split_name="pmm_write")
+    tc.code = [
         comment_banner(
             "cp_mseccfg_pmm_write",
             "From each supported mseccfg.PMM, write PMM = 00, 01, 10 and 11 with csrrw and read it back.\n"
@@ -134,4 +139,5 @@ def make_smmpm_mprv(test_data: TestData) -> list[TestChunk]:
             "mseccfg", test_data, COVERGROUP, "cp_mseccfg_pmm_write", initial_values=(0b00, 0b10, 0b11)
         ),
     ]
-    return [test_data.end_test_chunk()]
+    chunks.append(test_data.end_test_chunk())
+    return chunks

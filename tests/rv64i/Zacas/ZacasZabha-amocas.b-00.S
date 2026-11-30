@@ -168,7 +168,7 @@ ZacasZabha_amocas_b_cg_cp_rs1_nx0_b5_not_equal:
   RVTEST_SIGUPD(x20, x14, x13, x5, ZacasZabha_amocas_b_cg_cp_rs1_nx0_b5_not_equal, ZacasZabha_amocas_b_cg_cp_rs1_nx0_b5_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x6, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x15, x11) # load value in memory: x11 = 0x0000000000000027
+  RVTEST_TESTDATA_LOAD_INT(x15, x11) # load value in memory: x11 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x15, x29) # load rs2: x29 = 0x00000000000000a0
   LA(x6, scratch) # load base address into rs1
   SREG x11, 0(x6) # store value into memory at address in rs1
@@ -324,7 +324,7 @@ ZacasZabha_amocas_b_cg_cp_rs1_nx0_b11_not_equal:
   RVTEST_SIGUPD(x20, x14, x13, x11, ZacasZabha_amocas_b_cg_cp_rs1_nx0_b11_not_equal, ZacasZabha_amocas_b_cg_cp_rs1_nx0_b11_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x12, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x15, x17) # load value in memory: x17 = 0x0000000000000051
+  RVTEST_TESTDATA_LOAD_INT(x15, x17) # load value in memory: x17 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x15, x10) # load rs2: x10 = 0x000000000000004d
   LA(x12, scratch) # load base address into rs1
   SREG x17, 0(x12) # store value into memory at address in rs1
@@ -1699,7 +1699,7 @@ ZacasZabha_amocas_b_cg_cp_rs2_b31_not_equal:
 /////////////////////////////////
 
 # Testcase cp_rd (Test destination rd = x0, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x12, x10) # load value in memory: x10 = 0x0000000000000001
+  RVTEST_TESTDATA_LOAD_INT(x12, x10) # load value in memory: x10 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x12, x27) # load rs2: x27 = 0x00000000000000a3
   LA(x28, scratch) # load base address into rs1
   SREG x10, 0(x28) # store value into memory at address in rs1
@@ -4713,7 +4713,7 @@ RVTEST_DATA_BEGIN
 .dword 0x0000000000000069
 .dword 0x00000000000000df
 .dword 0x000000000000008e
-.dword 0x0000000000000027
+.dword 0x0000000000000000
 .dword 0x00000000000000a0
 .dword 0x00000000000000bc
 .dword 0x00000000000000f8
@@ -4737,7 +4737,7 @@ RVTEST_DATA_BEGIN
 .dword 0x000000000000007b
 .dword 0x0000000000000089
 .dword 0x000000000000008d
-.dword 0x0000000000000051
+.dword 0x0000000000000000
 .dword 0x000000000000004d
 .dword 0x00000000000000b7
 .dword 0x00000000000000a6
@@ -4945,7 +4945,7 @@ RVTEST_DATA_BEGIN
 .dword 0x00000000000000fa
 .dword 0x0000000000000020
 .dword 0x00000000000000a5
-.dword 0x0000000000000001
+.dword 0x0000000000000000
 .dword 0x00000000000000a3
 .dword 0x000000000000005c
 .dword 0x00000000000000cb

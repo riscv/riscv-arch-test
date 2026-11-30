@@ -1339,14 +1339,14 @@ Zacas_amocas_q_cg_cp_rs1_nx0_b27_not_equal:
   RVTEST_SIGUPD(x12, x8, x7, x23, Zacas_amocas_q_cg_cp_rs1_nx0_b27_not_equal, Zacas_amocas_q_cg_cp_rs1_nx0_b27_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x28, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x11, x29) # load value in memory: x29 = 0xcc5237dc8bc38dab
+  RVTEST_TESTDATA_LOAD_INT(x11, x29) # load value in memory: x29 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x11, x26) # load rs2: x26 = 0x73ffae9d3d657f01
   RVTEST_TESTDATA_LOAD_INT(x11, x0) # load rd compare value: x0 = 0xcc5237dc8bc38dab
   LA(x28, scratch)
   SREG x29, 0(x28)
   RVTEST_TESTDATA_LOAD_INT(x11, x27) # load rs2 upper: x27 = 0x624f746c9e990869
   RVTEST_TESTDATA_LOAD_INT(x11, x1) # load rd compare value upper: x1 = 0x90f393df013763ee
-  RVTEST_TESTDATA_LOAD_INT(x11, x29) # load value in memory upper: x29 = 0x90f393df013763ee
+  RVTEST_TESTDATA_LOAD_INT(x11, x29) # load value in memory upper: x29 = 0x0000000000000000
   SREG x29, 8(x28)
 Zacas_amocas_q_cg_cp_rs1_nx0_b28_equal:
   amocas.q x0, x26, (x28)
@@ -1387,14 +1387,14 @@ Zacas_amocas_q_cg_cp_rs1_nx0_b28_not_equal:
   RVTEST_SIGUPD(x12, x8, x7, x6, Zacas_amocas_q_cg_cp_rs1_nx0_b28_not_equal, Zacas_amocas_q_cg_cp_rs1_nx0_b28_not_equal_str)
 
 # Testcase cp_rs1_nx0 (Test source rs1 = x29, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x11, x16) # load value in memory: x16 = 0x8cf17523825237ad
+  RVTEST_TESTDATA_LOAD_INT(x11, x16) # load value in memory: x16 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x11, x22) # load rs2: x22 = 0xfce1abc5a3978dc8
   RVTEST_TESTDATA_LOAD_INT(x11, x0) # load rd compare value: x0 = 0x8cf17523825237ad
   LA(x29, scratch)
   SREG x16, 0(x29)
   RVTEST_TESTDATA_LOAD_INT(x11, x23) # load rs2 upper: x23 = 0x596f5dbaa89cfb7a
   RVTEST_TESTDATA_LOAD_INT(x11, x1) # load rd compare value upper: x1 = 0xc665563dd55a5bf6
-  RVTEST_TESTDATA_LOAD_INT(x11, x16) # load value in memory upper: x16 = 0xc665563dd55a5bf6
+  RVTEST_TESTDATA_LOAD_INT(x11, x16) # load value in memory upper: x16 = 0x0000000000000000
   SREG x16, 8(x29)
 Zacas_amocas_q_cg_cp_rs1_nx0_b29_equal:
   amocas.q x0, x22, (x29)
@@ -1583,14 +1583,14 @@ Zacas_amocas_q_cg_cp_rs2_pair_b0_not_equal:
   RVTEST_SIGUPD(x12, x8, x7, x19, Zacas_amocas_q_cg_cp_rs2_pair_b0_not_equal, Zacas_amocas_q_cg_cp_rs2_pair_b0_not_equal_str)
 
 # Testcase cp_rs2_pair (Test source rs2 = x2, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x11, x31) # load value in memory: x31 = 0x5784b6b6e8969481
+  RVTEST_TESTDATA_LOAD_INT(x11, x31) # load value in memory: x31 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x11, x2) # load rs2: x2 = 0x2578d292234e0ccf
   RVTEST_TESTDATA_LOAD_INT(x11, x0) # load rd compare value: x0 = 0x5784b6b6e8969481
   LA(x21, scratch)
   SREG x31, 0(x21)
   RVTEST_TESTDATA_LOAD_INT(x11, x3) # load rs2 upper: x3 = 0x3fe4019811398486
   RVTEST_TESTDATA_LOAD_INT(x11, x1) # load rd compare value upper: x1 = 0x029f53d1a487328e
-  RVTEST_TESTDATA_LOAD_INT(x11, x31) # load value in memory upper: x31 = 0x029f53d1a487328e
+  RVTEST_TESTDATA_LOAD_INT(x11, x31) # load value in memory upper: x31 = 0x0000000000000000
   SREG x31, 8(x21)
 Zacas_amocas_q_cg_cp_rs2_pair_b2_equal:
   amocas.q x0, x2, (x21)
@@ -2315,14 +2315,14 @@ Zacas_amocas_q_cg_cp_rs2_pair_b30_not_equal:
 /////////////////////////////////
 
 # Testcase cp_rd_pair (Test destination rd = x0, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load value in memory: x13 = 0x7a63ce3a9658a32b
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load value in memory: x13 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0xaa38f99924607e71
   RVTEST_TESTDATA_LOAD_INT(x10, x0) # load rd compare value: x0 = 0x7a63ce3a9658a32b
   LA(x9, scratch)
   SREG x13, 0(x9)
   RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2 upper: x15 = 0x33e7ffa7b6844bd3
   RVTEST_TESTDATA_LOAD_INT(x10, x1) # load rd compare value upper: x1 = 0xad8761b549c14354
-  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load value in memory upper: x13 = 0xad8761b549c14354
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load value in memory upper: x13 = 0x0000000000000000
   SREG x13, 8(x9)
 Zacas_amocas_q_cg_cp_rd_pair_b0_equal:
   amocas.q x0, x14, (x9)
@@ -5733,24 +5733,24 @@ RVTEST_DATA_BEGIN
 .dword 0xa7c19d3c1248d8a8
 .dword 0x6611b9c4fc9587b0
 .dword 0x77efc7b5a900d159
-.dword 0xcc5237dc8bc38dab
+.dword 0x0000000000000000
 .dword 0x73ffae9d3d657f01
 .dword 0xcc5237dc8bc38dab
 .dword 0x624f746c9e990869
 .dword 0x90f393df013763ee
-.dword 0x90f393df013763ee
+.dword 0x0000000000000000
 .dword 0xc53266e0c0e6df41
 .dword 0xb3abab99d77328a4
 .dword 0x253bcba4b0a24248
 .dword 0x7c8bd549f769e6f3
 .dword 0xfe2a4a88f798c49d
 .dword 0xa2dbb7a53fc44705
-.dword 0x8cf17523825237ad
+.dword 0x0000000000000000
 .dword 0xfce1abc5a3978dc8
 .dword 0x8cf17523825237ad
 .dword 0x596f5dbaa89cfb7a
 .dword 0xc665563dd55a5bf6
-.dword 0xc665563dd55a5bf6
+.dword 0x0000000000000000
 .dword 0x2554cc7253eebdae
 .dword 0x51b461976439484d
 .dword 0x1c272148cca50869
@@ -5793,12 +5793,12 @@ RVTEST_DATA_BEGIN
 .dword 0x0ace08ffcf43fbc6
 .dword 0x765476044b4af0ed
 .dword 0x728a7d34155e19c6
-.dword 0x5784b6b6e8969481
+.dword 0x0000000000000000
 .dword 0x2578d292234e0ccf
 .dword 0x5784b6b6e8969481
 .dword 0x3fe4019811398486
 .dword 0x029f53d1a487328e
-.dword 0x029f53d1a487328e
+.dword 0x0000000000000000
 .dword 0x869767cecd5bb266
 .dword 0xccd2b6b751121374
 .dword 0x7ec7bb0a2816efd6
@@ -5973,12 +5973,12 @@ RVTEST_DATA_BEGIN
 .dword 0x6aa30c270ed4ac36
 .dword 0x1f3420bcc3fd6067
 .dword 0xbb1b773f0bcd2402
-.dword 0x7a63ce3a9658a32b
+.dword 0x0000000000000000
 .dword 0xaa38f99924607e71
 .dword 0x7a63ce3a9658a32b
 .dword 0x33e7ffa7b6844bd3
 .dword 0xad8761b549c14354
-.dword 0xad8761b549c14354
+.dword 0x0000000000000000
 .dword 0xd70c960776bca33b
 .dword 0xec33c7a68f2f9411
 .dword 0x804c51a43a79ead4

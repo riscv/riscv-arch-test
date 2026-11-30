@@ -879,7 +879,7 @@ ZacasZabha_amocas_h_cg_cp_rs2_b0_not_equal:
   RVTEST_SIGUPD(x6, x8, x7, x1, ZacasZabha_amocas_h_cg_cp_rs2_b0_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b0_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x1, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x19) # load value in memory: x19 = 0x000000000000192d
+  RVTEST_TESTDATA_LOAD_INT(x24, x19) # load value in memory: x19 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x24, x1) # load rs2: x1 = 0x000000000000027b
   LA(x31, scratch) # load base address into rs1
   SREG x19, 0(x31) # store value into memory at address in rs1
@@ -1327,7 +1327,7 @@ ZacasZabha_amocas_h_cg_cp_rs2_b17_not_equal:
 
   mv x15, x18 # switch signature pointer register to avoid conflict with test
 # Testcase cp_rs2 (Test source rs2 = x18, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x6) # load value in memory: x6 = 0x0000000000009308
+  RVTEST_TESTDATA_LOAD_INT(x24, x6) # load value in memory: x6 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x24, x18) # load rs2: x18 = 0x0000000000000295
   LA(x12, scratch) # load base address into rs1
   SREG x6, 0(x12) # store value into memory at address in rs1
@@ -1510,7 +1510,7 @@ ZacasZabha_amocas_h_cg_cp_rs2_b24_not_equal:
   RVTEST_SIGUPD(x15, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_rs2_b24_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b24_not_equal_str)
 
 # Testcase cp_rs2 (Test source rs2 = x25, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x11) # load value in memory: x11 = 0x0000000000007345
+  RVTEST_TESTDATA_LOAD_INT(x1, x11) # load value in memory: x11 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x1, x25) # load rs2: x25 = 0x00000000000056d9
   LA(x26, scratch) # load base address into rs1
   SREG x11, 0(x26) # store value into memory at address in rs1
@@ -1696,7 +1696,7 @@ ZacasZabha_amocas_h_cg_cp_rs2_b31_not_equal:
 /////////////////////////////////
 
 # Testcase cp_rd (Test destination rd = x0, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x19) # load value in memory: x19 = 0x0000000000006d46
+  RVTEST_TESTDATA_LOAD_INT(x1, x19) # load value in memory: x19 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rs2: x28 = 0x0000000000006674
   LA(x3, scratch) # load base address into rs1
   SREG x19, 0(x3) # store value into memory at address in rs1
@@ -4764,7 +4764,7 @@ RVTEST_DATA_BEGIN
 .dword 0x00000000000034b3
 .dword 0x000000000000ace4
 .dword 0x0000000000001882
-.dword 0x000000000000192d
+.dword 0x0000000000000000
 .dword 0x000000000000027b
 .dword 0x0000000000001bd6
 .dword 0x0000000000004ed0
@@ -4832,7 +4832,7 @@ RVTEST_DATA_BEGIN
 .dword 0x00000000000070c6
 .dword 0x0000000000009ee3
 .dword 0x0000000000007a75
-.dword 0x0000000000009308
+.dword 0x0000000000000000
 .dword 0x0000000000000295
 .dword 0x0000000000007a8d
 .dword 0x000000000000ba3f
@@ -4860,7 +4860,7 @@ RVTEST_DATA_BEGIN
 .dword 0x000000000000ef0f
 .dword 0x0000000000004a4b
 .dword 0x0000000000002a7c
-.dword 0x0000000000007345
+.dword 0x0000000000000000
 .dword 0x00000000000056d9
 .dword 0x0000000000008d6e
 .dword 0x000000000000fac4
@@ -4888,7 +4888,7 @@ RVTEST_DATA_BEGIN
 .dword 0x0000000000003559
 .dword 0x000000000000ca0c
 .dword 0x000000000000d8f8
-.dword 0x0000000000006d46
+.dword 0x0000000000000000
 .dword 0x0000000000006674
 .dword 0x0000000000001eea
 .dword 0x000000000000c1ba

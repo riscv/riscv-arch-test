@@ -327,7 +327,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b11_not_equal:
 
   mv x1, x12 # switch signature pointer register to avoid conflict with test
 # Testcase cp_rs1_nx0 (Test source rs1 = x12, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x17, x3) # load value in memory: x3 = 0x00000000354cb6ae
+  RVTEST_TESTDATA_LOAD_INT(x17, x3) # load value in memory: x3 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x17, x23) # load rs2: x23 = 0x00000000346f685b
   LA(x12, scratch) # load base address into rs1
   SREG x3, 0(x12) # store value into memory at address in rs1
@@ -458,7 +458,7 @@ Zacas_amocas_w_cg_cp_rs1_nx0_b16_not_equal:
 
   mv x2, x17 # switch data pointer register to avoid conflict with test
 # Testcase cp_rs1_nx0 (Test source rs1 = x17, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x2, x6) # load value in memory: x6 = 0x00000000d465601f
+  RVTEST_TESTDATA_LOAD_INT(x2, x6) # load value in memory: x6 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x2, x31) # load rs2: x31 = 0x000000000f66fd14
   LA(x17, scratch) # load base address into rs1
   SREG x6, 0(x17) # store value into memory at address in rs1
@@ -1697,7 +1697,7 @@ Zacas_amocas_w_cg_cp_rs2_b31_not_equal:
 /////////////////////////////////
 
 # Testcase cp_rd (Test destination rd = x0, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x15, x25) # load value in memory: x25 = 0x00000000d6331454
+  RVTEST_TESTDATA_LOAD_INT(x15, x25) # load value in memory: x25 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x15, x9) # load rs2: x9 = 0x00000000c28961f3
   LA(x27, scratch) # load base address into rs1
   SREG x25, 0(x27) # store value into memory at address in rs1
@@ -4800,7 +4800,7 @@ RVTEST_DATA_BEGIN
 .dword 0x00000000a0f054c1
 .dword 0x00000000937c76d9
 .dword 0x000000007b56846a
-.dword 0x00000000354cb6ae
+.dword 0x0000000000000000
 .dword 0x00000000346f685b
 .dword 0x00000000018899a6
 .dword 0x00000000a5ef20cc
@@ -4820,7 +4820,7 @@ RVTEST_DATA_BEGIN
 .dword 0x00000000e8524c8c
 .dword 0x00000000d0d0ce74
 .dword 0x0000000014f28ef4
-.dword 0x00000000d465601f
+.dword 0x0000000000000000
 .dword 0x000000000f66fd14
 .dword 0x00000000f035054e
 .dword 0x000000002bd8acb1
@@ -5008,7 +5008,7 @@ RVTEST_DATA_BEGIN
 .dword 0x000000001705fb6a
 .dword 0x000000006dcc574f
 .dword 0x000000008631068a
-.dword 0x00000000d6331454
+.dword 0x0000000000000000
 .dword 0x00000000c28961f3
 .dword 0x000000000ff5b6d6
 .dword 0x00000000853515e3

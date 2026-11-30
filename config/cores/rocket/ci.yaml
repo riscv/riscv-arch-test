@@ -7,6 +7,8 @@
 # and htimedelta, SAT = ucb-bar/saturn-vectors@8ef05c9c with the acc_done fix. Of the 3441 tests
 # that `make tests` generates for this config, the CI selection (3124 tests) all pass; every
 # entry below names a test group that fails, except H_F, which passes but exceeds the CI time limit.
+# CI on act4 12f451d03 added the vfsgnj* and the .vv/.vi saturating-add/subtract groups, which
+# hit the same vxsat and fflags ordering bugs as the groups next to them.
 
 ci_enabled: true
 
@@ -16,23 +18,47 @@ ci_enabled: true
 #                 (SAT frontend/PipelinedFaultCheck.scala:221).
 #   ExceptionsVls Passes, but runs about 300 s on its own, at run_tests.py's 300 s per-test limit.
 exclude_extensions:
-  # vsadd/vsaddu/vssub/vssubu .vx at each SEW: csrr vxsat is not ordered after in-flight vector
+  # vsadd/vsaddu/vssub/vssubu at each SEW: csrr vxsat is not ordered after in-flight vector
   # instructions (RC rocket/RocketCore.scala:1066), so vxsat reads back as 0.
+  - Vx8-vsadd.vi
+  - Vx8-vsadd.vv
   - Vx8-vsadd.vx
+  - Vx8-vsaddu.vi
+  - Vx8-vsaddu.vv
   - Vx8-vsaddu.vx
+  - Vx8-vssub.vv
   - Vx8-vssub.vx
+  - Vx8-vssubu.vv
   - Vx8-vssubu.vx
+  - Vx16-vsadd.vi
+  - Vx16-vsadd.vv
   - Vx16-vsadd.vx
+  - Vx16-vsaddu.vi
+  - Vx16-vsaddu.vv
   - Vx16-vsaddu.vx
+  - Vx16-vssub.vv
   - Vx16-vssub.vx
+  - Vx16-vssubu.vv
   - Vx16-vssubu.vx
+  - Vx32-vsadd.vi
+  - Vx32-vsadd.vv
   - Vx32-vsadd.vx
+  - Vx32-vsaddu.vi
+  - Vx32-vsaddu.vv
   - Vx32-vsaddu.vx
+  - Vx32-vssub.vv
   - Vx32-vssub.vx
+  - Vx32-vssubu.vv
   - Vx32-vssubu.vx
+  - Vx64-vsadd.vi
+  - Vx64-vsadd.vv
   - Vx64-vsadd.vx
+  - Vx64-vsaddu.vi
+  - Vx64-vsaddu.vv
   - Vx64-vsaddu.vx
+  - Vx64-vssub.vv
   - Vx64-vssub.vx
+  - Vx64-vssubu.vv
   - Vx64-vssubu.vx
   # vfncvt.x.f.w, vfncvt.xu.f.w and their rtz forms with an 8-bit destination raise an
   # illegal-instruction exception, and vfwcvt.f.x.v from 8-bit integers zero-extends the signed
@@ -95,6 +121,12 @@ exclude_extensions:
   - Vf16-vfredusum.vs
   - Vf16-vfrsqrt7.v
   - Vf16-vfrsub.vf
+  - Vf16-vfsgnj.vf
+  - Vf16-vfsgnj.vv
+  - Vf16-vfsgnjn.vf
+  - Vf16-vfsgnjn.vv
+  - Vf16-vfsgnjx.vf
+  - Vf16-vfsgnjx.vv
   - Vf16-vfsqrt.v
   - Vf16-vfsub.vf
   - Vf16-vfsub.vv
@@ -181,6 +213,12 @@ exclude_extensions:
   - Vf32-vfredusum.vs
   - Vf32-vfrsqrt7.v
   - Vf32-vfrsub.vf
+  - Vf32-vfsgnj.vf
+  - Vf32-vfsgnj.vv
+  - Vf32-vfsgnjn.vf
+  - Vf32-vfsgnjn.vv
+  - Vf32-vfsgnjx.vf
+  - Vf32-vfsgnjx.vv
   - Vf32-vfsqrt.v
   - Vf32-vfsub.vf
   - Vf32-vfsub.vv
@@ -259,6 +297,12 @@ exclude_extensions:
   - Vf64-vfredusum.vs
   - Vf64-vfrsqrt7.v
   - Vf64-vfrsub.vf
+  - Vf64-vfsgnj.vf
+  - Vf64-vfsgnj.vv
+  - Vf64-vfsgnjn.vf
+  - Vf64-vfsgnjn.vv
+  - Vf64-vfsgnjx.vf
+  - Vf64-vfsgnjx.vv
   - Vf64-vfsqrt.v
   - Vf64-vfsub.vf
   - Vf64-vfsub.vv

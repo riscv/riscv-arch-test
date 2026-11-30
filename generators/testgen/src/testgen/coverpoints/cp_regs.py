@@ -8,6 +8,7 @@
 """Register coverpoint handlers (cp_rd, cp_rs1, cp_rs2)"""
 
 from testgen.coverpoints.registry import add_coverpoint_generator
+from testgen.data.params import InstructionParams
 from testgen.data.random import random_range
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
@@ -39,6 +40,41 @@ def get_zacas_mask(instr_name: str, instr_type: str, test_data: TestData) -> int
         return (1 << (2 * test_data.xlen)) - 1 if val_is_pair else (1 << test_data.xlen) - 1
 
 
+def _amocas_register_case(
+    test_data: TestData,
+    instr_type: str,
+    all_ones: int,
+    equal_case: bool,
+    *,
+    rd: int | None = None,
+    rs1: int | None = None,
+    rs2: int | None = None,
+) -> tuple[InstructionParams, str, str]:
+    rd_val = random_range(0, all_ones)
+    rs2_val = random_range(0, all_ones)
+    if equal_case:
+        mem_val = rd_val
+        case_desc = "matching (rd_val == mem_val)"
+        bin_suffix = "equal"
+    else:
+        mem_val = random_range(0, all_ones)
+        while mem_val == rd_val:
+            mem_val = random_range(0, all_ones)
+        case_desc = "non-matching (rd_val != mem_val)"
+        bin_suffix = "not_equal"
+
+    params = generate_random_params(
+        test_data, instr_type, rd=rd, rs1=rs1, rs2=rs2, rdval=rd_val, rs1val=mem_val, rs2val=rs2_val
+    )
+    if params.rd == 0:
+        params.rs1val = 0 if equal_case else (mem_val or 1)
+        params.rs2val = rs2_val or 1  # Make a successful swap observable in memory.
+        if params.rd_is_pair and rd_val >> test_data.xlen == 0:
+            # Both halves compare against zero even when x1 holds a nonzero value.
+            params.rdval = rd_val | (1 << test_data.xlen)
+    return params, case_desc, bin_suffix
+
+
 @add_coverpoint_generator("cp_rd")
 def make_rd(instr_name: str, instr_type: str, coverpoint: str, test_data: TestData) -> list[TestChunk]:
     """Generate tests for destination register coverpoints covering both matching and non-matching states."""
@@ -58,7 +94,7 @@ def make_rd(instr_name: str, instr_type: str, coverpoint: str, test_data: TestDa
     test_chunks: list[TestChunk] = []
 
     is_zacas = instr_name.lower().startswith("amocas")
-    equal_cases = [True, False] if is_zacas else [None]
+    equal_cases = [True, False] if is_zacas else [False]
     all_ones = get_zacas_mask(instr_name, instr_type, test_data)
 
     is_vector = instr_name.lower().startswith("v")
@@ -77,27 +113,9 @@ def make_rd(instr_name: str, instr_type: str, coverpoint: str, test_data: TestDa
                 asm_setup = test_data.int_regs.consume_registers([rd])
 
             if is_zacas:
-                rd_val = random_range(0, all_ones)
-                rs2_val = random_range(0, all_ones)
-
-                if equal_case:
-                    rs1_val = rd_val
-                    case_desc = "matching (rd_val == mem_val)"
-                    bin_suffix = "equal"
-                else:
-                    rs1_val = random_range(0, all_ones)
-                    while rs1_val == rd_val:
-                        rs1_val = random_range(0, all_ones)
-                    case_desc = "non-matching (rd_val != mem_val)"
-                    bin_suffix = "not_equal"
-
-                params = generate_random_params(
-                    test_data, instr_type, rd=rd, rdval=rd_val, rs1val=rs1_val, rs2val=rs2_val
+                params, case_desc, bin_suffix = _amocas_register_case(
+                    test_data, instr_type, all_ones, equal_case, rd=rd
                 )
-                params.rdval = rd_val
-                params.rs1val = rs1_val
-                params.rs2val = rs2_val
-
                 desc = f"{coverpoint} (Test destination rd = x{rd}, {case_desc})"
                 bin_name = f"b{rd}_{bin_suffix}"
             else:
@@ -136,7 +154,7 @@ def make_rs1(instr_name: str, instr_type: str, coverpoint: str, test_data: TestD
     test_chunks: list[TestChunk] = []
 
     is_zacas = instr_name.lower().startswith("amocas")
-    equal_cases = [True, False] if is_zacas else [None]
+    equal_cases = [True, False] if is_zacas else [False]
     all_ones = get_zacas_mask(instr_name, instr_type, test_data)
 
     is_vector = instr_name.lower().startswith("v")
@@ -151,27 +169,9 @@ def make_rs1(instr_name: str, instr_type: str, coverpoint: str, test_data: TestD
             asm_setup = test_data.int_regs.consume_registers([rs1])
 
             if is_zacas:
-                rd_val = random_range(0, all_ones)
-                rs2_val = random_range(0, all_ones)
-
-                if equal_case:
-                    rs1_val = rd_val
-                    case_desc = "matching (rd_val == mem_val)"
-                    bin_suffix = "equal"
-                else:
-                    rs1_val = random_range(0, all_ones)
-                    while rs1_val == rd_val:
-                        rs1_val = random_range(0, all_ones)
-                    case_desc = "non-matching (rd_val != mem_val)"
-                    bin_suffix = "not_equal"
-
-                params = generate_random_params(
-                    test_data, instr_type, rs1=rs1, rdval=rd_val, rs1val=rs1_val, rs2val=rs2_val
+                params, case_desc, bin_suffix = _amocas_register_case(
+                    test_data, instr_type, all_ones, equal_case, rs1=rs1
                 )
-                params.rdval = rd_val
-                params.rs1val = rs1_val
-                params.rs2val = rs2_val
-
                 desc = f"{coverpoint} (Test source rs1 = x{rs1}, {case_desc})"
                 bin_name = f"b{rs1}_{bin_suffix}"
             else:
@@ -210,7 +210,7 @@ def make_rs2(instr_name: str, instr_type: str, coverpoint: str, test_data: TestD
     test_chunks: list[TestChunk] = []
 
     is_zacas = instr_name.lower().startswith("amocas")
-    equal_cases = [True, False] if is_zacas else [None]
+    equal_cases = [True, False] if is_zacas else [False]
     all_ones = get_zacas_mask(instr_name, instr_type, test_data)
 
     is_vector = instr_name.lower().startswith("v")
@@ -228,27 +228,9 @@ def make_rs2(instr_name: str, instr_type: str, coverpoint: str, test_data: TestD
                 asm_setup = test_data.int_regs.consume_registers([rs2])
 
             if is_zacas:
-                rd_val = random_range(0, all_ones)
-                rs2_val = random_range(0, all_ones)
-
-                if equal_case:
-                    rs1_val = rd_val
-                    case_desc = "matching (rd_val == mem_val)"
-                    bin_suffix = "equal"
-                else:
-                    rs1_val = random_range(0, all_ones)
-                    while rs1_val == rd_val:
-                        rs1_val = random_range(0, all_ones)
-                    case_desc = "non-matching (rd_val != mem_val)"
-                    bin_suffix = "not_equal"
-
-                params = generate_random_params(
-                    test_data, instr_type, rs2=rs2, rdval=rd_val, rs1val=rs1_val, rs2val=rs2_val
+                params, case_desc, bin_suffix = _amocas_register_case(
+                    test_data, instr_type, all_ones, equal_case, rs2=rs2
                 )
-                params.rdval = rd_val
-                params.rs1val = rs1_val
-                params.rs2val = rs2_val
-
                 desc = f"{coverpoint} (Test source rs2 = x{rs2}, {case_desc})"
                 bin_name = f"b{rs2}_{bin_suffix}"
             else:

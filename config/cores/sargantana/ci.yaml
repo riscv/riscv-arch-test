@@ -42,7 +42,7 @@ exclude_extensions:
   - Sm_mcsr_access-
   - Sm_shadow-
   # misa.V is set (RVV = 1 in includes/def_pkg.sv) although the vector unit is nonconforming: it does not support
-  # LMUL > 1, because core:datapath/rtl/id_stage/rtl/vset_module.sv#L90-L91 sets vill for LMUL 2/4/8. So the
+  # LMUL > 1, because core:datapath/rtl/id_stage/rtl/vset_module.sv#L91-L92 sets vill for LMUL 2/4/8. So the
   # configuration cannot declare V.
   - Sm_reset
   # senvcfg.CBIE keeps the reserved 0b10: csr:csr_bsc.sv#L1344-L1345 (https://github.com/bsc-loca/sargantana/issues/113 item 8)

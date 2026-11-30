@@ -1,0 +1,1 @@
+.github/scripts/run-gem5.sh {debug:--trace __TRACEFILE__} --isa-config config/gem5/gem5-rv64-max/gem5_isa.json --mem-size 0x80000000

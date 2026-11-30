@@ -1,0 +1,23 @@
+{
+  "riscv_profile": "RVA23S64",
+  "extra_extensions": [
+    "Zbc",
+    "Zbkb",
+    "Zbkc",
+    "Zbkx",
+    "Zfh",
+    "Zfbfmin",
+    "Zknd",
+    "Zkne",
+    "Zknh",
+    "Zksed",
+    "Zksh",
+    "Zvbc",
+    "Zvfh",
+    "Zvfbfmin",
+    "Zvfbfwma"
+  ],
+  "privilege_mode_set": "MSU",
+  "vlen": 256,
+  "elen": 64
+}

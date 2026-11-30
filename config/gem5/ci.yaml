@@ -1,0 +1,400 @@
+# SPDX-License-Identifier: Apache-2.0
+# Victor Soria Pardos victor.soria.pardos@upc.edu December 2026
+# CI configuration for the gem5 simulator
+# Shared across all gem5 configs. The gem5 commit is pinned in .github/scripts/install-gem5.sh.
+
+ci_enabled: true
+# Status as of gem5 develop 5d105c6ee9, by test group (other groups of these suites pass)
+exclude_extensions:
+  # Multiple issues:
+  # mstatus.XS and sstatus.XS are writable (CSRWriteMasks in regs/misc.hh include STATUS_XS_MASK), but XS is
+  # read-only zero without custom extension state. The other suites in this group also fail on:
+  # mcounteren and scounteren keep bits 63:32, which do not exist (no CSRMasks entry in regs/misc.hh);
+  # medeleg bit 11 (ECALL_MACHINE) is writable (DELEGABLE_EXCPS in fault_codes.hh);
+  # mtvec and stvec keep the reserved MODE values 2 and 3 (no setMiscReg case in isa.cc);
+  # vstart keeps all 64 bits, not only the bits that can index an element;
+  # a write to sip or sie clears mip or mie bits of interrupts that are not delegated (isa.cc writeCSR).
+  - S-
+  - S_scsr-
+  - Sm_mstatus_sd
+  - Sm_mcsr_access
+  - Sm_mcsr_walk
+  - Sm_scsr_from_m
+  - Sm_shadow
+  - Sscounterenw
+  # dcsr, dpc and dscratch0 are accessible outside Debug Mode (isa/formats/standard.isa).
+  - Sm_csr_insufficient_priv
+  # minstret counts the csrw that writes it, so it is one too high on the next read (isa.cc).
+  - Sm_mcsr_cntr
+  # misa.MXL is writable and misa can be set to unimplemented or inconsistent extensions (isa.cc, MISA_MASKS
+  # in regs/misc.hh). gem5 also lets software clear misa.C, which the configurations declare read-only.
+  - Sm_misa
+  # pmpcfg reserved bits 6:5 are writable, pmpaddr bits 63:54 are writable, and a pmpcfg write with a locked
+  # entry keeps stale bytes of other entries because of a 32-bit shift (isa.cc, pmp.cc).
+  - PMP_Sm_pmpcfg_walk
+  - PMP_Sm_pmpaddr_upper
+  - PMP_Sm_cfg_A_all-
+  # A PMP fault on a page-table entry access is reported as a load access fault whatever the original access
+  # type (pagetable_walker.cc passes BaseMMU::Read to pmpCheck).
+  - PMP_Sv_sv39_pmp_on_pte
+  # The instruction page-fault stval of an instruction at a 2-byte offset is rounded down to 4 bytes, because
+  # the fault takes the fetch request address (pagetable_walker.cc, tlb.cc).
+  - Sv_Exceptions_sv39_exceptions
+  # fflags, frm, fcsr and the vector CSRs do not trap when mstatus.FS or VS is Off and do not set them Dirty on
+  # a write (isa/formats/standard.isa CSRExecute). vset{i}vl{i} does not set VS Dirty
+  # (isa/formats/vector_conf.isa). Vector FP instructions ignore mstatus.FS (isa/templates/vector_arith.isa).
+  - Exceptions_F
+  - Sm_F
+  - S_F
+  - U_F
+  - Sm_V_vcsr
+  - S_V_vcsr
+  - U_V_vcsr
+  - Sm_V_vset
+  - S_V_vset
+  - U_V_vset
+  - Sm_VF
+  - S_VF
+  - U_VF
+  # The PLIC clears the software-written mip.SEIP when it updates the S-mode external interrupt, because gem5
+  # keeps one ip register for both (interrupts.hh, dev/riscv/plic.cc). Interrupt selection also ranks all
+  # pending interrupts in one fixed order instead of taking M-mode interrupts before delegated ones
+  # (interrupts.cc).
+  - Interrupts_Sm_priority_mie
+  - Interrupts_Sm_priority_mip
+  - Interrupts_Sm_priority_mideleg_S
+  - Interrupts_Sm_priority_mideleg_U
+  # gem5 clears mstatus.MPRV when mret or sret returns to a privilege mode below M (isa/decoder.isa), as
+  # privileged spec 1.12 requires. The configurations use spec 1.11, where MPRV keeps its value.
+  - Sm_xret
+  # gem5-rv32-max supports only the Bare satp mode. Sail then makes mstatus.TVM read-only 0 and has no setting
+  # to keep it writable, while gem5 keeps TVM writable and traps satp accesses from S-mode when it is set.
+  # These tests pass on the RV64 configurations, which support Sv39.
+  - Sm_satp_from_s
+  - Sv_Sm_sv_mstatus_tvm_test
+  # fcvtmod.w.d does not sign-extend its 32-bit result (isa/decoder.isa uses sext<32> on an unmasked value).
+  - ZfaD-fcvtmod.w.d
+  # fminm.h and fmaxm.h decode at rm 3 and 4 instead of 2 and 3, so fmaxm.h executes as fminm.h and fminm.h is
+  # illegal. Their results are also not NaN-boxed (isa/decoder.isa).
+  - ZfaZfh-fminm.h
+  - ZfaZfh-fmaxm.h
+  - ZfaZfhD-fminm.h
+  - ZfaZfhD-fmaxm.h
+  # A prefetch to an address with no memory behind it makes gem5 panic instead of being ignored.
+  - Zicbop
+  # Vector instructions ignore vstart, and vsetvl with a reserved SEW fails an assertion instead of setting
+  # vill (isa/formats/vector_conf.isa, insts/vector.hh). Every vector Exceptions test fails: most stop on the
+  # assertion, and the whole-register loads and stores, which do not depend on vtype, ignore vstart.
+  - ExceptionsV
+  - ExceptionsZve32x
+  - ExceptionsZve32f
+  - ExceptionsZve64x
+  - ExceptionsZve64f
+  - ExceptionsZve64d
+  - ExceptionsZvfh
+  - ExceptionsZvfhmin
+  # Vector loads and stores: indexed segment instructions load or store only field 0 (isa/decoder.isa has
+  # no NF decode for indexed accesses), unit-stride segment instructions place field f at vd + f * the
+  # number of micro-ops instead of vd + f * EMUL (isa/templates/vector_mem.isa), and strided accesses fill
+  # masked-off and tail elements one SEW byte at a time instead of one EEW element (insts/vector.cc
+  # VPinVdMicroInst).
+  - Zve32x-vloxseg2ei8.v
+  - Zve32x-vloxseg2ei16.v
+  - Zve32x-vloxseg2ei32.v
+  - Zve32x-vloxseg3ei8.v
+  - Zve32x-vloxseg3ei16.v
+  - Zve32x-vloxseg3ei32.v
+  - Zve32x-vloxseg4ei8.v
+  - Zve32x-vloxseg4ei16.v
+  - Zve32x-vloxseg4ei32.v
+  - Zve32x-vloxseg5ei8.v
+  - Zve32x-vloxseg5ei16.v
+  - Zve32x-vloxseg5ei32.v
+  - Zve32x-vloxseg6ei8.v
+  - Zve32x-vloxseg6ei16.v
+  - Zve32x-vloxseg6ei32.v
+  - Zve32x-vloxseg7ei8.v
+  - Zve32x-vloxseg7ei16.v
+  - Zve32x-vloxseg7ei32.v
+  - Zve32x-vloxseg8ei8.v
+  - Zve32x-vloxseg8ei16.v
+  - Zve32x-vloxseg8ei32.v
+  - Zve32x-vlseg2e8.v
+  - Zve32x-vlseg2e8ff.v
+  - Zve32x-vlseg2e16.v
+  - Zve32x-vlseg2e16ff.v
+  - Zve32x-vlseg2e32.v
+  - Zve32x-vlseg2e32ff.v
+  - Zve32x-vlseg3e8.v
+  - Zve32x-vlseg3e8ff.v
+  - Zve32x-vlseg3e16.v
+  - Zve32x-vlseg3e16ff.v
+  - Zve32x-vlseg3e32.v
+  - Zve32x-vlseg3e32ff.v
+  - Zve32x-vlseg4e8.v
+  - Zve32x-vlseg4e8ff.v
+  - Zve32x-vlseg4e16.v
+  - Zve32x-vlseg4e16ff.v
+  - Zve32x-vlseg4e32.v
+  - Zve32x-vlseg4e32ff.v
+  - Zve32x-vlsseg2e32.v
+  - Zve32x-vlsseg3e16.v
+  - Zve32x-vlsseg6e32.v
+  - Zve32x-vlsseg8e32.v
+  - Zve32x-vluxseg2ei8.v
+  - Zve32x-vluxseg2ei16.v
+  - Zve32x-vluxseg2ei32.v
+  - Zve32x-vluxseg3ei8.v
+  - Zve32x-vluxseg3ei16.v
+  - Zve32x-vluxseg3ei32.v
+  - Zve32x-vluxseg4ei8.v
+  - Zve32x-vluxseg4ei16.v
+  - Zve32x-vluxseg4ei32.v
+  - Zve32x-vluxseg5ei8.v
+  - Zve32x-vluxseg5ei16.v
+  - Zve32x-vluxseg5ei32.v
+  - Zve32x-vluxseg6ei8.v
+  - Zve32x-vluxseg6ei16.v
+  - Zve32x-vluxseg6ei32.v
+  - Zve32x-vluxseg7ei8.v
+  - Zve32x-vluxseg7ei16.v
+  - Zve32x-vluxseg7ei32.v
+  - Zve32x-vluxseg8ei8.v
+  - Zve32x-vluxseg8ei16.v
+  - Zve32x-vluxseg8ei32.v
+  - Zve32x-vsoxseg2ei8.v
+  - Zve32x-vsoxseg2ei16.v
+  - Zve32x-vsoxseg2ei32.v
+  - Zve32x-vsoxseg3ei8.v
+  - Zve32x-vsoxseg3ei16.v
+  - Zve32x-vsoxseg3ei32.v
+  - Zve32x-vsoxseg4ei8.v
+  - Zve32x-vsoxseg4ei16.v
+  - Zve32x-vsoxseg4ei32.v
+  - Zve32x-vsoxseg5ei8.v
+  - Zve32x-vsoxseg5ei16.v
+  - Zve32x-vsoxseg5ei32.v
+  - Zve32x-vsoxseg6ei8.v
+  - Zve32x-vsoxseg6ei16.v
+  - Zve32x-vsoxseg6ei32.v
+  - Zve32x-vsoxseg7ei8.v
+  - Zve32x-vsoxseg7ei16.v
+  - Zve32x-vsoxseg7ei32.v
+  - Zve32x-vsoxseg8ei8.v
+  - Zve32x-vsoxseg8ei16.v
+  - Zve32x-vsoxseg8ei32.v
+  - Zve32x-vsse16.v
+  - Zve32x-vsseg2e8.v
+  - Zve32x-vsseg2e16.v
+  - Zve32x-vsseg2e32.v
+  - Zve32x-vsseg3e8.v
+  - Zve32x-vsseg3e16.v
+  - Zve32x-vsseg3e32.v
+  - Zve32x-vsseg4e8.v
+  - Zve32x-vsseg4e16.v
+  - Zve32x-vsseg4e32.v
+  - Zve32x-vssseg4e32.v
+  - Zve32x-vssseg6e16.v
+  - Zve32x-vssseg8e16.v
+  - Zve32x-vsuxseg2ei8.v
+  - Zve32x-vsuxseg2ei16.v
+  - Zve32x-vsuxseg2ei32.v
+  - Zve32x-vsuxseg3ei8.v
+  - Zve32x-vsuxseg3ei16.v
+  - Zve32x-vsuxseg3ei32.v
+  - Zve32x-vsuxseg4ei8.v
+  - Zve32x-vsuxseg4ei16.v
+  - Zve32x-vsuxseg4ei32.v
+  - Zve32x-vsuxseg5ei8.v
+  - Zve32x-vsuxseg5ei16.v
+  - Zve32x-vsuxseg5ei32.v
+  - Zve32x-vsuxseg6ei8.v
+  - Zve32x-vsuxseg6ei16.v
+  - Zve32x-vsuxseg6ei32.v
+  - Zve32x-vsuxseg7ei8.v
+  - Zve32x-vsuxseg7ei16.v
+  - Zve32x-vsuxseg7ei32.v
+  - Zve32x-vsuxseg8ei8.v
+  - Zve32x-vsuxseg8ei16.v
+  - Zve32x-vsuxseg8ei32.v
+  - Zve64x-vloxseg2ei8.v
+  - Zve64x-vloxseg2ei16.v
+  - Zve64x-vloxseg2ei32.v
+  - Zve64x-vloxseg2ei64.v
+  - Zve64x-vloxseg3ei8.v
+  - Zve64x-vloxseg3ei16.v
+  - Zve64x-vloxseg3ei32.v
+  - Zve64x-vloxseg3ei64.v
+  - Zve64x-vloxseg4ei8.v
+  - Zve64x-vloxseg4ei16.v
+  - Zve64x-vloxseg4ei32.v
+  - Zve64x-vloxseg4ei64.v
+  - Zve64x-vloxseg5ei8.v
+  - Zve64x-vloxseg5ei16.v
+  - Zve64x-vloxseg5ei32.v
+  - Zve64x-vloxseg5ei64.v
+  - Zve64x-vloxseg6ei8.v
+  - Zve64x-vloxseg6ei16.v
+  - Zve64x-vloxseg6ei32.v
+  - Zve64x-vloxseg6ei64.v
+  - Zve64x-vloxseg7ei8.v
+  - Zve64x-vloxseg7ei16.v
+  - Zve64x-vloxseg7ei32.v
+  - Zve64x-vloxseg7ei64.v
+  - Zve64x-vloxseg8ei8.v
+  - Zve64x-vloxseg8ei16.v
+  - Zve64x-vloxseg8ei32.v
+  - Zve64x-vloxseg8ei64.v
+  - Zve64x-vlse64.v
+  - Zve64x-vlseg2e32.v
+  - Zve64x-vlseg2e32ff.v
+  - Zve64x-vlseg2e64.v
+  - Zve64x-vlseg2e64ff.v
+  - Zve64x-vlseg3e64.v
+  - Zve64x-vlseg3e64ff.v
+  - Zve64x-vlseg4e64.v
+  - Zve64x-vlseg4e64ff.v
+  - Zve64x-vlsseg3e64.v
+  - Zve64x-vlsseg6e64.v
+  - Zve64x-vluxseg2ei8.v
+  - Zve64x-vluxseg2ei16.v
+  - Zve64x-vluxseg2ei32.v
+  - Zve64x-vluxseg2ei64.v
+  - Zve64x-vluxseg3ei8.v
+  - Zve64x-vluxseg3ei16.v
+  - Zve64x-vluxseg3ei32.v
+  - Zve64x-vluxseg3ei64.v
+  - Zve64x-vluxseg4ei8.v
+  - Zve64x-vluxseg4ei16.v
+  - Zve64x-vluxseg4ei32.v
+  - Zve64x-vluxseg4ei64.v
+  - Zve64x-vluxseg5ei8.v
+  - Zve64x-vluxseg5ei16.v
+  - Zve64x-vluxseg5ei32.v
+  - Zve64x-vluxseg5ei64.v
+  - Zve64x-vluxseg6ei8.v
+  - Zve64x-vluxseg6ei16.v
+  - Zve64x-vluxseg6ei32.v
+  - Zve64x-vluxseg6ei64.v
+  - Zve64x-vluxseg7ei8.v
+  - Zve64x-vluxseg7ei16.v
+  - Zve64x-vluxseg7ei32.v
+  - Zve64x-vluxseg7ei64.v
+  - Zve64x-vluxseg8ei8.v
+  - Zve64x-vluxseg8ei16.v
+  - Zve64x-vluxseg8ei32.v
+  - Zve64x-vluxseg8ei64.v
+  - Zve64x-vsoxseg2ei8.v
+  - Zve64x-vsoxseg2ei16.v
+  - Zve64x-vsoxseg2ei32.v
+  - Zve64x-vsoxseg2ei64.v
+  - Zve64x-vsoxseg3ei8.v
+  - Zve64x-vsoxseg3ei16.v
+  - Zve64x-vsoxseg3ei32.v
+  - Zve64x-vsoxseg3ei64.v
+  - Zve64x-vsoxseg4ei8.v
+  - Zve64x-vsoxseg4ei16.v
+  - Zve64x-vsoxseg4ei32.v
+  - Zve64x-vsoxseg4ei64.v
+  - Zve64x-vsoxseg5ei8.v
+  - Zve64x-vsoxseg5ei16.v
+  - Zve64x-vsoxseg5ei32.v
+  - Zve64x-vsoxseg5ei64.v
+  - Zve64x-vsoxseg6ei8.v
+  - Zve64x-vsoxseg6ei16.v
+  - Zve64x-vsoxseg6ei32.v
+  - Zve64x-vsoxseg6ei64.v
+  - Zve64x-vsoxseg7ei8.v
+  - Zve64x-vsoxseg7ei16.v
+  - Zve64x-vsoxseg7ei32.v
+  - Zve64x-vsoxseg7ei64.v
+  - Zve64x-vsoxseg8ei8.v
+  - Zve64x-vsoxseg8ei16.v
+  - Zve64x-vsoxseg8ei32.v
+  - Zve64x-vsoxseg8ei64.v
+  - Zve64x-vsse64.v
+  - Zve64x-vsseg2e32.v
+  - Zve64x-vsseg2e64.v
+  - Zve64x-vsseg3e64.v
+  - Zve64x-vsseg4e64.v
+  - Zve64x-vssseg2e64.v
+  - Zve64x-vssseg3e64.v
+  - Zve64x-vssseg8e64.v
+  - Zve64x-vsuxseg2ei8.v
+  - Zve64x-vsuxseg2ei16.v
+  - Zve64x-vsuxseg2ei32.v
+  - Zve64x-vsuxseg2ei64.v
+  - Zve64x-vsuxseg3ei8.v
+  - Zve64x-vsuxseg3ei16.v
+  - Zve64x-vsuxseg3ei32.v
+  - Zve64x-vsuxseg3ei64.v
+  - Zve64x-vsuxseg4ei8.v
+  - Zve64x-vsuxseg4ei16.v
+  - Zve64x-vsuxseg4ei32.v
+  - Zve64x-vsuxseg4ei64.v
+  - Zve64x-vsuxseg5ei8.v
+  - Zve64x-vsuxseg5ei16.v
+  - Zve64x-vsuxseg5ei32.v
+  - Zve64x-vsuxseg5ei64.v
+  - Zve64x-vsuxseg6ei8.v
+  - Zve64x-vsuxseg6ei16.v
+  - Zve64x-vsuxseg6ei32.v
+  - Zve64x-vsuxseg6ei64.v
+  - Zve64x-vsuxseg7ei8.v
+  - Zve64x-vsuxseg7ei16.v
+  - Zve64x-vsuxseg7ei32.v
+  - Zve64x-vsuxseg7ei64.v
+  - Zve64x-vsuxseg8ei8.v
+  - Zve64x-vsuxseg8ei16.v
+  - Zve64x-vsuxseg8ei32.v
+  - Zve64x-vsuxseg8ei64.v
+  # vxsat is a member of the shared StaticInst and is never cleared, so once an encoding saturates every later
+  # execution reports saturation (isa/templates/vector_arith.isa). Which tests fail depends on execution
+  # order; the other saturating instructions (vsmul, vnclip, vnclipu, .vi forms) are exposed too.
+  - Zve32x-vsadd.vi
+  - Zve32x-vsadd.vv
+  - Zve32x-vsadd.vx
+  - Zve32x-vsaddu.vx
+  - Zve32x-vssub.vv
+  - Zve32x-vssub.vx
+  - Zve32x-vssubu.vv
+  - Zve64x-vsadd.vv
+  - Zve64x-vsaddu.vv
+  - Zve64x-vsaddu.vx
+  - Zve64x-vssub.vx
+  - Zve64x-vssubu.vx
+  # vslideup.vx, vslidedown.vx and vrgather.vx truncate x[rs1] to SEW instead of using all XLEN bits
+  # (isa/formats/vector_arith.isa).
+  - Zve32x-vrgather.vx
+  - Zve32x-vslidedown.vx
+  - Zve32x-vslideup.vx
+  # vrgatherei16.vv with SEW=8 reads index elements past the end of the vs1 register group (isa/decoder.isa).
+  - Zve32x-vrgatherei16.vv
+  # Narrowing .wv instructions raise an illegal-instruction exception when vs1 overlaps vd, but vs1 and vd have
+  # the same EEW, so the overlap is legal (isa/formats/vector_arith.isa checks vs1 as a wide group).
+  - Zve32x-vnclip.wv
+  - Zve32x-vnclipu.wv
+  - Zve32x-vnsra.wv
+  - Zve32x-vnsrl.wv
+  - Zve64x-vnclip.wv
+  - Zve64x-vnclipu.wv
+  - Zve64x-vnsra.wv
+  - Zve64x-vnsrl.wv
+  # FP sum reductions ignore frm and round with the previous rounding mode (isa/templates/vector_arith.isa
+  # VectorReduceMicroExecute).
+  - Zve32f-vfredosum.vs
+  - Zve32f-vfredusum.vs
+  - Zve64d-vfredosum.vs
+  - Zve64d-vfredusum.vs
+  - Zve64d-vfwredosum.vs
+  - Zve64d-vfwredusum.vs
+  - Zvfh-vfredosum.vs
+  - Zvfh-vfredusum.vs
+  - Zvfh-vfwredosum.vs
+  - Zvfh-vfwredusum.vs
+install_script: ".github/scripts/install-gem5.sh"
+apt_packages: "scons python3-dev zlib1g-dev m4"
+shards: 1
+config_shards:
+  gem5-RVA23S64: 2
+  gem5-rv64-max: 2

@@ -13,7 +13,7 @@ from collections.abc import Callable
 from testgen.asm.csr import gen_csr_read_sigupd, gen_csr_read_sigupd_in_mode, gen_csr_write_sigupd
 from testgen.asm.helpers import comment_banner, gated, write_sigupd
 from testgen.asm.tsbi import tsbi_call, tsbi_call_or_direct
-from testgen.constants import INDENT
+from testgen.constants import INDENT, STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 
@@ -178,8 +178,8 @@ S_CSRS = [
     ("sscratch", None),
     ("sepc", None),
     ("stval", None),
-    ("sip", 0xFFFF),  # only test standard non-reserved portion
-    ("sie", 0xFFFF),  # only test standard non-reserved portion
+    ("sip", STANDARD_INTERRUPT_BITS),  # only test standard non-reserved portion
+    ("sie", STANDARD_INTERRUPT_BITS),  # only test standard non-reserved portion
 ]
 S_CSR_SENVCFG = ("senvcfg", None)
 

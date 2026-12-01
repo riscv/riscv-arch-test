@@ -20,6 +20,25 @@ from testgen.priv.registry import add_priv_test_generator
 PBMT_ENCODINGS = (("(1 << 61)", "PBMT=1", False), ("(2 << 61)", "PBMT=2", False), ("(3 << 61)", "PBMT=3", True))
 
 
+def svpbmt_flush(reg: int, label: str) -> list[str]:
+    """Separate accesses to ``label`` with different cacheability attributes, using x``reg`` for its address.
+
+    fence iorw, iorw; cbo.flush; fence iorw, iorw prevents loss of coherence and of memory ordering. Without
+    Zicbom there is no cbo.flush, and only the fence is emitted.
+    """
+    return [
+        "fence iorw, iorw",
+        "#ifdef ZICBOM_SUPPORTED",
+        f"LA(x{reg}, {label})",
+        ".option push",
+        ".option arch, +zicbom",
+        f"cbo.flush (x{reg})",
+        ".option pop",
+        "fence iorw, iorw",
+        "#endif",
+    ]
+
+
 def _crosses(prefix: str, mode: str) -> Crosses:
     m = mode[0].lower()
     return Crosses("Svpbmt_cg", f"{prefix}_write_{m}", f"{prefix}_read_{m}", f"{prefix}_exec_{m}")
@@ -58,6 +77,7 @@ def _make_leaf_tests(test_data: TestData, sv: SvMode, mode: str) -> TestChunk:
             chunk.code.extend(
                 [
                     f"// Test case {number}: {description} leaf PTE",
+                    *svpbmt_flush(regs.scratch, "rvtest_data_1"),
                     *create_page_mapping(sv, leaf_level=level, leaf_flags=permissions),
                     "sfence.vma",
                     "",

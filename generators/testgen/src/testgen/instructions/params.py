@@ -105,7 +105,7 @@ def generate_random_params(
             params.rd_is_pair = True
 
     if "rdval" in required_params and params.rdval is None:
-        params.rdval = random_int(bits=test_data.xlen)
+        params.rdval = random_int(bits=2 * test_data.xlen if "rd" in pair_regs else test_data.xlen)
 
     if "rs1" in required_params:
         if params.rs1 is None:
@@ -122,7 +122,7 @@ def generate_random_params(
             params.rs1_is_pair = True
 
     if "rs1val" in required_params and params.rs1val is None:
-        params.rs1val = random_int(bits=test_data.xlen)
+        params.rs1val = random_int(bits=2 * test_data.xlen if "rs1" in pair_regs else test_data.xlen)
 
     if "rs2" in required_params:
         if params.rs2 is None:
@@ -139,7 +139,7 @@ def generate_random_params(
             params.rs2_is_pair = True
 
     if "rs2val" in required_params and params.rs2val is None:
-        params.rs2val = random_int(bits=test_data.xlen)
+        params.rs2val = random_int(bits=2 * test_data.xlen if "rs2" in pair_regs else test_data.xlen)
 
     if "rs3" in required_params:
         if params.rs3 is None:
@@ -156,7 +156,7 @@ def generate_random_params(
             params.rs3_is_pair = True
 
     if "rs3val" in required_params and params.rs3val is None:
-        params.rs3val = random_int(bits=test_data.xlen)
+        params.rs3val = random_int(bits=2 * test_data.xlen if "rs3" in pair_regs else test_data.xlen)
 
     if "temp_reg" in required_params and params.temp_reg is None:
         params.temp_reg = test_data.int_regs.get_register(

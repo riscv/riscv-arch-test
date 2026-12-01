@@ -10,7 +10,6 @@
 import re
 
 from testgen.coverpoints.registry import add_coverpoint_generator
-from testgen.coverpoints.special.cmp_values import generate_cmp_testcase
 from testgen.data.edges import (
     VECTOR_EDGES,
     get_general_edges,
@@ -83,33 +82,12 @@ def make_rs2_edges(instr_name: str, instr_type: str, coverpoint: str, test_data:
 
     test_chunks: list[TestChunk] = []
     for edge_val in edges:
-        desc = f"{coverpoint} (Test source rs2 value = {test_data.xlen_format_str.format(edge_val)})"
-        bin_name = f"{edge_val:#x}"
-        if instr_name.startswith("amocas."):
-            replacement = edge_val
-            if instr_type == "AP":
-                # Distinguish the two halves of the replacement register pair.
-                upper = edge_val ^ ((1 << test_data.xlen) - 1)
-                replacement |= upper << test_data.xlen
-            # Match memory against rd and flip every operand bit on a successful swap.
-            tc = generate_cmp_testcase(
-                instr_name,
-                instr_type,
-                test_data,
-                coverpoint,
-                desc,
-                bin_name,
-                rd_val=~replacement,
-                rs1_val=~replacement,
-                rs2_val=replacement,
-            )
-            test_chunks.append(tc)
-            continue
         if is_vector:
             params = generate_random_vector_params(test_data, instr_name, instr_type, lmul, rs2val=edge_val)
         else:
             params = generate_random_params(test_data, instr_type, exclude_regs=[0], rs2val=edge_val)
-        tc = format_single_testcase(instr_name, instr_type, test_data, params, desc, bin_name, coverpoint)
+        desc = f"{coverpoint} (Test source rs2 value = {test_data.xlen_format_str.format(edge_val)})"
+        tc = format_single_testcase(instr_name, instr_type, test_data, params, desc, f"{edge_val:#x}", coverpoint)
         test_chunks.append(tc)
         return_testcase_registers(test_data, params)
 

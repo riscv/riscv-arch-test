@@ -79,7 +79,7 @@ def generate_random_params(
         raise ValueError(
             f"Unknown params for instruction type '{instr_type}'. Please add it to the instruction formatter decorator."
         )
-    pair_regs = instr_type_config.pair_regs or set()  # Registers that need pairs
+    pair_regs = instr_type_config.pair_regs  # Registers that need pairs
 
     # Determine the register range to use (extracted from formatters)
     reg_range_raw = instr_type_config.reg_range if instr_type_config.reg_range is not None else range(32)

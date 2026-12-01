@@ -1583,7 +1583,7 @@ Zacas_amocas_d_cg_cp_rd_pair_b30:
   RVTEST_TESTDATA_LOAD_INT(x19, x24) # load rd compare value: x24 = 0xf7049fe2
   LA(x11, scratch)
   SREG x8, 0(x11)
-  RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rs2 upper: x29 = 0x00000000
+  RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rs2 upper: x29 = 0xffffffff
   RVTEST_TESTDATA_LOAD_INT(x19, x25) # load rd compare value upper: x25 = 0x9afddc25
   RVTEST_TESTDATA_LOAD_INT(x19, x8) # load value in memory upper: x8 = 0x9afddc25
   SREG x8, 4(x11)
@@ -1607,7 +1607,7 @@ Zacas_amocas_d_cg_cp_rs2_edges_0x0:
   RVTEST_TESTDATA_LOAD_INT(x19, x26) # load rd compare value: x26 = 0x69a5706a
   LA(x30, scratch)
   SREG x15, 0(x30)
-  RVTEST_TESTDATA_LOAD_INT(x19, x3) # load rs2 upper: x3 = 0x00000000
+  RVTEST_TESTDATA_LOAD_INT(x19, x3) # load rs2 upper: x3 = 0xfffffffe
   RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rd compare value upper: x27 = 0x16d9d395
   RVTEST_TESTDATA_LOAD_INT(x19, x15) # load value in memory upper: x15 = 0x16d9d395
   SREG x15, 4(x30)
@@ -1631,7 +1631,7 @@ Zacas_amocas_d_cg_cp_rs2_edges_0x1:
   RVTEST_TESTDATA_LOAD_INT(x19, x28) # load rd compare value: x28 = 0xc2a178cd
   LA(x13, scratch)
   SREG x8, 0(x13)
-  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2 upper: x27 = 0x00000000
+  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2 upper: x27 = 0xfffffffd
   RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rd compare value upper: x29 = 0xaa87dd3c
   RVTEST_TESTDATA_LOAD_INT(x19, x8) # load value in memory upper: x8 = 0xaa87dd3c
   SREG x8, 4(x13)
@@ -1655,7 +1655,7 @@ Zacas_amocas_d_cg_cp_rs2_edges_0x2:
   RVTEST_TESTDATA_LOAD_INT(x19, x12) # load rd compare value: x12 = 0x08e2b716
   LA(x23, scratch)
   SREG x9, 0(x23)
-  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2 upper: x27 = 0x00000000
+  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2 upper: x27 = 0x7fffffff
   RVTEST_TESTDATA_LOAD_INT(x19, x13) # load rd compare value upper: x13 = 0xc7dfeca3
   RVTEST_TESTDATA_LOAD_INT(x19, x9) # load value in memory upper: x9 = 0xc7dfeca3
   SREG x9, 4(x23)
@@ -1679,7 +1679,7 @@ Zacas_amocas_d_cg_cp_rs2_edges_0x80000000:
   RVTEST_TESTDATA_LOAD_INT(x19, x12) # load rd compare value: x12 = 0x61eb3dde
   LA(x15, scratch)
   SREG x9, 0(x15)
-  RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rs2 upper: x29 = 0x00000000
+  RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rs2 upper: x29 = 0x7ffffffe
   RVTEST_TESTDATA_LOAD_INT(x19, x13) # load rd compare value upper: x13 = 0x53fba8ab
   RVTEST_TESTDATA_LOAD_INT(x19, x9) # load value in memory upper: x9 = 0x53fba8ab
   SREG x9, 4(x15)
@@ -1703,7 +1703,7 @@ Zacas_amocas_d_cg_cp_rs2_edges_0x80000001:
   RVTEST_TESTDATA_LOAD_INT(x19, x2) # load rd compare value: x2 = 0xc9779030
   LA(x14, scratch)
   SREG x23, 0(x14)
-  RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rs2 upper: x29 = 0x00000000
+  RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rs2 upper: x29 = 0x80000000
   RVTEST_TESTDATA_LOAD_INT(x19, x3) # load rd compare value upper: x3 = 0x7b27526a
   RVTEST_TESTDATA_LOAD_INT(x19, x23) # load value in memory upper: x23 = 0x7b27526a
   SREG x23, 4(x14)
@@ -1727,7 +1727,7 @@ Zacas_amocas_d_cg_cp_rs2_edges_0x7fffffff:
   RVTEST_TESTDATA_LOAD_INT(x19, x12) # load rd compare value: x12 = 0x4172fe93
   LA(x9, scratch)
   SREG x18, 0(x9)
-  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2 upper: x27 = 0x00000000
+  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2 upper: x27 = 0x80000001
   RVTEST_TESTDATA_LOAD_INT(x19, x13) # load rd compare value upper: x13 = 0x35a3370b
   RVTEST_TESTDATA_LOAD_INT(x19, x18) # load value in memory upper: x18 = 0x35a3370b
   SREG x18, 4(x9)
@@ -1775,7 +1775,7 @@ Zacas_amocas_d_cg_cp_rs2_edges_0xffffffff:
   RVTEST_TESTDATA_LOAD_INT(x19, x30) # load rd compare value: x30 = 0x032bb0f0
   LA(x15, scratch)
   SREG x10, 0(x15)
-  RVTEST_TESTDATA_LOAD_INT(x19, x23) # load rs2 upper: x23 = 0x00000000
+  RVTEST_TESTDATA_LOAD_INT(x19, x23) # load rs2 upper: x23 = 0x00000001
   RVTEST_TESTDATA_LOAD_INT(x19, x31) # load rd compare value upper: x31 = 0x7ca53357
   RVTEST_TESTDATA_LOAD_INT(x19, x10) # load value in memory upper: x10 = 0x7ca53357
   SREG x10, 4(x15)
@@ -1799,7 +1799,7 @@ Zacas_amocas_d_cg_cp_rs2_edges_0xfffffffe:
   RVTEST_TESTDATA_LOAD_INT(x19, x8) # load rd compare value: x8 = 0x92ee4086
   LA(x20, scratch)
   SREG x28, 0(x20)
-  RVTEST_TESTDATA_LOAD_INT(x19, x7) # load rs2 upper: x7 = 0x00000000
+  RVTEST_TESTDATA_LOAD_INT(x19, x7) # load rs2 upper: x7 = 0xa443778d
   RVTEST_TESTDATA_LOAD_INT(x19, x9) # load rd compare value upper: x9 = 0x6a869c83
   RVTEST_TESTDATA_LOAD_INT(x19, x28) # load value in memory upper: x28 = 0x6a869c83
   SREG x28, 4(x20)
@@ -1823,7 +1823,7 @@ Zacas_amocas_d_cg_cp_rs2_edges_0x5bbc8872:
   RVTEST_TESTDATA_LOAD_INT(x19, x28) # load rd compare value: x28 = 0x2bd83a3c
   LA(x22, scratch)
   SREG x14, 0(x22)
-  RVTEST_TESTDATA_LOAD_INT(x19, x13) # load rs2 upper: x13 = 0x00000000
+  RVTEST_TESTDATA_LOAD_INT(x19, x13) # load rs2 upper: x13 = 0x55555555
   RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rd compare value upper: x29 = 0x6063b247
   RVTEST_TESTDATA_LOAD_INT(x19, x14) # load value in memory upper: x14 = 0x6063b247
   SREG x14, 4(x22)
@@ -1847,7 +1847,7 @@ Zacas_amocas_d_cg_cp_rs2_edges_0xaaaaaaaa:
   RVTEST_TESTDATA_LOAD_INT(x19, x10) # load rd compare value: x10 = 0xaa7f7fab
   LA(x24, scratch)
   SREG x29, 0(x24)
-  RVTEST_TESTDATA_LOAD_INT(x19, x23) # load rs2 upper: x23 = 0x00000000
+  RVTEST_TESTDATA_LOAD_INT(x19, x23) # load rs2 upper: x23 = 0xaaaaaaaa
   RVTEST_TESTDATA_LOAD_INT(x19, x11) # load rd compare value upper: x11 = 0x8d02ac03
   RVTEST_TESTDATA_LOAD_INT(x19, x29) # load value in memory upper: x29 = 0x8d02ac03
   SREG x29, 4(x24)
@@ -4076,43 +4076,43 @@ RVTEST_DATA_BEGIN
 .word 0xf7049fe2
 .word 0x00000000
 .word 0xf7049fe2
-.word 0x00000000
+.word 0xffffffff
 .word 0x9afddc25
 .word 0x9afddc25
 .word 0x69a5706a
 .word 0x00000001
 .word 0x69a5706a
-.word 0x00000000
+.word 0xfffffffe
 .word 0x16d9d395
 .word 0x16d9d395
 .word 0xc2a178cd
 .word 0x00000002
 .word 0xc2a178cd
-.word 0x00000000
+.word 0xfffffffd
 .word 0xaa87dd3c
 .word 0xaa87dd3c
 .word 0x08e2b716
 .word 0x80000000
 .word 0x08e2b716
-.word 0x00000000
+.word 0x7fffffff
 .word 0xc7dfeca3
 .word 0xc7dfeca3
 .word 0x61eb3dde
 .word 0x80000001
 .word 0x61eb3dde
-.word 0x00000000
+.word 0x7ffffffe
 .word 0x53fba8ab
 .word 0x53fba8ab
 .word 0xc9779030
 .word 0x7fffffff
 .word 0xc9779030
-.word 0x00000000
+.word 0x80000000
 .word 0x7b27526a
 .word 0x7b27526a
 .word 0x4172fe93
 .word 0x7ffffffe
 .word 0x4172fe93
-.word 0x00000000
+.word 0x80000001
 .word 0x35a3370b
 .word 0x35a3370b
 .word 0x3e077933
@@ -4124,25 +4124,25 @@ RVTEST_DATA_BEGIN
 .word 0x032bb0f0
 .word 0xfffffffe
 .word 0x032bb0f0
-.word 0x00000000
+.word 0x00000001
 .word 0x7ca53357
 .word 0x7ca53357
 .word 0x92ee4086
 .word 0x5bbc8872
 .word 0x92ee4086
-.word 0x00000000
+.word 0xa443778d
 .word 0x6a869c83
 .word 0x6a869c83
 .word 0x2bd83a3c
 .word 0xaaaaaaaa
 .word 0x2bd83a3c
-.word 0x00000000
+.word 0x55555555
 .word 0x6063b247
 .word 0x6063b247
 .word 0xaa7f7fab
 .word 0x55555555
 .word 0xaa7f7fab
-.word 0x00000000
+.word 0xaaaaaaaa
 .word 0x8d02ac03
 .word 0x8d02ac03
 .word 0x71ae29f9

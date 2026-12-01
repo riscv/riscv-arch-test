@@ -38,7 +38,13 @@ covergroup Sm_mcause_cg with function sample(ins_t ins);
     }
     mcause_exception_values: coverpoint ins.current.rs1_val[`UDB_MXLEN-2:0] {
         // exclude reserved and custom fields
-        bins b_0_instruction_address_misaligned = {0};
+        `ifdef ZCA_SUPPORTED
+            `ifdef UDB_MUTABLE_MISA_C
+                bins b_0_instruction_address_misaligned = {0}; // only IALIGN=32 can raise it: no Zca, or misa.C cleared
+            `endif
+        `else
+            bins b_0_instruction_address_misaligned = {0};
+        `endif
         bins b_1_instruction_address_fault = {1};
         bins b_2_illegal_instruction = {2};
         bins b_3_breakpoint = {3};

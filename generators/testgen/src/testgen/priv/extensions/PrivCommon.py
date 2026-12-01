@@ -394,7 +394,8 @@ S1P12_GATE = "defined(S1P12P0_OR_LATER_SUPPORTED)"
 # mcause need only hold the codes of supported causes (mcause_exccode_wlrl); exception codes 14 and 17 are reserved.
 MCAUSE_CODES: dict[str, dict[int, str | None]] = {
     "exception": {
-        **dict.fromkeys((0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 15)),
+        **dict.fromkeys((1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 15)),
+        0: "!defined(ZCA_SUPPORTED) || defined(UDB_MUTABLE_MISA_C)",  # instruction address misaligned needs IALIGN=32
         10: H_GATE,  # ecall from VS-mode
         16: "defined(SSDBLTRP_SUPPORTED)",  # double trap
         18: "defined(ZICFILP_SUPPORTED) || defined(ZICFISS_SUPPORTED)",  # software check

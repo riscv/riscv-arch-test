@@ -85,8 +85,13 @@ $(STAMP_DIR):
 ########## Installation Check ##########
 # Tool management — prefer mise, then uv, then an activated venv with the
 # CLIs already installed. uv/mise always wins over VIRTUAL_ENV.
-MISE := $(shell command -v mise 2> /dev/null)
-UV   := $(shell command -v uv 2> /dev/null)
+# Set MISE or UV (an empty value disables that tool) in the environment or on the command line to override detection.
+ifeq ($(origin MISE),undefined)
+  MISE := $(shell command -v mise 2> /dev/null)
+endif
+ifeq ($(origin UV),undefined)
+  UV := $(shell command -v uv 2> /dev/null)
+endif
 
 ifneq ($(MISE),)
   UV_RUN := $(MISE) exec -- uv run

@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 616
+#define SIGUPD_COUNT 618
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 
@@ -3201,32 +3201,46 @@ Zaamo_amominu_w_cg_cmp_rd_rs1_rs2_nx0_b31:
 /////////////////////////////////
 
 # Testcase: cp_align_word (address[2:0] = 000)
+  LA(x22, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x11) # load store canary: x11 = 0x4db836e5
+  SREG x11, 0(x22) # fill store target with canary
+  SREG x11, 4(x22) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x2, x11) # load value in memory: x11 = 0xe997a4bc
   RVTEST_TESTDATA_LOAD_INT(x2, x10) # load rs2: x10 = 0x6b9a7f5a
-  LA(x22, scratch) # load base address into rs1
+  sw x11, 0(x22) # initialize the target lane
   addi x22, x22, 0 # adjust for alignment
-  sw x11, 0(x22) # store value into memory at address in rs1
 Zaamo_amominu_w_cg_cp_align_word_b0:
   amominu.w x12, x10, (x22) # perform operation
   # Check if x12 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x15, x5, x4, x12, Zaamo_amominu_w_cg_cp_align_word_b0, Zaamo_amominu_w_cg_cp_align_word_b0_str)
-  lw x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x22, Zaamo_amominu_w_cg_cp_align_word_b0, Zaamo_amominu_w_cg_cp_align_word_b0_str)
+  LA(x22, scratch) # check all eight bytes, including neighboring lanes
+  LREG x11, 0(x22) # load store target for checking
+  # Check if x11 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x11, Zaamo_amominu_w_cg_cp_align_word_b0, Zaamo_amominu_w_cg_cp_align_word_b0_str)
+  LREG x11, 4(x22) # load store target for checking
+  # Check if x11 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x11, Zaamo_amominu_w_cg_cp_align_word_b0, Zaamo_amominu_w_cg_cp_align_word_b0_str)
 
 # Testcase: cp_align_word (address[2:0] = 100)
+  LA(x24, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x22) # load store canary: x22 = 0x4db836e5
+  SREG x22, 0(x24) # fill store target with canary
+  SREG x22, 4(x24) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x2, x22) # load value in memory: x22 = 0xb84b036c
   RVTEST_TESTDATA_LOAD_INT(x2, x13) # load rs2: x13 = 0x6452cc59
-  LA(x24, scratch) # load base address into rs1
+  sw x22, 4(x24) # initialize the target lane
   addi x24, x24, 4 # adjust for alignment
-  sw x22, 0(x24) # store value into memory at address in rs1
 Zaamo_amominu_w_cg_cp_align_word_b4:
   amominu.w x7, x13, (x24) # perform operation
   # Check if x7 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x15, x5, x4, x7, Zaamo_amominu_w_cg_cp_align_word_b4, Zaamo_amominu_w_cg_cp_align_word_b4_str)
-  lw x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x24, Zaamo_amominu_w_cg_cp_align_word_b4, Zaamo_amominu_w_cg_cp_align_word_b4_str)
+  LA(x24, scratch) # check all eight bytes, including neighboring lanes
+  LREG x22, 0(x24) # load store target for checking
+  # Check if x22 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x22, Zaamo_amominu_w_cg_cp_align_word_b4, Zaamo_amominu_w_cg_cp_align_word_b4_str)
+  LREG x22, 4(x24) # load store target for checking
+  # Check if x22 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x22, Zaamo_amominu_w_cg_cp_align_word_b4, Zaamo_amominu_w_cg_cp_align_word_b4_str)
 
 
 /////////////////////////////////
@@ -4611,8 +4625,10 @@ RVTEST_DATA_BEGIN
 .word 0xe99995d8
 .word 0xafdaed40
 .word 0x952f02cf
+.word 0x4db836e5
 .word 0xe997a4bc
 .word 0x6b9a7f5a
+.word 0x4db836e5
 .word 0xb84b036c
 .word 0x6452cc59
 .word 0x00000000

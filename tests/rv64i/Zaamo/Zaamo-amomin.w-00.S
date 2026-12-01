@@ -3277,32 +3277,38 @@ Zaamo_amomin_w_cg_cmp_rd_rs1_rs2_nx0_b31:
 /////////////////////////////////
 
 # Testcase: cp_align_word (address[2:0] = 000)
+  LA(x9, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x13) # load store canary: x13 = 0xd2691ea74db836e5
+  SREG x13, 0(x9) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x20, x13) # load value in memory: x13 = 0xd9be4e7d70d8f579
   RVTEST_TESTDATA_LOAD_INT(x20, x27) # load rs2: x27 = 0x51f98336b3b4b974
-  LA(x9, scratch) # load base address into rs1
+  sw x13, 0(x9) # initialize the target lane
   addi x9, x9, 0 # adjust for alignment
-  sw x13, 0(x9) # store value into memory at address in rs1
 Zaamo_amomin_w_cg_cp_align_word_b0:
   amomin.w x10, x27, (x9) # perform operation
   # Check if x10 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x18, x5, x4, x10, Zaamo_amomin_w_cg_cp_align_word_b0, Zaamo_amomin_w_cg_cp_align_word_b0_str)
-  lw x9, 0(x9) # Load the updated value from memory
-  # Check if x9 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x9, Zaamo_amomin_w_cg_cp_align_word_b0, Zaamo_amomin_w_cg_cp_align_word_b0_str)
+  LA(x9, scratch) # check all eight bytes, including neighboring lanes
+  LREG x13, 0(x9) # load store target for checking
+  # Check if x13 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x18, x5, x4, x13, Zaamo_amomin_w_cg_cp_align_word_b0, Zaamo_amomin_w_cg_cp_align_word_b0_str)
 
 # Testcase: cp_align_word (address[2:0] = 100)
+  LA(x22, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x11) # load store canary: x11 = 0xd2691ea74db836e5
+  SREG x11, 0(x22) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x20, x11) # load value in memory: x11 = 0xb6452c34fff37ee2
   RVTEST_TESTDATA_LOAD_INT(x20, x17) # load rs2: x17 = 0xa08bb6491f4fb3b3
-  LA(x22, scratch) # load base address into rs1
+  sw x11, 4(x22) # initialize the target lane
   addi x22, x22, 4 # adjust for alignment
-  sw x11, 0(x22) # store value into memory at address in rs1
 Zaamo_amomin_w_cg_cp_align_word_b4:
   amomin.w x7, x17, (x22) # perform operation
   # Check if x7 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x18, x5, x4, x7, Zaamo_amomin_w_cg_cp_align_word_b4, Zaamo_amomin_w_cg_cp_align_word_b4_str)
-  lw x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x22, Zaamo_amomin_w_cg_cp_align_word_b4, Zaamo_amomin_w_cg_cp_align_word_b4_str)
+  LA(x22, scratch) # check all eight bytes, including neighboring lanes
+  LREG x11, 0(x22) # load store target for checking
+  # Check if x11 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x18, x5, x4, x11, Zaamo_amomin_w_cg_cp_align_word_b4, Zaamo_amomin_w_cg_cp_align_word_b4_str)
 
 
 /////////////////////////////////
@@ -5089,8 +5095,10 @@ RVTEST_DATA_BEGIN
 .dword 0x0e16d0d7b55d69db
 .dword 0x8f404757f33c4266
 .dword 0x4de54da54f85b0e8
+.dword 0xd2691ea74db836e5
 .dword 0xd9be4e7d70d8f579
 .dword 0x51f98336b3b4b974
+.dword 0xd2691ea74db836e5
 .dword 0xb6452c34fff37ee2
 .dword 0xa08bb6491f4fb3b3
 .dword 0x0000000000000000

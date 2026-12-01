@@ -32,14 +32,16 @@ repos:
 
   # Format pyproject.toml files
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: a72ae8edd6eeddb9d942168912362945651212f8 # frozen: v2.30.1
+    rev: 02ef6d1c28994054a843e58604e1a343faa42987 # frozen: v2.31.2
     hooks:
       - id: pyproject-fmt
+        # pyproject-fmt requires Python 3.11+. The CI job for the oldest supported Python pins 3.10.
+        language_version: ">=3.11"
 
   # Ruff Python linter
   - repo: https://github.com/astral-sh/ruff-pre-commit
     # Ruff version.
-    rev: 25bcf95026b96e2dd3c0aec3090c3d6ef6ca2e6c # frozen: v0.17.3
+    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10 # frozen: v0.17.6
     hooks:
       # Run the linter.
       - id: ruff-check
@@ -64,19 +66,19 @@ repos:
 
   # Ensure uv lock file is up to date
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: d1df990f871e616da38bb602a2671d5e840b9989 # frozen: 0.13.7
+    rev: 00eaed0068329eb6ca6bcb8de7b46c372d8d1c19 # frozen: 0.13.9
     hooks:
       - id: uv-lock
 
   # Check GitHub Actions workflows
   - repo: https://github.com/kjanat/actionlint
-    rev: 722799fa4b8cc6734debb97bae24aca9e0dbaf59 # frozen: v1.17
+    rev: 220b76cfa568e00ed8b3c476898f849a722b88e2 # frozen: v1.17.1
     hooks:
       - id: actionlint-shellcheck
 
   # Find security issues in GitHub Actions workflows
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: fa412071e4f5d44d44f9e365f4676f9df92456a2 # frozen: v1.30.1
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # frozen: v1.33.1
     hooks:
       - id: zizmor
 
@@ -96,7 +98,7 @@ repos:
 
   # Prettier for json, yaml, markdown, etc. formatting
   - repo: https://github.com/rbubley/mirrors-prettier
-    rev: ef4a397f916211b4a39ccf9d3d9cbb6562157251 # frozen: v3.9.9
+    rev: c035d5c3fc2ce295b961030061d09de67d9203dc # frozen: v3.10.1
     hooks:
       - id: prettier
 
@@ -120,7 +122,7 @@ repos:
 
   # Validate Renovate configuration
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 2099203ca448c26d3280ca7c2970eb9762645904 # frozen: 44.134.2
+    rev: 3dcc01282f02204ea9423b668e0c3ec439e846b3 # frozen: 44.258.1
     hooks:
       - id: renovate-config-validator
 

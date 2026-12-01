@@ -96,7 +96,7 @@ class InstructionTypeConfig:
     imm_range: tuple[int, int] | None = None  # Explicit (min, max) range
     imm_signed: bool = True
     imm_nonzero: bool = False
-    pair_regs: set[str] | None = None  # Registers that use register pairs (e.g., {"rd", "rs2"})
+    pair_regs: set[str] = field(default_factory=set)  # Registers that use register pairs (e.g., {"rd", "rs2"})
     excluded_regs: dict[str, set[int]] = field(default_factory=dict)
     instruction_class: list[Literal["load", "store", "indexed", "strided", "segmented", "vector_fp"]] = field(
         default_factory=list

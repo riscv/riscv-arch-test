@@ -4288,6 +4288,10 @@ covergroup D_fsqrt_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
+    cr_fs1_edges_frm_D : cross cp_fs1_edges_D,cp_frm_2  iff (ins.trap == 0 )  {
+        // Cross coverage FS1 (double precision), FRM
+    }
+
 endgroup
 // ---------------------
 covergroup D_fsqrt_s_cg with function sample(ins_t ins);

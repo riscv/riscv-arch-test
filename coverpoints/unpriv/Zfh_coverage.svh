@@ -3900,6 +3900,10 @@ covergroup Zfh_fsqrt_h_cg with function sample(ins_t ins);
         bins negrandom        = {16'hC93A};
     }
 
+    cr_fs1_edges_frm_H : cross cp_fs1_edges_H,cp_frm_2  iff (ins.trap == 0 )  {
+        // Cross coverage FS1 (half precision), FRM
+    }
+
 endgroup
 // ---------------------
 covergroup Zfh_fsub_h_cg with function sample(ins_t ins);

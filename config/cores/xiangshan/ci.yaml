@@ -49,7 +49,7 @@ exclude_extensions:
   - PMP_Sm
   # cp_csr_unimplemented (SdtrigSm_csr_access_global) expects tdata3 to raise
   # illegal-instruction, as it does on XiangShan, but Sail 0.16 always implements tdata3
-  # (fixed by riscv/sail-riscv#2060). In SdtrigSm/S/U_vector_mask and _vector_accesses, a
+  # (https://github.com/riscv/sail-riscv/issues/2057). In SdtrigSm/S/U_vector_mask and _vector_accesses, a
   # load-address mcontrol6 trigger on element 8 of a vle8.v (vl = 9) reports the access's
   # base address in xtval on XiangShan and the element's address on Sail
   # (https://github.com/OpenXiangShan/XiangShan/issues/6851).

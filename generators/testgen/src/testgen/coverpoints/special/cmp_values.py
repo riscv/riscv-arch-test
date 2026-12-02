@@ -252,7 +252,7 @@ def make_cmp_rd_rs1_sign_ext(instr_name: str, instr_type: str, coverpoint: str, 
     test_chunks = []
 
     # RV64 only, AMOCAS.W is relevant
-    if instr_type != "A" or test_data.xlen != 64 or instr_name != "amocas.w":
+    if instr_type != "AC" or test_data.xlen != 64 or instr_name != "amocas.w":
         return test_chunks
 
     # Select corner memory values to cover sign-extension

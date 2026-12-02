@@ -57,8 +57,8 @@ pins (rocket-chip `55bcad0`, Saturn `dfe75de`), and changes nothing in either:
 
 Rocket implements neither `time` nor `htimedelta`. The hypervisor extension requires `htimedelta`
 only when `time` is implemented (norm:time_htimedelta_req), so ACT writes it at boot only when the
-config declares Zicntr. Sail implements `htimedelta` whenever H is enabled, so `ci.yaml` excludes
-`H_vucsr`, whose VU-mode access to CSR `0x605` Sail expects to raise a virtual-instruction exception.
+config declares Zicntr. The tests access `htimedelta` below U-mode only then too, because
+Sail implements it whenever H is enabled.
 
 Saturn master checks that single and half `.vf` scalars are NaN-boxed (Saturn PR #88), but
 rocket-chip still hands them over with the low bits replicated until

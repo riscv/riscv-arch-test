@@ -365,11 +365,6 @@ exclude_extensions:
   - Sm_mcause
   # cp_mtime_write reads time, which is not implemented, without checking for Zicntr (a test bug).
   - Sm_mcsr_cntr
-  # VU-mode access to CSR 0x605 (htimedelta) raises illegal instruction, as it must where htimedelta
-  # is not implemented. The hypervisor extension requires htimedelta only when time is implemented
-  # (norm:time_htimedelta_req), and Rocket implements neither, but Sail implements htimedelta whenever
-  # H is enabled, so it expects a virtual-instruction exception.
-  - H_vucsr
   # ebreak from VS/VU writes the guest PC to mtval/stval but leaves mstatus.GVA/hstatus.GVA 0 (C6): CSR.scala
   # takes tval = epc for ebreak (RC rocket/CSR.scala:1035) but GVA from io.gva, which RocketCore sets
   # only for pipeline exceptions, not for ebreak (RC rocket/RocketCore.scala:880).

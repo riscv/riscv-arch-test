@@ -41,10 +41,16 @@ CSR_GUARDS = {
 # TODO: Walk and check these bits everywhere once Sail models Smaia/Ssaia, Smctr, Sscsrind and Zcmt.
 # Where the DUT implements the extension, the walks skip the bit, so its coverage reports missing, and
 # hstateen0 readbacks do not check it. Without the extension, the bit is walked and checked as read-only zero.
+# AIA ch. 2 §2.5: with Smstateen + AIA, mstateen0/hstateen0 bit 60 (CSRIND) controls
+# siselect/sireg/vsiselect/vsireg even without Sscsrind, so it is not required to be ROZ.
+# S-mode is required for those CSRs (AIA §2.2); without S, unimplemented-state ROZ applies.
 STATEEN0_SAIL_GAP_BITS = [
     (1 << 2, "defined(ZCMT_SUPPORTED)"),  # JVT
     (1 << 54, "defined(SSCTR_SUPPORTED)"),  # CTR
-    (0b11 << 58, "defined(SSAIA_SUPPORTED)"),  # IMSIC, AIA
+    (
+        0b111 << 58,
+        "defined(SSAIA_SUPPORTED) || (defined(SMAIA_SUPPORTED) && defined(S_SUPPORTED))",
+    ),  # IMSIC, AIA, CSRIND
     (1 << 60, "defined(SSCSRIND_SUPPORTED)"),  # CSRIND
 ]
 

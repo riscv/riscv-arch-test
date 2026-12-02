@@ -20,6 +20,7 @@ from testgen.data.edges import (
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase
+from testgen.formatters.registry import get_instruction_type_config
 from testgen.instructions.params import generate_random_params
 from testgen.instructions.vector import get_base_lmul
 from testgen.instructions.vector_params import generate_random_vector_params
@@ -80,12 +81,17 @@ def make_rs2_edges(instr_name: str, instr_type: str, coverpoint: str, test_data:
     else:
         lmul = 1  # Placeholder to keep the type-checker happy
 
+    is_pair = "rs2" in get_instruction_type_config(instr_type).pair_regs
+    mask = (1 << test_data.xlen) - 1
+
     test_chunks: list[TestChunk] = []
     for edge_val in edges:
         if is_vector:
             params = generate_random_vector_params(test_data, instr_name, instr_type, lmul, rs2val=edge_val)
         else:
-            params = generate_random_params(test_data, instr_type, exclude_regs=[0], rs2val=edge_val)
+            # Put the complement in the upper half of a pair, so the two halves always differ
+            rs2val = edge_val | ((~edge_val & mask) << test_data.xlen) if is_pair else edge_val
+            params = generate_random_params(test_data, instr_type, exclude_regs=[0], rs2val=rs2val)
         desc = f"{coverpoint} (Test source rs2 value = {test_data.xlen_format_str.format(edge_val)})"
         tc = format_single_testcase(instr_name, instr_type, test_data, params, desc, f"{edge_val:#x}", coverpoint)
         test_chunks.append(tc)

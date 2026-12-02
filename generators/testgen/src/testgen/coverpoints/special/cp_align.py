@@ -14,6 +14,7 @@ from testgen.asm.helpers import (
     write_sigupd,
 )
 from testgen.coverpoints.registry import add_coverpoint_generator
+from testgen.data.random import random_int
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.instructions.params import generate_random_params
@@ -79,8 +80,10 @@ def make_align(instr_name: str, instr_type: str, coverpoint: str, test_data: Tes
                 ]
             )
 
-        elif instr_type == "A":
-            params = generate_random_params(test_data, instr_type, exclude_regs=[0])
+        elif instr_type in ("A", "AC"):
+            # AC does not generate a memory value, so set one explicitly.
+            mem_val = random_int(bits=test_data.xlen) if instr_type == "AC" else None
+            params = generate_random_params(test_data, instr_type, exclude_regs=[0], rs1val=mem_val)
             assert params.rs1 is not None and params.rs1val is not None
             assert params.rs2 is not None and params.rs2val is not None
             assert params.rd is not None and params.temp_reg is not None

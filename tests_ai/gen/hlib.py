@@ -45,17 +45,19 @@ def icause(code: int) -> X:
 #   class H: hypervisor CSR; VS: VS CSR; S: supervisor CSR with a VS substitute; SN: supervisor CSR
 #   without a VS substitute; M: machine CSR; U: unprivileged read-only CSR.
 S1P12 = "defined(S1P12P0_OR_LATER_SUPPORTED)"
+# htimedelta exists only if the time CSR is implemented (norm:time_htimedelta_req).
+TIME_CSR = "defined(UDB_TIME_CSR_IMPLEMENTED)"
 CSRS: dict[str, tuple[int, str, str | None]] = {
     "hstatus": (0x600, "H", None),
     "hedeleg": (0x602, "H", None),
     "hideleg": (0x603, "H", None),
     "hie": (0x604, "H", None),
-    "htimedelta": (0x605, "H", None),
+    "htimedelta": (0x605, "H", TIME_CSR),
     "hcounteren": (0x606, "H", None),
     "hgeie": (0x607, "H", None),
     "henvcfg": (0x60A, "H", S1P12),
     "hedelegh": (0x612, "H", "__riscv_xlen == 32"),
-    "htimedeltah": (0x615, "H", "__riscv_xlen == 32"),
+    "htimedeltah": (0x615, "H", f"__riscv_xlen == 32 && {TIME_CSR}"),
     "henvcfgh": (0x61A, "H", f"__riscv_xlen == 32 && {S1P12}"),
     "htval": (0x643, "H", None),
     "hip": (0x644, "H", None),

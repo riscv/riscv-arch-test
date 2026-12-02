@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 MUT = hlib.MUT
 ZICNTR = "defined(ZICNTR_SUPPORTED)"
 ZIHPM = "defined(ZIHPM_SUPPORTED)"
+TIME_CSR = hlib.TIME_CSR  # htimedelta exists only with a time CSR (norm:time_htimedelta_req)
 
 MUTANTS = {
     "hctr_ignored": "hcounteren=0 does not stop VS/VU counter reads",
@@ -558,14 +559,22 @@ def gen() -> list[TestFile]:
     with t.rv32_only():
         hlib.CSRS.setdefault("mstatush", (0x310, "M", None))
         for nm in ("htimedeltah", "hedelegh"):
-            for mode in ("VS", "VU"):
-                hlib.csr_window(
-                    t, mode, nm, hlib.FORMS[0], "illegal" if MUT == "high_illegal" else "virtual", "RV32 high half"
-                )
-                hs_read(t, "x6", nm)
-                hlib.csr_window(
-                    t, mode, nm, hlib.FORMS[1], "illegal" if MUT == "high_illegal" else "virtual", "RV32 high half"
-                )
+
+            def hh_body(nm: str = nm) -> None:
+                for mode in ("VS", "VU"):
+                    hlib.csr_window(
+                        t, mode, nm, hlib.FORMS[0], "illegal" if MUT == "high_illegal" else "virtual", "RV32 high half"
+                    )
+                    hs_read(t, "x6", nm)
+                    hlib.csr_window(
+                        t, mode, nm, hlib.FORMS[1], "illegal" if MUT == "high_illegal" else "virtual", "RV32 high half"
+                    )
+
+            if nm == "htimedeltah":
+                with t.only_if(TIME_CSR):
+                    hh_body()
+            else:
+                hh_body()
         for i, nm in enumerate(("cycle", "instret")):
             c = ctr_by(nm)
             hc = high(c)
@@ -641,7 +650,8 @@ def gen_htimedelta() -> list[TestFile]:
         "and t1 (after leaving) and requires t0 <= read - htimedelta <= t1 (unsigned, mod 2^64). On RV32 the "
         "check uses the low word (timeh with carries is htimedeltah_sz_acc_op). time must be readable below "
         "M-mode (mcounteren.TM, hcounteren.TM, scounteren.TM set); if a bit is read-only zero the time checks "
-        "are skipped.",
+        "are skipped. Only with a time CSR (TIME_CSR_IMPLEMENTED): without one, htimedelta need not exist "
+        "(time_htimedelta_req).",
         plan="1. HS-mode writes htimedelta (and htimedeltah on RV32) with 0, all ones, 2^63, 2^40 + 5 and random "
         "values and reads them back exactly.\n"
         "2. For htimedelta = 0, 2^40, -2^40 and all ones: a time read in VS-mode and in VU-mode returns time + "
@@ -649,7 +659,7 @@ def gen_htimedelta() -> list[TestFile]:
         "3. HS-mode and U-mode (V=0) time reads are not offset: with htimedelta = 2^40 they lie between "
         "bracketing HS-mode reads.",
     )
-    with t.only_if(ZICNTR):
+    with t.only_if(TIME_CSR):
         vals = [0, m64, 1 << 63, (1 << 40) + 5, t.rand(64), t.rand(64)]
         for v in vals:
             exp = v & 0xFFFFFFFF if MUT == "htimedelta_partial" else v
@@ -707,7 +717,8 @@ def gen_htimedelta() -> list[TestFile]:
         "as read in VS/VU-mode. The test sets the low half of htimedelta to 2^32 - t0_lo, where t0_lo "
         "is the low half of time just read, so the low-half sum carries; timeh read in VS/VU must then be "
         "time_hi + htimedeltah + 1 (or + 2 if time_hi itself advanced). On RV64, htimedeltah (0x615) is not a "
-        "CSR: HS-mode access raises illegal-instruction.",
+        "CSR: HS-mode access raises illegal-instruction. The RV32 checks need a time CSR "
+        "(TIME_CSR_IMPLEMENTED); without one, htimedeltah need not exist (time_htimedelta_req).",
         plan="1. RV32: writes of htimedeltah do not change htimedelta (low half) and vice versa; all eight forms "
         "on htimedeltah execute in HS-mode with exact results.\n"
         "2. RV32, with carry: timeh read in VS-mode and in VU-mode equals time_hi + htimedeltah + 1 (bracketed); "
@@ -716,7 +727,7 @@ def gen_htimedelta() -> list[TestFile]:
         "(bracketed).\n"
         "4. RV64: HS-mode read of htimedeltah raises illegal-instruction.",
     )
-    with t.rv32_only():
+    with t.only_if(f"__riscv_xlen == 32 && {TIME_CSR}"):
         lab = t.label("alias")
         t.emit(f"{lab}:", 0)
         t.load("x7", 0x13579BDF, "low")
@@ -786,8 +797,7 @@ def gen_htimedelta() -> list[TestFile]:
                         )
             wr_htd(t, 0)
 
-        with t.only_if(ZICNTR):
-            time_enabled(t, carry_cases)
+        time_enabled(t, carry_cases)
         wr_htd(t, 0)
         restore(t)
     with t.rv64_only():
@@ -798,13 +808,14 @@ def gen_htimedelta() -> list[TestFile]:
     t.describe(
         source=HYP,
         rule_text="If the time CSR is implemented, htimedelta (and htimedeltah for XLEN=32) must be implemented.",
-        context='Zicntr implements time. "Implemented" means the CSR exists in HS-mode and is a full '
+        context="The configuration declares a time CSR with TIME_CSR_IMPLEMENTED (Zicntr alone does not: time "
+        'may be emulated by M-mode). "Implemented" means the CSR exists in HS-mode and is a full '
         "read/write register (htimedelta_sz_acc_op): every bit holds what is written.",
-        plan="1. Zicntr: all eight CSR instruction forms on htimedelta in HS-mode, with random old and source "
+        plan="1. With a time CSR: all eight CSR instruction forms on htimedelta in HS-mode, with random old and source "
         "values, return the old value and leave the exact new value.\n"
         "2. RV32: the same reads and writes of htimedeltah succeed.",
     )
-    with t.only_if(ZICNTR):
+    with t.only_if(TIME_CSR):
         old = X(t.rand(32), t.rand(64))
         for form in hlib.FORMS:
             src = X(t.rand(32), t.rand(64))

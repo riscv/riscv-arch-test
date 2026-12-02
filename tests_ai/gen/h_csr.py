@@ -197,9 +197,10 @@ def gen() -> list[TestFile]:
                     for _ in range(2):
                         access(t, mode, name, FORMS[k % 8], "RV32 high half")
                         k += 1
-                access(t, "U", name, FORMS[k % 8], "RV32 high half")
 
             guarded(t, name, high_body)
+            # U-mode (V=0) never reaches an H CSR, whether or not the CSR exists.
+            access(t, "U", name, FORMS[k % 8], "RV32 high half")
     with t.rv64_only():
         for name in sorted(HIGH):
             for mode in ("S", "VS"):

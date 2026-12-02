@@ -8,7 +8,7 @@
 set -euo pipefail
 
 INSTALL_DIR="${1:?Usage: install-whisper.sh <install-dir>}"
-WHISPER_COMMIT="2646725fb571500ba89114164ecb21bbe5f2bc3a"
+WHISPER_COMMIT="f1fb75209af930a768bc4f1a665fdefbf8b22349"
 
 git clone https://github.com/tenstorrent/whisper.git
 cd whisper

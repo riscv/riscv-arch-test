@@ -793,33 +793,25 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
             bins sip_mip         = { {CSR_SIP, CSR_MIP} };
         }
         // S-level interrupt delegation bits {LCOFI, SEI, STI, SSI}; the VS bits are read-only without H.
-        // mideleg.LCOFI is read-only zero unless it is delegatable (with Sscofpmf), so it is left out there.
+        // mideleg.LCOFI is read-only zero unless it is delegatable (with Sscofpmf).
+        mideleg_s: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "lcofip")[0], get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "seip")[0],
+                               get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "stip")[0],  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "ssip")[0]} {
+            bins none = {4'b0000};
         `ifdef UDB_MIDELEG_DELEGATABLE_13
-            mideleg_s: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "lcofip")[0], get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "seip")[0],
-                                   get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "stip")[0],  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "ssip")[0]} {
-                bins none = {4'b0000};
-                bins all  = {4'b1111};
-            }
-            mideleg_s_walking: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "lcofip")[0], get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "seip")[0],
-                                           get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "stip")[0],  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "ssip")[0]} {
-                bins lcofi = {4'b1000};
-                bins sei   = {4'b0100};
-                bins sti   = {4'b0010};
-                bins ssi   = {4'b0001};
-            }
+            bins all  = {4'b1111};
         `else
-            mideleg_s: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "seip")[0],
-                                   get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "stip")[0],  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "ssip")[0]} {
-                bins none = {3'b000};
-                bins all  = {3'b111};
-            }
-            mideleg_s_walking: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "seip")[0],
-                                           get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "stip")[0],  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "ssip")[0]} {
-                bins sei   = {3'b100};
-                bins sti   = {3'b010};
-                bins ssi   = {3'b001};
-            }
+            bins all  = {4'b0111};
         `endif
+        }
+        mideleg_s_walking: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "lcofip")[0], get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "seip")[0],
+                                       get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "stip")[0],  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "ssip")[0]} {
+        `ifdef UDB_MIDELEG_DELEGATABLE_13
+            bins lcofi = {4'b1000};
+        `endif
+            bins sei   = {4'b0100};
+            bins sti   = {4'b0010};
+            bins ssi   = {4'b0001};
+        }
         sip_sie: coverpoint ins.current.insn[31:20] {
             bins sip = {CSR_SIP};
             bins sie = {CSR_SIE};

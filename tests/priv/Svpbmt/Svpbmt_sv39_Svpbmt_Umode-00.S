@@ -65,6 +65,15 @@ RVTEST_BEGIN
   LI(x15, 0x800) // Test signature initialization
 
 // Test case 1: PBMT=1 leaf PTE
+  fence iorw, iorw
+#ifdef ZICBOM_SUPPORTED
+  LA(x6, rvtest_data_1)
+  .option push
+  .option arch, +zicbom
+  cbo.flush (x6)
+  .option pop
+  fence iorw, iorw
+#endif
   SUPERPAGE_PTE_SETUP_SV39(rvtest_data_1, ((1 << 61) | PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL2)
   sfence.vma
 
@@ -101,6 +110,15 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test1_exec:
   RVTEST_SIGUPD(x2, x5, x4, x14, Svpbmt_cg_leaf_PTE_pbmt_exec_u_test1_exec, Svpbmt_cg_leaf_PTE_pbmt_exec_u_test1_exec_str)
 
 // Test case 2: PBMT=2 leaf PTE
+  fence iorw, iorw
+#ifdef ZICBOM_SUPPORTED
+  LA(x6, rvtest_data_1)
+  .option push
+  .option arch, +zicbom
+  cbo.flush (x6)
+  .option pop
+  fence iorw, iorw
+#endif
   SUPERPAGE_PTE_SETUP_SV39(rvtest_data_1, ((2 << 61) | PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL2)
   sfence.vma
 
@@ -138,6 +156,15 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test2_exec:
 
 #ifdef S1P12P0_OR_LATER_SUPPORTED
 // Test case 3: PBMT=3 leaf PTE
+  fence iorw, iorw
+#ifdef ZICBOM_SUPPORTED
+  LA(x6, rvtest_data_1)
+  .option push
+  .option arch, +zicbom
+  cbo.flush (x6)
+  .option pop
+  fence iorw, iorw
+#endif
   SUPERPAGE_PTE_SETUP_SV39(rvtest_data_1, ((3 << 61) | PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL2)
   sfence.vma
 
@@ -175,6 +202,15 @@ Svpbmt_cg_leaf_PTE_pbmt_reserved_enc_exec_u_test3_exec:
 #endif
 
 // Test case 4: PBMT=1 leaf PTE
+  fence iorw, iorw
+#ifdef ZICBOM_SUPPORTED
+  LA(x6, rvtest_data_1)
+  .option push
+  .option arch, +zicbom
+  cbo.flush (x6)
+  .option pop
+  fence iorw, iorw
+#endif
   PTE_SETUP_SV39(rvtest_slvl1_pg_tbl, (PTE_V), va_data, LEVEL2)
   SUPERPAGE_PTE_SETUP_SV39(rvtest_data_1, ((1 << 61) | PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL1)
   sfence.vma
@@ -212,6 +248,15 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test4_exec:
   RVTEST_SIGUPD(x2, x5, x4, x14, Svpbmt_cg_leaf_PTE_pbmt_exec_u_test4_exec, Svpbmt_cg_leaf_PTE_pbmt_exec_u_test4_exec_str)
 
 // Test case 5: PBMT=2 leaf PTE
+  fence iorw, iorw
+#ifdef ZICBOM_SUPPORTED
+  LA(x6, rvtest_data_1)
+  .option push
+  .option arch, +zicbom
+  cbo.flush (x6)
+  .option pop
+  fence iorw, iorw
+#endif
   PTE_SETUP_SV39(rvtest_slvl1_pg_tbl, (PTE_V), va_data, LEVEL2)
   SUPERPAGE_PTE_SETUP_SV39(rvtest_data_1, ((2 << 61) | PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL1)
   sfence.vma
@@ -250,6 +295,15 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test5_exec:
 
 #ifdef S1P12P0_OR_LATER_SUPPORTED
 // Test case 6: PBMT=3 leaf PTE
+  fence iorw, iorw
+#ifdef ZICBOM_SUPPORTED
+  LA(x6, rvtest_data_1)
+  .option push
+  .option arch, +zicbom
+  cbo.flush (x6)
+  .option pop
+  fence iorw, iorw
+#endif
   PTE_SETUP_SV39(rvtest_slvl1_pg_tbl, (PTE_V), va_data, LEVEL2)
   SUPERPAGE_PTE_SETUP_SV39(rvtest_data_1, ((3 << 61) | PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL1)
   sfence.vma
@@ -288,6 +342,15 @@ Svpbmt_cg_leaf_PTE_pbmt_reserved_enc_exec_u_test6_exec:
 #endif
 
 // Test case 7: PBMT=1 leaf PTE
+  fence iorw, iorw
+#ifdef ZICBOM_SUPPORTED
+  LA(x6, rvtest_data_1)
+  .option push
+  .option arch, +zicbom
+  cbo.flush (x6)
+  .option pop
+  fence iorw, iorw
+#endif
   PTE_SETUP_SV39(rvtest_slvl1_pg_tbl, (PTE_V), va_data, LEVEL2)
   PTE_SETUP_SV39(rvtest_slvl0_pg_tbl, (PTE_V), va_data, LEVEL1)
   PTE_SETUP_SV39(rvtest_data_1, ((1 << 61) | PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL0)
@@ -326,6 +389,15 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test7_exec:
   RVTEST_SIGUPD(x2, x5, x4, x14, Svpbmt_cg_leaf_PTE_pbmt_exec_u_test7_exec, Svpbmt_cg_leaf_PTE_pbmt_exec_u_test7_exec_str)
 
 // Test case 8: PBMT=2 leaf PTE
+  fence iorw, iorw
+#ifdef ZICBOM_SUPPORTED
+  LA(x6, rvtest_data_1)
+  .option push
+  .option arch, +zicbom
+  cbo.flush (x6)
+  .option pop
+  fence iorw, iorw
+#endif
   PTE_SETUP_SV39(rvtest_slvl1_pg_tbl, (PTE_V), va_data, LEVEL2)
   PTE_SETUP_SV39(rvtest_slvl0_pg_tbl, (PTE_V), va_data, LEVEL1)
   PTE_SETUP_SV39(rvtest_data_1, ((2 << 61) | PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL0)
@@ -365,6 +437,15 @@ Svpbmt_cg_leaf_PTE_pbmt_exec_u_test8_exec:
 
 #ifdef S1P12P0_OR_LATER_SUPPORTED
 // Test case 9: PBMT=3 leaf PTE
+  fence iorw, iorw
+#ifdef ZICBOM_SUPPORTED
+  LA(x6, rvtest_data_1)
+  .option push
+  .option arch, +zicbom
+  cbo.flush (x6)
+  .option pop
+  fence iorw, iorw
+#endif
   PTE_SETUP_SV39(rvtest_slvl1_pg_tbl, (PTE_V), va_data, LEVEL2)
   PTE_SETUP_SV39(rvtest_slvl0_pg_tbl, (PTE_V), va_data, LEVEL1)
   PTE_SETUP_SV39(rvtest_data_1, ((3 << 61) | PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL0)

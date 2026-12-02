@@ -15,7 +15,7 @@ gate the state (mstateen0, hstateen0 or sstateen0) and in the modes the state is
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from testgen.asm.csr import csr_access_test, csr_walk_test
+from testgen.asm.csr import csr_access_test, csr_walk_test, upper_half
 from testgen.asm.helpers import arch_block, comment_banner, gated, write_sigupd
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
@@ -42,11 +42,25 @@ CSR_GUARDS = {
 # Where the DUT implements the extension, the walks skip the bit, so its coverage reports missing, and
 # hstateen0 readbacks do not check it. Without the extension, the bit is walked and checked as read-only zero.
 STATEEN0_SAIL_GAP_BITS = [
-    (1 << 2, "ZCMT_SUPPORTED"),  # JVT
-    (1 << 54, "SSCTR_SUPPORTED"),  # CTR
-    (0b11 << 58, "SSAIA_SUPPORTED"),  # IMSIC, AIA
-    (1 << 60, "SSCSRIND_SUPPORTED"),  # CSRIND
+    (1 << 2, "defined(ZCMT_SUPPORTED)"),  # JVT
+    (1 << 54, "defined(SSCTR_SUPPORTED)"),  # CTR
+    (0b11 << 58, "defined(SSAIA_SUPPORTED)"),  # IMSIC, AIA
+    (1 << 60, "defined(SSCSRIND_SUPPORTED)"),  # CSRIND
 ]
+
+
+def sail_gap_bits(csr: str) -> list[tuple[int, str]] | None:
+    """The STATEEN0_SAIL_GAP_BITS in csr, as unchecked_bits for csr_walk_test.
+
+    The RV32 upper halves hold the bits from 32 up, shifted down, and the 32-bit sstateen0 those below 32.
+    """
+    if csr.endswith("stateen0h"):
+        return upper_half(STATEEN0_SAIL_GAP_BITS)
+    if csr == "sstateen0":
+        return [(bits, define) for bits, define in STATEEN0_SAIL_GAP_BITS if not bits >> 32] or None
+    if csr.endswith("stateen0"):
+        return STATEEN0_SAIL_GAP_BITS
+    return None
 
 
 @dataclass(frozen=True)
@@ -182,7 +196,7 @@ def _clear_unchecked(csr: str, reg: int, tmp: int) -> list[str]:
     for bits, define in STATEEN0_SAIL_GAP_BITS:
         if bits >> shift:
             mask = ~(bits >> shift) & ((1 << 64) - 1)
-            lines += [f"#ifdef {define}", f"LI(x{tmp}, {mask:#x})", f"and x{reg}, x{reg}, x{tmp}", "#endif"]
+            lines += [f"#if {define}", f"LI(x{tmp}, {mask:#x})", f"and x{reg}, x{reg}, x{tmp}", "#endif"]
     return lines
 
 
@@ -310,16 +324,24 @@ def walk_tests(
     modes: list[str],
     base: str,
     guard: str | None = None,
-    unwalked_bits: list[tuple[int, str]] | None = None,
+    unchecked_bits: list[tuple[int, str]] | None = None,
 ) -> list[str]:
     """Walk a one and a zero through every bit of a CSR from each mode.
 
-    Each (bits, define) in `unwalked_bits` is neither walked nor checked when `define` is defined.
+    Each (bits, cond) in `unchecked_bits` is neither walked nor checked where cond holds.
     """
     lines = [comment_banner(cp, f"Walking ones and zeros on {csr} from {', '.join(modes)} mode")]
     for mode in modes:
         prefix = f"{mode.lower()}_" if len(modes) > 1 else ""
-        walk = csr_walk_test(test_data, (csr, None), cg, cp, bin_prefix=prefix, unwalked_bits=unwalked_bits)
+        walk = csr_walk_test(
+            test_data,
+            (csr, None),
+            cg,
+            cp,
+            bin_prefix=prefix,
+            maskedwrites=unchecked_bits is not None,
+            unchecked_bits=unchecked_bits,
+        )
         lines += _mode_block(mode, base, walk)
     return gated(lines, guard)
 
@@ -337,8 +359,10 @@ def stateen_walk_tests(
     """Walk each mstateen or hstateen CSR from `base` mode, and its upper half on RV32, each in a new test chunk."""
     guard_h = f"{guard} && __riscv_xlen == 32" if guard else "__riscv_xlen == 32"
     for csr in csrs:
-        gap = STATEEN0_SAIL_GAP_BITS if csr.endswith("stateen0") else None
-        gap_h = [(bits >> 32, define) for bits, define in gap or [] if bits >> 32] or None
-        for name, cond, bits in ((csr, guard, gap), (f"{csr}h", guard_h, gap_h)):
+        for name, cond in ((csr, guard), (f"{csr}h", guard_h)):
             tc = test_data.new_test_chunk(test_chunks)
-            tc.code.extend(walk_tests(test_data, cg, cp, name, modes=[base], base=base, guard=cond, unwalked_bits=bits))
+            tc.code.extend(
+                walk_tests(
+                    test_data, cg, cp, name, modes=[base], base=base, guard=cond, unchecked_bits=sail_gap_bits(name)
+                )
+            )

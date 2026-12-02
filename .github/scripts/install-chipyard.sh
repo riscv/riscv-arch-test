@@ -7,8 +7,7 @@
 #        Without a core, the core comes from the install directory's name: CI installs each
 #        simulator in a directory named after its config/cores directory, so each job builds and
 #        caches only its own core.
-# Cache key derives from sha256(this file); bump the pins below to invalidate. The patch
-# checksums are pinned here too, so a changed patch also changes the key.
+# Cache key derives from sha256(this file); bump the pins below to invalidate.
 #
 # Chipyard's own build-setup.sh installs a conda environment and a RISC-V toolchain; neither is
 # needed to build a Verilator simulator, so this script installs only what the build uses:
@@ -31,33 +30,15 @@ JDK_URL="https://api.adoptium.net/v3/binary/version/jdk-17.0.16%2B8/linux/x64/jd
 
 case "$CORE" in
 rocket)
-  # Chipyard 1.14.0 with its rocket-chip, Saturn master instead of Chipyard's Saturn pin, and
-  # four local patches (see config/cores/rocket/README.md), each "<generator> <sha256> <file>".
-  SATURN_COMMIT="8ef05c9c6044f05750c49e166a784ef8fbdcb883" # saturn-vectors master, 2026-09-02
-  PATCHES=(
-    # rocket-chip PR #3820 at its head commit d1d2c5e78138ddda9d439be0bb3081f107416ab9
-    # (https://github.com/chipsalliance/rocket-chip/pull/3820): the FPU hands .vf scalars to the
-    # vector unit as the full 64-bit register, so NaN-boxed single and half values keep their box.
-    # Without it, Saturn master (Saturn PR #88) turns every NaN-boxed single or half .vf scalar
-    # into the canonical NaN.
-    "rocket-chip cc402d03d5d1f8f057231c237c78d2ee0b4d6fd89bd5b990082da9135c1385a7 rocket-chip-pr3820-d1d2c5e7.patch"
-    # rocket-chip rocket/TLB.scala: the superpage refill writes the entry that hit (waddr), as the
-    # sectored refill does. Without it, a VS/VU access whose VS-stage leaf is a 2 MiB or 1 GiB page
-    # and whose G-stage translation faults neither retires nor traps. No upstream issue or PR.
-    "rocket-chip a0adf68d71ccf5caba8dc4674384eceaa2fd3421ebcce2bce8fed59928658d00 rocket-chip-tlb-superpage-gpa.patch"
-    # rocket-chip rocket/CSR.scala: implement htimedelta (and htimedeltah on RV32) with the
-    # hypervisor extension. Without it every access raises an illegal-instruction exception, and
-    # every ACT test that runs below M-mode traps at the htimedelta write in its boot code. No
-    # upstream issue or PR.
-    "rocket-chip 2f7867a8092987d2f464fc01972031bb1e34683b99481528341a205af6263bc0 rocket-chip-htimedelta.patch"
-    # Saturn backend/SpecialSequencer.scala: clear the permute sequencer's valid on acc_done only
-    # while it holds an instruction (https://github.com/ucb-bar/saturn-vectors/issues/74). Without
-    # it, a stale acc/acc_done pair drops a slide or reduction at dispatch and the vector unit
-    # deadlocks.
-    "saturn 17a31e3bcef3e556f34b1ae362862e29b15dad579e39890e766b1b79398d73a1 saturn-acc-done-valid.patch"
-  )
+  # Chipyard 1.14.0 with rocket-chip and Saturn at upstream master commits instead of Chipyard's
+  # pins: rocket-chip has the TLB superpage refill fix (chipsalliance/rocket-chip#3837) and Saturn
+  # the sequencer deadlock fix (ucb-bar/saturn-vectors#112) and vector FP flag fixes (#113).
+  ROCKET_CHIP_COMMIT="052ab7b5bfc43d21022399bdb3561874286a3eaa" # rocket-chip master, 2026-11-24
+  SATURN_COMMIT="390ee77540e86c74616bacc8af6e974e2d8af921"      # saturn-vectors master, 2026-12-01
   init_generators() {
     ./scripts/init-submodules-no-riscv-tools.sh --saturn
+    git -C generators/rocket-chip fetch origin "$ROCKET_CHIP_COMMIT"
+    git -C generators/rocket-chip checkout --detach "$ROCKET_CHIP_COMMIT"
     git -C generators/saturn fetch origin "$SATURN_COMMIT"
     git -C generators/saturn checkout --detach "$SATURN_COMMIT"
   }
@@ -74,7 +55,6 @@ rocket)
   exit 2
   ;;
 esac
-PATCH_DIR="$SCRIPT_DIR/../../config/cores/$CORE/patches"
 
 TOOLS="$INSTALL_DIR/tools"
 mkdir -p "$TOOLS"
@@ -98,18 +78,13 @@ curl -fsSL "https://github.com/llvm/circt/releases/download/firtool-$FIRTOOL_VER
   tar -xz -C "$TOOLS/firtool" --strip-components=1
 export PATH="$TOOLS/verilator/bin:$TOOLS/jdk/bin:$TOOLS/firtool/bin:$TOOLS/espresso/bin:$PATH"
 
-# 3. Chipyard at the pinned commit, with the generators the core needs, patched
+# 3. Chipyard at the pinned commit, with the generators the core needs
 git init "$INSTALL_DIR/chipyard"
 cd "$INSTALL_DIR/chipyard"
 git remote add origin "$CHIPYARD_REPO"
 git fetch --depth 1 origin "$CHIPYARD_COMMIT"
 git checkout FETCH_HEAD
 init_generators
-for patch in "${PATCHES[@]}"; do
-  read -r generator sum file <<<"$patch"
-  echo "$sum  $PATCH_DIR/$file" | sha256sum -c -
-  git -C "generators/$generator" apply "$PATCH_DIR/$file"
-done
 git submodule update --init --depth 1 toolchains/riscv-tools/riscv-isa-sim
 
 # 4. espresso. Without it on PATH, Chisel falls back to its QMC minimizer, which runs out of

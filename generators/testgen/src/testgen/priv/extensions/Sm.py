@@ -55,8 +55,6 @@ from testgen.priv.extensions.ZicntrCommon import (
 )
 from testgen.priv.registry import add_priv_test_generator
 
-MENVCFG_CDE = 1 << 60  # Smcdeleg counter delegation enable
-
 # Address CSRs that must hold every valid virtual address: {csr: (held-low mask, {bit: gate define})}
 SM_VADDR_CSRS = {
     "mepc": (0b00, {}),
@@ -536,7 +534,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
         | (1 << 7)  # CBZE: Cache Block Zero Enable
         | (3 << 32)  # PMM: Pointer Masking
         | (1 << 59)  # DTE: Double Trap Enable
-        | (0 << 60)  # CDE: Sail does not implement Smcdeleg; only the walks cover it (MENVCFG_CDE)
+        | (0 << 60)  # CDE: Sail does not implement Smcdeleg; TODO: change to 1 when Sail implements it
         | (1 << 61)  # ADUE: A/D
         | (1 << 62)  # PBMTE: Page-Based Memory Type Enable
         | (1 << 63)  # STCE: Supervisor Timer Compare Enable
@@ -593,7 +591,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     # TODO: Walk menvcfg.CDE everywhere (and add it to menvcfg_mask) once Sail implements Smcdeleg.
     # The walks skip it where Smcdeleg is implemented, so its coverage reports missing, and check it
     # as read-only zero elsewhere.
-    cde_unwalked = [(MENVCFG_CDE, "defined(SMCDELEG_SUPPORTED)")]
+    cde_unwalked = [(1 << 60, "defined(SMCDELEG_SUPPORTED)")]
     csr_mseccfg = ("mseccfg", mseccfg_mask)
     # RV32-only high CSRs
     csr_mstatush = ("mstatush", (mstatus_mask >> 32) & 0x7FFFFFFF)  # SD not in bit 31 of mstatush

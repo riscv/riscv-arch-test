@@ -112,7 +112,6 @@ covergroup Shtvala_cg with function sample(ins_t ins);
         `endif
 
         // A hart that performs misaligned accesses faults on the part in the next page, however it splits the access.
-        // Other harts raise an address-misaligned exception.
         `ifdef UDB_MISALIGNED_LDST
             // A word two bytes below the end of a page, which continues into the next page
             straddle : coverpoint (ins.current.eff_addr & 'hFFF) {

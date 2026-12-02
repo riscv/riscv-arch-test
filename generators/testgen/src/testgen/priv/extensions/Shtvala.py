@@ -122,8 +122,6 @@ def make_shtvala(test_data: TestData) -> list[TestChunk]:
     tc.code.extend(_hlsv_tests(test_data))
     tc = test_data.new_test_chunk(test_chunks, "fetch_straddle")
     tc.code.extend(_fetch_straddle_tests(test_data, tc))
-    tc = test_data.new_test_chunk(test_chunks, "straddle")
-    tc.code.extend(_straddle_tests(test_data, tc))
     test_chunks.append(test_data.end_test_chunk())
     return test_chunks
 
@@ -254,9 +252,6 @@ def _hlsv_straddle_tests(test_data: TestData) -> list[str]:
                 test_data.add_testcase(f"hs_{instr.replace('.', '_')}", coverpoint, COVERGROUP),
                 f"{instr} x{rd}, (x{addr})",
                 *([write_sigupd(rd, test_data)] if load else []),
-                # The Addr. Offset applies to the guest-page fault; without misaligned support the access raises
-                # address-misaligned, whose htinst the trap record checks
-                "#ifdef UDB_MISALIGNED_LDST",
                 f"csrr x{tinst}, htinst",
                 f"seqz x{zero}, x{tinst}",
                 f"neg x{zero}, x{zero}",
@@ -265,7 +260,6 @@ def _hlsv_straddle_tests(test_data: TestData) -> list[str]:
                 f"andi x{tinst}, x{tinst}, 0x1F",
                 f"or x{tinst}, x{tinst}, x{zero}",
                 write_sigupd(tinst, test_data),
-                "#endif",
             ]
         )
     lines.extend([f"LI(x{rd}, 42)", "RVTEST_TSBI_GOTO_UMODE"])
@@ -321,19 +315,21 @@ def _fetch_straddle_tests(test_data: TestData, tc: TestChunk) -> list[str]:
     ]
 
 
-def _straddle_tests(test_data: TestData, tc: TestChunk) -> list[str]:
-    """Misaligned loads and stores whose second part has an unmapped guest physical address.
-
-    A hart that performs misaligned accesses faults on the part in the next page, so stval holds the page-boundary
-    address and htval its guest physical address, whichever way the hart splits the access.  A hart that does not
-    perform them raises an address-misaligned exception instead, which the reference model also predicts.
-    """
+@add_priv_test_generator(
+    "Shtvala",
+    required_extensions=["H", "Shtvala"],
+    extra_defines=["#define BOOT_TO_SMODE"],
+    params=["MISALIGNED_LDST: true"],
+)
+def make_shtvala_straddle(test_data: TestData) -> list[TestChunk]:
+    """Test misaligned data accesses whose second page takes a guest-page fault."""
+    tc = test_data.begin_test_chunk("straddle")
     faults = [
         ("straddle", "cp_load_straddle_guest_page_fault", "lw", _straddle_va),
         ("straddle", "cp_store_straddle_guest_page_fault", "sw", _straddle_va),
     ]
     tc.raw_data.extend([*guest_table_data(), ".p2align 12", "shtvala_straddle_page:", ".zero 4096"])
-    return [
+    tc.code = [
         comment_banner(
             "cp_{load,store,hlv,hsv}_straddle_guest_page_fault",
             "lw and sw in VS-mode and VU-mode, and hlv.w and hsv.w in HS-mode and U-mode, two bytes below the end of a\n"
@@ -344,3 +340,4 @@ def _straddle_tests(test_data: TestData, tc: TestChunk) -> list[str]:
         *guest_fault_tests(test_data, COVERGROUP, "htval", _straddle_leaves, faults),
         *_hlsv_straddle_tests(test_data),
     ]
+    return [test_data.end_test_chunk()]

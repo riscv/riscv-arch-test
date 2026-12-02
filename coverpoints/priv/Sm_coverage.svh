@@ -1936,7 +1936,7 @@ covergroup Sm_H_mcsr_cg with function sample(ins_t ins);
         bins hgeie      = {CSR_HGEIE};
         bins hip        = {CSR_HIP};
         bins hvip       = {CSR_HVIP};
-        `ifdef ZICNTR_SUPPORTED
+        `ifdef UDB_TIME_CSR_IMPLEMENTED
             bins htimedelta = {CSR_HTIMEDELTA};
         `endif
         bins vsstatus   = {CSR_VSSTATUS};
@@ -1950,7 +1950,7 @@ covergroup Sm_H_mcsr_cg with function sample(ins_t ins);
             bins vstimecmp = {CSR_VSTIMECMP};
         `endif
         `ifdef UDB_MXLEN_32
-            `ifdef ZICNTR_SUPPORTED
+            `ifdef UDB_TIME_CSR_IMPLEMENTED
                 bins htimedeltah = {CSR_HTIMEDELTAH};
             `endif
             `ifdef SSTC_SUPPORTED
@@ -2490,26 +2490,29 @@ covergroup Sm_Zicntr_H_cg with function sample(ins_t ins);
         wildcard bins csrw = {CSRW};
     }
 
-    // htimedelta = {0, 2^30, 2^32-1, 2^60, -1, -2^30, -2^60} while time and timeh are read
-    csrr_time: coverpoint ins.current.insn[31:20] iff (ins.current.insn ==? CSRR) {
-        bins read_time = {CSR_TIME};
-        `ifdef UDB_MXLEN_32
-            bins read_timeh = {CSR_TIMEH};
+    // htimedelta need exist only if the time CSR does (norm:time_htimedelta_req)
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        // htimedelta = {0, 2^30, 2^32-1, 2^60, -1, -2^30, -2^60} while time and timeh are read
+        csrr_time: coverpoint ins.current.insn[31:20] iff (ins.current.insn ==? CSRR) {
+            bins read_time = {CSR_TIME};
+            `ifdef UDB_MXLEN_32
+                bins read_timeh = {CSR_TIMEH};
+            `endif
+        }
+        `ifdef UDB_MXLEN_64
+            htimedelta: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA) {
+        `else
+            htimedelta: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTAH)[31:0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA)[31:0]} {
         `endif
-    }
-    `ifdef UDB_MXLEN_64
-        htimedelta: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA) {
-    `else
-        htimedelta: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTAH)[31:0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA)[31:0]} {
+            bins zero       = {64'h0000000000000000};
+            bins pos_2p30   = {64'h0000000040000000};
+            bins pos_2p32m1 = {64'h00000000FFFFFFFF};
+            bins pos_2p60   = {64'h1000000000000000};
+            bins neg_1      = {64'hFFFFFFFFFFFFFFFF};
+            bins neg_2p30   = {64'hFFFFFFFFC0000000};
+            bins neg_2p60   = {64'hF000000000000000};
+        }
     `endif
-        bins zero       = {64'h0000000000000000};
-        bins pos_2p30   = {64'h0000000040000000};
-        bins pos_2p32m1 = {64'h00000000FFFFFFFF};
-        bins pos_2p60   = {64'h1000000000000000};
-        bins neg_1      = {64'hFFFFFFFFFFFFFFFF};
-        bins neg_2p30   = {64'hFFFFFFFFC0000000};
-        bins neg_2p60   = {64'hF000000000000000};
-    }
 
     // mcounteren, hcounteren and scounteren hold the same enable bit for the accessed counter
     cp_mhscounteren_access_m: cross csraccess, counter, mcounteren_bit, priv_mode_m
@@ -2517,7 +2520,9 @@ covergroup Sm_Zicntr_H_cg with function sample(ins_t ins);
                  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HCOUNTEREN)[int'(ins.current.insn[24:20])] &&
              get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN)[int'(ins.current.insn[24:20])] ==
                  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCOUNTEREN)[int'(ins.current.insn[24:20])]);
-    cp_delta_m: cross csrr_time, htimedelta, priv_mode_m;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_m: cross csrr_time, htimedelta, priv_mode_m;
+    `endif
 endgroup
 `endif
 `endif

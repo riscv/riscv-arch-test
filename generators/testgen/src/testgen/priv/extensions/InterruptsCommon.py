@@ -17,6 +17,7 @@ from testgen.asm.csr import write_stce
 from testgen.asm.helpers import comment_banner, gated, unless_required, write_sigupd
 from testgen.asm.tsbi import tsbi_call, tsbi_call_or_direct
 from testgen.asm.wait import wait_loop, wait_loop_arm
+from testgen.constants import STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 
@@ -588,7 +589,8 @@ def generate_cp_undeleg(test_data: TestData, test_chunks: list[TestChunk], suite
     # mie gets only bits 15:0, which hold every interrupt this test raises.  Bits 16 and up are platform,
     # custom or AIA local interrupts, and with mstatus.MIE = 1 an always-pending one would be taken.  sie and
     # hie bits 16 and up are read-only zero unless delegated, so they get all 1s.
-    ie_val, ie_desc = ("0xFFFF", "0xFFFF") if m else ("-1", "1s")
+    ie_val = f"{STANDARD_INTERRUPT_BITS:#x}" if m else "-1"
+    ie_desc = ie_val if m else "1s"
     tc = test_data.new_test_chunk(test_chunks, f"undeleg_{deleg_csr}_{priv}")
     tc.section_header = comment_banner(
         coverpoint,

@@ -42,6 +42,8 @@ tests/priv/headers
 tests/priv/**/*.S
 !tests/priv/PMP*/**/*.S
 !tests/priv/*Sv*/**/*.S
+# directory-level C test units are handwritten, not generated
+!tests/priv/c_test/**/*.S
 
 # docs
 docs/crd/build

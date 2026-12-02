@@ -11,7 +11,7 @@
 
 """Sm privileged extension test generator."""
 
-from testgen.asm.csr import cntr_access_test, csr_access_test, csr_walk_test, gen_csr_read_sigupd
+from testgen.asm.csr import cntr_access_test, csr_access_test, csr_walk_test, gen_csr_read_sigupd, upper_half
 from testgen.asm.helpers import comment_banner, gated, write_sigupd
 from testgen.constants import INDENT
 from testgen.data.state import TestData
@@ -550,7 +550,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
         | (1 << 7)  # CBZE: Cache Block Zero Enable
         | (3 << 32)  # PMM: Pointer Masking
         | (1 << 59)  # DTE: Double Trap Enable
-        | (0 << 60)  # Counter Delegation Smcdeleg not supported by Sail; TODO change to 1 when Smcdeleg implemented
+        | (0 << 60)  # CDE: Sail does not implement Smcdeleg; TODO: change to 1 when Sail implements it
         | (1 << 61)  # ADUE: A/D
         | (1 << 62)  # PBMTE: Page-Based Memory Type Enable
         | (1 << 63)  # STCE: Supervisor Timer Compare Enable
@@ -607,6 +607,10 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     csr_mcountinhibit = ("mcountinhibit", None)
     mcountinhibit_unchecked = [(1 << n, f"!defined(UDB_COUNTINHIBIT_EN_{n})") for n in range(32) if n != 1]
     csr_menvcfg = ("menvcfg", menvcfg_mask)
+    # TODO: Walk menvcfg.CDE everywhere (and add it to menvcfg_mask) once Sail implements Smcdeleg.
+    # The walks skip it where Smcdeleg is implemented, so its coverage reports missing, and check it
+    # as read-only zero elsewhere.
+    cde_unwalked = [(1 << 60, "defined(SMCDELEG_SUPPORTED)")]
     csr_mseccfg = ("mseccfg", mseccfg_mask)
     # Smepmp's MML and MMWP are sticky and the reference model has no Smepmp, so with Smepmp mseccfg bits 2:0
     # are neither written nor checked.  Without Smepmp they are read-only zero.
@@ -797,6 +801,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
             warl_fields=[("cbie", 4, 2, 0b10), *pmm_warl_fields("SMNPM")],
             maskedwrites=True,
             legal_values=pmm_legal_values("SMNPM"),
+            unchecked_bits=cde_unwalked,
         )
     )
     tc.code.append("#endif")
@@ -826,7 +831,16 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
 
     tc.code.append("\n#ifdef SM1P12P0_OR_LATER_SUPPORTED")
     tc.code.extend(csr_walk_test(test_data, csr_mstatush, covergroup, coverpoint_masked, maskedwrites=True))
-    tc.code.extend(csr_walk_test(test_data, csr_menvcfgh, covergroup, coverpoint_masked, maskedwrites=True))
+    tc.code.extend(
+        csr_walk_test(
+            test_data,
+            csr_menvcfgh,
+            covergroup,
+            coverpoint_masked,
+            maskedwrites=True,
+            unchecked_bits=upper_half(cde_unwalked),
+        )
+    )
     tc.code.append("#endif // SM1P12P0_OR_LATER_SUPPORTED")
     tc.code.append("\n#ifdef MSECCFG_SUPPORTED")
     tc.code.extend(csr_walk_test(test_data, csr_mseccfgh, covergroup, coverpoint_masked, maskedwrites=True))

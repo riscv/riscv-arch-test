@@ -56,7 +56,7 @@ pins (rocket-chip `55bcad0`, Saturn `dfe75de`), and changes nothing in either:
   [#113](https://github.com/ucb-bar/saturn-vectors/pull/113).
 
 Rocket implements neither `time` nor `htimedelta`. The hypervisor extension requires `htimedelta`
-only when `time` is implemented (norm:time_htimedelta_req), so ACT accesses it below U-mode only
+only when `time` is implemented (norm:time_htimedelta_req), so ACT accesses it outside U-mode only
 when the config declares a `time` CSR (`TIME_CSR_IMPLEMENTED`); Sail implements it whenever H is
 enabled.
 

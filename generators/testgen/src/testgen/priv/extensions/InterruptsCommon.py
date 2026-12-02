@@ -254,7 +254,7 @@ def generate_cp_enable(test_data: TestData, test_chunks: list[TestChunk], suite:
         macro = int_macro[int_type]
         bit = int_bit[int_type]
         # enable only this interrupt (fires), then every interrupt except this one (does not fire)
-        for enable, ie_val in [("only", 1 << bit), ("others", ~(1 << bit))]:
+        for enable, ie_val in [("only", 1 << bit), ("others", STANDARD_INTERRUPT_BITS & ~(1 << bit))]:
             # A CSR write raises these, so an enabled one is taken right after it: check its xEPC
             checked = enable == "only" and int_type in csr_raised_ints
             case = [
@@ -396,7 +396,7 @@ def generate_cp_priority(
         # ie: everything is pending and only the pair is enabled; otherwise only the pair is pending
         raised = types if vary == "ie" else pair
         # ie: enable only the pair; otherwise enable everything
-        ie_after = (1 << int_bit[first]) | (1 << int_bit[second]) if vary == "ie" else -1
+        ie_after = (1 << int_bit[first]) | (1 << int_bit[second]) if vary == "ie" else STANDARD_INTERRUPT_BITS
         raised_mask = sum({1 << int_bit[int_type] for int_type in raised})
         # mideleg: one case per delegatable member of the pair, delegating that member;
         # otherwise a single case with nothing delegated

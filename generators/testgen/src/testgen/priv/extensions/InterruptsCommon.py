@@ -585,10 +585,15 @@ def generate_cp_undeleg(test_data: TestData, test_chunks: list[TestChunk], suite
     # mideleg delegates the S-level interrupts (SEI raised through mip.SEIP, as in cp_priority);
     # hideleg delegates the VS-level ones
     types = ["MIP_SEIP", "STI", "SSI", "LCOFI"] if m else list(vs_ints)
+    # mie gets only bits 15:0, which hold every interrupt this test raises.  Bits 16 and up are platform,
+    # custom or AIA local interrupts, and with mstatus.MIE = 1 an always-pending one would be taken.  sie and
+    # hie bits 16 and up are read-only zero unless delegated, so they get all 1s.
+    ie_val, ie_desc = ("0xFFFF", "0xFFFF") if m else ("-1", "1s")
     tc = test_data.new_test_chunk(test_chunks, f"undeleg_{deleg_csr}_{priv}")
     tc.section_header = comment_banner(
         coverpoint,
-        f"Clear the {deleg_csr} bit of a pending interrupt enabled by {suite.ie} = 1s and {csr}.{xie} = 1 in {priv}-mode",
+        f"Clear the {deleg_csr} bit of a pending interrupt enabled by {suite.ie} = {ie_desc} and {csr}.{xie} = 1 in "
+        f"{priv}-mode",
     )
     tmp_reg = test_data.int_regs.get_register()
 
@@ -599,8 +604,8 @@ def generate_cp_undeleg(test_data: TestData, test_chunks: list[TestChunk], suite
         case = [
             f"LI(x{tmp_reg}, {1 << int_bit[int_type]:#x})",
             f"csrw {deleg_csr}, x{tmp_reg} # {deleg_csr} = {int_type}",
-            f"LI(x{tmp_reg}, -1)",
-            *write_ie(test_data, suite, tmp_reg, "1s"),
+            f"LI(x{tmp_reg}, {ie_val})",
+            *write_ie(test_data, suite, tmp_reg, ie_desc),
             f"LI(x{tmp_reg}, {ie_bit:#x})",
             f"csrs {csr}, x{tmp_reg} # {csr}.{xie} = 1",
             test_data.add_testcase(case_name, coverpoint, suite.covergroup),

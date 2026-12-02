@@ -44,6 +44,11 @@ exclude_extensions:
   # (https://github.com/riscv-boom/riscv-boom/issues/809).
   - F-fdiv.s
   - F-fsqrt.s
+  # Not a hardware bug: cp_custom_sc_addresses retries an SC to an address 8-248 bytes past its LR, outside the
+  # reservation set, up to 100 times. Each SC fails, as it must, and a simulation-only assertion stops the simulation
+  # after 100 failed SCs in a row (lsu/dcache.scala#L703).
+  - Zalrsc-sc.d
+  - Zalrsc-sc.w
 
 apt_packages: "autoconf flex bison help2man libfl-dev ccache device-tree-compiler"
 install_script: ".github/scripts/install-chipyard.sh"

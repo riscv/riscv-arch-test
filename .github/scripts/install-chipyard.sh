@@ -71,15 +71,9 @@ rocket)
   BASE_CONFIG="chipyard.MINV128D64RocketConfig"
   ;;
 boom)
-  # Chipyard 1.14.0 with the BOOM and rocket-chip it pins, and one local patch (see
-  # config/cores/boom/README.md).
+  # Chipyard 1.14.0 with the BOOM and rocket-chip it pins, unpatched.
   BOOM_COMMIT="5223e44cfeb26f41380057a2eb4d651197475f69" # generators/boom at Chipyard 1.14.0
-  PATCHES=(
-    # BOOM lsu/dcache.scala: drop the assertion that stops the simulation when 100 SCs in a row
-    # fail at one address. A failing SC is legal, and the Zalrsc tests retry SCs that must fail
-    # (outside the reservation set) 100 times.
-    "boom 61032e1c79d0dde4fa5d5e4270e83980dd42336f74bdacc08a12f025c76ae7b5 boom-sc-fail-assert.patch"
-  )
+  PATCHES=()
   init_generators() {
     ./scripts/init-submodules-no-riscv-tools.sh
     test "$(git -C generators/boom rev-parse HEAD)" = "$BOOM_COMMIT"

@@ -3,7 +3,7 @@
 [BOOM](https://github.com/riscv-boom/riscv-boom) (the Berkeley Out-of-Order Machine) is a
 superscalar out-of-order RV64 core. This configuration runs BOOM v3 as Chipyard's
 `MediumBoomV3Config`, built through [Chipyard](https://github.com/ucb-bar/chipyard) 1.14.0
-(`0acc1e1`, BOOM `5223e44`, rocket-chip `55bcad0`) with one local patch, and simulated with
+(`0acc1e1`, BOOM `5223e44`, rocket-chip `55bcad0`) without changes, and simulated with
 Verilator 5.036.
 
 | Config                  | ISA                                                   | Modes     |
@@ -47,13 +47,12 @@ The script builds without Chipyard's conda environment: it installs Verilator, a
 firtool, espresso and Spike's `libfesvr`/`libriscv`. espresso is required: without it Chisel falls
 back to its QMC minimizer, which can run out of memory on large decoders.
 
-## Local patch
+## Zalrsc SC tests
 
-`install-chipyard.sh` applies `patches/boom-sc-fail-assert.patch`, whose SHA-256 sum it pins. It
-removes a simulation-only assertion in `lsu/dcache.scala` that stops the simulation when 100 SCs in
-a row fail at one address. A failing SC is legal, and the Zalrsc tests retry each SC outside the
-reservation set, which must fail, 100 times; without the patch `Zalrsc-sc.w` and `Zalrsc-sc.d`
-abort. The patch does not change the hardware.
+`Zalrsc-sc.w` and `Zalrsc-sc.d` are excluded. Their `cp_custom_sc_addresses` cases retry an SC to an
+address 8-248 bytes past its LR, outside the reservation set, up to 100 times. Each SC fails, as it
+must, and a simulation-only assertion in `lsu/dcache.scala` stops the simulation after 100 failed
+SCs in a row.
 
 ## Comparison with the UDB feature extractor
 

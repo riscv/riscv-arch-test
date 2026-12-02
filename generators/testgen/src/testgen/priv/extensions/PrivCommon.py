@@ -512,8 +512,9 @@ def xstatus_sd_tests(test_data: TestData, csr: str, covergroup: str, coverpoint:
 # CSRs whose existence the config may leave open, with the condition under which it does not.  H requires htimedelta
 # (and htimedeltah on RV32) only when the time CSR is implemented (norm:time_htimedelta_req), so without
 # TIME_CSR_IMPLEMENTED an access from M-, HS-, VS- or VU-mode may succeed, raise virtual instruction or raise illegal
-# instruction, and CSR sweeps from those modes leave these CSRs out.  From U-mode it raises illegal instruction either
-# way.
+# instruction, and CSR sweeps from those modes leave these CSRs out.  Without H they never exist, so every access
+# must raise illegal instruction and is checked whether or not the time CSR is implemented; so is an access from
+# U-mode, which raises illegal instruction either way.
 _CSR_EXISTENCE_GATES = {
     0x605: "!defined(H_SUPPORTED) || defined(UDB_TIME_CSR_IMPLEMENTED)",  # htimedelta
     0x615: "!defined(H_SUPPORTED) || defined(UDB_TIME_CSR_IMPLEMENTED) || __riscv_xlen == 64",  # htimedeltah

@@ -34,7 +34,9 @@ TESTCASES_PER_PRIV_FILE = 512
 # Default number of traps allocated for a privileged test that does not specify its own count.
 PRIV_TRAP_SIGUPD_COUNT = 1500
 
-# Bits 15:0 of mip/mie and their aliases hold the standard interrupts; bits 16 and up are for platform use.
+# Bits 15:0 of mip/mie and their aliases hold the interrupts the base privileged architecture defines.  Bits 16
+# and up hold platform, custom or AIA local interrupts: AIA reserves 16-23 and 32-47 for standard local interrupts,
+# and 24-31 and 48 and up are custom.
 STANDARD_INTERRUPT_BITS = 0xFFFF
 
 # =============================================================================

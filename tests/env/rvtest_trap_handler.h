@@ -2716,7 +2716,7 @@ common_\__MODE__\()int_handler:
         csrrc   T3, CSR_XIP, T3                      // read xIP, then attempt to clear pending bit
   .endif
   .ifc \__MODE__ , M
-        // Record only the standard interrupt bits 15:0 of mip; bits 16 and up are for platform use
+        // Record only bits 15:0 of mip; bits 16 and up hold platform, custom or AIA local interrupts
         slli    T3, T3, __riscv_xlen-16
         srli    T3, T3, __riscv_xlen-16
   .endif

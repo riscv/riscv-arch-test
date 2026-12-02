@@ -11,6 +11,7 @@
 
 from testgen.asm.csr import write_stce
 from testgen.asm.helpers import comment_banner, write_sigupd
+from testgen.constants import STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.InterruptsCommon import (
@@ -156,7 +157,7 @@ def _trigger_sm_cases(
                         *write_close,
                         *mtvec_write,
                         # The trap handler clears the taken interrupt's xIE bit, so re-enable before every case
-                        f"LI(x{tmp_reg}, -1)",
+                        f"LI(x{tmp_reg}, {STANDARD_INTERRUPT_BITS:#x})",
                         f"csrw mie, x{tmp_reg} # mie = 1s",
                         f"LI(x{tmp_reg}, 0x88) # MIE, MPIE",
                         f"{miecmd} mstatus, x{tmp_reg} # mstatus.MIE = {mie}",

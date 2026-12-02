@@ -509,6 +509,22 @@ def xstatus_sd_tests(test_data: TestData, csr: str, covergroup: str, coverpoint:
     return lines
 
 
+# CSRs whose existence the config may leave open, with the condition under which it does not.  H requires htimedelta
+# (and htimedeltah on RV32) only when time is implemented (norm:time_htimedelta_req), and a config without Zicntr does
+# not say whether time is.  There an access from M-, HS-, VS- or VU-mode may succeed, raise virtual instruction or raise
+# illegal instruction, so CSR sweeps from those modes leave these CSRs out.  From U-mode it raises illegal instruction
+# either way.
+_CSR_EXISTENCE_GATES = {
+    0x605: "!defined(H_SUPPORTED) || defined(ZICNTR_SUPPORTED)",  # htimedelta
+    0x615: "!defined(H_SUPPORTED) || defined(ZICNTR_SUPPORTED) || __riscv_xlen == 64",  # htimedeltah
+}
+
+
+def csr_existence_gate(csr: int, mode: str) -> str | None:
+    """The condition under which an access to csr from mode has a known result, or None if it always has one."""
+    return None if mode == "U" else _CSR_EXISTENCE_GATES.get(csr)
+
+
 def _csr_chunks(csr_ranges: list[range], csrs_per_chunk: int) -> list[list[int]]:
     """Split the CSR numbers in csr_ranges into lists of csrs_per_chunk."""
     csrs = [csr for csr_range in csr_ranges for csr in csr_range]
@@ -534,7 +550,9 @@ def csr_insufficient_priv_tests(
 ) -> None:
     """Attempt to read each higher-privilege CSR; every read must raise illegal instruction.
 
-    Each chunk of csrs_per_chunk CSRs enters mode ("VS" or "VU") from HS-mode first, if mode is given.
+    Each chunk of csrs_per_chunk CSRs enters mode ("VS" or "VU") from HS-mode first, if mode is given.  A CSR whose
+    existence the config may leave open (csr_existence_gate) is read only where the config settles it; the walks
+    without a mode run from U-mode, where the access traps either way, or do not reach such a CSR.
     """
     coverpoint = "cp_csr_insufficient_priv"
     tc = test_data.new_test_chunk(test_chunks, chunk_name)
@@ -544,14 +562,17 @@ def csr_insufficient_priv_tests(
         temp_reg = test_data.int_regs.get_register()
         for csr in csrs:
             tc.code.extend(
-                [
-                    test_data.add_testcase(f"{csr:03x}", coverpoint, covergroup),
-                    f"LI(x{temp_reg}, 42)           # known value; the trapping csrr must leave it unchanged",
-                    f"csrr x{temp_reg}, 0x{csr:03x}    # attempt to read CSR {csr:03x}; should get illegal instruction",
-                    write_sigupd(temp_reg, test_data),
-                    "",
-                ]
+                gated(
+                    [
+                        test_data.add_testcase(f"{csr:03x}", coverpoint, covergroup),
+                        f"LI(x{temp_reg}, 42)           # known value; the trapping csrr must leave it unchanged",
+                        f"csrr x{temp_reg}, 0x{csr:03x}    # attempt to read CSR {csr:03x}; should get illegal instruction",
+                        write_sigupd(temp_reg, test_data),
+                    ],
+                    csr_existence_gate(csr, mode) if mode else None,
+                )
             )
+            tc.code.append("")
         tc.code[:] = _in_mode(tc.code, mode)
         test_data.int_regs.return_register(temp_reg)
 

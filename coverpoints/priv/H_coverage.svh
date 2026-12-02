@@ -500,7 +500,17 @@ covergroup H_vucsr_cg with function sample(ins_t ins);
         // ignore the custom supervisor and hypervisor CSRs (0x5C0-0x5FF, 0x6C0-0x6FF, 0x9C0-0x9FF, 0xAC0-0xAFF,
         // 0xDC0-0xDFF, 0xEC0-0xEFF), which raise virtual instruction if implemented
         bins nonuser_1a[] = {[12'h500:12'h5BF]};
-        bins nonuser_1b[] = {[12'h600:12'h6BF]};
+        // htimedelta and htimedeltah exist only if time does (norm:time_htimedelta_req), which a config without
+        // Zicntr leaves open, so the walk leaves them out there; htimedeltah never exists on RV64
+        bins nonuser_1b[] = {[12'h600:12'h604]};
+        bins nonuser_1e[] = {[12'h606:12'h614]};
+        bins nonuser_1f[] = {[12'h616:12'h6BF]};
+        `ifdef ZICNTR_SUPPORTED
+            bins htimedelta  = {CSR_HTIMEDELTA};
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `elsif UDB_MXLEN_64
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `endif
         // ignore mscontext at 0x7aa, which may be accessible from S mode
         bins nonuser_1c[] = {[12'h700:12'h7A9]};
         bins nonuser_1d[] = {[12'h7AB:12'h7FF]};

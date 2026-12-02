@@ -510,13 +510,13 @@ def xstatus_sd_tests(test_data: TestData, csr: str, covergroup: str, coverpoint:
 
 
 # CSRs whose existence the config may leave open, with the condition under which it does not.  H requires htimedelta
-# (and htimedeltah on RV32) only when time is implemented (norm:time_htimedelta_req), and a config without Zicntr does
-# not say whether time is.  There an access from M-, HS-, VS- or VU-mode may succeed, raise virtual instruction or raise
-# illegal instruction, so CSR sweeps from those modes leave these CSRs out.  From U-mode it raises illegal instruction
-# either way.
+# (and htimedeltah on RV32) only when the time CSR is implemented (norm:time_htimedelta_req), so without
+# TIME_CSR_IMPLEMENTED an access from M-, HS-, VS- or VU-mode may succeed, raise virtual instruction or raise illegal
+# instruction, and CSR sweeps from those modes leave these CSRs out.  From U-mode it raises illegal instruction either
+# way.
 _CSR_EXISTENCE_GATES = {
-    0x605: "!defined(H_SUPPORTED) || defined(ZICNTR_SUPPORTED)",  # htimedelta
-    0x615: "!defined(H_SUPPORTED) || defined(ZICNTR_SUPPORTED) || __riscv_xlen == 64",  # htimedeltah
+    0x605: "!defined(H_SUPPORTED) || defined(UDB_TIME_CSR_IMPLEMENTED)",  # htimedelta
+    0x615: "!defined(H_SUPPORTED) || defined(UDB_TIME_CSR_IMPLEMENTED) || __riscv_xlen == 64",  # htimedeltah
 }
 
 

@@ -131,7 +131,7 @@ H_HS_CSRS = [
     HCsr("hvip", VS_INTERRUPTS),
     HCsr("htinst", zero=True),
     HCsr("hgatp", zero=True),
-    HCsr("htimedelta", gate="defined(ZICNTR_SUPPORTED)"),
+    HCsr("htimedelta", gate="defined(UDB_TIME_CSR_IMPLEMENTED)"),
     # RV32-only high halves
     HCsr(
         "hedelegh",
@@ -141,7 +141,7 @@ H_HS_CSRS = [
         setup=P1P13_ON,
         restore=P1P13_OFF,
     ),
-    HCsr("htimedeltah", gate="__riscv_xlen == 32 && defined(ZICNTR_SUPPORTED)"),
+    HCsr("htimedeltah", gate="__riscv_xlen == 32 && defined(UDB_TIME_CSR_IMPLEMENTED)"),
     HCsr("henvcfgh", HENVCFG_MASK >> 32, masked=True, gate="__riscv_xlen == 32"),
 ]
 

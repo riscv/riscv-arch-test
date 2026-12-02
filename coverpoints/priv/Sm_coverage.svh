@@ -153,8 +153,6 @@ covergroup Sm_mprivinst_cg with function sample(ins_t ins);
     sret: coverpoint ins.current.insn  {
         bins sret   = {SRET};
     }
-    old_mstatus_tsr: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "tsr")[0] {
-    }
     old_mstatus_mprv: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mprv")[0] {
     }
     old_mstatus_mpp: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp") {
@@ -166,20 +164,29 @@ covergroup Sm_mprivinst_cg with function sample(ins_t ins);
             bins U_mode = {2'b00};
         `endif
     }
-    old_mstatus_spp: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "spp")[0] {
-    }
     old_mstatus_mpie: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpie")[0] {
     }
     old_mstatus_mie: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mie")[0] {
     }
-    old_mstatus_spie: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "spie")[0] {
-    }
-    old_mstatus_sie: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "sie")[0] {
-    }
+    `ifdef S_SUPPORTED
+        old_mstatus_tsr: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "tsr")[0] {
+        }
+        old_mstatus_spp: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "spp")[0] {
+        }
+        old_mstatus_spie: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "spie")[0] {
+        }
+        old_mstatus_sie: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "sie")[0] {
+        }
+    `endif
 
     cp_mprivinst: cross priv_mode_m, privinstrs;
     cp_mret:      cross priv_mode_m, mret, old_mstatus_mpp, old_mstatus_mprv, old_mstatus_mpie, old_mstatus_mie;
-    cp_sret:      cross priv_mode_m, sret, old_mstatus_mprv, old_mstatus_spp, old_mstatus_spie, old_mstatus_sie, old_mstatus_tsr;
+    `ifdef S_SUPPORTED
+        cp_sret:  cross priv_mode_m, sret, old_mstatus_mprv, old_mstatus_spp, old_mstatus_spie, old_mstatus_sie, old_mstatus_tsr;
+    `else
+        // Without S, TSR, SPP, SPIE and SIE are read-only zero, and sret is an illegal instruction
+        cp_sret:  cross priv_mode_m, sret, old_mstatus_mprv;
+    `endif
 
     `ifdef S_SUPPORTED
         // this version needs to be in Sm because it exercises TSR, which would cause a trap loop if illegal instructions are delegated to S-mode
@@ -785,15 +792,22 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
             bins sie_mie         = { {CSR_SIE, CSR_MIE} };
             bins sip_mip         = { {CSR_SIP, CSR_MIP} };
         }
-        // S-level interrupt delegation bits {LCOFI, SEI, STI, SSI}; the VS bits are read-only without H
+        // S-level interrupt delegation bits {LCOFI, SEI, STI, SSI}; the VS bits are read-only without H.
+        // mideleg.LCOFI is read-only zero unless it is delegatable (with Sscofpmf).
         mideleg_s: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "lcofip")[0], get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "seip")[0],
                                get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "stip")[0],  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "ssip")[0]} {
             bins none = {4'b0000};
+        `ifdef UDB_MIDELEG_DELEGATABLE_13
             bins all  = {4'b1111};
+        `else
+            bins all  = {4'b0111};
+        `endif
         }
         mideleg_s_walking: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "lcofip")[0], get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "seip")[0],
                                        get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "stip")[0],  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG, "ssip")[0]} {
+        `ifdef UDB_MIDELEG_DELEGATABLE_13
             bins lcofi = {4'b1000};
+        `endif
             bins sei   = {4'b0100};
             bins sti   = {4'b0010};
             bins ssi   = {4'b0001};
@@ -2508,7 +2522,8 @@ endgroup
 
 // A CSR read returns the reset value if it is the first access to that CSR in the trace.  RVVI csr_wb flags
 // every CSR an instruction reads or writes, including the implicit writes of traps and xRETs, and the trace data
-// accumulates them per trace in csr_accessed (and tdata1 accesses per trigger in tdata1_accessed).
+// accumulates them per trace in csr_accessed (and tdata1 and tdata3 accesses per trigger in tdata1_accessed
+// and tdata3_accessed).
 
 covergroup Sm_reset_cg with function sample(ins_t ins);
     option.per_instance = 0;
@@ -2618,6 +2633,15 @@ covergroup Sm_reset_cg with function sample(ins_t ins);
                 bins trigger[] = {[0:`UDB_SDTRIG_NUM_TRIGGERS-1]};
             }
             cp_tdata1_reset: cross priv_mode_m, csrr, tdata1_first;
+            `ifdef UDB_TDATA3_IMPLEMENTED
+                // The first read of each trigger's tdata3
+                tdata3_first: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_TSELECT)
+                              iff (ins.current.insn[31:20] == CSR_TDATA3 &&
+                                   !ins.current.tdata3_accessed[6'(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_TSELECT))]) {
+                    bins trigger[] = {[0:`UDB_SDTRIG_NUM_TRIGGERS-1]};
+                }
+                cp_tdata3_reset: cross priv_mode_m, csrr, tdata3_first;
+            `endif
         `endif
     `endif
 

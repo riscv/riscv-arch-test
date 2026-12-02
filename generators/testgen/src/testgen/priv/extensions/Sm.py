@@ -12,7 +12,7 @@
 
 """Sm privileged extension test generator."""
 
-from testgen.asm.csr import cntr_access_test, csr_access_test, csr_walk_test, gen_csr_read_sigupd
+from testgen.asm.csr import cntr_access_test, csr_access_test, csr_walk_test, gen_csr_read_sigupd, upper_half
 from testgen.asm.helpers import arch_block, comment_banner, gated, write_sigupd
 from testgen.constants import INDENT
 from testgen.data.state import TestData
@@ -535,7 +535,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
         | (1 << 7)  # CBZE: Cache Block Zero Enable
         | (3 << 32)  # PMM: Pointer Masking
         | (1 << 59)  # DTE: Double Trap Enable
-        | (0 << 60)  # Counter Delegation Smcdeleg not supported by Sail; TODO change to 1 when Smcdeleg implemented
+        | (0 << 60)  # CDE: Sail does not implement Smcdeleg; TODO: change to 1 when Sail implements it
         | (1 << 61)  # ADUE: A/D
         | (1 << 62)  # PBMTE: Page-Based Memory Type Enable
         | (1 << 63)  # STCE: Supervisor Timer Compare Enable
@@ -589,6 +589,10 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     # TODO: remove mcountinhibit mask when Sail gets parameters for writable bits
     csr_mcountinhibit = ("mcountinhibit", 0b111)
     csr_menvcfg = ("menvcfg", menvcfg_mask)
+    # TODO: Walk menvcfg.CDE everywhere (and add it to menvcfg_mask) once Sail implements Smcdeleg.
+    # The walks skip it where Smcdeleg is implemented, so its coverage reports missing, and check it
+    # as read-only zero elsewhere.
+    cde_unwalked = [(1 << 60, "defined(SMCDELEG_SUPPORTED)")]
     csr_mseccfg = ("mseccfg", mseccfg_mask)
     # RV32-only high CSRs
     csr_mstatush = ("mstatush", (mstatus_mask >> 32) & 0x7FFFFFFF)  # SD not in bit 31 of mstatush
@@ -743,7 +747,15 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     tc.code.append("\n#ifdef SM1P12P0_OR_LATER_SUPPORTED")
     warl_fields = [("cbie", 4, 2, 0b10), ("pmm", 32, 2, 0b01)]
     tc.code.extend(
-        csr_walk_test(test_data, csr_menvcfg, covergroup, coverpoint_masked, warl_fields=warl_fields, maskedwrites=True)
+        csr_walk_test(
+            test_data,
+            csr_menvcfg,
+            covergroup,
+            coverpoint_masked,
+            warl_fields=warl_fields,
+            maskedwrites=True,
+            unchecked_bits=cde_unwalked,
+        )
     )
     tc.code.append("#endif")
 
@@ -764,7 +776,16 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
 
     tc.code.append("\n#ifdef SM1P12P0_OR_LATER_SUPPORTED")
     tc.code.extend(csr_walk_test(test_data, csr_mstatush, covergroup, coverpoint_masked, maskedwrites=True))
-    tc.code.extend(csr_walk_test(test_data, csr_menvcfgh, covergroup, coverpoint_masked, maskedwrites=True))
+    tc.code.extend(
+        csr_walk_test(
+            test_data,
+            csr_menvcfgh,
+            covergroup,
+            coverpoint_masked,
+            maskedwrites=True,
+            unchecked_bits=upper_half(cde_unwalked),
+        )
+    )
     tc.code.append("#endif // SM1P12P0_OR_LATER_SUPPORTED")
     tc.code.append("\n#ifdef MSECCFG_SUPPORTED")
     tc.code.extend(csr_walk_test(test_data, csr_mseccfgh, covergroup, coverpoint_masked, maskedwrites=True))
@@ -1823,7 +1844,7 @@ _RESET_FIELDS = [
     ("cp_tcontrol_reset", "tcontrol", None, "defined(UDB_TCONTROL_IMPLEMENTED)"),
 ]
 
-# Triggers checked by cp_tdata1_reset; more need a larger bound
+# Triggers checked by cp_tdata1_reset and cp_tdata3_reset; more need a larger bound
 _MAX_TRIGGERS = 64
 
 
@@ -1871,7 +1892,7 @@ def make_sm_reset(test_data: TestData) -> list[TestChunk]:
     test_data.int_regs.return_registers([r_val, r_mask])
     tc.code.extend(_mstateen_reset_checks(test_data))
     tc.code.extend(_vector_reset_check(test_data))
-    tc.code.extend(_tdata1_reset_checks(test_data))
+    tc.code.extend(_trigger_reset_checks(test_data))
     test_chunks.append(test_data.end_test_chunk())
     return test_chunks
 
@@ -2352,19 +2373,20 @@ def _vector_reset_check(test_data: TestData) -> list[str]:
     return gated(lines, "defined(ZVE32X_SUPPORTED)")
 
 
-def _tdata1_reset_checks(test_data: TestData) -> list[str]:
-    """tdata1 of each trigger at reset (Debug spec tdata1 and trigger-type tables, which "apply to every underlying
-    trigger").  tdata1.type resets to an implementation-chosen value, so the check depends on it:
-    type 2 (mcontrol): every field below type is 0 except maskmax; type 3 (icount): every field is 0 except count = 1;
-    types 4-7 (itrigger, etrigger, mcontrol6, tmexttrigger): every field is 0; any other type: dmode is 0.
+def _trigger_reset_checks(test_data: TestData) -> list[str]:
+    """tdata1 and tdata3 of each trigger at reset (Debug spec tdata1, trigger-type and textra tables, which "apply to
+    every underlying trigger").  tdata1.type resets to an implementation-chosen value, so the checks depend on it.
+    tdata1: type 2 (mcontrol): every field below type is 0 except maskmax; type 3 (icount): every field is 0 except
+    count = 1; types 4-7 (itrigger, etrigger, mcontrol6, tmexttrigger): every field is 0; any other type: dmode is 0.
+    tdata3: types 2-6 access textra32/textra64, whose fields all reset to 0; for any other type tdata3 is Preset.
     The masked value minus the expected one is recorded, which is 0 on every hart."""
     r_val, r_type, r_mask, r_exp, r_tmp = test_data.int_regs.get_registers(5)
     low = "((1 << (__riscv_xlen - 4)) - 1)"
     lines = [
         comment_banner(
-            "cp_tdata1_reset",
-            "Boot code saved tdata1 of each trigger at reset.  Check the fields with fixed reset values for the\n"
-            "trigger's reset type",
+            "cp_tdata1_reset, cp_tdata3_reset",
+            "Boot code saved tdata1 and tdata3 of each trigger at reset.  Check the fields with fixed reset values\n"
+            "for the trigger's reset type",
         )
     ]
     for n in range(_MAX_TRIGGERS):
@@ -2398,6 +2420,20 @@ def _tdata1_reset_checks(test_data: TestData) -> list[str]:
                     f"and x{r_val}, x{r_val}, x{r_mask}",
                     f"xor x{r_val}, x{r_val}, x{r_exp}",
                     write_sigupd(r_val, test_data),
+                    # textra: every bit of tdata3 is 0 for types 2-6
+                    *gated(
+                        [
+                            test_data.add_testcase(f"trigger{n}", "cp_tdata3_reset", _RESET_CG),
+                            f"LA(x{r_val}, rvtest_reset_csrs)",
+                            f"LREG x{r_val}, (RESET_TDATA3_OFFSET + {n}*REGWIDTH)(x{r_val})",
+                            f"addi x{r_mask}, x{r_type}, -2",
+                            f"sltiu x{r_mask}, x{r_mask}, 5",
+                            f"neg x{r_mask}, x{r_mask}",
+                            f"and x{r_val}, x{r_val}, x{r_mask}",
+                            write_sigupd(r_val, test_data),
+                        ],
+                        "defined(UDB_TDATA3_IMPLEMENTED)",
+                    ),
                 ],
                 f"defined(UDB_SDTRIG_NUM_TRIGGERS) && UDB_SDTRIG_NUM_TRIGGERS > {n}",
             )
@@ -2405,7 +2441,7 @@ def _tdata1_reset_checks(test_data: TestData) -> list[str]:
     lines.extend(
         [
             f"#if defined(UDB_SDTRIG_NUM_TRIGGERS) && UDB_SDTRIG_NUM_TRIGGERS > {_MAX_TRIGGERS}",
-            f'#error "cp_tdata1_reset checks at most {_MAX_TRIGGERS} triggers"',
+            f'#error "cp_tdata1_reset and cp_tdata3_reset check at most {_MAX_TRIGGERS} triggers"',
             "#endif",
         ]
     )

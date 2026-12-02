@@ -63,12 +63,16 @@ def _se_tests(test_data: TestData, n: int, csr: str) -> list[str]:
         feat = replace(FEATURES["se"], csrs=(f"sstateen{n}",), lower_csrs=(f"hstateen{n}",))
         cp, modes = "cp_mstateen_se_controls_sstateen", ["M", "S", "VS"]
     else:
+        # hstateen<n>.SE<n> reads as zero while mstateen<n>.SE<n> = 0, and whether it keeps its value is unspecified,
+        # so set it again after mstateen<n>.SE<n> is set again.
         feat = replace(
-            FEATURES["se"], csrs=(f"hstateen{n}", f"hstateen{n}h"), guard="defined(H_SUPPORTED)", lower_csrs=()
+            FEATURES["se"],
+            csrs=(f"hstateen{n}", f"hstateen{n}h"),
+            guard="defined(H_SUPPORTED)",
+            lower_csrs=(f"hstateen{n}",),
         )
         cp, modes = "cp_mstateen_se_controls_hstateen", ["M", "S"]
-        # Set hstateen<n>.SE<n> again after mstateen<n>.SE<n> is set: while it was read-only zero, the M-mode
-        # access wrote it, and its value is then up to the implementation.
+        # No state with hstateen<n>.SE<n> clear: it does not restrict access to hstateen<n> itself.
         gate = f"mstateen{n}"
         states = [[(gate, 0)], [(gate, 1), (f"hstateen{n}", 1)]]
         return feature_tests(test_data, CG, cp, feat, states=states, modes=modes, base="M")

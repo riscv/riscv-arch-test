@@ -1574,9 +1574,12 @@
         #endif
         csrw vsstatus, t0
 
-        csrw htimedelta, zero
-        #if __riscv_xlen == 32
-          csrw htimedeltah, zero
+        // htimedelta is required only when the time CSR is implemented (norm:time_htimedelta_req).
+        #ifdef ZICNTR_SUPPORTED
+          csrw htimedelta, zero
+          #if __riscv_xlen == 32
+            csrw htimedeltah, zero
+          #endif
         #endif
 
         // No pending virtual interrupts and no guest external interrupts enabled.

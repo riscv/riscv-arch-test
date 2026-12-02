@@ -72,10 +72,6 @@ def _se_tests(test_data: TestData, n: int, csr: str) -> list[str]:
             lower_csrs=(f"hstateen{n}",),
         )
         cp, modes = "cp_mstateen_se_controls_hstateen", ["M", "S"]
-        # No state with hstateen<n>.SE<n> clear: it does not restrict access to hstateen<n> itself.
-        gate = f"mstateen{n}"
-        states = [[(gate, 0)], [(gate, 1), (f"hstateen{n}", 1)]]
-        return feature_tests(test_data, CG, cp, feat, states=states, modes=modes, base="M")
     return feature_tests(test_data, CG, cp, feat, states=_mstateen_states(feat, f"mstateen{n}"), modes=modes, base="M")
 
 

@@ -77,14 +77,14 @@ retyping the extension list.
 
 ## Artifacts
 
-| What                | Where                                                    |
-| ------------------- | -------------------------------------------------------- |
-| ELF                 | `work/<config>/elfs/priv/c_test/<Suite>.elf`              |
-| Console output      | `work/<config>/logs/priv/c_test/<Suite>.log`              |
-| Instruction trace   | `work/<config>/logs/priv/c_test/<Suite>.trace.log`        |
-| Overall summary     | `work/<config>/summary.log`                               |
-| Intermediate objects | `work/<config>/build/`                                    |
-| Generated UDB header | `work/<config>/env/rvtest_config.h`                       |
+| What                 | Where                                              |
+| -------------------- | -------------------------------------------------- |
+| ELF                  | `work/<config>/elfs/priv/c_test/<Suite>.elf`       |
+| Console output       | `work/<config>/logs/priv/c_test/<Suite>.log`       |
+| Instruction trace    | `work/<config>/logs/priv/c_test/<Suite>.trace.log` |
+| Overall summary      | `work/<config>/summary.log`                        |
+| Intermediate objects | `work/<config>/build/`                             |
+| Generated UDB header | `work/<config>/env/rvtest_config.h`                |
 
 ## Reading the results
 
@@ -126,12 +126,12 @@ the default.
 
 ## The units
 
-| Group                        | Suites                                                                                                                                     |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Hypervisor CSR and traps     | `Hypervisor_CSR`, `Hypervisor_Interrupts`, `Hypervisor_Exceptions`                                                                           |
-| Hypervisor Sv extensions     | `Hypervisor_Svadu`, `Hypervisor_Svinval`, `Hypervisor_Svnapot`, `Hypervisor_Svpbmt`                                                          |
-| Augmented Hypervisor (`Sh*`) | `Sha`, `Shcounterenw`, `Shgatpa`, `Shvsatpa`, `Shtvala`, `Shvstvala`, `Shvstvecd`                                                            |
-| G-stage only                 | `Sv39x4`, `Sv48x4`, `Sv57x4`                                                                                                                 |
+| Group                        | Suites                                                                                                                                |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Hypervisor CSR and traps     | `Hypervisor_CSR`, `Hypervisor_Interrupts`, `Hypervisor_Exceptions`                                                                    |
+| Hypervisor Sv extensions     | `Hypervisor_Svadu`, `Hypervisor_Svinval`, `Hypervisor_Svnapot`, `Hypervisor_Svpbmt`                                                   |
+| Augmented Hypervisor (`Sh*`) | `Sha`, `Shcounterenw`, `Shgatpa`, `Shvsatpa`, `Shtvala`, `Shvstvala`, `Shvstvecd`                                                     |
+| G-stage only                 | `Sv39x4`, `Sv48x4`, `Sv57x4`                                                                                                          |
 | Two-stage combinations       | `Sv39x4_Sv39`, `Sv39x4_Sv48`, `Sv39x4_Sv57`, `Sv48x4_Sv39`, `Sv48x4_Sv48`, `Sv48x4_Sv57`, `Sv57x4_Sv39`, `Sv57x4_Sv48`, `Sv57x4_Sv57` |
 
 `Sv48x4`, `Sv57x4` and the nine two-stage combinations reach `kernel.ld` and `tests/` through

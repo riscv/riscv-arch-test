@@ -1575,7 +1575,7 @@
         csrw vsstatus, t0
 
         // htimedelta is required only when the time CSR is implemented (norm:time_htimedelta_req).
-        #ifdef ZICNTR_SUPPORTED
+        #ifdef UDB_TIME_CSR_IMPLEMENTED
           csrw htimedelta, zero
           #if __riscv_xlen == 32
             csrw htimedeltah, zero

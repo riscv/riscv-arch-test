@@ -1,0 +1,7 @@
+{
+  "riscv_profile": "RVA22U64",
+  "extra_extensions": [],
+  "privilege_mode_set": "M",
+  "vlen": 256,
+  "elen": 64
+}

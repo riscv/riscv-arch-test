@@ -1,0 +1,7 @@
+{
+  "riscv_profile": "RVB23S64",
+  "extra_extensions": [],
+  "privilege_mode_set": "MSU",
+  "vlen": 256,
+  "elen": 64
+}

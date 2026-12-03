@@ -129,6 +129,8 @@ RVTEST_DATA_BEGIN
 c_boot_release:
   .word 0
 
+// Keep the XLEN-wide slots below naturally aligned after the 32-bit release flag.
+.p2align 3
 // Linker-defined constants are loaded through data slots so this works for
 // memory maps whose absolute addresses cannot be materialized directly.
 c_stack_size:

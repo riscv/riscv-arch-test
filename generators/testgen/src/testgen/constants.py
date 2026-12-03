@@ -42,11 +42,14 @@ PRIV_TRAP_SIGUPD_COUNT = 1500
 #   - x16-x31: ensure the same test can be used for I or E bases
 PRIV_EXCLUDE_REGS = [0, 1, 7, 10, 11, 12, *range(16, 32)]
 
+# Bits 15:0 of mip/mie and their aliases hold the standard interrupts; bits 16 and up are for platform use.
+STANDARD_INTERRUPT_BITS = 0xFFFF
+
 # =============================================================================
 # Extension Configuration
 # =============================================================================
 
-EXPERIMENTAL_EXTENSIONS = frozenset({"Zibi"})
+EXPERIMENTAL_EXTENSIONS = frozenset({"Zibi", "Zvabd"})
 
 # Extensions that should generate RV32E/RV64E variants
 # TODO: Add Zcmp and Zcmt when implemented

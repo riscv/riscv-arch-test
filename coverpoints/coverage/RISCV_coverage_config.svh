@@ -338,6 +338,9 @@
 `ifdef ZMMUL_COVERAGE
   `include "Zmmul_coverage.svh"
 `endif
+`ifdef ZVABD_COVERAGE
+  `include "Zvabd_coverage.svh"
+`endif
 `ifdef ZVBB_COVERAGE
   `include "Zvbb_coverage.svh"
 `endif

@@ -22,6 +22,7 @@ from testgen.data.edges import (
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase
+from testgen.formatters.registry import get_instruction_type_config
 from testgen.instructions.params import generate_random_params
 from testgen.instructions.vector import get_base_lmul
 from testgen.instructions.vector_params import generate_random_vector_params
@@ -86,6 +87,9 @@ def make_rs2_edges(instr_name: str, instr_type: str, coverpoint: str, test_data:
     else:
         raise ValueError(f"Unknown cp_rs2_edges coverpoint variant: {coverpoint} for {instr_name}")
 
+    is_pair = "rs2" in get_instruction_type_config(instr_type).pair_regs
+    mask = (1 << test_data.xlen) - 1
+
     test_chunks: list[TestChunk] = []
     for edge_val, sew in itertools.product(edges, sews):
         if is_vector:
@@ -93,7 +97,8 @@ def make_rs2_edges(instr_name: str, instr_type: str, coverpoint: str, test_data:
             lmul = get_base_lmul(instr_name, instr_type, sew)
             params = generate_random_vector_params(test_data, instr_name, instr_type, lmul, sew, rs2val=edge_val)
         else:
-            params = generate_random_params(test_data, instr_type, exclude_regs=[0], rs2val=edge_val)
+            rs2val = edge_val | ((~edge_val & mask) << test_data.xlen) if is_pair else edge_val
+            params = generate_random_params(test_data, instr_type, exclude_regs=[0], rs2val=rs2val)
         sew_desc = f", sew={sew}" if sew is not None else ""
         sew_bin = f"_sew{sew}" if sew is not None else ""
         desc = f"{coverpoint} (Test source rs2 value = {test_data.xlen_format_str.format(edge_val)}{sew_desc})"

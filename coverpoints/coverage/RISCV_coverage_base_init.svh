@@ -446,6 +446,10 @@
         `cover_info("//      Zmmul - Enabled");
         `include "Zmmul_coverage_init.svh"
     `endif
+    `ifdef COVER_ZVABD
+        `cover_info("//      Zvabd - Enabled");
+        `include "Zvabd_coverage_init.svh"
+    `endif
     `ifdef COVER_ZVBB
         `cover_info("//      Zvbb - Enabled");
         `include "Zvbb_coverage_init.svh"

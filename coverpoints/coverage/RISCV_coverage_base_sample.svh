@@ -337,6 +337,9 @@
     `ifdef COVER_ZMMUL
         zmmul_sample(hart, issue, ins);
     `endif
+    `ifdef COVER_ZVABD
+        zvabd_sample(hart, issue, ins);
+    `endif
     `ifdef COVER_ZVBB
         zvbb_sample(hart, issue, ins);
     `endif

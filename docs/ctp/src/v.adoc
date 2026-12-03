@@ -5,13 +5,13 @@ The vector coverpoints are intended to be flexible to support the full V extensi
 
 The vector extension is huge.  The testplan is partitioned into three unprivileged portions discussed here, and two privileged portions (Exceptions, <<t-SsstrictV-coverpoints,SsstrictV>>) discussed in <<Vector Privileged Test Suites>>.
 
-The tests detect VLMAX and set the vector length accordingly, up to some configurable maximum VLEN (default 4096 bits, although the vector extension theoretically supports up to 65536).  Therefore, there is no need for different test suites for different VLENs.
+The tests adapt to VLMAX up to VLEN_MAX (currently 1024 bits), so the same suites support all VLENs within that limit.
 
 ==== Vector File Organization
 
-<<f-vector-organization>> summarizes the structure of the coverpoint and test files for the vector extension.  The unprivileged vector tests are organized by their containment in the Zve*, V, Zvfbf*, Zvb*, and Zvk* extensions. The Exceptions and SsstrictV privileged tests are described in section <<Vector Privileged Test Suites>>.
+<<f-vector-organization>> summarizes the structure of the coverpoint and test files for the vector extension.  The unprivileged vector tests are organized by their containment in the Zve*, V, Zvfbf*, Zvb*, and Zvk* extensions. The vector privileged tests are described in <<Vector Privileged Test Suites>>.
 
-The vector tests are organized by XLEN=32 and XLEN=64 because the scalar registers behavior differs by XLEN.  For example, vadd.vx with SEW=64 sign-extends XLEN=32 scalar registers but does not modify XLEN=64 scalar registers.  For a given XLEN, the vector tests are organized by type (Vx/Vls/Vf) and SEW (8/16/32/64).  Each directory contains a .S file for every vector instruction of that type footnote:[Certain instructions are omitted if not supported for a given SEW.  For example, widening add vwadd.vv is not supported for SEW=64.].  Vector load/store instructions run with any SEW but also specify EEW as part of the instruction name.  For example, vle8.v and vle16.v can both be executed in either SEW=8 or SEW=16, and the EMUL behavior is different between these modes.  Therefore, all the load/store variants are included in all of Zve32x and Zve64x. When, XLEN=32, index EEWs of 64 are reserved in all vector extensions, so these index EEWs are not exercised on XLEN=32.
+The vector tests are organized by XLEN=32 and XLEN=64 because the scalar registers behavior differs by XLEN.  For example, vadd.vx with SEW=64 sign-extends XLEN=32 scalar registers but does not modify XLEN=64 scalar registers. Each directory contains one or more numbered `.S` files for every vector instruction of that type footnote:[Certain instructions are omitted if not supported for a given SEW.  For example, widening add vwadd.vv is not supported for SEW=64.].  Vector load/store instructions run with any SEW but also specify EEW as part of the instruction name.  For example, vle8.v and vle16.v can both be executed in either SEW=8 or SEW=16, and the EMUL behavior is different between these modes.  Therefore, all the load/store variants are included in all of Zve32x and Zve64x. When, XLEN=32, index EEWs of 64 are reserved in all vector extensions, so these index EEWs are not exercised on XLEN=32.
 
 
 [[f-vector-organization]]
@@ -33,21 +33,21 @@ coverpoints
 tests
     rv32
         Zve32x
-            vadd.vv.S
-            vadd.vx.S
-            vadd.vi.S
-            vsub.vv.S
+            Zve32x-vadd.vv-00.S
+            Zve32x-vadd.vx-00.S
+            Zve32x-vadd.vi-00.S
+            Zve32x-vsub.vv-00.S
             ...
-            vle8.v.S
-            vle16.v.S
-            vle32.v.S
-            vle64.v.S
+            Zve32x-vle8.v-00.S
+            Zve32x-vle16.v-00.S
+            Zve32x-vle32.v-00.S
+            Zve32x-vle64.v-00.S
             ...
         Zve32f
-            vfadd.vv.S
-            vfadd.vf.S
-            vfwadd.vv.S
-            vfsub.vv.S
+            Zve32f-vfadd.vv-00.S
+            Zve32f-vfadd.vf-00.S
+            Zve32f-vfwadd.vv-00.S
+            Zve32f-vfsub.vv-00.S
             ...
         Zve64x
             ...
@@ -83,7 +83,7 @@ The coverpoints and tests are parameterized by the VLEN. For example, for the EG
 
 ==== Vector Coverpoints
 
-Running long vectors is computationally expensive, so only a subset of vectors tests run on multi-element vectors.  Coverpoints for source and destination registers, edge values, etc. run on a vector length of vl = 1.
+Running long vectors is computationally expensive, so only a subset of vector tests run on multi-element vectors.  Coverpoints for source and destination registers, edge values, etc. run on a vector length of vl = 1.
 
 <<t-vector-coverpoints>> defines the coverpoints used in vector instructions.  Unless otherwise specified, each coverpoint uses vector length vl=1 and length multiplier LMUL=1, no mask (vm=1), and vstart=0. Hence, they act on exactly one vector element. For such coverpoints, instructions that require a mask use v0=0.
 
@@ -109,7 +109,7 @@ Running long vectors is computationally expensive, so only a subset of vectors t
 |cmp_vd_vs1_vs2|32|vd and vs1 and vs2 are same register ID
 |cp_rs1_edges|9|0, 1, 2, -1, -2, most negative, most negative+1, most positive, most positive-1
 |cp_rs2_edges|5|0, 1, 2, -1, -2 (for strided vector load/store)
-|cp_fs1_edges|20|0, -1, -smallest subnorm, -inf, 1, 1+ulp, 0.5, 1.5, 2, 4, pi, 2^emax, largest normal, smallest normal, largest subnormal, subnormal with leading 1 in fraction, infinity, canonical quite NaN, noncanonical quiet NaN, signaling NaN with payload of 1
+|cp_fs1_edges|20|0, -1, -smallest subnorm, -inf, 1, 1+ulp, 0.5, 1.5, 2, 4, pi, 2^emax, largest normal, smallest normal, largest subnormal, subnormal with leading 1 in fraction, infinity, canonical quiet NaN, noncanonical quiet NaN, signaling NaN with payload of 1
 |cp_vs2_edges|9 or 20|see cp_rs1_edges or cp_fs1_edges
 |cp_vs1_edges|9 or 20|see cp_rs1_edges
 |cr_vs2_vs1_edges|9^2 or 20^2|Cross-product of edges of vs2 and vs1
@@ -122,9 +122,9 @@ Running long vectors is computationally expensive, so only a subset of vectors t
 |cp_csr_frm|5*10|Floating-point rounding mode={rdn, rmm, rne, rtz, rup} with 10 random inputs per mode
 |cp_csr_fflags|5*2|Floating-point sets and clears all applicable flags
 3+^|Coverpoints acting on multiple elements vl ≠ 1
-|cp_masking_edges|5|Mask edge cases v0=all 1s, all 0s, random, first VLMAX-1 ones, first VLMAX/2+1 ones; vl=VLMAX, vm=1 to mask, vma = random, vta = 0
+|cp_masking_edges|5|Mask edge cases v0=all 1s, all 0s, random, first VLMAX-1 ones, first VLMAX/2+1 ones; vl=VLMAX, vm=0 to mask, vma = random, vta = random
 |cr_vl_lmul|7*3|Cross legal combinations of LMUL={1/2/4/8/f2/f4/f8} and vl={1, random, VLMAX}, while randomizing v0 mask value, vm, vta, vma.
-|cr_vtype_agnostic|4|Cross vta={0/1} and vma={0/1}. Random legal LMUL, random legal vl, vm=1, v0=random mask
+|cr_vtype_agnostic|4|Cross vta={0/1} and vma={0/1}. Random legal LMUL and vl; where masking is supported, vm=0 and v0 has its lowest VLMAX-1 bits set, others clear.
 |cp_vxsat|2|vxsat={0, 1}.  Hit by cr_vs2_vs1_edges so no tests needed.
 |cp_vl_0|1|vl=0.  LMUL=1, no mask, vma=0, vta=1
 |===
@@ -146,8 +146,8 @@ As with other unprivileged testplans, an x in the spreadsheet indicates to use t
 * lte30/.../lte24: Register number is less than or equal to 30, ..., 24.  Used for segmented load/store so segments won't overflow the register file.
 * ls_e{8/16/32/64}: load/store edges with EEW=8,...,64.  Used to convert strided loads from elements to bytes.
 * ls: load/store edges instead of integer edges: vs2={0, random < 2*VLMAX}.  rs2= {1, 2, -1, -2, 0}
-* f: floating-point edges instead of integer edges: ***
-* cp_custom_*: custom coverpoint defined in the coverage file.  See definitions for link:pass:[https://docs.google.com/spreadsheets/d/11VGlIA__UYr7H47ZNqXtyYnGH5Fb41E8P9h53rN72ok/edit?gid=389766666#gid=389766666]["Vx_custom_definitions],
+* f: floating-point edges instead of integer edges.
+* cp_custom_*: custom coverpoint defined in the coverage file.  See definitions for link:pass:[https://docs.google.com/spreadsheets/d/11VGlIA__UYr7H47ZNqXtyYnGH5Fb41E8P9h53rN72ok/edit?gid=389766666#gid=389766666]["Vx_custom_definitions"],
 link:pass:[https://docs.google.com/spreadsheets/d/11VGlIA__UYr7H47ZNqXtyYnGH5Fb41E8P9h53rN72ok/edit?gid=1604082660#gid=1604082660]["VxCustom"],
 link:pass:[https://docs.google.com/spreadsheets/d/11VGlIA__UYr7H47ZNqXtyYnGH5Fb41E8P9h53rN72ok/edit?gid=704208158#gid=704208158]["Vf_custom_definitions"], link:pass:[https://docs.google.com/spreadsheets/d/11VGlIA__UYr7H47ZNqXtyYnGH5Fb41E8P9h53rN72ok/edit?gid=704208158#gid=704208158]["Vls_custom_definitions"].
 
@@ -284,3 +284,12 @@ include::norm/Zvksh_norm_rules.adoc[]
 ==== Zvkt Constant-Time Vector Instructions
 
 Not tested yet.
+
+=== Zvabd Vector Integer Absolute Difference Extension
+
+Zvabd is organized by SEW like other unprivileged vector extensions. vwabda and vwabdau
+apply only to SEW=8 and SEW=16.
+
+include::{testplansdir}/Zvabd.adoc[]
+
+include::norm/Zvabd_norm_rules.adoc[]

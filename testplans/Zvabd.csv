@@ -1,0 +1,13 @@
+Instruction,Type,RV32,RV64,ExtraExtensions,VECTOR,cp_asm_count,cp_vd,cp_vs2,cp_vs1,cp_rs1,cmp_vd_vs2,cmp_vd_vs1,cmp_vs1_vs2,cmp_vd_vs1_vs2,cp_vs2_edges,cp_vs1_edges,cr_vs2_vs1_edges,cp_rs1_edges,cr_vs2_rs1_edges,cp_masking_edges,cr_vl_lmul,cr_vtype_agnostic,cp_vl_0
+vabd.vv,VVV,x,x,Zve32x,x,8_16_32,8_16_32,8_16_32,8_16_32,,8_16_32,8_16_32,8_16_32,8_16_32,8_16_32,8_16_32,8_16_32,,,8_16_32,8_16_32,8_16_32,8_16_32
+vabd.vv,VVV,x,x,Zve64x,x,64,64,64,64,,64,64,64,64,64,64,64,,,64,64,64,64
+vabd.vx,VVX,x,x,Zve32x,x,8_16_32,8_16_32,8_16_32,,8_16_32,8_16_32,,,,8_16_32,,,8_16_32,8_16_32,8_16_32,8_16_32,8_16_32,8_16_32
+vabd.vx,VVX,x,x,Zve64x,x,64,64,64,,64,64,,,,64,,,64,64,64,64,64,64
+vabdu.vv,VVV,x,x,Zve32x,x,8_16_32,8_16_32,8_16_32,8_16_32,,8_16_32,8_16_32,8_16_32,8_16_32,8_16_32,8_16_32,8_16_32,,,8_16_32,8_16_32,8_16_32,8_16_32
+vabdu.vv,VVV,x,x,Zve64x,x,64,64,64,64,,64,64,64,64,64,64,64,,,64,64,64,64
+vabdu.vx,VVX,x,x,Zve32x,x,8_16_32,8_16_32,8_16_32,,8_16_32,8_16_32,,,,8_16_32,,,8_16_32,8_16_32,8_16_32,8_16_32,8_16_32,8_16_32
+vabdu.vx,VVX,x,x,Zve64x,x,64,64,64,,64,64,,,,64,,,64,64,64,64,64,64
+vwabda.vv,WVV_ACC_STD,x,x,Zve32x,x,8_16,emul2_8_16,8_16,8_16,,,,8_16,,8_16,8_16,8_16,,,8_16,lmul4max_8_16,lmul4max_8_16,8_16
+vwabda.vx,WVX_ACC_STD,x,x,Zve32x,x,8_16,emul2_8_16,8_16,,8_16,,,,,8_16,,,8_16,8_16,8_16,lmul4max_8_16,lmul4max_8_16,8_16
+vwabdau.vv,WVV_ACC_STD,x,x,Zve32x,x,8_16,emul2_8_16,8_16,8_16,,,,8_16,,8_16,8_16,8_16,,,8_16,lmul4max_8_16,lmul4max_8_16,8_16
+vwabdau.vx,WVX_ACC_STD,x,x,Zve32x,x,8_16,emul2_8_16,8_16,,8_16,,,,,8_16,,,8_16,8_16,8_16,lmul4max_8_16,lmul4max_8_16,8_16

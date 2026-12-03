@@ -143,6 +143,7 @@ The RVMODEL DUT-Specific Macros are given in <<t-rvmodel>>. The "Can Be Empty?" 
 |RVMODEL_DATA_SECTION|DUT-specific data that will be placed in a .data section. Used for memory-mapped regions like `tohost`/`fromhost`.  |Yes, if not needed by DUT. | n/a
 |RVMODEL_INVISIBLE_TRAP_HANDLER(_PC_REG, _INSTRUCTION_REG, _ACTION_REG, _DEST_REG, _VALUE_REG)|Optionally emulates an illegal instruction in the M-mode invisible trap handler. `_PC_REG` and `_INSTRUCTION_REG` are read-only and contain the trapping PC and instruction, respectively. `_ACTION_REG`, `_DEST_REG`, and `_VALUE_REG` may be changed. See <<invisible-traps>> for full details.|Omit if the DUT has no invisible trap emulation. | Machine
 |RVMODEL_FENCEI|The instruction that makes instruction fetch see code the framework has just stored (a relocated trap trampoline or code in a PMP region), used in place of `fence.i`. It must be one instruction, or a `jal` to a DUT routine, so that code size does not depend on the DUT.|Omit to use `fence.i` with Zifencei and `nop` without it (instruction fetch is then assumed to be coherent with stores). | Any
+|RVMODEL_HART_INDEX_BASE|The `mhartid` of the hart that runs as hart 0 of a multi-hart C test (`MIN_HARTS` > 1). The test harts are `mhartid` RVMODEL_HART_INDEX_BASE to RVMODEL_HART_INDEX_BASE + N - 1, where N is the `harts` value of the test configuration; other harts park. Use it when the harts that can run the tests do not start at `mhartid` 0, for example on a SoC whose hart 0 is a smaller monitor core.|Omit to use 0. | n/a
 |===
 
 [NOTE]

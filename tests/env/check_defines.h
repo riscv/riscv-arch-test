@@ -53,6 +53,13 @@
   #error "RVMODEL_IO_WRITE_STR not defined. Make sure to define it in rvmodel_macros.h."
 #endif
 
+##### HARTS #####
+// mhartid of the hart that runs as hart 0 of a multi-hart C test. The test harts are
+// mhartid RVMODEL_HART_INDEX_BASE to RVMODEL_HART_INDEX_BASE + __num_harts - 1.
+#ifndef RVMODEL_HART_INDEX_BASE
+  #define RVMODEL_HART_INDEX_BASE 0
+#endif
+
 ##### ADDRESSES #####
 // Each RVMODEL_ACCESS_FAULT_ADDRESS_<TYPE> defaults to RVMODEL_ACCESS_FAULT_ADDRESS.
 // Access faults of a type are tested only if its macro is defined.

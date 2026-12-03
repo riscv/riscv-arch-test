@@ -10,11 +10,22 @@
 
 #include "riscv_arch_test.h"
 
+// a0 = hart index of this hart: mhartid - RVMODEL_HART_INDEX_BASE. A hart below the base
+// wraps to a large unsigned value and parks like a hart beyond the configured count.
+#if RVMODEL_HART_INDEX_BASE != 0
+#define C_HART_INDEX                 \
+  RVTEST_TSBI_CSR_READ(CSR_MHARTID); \
+  LI(t1, RVMODEL_HART_INDEX_BASE);   \
+  sub   a0, a0, t1
+#else
+#define C_HART_INDEX RVTEST_TSBI_CSR_READ(CSR_MHARTID)
+#endif
+
 // Set up test environment and declare main entry point
 RVTEST_BEGIN
 
-  // Park harts beyond the configured hart count.
-  RVTEST_TSBI_CSR_READ(CSR_MHARTID)
+  // Park harts outside the configured hart range.
+  C_HART_INDEX
   LA(t1, c_num_harts)
   LREG  t1, 0(t1)
   bltu  a0, t1, 1f
@@ -22,7 +33,7 @@ c_park_extra_hart:
   j     c_park_extra_hart
 1:
 
-  // Stacks grow down from __stack_top in __stack_size chunks.
+  // Stacks grow down from __stack_top in __stack_size chunks, one per hart index.
   LA(sp, __stack_top)
   LA(t1, c_stack_size)
   LREG  t1, 0(t1)
@@ -34,8 +45,8 @@ c_park_extra_hart:
 2:
   andi  sp, sp, -16
 
-  // Hart 0 initializes .bss before releasing the other harts.
-  RVTEST_TSBI_CSR_READ(CSR_MHARTID)
+  // Hart index 0 initializes .bss before releasing the other harts.
+  C_HART_INDEX
   bnez  a0, c_wait_release
   LA(t1, __bss_start)
   LA(t2, __bss_end)
@@ -61,9 +72,9 @@ c_wait_release:
 c_released:
   call  main
 
-  // Only hart 0 reports the C test result.
+  // Only hart index 0 reports the C test result.
   mv    s1, a0
-  RVTEST_TSBI_CSR_READ(CSR_MHARTID)
+  C_HART_INDEX
   beqz  a0, 1f
 c_park_done_hart:
   j     c_park_done_hart
@@ -82,6 +93,12 @@ tsbi_call:
   srli  a0, a0, 32
 #endif
   ecall
+  ret
+
+// Hart index of the calling hart, for C (see C_HART_INDEX).
+.global rvtest_hart_index
+rvtest_hart_index:
+  C_HART_INDEX
   ret
 
 // T-SBI privilege-mode switches for C. Each returns to its caller in the new mode.

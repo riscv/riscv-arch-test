@@ -31,6 +31,10 @@ void print_error(const char *fmt, ...) __attribute__((noreturn)); // Print an er
 // Use the tsbi_goto_* functions for privilege-mode switches, not tsbi_call.
 unsigned long tsbi_call(unsigned int op, unsigned long arg1, unsigned long arg2);
 
+// Hart index of the calling hart: 0 to (number of test harts - 1). It is mhartid minus the
+// DUT's RVMODEL_HART_INDEX_BASE. Multi-hart tests choose their role with it, not with mhartid.
+unsigned long rvtest_hart_index(void);
+
 // CSR accesses. csr is a CSR number such as CSR_MSTATUS from encoding.h.
 static inline unsigned long tsbi_csr_read(unsigned int csr) { return tsbi_call(TSBI_CSR_READ(csr), 0, 0); }
 static inline void tsbi_csr_write(unsigned int csr, unsigned long val) { (void)tsbi_call(TSBI_CSR_WRITE(csr), val, 0); }

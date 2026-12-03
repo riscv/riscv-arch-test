@@ -33,6 +33,7 @@ unsigned long tsbi_call(unsigned int op, unsigned long arg1, unsigned long arg2)
 
 // Hart index of the calling hart: 0 to (number of test harts - 1). It is mhartid minus the
 // DUT's RVMODEL_HART_INDEX_BASE. Multi-hart tests choose their role with it, not with mhartid.
+// It does not trap (c_test_start.S keeps it in tp), so concurrent harts may call it at any time.
 unsigned long rvtest_hart_index(void);
 
 // CSR accesses. csr is a CSR number such as CSR_MSTATUS from encoding.h.

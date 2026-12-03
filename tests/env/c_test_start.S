@@ -12,6 +12,9 @@
 
 // a0 = hart index of this hart: mhartid - RVMODEL_HART_INDEX_BASE. A hart below the base
 // wraps to a large unsigned value and parks like a hart beyond the configured count.
+// Each hart computes it once, right after RVTEST_BEGIN, and keeps it in tp (C code does not use
+// tp): every mhartid read is a T-SBI ecall, and the test harts share one trap save area per
+// mode, so the hart index must not trap once the harts run concurrently.
 #if RVMODEL_HART_INDEX_BASE != 0
 #define C_HART_INDEX                 \
   RVTEST_TSBI_CSR_READ(CSR_MHARTID); \
@@ -26,6 +29,7 @@ RVTEST_BEGIN
 
   // Park harts outside the configured hart range.
   C_HART_INDEX
+  mv    tp, a0
   LA(t1, c_num_harts)
   LREG  t1, 0(t1)
   bltu  a0, t1, 1f
@@ -46,7 +50,7 @@ c_park_extra_hart:
   andi  sp, sp, -16
 
   // Hart index 0 initializes .bss before releasing the other harts.
-  C_HART_INDEX
+  mv    a0, tp
   bnez  a0, c_wait_release
   LA(t1, __bss_start)
   LA(t2, __bss_end)
@@ -74,7 +78,7 @@ c_released:
 
   // Only hart index 0 reports the C test result.
   mv    s1, a0
-  C_HART_INDEX
+  mv    a0, tp
   beqz  a0, 1f
 c_park_done_hart:
   j     c_park_done_hart
@@ -95,10 +99,10 @@ tsbi_call:
   ecall
   ret
 
-// Hart index of the calling hart, for C (see C_HART_INDEX).
+// Hart index of the calling hart, for C: kept in tp since start-up (see C_HART_INDEX).
 .global rvtest_hart_index
 rvtest_hart_index:
-  C_HART_INDEX
+  mv    a0, tp
   ret
 
 // T-SBI privilege-mode switches for C. Each returns to its caller in the new mode.

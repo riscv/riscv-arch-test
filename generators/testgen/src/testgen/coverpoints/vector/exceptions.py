@@ -224,10 +224,12 @@ def cp_vstart(
             ]
 
             if vstart_val == "one":
-                eew = instr_info.load_store_eew if instr_info.load_store_eew is not None else sew
-                if eew > 32 and lmul <= 1:
+                eew = eew_override if eew_override is not None else sew
+                emul = lmul_override if lmul_override is not None else lmul
+                min_vlen = int(2 * eew / emul)
+                if min_vlen > 32 and not is_mask_ls:
                     # For certain operations, we cannot fit a vl (or evl) greater than 1
-                    lines.insert(0, f"#ifdef ZVL{eew}_SUPPORTED")
+                    lines.insert(0, f"#ifdef ZVL{min_vlen}B_SUPPORTED")
                     lines.append("#endif")
 
             tc.code.extend(lines)

@@ -214,16 +214,23 @@ def cp_vstart(
                 ]
             )
 
-            tc.code.extend(
-                [
-                    setup,
-                    pre_vstart,
-                    label_line,
-                    test,
-                    post_vstart,
-                    check,
-                ]
-            )
+            lines = [
+                setup,
+                pre_vstart,
+                label_line,
+                test,
+                post_vstart,
+                check,
+            ]
+
+            if vstart_val == "one":
+                eew = instr_info.load_store_eew if instr_info.load_store_eew is not None else sew
+                if eew > 32 and lmul <= 1:
+                    # For certain operations, we cannot fit a vl (or evl) greater than 1
+                    lines.insert(0, f"#ifdef ZVL{eew}_SUPPORTED")
+                    lines.append("#endif")
+
+            tc.code.extend(lines)
             return_testcase_registers(test_data, params)
 
         tc = test_data.end_test_chunk()

@@ -182,11 +182,12 @@
   sw _R1, 0(_R2);
 
 ##### Sscofpmf ######
-// No event code counts yet: spike does not increment HPM counters
-// (https://github.com/riscv-software-src/riscv-isa-sim/issues/2370)
 #define RVMODEL_HPM_COUNTER 3   // HPM counter used by the Sscofpmf tests (3 to 31)
-#define RVMODEL_MHPMEVENT_VAL 0x0
+// Spike's event 1 counts executions of the custom-use HINT slt x0, x0, x0. sail.json maps
+// EV_FENCE to the same selector and the Sail reference counts the fence that its build runs
+// in place of RVMODEL_MHPMEVENT_CODE.
+#define RVMODEL_MHPMEVENT_VAL 0x1
 #define RVMODEL_MHPMEVENT_CODE(_R1, _R2) \
-    nop
+    slt x0, x0, x0
 
 #endif // _RVMODEL_MACROS_H

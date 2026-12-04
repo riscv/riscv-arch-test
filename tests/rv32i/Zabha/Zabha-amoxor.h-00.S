@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 500
+#define SIGUPD_COUNT 504
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 
@@ -3201,60 +3201,88 @@ Zabha_amoxor_h_cg_cmp_rd_rs1_rs2_nx0_b31:
 /////////////////////////////////
 
 # Testcase: cp_align_hword (address[2:0] = 000)
+  LA(x19, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x12, x22) # load store canary: x22 = 0x4db836e5
+  SREG x22, 0(x19) # fill store target with canary
+  SREG x22, 4(x19) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x12, x22) # load value in memory: x22 = 0x4f99dd0f
   RVTEST_TESTDATA_LOAD_INT(x12, x26) # load rs2: x26 = 0x2df39b87
-  LA(x19, scratch) # load base address into rs1
+  sh x22, 0(x19) # initialize the target lane
   addi x19, x19, 0 # adjust for alignment
-  sh x22, 0(x19) # store value into memory at address in rs1
 Zabha_amoxor_h_cg_cp_align_hword_b0:
   amoxor.h x8, x26, (x19) # perform operation
   # Check if x8 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x10, x5, x4, x8, Zabha_amoxor_h_cg_cp_align_hword_b0, Zabha_amoxor_h_cg_cp_align_hword_b0_str)
-  lh x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x10, x5, x4, x19, Zabha_amoxor_h_cg_cp_align_hword_b0, Zabha_amoxor_h_cg_cp_align_hword_b0_str)
+  LA(x19, scratch) # check all eight bytes, including neighboring lanes
+  LREG x22, 0(x19) # load store target for checking
+  # Check if x22 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x10, x5, x4, x22, Zabha_amoxor_h_cg_cp_align_hword_b0, Zabha_amoxor_h_cg_cp_align_hword_b0_str)
+  LREG x22, 4(x19) # load store target for checking
+  # Check if x22 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x10, x5, x4, x22, Zabha_amoxor_h_cg_cp_align_hword_b0, Zabha_amoxor_h_cg_cp_align_hword_b0_str)
 
 # Testcase: cp_align_hword (address[2:0] = 010)
+  LA(x19, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x12, x18) # load store canary: x18 = 0x4db836e5
+  SREG x18, 0(x19) # fill store target with canary
+  SREG x18, 4(x19) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x12, x18) # load value in memory: x18 = 0x982d0b95
   RVTEST_TESTDATA_LOAD_INT(x12, x20) # load rs2: x20 = 0xc0f51eba
-  LA(x19, scratch) # load base address into rs1
+  sh x18, 2(x19) # initialize the target lane
   addi x19, x19, 2 # adjust for alignment
-  sh x18, 0(x19) # store value into memory at address in rs1
 Zabha_amoxor_h_cg_cp_align_hword_b2:
   amoxor.h x2, x20, (x19) # perform operation
   # Check if x2 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x10, x5, x4, x2, Zabha_amoxor_h_cg_cp_align_hword_b2, Zabha_amoxor_h_cg_cp_align_hword_b2_str)
-  lh x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x10, x5, x4, x19, Zabha_amoxor_h_cg_cp_align_hword_b2, Zabha_amoxor_h_cg_cp_align_hword_b2_str)
+  LA(x19, scratch) # check all eight bytes, including neighboring lanes
+  LREG x18, 0(x19) # load store target for checking
+  # Check if x18 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x10, x5, x4, x18, Zabha_amoxor_h_cg_cp_align_hword_b2, Zabha_amoxor_h_cg_cp_align_hword_b2_str)
+  LREG x18, 4(x19) # load store target for checking
+  # Check if x18 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x10, x5, x4, x18, Zabha_amoxor_h_cg_cp_align_hword_b2, Zabha_amoxor_h_cg_cp_align_hword_b2_str)
 
 # Testcase: cp_align_hword (address[2:0] = 100)
+  LA(x21, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x12, x16) # load store canary: x16 = 0x4db836e5
+  SREG x16, 0(x21) # fill store target with canary
+  SREG x16, 4(x21) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x12, x16) # load value in memory: x16 = 0xb8da7f43
   RVTEST_TESTDATA_LOAD_INT(x12, x1) # load rs2: x1 = 0xa85a1705
-  LA(x21, scratch) # load base address into rs1
+  sh x16, 4(x21) # initialize the target lane
   addi x21, x21, 4 # adjust for alignment
-  sh x16, 0(x21) # store value into memory at address in rs1
 Zabha_amoxor_h_cg_cp_align_hword_b4:
   amoxor.h x19, x1, (x21) # perform operation
   # Check if x19 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x10, x5, x4, x19, Zabha_amoxor_h_cg_cp_align_hword_b4, Zabha_amoxor_h_cg_cp_align_hword_b4_str)
-  lh x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x10, x5, x4, x21, Zabha_amoxor_h_cg_cp_align_hword_b4, Zabha_amoxor_h_cg_cp_align_hword_b4_str)
+  LA(x21, scratch) # check all eight bytes, including neighboring lanes
+  LREG x16, 0(x21) # load store target for checking
+  # Check if x16 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x10, x5, x4, x16, Zabha_amoxor_h_cg_cp_align_hword_b4, Zabha_amoxor_h_cg_cp_align_hword_b4_str)
+  LREG x16, 4(x21) # load store target for checking
+  # Check if x16 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x10, x5, x4, x16, Zabha_amoxor_h_cg_cp_align_hword_b4, Zabha_amoxor_h_cg_cp_align_hword_b4_str)
 
 # Testcase: cp_align_hword (address[2:0] = 110)
+  LA(x2, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x12, x20) # load store canary: x20 = 0x4db836e5
+  SREG x20, 0(x2) # fill store target with canary
+  SREG x20, 4(x2) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x12, x20) # load value in memory: x20 = 0x1f8d0163
   RVTEST_TESTDATA_LOAD_INT(x12, x30) # load rs2: x30 = 0xf3a56598
-  LA(x2, scratch) # load base address into rs1
+  sh x20, 6(x2) # initialize the target lane
   addi x2, x2, 6 # adjust for alignment
-  sh x20, 0(x2) # store value into memory at address in rs1
 Zabha_amoxor_h_cg_cp_align_hword_b6:
   amoxor.h x29, x30, (x2) # perform operation
   # Check if x29 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x10, x5, x4, x29, Zabha_amoxor_h_cg_cp_align_hword_b6, Zabha_amoxor_h_cg_cp_align_hword_b6_str)
-  lh x2, 0(x2) # Load the updated value from memory
-  # Check if x2 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x10, x5, x4, x2, Zabha_amoxor_h_cg_cp_align_hword_b6, Zabha_amoxor_h_cg_cp_align_hword_b6_str)
+  LA(x2, scratch) # check all eight bytes, including neighboring lanes
+  LREG x20, 0(x2) # load store target for checking
+  # Check if x20 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x10, x5, x4, x20, Zabha_amoxor_h_cg_cp_align_hword_b6, Zabha_amoxor_h_cg_cp_align_hword_b6_str)
+  LREG x20, 4(x2) # load store target for checking
+  # Check if x20 contains the expected result. x10 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x10, x5, x4, x20, Zabha_amoxor_h_cg_cp_align_hword_b6, Zabha_amoxor_h_cg_cp_align_hword_b6_str)
 
 
 /////////////////////////////////
@@ -3855,12 +3883,16 @@ RVTEST_DATA_BEGIN
 .word 0x2bd02227
 .word 0x846478e5
 .word 0x228034e0
+.word 0x4db836e5
 .word 0x4f99dd0f
 .word 0x2df39b87
+.word 0x4db836e5
 .word 0x982d0b95
 .word 0xc0f51eba
+.word 0x4db836e5
 .word 0xb8da7f43
 .word 0xa85a1705
+.word 0x4db836e5
 .word 0x1f8d0163
 .word 0xf3a56598
 .word 0x00000000

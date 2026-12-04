@@ -14,7 +14,6 @@ from testgen.asm.helpers import (
     write_sigupd,
 )
 from testgen.coverpoints.registry import add_coverpoint_generator
-from testgen.data.random import random_int
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.instructions.params import generate_random_params
@@ -81,42 +80,47 @@ def make_align(instr_name: str, instr_type: str, coverpoint: str, test_data: Tes
             )
 
         elif instr_type in ("A", "AC"):
-            # AC does not generate a memory value, so set one explicitly.
-            mem_val = random_int(bits=test_data.xlen) if instr_type == "AC" else None
-            params = generate_random_params(test_data, instr_type, exclude_regs=[0], rs1val=mem_val)
-            assert params.rs1 is not None and params.rs1val is not None
+            params = generate_random_params(test_data, instr_type, exclude_regs=[0])
+            assert params.rs1 is not None
             assert params.rs2 is not None and params.rs2val is not None
             assert params.rd is not None and params.temp_reg is not None
 
             # Need to use the appropriate store instruction to avoid misaligned access
             if instr_name.endswith(".b"):
                 store_instr = "sb"
-                load_instr = "lb"
             elif instr_name.endswith(".h"):
                 store_instr = "sh"
-                load_instr = "lh"
             elif instr_name.endswith(".w"):
                 store_instr = "sw"
-                load_instr = "lw"
             elif instr_name.endswith(".d"):
                 store_instr = "sd"
-                load_instr = "ld"
             else:
                 raise ValueError(f"Unknown amo ending for {instr_name} in cp_align.")
 
+            is_cas = instr_type == "AC"
+            # Give AMOCAS a matching comparison and a replacement that changes the target lane.
+            initial_value = params.rs2val ^ 1 if is_cas else params.rs1val
+            assert initial_value is not None
             tc.code.extend(
                 [
                     f"# Testcase: {coverpoint} (address[2:0] = {alignment:03b})",
-                    load_int_reg("value in memory", params.temp_reg, params.rs1val, test_data),
-                    load_int_reg("rs2", params.rs2, params.rs2val, test_data),
                     f"LA(x{params.rs1}, scratch) # load base address into rs1",
+                    *fill_store_target(params.rs1, params.temp_reg, test_data, area_bytes=8),
+                    load_int_reg("value in memory", params.temp_reg, initial_value, test_data),
+                    load_int_reg("rs2", params.rs2, params.rs2val, test_data),
+                    f"{store_instr} x{params.temp_reg}, {alignment}(x{params.rs1}) # initialize the target lane",
+                ]
+            )
+            if is_cas:
+                tc.code.append(f"mv x{params.rd}, x{params.temp_reg} # load rd compare value")
+            tc.code.extend(
+                [
                     f"addi x{params.rs1}, x{params.rs1}, {alignment} # adjust for alignment",
-                    f"{store_instr} x{params.temp_reg}, 0(x{params.rs1}) # store value into memory at address in rs1",
                     test_data.add_testcase(f"b{alignment}", coverpoint),
                     f"{instr_name} x{params.rd}, x{params.rs2}, (x{params.rs1}) # perform operation",
                     write_sigupd(params.rd, test_data, "int"),
-                    f"{load_instr} x{params.rs1}, 0(x{params.rs1}) # Load the updated value from memory",
-                    write_sigupd(params.rs1, test_data, "int"),
+                    f"LA(x{params.rs1}, scratch) # check all eight bytes, including neighboring lanes",
+                    *check_store_target(params.rs1, params.temp_reg, test_data, area_bytes=8),
                     "",
                 ]
             )

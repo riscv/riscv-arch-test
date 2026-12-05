@@ -99,8 +99,6 @@ normative_rule_definitions:
       [
         "No independent assertion: permits loss of ordering or coherence through mismatched aliases.",
       ]
-  - name: Svpbmt_noncacheable_aliasing_no_coherence_loss
-    coverpoint: ["Needs infrastructure: multiple harts."]
   - name: Svpbmt_noncacheable_aliasing_may_weaken_ordering
     coverpoint:
       [
@@ -113,8 +111,19 @@ normative_rule_definitions:
       [
         "No independent assertion: permits loss of ordering or coherence through mismatched aliases.",
       ]
+
+  # Executing the following sequence between such accesses prevents both loss of coherence and loss
+  # of memory ordering: fence iorw, iorw, followed by cbo.flush to an address of that location,
+  # followed by a fence iorw, iorw.
+  # One hart observes this with a cacheable mapping and a PBMT = NC or IO alias of the same page:
+  # Svpbmt_Zicbom checks that the flush writes a dirty block back and removes a clean copy.
   - name: Svpbmt_cacheable_aliasing_fence_flush_fence_required
-    coverpoint: ["Needs infrastructure: multiple harts."]
+    coverpoint: ["Svpbmt_Zicbom_cg/{cp_cbo_flush_pbmt_s, cp_cbo_flush_pbmt_u}"]
+
+  # Accessing the same location using different attributes that are both non-cacheable (e.g., NC
+  # and IO) does not cause loss of coherence
+  - name: Svpbmt_noncacheable_aliasing_no_coherence_loss
+    coverpoint: ["Svpbmt_cg/{nc_io_alias_s, nc_io_alias_u}"]
 
   # if hgatp.MODE is not equal to zero, non-zero G-stage PTE PBMT bits override the
   # attributes in the PMA to produce an intermediate set of attributes.

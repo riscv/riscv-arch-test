@@ -20,6 +20,7 @@ UDB accepts an unknown top-level block but udb-gen won't emit it, so we do it he
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from ruamel.yaml import YAML
@@ -98,6 +99,27 @@ def _int_lines(name: str, value: object) -> list[str]:
     ]
 
 
+_NOT_MIGRATED = (
+    "is defined in rvmodel_macros.h but missing from the dut_environment block of the UDB config. "
+    "Test objects are built without rvmodel_macros.h, so move it to the config."
+)
+
+
+def unmigrated_keys(udb_config_file: Path, rvmodel_macros: Path) -> list[str]:
+    """Known values that rvmodel_macros.h still defines but the dut_environment block lacks.
+
+    A config written for the old flow has them only in rvmodel_macros.h. The test objects
+    would then be built without them, and fail far from the cause.
+    """
+    block = read_dut_environment(udb_config_file)
+    text = rvmodel_macros.read_text(errors="replace") if rvmodel_macros.is_file() else ""
+    defined = set(re.findall(r"^[ \t]*#[ \t]*define[ \t]+(\w+)", text, flags=re.MULTILINE))
+    missing = [key for key in _INT_KEYS if key in defined and key not in block]
+    if "STANDARD_SM_SUPPORTED" in defined and not block.get("STANDARD_SM_SUPPORTED"):
+        missing.append("STANDARD_SM_SUPPORTED")
+    return missing
+
+
 def generate_dut_environment_header(udb_config_file: Path, output_file: Path) -> None:
     """Write dut_environment.h for one config."""
     block = read_dut_environment(udb_config_file)
@@ -117,13 +139,19 @@ def generate_dut_environment_header(udb_config_file: Path, output_file: Path) ->
         "",
     ]
 
+    # Nothing but rvmodel_macros.h can have defined these names before this header, so a
+    # name the block lacks that is defined here was left behind in rvmodel_macros.h.
     for name in _INT_KEYS:
         if name in block:
             lines += _int_lines(name, block[name])
+        else:
+            lines += [f"#ifdef {name}", f'  #error "{name} {_NOT_MIGRATED}"', "#endif", ""]
 
     for key, name in _FLAG_KEYS.items():
         if block.get(key):
             lines += [f"#ifndef {name}", f"  #define {name}", "#endif", ""]
+        elif key == name:
+            lines += [f"#ifdef {name}", f'  #error "{name} {_NOT_MIGRATED}"', "#endif", ""]
 
     lines += [f"#endif // {_GUARD}", ""]
     output_file.write_text("\n".join(lines))

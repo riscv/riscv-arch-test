@@ -20,6 +20,7 @@ import pyjson5
 from act.build_types import COVERAGE_STEP_TIMEOUT_SECONDS, BuildTask, PythonAction, SubprocessAction
 from act.config import Config, CoverageSimulator, RefModelType
 from act.coverreport import generate_report, merge_summaries
+from act.dut_environment import unmigrated_keys
 from act.parse_test_constraints import TestMetadata
 from act.sail_to_rvvi import sailLog2Trace
 from act.sig_modify import process_signature_file
@@ -812,6 +813,16 @@ def generate_build_plan(
             f"but ref_model_type={config.ref_model_type.value} was selected for "
             f"config '{config.name}'. Switch back to Sail or drop --coverage."
         )
+
+    if rvmodel_dir is not None:
+        left_behind = unmigrated_keys(config.udb_config, rvmodel_dir / "rvmodel_macros.h")
+        if left_behind:
+            raise ValueError(
+                f"Config '{config.name}' is not migrated to the driver-based flow: {', '.join(left_behind)} "
+                f"defined in {rvmodel_dir / 'rvmodel_macros.h'} but missing from the dut_environment block of "
+                f"{config.udb_config}. Test objects are built without rvmodel_macros.h, so move these values "
+                "to the config (README, dut_environment Block)."
+            )
 
     tasks: list[BuildTask] = []
     outputs: list[TestOutputs] = []

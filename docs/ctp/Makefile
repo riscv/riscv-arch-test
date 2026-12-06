@@ -54,6 +54,12 @@ BUILD_DIR := build
 GENERATED_DIR := $(BUILD_DIR)/generated
 GENERATED_STAMP := $(GENERATED_DIR)/.stamp
 
+# The ISA manual release whose normative rules the CTP uses. Renovate updates it.
+NORM_RULES_RELEASE := riscv-isa-release-b14a73c-2026-12-11
+NORM_RULES_JSON := $(BUILD_DIR)/norm-rules.json
+# The inline macros of the ISA manual, for the rule text
+MACROS_RB := $(BUILD_DIR)/macros.rb
+
 # The directories are inputs too, so adding or removing a file regenerates the tables.
 CTPGEN_INPUT_DIRS := $(addprefix $(REPO_ROOT)/,testplans testplans/priv coverpoints/norm coverpoints/param coverpoints/priv)
 CTPGEN_INPUTS := $(CTPGEN_INPUT_DIRS) \
@@ -67,22 +73,28 @@ WORKDIR_LINKS = \
     mkdir -p $@.workdir/src && \
     ln -sfn $(patsubst %,../../../%,$(wildcard src/*.adoc)) $@.workdir/src/ && \
     ln -sfn ../../../$(GENERATED_DIR)/testplans ../../../$(GENERATED_DIR)/norm ../../../$(GENERATED_DIR)/param $@.workdir/src/ && \
-    ln -sfn ../../../common ../../../docs-resources $@.workdir/
-DOCKER_EXTRA_VOLS = -v $(CURDIR)/$(GENERATED_DIR):/build/generated:ro$(DOCKER_EXTRA_VOL_SUFFIX)
-DOC_DEPS := $(GENERATED_STAMP)
+    ln -sfn ../../../common ../../../docs-resources $@.workdir/ && \
+    ln -sfn ../macros.rb $@.workdir/
+DOCKER_EXTRA_VOLS = -v $(CURDIR)/$(GENERATED_DIR):/build/generated:ro$(DOCKER_EXTRA_VOL_SUFFIX) \
+                    -v $(CURDIR)/$(MACROS_RB):/macros.rb:ro$(DOCKER_EXTRA_VOL_SUFFIX)
+DOC_DEPS := $(GENERATED_STAMP) $(MACROS_RB)
+# The rule text is AsciiDoc from the ISA manual. It uses the inline macros and diagrams of the
+# manual, and its cross references link to the manual.
+DOC_OPTIONS := -r ./macros.rb -r ./docs-resources/converters/external_xrefs.rb -r asciidoctor-diagram \
+               -a imagesoutdir=diagrams
 
 include ../common/docs.mk
 
 .PHONY: norm-rules
 
-# The ISA manual release whose normative rules the CTP uses. Renovate updates it.
-NORM_RULES_RELEASE := riscv-isa-release-f150df4-2026-12-09
-NORM_RULES_JSON := $(BUILD_DIR)/norm-rules.json
-
-# The Makefile sets the release, so a new release downloads the file again.
+# The Makefile sets the release, so a new release downloads the files again.
 $(NORM_RULES_JSON): Makefile
 	mkdir -p $(@D)
 	curl -fsSL --retry 3 -o $@ https://github.com/riscv/riscv-isa-manual/releases/download/$(NORM_RULES_RELEASE)/norm-rules.json
+
+$(MACROS_RB): Makefile
+	mkdir -p $(@D)
+	curl -fsSL --retry 3 -o $@ https://raw.githubusercontent.com/riscv/riscv-isa-manual/$(NORM_RULES_RELEASE)/src/lib/macros.rb
 
 norm-rules: $(NORM_RULES_JSON)
 

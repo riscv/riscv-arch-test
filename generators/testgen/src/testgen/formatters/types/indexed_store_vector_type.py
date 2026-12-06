@@ -52,6 +52,22 @@ def unordered_index_element_generator(element_count: int, sew: int, register: st
     return res
 
 
+def element0_target(target_reg: int, index_reg: int, base_reg: int, index_eew: int, xlen: int) -> list[str]:
+    """Compute x{base_reg} + element 0 of v{index_reg}, zero-extended from index_eew bits, into x{target_reg}.
+
+    Clobbers vtype and vl: the caller must set the test vtype afterward.
+    """
+    lines = [
+        f"vsetvli x{target_reg}, x0, e{index_eew}, m1, ta, ma",
+        f"vmv.x.s x{target_reg}, v{index_reg}  # element 0's index, sign-extended",
+    ]
+    if index_eew < xlen:
+        shift = xlen - index_eew
+        lines += [f"slli x{target_reg}, x{target_reg}, {shift}", f"srli x{target_reg}, x{target_reg}, {shift}"]
+    lines.append(f"add x{target_reg}, x{target_reg}, x{base_reg}  # element 0's target address")
+    return lines
+
+
 vsux_config = InstructionTypeConfig(
     required_params={"vs3", "rs1", "vs2"},
     instruction_class=["store", "indexed"],
@@ -177,16 +193,20 @@ def format_vsxseg_like_type(
     before_vtype, after_vtype, read_back, check_params = store_target_checks(
         params, instr_str, operands, params.sew, segments, int(max(params.lmul, 1))
     )
+    target_reg = None
+    if params.vector_suite == "base":
+        # Fill and read back element 0's target with unit-stride accesses at an address computed with scalar code, so
+        # a hart whose indexed loads and stores share a wrong address calculation (such as sign-extending the index)
+        # cannot pass by reloading from the same wrong address
+        assert params.vl == 1, f"base-suite indexed stores check element 0 only, so vl must be 1, got {params.vl}"
+        target_reg = test_data.int_regs.get_register(exclude_regs=[0])
+        setup.extend(element0_target(target_reg, params.vs2, params.rs1, index_eew, test_data.xlen))
+        unit_stride = f"{f'seg{segments}' if segments > 1 else ''}e{params.sew}.v"
+        after_vtype = [f"vs{unit_stride} v{params.vd}, (x{target_reg})  # fill the target with the complement"]
+        read_back = [f"vl{unit_stride} v{params.vd}, (x{target_reg})  # read back element 0's target"]
     setup.extend(before_vtype)
     setup.append(load_test_vtype(params, random_vl_reg))
     setup.extend(after_vtype)
-    if params.unit_stride_target:
-        unit_stride = f"{f'seg{segments}' if segments > 1 else ''}e{params.sew}.v"
-        target = f"LA (x{params.rs1}, {params.rs1val_pointer})"
-        setup.extend(
-            [target, f"vs{unit_stride} v{params.vd}, (x{params.rs1})  # fill the target with vd", base_address]
-        )
-        read_back = [target, f"vl{unit_stride} v{params.vd}, (x{params.rs1})"]
 
     # We don't need random_vl_reg anymore
     if random_vl_reg.startswith("x"):
@@ -212,6 +232,9 @@ def format_vsxseg_like_type(
     # This can only be released after sigupd
     if params.maskval:
         test_data.vec_regs.return_register(0)
+
+    if target_reg is not None:
+        test_data.int_regs.return_register(target_reg)
 
     handle_parameter_exclusions(params.lmul, setup, check, encoded_eew=info.index_eew, index_eew=info.index_eew)
 

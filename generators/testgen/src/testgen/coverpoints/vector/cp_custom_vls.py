@@ -460,8 +460,6 @@ def make_cp_custom_ls_indexed_msb(
         additional_no_overlap={("vd", "vs2"), ("vs3", "vs2")} if is_store else {("vd", "vs2")},
         vs2_val_pointer=label,
         rs1val_pointer_offset=-index,
-        # A store read back by the same indexed load passes even if both sign-extend the index
-        unit_stride_target=is_store,
         ignore_vector_safety=True,
         vl=1,
     )

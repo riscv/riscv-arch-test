@@ -46,7 +46,7 @@ class UnprivTask:
     testsuite: str
     testplan_dir: Path
     output_test_dir: Path
-    is_vector: bool
+    slow_generation: bool
     is_priv: bool
 
 
@@ -126,14 +126,15 @@ def generate_all_tests(
             for testsuite in sorted(unpriv_ext_list):
                 if E_ext and testsuite not in E_EXTENSION_TESTS:
                     continue
-                # Exceptions (only vector in the csv) is included because is_vector is used to prioritize
-                # vector generation for performance
-                is_vector = testsuite.startswith(("V", "Zv", "Exceptions"))
+
+                slow_generation = testsuite.startswith(("V", "Zv", "Exceptions"))
                 is_priv = testsuite.startswith("Exceptions")
-                tasks.append(UnprivTask(xlen, E_ext, testsuite, testplan_dir, output_test_dir, is_vector, is_priv))
+                tasks.append(
+                    UnprivTask(xlen, E_ext, testsuite, testplan_dir, output_test_dir, slow_generation, is_priv)
+                )
 
     tasks.extend(PrivTask(testsuite, output_test_dir) for testsuite in sorted(priv_ext_list))
-    tasks.sort(key=lambda task: 0 if isinstance(task, UnprivTask) and task.is_vector else 1)
+    tasks.sort(key=lambda task: 0 if isinstance(task, UnprivTask) and task.slow_generation else 1)
 
     # Generate all tests in parallel
     with ProcessPoolExecutor(max_workers=jobs) as executor:

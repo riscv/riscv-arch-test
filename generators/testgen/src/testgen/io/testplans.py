@@ -35,7 +35,6 @@ class TestPlanData:
     sews_supported: list[int]
     extra_extensions: tuple[str, ...]
     coverpoints: list[str]
-    is_priv: bool
 
 
 def read_testplan(testplan_path: Path) -> list[TestPlanData]:
@@ -85,8 +84,6 @@ def read_testplan(testplan_path: Path) -> list[TestPlanData]:
             # Some cp_custom coverpoints are aggregators for other generators
             coverpoints = expand_coverpoints(coverpoints)
 
-            is_priv = testplan_path.parent.stem == "priv"
-
             instructions.append(
                 TestPlanData(
                     instr_name=instr,
@@ -96,7 +93,6 @@ def read_testplan(testplan_path: Path) -> list[TestPlanData]:
                     sews_supported=sews,
                     extra_extensions=extra_extensions,
                     coverpoints=coverpoints,
-                    is_priv=is_priv,
                 )
             )
     return instructions

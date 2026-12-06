@@ -30,7 +30,7 @@ from testgen.instructions.vector_params import generate_random_vector_params
 
 
 def get_data_label(register: str, eew: int, instr_type_config: InstructionTypeConfig, test_data: TestData) -> str:
-    """Generates random data labels to be reused throughout ExceptionsV tests."""
+    """Generates random data labels to be reused throughout vector exceptions tests."""
     assert instr_type_config.vector_data is not None, "vector_data must be provided for vector instructions"
     rng = instr_type_config.vector_data.random_element_generator
 
@@ -193,13 +193,7 @@ def cp_vstart(
             params = generate_random_vector_params(
                 test_data, instr_name, instr_type, lmul, suite="length", vl="vlmax", sew=sew, **register_data
             )
-            prior_sigupd_count = tc.sigupd_count
             setup, test, check = format_instruction(instr_name, instr_type, test_data, params)
-
-            if instr_type_config.vector_data.require_zero_vstart:
-                # These instructions always trap, so we should never sigupd
-                check = "#endif" if setup.startswith("#if") else ""
-                tc.sigupd_count = prior_sigupd_count
 
             eew_override = lmul_override = None
             if instr_info.load_store_eew is not None:
@@ -247,6 +241,10 @@ def cp_vill(instr_name: str, instr_type: str, coverpoint: str, test_data: TestDa
     Checks that instructions trap with an illegal instruction exception when vill is active.
     """
 
+    # Pick a valid SEW to setup reasonable values at
+    sews, _ = extract_coverpoint_sews(coverpoint)
+    sew = min(sews)
+
     instr_type_config = get_instruction_type_config(instr_type)
     assert instr_type_config.vector_data is not None, "Vector Data Must be Provided for Vector Instructions"
     assert instr_type_config.required_params is not None
@@ -258,30 +256,30 @@ def cp_vill(instr_name: str, instr_type: str, coverpoint: str, test_data: TestDa
     label_line = test_data.add_testcase("", coverpoint, f"{test_data.config.testsuite}_{instr_name}_cg")
 
     # We just need to get a valid test line
-    register_data = get_register_data_labels(instr_info, instr_type_config, 32, test_data)
+    register_data = get_register_data_labels(instr_info, instr_type_config, sew, test_data)
     params = generate_random_vector_params(
         test_data,
         instr_name,
         instr_type,
-        get_base_lmul(instr_name, instr_type, 32),
-        sew=32,
+        get_base_lmul(instr_name, instr_type, sew),
+        sew=sew,
         **register_data,
     )
-    _setup, test, _check = format_instruction(instr_name, instr_type, test_data, params)
+    setup, test, check = format_instruction(instr_name, instr_type, test_data, params)
 
-    # This always traps so no SIGUPD
-    tc.sigupd_count = 0
-
-    vtype_reg, scratch = test_data.int_regs.get_registers(2, exclude_regs=[0])
+    vtype_reg, prev_vtype, prev_vl = test_data.int_regs.get_registers(3, exclude_regs=[0])
     set_vill = "\n".join(
         [
+            f"csrr x{prev_vtype}, vtype",
+            f"csrr x{prev_vl}, vl",
             f"addi x{vtype_reg}, x0, -1",
-            f"vsetvl x{scratch}, x0, x{vtype_reg}",
+            f"vsetvl x{vtype_reg}, x0, x{vtype_reg}",
         ]
     )
-    test_data.int_regs.return_registers([vtype_reg, scratch])
+    reset_vtype = f"vsetvl x{vtype_reg}, x{prev_vl}, x{prev_vtype}"
 
-    tc.code.extend([set_vill, label_line, test])
+    tc.code.extend([setup, set_vill, label_line, test, reset_vtype, check])
+    test_data.int_regs.return_registers([vtype_reg, prev_vtype, prev_vl])
     tc = test_data.end_test_chunk()
     return_testcase_registers(test_data, params)
 
@@ -312,14 +310,11 @@ def cp_exceptionsv_address_fault(
             vl=1,
         )
         label_line = test_data.add_testcase(f"sew{sew}", coverpoint)
-        setup, test, _check = format_instruction(instr_name, instr_type, test_data, params)
-        # We throw out check where the endif is found
-        endif = "#endif" if setup.startswith("#if") else ""
+        setup, test, check = format_instruction(instr_name, instr_type, test_data, params)
 
         # Discard SIGUPD because this must fault
         ifdef = f"#ifdef RVMODEL_ACCESS_FAULT_ADDRESS_{op}"
-        tc.sigupd_count = 0
-        tc.code.extend([ifdef, setup, label_line, test, endif, "#endif"])
+        tc.code.extend([ifdef, setup, label_line, test, check, "#endif"])
 
         tc = test_data.end_test_chunk()
         return_testcase_registers(test_data, params)
@@ -337,7 +332,7 @@ def cp_misalignv(instr_name: str, instr_type: str, coverpoint: str, test_data: T
 
     base_ptr = "misaligned_ls_base"
     if base_ptr not in test_data.vector_labels:
-        test_data.register_vector_data(base_ptr, 64, random_elements=2)
+        test_data.register_vector_data(base_ptr, 64, random_elements=VLEN_MAX * 8 // 64)
 
     for sew in sews:
         lmul = get_base_lmul(instr_name, instr_type, sew)

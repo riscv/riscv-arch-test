@@ -53,6 +53,7 @@ def write_test_file(
     file_idx: int = 0,
     extra_defines: list[str] | None = None,
     split_name: str | None = None,
+    is_vector: bool = False,
     csv_driven_priv: bool = False,
 ) -> Path:
     """
@@ -66,6 +67,7 @@ def write_test_file(
         file_idx: File index for the filename suffix (default 00)
         extra_defines: Additional #define statements for the test (e.g., trap handlers)
         split_name: Named-split label for priv tests (mutually exclusive with instr_name)
+        is_vector: Set for vector tests
         csv_driven_priv: Set for tests that are csv-driven priv tests
     """
     if instr_name is not None and split_name is not None:
@@ -130,7 +132,7 @@ def write_test_file(
         data_values,
         test_config.xlen,
         test_config.flen,
-        any("#define RVTEST_VECTOR" in define for define in extra_defines),
+        is_vector,
     )
     vector_data_section = generate_vector_data_section(vector_data_labels)
     if test_data_section != "" and vector_data_section != "":

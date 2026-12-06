@@ -1885,7 +1885,7 @@ endgroup
 `endif // EXCLUDE_SM
 `endif // H_SUPPORTED
 
-function void exceptions_sample(int hart, int issue, ins_t ins);
+function void exceptions_handwritten_sample(int hart, int issue, ins_t ins);
 `ifdef F_SUPPORTED
     Exceptions_F_cg.sample(ins);
 `endif // F_SUPPORTED

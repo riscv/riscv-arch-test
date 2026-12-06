@@ -61,6 +61,7 @@ def generate_unpriv_extension_tests(
         testsuite: Testsuite to generate tests for (e.g., 'I', 'M', 'Zcb', 'Zicclsm')
         testplan_dir: Directory containing testplan CSV files
         output_test_dir: Directory to output generated tests
+        is_priv: Set for csv-driven privileged tests
     """
     # Read testplan for this testsuite
     if is_priv:
@@ -138,7 +139,7 @@ def _generate_unpriv_tests_for_instruction(
     generated_files: set[Path] = set()
 
     # F-type instructions do not have a registered formatter
-    is_vector = get_instruction_type_config(instr_type).vector_data is not None if instr_type != "F" else False
+    is_vector = get_instruction_type_config(instr_type).vector_data is not None
 
     if is_priv:
         test_data.int_regs.consume_registers(PRIV_EXCLUDE_REGS)
@@ -162,7 +163,6 @@ def _generate_unpriv_tests_for_instruction(
         if is_vector:
             extra_defines = [
                 "#define RVTEST_VECTOR",
-                "#define RVTEST_SEW 64",
                 "#define VDSEW 64",
                 f"#define RVTEST_VLEN_MAX {VLEN_MAX}",
             ]
@@ -174,7 +174,14 @@ def _generate_unpriv_tests_for_instruction(
 
         generated_files.add(
             write_test_file(
-                test_config, instr_name, test_file_chunks, output_dir, file_idx, extra_defines, csv_driven_priv=is_priv
+                test_config,
+                instr_name,
+                test_file_chunks,
+                output_dir,
+                file_idx,
+                extra_defines,
+                is_vector=is_vector,
+                csv_driven_priv=is_priv,
             )
         )
 

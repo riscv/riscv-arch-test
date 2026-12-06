@@ -112,7 +112,7 @@ def read_testplans(testplan_dir: Path) -> tuple[dict[str, Testplan], dict[str, d
     testplans: dict[str, Testplan] = {}
     extra_testplans: dict[str, dict[tuple[str, ...], Testplan]] = {}
 
-    for csv_path in testplan_dir.glob("**/*.csv"):
+    for csv_path in testplan_dir.rglob("*.csv"):
         arch = csv_path.stem
         if arch == "instruction_formats":
             continue
@@ -301,21 +301,19 @@ def _get_test_sews(cps: list[str]) -> list[int]:
             raise ValueError(f"Could not parse vector SEWs to test in coverpoint: {cp}")
         available_sews |= extracted_sews
 
-    return list(available_sews)
+    return sorted(available_sews)
 
 
 def _extract_sews(cp: str) -> tuple[set[int], str]:
-    parts = cp.split("_")
+    *pre_sew_parts, sew_parts = cp.split("_SEWS_")
 
     available_sews = set()
-    i = len(parts)
-    for cp_part in parts[::-1]:
-        if not cp_part.isnumeric() or cp_part == "0":
-            break
-        available_sews.add(int(cp_part))
-        i -= 1
+    parts = sew_parts.split("_")
 
-    return available_sews, "_".join(parts[:i])
+    for cp_part in parts:
+        available_sews.add(int(cp_part))
+
+    return available_sews, "_".join(pre_sew_parts)
 
 
 def _gen_instrs(

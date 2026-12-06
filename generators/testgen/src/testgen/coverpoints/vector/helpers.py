@@ -33,16 +33,18 @@ def make_and_register_edge_label(reg_name: str, edge_name: str, suffix: str, tes
 
 def extract_coverpoint_sews(cp: str) -> tuple[list[int], str]:
     """
-    Takes a coverpoint name of the form cp_name_8_16_... and returns set of SEWs to test and a cleaned coverpoint
+    Takes a coverpoint name of the form cp_name_SEWS_8_16_... and returns set of SEWs to test and a cleaned coverpoint
     """
-    parts = cp.split("_")
+    *pre_sew_parts, sew_parts = cp.split("_SEWS_")
+
+    if len(pre_sew_parts) == 0:
+        # Then there isn't the SEWS suffix
+        return [], sew_parts
 
     available_sews = set()
-    i = len(parts)
-    for cp_part in parts[::-1]:
-        if not cp_part.isnumeric() or cp_part == "0":
-            break
-        available_sews.add(int(cp_part))
-        i -= 1
+    parts = sew_parts.split("_")
 
-    return sorted(available_sews), "_".join(parts[:i])
+    for cp_part in parts:
+        available_sews.add(int(cp_part))
+
+    return sorted(available_sews), "_".join(pre_sew_parts)

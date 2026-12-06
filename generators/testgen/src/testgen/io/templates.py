@@ -105,7 +105,6 @@ def canonicalize_extensions(
         E_ext: Whether the E extension is enabled.
         required_extensions: If provided, use these extensions instead of parsing from testsuite.
         sew: Optional. Used in vector suites to determine the base extension
-        instr_name: Optional. Used in vector suites to determine whether or not an instruction is part of a base extension
         extra_extensions: Optional. Extensions a testplan row requires beyond the testsuite's own.
     """
     testsuite = testsuite.removeprefix("Exceptions")

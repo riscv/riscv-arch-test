@@ -115,7 +115,7 @@ def make_act3_crypto(instr_name: str, instr_type: str, coverpoint: str, test_dat
     test_chunks: list[TestChunk] = []
 
     sews, coverpoint = extract_coverpoint_sews(coverpoint)
-    assert sews == [32], f"ACT3 crypto coverpoint only supports at SEW=32, testplan asks for {sews}"
+    assert sews == [32], f"ACT3 crypto coverpoint only supports SEW=32, testplan asks for {sews}"
 
     for i, (vd_ptr, vs2_ptr) in enumerate(ACT3_TEST_OFFSETS):
         vd_val_ptr = f"act3_crypto_value_{i}_vd"

@@ -591,14 +591,19 @@ def load_test_vtype(params: InstructionParams, random_vl_reg: str, *, force_vlma
         return f"vsetivli x{params.temp_reg}, {params.vl}, e{params.sew}, {flags}"
 
 
+# Fills a store's VLMAX footprint before a length-suite store; vmv.v.i writes it, sign-extended, to every element
+STORE_CANARY = -6
+
+
 def store_target_checks(
     params: InstructionParams, instr_str: str, operands: str, eew: int, segments: int, field_regs: int
 ) -> tuple[list[str], list[str], list[str], InstructionParams]:
     """Prepare a store's target so the check sees a store that writes the wrong memory or doesn't happen.
 
-    The length suite fills the store's whole VLMAX footprint with vd's 0xd elements, using the test's addressing,
-    and reads it back unmasked at VLMAX, so the signature also holds the memory of mask-inactive and tail elements:
-    a store that writes them, or writes anything at vl = 0, changes the signature.
+    The length suite fills the store's whole VLMAX footprint with a canary, using the test's addressing, and reads it
+    back unmasked at VLMAX, so the signature also holds the memory of mask-inactive and tail elements: a store that
+    writes them, or writes anything at vl = 0, changes the signature.  The canary (STORE_CANARY in every element)
+    differs from the 0xd that fills registers past vl.
 
     The base suite checks only element 0, and the target otherwise holds whatever an earlier test stored there, which
     can match (index data in vs3/vs2 overlaps, or the one mask bit vsm.v checks at vl = 1). Element 0 of each field
@@ -610,8 +615,12 @@ def store_target_checks(
     assert params.vd is not None and params.vs3 is not None, "vd and vs3 must be allocated before the store target"
     load = "vl" + instr_str[2:]
     if params.vector_suite == "length" and not params.ignore_vector_safety:
+        assert params.temp_reg is not None, "temp_reg must be set for vector stores"
         vlmax = load_test_vtype(params, "", force_vlmax=True)
-        fill = [vlmax, f"{instr_str} v{params.vd}, {operands} # fill the VLMAX footprint with vd's 0xd elements"]
+        # Write the canary at the stored data's EEW and EMUL, which can differ from the test's SEW and LMUL
+        canary = [f"vsetvli x{params.temp_reg}, x0, e{eew}, m{field_regs}, ta, ma  # canary in every element of vd"]
+        canary += [f"vmv.v.i v{params.vd + i * field_regs}, {STORE_CANARY}" for i in range(segments)]
+        fill = [*canary, vlmax, f"{instr_str} v{params.vd}, {operands} # fill the VLMAX footprint with the canary"]
         read_back = [vlmax, f"{load} v{params.vd}, {operands} # read back the whole VLMAX footprint, unmasked"]
         return fill, [], read_back, replace(params, maskval=None)
 

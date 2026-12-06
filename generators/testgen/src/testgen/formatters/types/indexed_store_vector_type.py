@@ -181,8 +181,6 @@ def format_vsxseg_like_type(
     setup.append(load_test_vtype(params, random_vl_reg))
     setup.extend(after_vtype)
     if params.unit_stride_target:
-        # The index and the rs1 offset cancel, so the store lands on rs1val_pointer. Fill it and read it back with
-        # unit-stride accesses, which don't use the index, so an indexed reload can't repeat a wrong index extension
         unit_stride = f"{f'seg{segments}' if segments > 1 else ''}e{params.sew}.v"
         target = f"LA (x{params.rs1}, {params.rs1val_pointer})"
         setup.extend(

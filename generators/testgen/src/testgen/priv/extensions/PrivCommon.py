@@ -13,7 +13,7 @@ from collections.abc import Callable
 from testgen.asm.csr import gen_csr_read_sigupd, gen_csr_read_sigupd_in_mode, gen_csr_write_sigupd
 from testgen.asm.helpers import comment_banner, gated, write_sigupd
 from testgen.asm.tsbi import tsbi_call, tsbi_call_or_direct
-from testgen.constants import INDENT
+from testgen.constants import INDENT, STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 
@@ -178,8 +178,8 @@ S_CSRS = [
     ("sscratch", None),
     ("sepc", None),
     ("stval", None),
-    ("sip", 0xFFFF),  # only test standard non-reserved portion
-    ("sie", 0xFFFF),  # only test standard non-reserved portion
+    ("sip", STANDARD_INTERRUPT_BITS),  # only test standard non-reserved portion
+    ("sie", STANDARD_INTERRUPT_BITS),  # only test standard non-reserved portion
 ]
 S_CSR_SENVCFG = ("senvcfg", None)
 
@@ -394,7 +394,8 @@ S1P12_GATE = "defined(S1P12P0_OR_LATER_SUPPORTED)"
 # mcause need only hold the codes of supported causes (mcause_exccode_wlrl); exception codes 14 and 17 are reserved.
 MCAUSE_CODES: dict[str, dict[int, str | None]] = {
     "exception": {
-        **dict.fromkeys((0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 15)),
+        **dict.fromkeys((1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 15)),
+        0: "!defined(ZCA_SUPPORTED)",  # instruction address misaligned needs IALIGN=32
         10: H_GATE,  # ecall from VS-mode
         16: "defined(SSDBLTRP_SUPPORTED)",  # double trap
         18: "defined(ZICFILP_SUPPORTED) || defined(ZICFISS_SUPPORTED)",  # software check
@@ -562,6 +563,21 @@ def unless_sail_gap(csr: int, lines: list[str]) -> list[str]:
     """Wrap the lines that access csr so they are assembled only where Sail models the CSR (see SAIL_GAP_CSRS)."""
     cond = SAIL_GAP_CSRS.get(csr)
     return gated(lines, f"!({cond})") if cond else lines
+# CSRs whose existence the config may leave open, with the condition under which it does not.  H requires htimedelta
+# (and htimedeltah on RV32) only when the time CSR is implemented (norm:time_htimedelta_req), so without
+# TIME_CSR_IMPLEMENTED an access from M-, HS-, VS- or VU-mode may succeed, raise virtual instruction or raise illegal
+# instruction, and CSR sweeps from those modes leave these CSRs out.  Without H they never exist, so every access
+# must raise illegal instruction and is checked whether or not the time CSR is implemented; so is an access from
+# U-mode, which raises illegal instruction either way.
+_CSR_EXISTENCE_GATES = {
+    0x605: "!defined(H_SUPPORTED) || defined(UDB_TIME_CSR_IMPLEMENTED)",  # htimedelta
+    0x615: "!defined(H_SUPPORTED) || defined(UDB_TIME_CSR_IMPLEMENTED) || __riscv_xlen == 64",  # htimedeltah
+}
+
+
+def csr_existence_gate(csr: int, mode: str) -> str | None:
+    """The condition under which an access to csr from mode has a known result, or None if it always has one."""
+    return None if mode == "U" else _CSR_EXISTENCE_GATES.get(csr)
 
 
 def _csr_chunks(csr_ranges: list[range], csrs_per_chunk: int) -> list[list[int]]:
@@ -589,7 +605,9 @@ def csr_insufficient_priv_tests(
 ) -> None:
     """Attempt to read each higher-privilege CSR; every read must raise illegal instruction.
 
-    Each chunk of csrs_per_chunk CSRs enters mode ("VS" or "VU") from HS-mode first, if mode is given.
+    Each chunk of csrs_per_chunk CSRs enters mode ("VS" or "VU") from HS-mode first, if mode is given.  A CSR whose
+    existence the config may leave open (csr_existence_gate) is read only where the config settles it; the walks
+    without a mode run from U-mode, where the access traps either way, or do not reach such a CSR.
     """
     coverpoint = "cp_csr_insufficient_priv"
     tc = test_data.new_test_chunk(test_chunks, chunk_name)
@@ -599,14 +617,17 @@ def csr_insufficient_priv_tests(
         temp_reg = test_data.int_regs.get_register()
         for csr in csrs:
             tc.code.extend(
-                [
-                    test_data.add_testcase(f"{csr:03x}", coverpoint, covergroup),
-                    f"LI(x{temp_reg}, 42)           # known value; the trapping csrr must leave it unchanged",
-                    f"csrr x{temp_reg}, 0x{csr:03x}    # attempt to read CSR {csr:03x}; should get illegal instruction",
-                    write_sigupd(temp_reg, test_data),
-                    "",
-                ]
+                gated(
+                    [
+                        test_data.add_testcase(f"{csr:03x}", coverpoint, covergroup),
+                        f"LI(x{temp_reg}, 42)           # known value; the trapping csrr must leave it unchanged",
+                        f"csrr x{temp_reg}, 0x{csr:03x}    # attempt to read CSR {csr:03x}; should get illegal instruction",
+                        write_sigupd(temp_reg, test_data),
+                    ],
+                    csr_existence_gate(csr, mode) if mode else None,
+                )
             )
+            tc.code.append("")
         tc.code[:] = _in_mode(tc.code, mode)
         test_data.int_regs.return_register(temp_reg)
 

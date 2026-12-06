@@ -766,33 +766,41 @@ def _tval(test_data: TestData) -> list[str]:
 def _counters(test_data: TestData) -> list[str]:
     """The writable bits of the counter-enable CSRs and of mcountinhibit.
 
-    UDB lets a counter-enable bit be writable only for a counter the config has: CY, TM
-    and IR with Zicntr, the HPM counters with Zihpm. A hart may still make the others
-    writable, so only the bits the config can describe are compared. A hart may also
+    UDB lets a counter-enable bit be writable only for a counter the config has: CY and
+    IR with Zicntr, TM with the time CSR, and the HPM counters in HPM_COUNTER_EN. A hart
+    may still make the others writable, so only those bits are compared. A hart may also
     make the inhibit bit of a counter it lacks read-only one (CV32E20 does), so
     mcountinhibit is compared by the bits that follow a write of ones and of zeros.
     """
     save, obs, cfg, mask = test_data.int_regs.get_registers(4)
-    lines = [comment_banner("ConfigCheck: counters", "Counter-enable and counter-inhibit bits")]
+    lines = [
+        comment_banner("ConfigCheck: counters", "Counter-enable and counter-inhibit bits"),
+        "// The counter-enable bits the config can describe: one per counter it has.",
+        f"LI(x{mask}, 0)",
+        "#ifdef ZICNTR_SUPPORTED",
+        f"LI(x{mask}, 0x5)    // CY, IR",
+        "#ifdef UDB_TIME_CSR_IMPLEMENTED",
+        f"LI(x{mask}, 0x7)    // TM",
+        "#endif",
+        "#endif",
+        "#ifdef ZIHPM_SUPPORTED",
+    ]
+    for i in range(3, 32):
+        lines += [
+            f"#ifdef UDB_HPM_COUNTER_EN_{i}",
+            f"LI(x{cfg}, {hex(1 << i)})",
+            f"or x{mask}, x{mask}, x{cfg}",
+            "#endif",
+        ]
+    lines.append("#endif")
     for csr, param, guard, describable in (
         ("CSR_MCOUNTEREN", "MCOUNTENABLE_EN", "defined(U_SUPPORTED)", True),
         ("CSR_SCOUNTEREN", "SCOUNTENABLE_EN", "defined(S_SUPPORTED)", True),
         ("CSR_HCOUNTEREN", "HCOUNTENABLE_EN", "defined(H_SUPPORTED)", True),
         ("CSR_MCOUNTINHIBIT", "COUNTINHIBIT_EN", "defined(UDB_MCOUNTINHIBIT_IMPLEMENTED)", False),
     ):
-        compare = (
-            _li_cfg(
-                mask,
-                [
-                    ("defined(ZICNTR_SUPPORTED) && defined(ZIHPM_SUPPORTED)", "0xFFFFFFFF"),
-                    ("defined(ZICNTR_SUPPORTED)", "0x7"),
-                    ("defined(ZIHPM_SUPPORTED)", "0xFFFFFFF8"),
-                ],
-                "0",
-            )
-            if describable
-            else [f"LI(x{mask}, 0xFFFFFFFF)"]
-        )
+        # mcountinhibit comes last, so the mask of describable bits is not needed after it.
+        compare = [] if describable else [f"LI(x{mask}, 0xFFFFFFFF)"]
         lines += [
             test_data.add_testcase(param, "cp_counters", _CG),
             f"#if {guard} && defined(UDB_{param}_MASK)",

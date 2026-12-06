@@ -563,6 +563,8 @@ def unless_sail_gap(csr: int, lines: list[str]) -> list[str]:
     """Wrap the lines that access csr so they are assembled only where Sail models the CSR (see SAIL_GAP_CSRS)."""
     cond = SAIL_GAP_CSRS.get(csr)
     return gated(lines, f"!({cond})") if cond else lines
+
+
 # CSRs whose existence the config may leave open, with the condition under which it does not.  H requires htimedelta
 # (and htimedeltah on RV32) only when the time CSR is implemented (norm:time_htimedelta_req), so without
 # TIME_CSR_IMPLEMENTED an access from M-, HS-, VS- or VU-mode may succeed, raise virtual instruction or raise illegal

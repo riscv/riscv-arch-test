@@ -262,7 +262,7 @@ params:
     ]
 
   # ---------------------------------------------------------------- U params
-  # BigEndianEn = 0, so MBE/SBE/UBE are read-only zero (https://github.com/openhwfoundation/cva6/blob/81245a47fad8fe1a5d562d953ef2662e099def76/core/csr_regfile.sv#L1647-L1649)
+  # UBE and SBE cannot be set on their own: every mstatus write copies MBE into them (https://github.com/openhwfoundation/cva6/blob/81245a47fad8fe1a5d562d953ef2662e099def76/core/csr_regfile.sv#L1647-L1649)
   U_MODE_ENDIANNESS: little
   # WFI in U-mode raises an illegal-instruction exception (https://github.com/openhwfoundation/cva6/blob/81245a47fad8fe1a5d562d953ef2662e099def76/core/decoder.sv#L290-L293)
   WFI_U_MODE: false
@@ -389,7 +389,8 @@ params:
   PMA_GRANULARITY: 12
   # PLEN = 56 for XLEN = 64 (https://github.com/openhwfoundation/cva6/blob/81245a47fad8fe1a5d562d953ef2662e099def76/core/include/build_config_pkg.sv#L36)
   PHYS_ADDR_WIDTH: 56
-  M_MODE_ENDIANNESS: little
+  # mstatus.MBE is writable, and loads and stores byte-swap when it is set (https://github.com/openhwfoundation/cva6/blob/81245a47fad8fe1a5d562d953ef2662e099def76/core/load_unit.sv, https://github.com/openhwfoundation/cva6/blob/81245a47fad8fe1a5d562d953ef2662e099def76/core/store_unit.sv)
+  M_MODE_ENDIANNESS: dynamic
   MISA_CSR_IMPLEMENTED: true
   MTVEC_ACCESS: rw
   # DirectVecOnly = 0, so direct and vectored modes are supported. In vectored mode bits

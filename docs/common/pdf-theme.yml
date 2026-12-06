@@ -1,4 +1,4 @@
-# CTP PDF theme: the shared RISC-V theme plus shaded table headings.
+# CTP and CRD PDF theme: the shared RISC-V theme plus shaded table headings.
 extends: ../docs-resources/themes/riscv-pdf.yml
 table:
   head:

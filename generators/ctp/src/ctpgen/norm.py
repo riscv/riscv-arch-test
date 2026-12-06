@@ -61,12 +61,20 @@ def strings(value: object, where: str) -> list[str]:
     return value
 
 
-def load_norm_file(path: Path) -> NormFile:
+def load_yaml(path: Path, key: str) -> dict:
+    """Load a YAML mapping. Raise ValueError if it does not have key."""
     data = YAML().load(path)
+    if not isinstance(data, dict) or key not in data:
+        raise ValueError(f"{path}: no '{key}'")
+    return data
+
+
+def load_norm_file(path: Path) -> NormFile:
+    data = load_yaml(path, "normative_rule_definitions")
     entries = []
     for item in data["normative_rule_definitions"] or []:
         names = strings(item.get("names", [item.get("name")]), f"{path}: names")
-        entries.append(NormEntry(names, strings(item["coverpoint"], f"{path}: {names[0]}: coverpoint")))
+        entries.append(NormEntry(names, strings(item.get("coverpoint"), f"{path}: {names[0]}: coverpoint")))
     return NormFile(path, entries, data.get("untagged_upstream") or None)
 
 
@@ -129,8 +137,6 @@ def _expand_macro(m: re.Match[str]) -> str:
     kind = kind.removesuffix("link")
     if kind == "insn":
         # Uppercase the mnemonic but not its HTML entities, e.g. vmv&#60;nr&#62;r.v.
-        # The JSON double-escapes them as &amp;#60;.
-        name = name.replace("&amp;", "&")
         mnemonic = "".join(t if t.startswith("&") else t.upper() for t in _ENTITY_RE.split(name))
         return f"{mnemonic}{NBSP}{f',{NBSP}'.join(args)}" if args else mnemonic
     if kind == "ext":
@@ -145,7 +151,8 @@ def _expand_macro(m: re.Match[str]) -> str:
 
 def rule_link(rule: Rule) -> str:
     """The rule's text as one AsciiDoc link to its tag in the ISA manual."""
-    text = _MACRO_RE.sub(_expand_macro, " ".join(rule.text.split()))
+    # The JSON double-escapes entities, such as &amp;#8205;.
+    text = _MACRO_RE.sub(_expand_macro, " ".join(rule.text.replace("&amp;", "&").split()))
     text = _XREF_RE.sub(lambda m: (m.group(2) or m.group(1)).strip(), text)
     # A tag on a figure, such as an encoding diagram, has no text.
     text = text or "See the ISA manual"

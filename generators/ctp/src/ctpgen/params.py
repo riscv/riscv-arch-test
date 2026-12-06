@@ -9,10 +9,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ruamel.yaml import YAML
-
 from ctpgen import adoc
-from ctpgen.norm import strings
+from ctpgen.norm import load_yaml, strings
 
 
 @dataclass(frozen=True)
@@ -39,12 +37,14 @@ def udb_params() -> dict[str, UdbParam]:
 
 def load_param_files(param_dir: Path, params: dict[str, UdbParam]) -> dict[Path, list[dict[str, Any]]]:
     """The entries of each coverpoints/param file. Raise ValueError for names that are not UDB parameters."""
-    yaml = YAML()
-    files = {path: yaml.load(path)["parameter_definitions"] for path in sorted(param_dir.glob("*.yaml"))}
+    files = {
+        path: load_yaml(path, "parameter_definitions")["parameter_definitions"]
+        for path in sorted(param_dir.glob("*.yaml"))
+    }
     for path, entries in files.items():
         for e in entries:
             for field in ("coverpoint", "effect"):
-                strings(e[field], f"{path}: {e['name']}: {field}")
+                strings(e.get(field), f"{path}: {e['name']}: {field}")
     unknown = [f"{path}: {e['name']}" for path, entries in files.items() for e in entries if e["name"] not in params]
     if unknown:
         raise ValueError("Not UDB parameters:\n  " + "\n  ".join(unknown))

@@ -98,8 +98,13 @@ $(STAMP_DIR):
 ########## Installation Check ##########
 # Tool management — prefer mise, then uv, then an activated venv with the
 # CLIs already installed. uv/mise always wins over VIRTUAL_ENV.
-MISE := $(shell command -v mise 2> /dev/null)
-UV   := $(shell command -v uv 2> /dev/null)
+# Set MISE or UV (an empty value disables that tool) in the environment or on the command line to override detection.
+ifeq ($(origin MISE),undefined)
+  MISE := $(shell command -v mise 2> /dev/null)
+endif
+ifeq ($(origin UV),undefined)
+  UV := $(shell command -v uv 2> /dev/null)
+endif
 
 ifneq ($(MISE),)
   UV_RUN := $(MISE) exec -- uv run
@@ -325,7 +330,7 @@ ALL_RUN_TARGETS := $(sort $(foreach f,$(RUN_CMD_FILES),\
 # $(1) is the run_cmd.txt file; $(2) is the "$" escape for the calling context.
 run-config = elf_dir=$(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(1)))/elfs; \
 	if [ -d "$(2)elf_dir" ]; then \
-	  ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$(2)(cat $(1))" "$(2)elf_dir"; \
+	  $(UV_RUN) ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$(2)(cat $(1))" "$(2)elf_dir"; \
 	else \
 	  echo "$(notdir $(patsubst %/run_cmd.txt,%,$(1))): no rvmodel_macros.h, so nothing to run; certified objects are in $(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(1)))/objects"; \
 	fi

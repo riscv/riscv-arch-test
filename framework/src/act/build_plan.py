@@ -75,9 +75,11 @@ def _sail_platform_defines(sail_config_path: Path) -> tuple[str, ...]:
 
     clint_base = _sail_platform_base(config_data, "clint", sail_config_path)
     sig_base = _sail_platform_base(config_data, "simple_interrupt_generator", sail_config_path)
+    hartid = config_data["platform"]["hartid"]
     return (
         f"-DSAIL_CLINT_BASE_ADDRESS=0x{clint_base:x}",
         f"-DSAIL_SIMPLE_INTERRUPT_GENERATOR_BASE_ADDRESS=0x{sig_base:x}",
+        f"-DSAIL_HARTID={hartid}",
     )
 
 
@@ -829,14 +831,14 @@ def generate_build_plan(
     env_files = tuple(sorted(p.absolute() for p in env_dir.iterdir() if p.is_file()))
     c_runtime_sources = tuple((env_dir / name).absolute() for name in ("c_test_start.S", "c_test_support.c"))
     udb_headers = tuple(sorted(p.absolute() for p in header_dir.iterdir() if p.suffix == ".h"))
-    compile_inputs = (*env_files, *udb_headers)
+    # sail_macros.h is included by every signature build, so the platform defines from the Sail config are
+    # needed whatever the reference model is, and a change to the Sail config must rebuild every object.
+    sail_config = config.dut_include_dir / "sail.json"
+    signature_compile_flags = _sail_platform_defines(sail_config)
+    compile_inputs = (*env_files, *udb_headers, sail_config.absolute())
 
     # Sail config affects reference model output.
     ref_model_inputs: tuple[Path, ...] = ()
-    # sail_macros.h is included by every signature build, so the platform defines are
-    # needed whatever the reference model is; only the model's own inputs are Sail-specific.
-    sail_config = config.dut_include_dir / "sail.json"
-    signature_compile_flags = _sail_platform_defines(sail_config)
     if config.ref_model_type == RefModelType.SAIL:
         ref_model_inputs = (sail_config.absolute(),)
 

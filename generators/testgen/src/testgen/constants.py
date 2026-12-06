@@ -34,11 +34,14 @@ TESTCASES_PER_PRIV_FILE = 512
 # Default number of traps allocated for a privileged test that does not specify its own count.
 PRIV_TRAP_SIGUPD_COUNT = 1500
 
+# Bits 15:0 of mip/mie and their aliases hold the standard interrupts; bits 16 and up are for platform use.
+STANDARD_INTERRUPT_BITS = 0xFFFF
+
 # =============================================================================
 # Extension Configuration
 # =============================================================================
 
-EXPERIMENTAL_EXTENSIONS = frozenset({"Zibi"})
+EXPERIMENTAL_EXTENSIONS = frozenset({"Zibi", "Zvabd"})
 
 # Extensions that should generate RV32E/RV64E variants
 # TODO: Add Zcmp and Zcmt when implemented

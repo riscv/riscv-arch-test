@@ -14,7 +14,7 @@
 
 from testgen.asm.csr import cntr_access_test, csr_access_test, csr_walk_test, gen_csr_read_sigupd, upper_half
 from testgen.asm.helpers import arch_block, comment_banner, gated, write_sigupd
-from testgen.constants import INDENT
+from testgen.constants import INDENT, STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.FCommon import gen_fcsr_tests
@@ -408,18 +408,19 @@ def _add_shadow(
     )
 
 
-def _add_deleg_alias(r1: int, r2: int, coverpoint: str, covergroup: str, test_data: TestData) -> list[str]:
+def _add_deleg_alias(r1: int, r2: int, rmask: int, coverpoint: str, covergroup: str, test_data: TestData) -> list[str]:
     """sip/sie alias the delegated bits of mip/mie and read as zero for the bits mideleg does not delegate."""
 
     def read(csr: str, bin_name: str, comment: str) -> list[str]:
         return [
             f"# {comment}",
             test_data.add_testcase(bin_name, coverpoint, covergroup),
-            gen_csr_read_sigupd(r2, (csr, None), test_data),
+            gen_csr_read_sigupd(r2, (csr, STANDARD_INTERRUPT_BITS), test_data, rmask),
         ]
 
     lines = [
         "# Test mip/sip and mie/sie with delegation on and off",
+        f"LI(x{rmask}, {STANDARD_INTERRUPT_BITS:#x})",
         f"LI(x{r1}, 0x3EEE) # all S-, VS-, and M-level interrupts",
         "csrw mideleg, zero # delegate nothing",
         "csrw mie, zero",
@@ -546,15 +547,15 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
             "medeleg",
             0xDBBFE,
         ),  # mask off custom bits and reserved bits; instr misaligned [0] depends on ZCA_SUPPORTED so don't check it
-        ("mideleg", 0xFFFF),  # limit to standard interrupt bits
-        ("mie", 0xFFFF),  # limit to standard interrupt bits
+        ("mideleg", STANDARD_INTERRUPT_BITS),  # limit to standard interrupt bits
+        ("mie", STANDARD_INTERRUPT_BITS),  # limit to standard interrupt bits
         ("mtvec", 0b10),  # mtvec.MODE[1] must be 0.
         ("mcounteren", None),
         ("mscratch", None),
         ("mepc", None),  # only accessed here; walked as a valid virtual address in cp_mepc_vaddr_walk*
         #        ("mcause", None), # WLRL fields can't be handled with masks.  Use cp_mcause_* instead
         ("mtval", None),  # only accessed here; walked in cp_mtval_* instead
-        ("mip", 0xFFFF),  # limit to standard interrupt bits
+        ("mip", STANDARD_INTERRUPT_BITS),  # limit to standard interrupt bits
         ("mhpmevent3", 0),  # mask all bits because they are WARL and can all be ROZ
         ("mhpmevent4", 0),  # mask all bits because they are WARL and can all be ROZ
         ("mhpmevent5", 0),  # mask all bits because they are WARL and can all be ROZ
@@ -927,7 +928,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
             _add_shadow(r1, r2, rmask, rsave, "mip", "sip", 0x3EEE, coverpoint, covergroup, test_data, "_deleg"),
             _add_shadow(r1, r2, rmask, rsave, "sie", "mie", 0x3EEE, coverpoint, covergroup, test_data, "_deleg"),
             _add_shadow(r1, r2, rmask, rsave, "sip", "mip", 0x3EEE, coverpoint, covergroup, test_data, "_deleg"),
-            *_add_deleg_alias(r1, r2, coverpoint, covergroup, test_data),
+            *_add_deleg_alias(r1, r2, rmask, coverpoint, covergroup, test_data),
             # mideleg restored to 0 by _add_deleg_alias()
             "#endif // S_SUPPORTED",
         ]

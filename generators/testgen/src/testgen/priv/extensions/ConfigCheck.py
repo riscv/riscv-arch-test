@@ -21,7 +21,8 @@ lists every disagreement. The suite claims no functional coverage.
 
 Only parameters the reference model also takes from its config are checked; the others
 would make the reference run fail on every config whose sail.json leaves them at the
-default.
+default. Extensions the reference model does not implement are probed on the DUT only:
+the reference build runs a nop in their place.
 """
 
 from collections.abc import Callable
@@ -34,8 +35,8 @@ from testgen.priv.registry import add_priv_test_generator
 _CG = "ConfigCheck_cg"
 
 # misa bits with a defined meaning. X (non-standard extensions) can't be derived from
-# the config, the reserved letters are left to the Sm suite, and Q is left out because
-# the reference model doesn't implement it.
+# the config, and the reserved letters are left to the Sm suite. Q is checked on the DUT
+# only (see _DUT_ONLY_PROBES), because the reference model doesn't implement it.
 _MISA_LETTERS = "ABCDEFHIMSUV"
 
 # (name, MODE value, extension define) for the satp probes, per XLEN.
@@ -92,7 +93,8 @@ _EXTENSION_PROBES: tuple[tuple[str, str, tuple[str, ...], str], ...] = (
     ("Zfa", "defined(ZFA_SUPPORTED)", ("zfa",), "fminm.s f1, f2, f3"),
     ("Zfbfmin", "defined(ZFBFMIN_SUPPORTED)", ("zfbfmin",), "fcvt.s.bf16 f1, f2"),
     # Extensions recognised by the CSRs they add. M-mode can access all of them. Extensions
-    # the reference model doesn't implement (Smaia, Smcsrind, Smctr, Smrnmi, ...) are left out.
+    # the reference model doesn't implement (Smaia, Smcsrind, Smctr, Smrnmi, ...) are in
+    # _DUT_ONLY_PROBES.
     ("Zicntr", "defined(ZICNTR_SUPPORTED)", (), "csrr x{d}, CSR_CYCLE"),
     (
         "TIME_CSR_IMPLEMENTED",
@@ -351,11 +353,12 @@ def _pmp_write_ones(i: int, scfg: int, saddr: int, tmp: int, rd: int) -> list[st
 
 
 def _pmp(test_data: TestData) -> list[str]:
-    """Usable PMP entries, PMP granularity and physical address width.
+    """Usable PMP entries and PMP granularity.
 
-    The entries the config says exist are probed; the rest may trap. With an entry off,
-    its pmpaddr reads back the writable bits: the lowest is 2^G and the highest is
-    bit PHYS_ADDR_WIDTH-3.
+    The entries the config says exist are probed; the rest may trap. With an entry off
+    and its pmpaddr written with all ones, the lowest bit that reads 1 is 2^G, which is
+    how the privileged spec says to find the granularity. PHYS_ADDR_WIDTH is not checked:
+    pmpaddr is WARL and the spec does not tie its upper writable bits to the address width.
     """
     scfg, saddr, tmp, rd, cnt, obs = test_data.int_regs.get_registers(6)
     lines = [
@@ -392,19 +395,10 @@ def _pmp(test_data: TestData) -> list[str]:
         f"LI(x{tmp}, 1 << UDB_PMP_GRANULARITY)",
         _check(test_data, obs, tmp),
         "#endif",
-        test_data.add_testcase("PHYS_ADDR_WIDTH", "cp_pmp", _CG),
-        # Without Sv32, UDB caps an RV32 PHYS_ADDR_WIDTH at 32, but harts commonly keep
-        # pmpaddr[31:30] writable, which no valid config can describe.
-        f"#if {entry0} && (__riscv_xlen == 64 || defined(SV32_SUPPORTED))",
-        f"addi x{low}, x{low}, -1",
-        f"or x{obs}, x{rd}, x{low}         # pmpaddr with every address bit set",
-        f"LI(x{tmp}, (1 << (UDB_PHYS_ADDR_WIDTH - 2)) - 1)",
-        _check(test_data, obs, tmp),
-        "#endif",
     ]
     test_data.int_regs.return_registers([scfg, saddr, tmp, rd, cnt, obs])
     return [
-        comment_banner("ConfigCheck: PMP", "Usable entries, granularity and physical address width"),
+        comment_banner("ConfigCheck: PMP", "Usable entries and granularity"),
         *_probed(lines),
         *_done(test_data, 0xC0F16003),
     ]
@@ -830,7 +824,8 @@ _VECTOR_PROBES: tuple[tuple[str, str, tuple[str, ...], str, str], ...] = (
     ("Zvknha", "defined(ZVKNHA_SUPPORTED)", ("zvknha",), "vsetivli x0, 4, e32, m4, ta, ma", "vsha2ms.vv v8, v12, v16"),
     ("Zvknhb", "defined(ZVKNHB_SUPPORTED)", ("zvknhb",), "vsetivli x0, 4, e64, m4, ta, ma", "vsha2ms.vv v8, v12, v16"),
     ("Zvksed", "defined(ZVKSED_SUPPORTED)", ("zvksed",), "vsetivli x0, 4, e32, m4, ta, ma", "vsm4r.vv v8, v12"),
-    ("Zvksh", "defined(ZVKSH_SUPPORTED)", ("zvksh",), "vsetivli x0, 8, e32, m4, ta, ma", "vsm3me.vv v8, v12, v16"),
+    # Zvksh works on groups of eight 32-bit elements, so LMUL = 8 keeps it legal at VLEN = 32.
+    ("Zvksh", "defined(ZVKSH_SUPPORTED)", ("zvksh",), "vsetivli x0, 8, e32, m8, ta, ma", "vsm3me.vv v8, v16, v24"),
     ("Zvfh", "defined(ZVFH_SUPPORTED)", ("zvfh",), "vsetivli x0, 1, e16, m1, ta, ma", "vfadd.vv v8, v16, v24"),
     ("Zvfhmin", "defined(ZVFHMIN_SUPPORTED)", ("zvfhmin",), "vsetivli x0, 1, e16, m1, ta, ma", "vfwcvt.f.f.v v8, v16"),
     (
@@ -1012,12 +1007,15 @@ _MAX_TRIGGERS = 32
 
 
 def _sdtrig(test_data: TestData) -> list[str]:
-    """SDTRIG_NUM_TRIGGERS: tselect reads back as written only for an implemented trigger.
+    """SDTRIG_NUM_TRIGGERS, by the enumeration the debug spec describes.
 
-    Selects triggers 0 to SDTRIG_NUM_TRIGGERS, one past the last, and counts those that
-    read back, so a hart with more triggers than the config says is caught too.
+    A trigger exists at an index if tselect reads back as written and tinfo.info lists a
+    type other than 0. Without tinfo, or if it reads 0, the trigger exists if tdata1.type
+    is not 0. tselect is WARL, so an index past the last trigger may read back unchanged;
+    the type is what says there is no trigger there. Indexes 0 to SDTRIG_NUM_TRIGGERS are
+    tried, one past the last, so a hart with more triggers than the config says is caught too.
     """
-    save, rd, cnt, cfg = test_data.int_regs.get_registers(4)
+    save, rd, cnt, cfg, tmp = test_data.int_regs.get_registers(5)
     lines = [
         test_data.add_testcase("SDTRIG_NUM_TRIGGERS", "cp_sdtrig", _CG),
         f"#if defined(SDTRIG_SUPPORTED) && defined(UDB_SDTRIG_NUM_TRIGGERS) && UDB_SDTRIG_NUM_TRIGGERS < {_MAX_TRIGGERS}",
@@ -1031,6 +1029,26 @@ def _sdtrig(test_data: TestData) -> list[str]:
             f"csrw CSR_TSELECT, x{rd}",
             f"csrr x{cfg}, CSR_TSELECT",
             f"bne x{cfg}, x{rd}, 1f",
+            # The probe handler needs a writable mtvec; without one only tdata1.type is used.
+            "#ifdef UDB_MTVEC_ACCESS_RW",
+            "csrw CSR_MCAUSE, zero",
+            ".option push",
+            ".option norvc",
+            f"csrr x{cfg}, CSR_TINFO",
+            ".option pop",
+            f"csrr x{tmp}, CSR_MCAUSE",
+            f"bnez x{tmp}, 2f                           # no tinfo",
+            f"slli x{cfg}, x{cfg}, __riscv_xlen - 16",
+            f"srli x{cfg}, x{cfg}, __riscv_xlen - 16    # tinfo.info",
+            f"addi x{tmp}, x{cfg}, -1",
+            f"beqz x{tmp}, 1f                           # only type 0: no trigger",
+            f"bnez x{cfg}, 3f",
+            "#endif",
+            "2:",
+            f"csrr x{cfg}, CSR_TDATA1",
+            f"srli x{cfg}, x{cfg}, __riscv_xlen - 4     # tdata1.type",
+            f"beqz x{cfg}, 1f",
+            "3:",
             f"addi x{cnt}, x{cnt}, 1",
             "1:",
             "#endif",
@@ -1041,9 +1059,9 @@ def _sdtrig(test_data: TestData) -> list[str]:
         _check(test_data, cnt, cfg),
         "#endif",
     ]
-    test_data.int_regs.return_registers([save, rd, cnt, cfg])
+    test_data.int_regs.return_registers([save, rd, cnt, cfg, tmp])
     return [
-        comment_banner("ConfigCheck: triggers", "The number of triggers tselect can select"),
+        comment_banner("ConfigCheck: triggers", "The number of triggers, by tselect, tinfo and tdata1.type"),
         *_probed(lines),
         *_done(test_data, 0xC0F1600D),
     ]
@@ -1090,26 +1108,91 @@ def _pmlen(test_data: TestData) -> list[str]:
 
 
 def _qos(test_data: TestData) -> list[str]:
-    """RCID_WIDTH and MCID_WIDTH: the writable bits of srmcfg (Ssqosid)."""
-    save, obs, tmp, cfg = test_data.int_regs.get_registers(4)
+    """RCID_WIDTH and MCID_WIDTH (Ssqosid).
+
+    The srmcfg fields are WARL, so an all-ones write may read back as any legal value.
+    A single-bit ID below 2^width is legal and must read back; the highest one that does
+    gives the width.
+    """
+    save, wr, rd, obs, cfg = test_data.int_regs.get_registers(5)
     lines = []
     for param, shift in (("RCID_WIDTH", 0), ("MCID_WIDTH", 16)):
         lines += [
             test_data.add_testcase(param, "cp_qos", _CG),
             f"#if defined(SSQOSID_SUPPORTED) && defined(UDB_{param})",
-            *_write_ones_read(test_data, "CSR_SRMCFG", save, obs),
-            f"srli x{obs}, x{obs}, {shift}",
-            f"LI(x{tmp}, 0xFFF)",
-            f"and x{obs}, x{obs}, x{tmp}",
-            f"LI(x{cfg}, (1 << UDB_{param}) - 1)",
+            f"csrr x{save}, CSR_SRMCFG",
+            f"LI(x{obs}, 0)",
+        ]
+        for k in range(12):
+            lines += [
+                f"LI(x{wr}, {hex(1 << (k + shift))})",
+                f"csrw CSR_SRMCFG, x{wr}",
+                f"csrr x{rd}, CSR_SRMCFG",
+                f"bne x{rd}, x{wr}, 1f",
+                f"LI(x{obs}, {k + 1})",
+                "1:",
+            ]
+        lines += [
+            f"csrw CSR_SRMCFG, x{save}",
+            f"LI(x{cfg}, UDB_{param})",
             _check(test_data, obs, cfg),
             "#endif",
         ]
-    test_data.int_regs.return_registers([save, obs, tmp, cfg])
+    test_data.int_regs.return_registers([save, wr, rd, obs, cfg])
     return [
         comment_banner("ConfigCheck: QoS identifiers", "srmcfg RCID and MCID widths"),
         *_probed(lines),
         *_done(test_data, 0xC0F1600F),
+    ]
+
+
+# Extensions the reference model does not implement: (bin, condition, probe). The reference
+# build runs a nop in place of the probe, as sail_macros.h does for Smrnmi, so these are
+# checked on the DUT only. Move a probe to _EXTENSION_PROBES when the model gains the extension.
+_DUT_ONLY_PROBES: tuple[tuple[str, str, str], ...] = (
+    ("Smaia", "defined(SMAIA_SUPPORTED)", "csrr x{d}, CSR_MTOPI"),
+    ("Ssaia", "defined(SSAIA_SUPPORTED)", "csrr x{d}, CSR_STOPI"),
+    ("Smcsrind", "defined(SMCSRIND_SUPPORTED)", "csrr x{d}, CSR_MISELECT"),
+    ("Sscsrind", "defined(SSCSRIND_SUPPORTED)", "csrr x{d}, CSR_SISELECT"),
+    ("Smctr", "defined(SMCTR_SUPPORTED)", "csrr x{d}, CSR_MCTRCTL"),
+    ("Ssctr", "defined(SSCTR_SUPPORTED)", "csrr x{d}, CSR_SCTRCTL"),
+    ("Smrnmi", "defined(SMRNMI_SUPPORTED)", "csrr x{d}, CSR_MNSTATUS"),
+    ("Smepmp", "defined(SMEPMP_SUPPORTED)", "csrr x{d}, CSR_MSECCFG"),
+    ("Zcmt", "defined(ZCMT_SUPPORTED)", "csrr x{d}, CSR_JVT"),
+    # cm.mva01s s0, s0 copies s0 to a0 and a1, which are scratch here. Followed by c.nop.
+    ("Zcmp", "defined(ZCMP_SUPPORTED)", ".2byte 0xAC62\n.2byte 0x0001"),
+)
+
+
+def _dut_only(test_data: TestData) -> list[str]:
+    """misa.Q, and one CSR or instruction per listed extension the reference model lacks.
+
+    The reference model cannot run these, so its build executes a nop and expects no Q:
+    they say nothing about sail.json. The DUT build runs the real probe.
+    """
+    d, obs, cfg = test_data.int_regs.get_registers(3)
+    lines = [
+        test_data.add_testcase("Q", "cp_misa", _CG),
+        "#if defined(UDB_MISA_CSR_IMPLEMENTED)",
+        f"csrr x{obs}, CSR_MISA",
+        f"srli x{obs}, x{obs}, {ord('Q') - ord('A')}",
+        f"andi x{obs}, x{obs}, 1",
+        *_li_cfg(cfg, [("defined(RVTEST_SELFCHECK) && defined(Q_SUPPORTED)", "1")], "0"),
+        _check(test_data, obs, cfg),
+        "#endif",
+    ]
+    for bin_name, guard, instr in _DUT_ONLY_PROBES:
+        body = ["#ifdef RVTEST_SELFCHECK", *instr.format(d=d).split("\n"), "#else", "nop", "#endif"]
+        lines += _probe(test_data, bin_name, "cp_extensions", guard, body, obs)
+    # Smcdeleg adds menvcfg.CDE; the reference model leaves the bit read-only zero.
+    lines += _envcfg_bit(
+        test_data, "Smcdeleg", "defined(RVTEST_SELFCHECK) && defined(SMCDELEG_SUPPORTED)", 60, d, cfg, obs
+    )
+    test_data.int_regs.return_registers([d, obs, cfg])
+    return [
+        comment_banner("ConfigCheck: extensions the reference model lacks", "Checked on the DUT only"),
+        *_probed(lines),
+        *_done(test_data, 0xC0F16010),
     ]
 
 
@@ -1131,6 +1214,7 @@ def make_config_check(test_data: TestData) -> list[TestChunk]:
         ("misaligned", _misaligned),
         ("counters", _counters),
         ("extensions", _extensions),
+        ("extensions_dut", _dut_only),
         ("vector", _vector),
         ("cache", _cache),
         ("hypervisor", _hypervisor),

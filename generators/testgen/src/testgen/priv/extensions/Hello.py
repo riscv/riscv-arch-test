@@ -135,7 +135,7 @@ def _interrupts(test_data: TestData) -> list[str]:
         lines.extend(
             [
                 test_data.add_testcase(f"rvtest_set_{kind.lower()}_int", "cp_interrupts", _CG),
-                f"#ifdef {guard}",
+                f"#if defined({guard}) && defined(STANDARD_SM_SUPPORTED)",
                 f"LI(x{reg}, {bit})",
                 f"csrw mie, x{reg}    # enable only this interrupt",
                 "csrsi mstatus, 8    # mstatus.MIE = 1",
@@ -163,7 +163,7 @@ def _timer(test_data: TestData) -> list[str]:
     lines = [
         comment_banner("Hello: timer", "Raise the timer interrupt through mtimecmp"),
         test_data.add_testcase("mtimecmp", "cp_timer", _CG),
-        "#ifdef UDB_MTI_INTR_IMPL",
+        "#if defined(UDB_MTI_INTR_IMPL) && defined(STANDARD_SM_SUPPORTED)",
         f"LI(x{reg}, MIP_MTIP)",
         f"csrw mie, x{reg}    # enable only the timer interrupt",
         "csrsi mstatus, 8    # mstatus.MIE = 1",

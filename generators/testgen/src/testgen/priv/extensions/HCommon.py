@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 from testgen.asm.csr import csr_access_test, csr_walk_test, gen_csr_read_sigupd, gen_csr_write_sigupd
 from testgen.asm.helpers import comment_banner, gated, write_sigupd
+from testgen.constants import STANDARD_INTERRUPT_BITS
 from testgen.data.random import random_int
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
@@ -130,7 +131,7 @@ H_HS_CSRS = [
     HCsr("hvip", VS_INTERRUPTS),
     HCsr("htinst", zero=True),
     HCsr("hgatp", zero=True),
-    HCsr("htimedelta", gate="defined(ZICNTR_SUPPORTED)"),
+    HCsr("htimedelta", gate="defined(UDB_TIME_CSR_IMPLEMENTED)"),
     # RV32-only high halves
     HCsr(
         "hedelegh",
@@ -140,16 +141,16 @@ H_HS_CSRS = [
         setup=P1P13_ON,
         restore=P1P13_OFF,
     ),
-    HCsr("htimedeltah", gate="__riscv_xlen == 32 && defined(ZICNTR_SUPPORTED)"),
+    HCsr("htimedeltah", gate="__riscv_xlen == 32 && defined(UDB_TIME_CSR_IMPLEMENTED)"),
     HCsr("henvcfgh", HENVCFG_MASK >> 32, masked=True, gate="__riscv_xlen == 32"),
 ]
 
 # vscause is WLRL, so it is written only with legal values (cp_vscause_write_*)
 H_VS_CSRS = [
     HCsr("vsstatus", S_SSTATUS_MASK),
-    HCsr("vsie", 0xFFFF, setup=HIDELEG_ON, restore=HIDELEG_OFF),
+    HCsr("vsie", STANDARD_INTERRUPT_BITS, setup=HIDELEG_ON, restore=HIDELEG_OFF),
     HCsr("vstval", vaddr=True),
-    HCsr("vsip", 0xFFFF, setup=HIDELEG_ON, restore=HIDELEG_OFF),
+    HCsr("vsip", STANDARD_INTERRUPT_BITS, setup=HIDELEG_ON, restore=HIDELEG_OFF),
     HCsr("vstvec", 0b10),  # as stvec: legal BASE values are implementation-defined
     HCsr("vsscratch"),
     HCsr("vsepc", vaddr=True),

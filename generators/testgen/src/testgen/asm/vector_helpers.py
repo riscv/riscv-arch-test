@@ -867,7 +867,10 @@ def prep_vstart(
 
 
 def scalar_index_safety(index_reg: int, params: InstructionParams) -> list[str]:
-    """Reduce a scalar index or offset in x{index_reg} to [0, 2*VLMAX), so about half the values are in range."""
+    """Reduce a scalar index or offset in x{index_reg} to [0, 2*VLMAX), so about half the values are in range.
+
+    Clobbers vtype, vl and x{temp_reg}: the caller must set the test vtype afterward.
+    """
     assert params.lmul is not None, "LMUL must be set for vector instructions"
     assert params.sew is not None, "SEW must be set for vector instructions"
     assert params.temp_reg is not None, "temp_reg must be set for vector instructions"

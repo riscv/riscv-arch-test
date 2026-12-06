@@ -214,11 +214,15 @@ def format_vvi_like_type(
     vs2_at_vlmax = "vs2" in vector_data.vlmax_regs
     vs2_vl = "vlmax" if vs2_at_vlmax else params.vl
 
-    to_load = [VectorLoad(reg="vs2", widen="vs2" in widen, vl=vs2_vl, egs=egs)]
-    # In the base suite, a vd that overlaps a vs2 loaded at VLMAX takes vs2's data; loading vd at vl afterward would
-    # overwrite vs2's first elements
-    if not (params.vector_suite == "base" and vs2_at_vlmax and params.vd == params.vs2):
-        to_load.insert(0, VectorLoad(reg="vd", widen="vd" in widen, vl=vd_vl, no_fractional_load=True, egs=egs))
+    # A vd that shares a register with a vs2 loaded at VLMAX takes vs2's data: loading vd's own data would overwrite it,
+    # so only fill the whole register with 0xd first, as the tail check needs where vs2's load covers part of it
+    vd_shares_vs2 = params.vd == params.vs2 and vs2_at_vlmax
+    to_load = [
+        VectorLoad(
+            reg="vd", widen="vd" in widen, vl=vd_vl, no_fractional_load=True, only_setup_tail=vd_shares_vs2, egs=egs
+        ),
+        VectorLoad(reg="vs2", widen="vs2" in widen, vl=vs2_vl, egs=egs),
+    ]
 
     load_code, random_vl_reg = load_vec_regs(to_load, params, test_data)
     setup.extend(load_code)

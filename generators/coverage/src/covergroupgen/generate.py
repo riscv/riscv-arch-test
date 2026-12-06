@@ -195,6 +195,7 @@ _TYPE_OPERANDS: dict[str, tuple[bool, bool, bool]] = {
     "MM": (True, False, True),
     "VVVP": (True, True, True),
     "VVXP": (True, False, True),
+    "VVXP_SLIDE1": (True, False, True),
     "VVIP": (True, False, True),
     "VEXT": (True, False, True),
     "VMVR": (True, False, True),

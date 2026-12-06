@@ -17,7 +17,7 @@ from testgen.data.random import random_int
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase, get_instruction_type_config
-from testgen.instructions.vector_params import generate_random_vector_params
+from testgen.instructions.vector_params import generate_random_vector_params, vlmax_label_length
 
 _KNOWN_REGS = ["vs3", "vs2", "vs1", "vd"]
 
@@ -107,17 +107,16 @@ def make_cross_edges(instr_name: str, instr_type: str, coverpoint: str, test_dat
         case _:
             raise ValueError(f"Unknown coverpoint variant: {coverpoint}")
 
-    # Any gather index in vs1 is legal, so keep its edge values instead of reducing them to [0, 2*VLMAX)
-    vector_data = get_instruction_type_config(instr_type).vector_data
-    if "vs1" in (r1_name, r2_name) and vector_data is not None and vector_data.index_register == "vs1":
-        ignore_vector_safety = True
-
     test_chunks = []
     for r1_edge in edges1:
-        r1_label = make_and_register_edge_label(r1_name, r1_edge, suffix1, test_data)
+        r1_label = make_and_register_edge_label(
+            r1_name, r1_edge, suffix1, test_data, vlmax_label_length(instr_type, r1_name, lmul, sew)
+        )
 
         for r2_edge in edges2:
-            r2_label = make_and_register_edge_label(r2_name, r2_edge, suffix2, test_data)
+            r2_label = make_and_register_edge_label(
+                r2_name, r2_edge, suffix2, test_data, vlmax_label_length(instr_type, r2_name, lmul, sew)
+            )
 
             params = generate_random_vector_params(
                 test_data,
@@ -157,17 +156,13 @@ def make_vs2_rs1_edges(instr_name: str, instr_type: str, coverpoint: str, test_d
 
     test_chunks = []
     for vs2_edge in vs2_edges:
-        vs2_label = make_and_register_edge_label("vs2", vs2_edge, suffix, test_data)
+        vs2_label = make_and_register_edge_label(
+            "vs2", vs2_edge, suffix, test_data, vlmax_label_length(instr_type, "vs2", 1, sew)
+        )
 
         for rs1_edge in rs1_edges:
             params = generate_random_vector_params(
-                test_data,
-                instr_name,
-                instr_type,
-                lmul=1,
-                rs1val=rs1_edge,
-                vs2_val_pointer=vs2_label,
-                ignore_vector_safety=True,  # keep the edge value exact even where rs1 is an index or offset
+                test_data, instr_name, instr_type, lmul=1, rs1val=rs1_edge, vs2_val_pointer=vs2_label
             )
             desc = f"{coverpoint} (vs2={vs2_edge}, rs1={rs1_edge})"
             bin_name = f"cp_vs2_rs1_edges_b{vs2_edge}_{rs1_edge}"
@@ -200,7 +195,9 @@ def make_vs2_imm_edges(instr_name: str, instr_type: str, coverpoint: str, test_d
 
     test_chunks = []
     for vs2_edge in vs2_edges:
-        vs2_label = make_and_register_edge_label("vs2", vs2_edge, suffix, test_data)
+        vs2_label = make_and_register_edge_label(
+            "vs2", vs2_edge, suffix, test_data, vlmax_label_length(instr_type, "vs2", 1, sew)
+        )
 
         for imm in imm_edges:
             params = generate_random_vector_params(

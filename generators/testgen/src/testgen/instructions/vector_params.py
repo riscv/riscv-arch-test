@@ -388,6 +388,13 @@ def has_invalid_overlap(
     return register_overlap
 
 
+def vlmax_label_length(instr_type: str, register: str, lmul: float, sew: int) -> int | None:
+    """Return the elements a data label for register must hold if the instruction type loads it at VLMAX, else None."""
+    vector_data = get_instruction_type_config(instr_type).vector_data
+    assert vector_data is not None, f"Vector Data must be provided for vector instruction type {instr_type}"
+    return math.ceil(VLEN_MAX * lmul / sew) if register in vector_data.vlmax_regs else None
+
+
 def generate_random_vector_params(
     test_data: TestData,
     instruction: str,
@@ -434,6 +441,11 @@ def generate_random_vector_params(
     assert instr_type_config.vector_data is not None, (
         f"Vector Data must be provided for vector instruction type {instr_type}"
     )
+    # Any gather index or slide offset is legal, so one the caller fixes (an edge value) stays exact. Load and store
+    # indexes (vs2) keep their safety, which keeps the addresses in range.
+    preset_index = {"vs1": preset_params.vs1_val_pointer, "rs1": preset_params.rs1val}
+    if preset_index.get(instr_type_config.vector_data.index_register or "") is not None:
+        preset_params.ignore_vector_safety = True
     if masked and not instr_type_config.vector_data.maskable:
         raise ValueError(f"vector instruction type {instr_type} is not maskable")
     info = parse_vector_instruction_info(instruction, instr_type)
@@ -520,49 +532,34 @@ def generate_random_vector_params(
         if not register.startswith("v"):
             continue
 
-        # Base-suite labels hold the elements the instruction reads: those below vl (at least one element group), or a
-        # whole register group for a source loaded at VLMAX (and vs1 when it shares that source's register).
-        vlmax_regs = instr_type_config.vector_data.vlmax_regs
-        loaded_at_vlmax = register in vlmax_regs or (
-            register == "vs1" and "vs2" in vlmax_regs and params.vs1 == params.vs2
-        )
-        vlmax_count = math.ceil(VLEN_MAX * lmul / sew)
+        # A source loaded at VLMAX reads a whole register group in every suite, so its label holds one, as in the
+        # length suite.  Other base-suite labels hold the elements below vl (at least one element group).
+        vlmax_count = vlmax_label_length(instr_type, register, lmul, sew)
         preset_label = params_dict[f"{register}_val_pointer"]
 
-        if preset_label is None:
-            eew = int(sew * info.get_size_multiplier(register, sew, instr_type_config.vector_data))
-            if suite == "base" and loaded_at_vlmax and not instr_type_config.vector_data.random_element_generator:
-                # Base-suite sources loaded at VLMAX share one random register group, so each test does not repeat it
-                label = f"vlmax_random_e{eew}_n{vlmax_count}"
-                setattr(params, f"{register}_val_pointer", label)
-                if label not in test_data.vector_labels:
-                    test_data.register_vector_data(label, eew, random_elements=vlmax_count)
-                continue
+        if preset_label is not None:
+            preset_elements, preset_eew = test_data.vector_labels[preset_label]
+            if vlmax_count is not None and len(preset_elements) * preset_eew < vlmax_count * sew:
+                raise ValueError(
+                    f"{instruction} loads {register} at VLMAX, so label {preset_label} must hold "
+                    f"{vlmax_count} {sew}-bit elements"
+                )
+            continue
 
-            # Set the label
-            label = f"{register}_random_{suite}_{test_count:03d}"
-            setattr(params, f"{register}_val_pointer", label)  # params.register_val_pointer = label
+        eew = int(sew * info.get_size_multiplier(register, sew, instr_type_config.vector_data))
+        label = f"{register}_random_{suite}_{test_count:03d}"
+        setattr(params, f"{register}_val_pointer", label)  # params.register_val_pointer = label
 
-            # Register the label
-            egs = instr_type_config.vector_data.egs
-            if suite != "base" or loaded_at_vlmax:
-                element_count = vlmax_count
-            else:
-                element_count = max(params.vl, egs) if isinstance(params.vl, int) else egs
-            if instr_type_config.vector_data.random_element_generator:
-                elements = instr_type_config.vector_data.random_element_generator(element_count, eew, register)
-                test_data.register_vector_data(label, eew, elements=elements)
-            else:
-                test_data.register_vector_data(label, eew, random_elements=element_count)
-        elif loaded_at_vlmax and len(test_data.vector_labels[preset_label][0]) < vlmax_count:
-            # Pad a short preset label, such as an edge value, with random elements up to VLMAX, so every element the
-            # instruction can read holds distinct data
-            elements, eew = test_data.vector_labels[preset_label]
-            label = f"{preset_label}_vlmax_n{vlmax_count}"
-            if label not in test_data.vector_labels:
-                padding = [random_int(eew) for _ in range(vlmax_count - len(elements))]
-                test_data.register_vector_data(label, eew, elements=[*elements, *padding])
-            setattr(params, f"{register}_val_pointer", label)
+        egs = instr_type_config.vector_data.egs
+        if suite != "base" or vlmax_count is not None:
+            element_count = math.ceil(VLEN_MAX * lmul / sew)
+        else:
+            element_count = max(params.vl, egs) if isinstance(params.vl, int) else egs
+        if instr_type_config.vector_data.random_element_generator:
+            elements = instr_type_config.vector_data.random_element_generator(element_count, eew, register)
+            test_data.register_vector_data(label, eew, elements=elements)
+        else:
+            test_data.register_vector_data(label, eew, random_elements=element_count)
 
     # immediate handling
     if instr_type_config.required_params and params.immval is None and "immval" in instr_type_config.required_params:

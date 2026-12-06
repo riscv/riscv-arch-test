@@ -2708,6 +2708,11 @@ common_\__MODE__\()int_handler:
         // alias of hvip.VSSIP.
         csrrc   T3, CSR_XIP, T3                      // read xIP, then attempt to clear pending bit
   .endif
+  .ifc \__MODE__ , M
+        // Record only the standard interrupt bits 15:0 of mip; bits 16 and up are for platform use
+        slli    T3, T3, __riscv_xlen-16
+        srli    T3, T3, __riscv_xlen-16
+  .endif
 
 sv_\__MODE__\()ip:
         TRAP_SIGUPD(T4, T3, 2, sv_\__MODE__\()ip, sv_\__MODE__\()ip_str, \__MODE__\()trap_mismatch) // write word 2: xIP

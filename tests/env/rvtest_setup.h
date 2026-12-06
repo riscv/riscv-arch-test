@@ -1551,9 +1551,10 @@
         csrw mseccfg, zero
       #endif
 
-      // Sail does not model Smrnmi yet, so only the self-checking build for a DUT writes mnstatus.  The signature
-      // build keeps SMRNMI_SUPPORTED, so tests that depend on it assemble the same code in both builds.
-      #if defined(SMRNMI_SUPPORTED) && defined(RVTEST_SELFCHECK)
+      // Sail does not model Smrnmi yet, so only the build that runs on the DUT writes mnstatus; the signature and
+      // coverage builds run on Sail (RVTEST_SAIL_MACROS).  They keep SMRNMI_SUPPORTED, so tests that depend on it
+      // assemble the same code in every build.
+      #if defined(SMRNMI_SUPPORTED) && !defined(RVTEST_SAIL_MACROS)
         // Smrnmi resets with mnstatus.NMIE=0. With NMIE clear, M-mode exceptions
         // are routed to the RNMI exception vector instead of mtvec. Enable NMIE
         // so T-SBI ecalls and other M-mode traps use the normal handler.

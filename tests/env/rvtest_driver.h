@@ -6,8 +6,9 @@
 // (boot, console output, halting, raising or clearing an interrupt) it calls one
 // of the global symbols below. rvmodel_driver.S expands RVTEST_DRIVER_CODE once
 // per config, either against the DUT's rvmodel_macros.h (the DUT's librvmodel.a)
-// or against sail_macros.h (the reference model's driver, which produces the
-// expected signature). The test object is the same in both cases.
+// or against sail_macros.h (the reference model's driver). The reference driver is
+// linked with the signature build of each test, which produces the expected
+// signature; the DUT's driver is linked with the certified object.
 //
 // All code goes in .text.rvmodel and RVMODEL_DATA_SECTION in .tohost. The linker
 // script places both after .data, so a driver of any size cannot move a

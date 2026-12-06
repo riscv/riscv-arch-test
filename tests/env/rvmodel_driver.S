@@ -8,7 +8,10 @@
 //   reference driver: without RVTEST_SELFCHECK. sail_macros.h supplies the macros, and the
 //                     result is linked into the ELFs the reference model runs to produce
 //                     the expected signature.
-// The test object itself is identical for both and never sees rvmodel_macros.h.
+// The two drivers are linked with different builds of the same test source: the reference
+// model runs a signature build, which uses sail_macros.h and the reference model's device
+// addresses, and the DUT runs the certified object, which has the expected signature built
+// in. Neither build sees rvmodel_macros.h.
 
 #define RVTEST_DRIVER
 #define RVTEST_NOSIG

@@ -8,7 +8,7 @@ The ACT4 Framework requires a UDB configuration file specifying the extensions a
 
 RISC-V is highly configurable, such as whether misaligned accesses are allowed or how many PMP registers are implemented. Therefore, the expected results of the tests differ based on the configuration of the DUT. The ACT4 Framework selects the appropriate tests to compile based on the capabilities of the DUT. It then uses the [RISC-V Sail reference model](https://github.com/riscv/sail-riscv), configured to match the DUT, to compute the expected results of each test.
 
-The build is driver-based. Each test is assembled into a _certified object_ with its expected results built in, and without ever seeing `rvmodel_macros.h`. The DUT's macros are assembled separately into a small _driver library_, and each certified object is linked with it to form the final self-checking ELF. The reference model runs the same certified code, linked with its own driver. The objects therefore depend only on the configuration, and a DUT owner can be handed them as a [certification kit](#certification-kits) and link them against private macros that never leave their machine.
+The build is driver-based. Each test is assembled into a _certified object_ with its expected results built in, and without ever seeing `rvmodel_macros.h`. The DUT's macros are assembled separately into a small _driver library_, and each certified object is linked with it to form the final self-checking ELF. The reference model runs a signature build of the same test source, linked with its own driver, to produce those expected results. The objects therefore depend only on the configuration, and a DUT owner can be handed them as a [certification kit](#certification-kits) and link them against private macros that never leave their machine.
 
 The Architectural Certification Tests are described in full detail in the [Certification Test Plan](https://riscv.github.io/riscv-arch-test/ctp.html) (CTP). The ACT4 Framework principles of operation are detailed in [LINK COMING SOON]. For details on adding more tests and coverpoints, see the [ACT Developer's Guide](./docs/DeveloperGuide.md). Learn more about [RVA23 Certification Testing](./docs/RVA23Cert.md).
 
@@ -416,7 +416,7 @@ A certification kit lets a DUT owner run the tests without sharing `rvmodel_macr
 CONFIG_FILES=<config_directory>/test_config.yaml make kit
 ```
 
-This writes `$KIT_DIR/<config_directory_name>/`, containing the certified objects (also bundled per suite under `lib/`), the driver source `rvmodel_driver.S` and the env headers it needs, the config's linker script as `link.ld`, a `manifest.json` with a SHA-256 for every object and expected signature, and `build_kit.sh`. Every object in a kit carries a random kit id.
+This writes `$KIT_DIR/<config_directory_name>/`, containing the certified objects (also bundled per suite under `lib/`), the driver source `rvmodel_driver.S` and the env headers it needs, the config's linker script as `link.ld`, a `manifest.json` with a SHA-256 for every object, expected signature and build file, a `checksums.sha256` that covers every file, and `build_kit.sh`, which needs only bash, `sha256sum` and the compiler. Every object in a kit carries the kit's id. `act-package` prints the manifest's own SHA-256; record it.
 
 The DUT owner then assembles the driver against their macros and links every object with it:
 
@@ -430,8 +430,10 @@ Each test prints the digest of the expected results it checked against and the k
 uv run act-verify-logs <kit>/manifest.json <returned logs dir> --kit-dir <kit>
 ```
 
-This reports any test that failed, did not run, or ran against different expected results, and any log that does not carry this kit's id.
-With `--kit-dir` it first re-hashes the manifest, the archives and every object against the digests the kit records. Each check names what it compares with what (the log, the manifest field, the file) and prints sample rows with both values; `--details` lists every test.
+This reports any test that failed, did not run, printed no signature digest, or ran against different expected results, and any log that does not carry this kit's id. A log may hold one test or the output of several, in the order they ran. Use the manifest you kept, or pass `--manifest-sha256 <digest>` with the digest recorded when the kit was built.
+With `--kit-dir` it first re-hashes the build files, the archives and every object against the digests in the manifest.
+
+These checks are bookkeeping. The kit id and the signature digests can be read from the kit, so a matching log shows which kit and which expected results it refers to, not that the run was genuine. Each check names what it compares with what (the log, the manifest field, the file) and prints sample rows with both values; `--details` lists every test.
 
 ### Running Certification Tests
 
@@ -439,7 +441,7 @@ All ELFs produced in the `$WORKDIR/<config_name>/elfs` directory must be run on 
 
 When bringing up a new DUT environment, build and run the `Hello` suite first (`EXTENSIONS=Hello`). Its nine tests each check one layer of what the environment provides, in dependency order: boot and I/O, the signature mechanism, trap entry and return, privilege transitions, the machine and supervisor software and external interrupt macros, the timer, the access-fault address, the Sscofpmf event code, and the guest external interrupt macros. The first one that fails names the layer to fix.
 
-Then run the `ConfigCheck` suite (`EXTENSIONS=ConfigCheck`) to check that the DUT matches its UDB config. Each testcase reads one value the config describes from the hart and compares it with the value the config implies. Its files cover misa; the mtvec and stvec modes and alignments; the delegatable medeleg and mideleg bits; what mtval reports for illegal instructions, breakpoints, misaligned accesses and access faults; the PMP entries, granularity and physical address width; the satp modes and ASID width; misaligned load/store support; the counter-enable and counter-inhibit bits; one instruction, CSR or `menvcfg` field per listed extension; VLEN, ELEN and the vector extensions; the cache block size; GEILEN, VMID width and the hgatp modes; the number of triggers; the pointer-masking lengths; and the Ssqosid ID widths. A mismatch prints the testcase, named after the UDB parameter or extension, with both values:
+Then run the `ConfigCheck` suite (`EXTENSIONS=ConfigCheck`) to check that the DUT matches its UDB config. Each testcase reads one value the config describes from the hart and compares it with the value the config implies. Its files cover misa; the mtvec and stvec modes and alignments; the delegatable medeleg and mideleg bits; what mtval reports for illegal instructions, breakpoints, misaligned accesses and access faults; the usable PMP entries and PMP granularity; the satp modes and ASID width; misaligned load/store support; the counter-enable and counter-inhibit bits; one instruction, CSR or `menvcfg` field per listed extension (on the DUT only for extensions the reference model lacks); VLEN, ELEN and the vector extensions; the cache block size; GEILEN, VMID width and the hgatp modes; the number of triggers; the pointer-masking lengths; and the Ssqosid ID widths. A mismatch prints the testcase, named after the UDB parameter or extension, with both values:
 
 ```
 RVCP-CONFIG: mismatch "test: 19; cg: ConfigCheck_cg; cp: cp_pmp; bin: PMP_GRANULARITY"

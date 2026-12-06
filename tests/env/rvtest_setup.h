@@ -296,9 +296,9 @@
     #define RVCP_SIG_DIGEST "reference-build"
   #endif
   // Kit identity, stamped in by act-package. The signature digest above is derived
-  // from the test sources, so a rebuilt test reproduces it; the kit id is random and
-  // only the certifying authority holds it, so it is what ties a log to the objects
-  // that were actually shipped. Both lines come out of one string and one call, so
+  // from the test sources, so a rebuilt test reproduces it; the kit id is random, so a
+  // rebuilt test or a log from another kit does not carry it. It names the kit and is
+  // not a secret: it is in the kit's manifest. Both lines come out of one string and one call, so
   // this costs no extra instructions. Objects built by a plain `make` are unstamped.
   #ifndef RVCP_KIT_ID
     #define RVCP_KIT_ID "not-a-kit-build"

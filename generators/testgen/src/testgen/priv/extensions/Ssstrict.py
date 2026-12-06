@@ -92,8 +92,14 @@ SAIL_GAP_ENCODINGS: tuple[tuple[str, str], ...] = (
     # Zilsd: ld and sd on RV32
     ("XXXXXXXXXXXXXXXXX011XXXXX0000011", "defined(ZILSD_SUPPORTED) && __riscv_xlen == 32"),
     ("XXXXXXXXXXXXXXXXX011XXXXX0100011", "defined(ZILSD_SUPPORTED) && __riscv_xlen == 32"),
-    # Zalasr: l{b,h,w,d}.aq (funct5 00110) and s{b,h,w,d}.rl (funct5 00111)
-    ("0011XXXXXXXXXXXXX0XXXXXXX0101111", "defined(ZALASR_SUPPORTED)"),
+    # Zalasr: l{b,h,w}.aq[rl] (funct5 00110, aq = 1, rs2 = 0) and s{b,h,w}.[aq]rl (funct5 00111, rl = 1, rd = 0);
+    # l{d}.aq[rl] and s{d}.[aq]rl only on RV64.  Other encodings in these funct5 values stay reserved.
+    ("001101X00000XXXXX00XXXXXX0101111", "defined(ZALASR_SUPPORTED)"),
+    ("001101X00000XXXXX010XXXXX0101111", "defined(ZALASR_SUPPORTED)"),
+    ("001101X00000XXXXX011XXXXX0101111", "defined(ZALASR_SUPPORTED) && __riscv_xlen == 64"),
+    ("00111X1XXXXXXXXXX00X000000101111", "defined(ZALASR_SUPPORTED)"),
+    ("00111X1XXXXXXXXXX010000000101111", "defined(ZALASR_SUPPORTED)"),
+    ("00111X1XXXXXXXXXX011000000101111", "defined(ZALASR_SUPPORTED) && __riscv_xlen == 64"),
     # Smctr/Ssctr: sctrclr
     ("00010000010000000000000001110011", "defined(SMCTR_SUPPORTED) || defined(SSCTR_SUPPORTED)"),
     # Smrnmi: mnret

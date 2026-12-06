@@ -16,8 +16,13 @@ is reported as loudly as a failure - it's the easy way to hide one.
 The output names what each check compares with what: which log, which manifest
 field, which file in the kit, and both values. --details lists every test.
 
+A log may hold one test or several: the signature and kit lines that follow a
+summary line belong to that test.
+
 This checks bookkeeping, not honesty: the applicant runs the ELFs and supplies
-rvmodel_halt_pass, so it can't prove the logs are genuine.
+rvmodel_halt_pass, and the kit id and signature digests are readable in the kit, so
+it can't prove the logs are genuine. It catches a dropped, failed or rebuilt test and
+a log from another kit.
 """
 
 from __future__ import annotations
@@ -37,12 +42,14 @@ from rich.markup import escape
 
 # Annotated/typer imported at module scope: Typer resolves CLI annotations at runtime.
 
-# The summary line run_tests.py emits, same regex it parses.
-_SUMMARY_RE = re.compile(r'RVCP-SUMMARY: TEST (PASSED|FAILED|SIGRUN) - Test File "([^"]*)"')
-# Provenance line the test prints on the pass path: which signature set it checked against.
-_SIGDIGEST_RE = re.compile(r"RVCP-SIGNATURES: results verified against sha256=([0-9a-f]{64})")
-# Kit identity stamped into the object by act-package, printed next to the digest.
-_KIT_RE = re.compile(r"RVCP-KIT: id=(\S+) built=(\S+)")
+# The lines a test prints, in the order they appear in a log: the summary line run_tests.py
+# parses; on the pass path, which signature set the test checked against; and the kit
+# identity act-package stamped into the object.
+_EVENT_RE = re.compile(
+    r'RVCP-SUMMARY: TEST (?P<outcome>PASSED|FAILED|SIGRUN) - Test File "(?P<file>[^"]*)"'
+    r"|RVCP-SIGNATURES: results verified against sha256=(?P<digest>[0-9a-f]{64})"
+    r"|RVCP-KIT: id=(?P<kit_id>\S+) built=(?P<kit_built>\S+)"
+)
 
 # Passing rows shown per check without --details.
 _SAMPLES = 3
@@ -73,6 +80,7 @@ class LogReport:
     sigrun: list[str] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)  # certified but no result returned
     sig_mismatch: list[str] = field(default_factory=list)  # log's signature digest != manifest
+    sig_missing: list[str] = field(default_factory=list)  # passed, but printed no signature digest
     sig_verified: int = 0
     kit_verified: int = 0
     kit_missing: list[str] = field(default_factory=list)  # log carries no kit stamp
@@ -90,6 +98,7 @@ class LogReport:
             or self.unknown
             or self.duplicated
             or self.sig_mismatch
+            or self.sig_missing
             or self.kit_missing
             or self.kit_mismatch
         )
@@ -107,6 +116,7 @@ class LogReport:
             ("unknown", self.unknown),
             ("duplicated", self.duplicated),
             ("signature-mismatch", self.sig_mismatch),
+            ("signature-missing", self.sig_missing),
             ("kit-stamp-missing", self.kit_missing),
             ("kit-stamp-mismatch", self.kit_mismatch),
         ):
@@ -146,17 +156,22 @@ def scan_logs(
             text = p.read_text(errors="replace")
         except OSError:
             continue
-        hits = _SUMMARY_RE.findall(text)
-        for outcome, test_file in hits:
-            found.setdefault(test_file, []).append(outcome)
-            sources.setdefault(test_file, p)
-        # The provenance line has no test name, so tie it to the test this log reports.
-        sig = _SIGDIGEST_RE.search(text)
-        if sig and len(hits) == 1:
-            digests[hits[0][1]] = sig.group(1)
-        kit = _KIT_RE.search(text)
-        if kit and len(hits) == 1:
-            stamps[hits[0][1]] = (kit.group(1), kit.group(2))
+        # A test prints its summary line first, then its signature digest and kit stamp,
+        # so those two belong to the summary before them. This also reads a log that
+        # holds several tests.
+        current = ""
+        for m in _EVENT_RE.finditer(text):
+            groups: dict[str, str | None] = m.groupdict()
+            if groups["file"] is not None:
+                current = groups["file"]
+                found.setdefault(current, []).append(str(groups["outcome"]))
+                sources.setdefault(current, p)
+            elif not current:
+                continue
+            elif groups["digest"] is not None:
+                digests.setdefault(current, groups["digest"])
+            else:
+                stamps.setdefault(current, (str(groups["kit_id"]), str(groups["kit_built"])))
     return found, digests, stamps, sources
 
 
@@ -198,8 +213,9 @@ def verify(manifest_file: Path, logs_dir: Path) -> LogReport:
         outcome = outcomes[0]
         rows[test_file].outcome = outcome
         {"PASSED": report.passed, "FAILED": report.failed, "SIGRUN": report.sigrun}[outcome].append(name)
-        # The kit stamp is what ties this log to the objects we shipped: the signature
-        # digest below is reproducible from the test sources, the random kit id is not.
+        # The kit stamp says which kit the log claims to come from. The signature digest
+        # below is reproducible from the test sources; the kit id is not, so it catches
+        # tests rebuilt from the repository and logs from another kit.
         if kit_id:
             got = stamps.get(test_file)
             if got is None:
@@ -210,8 +226,10 @@ def verify(manifest_file: Path, logs_dir: Path) -> LogReport:
                 report.kit_mismatch.append(f"{name} (log id {got[0][:12]}… built {got[1]})")
         # Cross-check the signatures the run says it validated against.
         expect_d, got_d = tests[test_file].get("signature_sha256"), digests.get(test_file)
-        if expect_d and got_d:
-            if expect_d == got_d:
+        if expect_d and outcome == "PASSED":
+            if got_d is None:
+                report.sig_missing.append(name)
+            elif expect_d == got_d:
                 report.sig_verified += 1
             else:
                 report.sig_mismatch.append(f"{name} (log {got_d[:12]}… != kit {expect_d[:12]}…)")
@@ -237,10 +255,12 @@ class FileCheck:
 
 
 def check_kit(manifest_file: Path, kit_dir: Path) -> list[FileCheck]:
-    """Re-hash the manifest, archives and objects of a kit against the digests recorded for them.
+    """Re-hash the files of a kit against the digests the manifest records for them.
 
-    Run before trusting a returned log set: results are only meaningful if they
-    came from the objects we certified.
+    Covers the objects, the archives and the files the DUT owner builds from (linker
+    script, driver source, headers, test list, build script). Run before trusting a
+    returned log set: results are only meaningful if they came from the objects we
+    certified. Use the authority's own manifest, or pass its recorded digest.
     """
     manifest = json.loads(manifest_file.read_text())
 
@@ -252,6 +272,8 @@ def check_kit(manifest_file: Path, kit_dir: Path) -> list[FileCheck]:
     if stamp.is_file():
         recorded = stamp.read_text().split()[0]
         checks.append(FileCheck("manifest.json", "MANIFEST.sha256", recorded, sha256(manifest_file)))
+    for f in manifest.get("files", []):
+        checks.append(FileCheck(f["file"], "manifest files[]", f["sha256"], sha256(kit_dir / f["file"])))
     for a in manifest.get("archives", []):
         checks.append(FileCheck(a["archive"], "manifest archives[]", a["sha256"], sha256(kit_dir / a["archive"])))
     for t in manifest.get("tests", []):
@@ -319,12 +341,28 @@ def main() -> None:
             Path | None,
             typer.Option("--kit-dir", file_okay=False, help="Kit directory, to re-verify file hashes"),
         ] = None,
+        manifest_sha256: Annotated[
+            str | None,
+            typer.Option(
+                "--manifest-sha256",
+                help="Digest of manifest.json recorded when the kit was built; the manifest must match it",
+            ),
+        ] = None,
         show: Annotated[int, typer.Option("--show", help="Max failing entries to list per check")] = 20,
         details: Annotated[bool, typer.Option("--details", help="List every test in every check")] = False,
     ) -> None:
         """Check returned certification logs against the kit manifest."""
         data = json.loads(manifest.read_text())
         _header(manifest, data, kit_dir, logs, len(log_files(logs)))
+        if manifest_sha256 is not None:
+            actual = hashlib.sha256(manifest.read_bytes()).hexdigest()
+            if actual != manifest_sha256.lower():
+                _out.print(
+                    f"[bold red]manifest.json is not the one recorded for this kit:[/] sha256 {actual}, "
+                    f"expected {manifest_sha256}"
+                )
+                raise typer.Exit(2)
+            _out.print(f"  manifest matches the recorded digest {_short(actual)}")
 
         _out.print("\n[bold]1/4  Kit integrity[/]: each file in the kit dir, re-hashed, against its digest in the kit")
         if kit_dir is None:
@@ -350,12 +388,13 @@ def main() -> None:
             if bad:
                 _out.print(f"[bold red]Kit integrity check FAILED: {len(bad)} of {len(checks)} files do not match.[/]")
                 raise typer.Exit(2)
+            n_files = sum(c.source == "manifest files[]" for c in checks)
             n_arch = sum(c.source == "manifest archives[]" for c in checks)
             n_obj = sum(c.source == "manifest tests[]" for c in checks)
             has_stamp = any(c.source == "MANIFEST.sha256" for c in checks)
             _out.print(
-                f"    [green]Kit integrity: all objects match the manifest[/] "
-                f"({'manifest digest, ' if has_stamp else ''}{n_arch} archives, {n_obj} objects)."
+                f"    [green]Kit integrity: all files match the manifest[/] "
+                f"({'manifest digest, ' if has_stamp else ''}{n_files} build files, {n_arch} archives, {n_obj} objects)."
             )
 
         report = verify(manifest, logs)
@@ -403,7 +442,10 @@ def main() -> None:
             details,
             show,
         )
-        _out.print(f"    {report.sig_verified} of {sum(1 for r in report.rows if r.sig_kit)} digests match")
+        _out.print(
+            f"    {report.sig_verified} of {sum(1 for r in report.rows if r.sig_kit)} digests match; "
+            f"{len(report.sig_missing)} passed without printing one"
+        )
 
         kit_id, kit_built = data.get("kit_id"), data.get("generated")
         _out.print("\n[bold]4/4  Kit stamp[/]: the RVCP-KIT line each test printed, against kit_id and generated")

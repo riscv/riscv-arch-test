@@ -16,11 +16,12 @@ headers, the config's linker script and a build script. The DUT owner assembles
 the driver against their rvmodel_macros.h and links it with the objects; their
 macros never leave their machine.
 
-Every object also carries a random kit id, so a returned log can be tied to the
-objects that were shipped (see act-verify-logs).
+Every object also carries the kit's id, so a returned log can be matched to the kit
+it claims to come from (see act-verify-logs).
 
-Not a tamper guard: the DUT owner runs the ELFs and owns rvmodel_halt_pass. The
-hashes prove which binaries were certified, not what ran.
+Not a tamper guard: the DUT owner runs the ELFs and owns rvmodel_halt_pass, and the
+kit id is readable in the manifest and in every object. The hashes say which binaries
+were certified, not what ran.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ import json
 import os
 import re
 import secrets
+import shlex
 import shutil
 import subprocess
 import sys
@@ -47,6 +49,7 @@ from act.certificate_tests import certificate_exists
 from act.config import Config, CoverageSimulator
 from act.parse_test_constraints import TestYamlHeaderError, generate_test_dict
 from act.select_tests import prepare_configs_and_select_tests
+from act.toolchain import Toolchain
 
 package_app = typer.Typer(context_settings={"help_option_names": ["-h", "--help"]})
 
@@ -55,9 +58,11 @@ package_app = typer.Typer(context_settings={"help_option_names": ["-h", "--help"
 class KitStamp:
     """Identity of one kit build, baked into every certified object.
 
-    ``kit_id`` is random, so it cannot be derived from the test sources: a log that
-    carries it can only have come from objects we shipped. ``built`` says which
-    shipment. Both are printed by every test and checked by act-verify-logs.
+    ``kit_id`` is random, so it is not derived from the test sources: a log from
+    another kit, or from tests rebuilt from the repository, does not carry it. ``built``
+    says which shipment. Both are printed by every test and checked by act-verify-logs.
+    The id is in the manifest and in every object, so it is not a secret and does not
+    show that a log is genuine.
     """
 
     kit_id: str
@@ -98,7 +103,7 @@ _BUILD_SCRIPT = """#!/bin/bash
 # You supply rvmodel_macros.h; nothing in it leaves your machine. This script
 # assembles the driver (rvmodel_driver.S) against it into librvmodel.a, then links
 # that with each certified test object in objects/, which already contain the
-# expected results.
+# expected results. It needs bash, sha256sum and the compiler; nothing else.
 #
 # Usage:  ./build_kit.sh <dir-containing-rvmodel_macros.h> [outdir]
 set -euo pipefail
@@ -109,61 +114,62 @@ KIT="$(cd "$(dirname "$0")" && pwd)"
 
 CC="${CC:-%(compiler)s}"
 AR="${AR:-%(ar)s}"
-XLEN=%(xlen)d
 
 [ -f "$DUT_INCLUDE/rvmodel_macros.h" ] || {
   echo "error: no rvmodel_macros.h in $DUT_INCLUDE" >&2; exit 1; }
+[ -s "$KIT/tests.tsv" ] || { echo "error: $KIT/tests.tsv is missing or empty" >&2; exit 1; }
 
 mkdir -p "$OUTDIR" "$OUTDIR/.work"
 
 echo "==> Verifying kit integrity"
-( cd "$KIT" && sha256sum -c checksums.sha256 --quiet ) && echo "    all objects and archives match the manifest"
+( cd "$KIT" && sha256sum -c checksums.sha256 --quiet ) || {
+  echo "error: kit files do not match checksums.sha256; nothing was built" >&2; exit 1; }
+echo "    every kit file matches checksums.sha256"
 
-# One driver per ABI the kit's tests use (lp64/ilp32, or the E-extension ABIs).
-build_driver() {
-  local mabi="$1" base="rv${XLEN}i"
-  case "$mabi" in *e) base="rv${XLEN}e" ;; esac
-  mkdir -p "$OUTDIR/.work/$mabi"
-  "$CC" -c -I"$DUT_INCLUDE" -I"$KIT/include" -O0 -g -mcmodel=medany -nostdlib \\
-        -march="${base}_zicsr_zifencei" -mabi="$mabi" -DXLEN=$XLEN -DTEST_FLEN=32 \\
-        -DRVTEST_SELFCHECK -o "$OUTDIR/.work/$mabi/rvmodel_driver.o" "$KIT/rvmodel_driver.S"
-  rm -f "$OUTDIR/.work/$mabi/librvmodel.a"
-  "$AR" rcs "$OUTDIR/.work/$mabi/librvmodel.a" "$OUTDIR/.work/$mabi/rvmodel_driver.o"
+# The compiler flags for each ABI, as the certification authority's build used them.
+flags_for() {
+  case "$1" in
+%(flags)s
+    *) echo "error: no compiler flags recorded for ABI $1" >&2; exit 1 ;;
+  esac
 }
 
 echo "==> Building your driver library (librvmodel.a) from your private macros"
 for mabi in %(mabis)s; do
-  build_driver "$mabi"
+  flags_for "$mabi"
+  mkdir -p "$OUTDIR/.work/$mabi"
+  "$CC" "${DRIVER_FLAGS[@]}" -DRVTEST_SELFCHECK -I"$DUT_INCLUDE" -I"$KIT/include" \\
+        -o "$OUTDIR/.work/$mabi/rvmodel_driver.o" "$KIT/rvmodel_driver.S"
+  rm -f "$OUTDIR/.work/$mabi/librvmodel.a"
+  "$AR" rcs "$OUTDIR/.work/$mabi/librvmodel.a" "$OUTDIR/.work/$mabi/rvmodel_driver.o"
   echo "    $OUTDIR/.work/$mabi/librvmodel.a"
 done
 
 echo "==> Linking certified tests against your driver"
-fail=0; n=0
+fail=0; n=0; total=0
+# tests.tsv: name, object, ABI, and the extra link flags of the reference ELF.
 while IFS=$'\\t' read -r name obj mabi ldflags; do
+  total=$((total+1))
   out="$OUTDIR/$(basename "$name").elf"
-  base="rv${XLEN}i"; case "$mabi" in *e) base="rv${XLEN}e" ;; esac
-  # shellcheck disable=SC2086  # ldflags: the reference ELF's link flags, one word each
-  if "$CC" -T"$KIT/link.ld" -nostdlib -mcmodel=medany -march="$base" -mabi="$mabi" $ldflags \\
-        -Wl,--no-warn-rwx-segments -o "$out" "$KIT/$obj" \\
+  flags_for "$mabi"
+  # shellcheck disable=SC2086  # ldflags: one word each
+  if "$CC" "${LINK_FLAGS[@]}" -T"$KIT/link.ld" $ldflags -o "$out" "$KIT/$obj" \\
         -L"$OUTDIR/.work/$mabi" -Wl,--whole-archive -lrvmodel -Wl,--no-whole-archive; then
     n=$((n+1))
   else
     echo "  FAILED: $name" >&2; fail=$((fail+1))
   fi
-done < <(python3 -c "
-import json
-m=json.load(open('$KIT/manifest.json'))
-for t in m['tests']:
-    print('\\t'.join([t['name'],t['object'],t['mabi'],' '.join(t.get('link_flags',[]))]))
-")
+done < "$KIT/tests.tsv"
 
 echo
-if [ $fail -eq 0 ]; then
-  echo "Built $n ELFs into $OUTDIR/"
-  echo "Run them on your DUT and return the logs."
-else
+if [ "$fail" -ne 0 ]; then
   echo "$fail link failure(s)" >&2; exit 1
 fi
+if [ "$n" -ne %(ntests)d ] || [ "$total" -ne %(ntests)d ]; then
+  echo "error: built $n ELFs, but the kit has %(ntests)d tests" >&2; exit 1
+fi
+echo "Built $n ELFs into $OUTDIR/"
+echo "Run them on your DUT and return the logs."
 """
 
 
@@ -213,7 +219,9 @@ macros. The driver turns them into these %(nsym)d symbols:
   against exactly this memory layout. Changing an address invalidates every test
   in the kit.
 * **Do not rebuild the objects in `objects/`.** They are the certified artifacts;
-  `manifest.json` records a SHA-256 for each one. Verify with:
+  `manifest.json` records a SHA-256 for each one, and `checksums.sha256` covers every
+  file in the kit. `build_kit.sh` checks them first and stops if one differs. Verify
+  by hand with:
 
       sha256sum -c checksums.sha256
 
@@ -222,8 +230,11 @@ macros. The driver turns them into these %(nsym)d symbols:
 
       RVCP-KIT: id=%(kit_id)s built=%(generated)s
 
-  A log without that line, or with a different id, did not come from this kit, and
-  the returned results will be rejected.
+  A log without that line, or with a different id, is not from this kit, and the
+  returned results will be rejected. The id identifies the kit; it is not a secret.
+
+* **Return one log per test, or one log holding the output of several tests in the
+  order they ran.** The two lines after each `RVCP-SUMMARY` line belong to that test.
 
 * **Do not edit `include/` or `rvmodel_driver.S`.** They must match the ones used to
   produce the expected results.
@@ -336,7 +347,43 @@ def _write_kit_files(
             {"archive": f"lib/{libname}", "suite": suite, "members": len(members), "sha256": _sha256(libpath)}
         )
 
+    # The test list for build_kit.sh, so the script needs no JSON parser.
+    (kit_dir / "tests.tsv").write_text(
+        "".join(f"{e['name']}\t{e['object']}\t{e['mabi']}\t{' '.join(e['link_flags'])}\n" for e in entries)
+    )
+
+    compiler_name = Path(str(config.compiler_exe)).name
+    (kit_dir / "build_kit.sh").write_text(
+        _BUILD_SCRIPT
+        % {
+            "compiler": compiler_name,
+            "ar": ar.name,
+            "flags": _abi_flags(config, xlen, sorted({t.mabi for t in tests})),
+            "mabis": " ".join(sorted({t.mabi for t in tests})),
+            "ntests": len(entries),
+        }
+    )
+    (kit_dir / "build_kit.sh").chmod(0o755)
+
     symbols = driver_symbols(tests_dir)
+    (kit_dir / "README.md").write_text(
+        _README
+        % {
+            "config": config.name,
+            "generated": stamp.built,
+            "kit_id": stamp.kit_id,
+            "act_version": _act_version(),
+            "nsym": len(symbols),
+            "symbols": "\n".join(f"  - `{s}`" for s in symbols),
+        }
+    )
+
+    # Everything the DUT owner builds from, besides the objects and archives.
+    support = sorted(
+        str(f.relative_to(kit_dir))
+        for f in [kit_dir / "link.ld", kit_dir / "rvmodel_driver.S", kit_dir / "tests.tsv", kit_dir / "build_kit.sh"]
+        + sorted(inc.iterdir())
+    )
     manifest = {
         "kit_version": 3,
         "config": config.name,
@@ -354,44 +401,63 @@ def _write_kit_files(
         "driver_symbols": symbols,
         "test_count": len(entries),
         "archive_count": len(archives),
+        "files": [{"file": f, "sha256": _sha256(kit_dir / f)} for f in support],
         "archives": archives,
         "tests": entries,
     }
     (kit_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
-    # Standalone checksum file so the customer can verify without parsing JSON
+    # One checksum line per kit file, so the DUT owner can verify without parsing JSON.
+    # These catch a damaged or edited kit; they are not a signature, since they ship with it.
     (kit_dir / "checksums.sha256").write_text(
-        "".join(f"{a['sha256']}  {a['archive']}\n" for a in archives)
-        + "".join(f"{e['sha256']}  {e['object']}\n" for e in entries)
+        "".join(
+            f"{_sha256(f)}  {f.relative_to(kit_dir)}\n"
+            for f in sorted(kit_dir.rglob("*"))
+            if f.is_file() and f.name not in ("checksums.sha256", "MANIFEST.sha256")
+        )
     )
-    # Sign the manifest itself: one digest that covers every object, archive and
-    # signature digest in the kit.
+    # The manifest's own digest. The authority records it when the kit is built and gives it
+    # to act-verify-logs, which is what makes the returned kit's manifest trustworthy.
     manifest_digest = _sha256(kit_dir / "manifest.json")
     (kit_dir / "MANIFEST.sha256").write_text(f"{manifest_digest}  manifest.json\n")
 
-    compiler_name = Path(str(config.compiler_exe)).name
-    (kit_dir / "build_kit.sh").write_text(
-        _BUILD_SCRIPT
-        % {
-            "compiler": compiler_name,
-            "ar": ar.name,
-            "xlen": xlen,
-            "mabis": " ".join(sorted({t.mabi for t in tests})),
-        }
-    )
-    (kit_dir / "build_kit.sh").chmod(0o755)
 
-    (kit_dir / "README.md").write_text(
-        _README
-        % {
-            "config": config.name,
-            "generated": manifest["generated"],
-            "kit_id": manifest["kit_id"],
-            "act_version": manifest["act_version"],
-            "nsym": len(symbols),
-            "symbols": "\n".join(f"  - `{s}`" for s in symbols),
-        }
-    )
+def _abi_flags(config: Config, xlen: int, mabis: list[str]) -> str:
+    """The `case` arms of build_kit.sh's flags_for: driver and link flags for each ABI.
+
+    They mirror gen_driver_tasks and the link step in build_plan.py, so the DUT owner's
+    driver and ELFs are built the way the reference ones were, for gcc and for clang.
+    """
+    toolchain = Toolchain(config.compiler_exe, config.compiler_type)
+    prefix = list(toolchain.compile_prefix(xlen)[1:])
+    arms = []
+    for mabi in mabis:
+        e_ext = mabi.endswith("e")
+        base = f"rv{xlen}{'e' if e_ext else 'i'}"
+        driver = [
+            *prefix,
+            "-c",
+            "-O0",
+            "-g",
+            "-mcmodel=medany",
+            "-nostdlib",
+            *toolchain.march_flags(xlen, f"{base}_zicsr_zifencei", assembly=True, e_ext=e_ext),
+            f"-mabi={mabi}",
+            f"-DXLEN={xlen}",
+            "-DTEST_FLEN=32",
+        ]
+        link = [
+            *prefix,
+            "-nostdlib",
+            "-mcmodel=medany",
+            *toolchain.march_flags(xlen, base, assembly=False),
+            f"-mabi={mabi}",
+        ]
+        arms.append(
+            f"    {mabi}) DRIVER_FLAGS=({' '.join(shlex.quote(f) for f in driver)})\n"
+            f"      LINK_FLAGS=({' '.join(shlex.quote(f) for f in link)}) ;;"
+        )
+    return "\n".join(arms)
 
 
 def _act_version() -> str:
@@ -525,6 +591,7 @@ def make_kit(
 
     rprint(f"[bold green]Kit complete:[/] {len(built)} certified objects in {kit_dir}")
     rprint(f"  manifest: {kit_dir / 'manifest.json'}")
+    rprint(f"  manifest sha256 (record it for act-verify-logs): {_sha256(kit_dir / 'manifest.json')}")
     rprint("  customer builds with: ./build_kit.sh <dir-with-rvmodel_macros.h>")
 
 

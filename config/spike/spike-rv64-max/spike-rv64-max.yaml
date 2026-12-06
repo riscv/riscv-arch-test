@@ -925,17 +925,3 @@ dut_environment:
   RVMODEL_HPM_COUNTER: 3
   RVMODEL_MHPMEVENT_VAL: 0
   STANDARD_SM_SUPPORTED: true
-
-# Sail settings UDB can't express, applied over the generated config. Each path
-# must already exist in sail_template.json.
-sail_overrides:
-  base.writable_fiom: false
-  extensions.V.vlen_exp: 7
-  memory.misaligned.allowed_within_exp: 12 # Spike/QEMU doubleword-boundary behaviour
-  platform.archid: 5
-  platform.reservation.require_exact_reservation_addr: true
-  platform.wfi_available_to_user_mode: false
-  # These two disagree with UDB (which lists both implemented). Pinned to keep
-  # current behaviour; no test needs either yet. Fix in Sail or the UDB config.
-  extensions.Ssqosid.supported: false
-  extensions.Svrsw60t59b.supported: false

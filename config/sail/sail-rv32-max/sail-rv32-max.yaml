@@ -805,8 +805,3 @@ dut_environment:
   # the event in every privilege mode and never traps.
   RVMODEL_MHPMEVENT_VAL: 1
   STANDARD_SM_SUPPORTED: true
-
-# Sail settings UDB can't express, applied over the generated config. Each path
-# must already exist in sail_template.json.
-sail_overrides:
-  extensions.V.max_index_eew_exp: 5

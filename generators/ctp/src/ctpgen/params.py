@@ -12,6 +12,7 @@ from typing import Any
 from ruamel.yaml import YAML
 
 from ctpgen import adoc
+from ctpgen.norm import strings
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,10 @@ def load_param_files(param_dir: Path, params: dict[str, UdbParam]) -> dict[Path,
     """The entries of each coverpoints/param file. Raise ValueError for names that are not UDB parameters."""
     yaml = YAML()
     files = {path: yaml.load(path)["parameter_definitions"] for path in sorted(param_dir.glob("*.yaml"))}
+    for path, entries in files.items():
+        for e in entries:
+            for field in ("coverpoint", "effect"):
+                strings(e[field], f"{path}: {e['name']}: {field}")
     unknown = [f"{path}: {e['name']}" for path, entries in files.items() for e in entries if e["name"] not in params]
     if unknown:
         raise ValueError("Not UDB parameters:\n  " + "\n  ".join(unknown))

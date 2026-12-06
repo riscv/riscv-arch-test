@@ -54,13 +54,20 @@ def load_rules(path: Path) -> dict[str, Rule]:
     return {r["name"]: Rule(r["name"], r["chapter_name"], r["text"]) for r in data["normative_rules"]}
 
 
+def strings(value: object, where: str) -> list[str]:
+    """Raise ValueError if value is not a list of strings."""
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        raise ValueError(f"{where}: expected a list of strings, not {value!r}")
+    return value
+
+
 def load_norm_file(path: Path) -> NormFile:
     data = YAML().load(path)
-    entries = [
-        NormEntry(item.get("names", [item.get("name")]), item["coverpoint"])
-        for item in data["normative_rule_definitions"] or []
-    ]
-    return NormFile(path, entries, data.get("untagged_upstream"))
+    entries = []
+    for item in data["normative_rule_definitions"] or []:
+        names = strings(item.get("names", [item.get("name")]), f"{path}: names")
+        entries.append(NormEntry(names, strings(item["coverpoint"], f"{path}: {names[0]}: coverpoint")))
+    return NormFile(path, entries, data.get("untagged_upstream") or None)
 
 
 def load_norm_files(norm_dir: Path, rules: dict[str, Rule]) -> list[NormFile]:

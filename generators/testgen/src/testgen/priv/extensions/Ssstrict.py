@@ -34,7 +34,7 @@ from testgen.constants import INDENT
 from testgen.data.registers import IntegerRegisterFile
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
-from testgen.priv.extensions.PrivCommon import unless_sail_gap
+from testgen.priv.extensions.PrivCommon import csr_existence_gate, unless_sail_gap
 from testgen.priv.registry import add_priv_test_generator
 
 # Number of CSR addresses per CSR-sweep chunk. Each CSR contributes 5 testcases
@@ -307,6 +307,7 @@ def _generate_csr_sweep_body(
     test_data: TestData,
     covergroup: str,
     csr_addresses: list[int],
+    priv_mode: str,
     chunk_preamble: list[str] | None = None,
     section_header: str | None = None,
 ) -> list[TestChunk]:
@@ -314,7 +315,9 @@ def _generate_csr_sweep_body(
 
     CSRs are batched CSRS_PER_CHUNK per chunk. `chunk_preamble` is prepended to
     every chunk so each is valid as the first body of a split file;
-    `section_header` is attached to the first chunk only.
+    `section_header` is attached to the first chunk only. A CSR whose existence
+    the config may leave open from priv_mode (csr_existence_gate) is swept only
+    where the config settles it.
     """
     test_chunks: list[TestChunk] = []
     for batch_start in range(0, len(csr_addresses), CSRS_PER_CHUNK):
@@ -335,24 +338,27 @@ def _generate_csr_sweep_body(
             lines.extend(
                 unless_sail_gap(
                     csr_addr,
-                    [
-                        f"# CSR {ih}",
-                        f"\t{test_data.add_testcase(f'csrr_{ih}', 'cp_csrr', covergroup)}",
-                        f"\tcsrr x{r1}, {ih}",  # save CSR value
-                        f"\tli x{r2}, -1",  # all-ones value
-                        f"\t{test_data.add_testcase(f'csrw_ones_{ih}', 'cp_csrw_edges', covergroup)}",
-                        f"\tcsrrw x{r3}, {ih}, x{r2}",  # write all-ones
-                        f"\t{test_data.add_testcase(f'csrw_zeros_{ih}', 'cp_csrw_edges', covergroup)}",
-                        f"\tcsrrw x{r3}, {ih}, x0",  # write all-zeros
-                        f"\t{test_data.add_testcase(f'csrrs_{ih}', 'cp_csrcs', covergroup)}",
-                        f"\tcsrrs x{r3}, {ih}, x{r2}",  # set all bits
-                        f"\t{test_data.add_testcase(f'csrrc_{ih}', 'cp_csrcs', covergroup)}",
-                        f"\tcsrrc x{r3}, {ih}, x{r2}",  # clear all bits
-                        f"\tcsrrw x{r3}, {ih}, x{r1}",  # restore
-                        "",
-                    ],
+                    gated(
+                        [
+                            f"# CSR {ih}",
+                            f"\t{test_data.add_testcase(f'csrr_{ih}', 'cp_csrr', covergroup)}",
+                            f"\tcsrr x{r1}, {ih}",  # save CSR value
+                            f"\tli x{r2}, -1",  # all-ones value
+                            f"\t{test_data.add_testcase(f'csrw_ones_{ih}', 'cp_csrw_edges', covergroup)}",
+                            f"\tcsrrw x{r3}, {ih}, x{r2}",  # write all-ones
+                            f"\t{test_data.add_testcase(f'csrw_zeros_{ih}', 'cp_csrw_edges', covergroup)}",
+                            f"\tcsrrw x{r3}, {ih}, x0",  # write all-zeros
+                            f"\t{test_data.add_testcase(f'csrrs_{ih}', 'cp_csrcs', covergroup)}",
+                            f"\tcsrrs x{r3}, {ih}, x{r2}",  # set all bits
+                            f"\t{test_data.add_testcase(f'csrrc_{ih}', 'cp_csrcs', covergroup)}",
+                            f"\tcsrrc x{r3}, {ih}, x{r2}",  # clear all bits
+                            f"\tcsrrw x{r3}, {ih}, x{r1}",  # restore
+                        ],
+                        csr_existence_gate(csr_addr, priv_mode),
+                    ),
                 )
             )
+            lines.append("")
             test_data.int_regs.return_registers([r1, r2, r3])
         _finalize_chunk(test_data, lines, test_chunks)
     return test_chunks
@@ -791,7 +797,7 @@ def _generate_csr_sweep(test_data: TestData, suite: str, priv_mode: str, csr_ski
         "suite's skip set (architecturally-known traps add no coverage).",
     )
     return _generate_csr_sweep_body(
-        test_data, covergroup, all_csrs, chunk_preamble=preamble, section_header=section_header
+        test_data, covergroup, all_csrs, priv_mode, chunk_preamble=preamble, section_header=section_header
     )
 
 

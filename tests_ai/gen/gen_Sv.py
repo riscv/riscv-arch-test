@@ -137,6 +137,8 @@ MUTANTS = {
     "pte_index_8bit": "only 8 bits of VPN index the leaf table (entry 256 aliases 0)",
     "pte_low_word_only": "reserved bits in the upper PTE word are ignored",
     "reserved_mode_written": "a reserved satp.MODE value is written",
+    "rs2_reserved_compared": "SFENCE.VMA compares rs2 bits SXLEN-1:ASIDMAX with the ASID (the stale translation "
+    "survives)",
     "rs2_unmasked": "SFENCE.VMA compares rs2 unmasked with the ASID (the stale translation survives)",
     "rsv_bit58_ignored": "PTE bit 58 is ignored",
     "rsw_faults": "RSW bits cause a page fault",
@@ -2684,19 +2686,15 @@ def gen_sfence() -> list[SvTest]:
     t = mk(
         "sfence_vma_rs2_bits",
         "When rs2!=x0, bits SXLEN-1:ASIDMAX of the value held in rs2 are reserved for future standard use. Until "
-        "their use is defined by a standard extension, they should be zeroed by software and ignored by current "
-        "implementations. Furthermore, if ASIDLEN<ASIDMAX, the implementation shall ignore bits "
+        "their use is defined by a standard extension, they should be zeroed by software and must be ignored by "
+        "current implementations. Furthermore, if ASIDLEN<ASIDMAX, the implementation shall ignore bits "
         "ASIDMAX-1:ASIDLEN of the value held in rs2.",
         stale_note + "satp.ASID = 1 (or 0 if ASIDLEN = 0); m = the implemented ASID bits (all-ones probe). A fence "
         "whose rs2 is compared unmasked would not match the current ASID and would leave the stale translation. "
-        'Ignoring bits ASIDMAX-1:ASIDLEN is required ("shall"); ignoring bits SXLEN-1:ASIDMAX is worded as a '
-        'recommendation ("should be zeroed by software and ignored by current implementations"), so with '
-        "those bits set the old translation is also accepted.",
+        "Both ranges must be ignored, so every case requires the new translation.",
         "For each rs2 = ASID | extra, with extra = the unimplemented bits ASIDMAX-1:ASIDLEN, the reserved bits "
         "SXLEN-1:ASIDMAX, and both (= ~m): change VA's non-global leaf to the next page (read: old or new), "
-        "SFENCE.VMA x0, rs2 and again with SFENCE.VMA VA, rs2: with only unimplemented bits set, the new page; "
-        "with reserved bits set, the new page or (by the recommendation's latitude) the old one, then the new "
-        "page after SFENCE.VMA x0, x0.",
+        "SFENCE.VMA x0, rs2 and again with SFENCE.VMA VA, rs2: the new page in every case.",
     )
 
     def rs2_body(xlen: int) -> None:
@@ -2730,15 +2728,8 @@ def gen_sfence() -> list[SvTest]:
                     t.emit("or x9, x9, x7  // ASID | extra")
                     t.emit(f"li x6, {hex(va)}")
                     t.emit(f"sfence.vma {'x0' if form == 'x0' else 'x6'}, x9")
-                    if extra == "unimplemented":
-                        exp = p[nxt] if MUT != "rs2_unmasked" else p[prev]
-                        s_load(t, va, exp, f"after SFENCE.VMA {form}, ASID|{extra} bits")
-                    else:
-                        # "should be ... ignored by current implementations": a recommendation, so a hart that
-                        # compares them may keep the stale translation
-                        s_load_any(t, va, [p[nxt], p[prev]], f"after SFENCE.VMA {form}, ASID|{extra} bits")
-                        t.emit(SFENCE)
-                        s_load(t, va, p[nxt], "after SFENCE.VMA x0, x0")
+                    stale = MUT == "rs2_unmasked" or (MUT == "rs2_reserved_compared" and extra != "unimplemented")
+                    s_load(t, va, p[prev] if stale else p[nxt], f"after SFENCE.VMA {form}, ASID|{extra} bits")
                     prev = nxt
 
         with_vm(t, xlen, inner)

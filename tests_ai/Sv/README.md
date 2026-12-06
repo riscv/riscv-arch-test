@@ -126,10 +126,11 @@ all of them. Mutants are named `Sv:<mutant>`.
   not permit any access" counts fetch is not settled ([#3405](https://github.com/riscv/riscv-isa-manual/issues/3405),
   fixed by #3407, only made CBM page faults store page faults). Sail raises a store page fault, so no trap, 7 and
   15 are all accepted.
-- **SFENCE.VMA rs2 bits.** Bits ASIDMAX-1:ASIDLEN of rs2 "shall" be ignored. Bits SXLEN-1:ASIDMAX "should be zeroed
-  by software and ignored by current implementations", a recommendation. With those bits set,
-  `sfence_vma_rs2_bits` therefore accepts the stale translation, then requires the new one after
-  SFENCE.VMA x0, x0. Whisper keeps the stale translation (it compares rs2 unmasked).
+- **SFENCE.VMA rs2 bits.** Bits ASIDMAX-1:ASIDLEN of rs2 "shall" be ignored, and bits SXLEN-1:ASIDMAX "must be
+  ignored by current implementations" (a "should" before
+  [riscv-isa-manual#3543](https://github.com/riscv/riscv-isa-manual/pull/3543)). `sfence_vma_rs2_bits` therefore
+  requires the new translation with either range set. Whisper compared rs2 unmasked until
+  [whisper#251](https://github.com/tenstorrent/whisper/issues/251).
 - **WARL controls.** menvcfg.CBCFE/CBIE/ADUE/PBMTE and mstatus.TVM are WARL. Each test reads back what it set and
   runs only the cases the value allows (TVM, CBCFE, CBIE), or requires the value where an extension makes the field
   writable (ADUE with Svadu, PBMTE with Svpbmt).

@@ -136,8 +136,9 @@ tables, memory-fault checks).
     illegal- instead of virtual-instruction.
   - [whisper#228](https://github.com/tenstorrent/whisper/issues/228): SRET does not clear vsstatus.SDT.
   - [whisper#229](https://github.com/tenstorrent/whisper/issues/229): HFENCE uses all of rs2 as the VMID/ASID.
-    Ignoring bits above VMIDMAX/ASIDMAX is only recommended ("should"), so the tests accept either outcome there;
-    the mandatory part (bits MAX-1:LEN) runs only on harts with LEN < MAX.
+    Bits above VMIDMAX/ASIDMAX must be ignored (a "should" before
+    [riscv-isa-manual#3543](https://github.com/riscv/riscv-isa-manual/pull/3543)), and so must bits MAX-1:LEN, which
+    the tests set only on harts with LEN < MAX.
 - **Spike:** [riscv-isa-sim#2531](https://github.com/riscv-software-src/riscv-isa-sim/issues/2531): hip.VSEIP stays
   set after VGEIN changes to 0.
 - **QEMU, new:**

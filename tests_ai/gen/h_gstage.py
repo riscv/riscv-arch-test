@@ -84,6 +84,10 @@ MUTANTS = {
     "vmid_msb_first": "hgatp.VMID implements the most-significant bits first",
     "gpa_g_bit_global": "a G-stage PTE with G=1 faults (G not ignored)",
     "vmid_fence_noflush": "HFENCE.GVMA with rs2 = the current VMID does not remove the stale translation",
+    "vmid_fence_reserved_compared": "HFENCE.GVMA compares rs2 bits XLEN-1:VMIDMAX with the VMID (the stale "
+    "translation survives)",
+    "asid_fence_reserved_compared": "HFENCE.VVMA compares rs2 bits XLEN-1:ASIDMAX with the ASID (the stale "
+    "translation survives)",
     "asid_fence_noflush": "HFENCE.VVMA with rs2 = the current ASID does not remove the stale translation",
 }
 
@@ -1958,24 +1962,23 @@ def gen_fences() -> list[MemTest]:
             source=HYP,
             rule_text=(
                 "When rs2≠x0, bits XLEN-1:VMIDMAX of the value held in rs2 are reserved for future standard use. "
-                "Until their use is defined by a standard extension, they should be zeroed by software and ignored "
-                "by current implementations. Furthermore, if VMIDLEN < VMIDMAX, the implementation shall ignore bits "
+                "Until their use is defined by a standard extension, they should be zeroed by software and must be "
+                "ignored by current implementations. Furthermore, if VMIDLEN < VMIDMAX, the implementation shall ignore bits "
                 "VMIDMAX-1:VMIDLEN of the value held in rs2."
                 if gv
                 else "When rs2≠x0, bits XLEN-1:ASIDMAX of the value held in rs2 are reserved for future standard use. "
-                "Until their use is defined by a standard extension, they should be zeroed by software and ignored "
-                "by current implementations. Furthermore, if ASIDLEN < ASIDMAX, the implementation shall ignore bits "
+                "Until their use is defined by a standard extension, they should be zeroed by software and must be "
+                "ignored by current implementations. Furthermore, if ASIDLEN < ASIDMAX, the implementation shall ignore bits "
                 "ASIDMAX-1:ASIDLEN of the value held in rs2."
             ),
-            context=f"{mx} is {'14' if gv else '16'} on RV64 and {'7' if gv else '9'} on RV32. Ignoring the bits above "
-            f"{mx} is only recommended (should), so a fence with them set may leave the old translation; ignoring the "
-            f"unimplemented bits {mx}-1:{idn}LEN is required. {idn}LEN is probed by writing all ones to "
+            context=f"{mx} is {'14' if gv else '16'} on RV64 and {'7' if gv else '9'} on RV32. Both the bits above "
+            f"{mx} and the unimplemented bits {mx}-1:{idn}LEN must be ignored. {idn}LEN is probed by writing all ones to "
             f"{'hgatp.VMID' if gv else 'vsatp.ASID'} in a paged mode. HLV.W in HS-mode (SPVP=1) observes the "
             f"translation; the current {idn} is 1 (or 0 when {idn}LEN=0).",
             plan=f"1. Change the {'G-stage' if gv else 'VS-stage'} PTE; {'HFENCE.GVMA' if gv else 'HFENCE.VVMA'} x0, "
             f"rs2 = the current {idn}: HLV.W reads the new page.\n"
-            f"2. Change it again; fence with rs2 = {idn} | bit XLEN-1 | a bit just above {mx}: HLV.W reads the old or "
-            "the new page; after a fence with rs1 = rs2 = x0 it reads the new page.\n"
+            f"2. Change it again; fence with rs2 = {idn} | bit XLEN-1 | a bit just above {mx}: HLV.W reads the new "
+            "page (those bits must be ignored).\n"
             f"3. If {idn}LEN < {mx}: change it again; fence with rs2 = {idn} | bits {mx}-1:{idn}LEN: HLV.W reads the "
             "new page (those bits must be ignored).",
         )
@@ -2028,9 +2031,8 @@ def gen_fences() -> list[MemTest]:
             t.load("x8", (1 << (xlen - 1)) | (1 << (mx + 2)), f"bit XLEN-1 and bit {mx + 2}")
             t.emit("or x8, x8, x9")
             t.emit(fence(0, 8))
-            rd(t, a, ["B", "C"], "after the fence with reserved bits above MAX set")
-            t.emit(fence(0, 0))
-            rd(t, a, ["C"], "after a full fence")
+            compared = ("vmid_fence_reserved_compared" if gv else "asid_fence_reserved_compared") == MUT
+            rd(t, a, ["B"] if compared else ["C"], "after the fence with reserved bits above MAX set")
             t.comment("x8 = bits MAX-1:LEN (nonzero only if LEN < MAX)")
             t.emit("not x8, x1")
             t.emit(f"slli x8, x8, {xlen - mx}")

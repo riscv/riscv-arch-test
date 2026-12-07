@@ -78,8 +78,8 @@ TESTPLANS := $(wildcard $(TESTPLANS_DIR)/*.csv $(TESTPLANS_DIR)/**/*.csv)
 
 STAMP_DIR := $(WORKDIR)/stamps
 # Generator stamps are per extension filter, so a change to the filter reruns the generators.
-comma := ,
-FILTER_STAMP_SUFFIX := $(if $(EXTENSIONS),-ext-$(subst $(comma),_,$(EXTENSIONS)))$(if $(EXCLUDE_EXTENSIONS),-excl-$(subst $(comma),_,$(EXCLUDE_EXTENSIONS)))
+# A digest keeps the name short for long filter lists.
+FILTER_STAMP_SUFFIX := $(if $(EXTENSIONS)$(EXCLUDE_EXTENSIONS),-$(shell printf '$(EXTENSIONS)|$(EXCLUDE_EXTENSIONS)' | cksum | tr ' ' '-'))
 $(STAMP_DIR):
 	@mkdir -p $@
 

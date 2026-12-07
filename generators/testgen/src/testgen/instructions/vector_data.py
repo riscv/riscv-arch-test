@@ -174,15 +174,13 @@ def instruction_random_elements(
     return None
 
 
-def clip_random_edge_label(instruction: str, shift: int, test_data: TestData) -> str | None:
+def clip_random_edge_label(instruction: str, shift: int, sew: int, test_data: TestData) -> str | None:
     """
     For a narrowing clip, register a per-test 'random' vs2 edge fitted to the shift amount (avoiding every other
     edge value, so it still lands in the random bin) and return its label; None for other instructions.
     """
     if not NARROWING_CLIPS.match(instruction):
         return None
-    sew = test_data.config.sew
-    assert sew is not None
     eew = 2 * sew
     other_edges = {VECTOR_EDGES.edge_value(edge, eew) for edge in VECTOR_EDGES.vx_edges if "random" not in edge}
     value = clip_source(sew, shift & (eew - 1), signed=not instruction.startswith("vnclipu"))

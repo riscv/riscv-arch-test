@@ -53,7 +53,7 @@ covergroup H_hscsr_cg with function sample(ins_t ins);
         bins hgeie      = {CSR_HGEIE};
         bins hip        = {CSR_HIP};
         bins hvip       = {CSR_HVIP};
-        `ifdef ZICNTR_SUPPORTED
+        `ifdef UDB_TIME_CSR_IMPLEMENTED
             bins htimedelta = {CSR_HTIMEDELTA};
         `endif
         bins vsstatus   = {CSR_VSSTATUS};
@@ -70,7 +70,7 @@ covergroup H_hscsr_cg with function sample(ins_t ins);
             `ifdef SM1P13P0_OR_LATER_SUPPORTED
                 bins hedelegh = {CSR_HEDELEGH}; // every bit is reserved, so the walk checks that each reads zero
             `endif
-            `ifdef ZICNTR_SUPPORTED
+            `ifdef UDB_TIME_CSR_IMPLEMENTED
                 bins htimedeltah = {CSR_HTIMEDELTAH};
             `endif
             `ifdef SSTC_SUPPORTED
@@ -387,7 +387,7 @@ covergroup H_vscsr_cg with function sample(ins_t ins);
         bins vsepc      = {CSR_VSEPC};
         bins vscause    = {CSR_VSCAUSE};
         bins vsatp      = {CSR_VSATP};
-        `ifdef ZICNTR_SUPPORTED
+        `ifdef UDB_TIME_CSR_IMPLEMENTED
             bins htimedelta = {CSR_HTIMEDELTA};
         `endif
         `ifdef SSTC_SUPPORTED
@@ -397,7 +397,7 @@ covergroup H_vscsr_cg with function sample(ins_t ins);
             `ifdef SM1P13P0_OR_LATER_SUPPORTED
                 bins hedelegh = {CSR_HEDELEGH};
             `endif
-            `ifdef ZICNTR_SUPPORTED
+            `ifdef UDB_TIME_CSR_IMPLEMENTED
                 bins htimedeltah = {CSR_HTIMEDELTAH};
             `endif
             bins henvcfgh = {CSR_HENVCFGH};
@@ -497,11 +497,29 @@ covergroup H_vucsr_cg with function sample(ins_t ins);
 
     csr_nonuser: coverpoint ins.current.insn[31:20]  {
         bins nonuser_0[]  = {[12'h100:12'h3FF]};
-        bins nonuser_1a[] = {[12'h500:12'h7A9]};
+        // ignore the custom supervisor and hypervisor CSRs (0x5C0-0x5FF, 0x6C0-0x6FF, 0x9C0-0x9FF, 0xAC0-0xAFF,
+        // 0xDC0-0xDFF, 0xEC0-0xEFF), which raise virtual instruction if implemented
+        bins nonuser_1a[] = {[12'h500:12'h5BF]};
+        // htimedelta and htimedeltah need exist only if the time CSR does (norm:time_htimedelta_req), so the walk
+        // leaves them out without it; htimedeltah never exists on RV64
+        bins nonuser_1b[] = {[12'h600:12'h604]};
+        bins nonuser_1e[] = {[12'h606:12'h614]};
+        bins nonuser_1f[] = {[12'h616:12'h6BF]};
+        `ifdef UDB_TIME_CSR_IMPLEMENTED
+            bins htimedelta  = {CSR_HTIMEDELTA};
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `elsif UDB_MXLEN_64
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `endif
         // ignore mscontext at 0x7aa, which may be accessible from S mode
-        bins nonuser_1b[] = {[12'h7AB:12'h7FF]};
-        bins nonuser_2[] = {[12'h900:12'hBFF]};
-        bins nonuser_3[] = {[12'hD00:12'hFFF]};
+        bins nonuser_1c[] = {[12'h700:12'h7A9]};
+        bins nonuser_1d[] = {[12'h7AB:12'h7FF]};
+        bins nonuser_2a[] = {[12'h900:12'h9BF]};
+        bins nonuser_2b[] = {[12'hA00:12'hABF]};
+        bins nonuser_2c[] = {[12'hB00:12'hBFF]};
+        bins nonuser_3a[] = {[12'hD00:12'hDBF]};
+        bins nonuser_3b[] = {[12'hE00:12'hEBF]};
+        bins nonuser_3c[] = {[12'hF00:12'hFFF]};
     }
     csrr: coverpoint ins.current.insn  {
         wildcard bins csrr = {CSRR};
@@ -1133,47 +1151,58 @@ covergroup H_Zicntr_cg with function sample(ins_t ins);
         wildcard bins csrw = {CSRW};
     }
 
-    // htimedelta = {0, 2^30, 2^32-1, 2^60, -1, -2^30, -2^60} while time and timeh are read
-    csrr_time: coverpoint ins.current.insn[31:20] iff (ins.current.insn ==? CSRR) {
-        bins read_time = {CSR_TIME};
-        `ifdef UDB_MXLEN_32
-            bins read_timeh = {CSR_TIMEH};
+    // htimedelta need exist only if the time CSR does (norm:time_htimedelta_req)
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        // htimedelta = {0, 2^30, 2^32-1, 2^60, -1, -2^30, -2^60} while time and timeh are read
+        csrr_time: coverpoint ins.current.insn[31:20] iff (ins.current.insn ==? CSRR) {
+            bins read_time = {CSR_TIME};
+            `ifdef UDB_MXLEN_32
+                bins read_timeh = {CSR_TIMEH};
+            `endif
+        }
+        `ifdef UDB_MXLEN_64
+            htimedelta: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA) {
+        `else
+            htimedelta: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTAH)[31:0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA)[31:0]} {
         `endif
-    }
-    `ifdef UDB_MXLEN_64
-        htimedelta: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA) {
-    `else
-        htimedelta: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTAH)[31:0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA)[31:0]} {
+            bins zero       = {64'h0000000000000000};
+            bins pos_2p30   = {64'h0000000040000000};
+            bins pos_2p32m1 = {64'h00000000FFFFFFFF};
+            bins pos_2p60   = {64'h1000000000000000};
+            bins neg_1      = {64'hFFFFFFFFFFFFFFFF};
+            bins neg_2p30   = {64'hFFFFFFFFC0000000};
+            bins neg_2p60   = {64'hF000000000000000};
+        }
     `endif
-        bins zero       = {64'h0000000000000000};
-        bins pos_2p30   = {64'h0000000040000000};
-        bins pos_2p32m1 = {64'h00000000FFFFFFFF};
-        bins pos_2p60   = {64'h1000000000000000};
-        bins neg_1      = {64'hFFFFFFFFFFFFFFFF};
-        bins neg_2p30   = {64'hFFFFFFFFC0000000};
-        bins neg_2p60   = {64'hF000000000000000};
-    }
 
     // HS-mode
     cp_scounteren_access_hs: cross csraccess, counter, scounteren_bit, mcounteren_one, hcounteren_zero, priv_mode_hs;
-    cp_delta_hs: cross csrr_time, htimedelta, priv_mode_hs;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_hs: cross csrr_time, htimedelta, priv_mode_hs;
+    `endif
 
     // VS-mode
     cp_mcounteren_access_vs: cross csraccess, counter, mcounteren_bit, hcounteren_one, scounteren_zero, priv_mode_vs;
     cp_mcounteren_access_vs_h0: cross csraccess, counter, mcounteren_bit, hcounteren_zero, scounteren_zero, priv_mode_vs;
     cp_hcounteren_access_vs: cross csraccess, counter, hcounteren_bit, mcounteren_one, scounteren_zero, priv_mode_vs;
-    cp_delta_vs: cross csrr_time, htimedelta, priv_mode_vs;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_vs: cross csrr_time, htimedelta, priv_mode_vs;
+    `endif
 
     // U-mode
     cp_scounteren_access_u: cross csraccess, counter, scounteren_bit, mcounteren_one, hcounteren_zero, priv_mode_u;
-    cp_delta_u: cross csrr_time, htimedelta, priv_mode_u;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_u: cross csrr_time, htimedelta, priv_mode_u;
+    `endif
 
     // VU-mode
     cp_mcounteren_access_vu: cross csraccess, counter, mcounteren_bit, hcounteren_one, scounteren_one, priv_mode_vu;
     cp_mcounteren_access_vu_hs0: cross csraccess, counter, mcounteren_bit, hcounteren_zero, scounteren_zero, priv_mode_vu;
     cp_hcounteren_access_vu: cross csraccess, counter, hcounteren_bit, mcounteren_one, scounteren_one, priv_mode_vu;
     cp_scounteren_access_vu: cross csraccess, counter, scounteren_bit, mcounteren_one, hcounteren_one, priv_mode_vu;
-    cp_delta_vu: cross csrr_time, htimedelta, priv_mode_vu;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_vu: cross csrr_time, htimedelta, priv_mode_vu;
+    `endif
 endgroup
 `endif
 

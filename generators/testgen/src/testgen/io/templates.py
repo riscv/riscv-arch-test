@@ -131,7 +131,9 @@ def canonicalize_extensions(
         ext_components.append("F")  # Add F if any floating point extension is present
 
     base_vector_extensions = ["Zve32x", "Zve64x", "Zve32f", "Zve64f", "Zve64d", "V"]
-    if any(ext.startswith("Zv") for ext in ext_components) and not any(ext in base_vector_extensions for ext in ext_components):
+    if any(ext.startswith("Zv") for ext in ext_components) and not any(
+        ext in base_vector_extensions for ext in ext_components
+    ):
         # Add Zve32x a vector extension is present and no base extension is specified
         ext_components.append("Zve32x")
 

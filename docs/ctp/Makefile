@@ -80,7 +80,7 @@ DOCKER_EXTRA_VOLS = -v $(CURDIR)/$(GENERATED_DIR):/build/generated:ro$(DOCKER_EX
 DOC_DEPS := $(GENERATED_STAMP) $(MACROS_RB)
 # The rule text is AsciiDoc from the ISA manual. It uses the inline macros and diagrams of the
 # manual, and its cross references link to the manual.
-DOC_OPTIONS := -r ./macros.rb -r ./docs-resources/converters/external_xrefs.rb -r asciidoctor-diagram \
+DOC_OPTIONS := -r ./macros.rb -r ./docs-resources/normative-rules/external_xrefs.rb -r asciidoctor-diagram \
                -a imagesoutdir=diagrams
 
 include ../common/docs.mk

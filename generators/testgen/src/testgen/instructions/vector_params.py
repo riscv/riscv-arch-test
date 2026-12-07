@@ -430,6 +430,11 @@ def generate_random_vector_params(
     no_overlap = get_overlap_constraints(info, instr_type_config, masked, sew)
     if additional_no_overlap is not None:
         no_overlap |= additional_no_overlap
+    no_overlap |= {
+        pair
+        for pair in instr_type_config.vector_data.random_overlap_constraints
+        if any(fixed_params.get(reg) is None for reg in pair)
+    }
 
     preset_params.lmul = lmul
     # These are effective lmuls for the operation, but we still must respect the callers choice of lmul

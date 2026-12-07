@@ -38,7 +38,9 @@ def generate_priv_test(testsuite: str, output_test_dir: Path) -> None:
         generated_files.update(_generate_priv_test_entry(testsuite, output_test_dir, entry, next_file_indices))
 
     for stale_file in set(output_path.glob("*.S")) - generated_files:
-        stale_file.unlink()
+        # Do not delete files covered by the csv-driven priv tests
+        if stale_file.stem.startswith(f"{testsuite}_"):
+            stale_file.unlink()
 
 
 def _generate_priv_test_entry(

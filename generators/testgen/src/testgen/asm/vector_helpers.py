@@ -608,7 +608,9 @@ def load_vec_regs(
     params.
 
     Base-suite checks compare only the elements below vl, so the deterministic tail is skipped there unless
-    base_tail_fill is set for an instruction that reads source elements at or beyond vl.
+    base_tail_fill is set for an instruction that reads source elements at or beyond vl. Registers with
+    only_setup_tail are always filled: nothing else initializes them, and a check may read them unwritten when the
+    instruction traps.
     """
 
     vtype_code: defaultdict[tuple[Literal["vlmax", "random"] | int, int | float, int | float], list[str]] = defaultdict(
@@ -651,7 +653,7 @@ def load_vec_regs(
                     f"vle{sew}.v v{reg_to_load}, (x{params.temp_reg})",
                 )
 
-        if (vl != "vlmax" or reg.only_setup_tail) and (params.vector_suite != "base" or base_tail_fill):
+        if reg.only_setup_tail or (vl != "vlmax" and (params.vector_suite != "base" or base_tail_fill)):
             # Create a deterministic tail at vlmax
             for i in range(reg.segments):
                 reg_to_load = reg_num + int(max(1, lmul)) * i

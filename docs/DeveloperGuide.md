@@ -45,33 +45,39 @@ named by the tag without the `norm:` prefix (e.g. `norm:mstatus_mie_op` is the r
 list of rule names and the coverpoints that exercise them. There should be one
 YAML for each test suite.
 
-Instead of typing this YAML from scratch, it is easier to make an outline
-from the normative rules already in the `riscv-isa-manual` repo. Make sure
-you have a current copy of `riscv-isa-manual` and have run `make` successfully in that repo
-to build `build/norm-rules.json`.
-Then invoke `generators/ctp/generate_norm_rule_coverpoint_templates.py` to
-create one yaml file per ISA manual chapter in `coverpoints/norm/yaml/chapters`.
-(You may need to edit `riscv_isa_manual_dir` in the Python file to point to
-its location in your tree). Then copy the yaml from the chapter related to the
-test suite up two levels (e.g. `cp coverpoints/norm/yaml/chapters/machine-level-isa-version-1-13.yaml coverpoints/norm/Sm.yaml`) and edit it.
+Instead of typing this YAML from scratch, start from a template made from the
+ISA manual's normative rules. Run `make -C docs/ctp norm-rules` to download the
+pinned `norm-rules.json`. Then make a template with one of these commands from
+the repository root and edit it:
 
-When you run `make` in the `ctp` directory, the YAML file is parsed to build an
-ASCIIDoc file (in `ctp/norm`) with a table of normative rule names, definitions, and associated coverpoints. Include this file in the CTP with
-`include::norm/Sm_norm_rules.adoc[]`
+```bash
+# Every rule of one ISA manual chapter, with empty coverpoint lists
+uv run ctpgen chapter-template "Atomic Instructions" coverpoints/norm/A.yaml
+# The <instr>_op rule of each instruction in a CSV test plan, mapped to its coverpoints
+uv run ctpgen testplan-template testplans/Zbb.csv coverpoints/norm/Zbb.yaml
+```
 
-Every rule name must be a tag in the ISA manual snapshot's `norm-rules.json`, or
-the CTP build fails. A suite whose rules are not yet tagged in the ISA manual
-says where the tags are pending with a top-level key, such as
+When you run `make` in the `docs/ctp` directory, each YAML file becomes an
+AsciiDoc table of normative rule names, rule text, and coverpoints. Include it
+in the CTP with `include::norm/Sm_norm_rules.adoc[]`.
+
+The CTP uses the `norm-rules.json` of one ISA manual release, set by
+`NORM_RULES_RELEASE` in `docs/ctp/Makefile`.
+
+Every rule name must be in `norm-rules.json`, or the CTP build fails. A suite
+whose rules are not yet tagged in the ISA manual says where the tags are
+pending with a top-level key, such as
 `untagged_upstream: riscv/riscv-isa-manual#3416`. Its unknown names are then
-warnings instead of errors. Remove the key once the tags reach the snapshot.
+warnings instead of errors. The build fails when all of the suite's rules are
+in `norm-rules.json` and the key is still there, so remove the key then.
 
 ### Parameter Lists
 
 Similar YAML files in coverpoints/param are used to make a list of the UDB parameters that apply to a test suite. Each parameter has a name (corresponding to the UDB), coverpoint (one or more coverpoints that it affects), and effect (string summarizing what it does, such as coverpoint only applying to certain parameter values, or result depending on the parameter value).
 
-The `generate_param_table.py` script turns these into .adoc files in ctp/src/param listing the parameter name, description (from UDB), coverpoints it applies to, and effect on the coverpoints. If there is a yaml for normative rules but not for parameters, the parameter adoc just indicates no parameters. The script also makes a summary.adoc table listing all of the UDB parameters used anywhere in the test plan, and UDB parameters not yet mentioned in the test plan.
+`ctpgen docs` turns these into .adoc files listing the parameter name, description (from UDB), coverpoints it applies to, and effect on the coverpoints. If there is a yaml for normative rules but not for parameters, the parameter adoc just indicates no parameters. It also makes a summary.adoc table listing all of the UDB parameters used anywhere in the test plan, and UDB parameters not yet mentioned in the test plan.
 
-This script is also run automatically when making the CTP. Hence, all the developer must do is create YAML files in `coverpoints/param` for test suites with parameters.
+`make` in `docs/ctp` runs it. Hence, all the developer must do is create YAML files in `coverpoints/param` for test suites with parameters.
 
 ## Test Hierarchy
 
@@ -596,7 +602,7 @@ Each tab should have the following columns:
 
 ### Adding New Privileged Coverpoints
 
-There should be one coverage file for each tab of a testplan spreadsheet. Create `coverpoints/priv/<suite>_coverage.svh` and `coverpoints/priv/<suite>_coverage_init.svh`. Look at `ExceptionsZc_coverage.svh` and `ExceptionsZc_coverage_init.svh` for reference. Use the same idioms; don't get creative. Names should exactly match, subject to capitalization restrictions.
+There should be one coverage file for each tab of a testplan spreadsheet. Create `coverpoints/priv/<suite>_coverage.svh` and `coverpoints/priv/<suite>_coverage_init.svh`. Look at `Exceptions_coverage.svh` and `Exceptions_coverage_init.svh` for reference. Use the same idioms; don't get creative. Names should exactly match, subject to capitalization restrictions.
 
 Write SystemVerilog coverpoints. Complex coverpoints are normally a cross-product of simpler coverpoints.
 
@@ -760,19 +766,19 @@ A suite can also hold tests that need an extension beyond the suite's own, such 
 
 ## Debugging Coverage
 
-After writing initial drafts of coverpoints and tests, run them with `make coverage EXTENSIONS=ExceptionsZc`. Set `JOBS=1` so they run in order and it is easier to localize which one failed. By giving the name of the test suite (e.g. ExceptionsZc), you only run the new suite of interest, saving runtime.
+After writing initial drafts of coverpoints and tests, run them with `make coverage EXTENSIONS=Exceptions`. Set `JOBS=1` so they run in order and it is easier to localize which one failed. By giving the name of the test suite (e.g. Exceptions), you only run the new suite of interest, saving runtime.
 
-Set `COVERAGE_SIMULATOR` to `questa` (the default), `vcs`, or `verilator` to choose the coverage simulator, for example `COVERAGE_SIMULATOR=verilator make coverage EXTENSIONS=ExceptionsZc`.
+Set `COVERAGE_SIMULATOR` to `questa` (the default), `vcs`, or `verilator` to choose the coverage simulator, for example `COVERAGE_SIMULATOR=verilator make coverage EXTENSIONS=Exceptions`.
 
 You can expect syntax errors in the tests that are easy to locate based on the compiler messages.
 
-Once those are resolved, you may have bugs that cause an infinite loop. If the test is taking a long time to run, halt it. Look at the log file in (e.g.) `work/sail-rv64-max/build/priv/ExceptionsZc/ExceptionsZc.sig.trace`. Scroll through until you find the misbehavior that put the system into an infinite loop.
+Once those are resolved, you may have bugs that cause an infinite loop. If the test is taking a long time to run, halt it. Look at the log file in (e.g.) `work/sail-rv64-max/build/priv/Exceptions/Exceptions_Zc-00.sig.trace`. Scroll through until you find the misbehavior that put the system into an infinite loop.
 
-You can expect syntax errors in the coverpoints that are easy to locate based on the filename and line number reported by the HDL simulator. Look in `work/sail-rv64-max/coverage/priv/ExceptionsZc/ExceptionsZc.ucdb.log` for messages.
+You can expect syntax errors in the coverpoints that are easy to locate based on the filename and line number reported by the HDL simulator. Look in `work/sail-rv64-max/coverage/priv/Exceptions/Exceptions.ucdb.log` for messages.
 
 Once these are resolved, look in a coverage report directory such as `work/sail-rv64-max/reports/_overall_summary.txt`. Expect to have less than 100% coverage on the new coverpoints on the first try. Look in the same directory at `<suite>_report.txt` and `<suite>_uncovered.txt` for details about the coverpoint bins being hit and missed.
 
-Diagnosing missing coverage can be difficult. The bug could be in the coverpoint or the tests. It is helpful to add a statement to display RVVI signals relevant to the coverpoint after each instruction executes, so you can compare them against expectation and localize the problem. In (e.g.) the `exceptionszc_sample` function of `coverpoints/priv/ExceptionsZc_coverage.svh`, add a statement like:
+Diagnosing missing coverage can be difficult. The bug could be in the coverpoint or the tests. It is helpful to add a statement to display RVVI signals relevant to the coverpoint after each instruction executes, so you can compare them against expectation and localize the problem. In (e.g.) the `exceptions_sample` function of `coverpoints/priv/Exceptions_coverage.svh`, add a statement like:
 
 ```SystemVerilog
 $display("mode: %b, medel: %b, funct3: %b, rs1_1_0: %b, pc_1: %b, offset: %b ",
@@ -784,7 +790,7 @@ $display("mode: %b, medel: %b, funct3: %b, rs1_1_0: %b, pc_1: %b, offset: %b ",
      ins.current.imm[1:0]);
 ```
 
-Then look in the `work/sail-rv64-max/coverage/priv/ExceptionsZc/ExceptionsZc.ucdb.log` file to see how these RVVI signals change after each instruction. Find the instruction that should have hit a bin, and see which coverpoint input(s) aren't taking on the necessary values. It is often useful to compare the `*.ucdb.log` file with the `*.trace` file in `work/sail-rv64-max/coverage/priv/ExceptionsZc`.
+Then look in the `work/sail-rv64-max/coverage/priv/Exceptions/Exceptions.ucdb.log` file to see how these RVVI signals change after each instruction. Find the instruction that should have hit a bin, and see which coverpoint input(s) aren't taking on the necessary values. It is often useful to compare the `*.ucdb.log` file with the `*.trace` file in `work/sail-rv64-max/coverage/priv/Exceptions`.
 
 ## Adding a New Simulator or DUT Config
 

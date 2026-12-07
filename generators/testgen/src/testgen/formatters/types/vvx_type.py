@@ -26,9 +26,6 @@ from testgen.formatters.registry import (
     get_instruction_type_config,
 )
 
-# Instructions whose rs1 is an element index or slide offset, rather than data
-RS1_OFFSET_INSTRUCTIONS = {"vrgather.vx", "vslideup.vx", "vslidedown.vx"}
-
 vvx_config = InstructionTypeConfig(required_params={"vd", "rs1", "vs2"}, vector_data=VectorTypeConfig())
 wvx_config = InstructionTypeConfig(
     required_params={"vd", "rs1", "vs2"},
@@ -51,13 +48,19 @@ wvx_acc_config = InstructionTypeConfig(
     vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")}, widened_regs={"vd"}),
 )
 vvx_sat_config = InstructionTypeConfig(required_params={"vd", "rs1", "vs2"}, vector_data=VectorTypeConfig())
+# vrgather.vx, vslideup.vx and vslidedown.vx: rs1 is an element index or slide offset
 vvxp_config = InstructionTypeConfig(
     required_params={"vd", "rs1", "vs2"},
-    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")}, vlmax_regs={"vs2"}),
+    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")}, index_register="rs1", vlmax_regs={"vs2"}),
 )
 vvxp_down_config = InstructionTypeConfig(
-    required_params={"vd", "rs1", "vs2"}, vector_data=VectorTypeConfig(vlmax_regs={"vs2"})
+    required_params={"vd", "rs1", "vs2"}, vector_data=VectorTypeConfig(index_register="rs1", vlmax_regs={"vs2"})
 )
+# vslide1up.vx and vslide1down.vx: rs1 is data, and vs2 is read only below vl
+vvxp_slide1_config = InstructionTypeConfig(
+    required_params={"vd", "rs1", "vs2"}, vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")})
+)
+vvxp_slide1_down_config = InstructionTypeConfig(required_params={"vd", "rs1", "vs2"}, vector_data=VectorTypeConfig())
 
 
 @add_instruction_formatter("VVX", vvx_config)
@@ -125,6 +128,14 @@ def format_wvx_acc(
     return setup, test, check
 
 
+@add_instruction_formatter("WVX_ACC_STD", wvx_acc_config)
+def format_wvx_acc_std(
+    instr_str: str, test_data: TestData, params: InstructionParams
+) -> tuple[list[str], list[str], list[str]]:
+    # Widening accumulate in the standard vd, vs2, rs1 order; WVX_ACC prints vd, rs1, vs2 for vwmacc.
+    return format_vvx_like_type(instr_str, test_data, params, "WVX_ACC_STD", widen={"vd"})
+
+
 @add_instruction_formatter("VVX_SAT", vvx_sat_config)
 def format_vvx_sat(
     instr_str: str, test_data: TestData, params: InstructionParams
@@ -147,6 +158,20 @@ def format_vvxp_down(
     instr_str: str, test_data: TestData, params: InstructionParams
 ) -> tuple[list[str], list[str], list[str]]:
     return format_vvx_like_type(instr_str, test_data, params, "VVXP_DOWN")
+
+
+@add_instruction_formatter("VVXP_SLIDE1", vvxp_slide1_config)
+def format_vvxp_slide1(
+    instr_str: str, test_data: TestData, params: InstructionParams
+) -> tuple[list[str], list[str], list[str]]:
+    return format_vvx_like_type(instr_str, test_data, params, "VVXP_SLIDE1")
+
+
+@add_instruction_formatter("VVXP_SLIDE1_DOWN", vvxp_slide1_down_config)
+def format_vvxp_slide1_down(
+    instr_str: str, test_data: TestData, params: InstructionParams
+) -> tuple[list[str], list[str], list[str]]:
+    return format_vvx_like_type(instr_str, test_data, params, "VVXP_SLIDE1_DOWN")
 
 
 def format_vvx_like_type(
@@ -185,7 +210,7 @@ def format_vvx_like_type(
 
     # Setup Mask
     if params.maskval:
-        setup.extend(prep_mask_v(params.maskval, test_data, params, clobber_vd=True))
+        setup.extend(prep_mask_v(params.maskval, test_data, params, clobber_reg=params.vd))
 
     # Setup VXRM (if necessary)
     if params.vxrm is not None:
@@ -197,16 +222,18 @@ def format_vvx_like_type(
     vs2_at_vlmax = "vs2" in vector_data.vlmax_regs
     vs2_vl = "vlmax" if vs2_at_vlmax else params.vl
 
-    to_load = [VectorLoad(reg="vs2", widen="vs2" in widen, vl=vs2_vl)]
-    # In the base suite, a vd that overlaps a vs2 loaded at VLMAX takes vs2's data; loading vd at vl afterward would
-    # overwrite vs2's first elements
-    if not (params.vector_suite == "base" and vs2_at_vlmax and params.vd == params.vs2):
-        to_load.insert(0, VectorLoad(reg="vd", widen="vd" in widen, vl=vd_vl, no_fractional_load=True))
+    # A vd that shares a register with a vs2 loaded at VLMAX takes vs2's data: loading vd's own data would overwrite it,
+    # so only fill the whole register with 0xd first, as the tail check needs where vs2's load covers part of it
+    vd_shares_vs2 = params.vd == params.vs2 and vs2_at_vlmax
+    to_load = [
+        VectorLoad(reg="vd", widen="vd" in widen, vl=vd_vl, no_fractional_load=True, only_setup_tail=vd_shares_vs2),
+        VectorLoad(reg="vs2", widen="vs2" in widen, vl=vs2_vl),
+    ]
 
     load_code, random_vl_reg = load_vec_regs(to_load, params, test_data)
     setup.extend(load_code)
     setup.append(f"LI (x{params.rs1}, {params.rs1val})")
-    if instr_str in RS1_OFFSET_INSTRUCTIONS and not params.ignore_vector_safety:
+    if vector_data.index_register == "rs1" and not params.ignore_vector_safety:
         setup.extend(scalar_index_safety(params.rs1, params))
 
     setup.append(load_test_vtype(params, random_vl_reg))
@@ -234,6 +261,6 @@ def format_vvx_like_type(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
 
     return (setup, test, check)

@@ -251,7 +251,7 @@ def format_vvv_like_type(
 
     # Setup Mask
     if params.maskval:
-        setup.extend(prep_mask_v(params.maskval, test_data, params, clobber_vd=True))
+        setup.extend(prep_mask_v(params.maskval, test_data, params, clobber_reg=params.vd))
 
     # Setup VXRM (if necessary)
     if params.vxrm is not None:
@@ -268,10 +268,9 @@ def format_vvv_like_type(
         VectorLoad(reg="vs2", widen="vs2" in widen, vl=vs2_vl, egs=egs),
     ]
 
-    if not (params.vs1 == params.vs2 and params.vector_suite == "length" and vs2_at_vlmax):
-        # Don't overwrite vs2 in this case
-        vs1_vl = "vlmax" if params.vs1 == params.vs2 and vs2_at_vlmax else params.vl
-        to_load.append(VectorLoad(reg="vs1", widen="vs1" in widen, vl=vs1_vl, egs=egs))
+    # A vs1 that shares a register with a vs2 loaded at VLMAX takes vs2's data; loading vs1 would overwrite it
+    if not (params.vs1 == params.vs2 and vs2_at_vlmax):
+        to_load.append(VectorLoad(reg="vs1", widen="vs1" in widen, egs=egs))
 
     load_code, random_vl_reg = load_vec_regs(to_load, params, test_data)
     setup.extend(load_code)
@@ -307,6 +306,6 @@ def format_vvv_like_type(
         test_data.vec_regs.return_register(0)
 
     min_vlen = compute_egs_vlen(params.sew, params.lmul, egs)
-    handle_parameter_exclusions(params.lmul, setup, check, min_vlen=min_vlen)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, min_vlen=min_vlen)
 
     return (setup, test, check)

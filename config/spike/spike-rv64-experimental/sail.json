@@ -274,7 +274,7 @@
         // independently of the scalar case above, but uses the same
         // option values.
         "vector": {
-          "None": null
+          "Some": "AlignmentException"
         },
         // Similarly, a misaligned AMO and LR/SC can be configured with the same
         // option values.
@@ -588,7 +588,7 @@
         // vector spec marks reserved and recommends, but does not require, trapping.
         // "Vstart_Illegal" - raise an illegal instruction exception.
         // "Vstart_Ignore"  - treat as a no-op, the instruction writes nothing.
-        "vstart_out_of_bounds": "Vstart_Illegal"
+        "vstart_out_of_bounds": "Vstart_Ignore"
       },
       "vl_use_ceil": false,
       // The maximum index EEW for indexed vector addressing mode, as

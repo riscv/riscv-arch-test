@@ -31,7 +31,7 @@ repos:
 
   # Format pyproject.toml files
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: 02ef6d1c28994054a843e58604e1a343faa42987 # frozen: v2.31.2
+    rev: 57a6a0179af6096bc1f791cf92d4b0c3aaa84c41 # frozen: v2.31.3
     hooks:
       - id: pyproject-fmt
         # pyproject-fmt requires Python 3.11+. The CI job for the oldest supported Python pins 3.10.
@@ -121,7 +121,7 @@ repos:
 
   # Validate Renovate configuration
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 3dcc01282f02204ea9423b668e0c3ec439e846b3 # frozen: 44.258.1
+    rev: fd15e68508449d3fb7e2e9e58775e17065db48ca # frozen: 44.264.1
     hooks:
       - id: renovate-config-validator
 

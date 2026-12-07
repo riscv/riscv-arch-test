@@ -11,7 +11,7 @@
 from collections.abc import Callable, Mapping
 
 from testgen.asm.csr import gen_csr_read_sigupd
-from testgen.asm.helpers import comment_banner, write_sigupd
+from testgen.asm.helpers import comment_banner, load_constant, write_sigupd
 from testgen.asm.tsbi import tsbi_call
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk, trap_sigupd_count
@@ -134,7 +134,7 @@ def _extreme_access(
         for operation in operations
     }
     value, addr = f"x{regs.value}", f"x{regs.addr}"
-    lines = [*([] if mode == driver_mode else [f"RVTEST_TSBI_GOTO_{mode.upper()}"]), f"LI({addr}, {va})"]
+    lines = [*([] if mode == driver_mode else [f"RVTEST_TSBI_GOTO_{mode.upper()}"]), load_constant(addr, va)]
     if style.startswith("rw"):
         instruction = "sw" if style == "rw_word" else "sb"
         load = "lw" if style == "rw_word" else "lbu"
@@ -195,7 +195,7 @@ def emit_access(
         level,
         name,
         driver_mode=driver_mode,
-        address=[f"LI(x{regs.addr}, {va})"] if style == "direct" else None,
+        address=[load_constant(f"x{regs.addr}", va)] if style == "direct" else None,
         setup=setup,
         cleanup=cleanup,
         repeat_setup=style == "mprv_sum_unset",
@@ -589,6 +589,13 @@ def _t_pte_reserved_rwx(test_data: TestData, test_chunks: list[TestChunk], sv: S
         test_chunks.append(end_sv_test(test_data, regs))
 
 
+# The RSW encodings of a leaf, which the hart ignores
+PTE_RSW = (("(1 << 8)", "RSW=01"), ("(1 << 9)", "RSW=10"), ("(1 << 9) | (1 << 8)", "RSW=11"))
+
+# The reserved bits 60:54 of an RV64 PTE
+PTE_RESERVED_BITS = range(54, 61)
+
+
 def _t_pte_rsw(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode) -> None:
     va_defs = (("va_data", "0x04007000"),) if sv.xlen == 32 else None
     for mode in ("Smode", "Umode"):
@@ -598,11 +605,7 @@ def _t_pte_rsw(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode) ->
         )
         number = 0
         for level in sv.levels_desc:
-            for rsw, description in (
-                ("(1 << 8)", "RSW=01"),
-                ("(1 << 9)", "RSW=10"),
-                ("(1 << 9) | (1 << 8)", "RSW=11"),
-            ):
+            for rsw, description in PTE_RSW:
                 number += 1
                 permissions = PteFlags(user=mode == "Umode", extra=(rsw,))
                 chunk.code.extend(
@@ -649,7 +652,7 @@ def _t_pte_reserved_field(test_data: TestData, test_chunks: list[TestChunk], sv:
         coverpoint=cross_names(crosses),
         code_prefix=("#ifdef S1P12P0_OR_LATER_SUPPORTED", ""),
     )
-    for number, bit in enumerate(range(54, 61), start=1):
+    for number, bit in enumerate(PTE_RESERVED_BITS, start=1):
         permissions = PteFlags(extra=(f"(1 << {bit})",))
         chunk.code.extend(
             [
@@ -760,7 +763,7 @@ def _t_svnapot_not_supported(test_data: TestData, test_chunks: list[TestChunk], 
     test_chunks.append(end_sv_test(test_data, regs))
 
 
-_PAGE_PERMS = (
+PAGE_PERMS = (
     (True, True, True, "RWX"),
     (False, False, True, "X-only"),
     (True, False, True, "RX"),
@@ -784,7 +787,7 @@ def _add_page_permission_matrix(
     number = 0
     faults = 0
     for level in sv.levels_desc:
-        for read, write, execute, description in _PAGE_PERMS:
+        for read, write, execute, description in PAGE_PERMS:
             number += 1
             case_faults = fault_counts[description] if isinstance(fault_counts, Mapping) else fault_counts
             faults += case_faults
@@ -1083,13 +1086,13 @@ def _t_va_all(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode) -> 
     test_chunks.append(end_sv_test(test_data, regs))
 
 
-#: The cross that samples satp accesses in each suite: S-mode accesses in Sv, M-mode accesses in SvSm.
-_SATP_ACCESS_CROSS = {"Sv": "cp_access_s", "SvSm": "cp_access_m"}
+#: The cross and covergroup that sample satp accesses from each mode: S-mode in the Sv group, M-mode in Sv_Sm.
+_SATP_ACCESS_CROSS = {"Smode": ("cp_access_s", "Sv_satp_cg"), "Mmode": ("cp_access_m", "Sv_Sm_satp_cg")}
 
 
-def satp_csr_read(test_data: TestData, name: str, check_reg: int, csr: str = "satp") -> list[str]:
-    suite = test_data.testsuite
-    label = test_data.add_testcase(name, _SATP_ACCESS_CROSS[suite], f"{suite}_satp_cg")
+def satp_csr_read(test_data: TestData, name: str, check_reg: int, csr: str = "satp", mode: str = "Smode") -> list[str]:
+    coverpoint, covergroup = _SATP_ACCESS_CROSS[mode]
+    label = test_data.add_testcase(name, coverpoint, covergroup)
     return [label, gen_csr_read_sigupd(check_reg, (csr, None), test_data)]
 
 
@@ -1106,7 +1109,7 @@ def satp_access_ops(test_data: TestData, mode: str, sources: tuple[int, int, int
     lines = []
     for operation, source in zip(("csrw", "csrs", "csrc"), sources, strict=True):
         lines.append(f"{operation} satp, x{source}")
-        lines.extend(satp_csr_read(test_data, f"{mode[0].lower()}_{operation}", check_reg))
+        lines.extend(satp_csr_read(test_data, f"{mode[0].lower()}_{operation}", check_reg, mode=mode))
     return lines
 
 

@@ -18,17 +18,13 @@ from testgen.data.test_chunk import TestChunk, trap_sigupd_count
 from testgen.priv.extensions.InterruptsCommon import guard_symbol
 from testgen.priv.registry import add_priv_test_generator
 
-# data
-PERM_XSL = ("exec", "store", "load")
-SIZE_ALL = ("any", "b8", "b16", "b32", "b48", "b64", "b128")
+### DATA
+
+# ── Trigger module ──────────────────────────────────────────────────────────
 # The tests cover tselect 0 to SDTRIG_MAX_TRIGGERS - 1, each guarded by #if UDB_SDTRIG_NUM_TRIGGERS > n.
 # 16 covers every configuration here (the optional Sail profiles and QEMU have 16 triggers).
 SDTRIG_MAX_TRIGGERS = 16
 TRIGGERS = range(SDTRIG_MAX_TRIGGERS)
-NOP = 0x00000013
-C_NOP = 0x0001
-ADDI_HINT = 0x00008013  # TODO Uses because U mode calls trigger on nops emitted by tsbi callss
-TDATA2_NOFIRE = 0x2
 TDATA_CSRS = ("tdata1", "tdata2", "tdata3")
 # tdata1.type values
 TRIG_TYPE_ICOUNT = 3
@@ -38,6 +34,27 @@ MCONTROL6_TYPE = 6
 TDATA1_TYPE_DISABLED = 15
 # types cp_csr_access_common bins (the testplan's {3, 4, 5, 6, 15}); the others are legacy, reserved or custom
 ACCESS_TYPES = (TRIG_TYPE_ICOUNT, TRIG_TYPE_ITRIGGER, TRIG_TYPE_ETRIGGER, MCONTROL6_TYPE, TDATA1_TYPE_DISABLED)
+_TYPE_PARAM = {
+    TRIG_TYPE_ICOUNT: "ICOUNT",
+    TRIG_TYPE_ITRIGGER: "ITRIGGER",
+    TRIG_TYPE_ETRIGGER: "ETRIGGER",
+    MCONTROL6_TYPE: "MCONTROL6",
+}
+MODE_PRIVBIT = {"Sm": 0b10000, "S": 0b01000, "U": 0b00100, "Vs": 0b00010, "Vu": 0b00001}
+MODE_UDB_LETTER = {"Sm": "M", "S": "S", "U": "U", "Vs": "VS", "Vu": "VU"}
+# Test-framework behavior, not DUT parameters. The other Sdtrig defines come from the DUT's UDB configuration.
+SDTRIG_DEFINES = [
+    # itrigger/etrigger fire after the trap is taken, so xEPC is inside the S trap vector; the handler must not advance it
+    "#define SDTRIG_XEPC_IN_VECTOR",
+]
+# When this is defined, the trap handler does not record xEPC for breakpoints. Where an mcontrol6 trigger fires is
+# the implementation's choice (the spec only suggests a timing), so every section that can fire one defines this.
+# The icount, itrigger and etrigger sections do not: icount fires before the next instruction
+# (norm:Sdtrig_icount_pending) and itrigger/etrigger just before the first instruction of the trap handler
+# (norm:Sdtrig_itrigger_timing, norm:Sdtrig_etrigger_timing), so they check xEPC.
+SDTRIG_IMPRECISE_XEPC = "#define SDTRIG_IMPRECISE_XEPC"
+
+# ── mcontrol6 ───────────────────────────────────────────────────────────────
 # mcontrol6 mode bits; with all five set, bits 26:0 match priv_bits in SdtrigSm_trig_module_reg_cg
 MCONTROL6_VS = 1 << 24
 MCONTROL6_VU = 1 << 23
@@ -45,210 +62,21 @@ MCONTROL6_M = 1 << 6
 MCONTROL6_S = 1 << 4
 MCONTROL6_U = 1 << 3
 MCONTROL6_ALL_PRIV = MCONTROL6_VS | MCONTROL6_VU | MCONTROL6_M | MCONTROL6_S | MCONTROL6_U
-MODE_PRIVBIT = {"Sm": 0b10000, "S": 0b01000, "U": 0b00100, "Vs": 0b00010, "Vu": 0b00001}
-MODE_UDB_LETTER = {"Sm": "M", "S": "S", "U": "U", "Vs": "VS", "Vu": "VU"}
+PERM_XSL = ("exec", "store", "load")
+XSL_UDB_NAMES = ("LOAD", "STORE", "EXECUTE")  # mcontrol6 xsl bits 0, 1, 2
+SIZE_ALL = ("any", "b8", "b16", "b32", "b48", "b64", "b128")
+_SIZE_BITS = {1: 8, 2: 16, 3: 32, 4: 48, 5: 64, 6: 128}  # mcontrol6.size encodings
+NOP = 0x00000013
+C_NOP = 0x0001
+ADDI_HINT = 0x00008013  # TODO Uses because U mode calls trigger on nops emitted by tsbi callss
+TDATA2_NOFIRE = 0x2
 # tdata2 values for the CBO tests, which operate on the block at scratch. scratch is .p2align 8 (rvtest_setup.h),
 # so for any cache block of at most 256 bytes it is the block base, and the three compare values that
 # norm:Sdtrig_cache_compare allows (every byte of the block / block base / effective address) all match
 # tdata2=scratch and none matches scratch-1 or the next block.
-CBO_TDATA2 = (
-    ("scratch", "scratch"),
-    ("below", "scratch-1"),
-    ("next_block", "scratch+UDB_CACHE_BLOCK_SIZE"),
-    ("0", 0),
-)
+CBO_TDATA2 = (("scratch", "scratch"), ("below", "scratch-1"), ("next_block", "scratch+UDB_CACHE_BLOCK_SIZE"), ("0", 0))
 
-_PAGE_FAULT_CODES = (12, 13, 15)
-# Page faults need translation: Sv39 on RV64, Sv32 on RV32. A hart without it may have no satp (no S-mode), and
-# VA_TARGET is then a physical address that may be RAM (it is on rv32 harts), so no page fault can be raised.
-_PAGING_GUARD = "#if (__riscv_xlen == 64 && defined(SV39_SUPPORTED)) || (__riscv_xlen == 32 && defined(SV32_SUPPORTED))"
-
-# MPRV=1, MPP=U: next M-mode load/store is translated as U-mode (needed for codes 13/15 when mode="Sm").
-_MSTATUS_MPP_MASK = 0x1800
-_MSTATUS_MPRV = 0x20000
-
-VA_TARGET_RV32 = 0x90407000
-VA2_TARGET_RV32 = 0x90807000
-VA_TARGET_RV64 = 0x140802000
-VA2_TARGET_RV64 = 0x180802000
-
-_PTE_INVALID = "PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R"  # no PTE_V
-_PTE_UPAGE = "PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V"
-
-# Codes where the exception itself is raised (match case) in every mode. ipf is not raisable in Sm.
-_ETRIGGER_BASE_CODES = (1, 2, 5, 7, 12, 13, 15)
-# Codes tested with a mismatch case only (an illegal instruction is raised while tdata2 selects the code),
-# because the code itself cannot be raised portably:
-#   0 iam: jalr clears bit 0, and with Zca it cannot occur. 3 bp: medeleg[3]=0 sends ebreak to M.
-#   4/6 lam/sam: Spike, Sail and Whisper handle misaligned accesses in hardware.
-_ETRIGGER_MISMATCH_ONLY_CODES = (0, 3, 4, 6)
-_ETRIGGER_ECALL_CODE = {"Sm": 11, "S": 9, "U": 8}  # each mode raises only its own ecall
-_ETRIGGER_NOT_DELEGATABLE = (3, 11)  # medeleg[3] must stay 0 (trigger breakpoint goes to M); medeleg[11] is read-only 0
-
-# maps mcause exception code -> short mnemonic used in binnames / ifdef names
-ETRIGGER_EXCODE_NAMES = {
-    0: "iam",  # instruction address misaligned
-    1: "iacc",  # instruction access fault
-    2: "ill",  # illegal instruction
-    3: "bp",  # breakpoint
-    4: "lam",  # load address misaligned
-    5: "lacc",  # load access fault
-    6: "sam",  # store/AMO address misaligned
-    7: "sacc",  # store access fault
-    8: "ecu",  # ecall from U-mode
-    9: "ecs",  # ecall from S-mode
-    11: "ecm",  # ecall from M-mode
-    12: "ipf",  # instruction page fault
-    13: "lpf",  # load page fault
-    15: "spf",  # store/AMO page fault
-}
-
-# Test-framework behavior, not DUT parameters. The other Sdtrig defines come from the DUT's UDB configuration.
-SDTRIG_DEFINES = [
-    # Sims that do not follow Suggested Trigger Timing in spec or fires several cycles after will mismatch MEPC in trap handler
-    "#define SDTRIG_IMPRECISE_XEPC",
-    # itrigger/etrigger fire after the trap is taken, so xEPC is inside the S trap vector; the handler must not advance it
-    "#define SDTRIG_XEPC_IN_VECTOR",
-]
-
-XSL_UDB_NAMES = ("LOAD", "STORE", "EXECUTE")  # mcontrol6 xsl bits 0, 1, 2
-_TYPE_PARAM = {
-    TRIG_TYPE_ICOUNT: "ICOUNT",
-    TRIG_TYPE_ITRIGGER: "ITRIGGER",
-    TRIG_TYPE_ETRIGGER: "ETRIGGER",
-    MCONTROL6_TYPE: "MCONTROL6",
-}
-
-
-def _num_guard(trig_num: int) -> str:
-    """``#if`` that trigger ``trig_num`` exists."""
-    return f"#if UDB_SDTRIG_NUM_TRIGGERS > {trig_num}"
-
-
-def _mode_writable(mode: str) -> str:
-    """Define saying the m/s/u/vs/vu bit of ``mode`` can be set in the trigger types that have one."""
-    return f"UDB_SDTRIG_{MODE_UDB_LETTER[mode]}_WRITABLE"
-
-
-def _match_legal(match: int) -> str:
-    return f"UDB_SDTRIG_MCONTROL6_MATCH_LEGAL_VALUES_{match}"
-
-
-def _size_legal(size: int) -> str:
-    return f"UDB_SDTRIG_MCONTROL6_SIZE_LEGAL_VALUES_{size}"
-
-
-_SIZE_BITS = {1: 8, 2: 16, 3: 32, 4: 48, 5: 64, 6: 128}  # mcontrol6.size encodings
-
-
-def _size_open(size: int) -> list[str]:
-    """Gates for writing mcontrol6.size = ``size`` (nothing for 0, which every hart supports): the DUT supports it,
-    and it is at most XLEN bits, because Sail 0.16, the reference model, turns a trigger with a larger size into a
-    disabled one. Close them with _size_close()."""
-    if not size:
-        return []
-    gates = [f"#ifdef {_size_legal(size)}"]
-    if _SIZE_BITS[size] > 32:
-        gates.append(f"#if __riscv_xlen >= {_SIZE_BITS[size]} // Sail 0.16 accepts sizes up to XLEN")
-    return gates
-
-
-def _size_close(size: int) -> list[str]:
-    return [f"#endif // size {size}"] * len(_size_open(size))
-
-
-# Per-trigger type availability for the textra cases, with the defines for trigger {trig_num} armed in {mode_letter}
-_TEXTRA_TYPE_GUARDS = {
-    "icount": ["#ifdef UDB_SDTRIG_ICOUNT_SUPPORTED_TRIGGERS_{trig_num}", "#ifdef UDB_SDTRIG_{mode_letter}_WRITABLE"],
-    # the mcontrol6 cases use a data (select=1) store (xsl=010) match enabled in the running mode
-    "mcontrol6": [
-        "#ifdef UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}",
-        "#ifdef UDB_SDTRIG_{mode_letter}_WRITABLE",
-        "#ifdef UDB_SDTRIG_MCONTROL6_SELECT_WRITABLE",
-        "#ifdef UDB_SDTRIG_MCONTROL6_STORE_WRITABLE",
-    ],
-}
-
-_TEXTRA_DATA = 0x12345678  # the textra mcontrol6 cases' store data match (_xlen_value widens it on RV64)
-# Context and textra values are assembler expressions masked to the implemented mhvalue (MHVALUE_LEN) and svalue
-# (SVALUE_LEN) bits, so a case expected to match still matches when fewer bits are implemented.
-_MHVALUE_MASK = "((1 << UDB_SDTRIG_TEXTRA_MHVALUE_LEN) - 1)"
-_SVALUE_MASK = "((1 << UDB_SDTRIG_TEXTRA_SVALUE_LEN) - 1)"
-_MCONTEXT_TEST_VALUE_RV32 = 0b010101
-_MCONTEXT_TEST_VALUE_RV64 = 0x1555
-_SCONTEXT_TEST_VALUE_RV32 = 0x1234
-_SCONTEXT_TEST_VALUE_RV64 = 0x12345678
-# cp_textra_scontext (#2591): svalue x sbytemask; a masked byte is ignored in the compare
-_TEXTRA_SCONTEXT_RV32 = [(sv, m) for sv in (0x0000, 0x0034, 0x1200, 0x1234) for m in (0b00, 0b01, 0b10, 0b11)]
-_TEXTRA_SCONTEXT_RV64 = [
-    (sv, m)
-    for sv in (0x00000000, 0x12345600, 0x12340078, 0x12005678, 0x00345678, 0x12345678)
-    for m in (0b0000, 0b0001, 0b0010, 0b0100, 0b1000, 0b1111)
-]
-# cp_textra_double_context (#2646): mcontext and scontext matched together
-_DOUBLE_MCONTEXT = (0b111111, 0x1FFF)
-_DOUBLE_SCONTEXT = (0xFFFF, 0xFFFFFFFF)
-
-# cp_textra_asid: satp.ASID = X = 2^ASID_WIDTH - 2, and svalue (an assembler expression in X and ASIDMAX, which
-# is 9 on RV32 and 16 on RV64) gives a match, a miss, a near miss, and a match whose svalue bits above ASIDMAX
-# are ignored (norm:Sdtrig_textra32_sselect_asid3)
-_ASID_X = "((1 << UDB_ASID_WIDTH) - 2)"
-_TEXTRA_ASID_CASES = (
-    ("match", "X", False),
-    ("zero", "0", False),
-    ("bit0_flipped", "(X ^ 1)", False),
-    ("above_asidmax", "(X | (1 << ASIDMAX))", False),
-    # sbytemask = all ones is ignored with sselect=2 (norm:Sdtrig_textra32_byte_mask_applies), so it hides no mismatch
-    ("match_sbytemask", "X", True),
-    ("bit0_flipped_sbytemask", "(X ^ 1)", True),
-)
-
-# (case name, rv32 mhvalue, rv64 mhvalue), per the test plan. mcontext holds the match value; "other" differs from it
-# in bit 0, so it still differs with a single implemented mhvalue bit.
-_TEXTRA_MCONTEXT_CASES = (
-    ("match", _MCONTEXT_TEST_VALUE_RV32, _MCONTEXT_TEST_VALUE_RV64),
-    ("zero", 0, 0),
-    ("other", _MCONTEXT_TEST_VALUE_RV32 ^ 1, _MCONTEXT_TEST_VALUE_RV64 ^ 1),
-)
-
-
-def _type_guard(trig_type: int, trig_num: int) -> str | None:
-    """The define saying trigger ``trig_num`` supports ``trig_type``; None for type 15 (disabled), which every trigger has.
-
-    Each SDTRIG_<TYPE>_SUPPORTED_TRIGGERS array has one entry per trigger, so the define also implies the trigger exists.
-    """
-    name = _TYPE_PARAM.get(trig_type)
-    return f"UDB_SDTRIG_{name}_SUPPORTED_TRIGGERS_{trig_num}" if name else None
-
-
-def _mcontrol6_gates(trig_num: int, mode: str, *, select: int = 0) -> list[str]:
-    """``#ifdef``s for an mcontrol6 arm on ``trig_num`` from ``mode``: the trigger supports mcontrol6, the mode's
-    m/s/u bit is writable and, for select=1, data matching is. Close them with _close_gates().
-
-    Writing an unsupported WARL value has an unpredictable result, so no field value is written outside its gate.
-    """
-    gates = [f"UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}", _mode_writable(mode)]
-    if select:
-        gates.append("UDB_SDTRIG_MCONTROL6_SELECT_WRITABLE")
-    return [f"\n#ifdef {gates[0]}", *(f"#ifdef {g}" for g in gates[1:])]
-
-
-def _close_gates(gates: list[str]) -> list[str]:
-    """``#endif``s for the ``#ifdef`` lines in ``gates``, innermost first."""
-    return [f"#endif // {g.split()[-1]}" for g in reversed(gates)]
-
-
-def _xsl_ifdefs(xsl: int) -> list[str]:
-    """One ``#ifdef`` per mcontrol6 x/s/l capability ``xsl`` uses; empty list when xsl == 0."""
-    ifdefs: list[str] = []
-    if xsl > 0:
-        for i, name in enumerate(XSL_UDB_NAMES):
-            if xsl >> i & 1:
-                prefix = "\n" if not ifdefs else ""
-                ifdefs.append(f"{prefix}#ifdef UDB_SDTRIG_MCONTROL6_{name}_WRITABLE")
-    return ifdefs
-
-
+# ── Load/store instructions ─────────────────────────────────────────────────
 INSTR_IFDEFS = {
     "sb": [],
     "sh": [],
@@ -313,18 +141,222 @@ INSTR_IFDEFS = {
     "c.fsdsp": ["#ifdef ZCD_SUPPORTED"],
     "c.fldsp": ["#ifdef ZCD_SUPPORTED"],
 }
+ZAAMO_OPS = ("amoswap", "amoadd", "amoand", "amoor", "amoxor", "amomax", "amomaxu", "amomin", "amominu")
+LRSC_SENTINEL = 0xBAD5EED  # preloaded into the lr/sc rd: no load of scratch or SC result writes it
+LRSC_SIG_KEY = 0x5A5A5A5A  # xor'd into recorded lr/sc words so none equals 0 or dataval, which a data trigger may watch
 
-ZAAMO_OPS = (
-    "amoswap",
-    "amoadd",
-    "amoand",
-    "amoor",
-    "amoxor",
-    "amomax",
-    "amomaxu",
-    "amomin",
-    "amominu",
+# ── Address translation ─────────────────────────────────────────────────────
+# cp_tdata2_translate: (name, XLEN, VA width, satp setup, superpage PTE macro, root level, alias VA, superpage shift).
+# The alias is the last root slot, so it is a negative (sign-extended) VA and never the boot identity map's slot.
+_XLATE_MODES = (
+    ("sv39", 64, 39, "SATP_SETUP_RV64(sv39)", "SUPERPAGE_PTE_SETUP_SV39", "LEVEL2", 0xFFFFFFFFC0000000, 30),
+    ("sv48", 64, 48, "SATP_SETUP_RV64(sv48)", "SUPERPAGE_PTE_SETUP_SV48", "LEVEL3", 0xFFFFFF8000000000, 39),
+    ("sv57", 64, 57, "SATP_SETUP_RV64(sv57)", "SUPERPAGE_PTE_SETUP_SV57", "LEVEL4", 0xFFFF000000000000, 48),
+    ("sv32", 32, 32, "SATP_SETUP_SV32", "SUPERPAGE_PTE_SETUP_SV32", "LEVEL1", 0xFFC00000, 22),
 )
+_PTE_SPAGE = "PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V"
+_PTE_UPAGE = "PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V"
+_PTE_INVALID = "PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R"  # no PTE_V
+
+# ── Exceptions (etrigger) ───────────────────────────────────────────────────
+# maps mcause exception code -> short mnemonic used in binnames / ifdef names
+ETRIGGER_EXCODE_NAMES = {
+    0: "iam",  # instruction address misaligned
+    1: "iacc",  # instruction access fault
+    2: "ill",  # illegal instruction
+    3: "bp",  # breakpoint
+    4: "lam",  # load address misaligned
+    5: "lacc",  # load access fault
+    6: "sam",  # store/AMO address misaligned
+    7: "sacc",  # store access fault
+    8: "ecu",  # ecall from U-mode
+    9: "ecs",  # ecall from S-mode
+    11: "ecm",  # ecall from M-mode
+    12: "ipf",  # instruction page fault
+    13: "lpf",  # load page fault
+    15: "spf",  # store/AMO page fault
+}
+# Codes where the exception itself is raised (match case) in every mode. ipf is not raisable in Sm.
+_ETRIGGER_BASE_CODES = (1, 2, 5, 7, 12, 13, 15)
+# Codes tested with a mismatch case only (an illegal instruction is raised while tdata2 selects the code),
+# because the code itself cannot be raised portably:
+#   0 iam: jalr clears bit 0, and with Zca it cannot occur. 3 bp: medeleg[3]=0 sends ebreak to M.
+#   4/6 lam/sam: Spike, Sail and Whisper handle misaligned accesses in hardware.
+_ETRIGGER_MISMATCH_ONLY_CODES = (0, 3, 4, 6)
+_ETRIGGER_ECALL_CODE = {"Sm": 11, "S": 9, "U": 8}  # each mode raises only its own ecall
+_ETRIGGER_NOT_DELEGATABLE = (3, 11)  # medeleg[3] must stay 0 (trigger breakpoint goes to M); medeleg[11] is read-only 0
+_PAGE_FAULT_CODES = (12, 13, 15)
+# Access faults are raised only when the DUT defines an access-fault address for the access type
+_ACCESS_FAULT_MACROS = {
+    1: "RVMODEL_ACCESS_FAULT_ADDRESS_FETCH",
+    5: "RVMODEL_ACCESS_FAULT_ADDRESS_LOAD",
+    7: "RVMODEL_ACCESS_FAULT_ADDRESS_STORE",
+}
+# Page faults need translation: Sv39 on RV64, Sv32 on RV32. A hart without it may have no satp (no S-mode), and
+# VA_TARGET is then a physical address that may be RAM (it is on rv32 harts), so no page fault can be raised.
+_PAGING_GUARD = "#if (__riscv_xlen == 64 && defined(SV39_SUPPORTED)) || (__riscv_xlen == 32 && defined(SV32_SUPPORTED))"
+VA_TARGET_RV32 = 0x90407000
+VA2_TARGET_RV32 = 0x90807000
+VA_TARGET_RV64 = 0x140802000
+VA2_TARGET_RV64 = 0x180802000
+# Backing page the invalid target PTE points at
+_PF_DATA_SECTION = (".pushsection .data", ".p2align 12", "pf_target_page:", "jr ra", ".zero 4096", ".popsection")
+# MPRV=1, MPP=U: next M-mode load/store is translated as U-mode (needed for codes 13/15 when mode="Sm").
+_MSTATUS_MPP_MASK = 0x1800
+_MSTATUS_MPRV = 0x20000
+
+# ── Interrupts (itrigger) ───────────────────────────────────────────────────
+INTERRUPT_CODES = (1, 3, 5, 7, 9, 11, 13)  # SSI, MSI, STI, MTI, SEI, MEI, LCOFI
+LOWER_MODE_INTERRUPT_CODES = (1, 5, 9, 13)
+TIMER_INTERRUPT_CODE = 7
+_INT_MACRO = {1: "SSW", 3: "MSW", 5: "STIME", 7: "MTIME", 9: "SEXT", 11: "MEXT", 13: "LCOFI"}
+_INT_TYPE = {1: "SSI", 3: "MSI", 5: "STI", 7: "MTI", 9: "SEI", 11: "MEI", 13: "LCOFI"}
+
+# ── tcontrol ────────────────────────────────────────────────────────────────
+_TCONTROL_MTE = 0x8
+_TCONTROL_MPTE = 0x80
+
+# ── textra (tdata3) ─────────────────────────────────────────────────────────
+_TEXTRA_DATA = 0x12345678  # the textra mcontrol6 cases' store data match (_xlen_value widens it on RV64)
+# Context and textra values are assembler expressions masked to the implemented mhvalue (MHVALUE_LEN) and svalue
+# (SVALUE_LEN) bits, so a case expected to match still matches when fewer bits are implemented.
+_MHVALUE_MASK = "((1 << UDB_SDTRIG_TEXTRA_MHVALUE_LEN) - 1)"
+_SVALUE_MASK = "((1 << UDB_SDTRIG_TEXTRA_SVALUE_LEN) - 1)"
+_MCONTEXT_TEST_VALUE_RV32 = 0b010101
+_MCONTEXT_TEST_VALUE_RV64 = 0x1555
+_SCONTEXT_TEST_VALUE_RV32 = 0x1234
+_SCONTEXT_TEST_VALUE_RV64 = 0x12345678
+# (case name, rv32 mhvalue, rv64 mhvalue), per the test plan. mcontext holds the match value; "other" differs from it
+# in bit 0, so it still differs with a single implemented mhvalue bit.
+_TEXTRA_MCONTEXT_CASES = (
+    ("match", _MCONTEXT_TEST_VALUE_RV32, _MCONTEXT_TEST_VALUE_RV64),
+    ("zero", 0, 0),
+    ("other", _MCONTEXT_TEST_VALUE_RV32 ^ 1, _MCONTEXT_TEST_VALUE_RV64 ^ 1),
+)
+# cp_textra_scontext (#2591): svalue x sbytemask; a masked byte is ignored in the compare
+_TEXTRA_SCONTEXT_RV32 = [(sv, m) for sv in (0x0000, 0x0034, 0x1200, 0x1234) for m in (0b00, 0b01, 0b10, 0b11)]
+_TEXTRA_SCONTEXT_RV64 = [
+    (sv, m)
+    for sv in (0x00000000, 0x12345600, 0x12340078, 0x12005678, 0x00345678, 0x12345678)
+    for m in (0b0000, 0b0001, 0b0010, 0b0100, 0b1000, 0b1111)
+]
+# cp_textra_double_context (#2646): mcontext and scontext matched together
+_DOUBLE_MCONTEXT = (0b111111, 0x1FFF)
+_DOUBLE_SCONTEXT = (0xFFFF, 0xFFFFFFFF)
+# cp_textra_asid: satp.ASID = X = 2^ASID_WIDTH - 2, and svalue (an assembler expression in X and ASIDMAX, which
+# is 9 on RV32 and 16 on RV64) gives a match, a miss, a near miss, and a match whose svalue bits above ASIDMAX
+# are ignored (norm:Sdtrig_textra32_sselect_asid3)
+_ASID_X = "((1 << UDB_ASID_WIDTH) - 2)"
+_TEXTRA_ASID_CASES = (
+    ("match", "X", False),
+    ("zero", "0", False),
+    ("bit0_flipped", "(X ^ 1)", False),
+    ("above_asidmax", "(X | (1 << ASIDMAX))", False),
+    # sbytemask = all ones is ignored with sselect=2 (norm:Sdtrig_textra32_byte_mask_applies), so it hides no mismatch
+    ("match_sbytemask", "X", True),
+    ("bit0_flipped_sbytemask", "(X ^ 1)", True),
+)
+# Gates for the textra context matches: the hart matches on that context and implements value bits to compare
+_MCONTEXT_MATCH_GATE = "#if defined(UDB_SDTRIG_TEXTRA_MHSELECT_MCONTEXT_MATCH) && UDB_SDTRIG_TEXTRA_MHVALUE_LEN > 0"
+_SCONTEXT_MATCH_GATE = "#if defined(UDB_SDTRIG_TEXTRA_SSELECT_SCONTEXT_MATCH) && UDB_SDTRIG_TEXTRA_SVALUE_LEN > 0"
+
+
+### HELPERS
+
+
+def _priv_fields(privbits: int) -> tuple[int, int, int, int, int]:
+    """Split a MODE_PRIVBIT-style mask into its (m, s, u, vs, vu) bits."""
+    return (privbits >> 4) & 1, (privbits >> 3) & 1, (privbits >> 2) & 1, (privbits >> 1) & 1, privbits & 1
+
+
+def _num_guard(trig_num: int) -> str:
+    """``#if`` that trigger ``trig_num`` exists."""
+    return f"#if UDB_SDTRIG_NUM_TRIGGERS > {trig_num}"
+
+
+def _mode_writable(mode: str) -> str:
+    """Define saying the m/s/u/vs/vu bit of ``mode`` can be set in the trigger types that have one."""
+    return f"UDB_SDTRIG_{MODE_UDB_LETTER[mode]}_WRITABLE"
+
+
+def _match_legal(match: int) -> str:
+    return f"UDB_SDTRIG_MCONTROL6_MATCH_LEGAL_VALUES_{match}"
+
+
+def _size_legal(size: int) -> str:
+    return f"UDB_SDTRIG_MCONTROL6_SIZE_LEGAL_VALUES_{size}"
+
+
+def _size_open(size: int) -> list[str]:
+    """Gates for writing mcontrol6.size = ``size`` (nothing for 0, which every hart supports): the DUT supports it,
+    and it is at most XLEN bits, because Sail 0.16, the reference model, turns a trigger with a larger size into a
+    disabled one. Close them with _size_close()."""
+    if not size:
+        return []
+    gates = [f"#ifdef {_size_legal(size)}"]
+    if _SIZE_BITS[size] > 32:
+        gates.append(f"#if __riscv_xlen >= {_SIZE_BITS[size]} // Sail 0.16 accepts sizes up to XLEN")
+    return gates
+
+
+def _size_close(size: int) -> list[str]:
+    return [f"#endif // size {size}"] * len(_size_open(size))
+
+
+def _type_guard(trig_type: int, trig_num: int) -> str | None:
+    """The define saying trigger ``trig_num`` supports ``trig_type``; None for type 15 (disabled), which every trigger has.
+
+    Each SDTRIG_<TYPE>_SUPPORTED_TRIGGERS array has one entry per trigger, so the define also implies the trigger exists.
+    """
+    name = _TYPE_PARAM.get(trig_type)
+    return f"UDB_SDTRIG_{name}_SUPPORTED_TRIGGERS_{trig_num}" if name else None
+
+
+def _mcontrol6_gates(trig_num: int, mode: str, *, select: int = 0) -> list[str]:
+    """``#ifdef``s for an mcontrol6 arm on ``trig_num`` from ``mode``: the trigger supports mcontrol6, the mode's
+    m/s/u bit is writable and, for select=1, data matching is. Close them with _close_gates().
+
+    Writing an unsupported WARL value has an unpredictable result, so no field value is written outside its gate.
+    """
+    gates = [f"UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}", _mode_writable(mode)]
+    if select:
+        gates.append("UDB_SDTRIG_MCONTROL6_SELECT_WRITABLE")
+    return [f"\n#ifdef {gates[0]}", *(f"#ifdef {g}" for g in gates[1:])]
+
+
+def _icount_gates(trig_num: int, mode: str) -> list[str]:
+    """``#ifdef``s for an icount arm on ``trig_num`` from ``mode``: the trigger supports icount and the mode's bit is
+    writable (a case that leaves the bit clear still writes it as 1 in the matching case)."""
+    return [f"#ifdef UDB_SDTRIG_ICOUNT_SUPPORTED_TRIGGERS_{trig_num}", f"#ifdef {_mode_writable(mode)}"]
+
+
+def _fire_guards(trig_type: str, trig_num: int, mode: str, *, select: int = 0) -> list[str]:
+    """``#ifdef``s for firing ``trig_num`` as ``trig_type`` ("icount" or "mcontrol6") from ``mode``. mcontrol6 fires
+    with a store (xsl=010) match enabled in ``mode``; select=1 also needs data matching. Close them with one
+    ``#endif`` each."""
+    if trig_type == "icount":
+        return _icount_gates(trig_num, mode)
+    gates = [f"UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}", _mode_writable(mode)]
+    if select:
+        gates.append("UDB_SDTRIG_MCONTROL6_SELECT_WRITABLE")
+    gates.append("UDB_SDTRIG_MCONTROL6_STORE_WRITABLE")
+    return [f"#ifdef {g}" for g in gates]
+
+
+def _close_gates(gates: list[str]) -> list[str]:
+    """``#endif``s for the ``#ifdef`` lines in ``gates``, innermost first."""
+    return [f"#endif // {g.split()[-1]}" for g in reversed(gates)]
+
+
+def _xsl_ifdefs(xsl: int) -> list[str]:
+    """One ``#ifdef`` per mcontrol6 x/s/l capability ``xsl`` uses; empty list when xsl == 0."""
+    ifdefs: list[str] = []
+    if xsl > 0:
+        for i, name in enumerate(XSL_UDB_NAMES):
+            if xsl >> i & 1:
+                prefix = "\n" if not ifdefs else ""
+                ifdefs.append(f"{prefix}#ifdef UDB_SDTRIG_MCONTROL6_{name}_WRITABLE")
+    return ifdefs
 
 
 def _add_tc(test_data: TestData, binname: str, coverpoint: str, covergroup: str) -> str:
@@ -345,15 +377,10 @@ def _csr_access_m(instr: str, mode: str) -> str:
 
 def _load_tdata1(reg: int, trig_type: int, mode: str, lowfields: int = 0) -> list[str]:
     """Load tdata1 = (type << top) | lowfields into x{reg} and write it to tdata1."""
-    lines = [
-        "#if __riscv_xlen == 64",
-        f"LI(x{reg}, 0x{(trig_type << 60) | lowfields:x})",
-        "#else",
-        f"LI(x{reg}, 0x{(trig_type << 28) | lowfields:x})",
-        "#endif",
+    return [
+        *_xlen_li(reg, (trig_type << 28) | lowfields, (trig_type << 60) | lowfields),
+        _csr_access(f"csrw tdata1, x{reg} # write trigger type", mode),
     ]
-    lines.append(_csr_access(f"csrw tdata1, x{reg} # write trigger type", mode))
-    return lines
 
 
 def _if_implemented(csr: str, line: str) -> list[str]:
@@ -397,9 +424,11 @@ def _global_ie(mode: str, enable: bool) -> list[str]:
     return []
 
 
-def _load_reg(reg: int, val: int | str) -> str:
-    """Emit a load of ``val`` into x{reg}: ints via LI (constant), symbols via LA (address)."""
-    return f"LA(x{reg}, {val})" if isinstance(val, str) else f"LI(x{reg}, 0x{val:x})"
+def _load_reg(reg: int, val: int | str | list[str]) -> list[str]:
+    """Load ``val`` into x{reg}: ints via LI (constant), symbols via LA (address); a list of lines is used as-is."""
+    if isinstance(val, list):
+        return val
+    return [f"LA(x{reg}, {val})" if isinstance(val, str) else f"LI(x{reg}, 0x{val:x})"]
 
 
 def _sigupd_masked(data_reg: int, temp_reg: int, mask: int, test_data: TestData, comment: str = "") -> list[str]:
@@ -429,56 +458,29 @@ def _ifdef_guard(instr: str, closing: bool = False) -> list[str]:
     return list(ifdefs)
 
 
-def _disable_trigger(reg: int, trig_num: int, mode: str) -> list[str]:
-    """Disable a trigger by zeroing tdata1/2/3."""
-    lines: list[str] = [f"\n# disable trigger {trig_num}"]
-    lines.extend(
-        [
-            _load_reg(reg, trig_num),
-            _csr_access(f"csrw tselect, x{reg}", mode),
-            _csr_access("csrw tdata1, x0", mode),
-        ]
-    )
-    return lines
+def _select_trigger(reg: int, trig_num: int, mode: str) -> list[str]:
+    """Select trigger ``trig_num`` once at the start of its block, and disable it.
 
-
-def _mprv_as_umode_setup(scratch_reg: int) -> list[str]:
-    """MPRV=1, MPP=U: next load/store is translated as if from U-mode."""
+    The _config_* helpers expect the selected trigger to be disabled, and every case disables it again at its end
+    with _disable_trigger. tdata1 resets to an UNDEFINED_LEGAL value, so the trigger may be armed out of reset.
+    """
     return [
-        f"LI(x{scratch_reg}, {hex(_MSTATUS_MPP_MASK)})",
-        f"csrc mstatus, x{scratch_reg} # MPP=U",
-        f"LI(x{scratch_reg}, {hex(_MSTATUS_MPRV)})",
-        f"csrs mstatus, x{scratch_reg} # MPRV=1",
+        f"\n# select and disable trigger {trig_num}",
+        *_load_reg(reg, trig_num),
+        _csr_access(f"csrw tselect, x{reg}", mode),
+        _csr_access("csrw tdata1, x0 # disable", mode),
     ]
 
 
-def _mprv_as_umode_clear(scratch_reg: int) -> list[str]:
-    """Clear MPRV, restoring normal M-mode (untranslated) access."""
-    return [
-        f"LI(x{scratch_reg}, {hex(_MSTATUS_MPRV)})",
-        f"csrc mstatus, x{scratch_reg} # MPRV=0",
-    ]
+def _disable_trigger(mode: str) -> list[str]:
+    """Disable the selected trigger at the end of a case, so the next _config_* finds it disabled."""
+    return [_csr_access("csrw tdata1, x0 # disable trigger", mode)]
 
 
 def _set_medeleg(reg: int, code: int, enable: bool) -> list[str]:
     """Set or clear medeleg[code]."""
     op = "csrs" if enable else "csrc"
-    return [
-        f"LI(x{reg}, 0x{1 << code:x})",
-        f"{op} medeleg, x{reg} # medeleg[{code}]={int(enable)}",
-    ]
-
-
-def pf_data_section() -> list[str]:
-    """Backing page the invalid target PTE points at."""
-    return [
-        ".pushsection .data",
-        ".p2align 12",
-        "pf_target_page:",
-        "jr ra",
-        ".zero 4096",
-        ".popsection",
-    ]
+    return [f"LI(x{reg}, 0x{1 << code:x})", f"{op} medeleg, x{reg} # medeleg[{code}]={int(enable)}"]
 
 
 def pf_mode_arm(mode: str) -> list[str]:
@@ -516,12 +518,7 @@ def pf_mode_arm(mode: str) -> list[str]:
             "LA(a0, Mtramptbl_sv)",
             f"SAVE_AREA_SETUP(0x{VA2_TARGET_RV32:x}, rvtest_code_begin, code, LEVEL1)",
         ]
-    lines += [
-        "SATP_SETUP_SV32",
-        "sfence.vma",
-        "#endif",
-        "#endif",
-    ]
+    lines += ["SATP_SETUP_SV32", "sfence.vma", "#endif", "#endif"]
     if mode == "U":
         lines.append("RVTEST_TSBI_GOTO_UMODE")
     lines.append("#endif // paging")
@@ -536,12 +533,7 @@ def pf_mode_disarm(mode: str) -> list[str]:
     lines = [f"\n# pf_mode_disarm: clear page tables for {mode}-mode", _PAGING_GUARD]
     if mode == "U":
         lines.append("RVTEST_TSBI_GOTO_SMODE")
-    lines.extend(
-        [
-            "csrwi satp, 0",
-            "sfence.vma",
-        ]
-    )
+    lines.extend(["csrwi satp, 0", "sfence.vma"])
     if mode == "U":
         lines.extend(
             [
@@ -588,7 +580,7 @@ def _cause_exception(
             raise ValueError("addr_reg is required for instruction access fault")
 
         return [
-            f"la x{addr_reg}, RVMODEL_ACCESS_FAULT_ADDRESS",
+            f"LI_FIXED_LEN(x{addr_reg}, RVMODEL_ACCESS_FAULT_ADDRESS_FETCH)",
             f"jalr ra, 0(x{addr_reg})",
             "nop # spacer; trap handler returns here",
         ]
@@ -601,7 +593,7 @@ def _cause_exception(
             raise ValueError("addr_reg is required for load access fault")
 
         return [
-            f"LA(x{addr_reg}, RVMODEL_ACCESS_FAULT_ADDRESS)",
+            f"LI_FIXED_LEN(x{addr_reg}, RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)",
             f"lw x{data_reg}, 0(x{addr_reg}) # load access fault",
         ]
 
@@ -609,7 +601,7 @@ def _cause_exception(
         if addr_reg is None or data_reg is None:
             raise ValueError("addr_reg and data_reg are required for store access fault")
         return [
-            f"LA(x{addr_reg}, RVMODEL_ACCESS_FAULT_ADDRESS)",
+            f"LI_FIXED_LEN(x{addr_reg}, RVMODEL_ACCESS_FAULT_ADDRESS_STORE)",
             f"sw x0, 0(x{addr_reg}) # store access fault",
             "nop # spacer; trap handler returns here",
         ]
@@ -627,57 +619,35 @@ def _cause_exception(
             )
 
         return [
-            "#if __riscv_xlen == 64",
-            f"LI(x{addr_reg}, 0x{VA_TARGET_RV64:x})",
-            "#else",
-            f"LI(x{addr_reg}, 0x{VA_TARGET_RV32:x})",
-            "#endif",
+            *_xlen_li(addr_reg, VA_TARGET_RV32, VA_TARGET_RV64),
             f"jalr ra, 0(x{addr_reg}) # instruction page fault",
             "nop # spacer; trap handler returns here",
         ]
 
-    if code == 13:  # load page fault
+    if code in (13, 15):  # load / store/AMO page fault
+        kind, op = ("load", "lw") if code == 13 else ("store", "sw")
         if addr_reg is None or data_reg is None:
-            raise ValueError("addr_reg and data_reg are required for load page fault")
+            raise ValueError(f"addr_reg and data_reg are required for {kind} page fault")
 
-        lines = [
-            "#if __riscv_xlen == 64",
-            f"LI(x{addr_reg}, 0x{VA_TARGET_RV64:x})",
-            "#else",
-            f"LI(x{addr_reg}, 0x{VA_TARGET_RV32:x})",
-            "#endif",
+        lines = _xlen_li(addr_reg, VA_TARGET_RV32, VA_TARGET_RV64)
+        if code == 15:
+            lines.append(f"LI(x{data_reg}, 0xDEADBEEF)")
+        access = [f"{op} x{data_reg}, 0(x{addr_reg}) # {kind} page fault", "nop # spacer; trap handler returns here"]
+        if mode != "Sm":
+            return lines + access
+        # M-mode accesses are untranslated: MPRV=1, MPP=U translates this one as if from U-mode
+        assert mprv_scratch_reg is not None
+        r = mprv_scratch_reg
+        return [
+            *lines,
+            f"LI(x{r}, {hex(_MSTATUS_MPP_MASK)})",
+            f"csrc mstatus, x{r} # MPP=U",
+            f"LI(x{r}, {hex(_MSTATUS_MPRV)})",
+            f"csrs mstatus, x{r} # MPRV=1",
+            *access,
+            f"LI(x{r}, {hex(_MSTATUS_MPRV)})",
+            f"csrc mstatus, x{r} # MPRV=0",
         ]
-        if mode == "Sm":
-            assert mprv_scratch_reg is not None
-            lines.extend(_mprv_as_umode_setup(mprv_scratch_reg))
-        lines.append(f"lw x{data_reg}, 0(x{addr_reg}) # load page fault")
-        lines.append("nop # spacer; trap handler returns here")
-        if mode == "Sm":
-            assert mprv_scratch_reg is not None
-            lines.extend(_mprv_as_umode_clear(mprv_scratch_reg))
-        return lines
-
-    if code == 15:  # store/AMO page fault
-        if addr_reg is None or data_reg is None:
-            raise ValueError("addr_reg and data_reg are required for store page fault")
-
-        lines = [
-            "#if __riscv_xlen == 64",
-            f"LI(x{addr_reg}, 0x{VA_TARGET_RV64:x})",
-            "#else",
-            f"LI(x{addr_reg}, 0x{VA_TARGET_RV32:x})",
-            "#endif",
-            f"LI(x{data_reg}, 0xDEADBEEF)",
-        ]
-        if mode == "Sm":
-            assert mprv_scratch_reg is not None
-            lines.extend(_mprv_as_umode_setup(mprv_scratch_reg))
-        lines.append(f"sw x{data_reg}, 0(x{addr_reg}) # store page fault")
-        lines.append("nop # spacer; trap handler returns here")
-        if mode == "Sm":
-            assert mprv_scratch_reg is not None
-            lines.extend(_mprv_as_umode_clear(mprv_scratch_reg))
-        return lines
 
     raise ValueError(
         f"_cause_exception: exception code {code} ({ETRIGGER_EXCODE_NAMES.get(code, '?')}) not implemented yet"
@@ -704,26 +674,6 @@ def _cause_interrupt(code: int, mode: str, r1: int) -> list[str]:
     raise ValueError(f"unsupported interrupt code {code}")
 
 
-_INT_MACRO = {
-    1: "SSW",
-    3: "MSW",
-    5: "STIME",
-    7: "MTIME",
-    9: "SEXT",
-    11: "MEXT",
-    13: "LCOFI",
-}
-_INT_TYPE = {
-    1: "SSI",
-    3: "MSI",
-    5: "STI",
-    7: "MTI",
-    9: "SEI",
-    11: "MEI",
-    13: "LCOFI",
-}
-
-
 def _clear_interrupt(code: int, mode: str) -> list[str]:
     """Clear interrupt ``code`` using the standard ACT4 interrupt macro."""
     int_type = _INT_TYPE[code]
@@ -731,11 +681,7 @@ def _clear_interrupt(code: int, mode: str) -> list[str]:
     macro = _INT_MACRO[code]
     priv = "M" if mode == "Sm" else mode
 
-    return [
-        f"#ifdef {guard}",
-        f"RVTEST_CLR_{macro}_INT_{priv} # clear interrupt {code}",
-        f"#endif // {guard}",
-    ]
+    return [f"#ifdef {guard}", f"RVTEST_CLR_{macro}_INT_{priv} # clear interrupt {code}", f"#endif // {guard}"]
 
 
 def _config_mcontrol6(
@@ -753,15 +699,14 @@ def _config_mcontrol6(
     action: int = 0,
     tdata3: int | str | list[str] = 0,
 ) -> list[str]:
-    """Emit assembly configuring trigger ``tselect`` as an mcontrol6 trigger."""
+    """Emit assembly configuring trigger ``tselect`` as an mcontrol6 trigger.
+
+    Expects ``tselect`` to be selected (_select_trigger) and disabled: the previous case ended with _disable_trigger.
+    """
     if privbits is None:
         privbits = MODE_PRIVBIT[mode]
 
-    m = (privbits >> 4) & 1
-    s = (privbits >> 3) & 1
-    u = (privbits >> 2) & 1
-    vs = (privbits >> 1) & 1
-    vu = privbits & 1
+    m, s, u, vs, vu = _priv_fields(privbits)
     lowfields = (
         (vs << 24)
         | (vu << 23)
@@ -779,11 +724,8 @@ def _config_mcontrol6(
     lines: list[str] = []
     lines.extend(
         [
-            f"# configure trigger {tselect} as mcontrol6",
-            _load_reg(reg, tselect),
-            _csr_access(f"csrw tselect, x{reg}", mode),
-            _csr_access("csrw tdata1, x0 # disable before configuring", mode),
-            *_load_value_or_lines(reg, tdata2),
+            f"# configure trigger {tselect} as mcontrol6 (already selected and disabled)",
+            *_load_reg(reg, tdata2),
             *_if_implemented("tdata2", _csr_access(f"csrw tdata2, x{reg} # match value", mode)),
             *_write_tdata3(reg, tdata3, mode),
             f"# tdata1: type={mcontrol6} priv={privbits:05b} xsl={xsl:03b} select={select} size={size} match={match} chain={chain}",
@@ -804,15 +746,14 @@ def _config_icount(
     action: int = 0,
     tdata3: int | str | list[str] = 0,
 ) -> list[str]:
-    """Emit assembly configuring trigger ``tselect`` as an icount trigger."""
+    """Emit assembly configuring trigger ``tselect`` as an icount trigger.
+
+    Expects ``tselect`` to be selected (_select_trigger) and disabled: the previous case ended with _disable_trigger.
+    """
     if privbits is None:
         privbits = MODE_PRIVBIT[mode]
 
-    m = (privbits >> 4) & 1
-    s = (privbits >> 3) & 1
-    u = (privbits >> 2) & 1
-    vs = (privbits >> 1) & 1
-    vu = privbits & 1
+    m, s, u, vs, vu = _priv_fields(privbits)
     lowfields = (
         (vs << 26)
         | (vu << 25)
@@ -827,10 +768,7 @@ def _config_icount(
     lines: list[str] = []
     lines.extend(
         [
-            f"# configure trigger {tselect} as icount",
-            _load_reg(reg, tselect),
-            _csr_access(f"csrw tselect, x{reg}", mode),
-            _csr_access("csrw tdata1, x0 # disable before configuring", mode),
+            f"# configure trigger {tselect} as icount (already selected and disabled)",
             *_write_tdata3(reg, tdata3, mode),
             f"# tdata1: type={icount} priv={privbits:05b} count={count} pending={pending} action={action}",
             *_load_tdata1(reg, icount, mode, lowfields),  # load data in tdata1
@@ -850,25 +788,21 @@ def _config_itrigger(
     action: int = 0,
     tdata3: int | str | list[str] = 0,
 ) -> list[str]:
-    """Emit assembly configuring trigger ``tselect`` as an itrigger."""
+    """Emit assembly configuring trigger ``tselect`` as an itrigger.
+
+    Expects ``tselect`` to be selected (_select_trigger) and disabled: the previous case ended with _disable_trigger.
+    """
     if privbits is None:
         privbits = MODE_PRIVBIT[mode]
 
-    m = (privbits >> 4) & 1
-    s = (privbits >> 3) & 1
-    u = (privbits >> 2) & 1
-    vs = (privbits >> 1) & 1
-    vu = privbits & 1
+    m, s, u, vs, vu = _priv_fields(privbits)
     lowfields = (vs << 12) | (vu << 11) | (nmi << 10) | (m << 9) | (s << 7) | (u << 6) | (action & 0x3F)
     itrigger = 4  # tdata1.type
     lines: list[str] = []
     lines.extend(
         [
-            f"# configure trigger {tselect} as itrigger",
-            _load_reg(reg, tselect),
-            _csr_access(f"csrw tselect, x{reg}", mode),
-            _csr_access("csrw tdata1, x0 # disable before configuring", mode),
-            _load_reg(reg, tdata2),
+            f"# configure trigger {tselect} as itrigger (already selected and disabled)",
+            *_load_reg(reg, tdata2),
             *_if_implemented("tdata2", _csr_access(f"csrw tdata2, x{reg} # interrupt-cause mask", mode)),
             _csr_access(f"csrs mie, x{reg} # enable masked interrupt(s)", mode),
             *_write_tdata3(reg, tdata3, mode),
@@ -889,25 +823,21 @@ def _config_etrigger(
     action: int = 0,
     tdata3: int | str | list[str] = 0,
 ) -> list[str]:
-    """Emit assembly configuring trigger ``tselect`` as an etrigger."""
+    """Emit assembly configuring trigger ``tselect`` as an etrigger.
+
+    Expects ``tselect`` to be selected (_select_trigger) and disabled: the previous case ended with _disable_trigger.
+    """
     if privbits is None:
         privbits = MODE_PRIVBIT[mode]
 
-    m = (privbits >> 4) & 1
-    s = (privbits >> 3) & 1
-    u = (privbits >> 2) & 1
-    vs = (privbits >> 1) & 1
-    vu = privbits & 1
+    m, s, u, vs, vu = _priv_fields(privbits)
     lowfields = (vs << 12) | (vu << 11) | (m << 9) | (s << 7) | (u << 6) | (action & 0x3F)
     etrigger = 5  # tdata1.type
     lines: list[str] = []
     lines.extend(
         [
-            f"# configure trigger {tselect} as etrigger",
-            _load_reg(reg, tselect),
-            _csr_access(f"csrw tselect, x{reg}", mode),
-            _csr_access("csrw tdata1, x0 # disable before configuring", mode),
-            _load_reg(reg, tdata2),
+            f"# configure trigger {tselect} as etrigger (already selected and disabled)",
+            *_load_reg(reg, tdata2),
             *_if_implemented("tdata2", _csr_access(f"csrw tdata2, x{reg} # exception-cause mask", mode)),
             *_write_tdata3(reg, tdata3, mode),
             f"# tdata1: type={etrigger} priv={privbits:05b} action={action}",
@@ -917,22 +847,10 @@ def _config_etrigger(
     return lines
 
 
-# Trigger types _fire_supported_trigger can fire, with the defines that enable each on trigger {trig_num}
-# armed for the running mode {mode_letter} (mcontrol6 writes that mode's m/s/u bit and a store match)
-_FIRE_TYPE_GUARDS = {
-    "mcontrol6": [
-        "#ifdef UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}",
-        "#ifdef UDB_SDTRIG_{mode_letter}_WRITABLE",
-        "#ifdef UDB_SDTRIG_MCONTROL6_STORE_WRITABLE",
-    ],
-    "icount": ["#ifdef UDB_SDTRIG_ICOUNT_SUPPORTED_TRIGGERS_{trig_num}", "#ifdef UDB_SDTRIG_{mode_letter}_WRITABLE"],
-}
-
-
 def _fire_supported_trigger(
     trig_type: str, trig_num: int, mode: str, cfg_reg: int, addr_reg: int, data_reg: int
 ) -> list[str]:
-    """Arm trig_num as trig_type for ``mode``, make it fire once, and disable it.
+    """Arm trig_num, already selected and disabled, as trig_type for ``mode``, make it fire once, and disable it.
 
     The trailing spacers are the instructions the trap handler skips, wherever the breakpoint is taken.
     """
@@ -943,14 +861,14 @@ def _fire_supported_trigger(
             f"LI(x{data_reg}, 0x{random_int(32, signed=False):x})",
             f"sw x{data_reg}, 0(x{addr_reg}) # fire mcontrol6",
             "nop # spacer (an address match may fire after the store)",
-            *_disable_trigger(cfg_reg, trig_num, mode),
+            *_disable_trigger(mode),
         ]
     if trig_type == "icount":  # count=1: fires on the next retired instruction
         return [
             *_config_icount(cfg_reg, trig_num, 1, mode),
             "nop # icount: count reaches 0 and pending is set",
             "nop # spacer: the instruction the breakpoint is taken on",
-            *_disable_trigger(cfg_reg, trig_num, mode),
+            *_disable_trigger(mode),
         ]
     raise ValueError(f"unsupported trigger type: {trig_type}")
 
@@ -976,9 +894,16 @@ def _textra3(
     )
 
 
-def _xlen_li(reg: int, val32: int, val64: int) -> list[str]:
+def _xlen_li(reg: int, val32: int, val64: int, comment: str = "") -> list[str]:
     """XLEN-guarded LI of val64 (RV64) or val32 (RV32)."""
-    return ["#if __riscv_xlen == 64", f"LI(x{reg}, 0x{val64:x})", "#else", f"LI(x{reg}, 0x{val32:x})", "#endif"]
+    note = f" # {comment}" if comment else ""
+    return [
+        "#if __riscv_xlen == 64",
+        f"LI(x{reg}, 0x{val64:x}){note}",
+        "#else",
+        f"LI(x{reg}, 0x{val32:x}){note}",
+        "#endif",
+    ]
 
 
 def _xlen_li_expr(reg: int, expr32: str, expr64: str) -> list[str]:
@@ -1016,25 +941,23 @@ def _xlen_value(val32: int) -> tuple[int, int]:
     return val32, ((~val32 & 0xFFFFFFFF) << 32) | val32
 
 
-def _config_textra(reg: int, trig_num: int, trig_type: str, tdata3_lines: list[str], mode: str) -> list[str]:
-    """Configure trig_num as trig_type with the given tdata3 load, reusing each type's own configurator."""
-    if trig_type == "icount":
-        return _config_icount(reg, trig_num, 1, mode, tdata3=tdata3_lines)
-    if trig_type == "mcontrol6":
-        tdata2 = _xlen_li(reg, *_xlen_value(_TEXTRA_DATA))
-        return _config_mcontrol6(reg, trig_num, tdata2, mode, xsl=0b010, select=1, tdata3=tdata3_lines)
-    raise ValueError(f"unsupported textra trigger type: {trig_type}")
+def _fire_textra_trigger(
+    trig_type: str, trig_num: int, tdata3_lines: list[str], mode: str, cfg_reg: int, addr_reg: int, data_reg: int
+) -> list[str]:
+    """Arm trig_num, already selected and disabled, as trig_type with the given tdata3 load, and perform its action.
 
-
-def _fire_textra_trigger(trig_type: str, mode: str, cfg_reg: int, addr_reg: int, data_reg: int) -> list[str]:
-    """Perform trig_type's action; the trailing spacer is the instruction the trap handler skips."""
+    The trailing spacer is the instruction the trap handler skips.
+    """
     if trig_type == "icount":
         return [
+            *_config_icount(cfg_reg, trig_num, 1, mode, tdata3=tdata3_lines),
             "nop # icount: decrement count and test context match",
             "nop # spacer: the instruction the breakpoint is taken on",
         ]
-    if trig_type == "mcontrol6":
+    if trig_type == "mcontrol6":  # XLEN-wide data-store match
+        tdata2 = _xlen_li(cfg_reg, *_xlen_value(_TEXTRA_DATA))
         return [
+            *_config_mcontrol6(cfg_reg, trig_num, tdata2, mode, xsl=0b010, select=1, tdata3=tdata3_lines),
             f"LA(x{addr_reg}, scratch)",
             *_xlen_li(data_reg, *_xlen_value(_TEXTRA_DATA)),
             f"SREG x{data_reg}, 0(x{addr_reg}) # mcontrol6 XLEN-wide data-store trigger",
@@ -1052,187 +975,14 @@ def _sign_trap_count(temp_reg: int, test_data: TestData) -> list[str]:
     ]
 
 
-def _load_value_or_lines(reg: int, val: int | str | list[str]) -> list[str]:
-    """Load val into x{reg}; a list is spliced in as-is, otherwise falls back to _load_reg."""
-    return val if isinstance(val, list) else [_load_reg(reg, val)]
-
-
 def _write_tdata3(reg: int, tdata3: int | str | list[str], mode: str) -> list[str]:
     """Write tdata3 (textra context matching) where the hart implements it."""
     return [
         "#ifdef UDB_TDATA3_IMPLEMENTED",
-        *_load_value_or_lines(reg, tdata3),
+        *_load_reg(reg, tdata3),
         _csr_access(f"csrw tdata3, x{reg} # textra context matching", mode),
         "#endif",
     ]
-
-
-### COVERPOINTS
-
-
-def _generate_access_tests(test_data: TestData, mode: str) -> list[TestChunk]:
-    """Generate common trigger-CSR access tests.
-
-    SdtrigS makes the accesses through T-SBI, so they run in M-mode as in SdtrigSm, and adds the direct S-mode
-    accesses of _generate_access_trap_tests. SdtrigU has only the direct accesses.
-    """
-    if mode == "U":
-        return _generate_access_trap_tests(test_data, mode)
-    covergroup = f"Sdtrig{mode}_access_cg"
-    chunks: list[TestChunk] = []
-
-    ######################################
-    coverpoint = "cp_csr_access_common"
-    ######################################
-    lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "Access every trigger CSR across all triggers and the types {3, 4, 5, 6, 15} each supports\n"
-            "Should not cause any illegal instruction exceptions on implemented triggers",
-        )
-    )
-    # tdata1 and tinfo exist whenever Sdtrig is tested; the rest are optional (UDB_<CSR>_IMPLEMENTED).
-    csrs = ("tdata1", "tdata2", "tdata3", "tinfo", "tcontrol", "scontext", "mcontext", "hcontext")
-    optional_csrs = ("tdata2", "tdata3", "tcontrol", "scontext", "mcontext", "hcontext")
-
-    type_reg, save_reg, temp_reg = test_data.int_regs.get_registers(
-        3, exclude_regs=[10, 11]
-    )  # exclude a0, a1 because they are used in SBI
-
-    for trig_num in TRIGGERS:
-        for trig_type in ACCESS_TYPES:
-            guard = _type_guard(trig_type, trig_num)
-            lines.append(f"\n#ifdef {guard}" if guard else f"\n{_num_guard(trig_num)}")
-            for csr in csrs:
-                if csr in optional_csrs:
-                    lines.append(f"#ifdef UDB_{csr.upper()}_IMPLEMENTED")
-                binname = f"tselect_{trig_num}_type_{trig_type}_csr_{csr}"
-                lines.extend(
-                    [
-                        _add_tc(test_data, binname, coverpoint, covergroup),
-                        f"LI x{temp_reg}, {trig_num} # load trig_num value",
-                        _csr_access(f"csrw tselect, x{temp_reg} # set tselect = trig_num", mode),
-                        *_arm_type(type_reg, trig_type, mode),
-                        f"LI x{temp_reg}, -1 # load all 1's value",
-                        _csr_access_m(f"csrr x{save_reg}, {csr} # save original value", mode),
-                        _csr_access_m(f"csrw {csr}, x{temp_reg} # write all-1s", mode),
-                        *_arm_type(type_reg, trig_type, mode),
-                        _csr_access_m(f"csrw {csr}, x0 # write all-0s", mode),
-                        *_arm_type(type_reg, trig_type, mode),
-                        _csr_access_m(f"csrs {csr}, x{temp_reg} # set all-1s", mode),
-                        *_arm_type(type_reg, trig_type, mode),
-                        _csr_access_m(f"csrc {csr}, x{temp_reg} # clear all-1s", mode),
-                        _csr_access_m(f"csrw {csr}, x{save_reg} # write back original value", mode),
-                    ]
-                )
-                if csr in optional_csrs:
-                    lines.append("#endif")
-            lines.append(f"#endif // {guard or 'UDB_SDTRIG_NUM_TRIGGERS'}")
-
-    test_data.int_regs.return_registers([type_reg, save_reg, temp_reg])
-    chunks.append(test_data.end_test_chunk())
-    if mode == "S":
-        chunks.extend(_generate_access_trap_tests(test_data, mode))
-    return chunks
-
-
-def _generate_access_trap_tests(test_data: TestData, mode: str) -> list[TestChunk]:
-    """SdtrigS/U access tests: a direct S/U-mode read or write of an M-level trigger CSR raises an illegal-instruction exception.
-
-    scontext and hcontext are S/H-level and gated by mstateen0.CONTEXT; Smstateen/Ssstateen test those.
-    """
-    covergroup = f"Sdtrig{mode}_access_cg"
-    chunks: list[TestChunk] = []
-
-    ######################################
-    coverpoint = f"cp_csr_access_trap_{mode.lower()}"
-    ######################################
-    lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
-    lines.append(
-        comment_banner(
-            coverpoint, f"Direct {mode}-mode reads and writes of the M-level trigger CSRs raise illegal instruction"
-        )
-    )
-    (data_reg,) = test_data.int_regs.get_registers(1, exclude_regs=[10, 11])
-    for csr in ("tselect", "tdata1", "tdata2", "tdata3", "tinfo", "tcontrol", "mcontext"):
-        optional = csr in ("tcontrol", "mcontext")
-        if optional:
-            lines.append(f"#ifdef UDB_{csr.upper()}_IMPLEMENTED")
-        lines.extend(
-            [
-                _add_tc(test_data, csr, coverpoint, covergroup),
-                f"LI(x{data_reg}, 0)",
-                f"csrr x{data_reg}, {csr} # illegal from {mode}-mode",
-                f"csrw {csr}, x{data_reg} # illegal from {mode}-mode",
-            ]
-        )
-        if optional:
-            lines.append("#endif")
-    test_data.int_regs.return_registers([data_reg])
-    chunks.append(test_data.end_test_chunk())
-    return chunks
-
-
-def _generate_native_triggers_tests(test_data: TestData, mode: str) -> list[TestChunk]:
-    """Generate native-trigger breakpoint-delegation tests (S and U suites).
-
-    Each supported trigger type fires once from ``mode`` with medeleg[3] clear and once with it set. The trap
-    record names the mode the breakpoint was handled in, and rvtest_trap_count is signed after each case.
-    SIE stays 1 in the S suite: with medeleg[3]=1, harts using the interrupt-enable re-entrancy option do not
-    fire S-mode triggers while SIE=0.
-    """
-    covergroup = f"Sdtrig{mode}_cg"
-    seed(reproducible_hash(covergroup))
-    chunks: list[TestChunk] = []
-
-    ######################################
-    coverpoint = f"cp_breakpoint_delegate_{mode.lower()}"
-    ######################################
-    lines = test_data.new_test_chunk(chunks, "breakpoint_delegate").code
-    lines.append(
-        comment_banner(
-            coverpoint,
-            f"Breakpoint from a trigger fired in {mode}-mode: taken in M with medeleg[3]=0, delegated to S\n"
-            "with medeleg[3]=1 (M on a hart that hard-wires medeleg[3] to 0)",
-        )
-    )
-    cfg_reg, addr_reg, data_reg, temp_reg = test_data.int_regs.get_registers(
-        4, exclude_regs=[2, 10, 11], reg_range=list(range(8, 16))
-    )
-    for delegate in (0, 1):
-        # T-SBI does not write medeleg, so change it in M-mode
-        lines.extend(
-            [
-                "RVTEST_TSBI_GOTO_MMODE",
-                *_set_medeleg(temp_reg, 3, bool(delegate)),
-                f"RVTEST_TSBI_GOTO_{mode}MODE",
-                *_global_ie(mode, True),
-            ]
-        )
-        for trig_num in TRIGGERS:
-            for trig_type, type_guards in _FIRE_TYPE_GUARDS.items():
-                guards = [g.format(trig_num=trig_num, mode_letter=MODE_UDB_LETTER[mode]) for g in type_guards]
-                lines.extend(
-                    [
-                        *guards,
-                        _add_tc(
-                            test_data, f"trig_num_{trig_num}_{trig_type}_delegate_{delegate}", coverpoint, covergroup
-                        ),
-                        *_fire_supported_trigger(trig_type, trig_num, mode, cfg_reg, addr_reg, data_reg),
-                        *_sign_trap_count(data_reg, test_data),
-                        *(["#endif"] * len(guards)),
-                    ]
-                )
-    lines.extend(_global_ie(mode, False))  # medeleg[3] stays 1, as the suite boots
-
-    test_data.int_regs.return_registers([cfg_reg, addr_reg, data_reg, temp_reg])
-    chunks.append(test_data.end_test_chunk())
-    return chunks
-
-
-LRSC_SENTINEL = 0xBAD5EED  # preloaded into the lr/sc rd: no load of scratch or SC result writes it
-LRSC_SIG_KEY = 0x5A5A5A5A  # xor'd into recorded lr/sc words so none equals 0 or dataval, which a data trigger may watch
 
 
 def _lrsc_pair(
@@ -1303,6 +1053,255 @@ def _lrsc_pair(
     return lines
 
 
+def _xlate_guard(name: str, xlen: int) -> list[str]:
+    return [f"#if __riscv_xlen == {xlen}", f"#ifdef {name.upper()}_SUPPORTED"]
+
+
+def _write_tselect(reg: int, trig_num: int, mode: str) -> list[str]:
+    """Write tselect = trig_num."""
+    return [f"LI(x{reg}, {trig_num})", _csr_access(f"csrw tselect, x{reg} # tselect = {trig_num}", mode)]
+
+
+def _clear_tdata(mode: str) -> list[str]:
+    """Disable the selected trigger (tdata1 = 0 first, so any tdata2/3 value is then legal) and zero tdata2/3."""
+    return [
+        _csr_access("csrw tdata1, x0 # disable trigger", mode),
+        *_if_implemented("tdata2", _csr_access("csrw tdata2, x0", mode)),
+        *_if_implemented("tdata3", _csr_access("csrw tdata3, x0", mode)),
+    ]
+
+
+def _set_itrigger_delegation(code: int, delegate: int, reg: int) -> list[str]:
+    return [f"LI(x{reg}, 0x{1 << code:x})", f"{'csrs' if delegate else 'csrc'} mideleg, x{reg}"]
+
+
+def _trap_textra_blocks(
+    reg: int, temp_reg: int
+) -> list[tuple[str, str, list[str], list[str], list[tuple[str, list[str]]]]]:
+    """(context, gate, context-set lines, context-clear lines, [(case, tdata3 load into x{reg})]) for the
+    itrigger/etrigger textra cases: mhselect=4 with mhvalue equal to or different from mcontext, and sselect=1 with
+    svalue equal to or different from scontext. Each block runs under its gate (an #if closed by #endif)."""
+    mh = {name: (v32, v64) for name, v32, v64 in _TEXTRA_MCONTEXT_CASES}
+    return [
+        (
+            "mcontext",
+            _MCONTEXT_MATCH_GATE,
+            [
+                *_xlen_li_expr(temp_reg, _mhvalue(_MCONTEXT_TEST_VALUE_RV32), _mhvalue(_MCONTEXT_TEST_VALUE_RV64)),
+                f"csrw mcontext, x{temp_reg}",
+            ],
+            ["csrw mcontext, x0 # clear the test context"],
+            [
+                (
+                    f"mhvalue_{name}",
+                    _xlen_li_expr(
+                        reg,
+                        _textra_expr(32, mhselect=4, mhvalue=_mhvalue(mh[name][0])),
+                        _textra_expr(64, mhselect=4, mhvalue=_mhvalue(mh[name][1])),
+                    ),
+                )
+                for name in ("match", "other")
+            ],
+        ),
+        (
+            "scontext",
+            _SCONTEXT_MATCH_GATE,
+            [
+                *_xlen_li_expr(temp_reg, _svalue(_SCONTEXT_TEST_VALUE_RV32), _svalue(_SCONTEXT_TEST_VALUE_RV64)),
+                f"csrw scontext, x{temp_reg}",
+            ],
+            ["csrw scontext, x0 # clear the test context"],
+            [
+                (
+                    f"svalue_{name}",
+                    _xlen_li_expr(
+                        reg,
+                        _textra_expr(32, sselect=1, svalue=_svalue(sv32)),
+                        _textra_expr(64, sselect=1, svalue=_svalue(sv64)),
+                    ),
+                )
+                for name, sv32, sv64 in (
+                    ("match", _SCONTEXT_TEST_VALUE_RV32, _SCONTEXT_TEST_VALUE_RV64),
+                    ("zero", 0, 0),
+                )
+            ],
+        ),
+    ]
+
+
+def _with_trap_counts(chunks: list[TestChunk]) -> list[TestChunk]:
+    """Size each chunk's trap signature region: up to 6 traps per testcase (an exception or interrupt, a second
+    one, and the breakpoints they fire) plus one per T-SBI call. With up to SDTRIG_MAX_TRIGGERS triggers a file can
+    take more traps than the default PRIV_TRAP_SIGUPD_COUNT."""
+    for chunk in chunks:
+        tsbi_calls = sum(line.count("RVTEST_TSBI") for line in chunk.code)
+        chunk.trap_sigupd_count = trap_sigupd_count(6 * chunk.num_testcases + tsbi_calls + 16)
+    return chunks
+
+
+### COVERPOINTS
+
+
+def _generate_access_tests(test_data: TestData, mode: str) -> list[TestChunk]:
+    """Generate common trigger-CSR access tests.
+
+    Only SdtrigSm has cp_csr_access_common. Through T-SBI, SdtrigS would make the same M-mode accesses, which
+    SdtrigSm already covers on every hart with S, at about 150 times the cost. SdtrigS and SdtrigU have only the
+    direct accesses of _generate_access_trap_tests.
+    """
+    if mode != "Sm":
+        return _generate_access_trap_tests(test_data, mode)
+    covergroup = f"Sdtrig{mode}_access_cg"
+    chunks: list[TestChunk] = []
+
+    ######################################
+    coverpoint = "cp_csr_access_common"
+    ######################################
+    lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
+    lines.append(
+        comment_banner(
+            coverpoint,
+            "Access every trigger CSR across all triggers and the types {3, 4, 5, 6, 15} each supports\n"
+            "Should not cause any illegal instruction exceptions on implemented triggers",
+        )
+    )
+    # tdata1 and tinfo exist whenever Sdtrig is tested; the rest are optional (UDB_<CSR>_IMPLEMENTED).
+    csrs = ("tdata1", "tdata2", "tdata3", "tinfo", "tcontrol", "scontext", "mcontext", "hcontext")
+    optional_csrs = ("tdata2", "tdata3", "tcontrol", "scontext", "mcontext", "hcontext")
+
+    type_reg, save_reg, temp_reg = test_data.int_regs.get_registers(3)
+
+    for trig_num in TRIGGERS:
+        for trig_type in ACCESS_TYPES:
+            guard = _type_guard(trig_type, trig_num)
+            lines.append(f"\n#ifdef {guard}" if guard else f"\n{_num_guard(trig_num)}")
+            for csr in csrs:
+                if csr in optional_csrs:
+                    lines.append(f"#ifdef UDB_{csr.upper()}_IMPLEMENTED")
+                binname = f"tselect_{trig_num}_type_{trig_type}_csr_{csr}"
+                lines.extend(
+                    [
+                        _add_tc(test_data, binname, coverpoint, covergroup),
+                        f"LI x{temp_reg}, {trig_num} # load trig_num value",
+                        _csr_access(f"csrw tselect, x{temp_reg} # set tselect = trig_num", mode),
+                        *_arm_type(type_reg, trig_type, mode),
+                        f"LI x{temp_reg}, -1 # load all 1's value",
+                        _csr_access_m(f"csrr x{save_reg}, {csr} # save original value", mode),
+                        _csr_access_m(f"csrw {csr}, x{temp_reg} # write all-1s", mode),
+                        *_arm_type(type_reg, trig_type, mode),
+                        _csr_access_m(f"csrw {csr}, x0 # write all-0s", mode),
+                        *_arm_type(type_reg, trig_type, mode),
+                        _csr_access_m(f"csrs {csr}, x{temp_reg} # set all-1s", mode),
+                        *_arm_type(type_reg, trig_type, mode),
+                        _csr_access_m(f"csrc {csr}, x{temp_reg} # clear all-1s", mode),
+                        _csr_access_m(f"csrw {csr}, x{save_reg} # write back original value", mode),
+                    ]
+                )
+                if csr in optional_csrs:
+                    lines.append("#endif")
+            lines.append(f"#endif // {guard or 'UDB_SDTRIG_NUM_TRIGGERS'}")
+
+    test_data.int_regs.return_registers([type_reg, save_reg, temp_reg])
+    chunks.append(test_data.end_test_chunk())
+    return chunks
+
+
+def _generate_access_trap_tests(test_data: TestData, mode: str) -> list[TestChunk]:
+    """SdtrigS/U access tests: a direct S/U-mode read or write of an M-level trigger CSR raises an illegal-instruction exception.
+
+    scontext and hcontext are S/H-level and gated by mstateen0.CONTEXT; Smstateen/Ssstateen test those.
+    """
+    covergroup = f"Sdtrig{mode}_access_cg"
+    chunks: list[TestChunk] = []
+
+    ######################################
+    coverpoint = f"cp_csr_access_trap_{mode.lower()}"
+    ######################################
+    lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
+    lines.append(
+        comment_banner(
+            coverpoint, f"Direct {mode}-mode reads and writes of the M-level trigger CSRs raise illegal instruction"
+        )
+    )
+    (data_reg,) = test_data.int_regs.get_registers(1)
+    for csr in ("tselect", "tdata1", "tdata2", "tdata3", "tinfo", "tcontrol", "mcontext"):
+        optional = csr in ("tcontrol", "mcontext")
+        if optional:
+            lines.append(f"#ifdef UDB_{csr.upper()}_IMPLEMENTED")
+        lines.extend(
+            [
+                _add_tc(test_data, csr, coverpoint, covergroup),
+                f"LI(x{data_reg}, 0)",
+                f"csrr x{data_reg}, {csr} # illegal from {mode}-mode",
+                f"csrw {csr}, x{data_reg} # illegal from {mode}-mode",
+            ]
+        )
+        if optional:
+            lines.append("#endif")
+    test_data.int_regs.return_registers([data_reg])
+    chunks.append(test_data.end_test_chunk())
+    return chunks
+
+
+def _generate_native_triggers_tests(test_data: TestData, mode: str) -> list[TestChunk]:
+    """Generate native-trigger breakpoint-delegation tests (S and U suites).
+
+    Each supported trigger type fires once from ``mode`` with medeleg[3] clear and once with it set. The trap
+    record names the mode the breakpoint was handled in, and rvtest_trap_count is signed after each case.
+    SIE stays 1 in the S suite: with medeleg[3]=1, harts using the interrupt-enable re-entrancy option do not
+    fire S-mode triggers while SIE=0.
+    """
+    covergroup = f"Sdtrig{mode}_cg"
+    seed(reproducible_hash(covergroup))
+    chunks: list[TestChunk] = []
+
+    ######################################
+    coverpoint = f"cp_breakpoint_delegate_{mode.lower()}"
+    ######################################
+    lines = test_data.new_test_chunk(chunks, "breakpoint_delegate").code
+    lines.append(
+        comment_banner(
+            coverpoint,
+            f"Breakpoint from a trigger fired in {mode}-mode: taken in M with medeleg[3]=0, delegated to S\n"
+            "with medeleg[3]=1 (M on a hart that hard-wires medeleg[3] to 0)",
+        )
+    )
+    cfg_reg, addr_reg, data_reg, temp_reg = test_data.int_regs.get_registers(
+        4, exclude_regs=[2], reg_range=list(range(8, 16))
+    )
+    for delegate in (0, 1):
+        # T-SBI does not write medeleg, so change it in M-mode
+        lines.extend(
+            [
+                "RVTEST_TSBI_GOTO_MMODE",
+                *_set_medeleg(temp_reg, 3, bool(delegate)),
+                f"RVTEST_TSBI_GOTO_{mode}MODE",
+                *_global_ie(mode, True),
+            ]
+        )
+        for trig_num in TRIGGERS:
+            lines.extend([f"\n{_num_guard(trig_num)}", *_select_trigger(cfg_reg, trig_num, mode)])
+            for trig_type in ("mcontrol6", "icount"):
+                guards = _fire_guards(trig_type, trig_num, mode)
+                lines.extend(
+                    [
+                        *guards,
+                        _add_tc(
+                            test_data, f"trig_num_{trig_num}_{trig_type}_delegate_{delegate}", coverpoint, covergroup
+                        ),
+                        *_fire_supported_trigger(trig_type, trig_num, mode, cfg_reg, addr_reg, data_reg),
+                        *_sign_trap_count(data_reg, test_data),
+                        *(["#endif"] * len(guards)),
+                    ]
+                )
+            lines.append(f"#endif // UDB_SDTRIG_NUM_TRIGGERS > {trig_num}")
+    lines.extend(_global_ie(mode, False))  # medeleg[3] stays 1, as the suite boots
+
+    test_data.int_regs.return_registers([cfg_reg, addr_reg, data_reg, temp_reg])
+    chunks.append(test_data.end_test_chunk())
+    return chunks
+
+
 def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     """Generate lr/sc matching tests."""
     covergroup = f"Sdtrig{mode}_a_cg"
@@ -1326,22 +1325,17 @@ def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     ######################################
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.extend(_global_ie(mode, True))
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "mcontrol6 fires when lr/sc address == tdata2 (select=address)",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "mcontrol6 fires when lr/sc address == tdata2 (select=address)"))
     lines.extend(
         [
             f"LA(x{addr_reg}, scratch) # x{addr_reg} = &scratch",
-            _load_reg(data_reg, dataval),
+            *_load_reg(data_reg, dataval),
             f"SREG x{data_reg}, 0(x{addr_reg}) # scratch = dataval before any trigger is armed; sc only rewrites it",
         ]
     )
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode)
-        lines.extend(gates)
+        lines.extend([*gates, *_select_trigger(temp_reg, trig_num, mode)])
         for tdata2 in ("scratch", 0):
             for perm in perms:  # perm_xsl
                 lines.extend(_xsl_ifdefs(perm))
@@ -1351,7 +1345,7 @@ def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                         [
                             f"\n# trigger {trig_num}: tdata2={tdata2} xsl={perm:03b} on lr.{width}/sc.{width}",
                             f"LA(x{addr_reg}, scratch) # x{addr_reg} = &scratch",
-                            _load_reg(data_reg, dataval),
+                            *_load_reg(data_reg, dataval),
                             *_config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=perm, select=0),
                             *_lrsc_pair(
                                 test_data,
@@ -1368,11 +1362,11 @@ def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                                     "fire iff addr==tdata2 and xsl has store bit",
                                 ),
                             ),
+                            *_disable_trigger(mode),
                         ]
                     )
                     lines.extend(_ifdef_guard(f"lr.{width}", closing=True))
                 lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(perm)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -1380,22 +1374,17 @@ def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     ######################################
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.extend(_global_ie(mode, True))
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "mcontrol6 fires when lr/sc data == tdata2 (select=data)",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "mcontrol6 fires when lr/sc data == tdata2 (select=data)"))
     lines.extend(
         [
             f"LA(x{addr_reg}, scratch) # x{addr_reg} = &scratch",
-            _load_reg(data_reg, dataval),
+            *_load_reg(data_reg, dataval),
             f"SREG x{data_reg}, 0(x{addr_reg}) # load scratch with XLEN-wide dataval",
         ]
     )
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode, select=1)
-        lines.extend(gates)
+        lines.extend([*gates, *_select_trigger(temp_reg, trig_num, mode)])
         for td2_name, td2_base in (("dataval", dataval), ("zero", 0)):
             for perm in perms:  # perm_xsl
                 lines.extend(_xsl_ifdefs(perm))
@@ -1408,7 +1397,7 @@ def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                         [
                             f"\n# trigger {trig_num}: tdata2={td2_name} xsl={perm:03b} on lr.{width}/sc.{width} data",
                             f"LA(x{addr_reg}, scratch) # x{addr_reg} = &scratch",
-                            _load_reg(data_reg, dataval),
+                            *_load_reg(data_reg, dataval),
                             *_config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=perm, select=1),
                             *_lrsc_pair(
                                 test_data,
@@ -1426,13 +1415,13 @@ def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                                 ),
                                 data_match=True,
                             ),
+                            *_disable_trigger(mode),
                         ]
                     )
                     if width == "w":
                         lines.append("#endif // __riscv_xlen == 32")
                     lines.extend(_ifdef_guard(f"lr.{width}", closing=True))
                 lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(perm)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     test_data.int_regs.return_registers([lr_reg, sc_reg, addr_reg, data_reg, temp_reg])
@@ -1464,15 +1453,10 @@ def _generate_zaamo_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     for op in ZAAMO_OPS:  # one file per op keeps the S/U files under 100k dynamic instructions
         lines = test_data.new_test_chunk(chunks, f"amo_{op}").code
         lines.extend(_global_ie(mode, True))
-        lines.append(
-            comment_banner(
-                coverpoint,
-                f"mcontrol6 fires when {op} address == tdata2 (select=address)",
-            )
-        )
+        lines.append(comment_banner(coverpoint, f"mcontrol6 fires when {op} address == tdata2 (select=address)"))
         for trig_num in TRIGGERS:
             gates = _mcontrol6_gates(trig_num, mode)
-            lines.extend(gates)
+            lines.extend([*gates, *_select_trigger(temp_reg, trig_num, mode)])
             for tdata2 in ("scratch", 0):
                 for perm in perms:  # perm_xsl
                     lines.extend(_xsl_ifdefs(perm))
@@ -1484,7 +1468,7 @@ def _generate_zaamo_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                             [
                                 _add_tc(test_data, binname, coverpoint, covergroup),
                                 f"LA(x{addr_reg}, scratch) # x{addr_reg} = &scratch",
-                                _load_reg(data_reg, dataval),
+                                *_load_reg(data_reg, dataval),
                                 f"LI(x{dest_reg}, 0x{randval:x}) # data for sigupd",
                                 *_config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=perm, select=0),
                                 *_arch_guard(
@@ -1492,12 +1476,12 @@ def _generate_zaamo_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                                     ["zaamo"],
                                 ),
                                 "nop # spacer",
+                                *_disable_trigger(mode),
                                 write_sigupd(dest_reg, test_data),
                             ]
                         )
                         lines.extend(_ifdef_guard(insn, closing=True))
                     lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(perm)))
-            lines.extend(_disable_trigger(temp_reg, trig_num, mode))
             lines.extend(_close_gates(gates))
 
     test_data.int_regs.return_registers([dest_reg, addr_reg, data_reg, temp_reg])
@@ -1550,6 +1534,7 @@ def _generate_vector_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode)
         lines.extend(gates)
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for vperm, (vinstr, xsl) in vops.items():
             lines.extend(_xsl_ifdefs(xsl))
             for tdata2 in ("scratch", 0):
@@ -1563,10 +1548,10 @@ def _generate_vector_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                         lines.append(_add_tc(test_data, binname, coverpoint, covergroup))
                         lines.extend(vector_access(vinstr, sew, 1, "fire iff addr==tdata2 and size in (0, SEW)"))
                         lines.extend(["#endif // ZVE64X_SUPPORTED"] if sew == 64 else [])
+                    lines.extend(_disable_trigger(mode))
                     if size > 0:
                         lines.extend(_size_close(size))
             lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(xsl)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -1580,6 +1565,7 @@ def _generate_vector_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode)
         lines.extend(gates)
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for vperm, (vinstr, xsl) in vops.items():
             lines.extend(_xsl_ifdefs(xsl))
             for tdata2_name, tdata2 in (("scratch", "scratch"), ("scratch8", "scratch+8"), ("0", 0)):
@@ -1591,8 +1577,8 @@ def _generate_vector_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                         lines.append(_add_tc(test_data, binname, coverpoint, covergroup))
                         lines.extend(vector_access(vinstr, sew, avl, "fire iff an accessed element addr==tdata2"))
                         lines.extend(["#endif // ZVE64X_SUPPORTED"] if sew == 64 else [])
+                lines.extend(_disable_trigger(mode))
             lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(xsl)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -1606,6 +1592,7 @@ def _generate_vector_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode)
         lines.extend(gates)
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for vperm, (vinstr, xsl) in vops.items():
             lines.extend(_xsl_ifdefs(xsl))
             lines.extend(_config_mcontrol6(temp_reg, trig_num, "scratch+8", mode, xsl=xsl, select=0))
@@ -1625,8 +1612,8 @@ def _generate_vector_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                         ]
                     )
                     lines.extend(["#endif // ZVE64X_SUPPORTED"] if sew == 64 else [])
+            lines.extend(_disable_trigger(mode))
             lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(xsl)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     test_data.int_regs.return_registers([addr_reg, temp_reg])
@@ -1645,23 +1632,14 @@ def _generate_zcmp_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     coverpoint = "cp_cm_pop_push"
     ######################################
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "mcontrol6 matches each XLEN store of cm.push / cm.pop",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "mcontrol6 matches each XLEN store of cm.push / cm.pop"))
     for trig_num in TRIGGERS:
         for addrval in ("marker", "marker8", "zero"):
             for insn in ("cm_push", "cm_pop"):
                 for size in SIZE_ALL:
                     for perm in ("store", "load"):
                         binname = f"trig_num_{trig_num}_addr_{addrval}_{insn}_size_{size}_{perm}"
-                        lines.extend(
-                            [
-                                _add_tc(test_data, binname, coverpoint, covergroup),
-                            ]
-                        )
+                        lines.extend([_add_tc(test_data, binname, coverpoint, covergroup)])
 
     chunks.append(test_data.end_test_chunk())
     return chunks
@@ -1686,6 +1664,7 @@ def _generate_zicbom_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode)
         lines.extend(gates)
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for td2_name, tdata2 in CBO_TDATA2:
             for select in (0, 1):
                 if select:
@@ -1710,12 +1689,12 @@ def _generate_zicbom_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                                     "nop # spacer",
                                 ]
                             )
+                        lines.extend(_disable_trigger(mode))
                         lines.append("#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE")
                     if size:
                         lines.extend(_size_close(size))
                 if select:
                     lines.append("#endif // UDB_SDTRIG_MCONTROL6_SELECT_WRITABLE")
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     lines.extend(_global_ie(mode, False))
@@ -1742,6 +1721,7 @@ def _generate_zicboz_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode)
         lines.extend(gates)
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for td2_name, tdata2 in CBO_TDATA2:
             for select in (0, 1):
                 if select:
@@ -1765,6 +1745,7 @@ def _generate_zicboz_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                                     ["zicboz"],
                                 ),
                                 "nop # spacer",
+                                *_disable_trigger(mode),
                                 "#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE",
                             ]
                         )
@@ -1772,7 +1753,6 @@ def _generate_zicboz_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                         lines.extend(_size_close(size))
                 if select:
                     lines.append("#endif // UDB_SDTRIG_MCONTROL6_SELECT_WRITABLE")
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     lines.extend(_global_ie(mode, False))
@@ -1801,6 +1781,7 @@ def _generate_zicbop_tests(test_data: TestData, mode: str) -> list[TestChunk]:
         gates = _mcontrol6_gates(trig_num, mode)
         lines.extend(gates)
         lines.extend(xsl_ifdefs)
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for td2_name, tdata2 in (("scratch", "scratch"), ("zero", 0)):
             for select in (0, 1):
                 if select:
@@ -1815,10 +1796,10 @@ def _generate_zicbop_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                             "nop # spacer",
                         ]
                     )
+                lines.extend(_disable_trigger(mode))
                 if select:
                     lines.append("#endif // UDB_SDTRIG_MCONTROL6_SELECT_WRITABLE")
         lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(xsl_ifdefs))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     lines.extend(_global_ie(mode, False))
@@ -1826,27 +1807,12 @@ def _generate_zicbop_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     return [test_data.end_test_chunk()]
 
 
-# cp_tdata2_translate: (name, XLEN, VA width, satp setup, superpage PTE macro, root level, alias VA, superpage shift).
-# The alias is the last root slot, so it is a negative (sign-extended) VA and never the boot identity map's slot.
-_XLATE_MODES = (
-    ("sv39", 64, 39, "SATP_SETUP_RV64(sv39)", "SUPERPAGE_PTE_SETUP_SV39", "LEVEL2", 0xFFFFFFFFC0000000, 30),
-    ("sv48", 64, 48, "SATP_SETUP_RV64(sv48)", "SUPERPAGE_PTE_SETUP_SV48", "LEVEL3", 0xFFFFFF8000000000, 39),
-    ("sv57", 64, 57, "SATP_SETUP_RV64(sv57)", "SUPERPAGE_PTE_SETUP_SV57", "LEVEL4", 0xFFFF000000000000, 48),
-    ("sv32", 32, 32, "SATP_SETUP_SV32", "SUPERPAGE_PTE_SETUP_SV32", "LEVEL1", 0xFFC00000, 22),
-)
-_PTE_SPAGE = "PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V"
-
-
-def _xlate_guard(name: str, xlen: int) -> list[str]:
-    return [f"#if __riscv_xlen == {xlen}", f"#ifdef {name.upper()}_SUPPORTED"]
-
-
 def _generate_address_matches_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     """Generate tdata2 address-storage / translation tests."""
     covergroup = f"Sdtrig{mode}_address_matches_cg"
     chunks: list[TestChunk] = []
     cfg_reg, va_reg, pa_reg, temp_reg = test_data.int_regs.get_registers(
-        4, exclude_regs=[2, 10, 11], reg_range=list(range(8, 16))
+        4, exclude_regs=[2], reg_range=list(range(8, 16))
     )
 
     ######################################
@@ -1886,6 +1852,7 @@ def _generate_address_matches_tests(test_data: TestData, mode: str) -> list[Test
         for trig_num in TRIGGERS:
             lines.append(f"#ifdef UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}")
             lines.extend(_xsl_ifdefs(0b100))
+            lines.extend(_select_trigger(cfg_reg, trig_num, mode))
             for value_name, value_lines in values:
                 lines.extend(
                     [
@@ -1895,9 +1862,9 @@ def _generate_address_matches_tests(test_data: TestData, mode: str) -> list[Test
                         _csr_access(f"csrw tdata2, x{temp_reg} # address to hold", mode),
                         _csr_access(f"csrr x{cfg_reg}, tdata2 # must read back exactly", mode),
                         write_sigupd(cfg_reg, test_data),
+                        *_disable_trigger(mode),
                     ]
                 )
-            lines.extend(_disable_trigger(cfg_reg, trig_num, mode))
             lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(0b100)))
             lines.append(f"#endif // UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}")
         if guards:
@@ -1950,6 +1917,7 @@ def _generate_address_matches_tests(test_data: TestData, mode: str) -> list[Test
         )
         for trig_num in TRIGGERS:
             lines.append(f"#ifdef UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}")
+            lines.extend(_select_trigger(cfg_reg, trig_num, mode))
             for case, reg in (("va", va_reg), ("pa", pa_reg)):
                 lines.extend(
                     [
@@ -1960,7 +1928,7 @@ def _generate_address_matches_tests(test_data: TestData, mode: str) -> list[Test
                         *(["RVTEST_TSBI_GOTO_SMODE"] if mode == "Sm" else []),
                         f"jalr ra, 0(x{va_reg}) # run sdtrig_xlate_target at its alias VA",
                         *(["RVTEST_TSBI_GOTO_MMODE"] if mode == "Sm" else []),
-                        *_disable_trigger(cfg_reg, trig_num, mode),
+                        *_disable_trigger(mode),
                         *_sign_trap_count(temp_reg, test_data),
                     ]
                 )
@@ -1981,44 +1949,12 @@ def _generate_address_matches_tests(test_data: TestData, mode: str) -> list[Test
     if mode == "S":
         lines.extend(_global_ie(mode, False))
     lines.extend(
-        [
-            "#endif // UDB_SDTRIG_MCONTROL6_EXECUTE_WRITABLE",
-            "#endif // UDB_SDTRIG_S_WRITABLE",
-            "#endif // S_SUPPORTED",
-        ]
+        ["#endif // UDB_SDTRIG_MCONTROL6_EXECUTE_WRITABLE", "#endif // UDB_SDTRIG_S_WRITABLE", "#endif // S_SUPPORTED"]
     )
 
     test_data.int_regs.return_registers([cfg_reg, va_reg, pa_reg, temp_reg])
     chunks.append(test_data.end_test_chunk())
     return chunks
-
-
-def _li_xlen(reg: int, rv64: int, rv32: int, comment: str) -> list[str]:
-    """LI an XLEN-dependent constant."""
-    return [
-        "#if __riscv_xlen == 64",
-        f"LI(x{reg}, 0x{rv64:x}) # {comment}",
-        "#else",
-        f"LI(x{reg}, 0x{rv32:x}) # {comment}",
-        "#endif",
-    ]
-
-
-def _select_trigger(reg: int, trig_num: int, mode: str) -> list[str]:
-    """Write tselect = trig_num."""
-    return [
-        f"LI(x{reg}, {trig_num})",
-        _csr_access(f"csrw tselect, x{reg} # tselect = {trig_num}", mode),
-    ]
-
-
-def _clear_tdata(mode: str) -> list[str]:
-    """Disable the selected trigger (tdata1 = 0 first, so any tdata2/3 value is then legal) and zero tdata2/3."""
-    return [
-        _csr_access("csrw tdata1, x0 # disable trigger", mode),
-        *_if_implemented("tdata2", _csr_access("csrw tdata2, x0", mode)),
-        *_if_implemented("tdata3", _csr_access("csrw tdata3, x0", mode)),
-    ]
 
 
 def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
@@ -2036,9 +1972,7 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     """
     covergroup = f"Sdtrig{mode}_trig_module_reg_cg"
     chunks: list[TestChunk] = []
-    data_reg, temp_reg, ones_reg, old1_reg, old2_reg = test_data.int_regs.get_registers(
-        5, exclude_regs=[10, 11]
-    )  # exclude a0, a1 because they are used in SBI
+    data_reg, temp_reg, ones_reg, old1_reg, old2_reg = test_data.int_regs.get_registers(5)
 
     ######################################
     coverpoint = "cp_tselect_trigs"
@@ -2057,7 +1991,7 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
             [
                 f"\n{_num_guard(trig_num)}",
                 _add_tc(test_data, f"trig_num_{trig_num}", coverpoint, covergroup),
-                *_select_trigger(temp_reg, trig_num, mode),
+                *_write_tselect(temp_reg, trig_num, mode),
                 _csr_access(f"csrr x{data_reg}, tselect # an implemented index reads back as written", mode),
                 write_sigupd(data_reg, test_data),
                 _csr_access(f"csrr x{old1_reg}, tinfo", mode),
@@ -2112,7 +2046,7 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
             _csr_access(f"csrr x{old1_reg}, tselect", mode),
             f"xor x{old1_reg}, x{old1_reg}, x{temp_reg} # 0 if tselect kept the nonexistent index",
             f"bnez x{old1_reg}, 1f # another index: nothing to check",
-            *_li_xlen(data_reg, 1 << 59, 1 << 27, "tdata1.dmode = 1, type 0"),
+            *_xlen_li(data_reg, 1 << 27, 1 << 59, "tdata1.dmode = 1, type 0"),
             _csr_access(f"csrw tdata1, x{data_reg} # type 0: dmode stays hard-wired to 0", mode),
             "1:",
             _csr_access(f"csrr x{old2_reg}, tinfo", mode),
@@ -2208,7 +2142,7 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     )
     lines.append(f"LI(x{ones_reg}, -1) # all 1s")
     for trig_num in TRIGGERS:
-        lines.extend([f"\n{_num_guard(trig_num)}", *_select_trigger(temp_reg, trig_num, mode)])
+        lines.extend([f"\n{_num_guard(trig_num)}", *_write_tselect(temp_reg, trig_num, mode)])
         for csr in (*TDATA_CSRS, "tinfo"):
             optional = csr in ("tdata2", "tdata3")
             lines.extend(
@@ -2266,13 +2200,13 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     )
     lines.append(f"LI(x{ones_reg}, -1) # all 1s")
     for trig_num in TRIGGERS:
-        lines.extend([f"\n{_num_guard(trig_num)}", *_select_trigger(temp_reg, trig_num, mode)])
+        lines.extend([f"\n{_num_guard(trig_num)}", *_write_tselect(temp_reg, trig_num, mode)])
         for csr in TDATA_CSRS:
             others = list(zip([c for c in TDATA_CSRS if c != csr], (old1_reg, old2_reg)))
             body = [
                 _add_tc(test_data, f"trig_num_{trig_num}_{csr}", coverpoint, covergroup),
                 *_clear_tdata(mode),
-                *_li_xlen(temp_reg, TDATA1_TYPE_DISABLED << 60, TDATA1_TYPE_DISABLED << 28, "tdata1.type = 15"),
+                *_xlen_li(temp_reg, TDATA1_TYPE_DISABLED << 28, TDATA1_TYPE_DISABLED << 60, "tdata1.type = 15"),
                 _csr_access(f"csrw tdata1, x{temp_reg} # disabled: tdata2/3 take any supported value", mode),
             ]
             for other, reg in others:
@@ -2299,13 +2233,13 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
         lines.extend([*_clear_tdata(mode), "#endif // UDB_SDTRIG_NUM_TRIGGERS"])
     # Nor does it change any trigger besides the selected one: trigger 0 is disabled with tdata2 set (to scratch,
     # an address mcontrol6 supports), then each implemented tdata register of trigger 1 is written all 0s and all 1s
-    (old3_reg,) = test_data.int_regs.get_registers(1, exclude_regs=[10, 11])
+    (old3_reg,) = test_data.int_regs.get_registers(1)
     lines.extend(
         [
             f"\n{_num_guard(1)}",
-            *_select_trigger(temp_reg, 0, mode),
+            *_write_tselect(temp_reg, 0, mode),
             *_clear_tdata(mode),
-            *_li_xlen(temp_reg, TDATA1_TYPE_DISABLED << 60, TDATA1_TYPE_DISABLED << 28, "tdata1.type = 15"),
+            *_xlen_li(temp_reg, TDATA1_TYPE_DISABLED << 28, TDATA1_TYPE_DISABLED << 60, "tdata1.type = 15"),
             _csr_access(f"csrw tdata1, x{temp_reg} # trigger 0 disabled", mode),
             "#ifdef UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_0",
             f"LA(x{temp_reg}, scratch)",
@@ -2317,19 +2251,19 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     for csr in TDATA_CSRS:
         body = [
             _add_tc(test_data, f"trig_num_1_{csr}_trig_num_0", coverpoint, covergroup),
-            *_select_trigger(temp_reg, 0, mode),
+            *_write_tselect(temp_reg, 0, mode),
         ]
         for other, before_reg in before_regs:
             body.extend(_if_implemented(other, _csr_access(f"csrr x{before_reg}, {other} # trigger 0 before", mode)))
         body.extend(
             [
-                *_select_trigger(temp_reg, 1, mode),
+                *_write_tselect(temp_reg, 1, mode),
                 *_clear_tdata(mode),
-                *_li_xlen(temp_reg, TDATA1_TYPE_DISABLED << 60, TDATA1_TYPE_DISABLED << 28, "tdata1.type = 15"),
+                *_xlen_li(temp_reg, TDATA1_TYPE_DISABLED << 28, TDATA1_TYPE_DISABLED << 60, "tdata1.type = 15"),
                 _csr_access(f"csrw tdata1, x{temp_reg} # trigger 1 disabled", mode),
                 _csr_access(f"csrw {csr}, x0 # trigger 1: write all 0s", mode),
                 _csr_access(f"csrw {csr}, x{ones_reg} # trigger 1: write all 1s", mode),
-                *_select_trigger(temp_reg, 0, mode),
+                *_write_tselect(temp_reg, 0, mode),
             ]
         )
         for other, before_reg in before_regs:
@@ -2343,7 +2277,7 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     lines.extend(
         [
             *_clear_tdata(mode),
-            *_select_trigger(temp_reg, 1, mode),
+            *_write_tselect(temp_reg, 1, mode),
             *_clear_tdata(mode),
             "#endif // UDB_SDTRIG_NUM_TRIGGERS",
         ]
@@ -2371,7 +2305,7 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
         ("VS", "H_SUPPORTED", MCONTROL6_VS, "vs"),
         ("VU", "H_SUPPORTED", MCONTROL6_VU, "vu"),
     ]
-    lines.extend(_li_xlen(ones_reg, 0xF << 60, 0xF << 28, "type"))
+    lines.extend(_xlen_li(ones_reg, 0xF << 28, 0xF << 60, "type"))
     for letter, mode_define, bit, name in recorded:
         cond = f"defined(UDB_SDTRIG_{letter}_WRITABLE)" + (f" || !defined({mode_define})" if mode_define else "")
         lines.extend(
@@ -2387,12 +2321,12 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
             [
                 f"\n#ifdef UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}",
                 _add_tc(test_data, f"trig_num_{trig_num}", coverpoint, covergroup),
-                *_select_trigger(temp_reg, trig_num, mode),
+                *_write_tselect(temp_reg, trig_num, mode),
                 *_clear_tdata(mode),
-                *_li_xlen(
+                *_xlen_li(
                     data_reg,
-                    (MCONTROL6_TYPE << 60) | MCONTROL6_ALL_PRIV,
                     (MCONTROL6_TYPE << 28) | MCONTROL6_ALL_PRIV,
+                    (MCONTROL6_TYPE << 60) | MCONTROL6_ALL_PRIV,
                     "mcontrol6, m/s/u/vs/vu = 1",
                 ),
                 _csr_access(f"csrw tdata1, x{data_reg} # all mode bits set", mode),
@@ -2433,12 +2367,12 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                 [
                     *gates,
                     _add_tc(test_data, f"trig_num_{trig_num}_{type_name}", coverpoint, covergroup),
-                    *_select_trigger(temp_reg, trig_num, mode),
+                    *_write_tselect(temp_reg, trig_num, mode),
                     *_clear_tdata(mode),
-                    *_li_xlen(
+                    *_xlen_li(
                         data_reg,
-                        (trig_type << 60) | (1 << 59) | lowfields,
                         (trig_type << 28) | (1 << 27) | lowfields,
+                        (trig_type << 60) | (1 << 59) | lowfields,
                         f"{type_name}, dmode = 1",
                     ),
                     _csr_access(f"csrw tdata1, x{data_reg} # dmode is not writable from M-mode", mode),
@@ -2461,8 +2395,7 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.append(
         comment_banner(
-            coverpoint,
-            "Write all 0s and all 1s to tinfo; it is read-only, so before ^ after is recorded and must be 0",
+            coverpoint, "Write all 0s and all 1s to tinfo; it is read-only, so before ^ after is recorded and must be 0"
         )
     )
     lines.append(f"LI(x{ones_reg}, -1) # all 1s")
@@ -2471,7 +2404,7 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
             [
                 f"\n{_num_guard(trig_num)}",
                 _add_tc(test_data, f"trig_num_{trig_num}", coverpoint, covergroup),
-                *_select_trigger(temp_reg, trig_num, mode),
+                *_write_tselect(temp_reg, trig_num, mode),
                 _csr_access(f"csrr x{old1_reg}, tinfo # before", mode),
                 _csr_access("csrw tinfo, x0 # write all 0s", mode),
                 _csr_access(f"csrw tinfo, x{ones_reg} # write all 1s", mode),
@@ -2488,10 +2421,6 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     return chunks
 
 
-_TCONTROL_MTE = 0x8
-_TCONTROL_MPTE = 0x80
-
-
 def _generate_tcontrol_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     """Generate tcontrol tests (SdtrigSm; harts with TCONTROL_IMPLEMENTED).
 
@@ -2502,9 +2431,7 @@ def _generate_tcontrol_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     """
     covergroup = f"Sdtrig{mode}_tcontrol_cg"
     chunks: list[TestChunk] = []
-    cfg_reg, data_reg, temp_reg = test_data.int_regs.get_registers(
-        3, exclude_regs=[2, 10, 11], reg_range=list(range(8, 16))
-    )
+    cfg_reg, data_reg, temp_reg = test_data.int_regs.get_registers(3, exclude_regs=[2], reg_range=list(range(8, 16)))
 
     ######################################
     coverpoint = "cp_tcontrol_enable"
@@ -2521,7 +2448,7 @@ def _generate_tcontrol_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     lines.extend(["#ifdef UDB_SDTRIG_BREAKPOINT_REENTRANCY_USE_TCONTROL", *_global_ie(mode, True)])
     for trig_num in TRIGGERS:
         gates = [*_mcontrol6_gates(trig_num, mode), *_xsl_ifdefs(0b100)]
-        lines.extend(gates)
+        lines.extend([*gates, *_select_trigger(cfg_reg, trig_num, mode)])
         for mte in (0, 1):
             label = f"tcontrol_enable_trig_num_{trig_num}_mte_{mte}"
             lines.extend(
@@ -2533,7 +2460,7 @@ def _generate_tcontrol_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                     f"{label}:",
                     f"add x0, x1, x2 # PC == tdata2: fires iff mte = {mte} is 1",
                     "nop # spacer",
-                    *_disable_trigger(cfg_reg, trig_num, mode),
+                    *_disable_trigger(mode),
                     *_sign_trap_count(data_reg, test_data),
                 ]
             )
@@ -2570,12 +2497,7 @@ def _generate_tcontrol_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     ######################################
     coverpoint = "cp_tcontrol_mret"
     ######################################
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "mret (to M-mode, MPP = M) sets mte = mpte and leaves mpte unchanged",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "mret (to M-mode, MPP = M) sets mte = mpte and leaves mpte unchanged"))
     lines.append("#ifdef UDB_TCONTROL_IMPLEMENTED")
     for mte in (0, 1):
         for mpte in (0, 1):
@@ -2635,6 +2557,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     for trig_num in TRIGGERS:
         lines.append(f"\n#ifdef UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}")
         lines.extend(_xsl_ifdefs(0b010))
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for priv in (0, MODE_PRIVBIT[mode]):
             if priv != 0:
                 lines.append(f"\n#ifdef {_mode_writable(mode)}")
@@ -2647,6 +2570,8 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                     f"LA(x{addr_reg}, scratch)",
                     f"LI(x{data_reg}, {random_int(32, signed=False)})",
                     f"sw x{data_reg}, 0(x{addr_reg}) # fire trigger if applicable",
+                    "nop # spacer (an address match may fire after the store)",
+                    *_disable_trigger(mode),
                 ]
             )
 
@@ -2661,9 +2586,9 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                 f"LI(x{data_reg}, 0x5A5A5A5A)",
                 f"sw x{data_reg}, 0(x{addr_reg}) # must not fire: the current mode's bit is clear",
                 "nop # spacer",
+                *_disable_trigger(mode),
             ]
         )
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(0b010)))
         lines.append(f"#endif // UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}")
 
@@ -2672,15 +2597,11 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     ######################################
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.extend(_global_ie(mode, True))
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "mcontrol6 fires when PC == tdata2",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "mcontrol6 fires when PC == tdata2"))
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode)
         lines.extend(gates)
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for perm in range(8):  # perm_xsl
             lines.extend(_xsl_ifdefs(perm))
             label = f"exec_adr_trig_num_{trig_num}_xls_{perm:03b}"
@@ -2691,6 +2612,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                     *_config_mcontrol6(temp_reg, trig_num, label, mode, xsl=perm, select=0),
                     f"{label}:",
                     "add x0, x1, x2 # execute here; PC == tdata2",
+                    *_disable_trigger(mode),
                 ]
             )
             binname = f"trig_num_{trig_num}_exec_adr_nofire_perm_{perm:03b}"
@@ -2699,10 +2621,10 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                     _add_tc(test_data, binname, coverpoint, covergroup),
                     *_config_mcontrol6(temp_reg, trig_num, 0, mode, xsl=perm, select=0),
                     "add x0, x1, x2 # execute here; PC == tdata2",
+                    *_disable_trigger(mode),
                 ]
             )
             lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(perm)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -2710,15 +2632,11 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     ######################################
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.extend(_global_ie(mode, True))
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "mcontrol6 fires when access address == tdata2 (select=address)",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "mcontrol6 fires when access address == tdata2 (select=address)"))
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode)
         lines.extend(gates)
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for tdata2_name, tdata2 in (("scratch", "scratch"), ("scratch_plus_8", "scratch+8"), ("0", 0)):
             for perm in range(8):  # perm_xsl
                 lines.extend(_xsl_ifdefs(perm))
@@ -2734,10 +2652,10 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                             "nop # spacer",
                             f"lw x{data_reg}, {offset}(x{addr_reg}) # fire iff addr==tdata2 and xsl has load bit",
                             "nop # spacer",
+                            *_disable_trigger(mode),
                         ]
                     )
                 lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(perm)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -2755,6 +2673,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode, select=1)
         lines.extend(gates)
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for tdata2 in (ADDI_HINT, TDATA2_NOFIRE):
             for perm in range(8):  # perm_xsl
                 lines.extend(_xsl_ifdefs(perm))
@@ -2766,10 +2685,10 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                         "addi x0, x1, 0 # fire trigger when opcode==tdata2",
                         "nop # spacer (does not match tdata2)",
                         "nop # spacer (does not match tdata2)",
+                        *_disable_trigger(mode),
                     ]
                 )
                 lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(perm)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -2777,18 +2696,14 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     ######################################
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.extend(_global_ie(mode, True))
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "mcontrol6 fires when load/store data == tdata2 (select=data)",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "mcontrol6 fires when load/store data == tdata2 (select=data)"))
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode, select=1)
         lines.extend(gates)
         match_val = _xlen_value(random_int(32, signed=False))
         # no-fire values differ in bit 0 (RV32) or only in the upper half (RV64), so the whole register is compared
         nofire_val = (match_val[0] ^ 1, match_val[1] ^ (1 << 32))
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for case, tdata2 in [("Fire", match_val), ("NoFire", nofire_val)]:
             for perm in range(8):  # perm_xsl
                 lines.extend(_xsl_ifdefs(perm))
@@ -2803,10 +2718,10 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                         "nop # spacer (data match fires after)",
                         f"LREG x{data_reg}, 0(x{addr_reg}) # XLEN-wide load: fire iff data==tdata2 and xsl has load bit",
                         "nop # spacer (data match fires after)",
+                        *_disable_trigger(mode),
                     ]
                 )
                 lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(perm)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -2825,6 +2740,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
         gates = _mcontrol6_gates(trig_num, mode, select=1)
         lines.extend(gates)
         lines.extend(_xsl_ifdefs(0b111))
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for tdata2 in (ADDI_HINT, C_NOP):  # tdata2 sizes: 32-bit and 16-bit targets
             for size in range(7):
                 lines.append(f"\n# Size = {size}")
@@ -2838,6 +2754,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                         *_config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=0b111, select=1, size=size),
                         "addi x0, x1, 0 # 32-bit target; fires iff tdata2 matches",
                         # "nop # spacer (does not match tdata2)",
+                        *_disable_trigger(mode),
                     ]
                 )
                 lines.extend(
@@ -2847,13 +2764,13 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                         *_config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=0b111, select=1, size=size),
                         *_arch_guard("c.nop", ["zca"]),
                         "nop # spacer (does not match tdata2)",
+                        *_disable_trigger(mode),
                         "#endif",
                     ]
                 )
                 if size > 0:
                     lines.extend(_size_close(size))
         lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(0b111)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -2878,7 +2795,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     exec_adr_size_cases += ((5, "addi"), (5, "c.nop"))
     for trig_num in TRIGGERS:
         gates = [*_mcontrol6_gates(trig_num, mode), *_xsl_ifdefs(0b100)]
-        lines.extend(gates)
+        lines.extend([*gates, *_select_trigger(temp_reg, trig_num, mode)])
         for size, insn in exec_adr_size_cases:
             label = f"exec_adr_size_trig_num_{trig_num}_size_{size}_{insn.replace('.', '_')}"
             compressed = insn == "c.nop"
@@ -2902,11 +2819,10 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                 )
             else:
                 lines.extend([f"{label}:", f"addi x0, x1, 0 # PC == tdata2: fires iff size = {size} is 3 (32 bits)"])
-            lines.append("nop # spacer")
+            lines.extend(["nop # spacer", *_disable_trigger(mode)])
             if compressed:
                 lines.append("#endif // ZCA_SUPPORTED")
             lines.extend(_size_close(size))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -2914,12 +2830,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     ######################################
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.extend(_global_ie(mode, True))
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "mcontrol6 load/store match across access sizes",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "mcontrol6 load/store match across access sizes"))
 
     lines.extend(
         [
@@ -2980,6 +2891,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
         gates = _mcontrol6_gates(trig_num, mode)
         lines.extend(gates)
         lines.extend(_xsl_ifdefs(0b011))
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for tdata2 in ("scratch", 0):
             for size in (0, 1, 2, 3, 5):
                 lines.append(f"\n# Size = {size}")
@@ -3008,10 +2920,10 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                             *_ifdef_guard(instr, closing=True),
                         ]
                     )
+                lines.extend(_disable_trigger(mode))
                 if size > 0:
                     lines.extend(_size_close(size))
         lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(0b011)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -3019,16 +2931,12 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     ######################################
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.extend(_global_ie(mode, True))
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "mcontrol6 match types equal / ge / lt / not-equal",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "mcontrol6 match types equal / ge / lt / not-equal"))
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode, select=1)
         lines.extend(gates)
         lines.extend(_xsl_ifdefs(0b010))
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for match in (0, 2, 3, 8):
             lines.append(f"\n# Match = {match}")
             if match > 0:
@@ -3045,6 +2953,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                         f"LI(x{data_reg}, {data}) # store data value",
                         f"sw x{data_reg}, 0(x{addr_reg})",
                         "nop # spacer (data match fires after)",
+                        *_disable_trigger(mode),
                     ]
                 )
             lines.append("#else // XLEN == 64")
@@ -3065,13 +2974,13 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                         f"LI(x{data_reg}, {data})",
                         f"sd x{data_reg}, 0(x{addr_reg})",
                         "nop # spacer (data match fires after)",
+                        *_disable_trigger(mode),
                     ]
                 )
             lines.append("#endif // __riscv_xlen")
             if match > 0:
                 lines.append(f"#endif // {_match_legal(match)}")
         lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(0b010)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -3079,17 +2988,13 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     ######################################
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.extend(_global_ie(mode, True))
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "mcontrol6 NAPOT and not-NAPOT match types",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "mcontrol6 NAPOT and not-NAPOT match types"))
 
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode, select=1)
         lines.extend(gates)
         lines.extend(_xsl_ifdefs(0b010))
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for match in (1, 9):
             lines.append(f"\n# Match = {match}")
             lines.append(f"#ifdef {_match_legal(match)}")
@@ -3119,11 +3024,10 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                                 "nop # spacer (data match fires after)",
                             ]
                         )
-                    lines.append("#endif // UDB_SDTRIG_MCONTROL6_MASKMAX6")
+                    lines.extend([*_disable_trigger(mode), "#endif // UDB_SDTRIG_MCONTROL6_MASKMAX6"])
                 lines.append("#endif // __riscv_xlen")
             lines.append(f"#endif // {_match_legal(match)}")
         lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(0b010)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -3145,6 +3049,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
         lines.append("#if defined(UDB_TDATA2_IMPLEMENTED) && UDB_SDTRIG_MCONTROL6_MASKMAX6 < __riscv_xlen")
         for trig_num in TRIGGERS:
             lines.append(f"\n#ifdef UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}")
+            lines.extend(_select_trigger(temp_reg, trig_num, mode))
             for match in (1, 9):
                 lines.extend(
                     [
@@ -3157,10 +3062,10 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                         f"srli x{data_reg}, x{data_reg}, UDB_SDTRIG_MCONTROL6_MASKMAX6 - 1",
                         f"andi x{data_reg}, x{data_reg}, 1 # bit maskmax6-1, which must read 0",
                         write_sigupd(data_reg, test_data),
+                        *_disable_trigger(mode),
                         f"#endif // {_match_legal(match)}",
                     ]
                 )
-            lines.extend(_disable_trigger(temp_reg, trig_num, mode))
             lines.append(f"#endif // UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}")
         lines.append("#endif // UDB_TDATA2_IMPLEMENTED && maskmax6 < XLEN")
 
@@ -3169,12 +3074,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     ######################################
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.extend(_global_ie(mode, True))
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "mcontrol6 mask-low / mask-high match types",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "mcontrol6 mask-low / mask-high match types"))
     # Mask cases for the current RV length, with the correct length store operation, and test case values.
     mask_cases = (
         (
@@ -3198,6 +3098,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
         gates = _mcontrol6_gates(trig_num, mode, select=1)
         lines.extend(gates)
         lines.extend(_xsl_ifdefs(0b010))
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for match in (4, 5, 12, 13):  # 4: mask low, 5: mask high, 12: not mask low, 13: not mask high
             lines.append(f"\n# Match = {match}")
             lines.append(f"#ifdef {_match_legal(match)}")
@@ -3219,10 +3120,9 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                             "nop # spacer (data match fires after)",
                         ]
                     )
-                lines.append("#endif // __riscv_xlen")
+                lines.extend([*_disable_trigger(mode), "#endif // __riscv_xlen"])
             lines.append(f"#endif // {_match_legal(match)}")
         lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(0b010)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -3249,7 +3149,10 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
         lines.extend(_xsl_ifdefs(0b010))
         lines.extend(
             [
+                *_select_trigger(temp_reg, trig_num + 1, mode),
+                *_select_trigger(temp_reg, trig_num, mode),
                 *_config_mcontrol6(temp_reg, trig_num, "scratch", mode, xsl=0b010, select=0, chain=1),
+                *_write_tselect(temp_reg, trig_num + 1, mode),
                 *_config_mcontrol6(
                     temp_reg, trig_num + 1, _xlen_li(temp_reg, *match_val), mode, xsl=0b010, select=1, chain=0
                 ),
@@ -3268,9 +3171,8 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                         "nop # spacer (data match fires after)",
                     ]
                 )
+        lines.extend([*_disable_trigger(mode), *_write_tselect(temp_reg, trig_num, mode), *_disable_trigger(mode)])
         lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(0b010)))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
-        lines.extend(_disable_trigger(temp_reg, trig_num + 1, mode))
         lines.extend(_close_gates(gates))
 
     ######################################
@@ -3295,18 +3197,27 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
             "#ifdef UDB_SDTRIG_MCONTROL6_STORE_WRITABLE",
         ]
         lines.extend(gates)
+        for t in range(length):
+            lines.extend(_select_trigger(temp_reg, t, mode))
         for case, miss in [("all_match", None), *[(f"trig_{t}_misses", t) for t in range(length)]]:
             lines.append(_add_tc(test_data, f"length_{length}_{case}", coverpoint, covergroup))
             for t in range(length):
                 tdata2 = "scratch+8" if t == miss else "scratch"
                 lines.extend(
-                    _config_mcontrol6(temp_reg, t, tdata2, mode, xsl=0b010, select=0, chain=int(t < length - 1))
+                    [
+                        *_write_tselect(temp_reg, t, mode),
+                        *_config_mcontrol6(temp_reg, t, tdata2, mode, xsl=0b010, select=0, chain=int(t < length - 1)),
+                    ]
                 )
             lines.extend(
                 [
                     f"SREG x0, 0(x{addr_reg}) # fires iff every trigger in the chain matches",
                     "nop # spacer (an address match may fire after the store)",
-                    *[line for t in range(length) for line in _disable_trigger(temp_reg, t, mode)],
+                    *[
+                        line
+                        for t in range(length)
+                        for line in (*_write_tselect(temp_reg, t, mode), *_disable_trigger(mode))
+                    ],
                     *_sign_trap_count(data_reg, test_data),
                 ]
             )
@@ -3336,7 +3247,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     )
     for trig_num in TRIGGERS:
         gates = [*_mcontrol6_gates(trig_num, mode, select=1), *_xsl_ifdefs(0b010)]
-        lines.extend(gates)
+        lines.extend([*gates, *_select_trigger(temp_reg, trig_num, mode)])
         for size, store, other_store, value in size_cases:
             bits = _SIZE_BITS[size]
             lines.extend(_size_open(size))
@@ -3380,6 +3291,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
             # The next narrower store, with tdata2 a value that fits in it: the size-N store of that value fires, and
             # the narrower store of it, which writes tdata2 zero-extended, must not
             narrower = {2: ("sb", 0x5A), 3: ("sh", 0xA55A), 5: ("sw", 0x1234A55A)}.get(size)
+            lines.extend(_disable_trigger(mode))
             if narrower:
                 narrow_store, small = narrower
                 lines.extend(_config_mcontrol6(temp_reg, trig_num, small, mode, xsl=0b010, select=1, size=size))
@@ -3393,8 +3305,8 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                             *_sign_trap_count(data_reg, test_data),
                         ]
                     )
+                lines.extend(_disable_trigger(mode))
             lines.extend(_size_close(size))
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(_close_gates(gates))
 
     test_data.int_regs.return_registers([sp_reg, addr_reg, data_reg, temp_reg])
@@ -3404,10 +3316,343 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     return chunks
 
 
-def _icount_gates(trig_num: int, mode: str) -> list[str]:
-    """``#ifdef``s for an icount arm on ``trig_num`` from ``mode``: the trigger supports icount and the mode's bit is
-    writable (a case that leaves the bit clear still writes it as 1 in the matching case)."""
-    return [f"#ifdef UDB_SDTRIG_ICOUNT_SUPPORTED_TRIGGERS_{trig_num}", f"#ifdef {_mode_writable(mode)}"]
+######################################
+# cp_mcontrol6_match_size_{store,load,execute}: every legal match crossed with every legal size on select = 1
+######################################
+# A case is (label, value, width): the access of `width` bits whose compare value is `value` (the data stored or
+# loaded, or the instruction encoding). A group is one tdata2 with the cases run against it: (tdata2, fire, nofire).
+# Each group has cases that fire and narrow cases that don't, each chosen to fire if size or match were misread:
+#   - a stored register or the loaded word has bits set above N (and tdata2 too, see _MS_TDATA2_ABOVE), so a hart
+#     that compares more than the low N bits misses the cases that should fire (norm:Sdtrig_mcontrol6_comparisons);
+#   - the data values have bit N-1 set and loads sign-extend, so an XLEN-wide or signed compare goes wrong;
+#   - equal/not-equal miss by one bit (the lowest and the top compared bits), ge/lt miss by one step and by a
+#     value that a signed compare would order the other way, NAPOT misses by the lowest compared bit and the top
+#     bit, and the mask matches miss by one masked bit while an unmasked difference still fires;
+#   - accesses of another width, with a tdata2 their own value would match, never fire (only accesses of size N
+#     can), as they would on a hart that ignored size or matched the access's own width.
+# The mask matches (4, 5, 12, 13) and NAPOT (1, 9) follow the XLEN-half reading of riscv-isa-manual#3461 that
+# Sail 0.16, Whisper and ImperasDV implement; the other matches compare the low N bits of the value and tdata2.
+
+_MS_MATCHES = (0, 1, 2, 3, 4, 5, 8, 9, 12, 13)
+_MS_SIZE_CODE = {8: 1, 16: 2, 32: 3, 64: 5}
+_MS_DATA = {8: 0xB6, 16: 0xB65A, 32: 0xB65A3C96, 64: 0xB65A3C960F1E2D4B}  # bit N-1 set
+# TODO: set to 0xA5A5A5A5A5A5A5A5 once ACT moves to a Sail release that compares only the low N bits of tdata2
+# (sail-riscv#2038). Sail 0.16 compares all of tdata2, so its expected signatures would fail a correct DUT
+_MS_TDATA2_ABOVE = 0  # tdata2 bits above N
+_MS_DATA_ABOVE = 0x5A5A5A5A5A5A5A5A  # stored register / loaded word bits above N
+_MS_STORE = {8: "sb", 16: "sh", 32: "sw", 64: "sd"}
+_MS_LOAD = {8: "lb", 16: "lh", 32: "lw", 64: "ld"}  # sign-extending, so the register differs from the compare value
+# Execute targets. A select = 1 execute trigger in M-mode also sees the csrw tdata1, x0 that disarms it, which the
+# trap handler would skip if it fired, so every 32-bit group keeps that instruction from matching
+_MS_DISARM = 0x7A101073  # csrrw x0, tdata1, x0
+_MS_ADDI = 0xB5A00013  # addi x0, x0, -0x4a6: rs1 and imm vary freely (bits 31:15), rd = x0 keeps it a hint
+_MS_ADDI_LT = 0x7A000013  # addi x0, x0, 0x7a0: below the disarm, for less-than
+_MS_ADDI_SMALL = 0x00008013  # addi x0, x1, 0
+_MS_ADDI_STEP = 1 << 15  # rs1 field LSB
+_MS_CNOP = 0x1059  # c.nop 0x36 (a hint): nzimm[5] (bit 12) and nzimm[4:0] (bits 6:2) vary freely
+_MS_CNOP_STEP = 1 << 2
+
+
+def _ms_mask(bits: int) -> int:
+    return (1 << bits) - 1
+
+
+def _ms_fires(match: int, n: int, xlen: int, tdata2: int, value: int) -> bool:
+    """Whether a select = 1, size = N trigger fires on an N-bit access with compare value ``value``."""
+    if match in (4, 5, 12, 13):  # XLEN halves of tdata2 and of the zero-extended value
+        half = xlen // 2
+        part = value if match in (4, 12) else value >> half
+        hit = (part & _ms_mask(half) & (tdata2 >> half)) == tdata2 & _ms_mask(half)
+    else:  # the low N bits of each
+        t, v = tdata2 & _ms_mask(n), value & _ms_mask(n)
+        if match in (1, 9):
+            zero = next(i for i in range(n) if not t >> i & 1)
+            hit = v >> (zero + 1) == t >> (zero + 1)
+        else:
+            hit = {0: v == t, 8: v == t, 2: v >= t, 3: v < t}[match]
+    return hit != (match in (8, 9, 12, 13))
+
+
+def _ms_swap(groups: list[tuple[int, list, list]], match: int) -> list[tuple[int, list, list]]:
+    """The not-equal / not-NAPOT / not-mask match fires exactly where its positive match does not."""
+    return [(t, nofire, fire) for t, fire, nofire in groups] if match in (8, 9, 12, 13) else groups
+
+
+def _ms_data_groups(match: int, n: int, xlen: int) -> list[tuple[int, list, list]]:
+    """Groups for an N-bit load or store."""
+    d, top, half = _MS_DATA[n], 1 << (n - 1), xlen // 2
+    above = _MS_TDATA2_ABOVE & _ms_mask(xlen) & ~_ms_mask(n)
+    base = match & 7 if match in (8, 9, 12, 13) else match
+    if base == 0:  # equal
+        groups = [(above | d, [("value", d)], [("bit0", d ^ 1), ("topbit", d ^ top)])]
+    elif base == 2:  # ge: d - 1 misses by one, and 1 would be greater than d in a signed compare
+        groups = [(above | d, [("value", d)], [("below", d - 1), ("one", 1)])]
+    elif base == 3:  # lt
+        groups = [(above | d, [("below", d - 1), ("one", 1)], [("value", d)])]
+    elif base == 1:  # NAPOT over bits 3:0
+        lo = d & ~0xF
+        groups = [
+            (above | lo | 0x7, [("range_lo", lo), ("range_hi", lo | 0xF)], [("bit4", lo ^ 0x10), ("topbit", lo ^ top)])
+        ]
+    elif base == 4:  # mask low: bit 0 compared, bit 1 masked off
+        mask = _ms_mask(half) & ~0b10
+        groups = [((mask << half) | (d & mask), [("value", d), ("unmasked_bit1", d ^ 2)], [("masked_bit0", d ^ 1)])]
+    elif n > half:  # mask high: bit XLEN/2 compared, bit XLEN/2+1 masked off
+        mask = _ms_mask(half) & ~0b10
+        groups = [
+            (
+                (mask << half) | (d >> half & mask),
+                [("value", d), ("unmasked", d ^ (2 << half))],
+                [("masked", d ^ (1 << half))],
+            )
+        ]
+    else:  # mask high on a value no wider than XLEN/2: its high half is 0. The second group would fire if the
+        # value were compared as the high half
+        groups = [
+            (_ms_mask(half) << half, [("value_zero_high", d)], []),
+            ((_ms_mask(half) << half) | (d & _ms_mask(half)), [], [("value_as_high", d)]),
+        ]
+    return _ms_swap(groups, match)
+
+
+def _ms_exec_groups(match: int, n: int, xlen: int, rd: int) -> list[tuple[int, list, list]]:
+    """Groups for an N-bit instruction (16 or 32). The 32-bit groups never match the disarming csrw; those that must
+    fire on almost every instruction (not-equal, not-NAPOT, not-mask) are built around it, with targets that are
+    other harmless writes of tdata1 (csrrw x{rd}, tdata1, x0 and csrrwi x0, tdata1, 0)."""
+    half = xlen // 2
+    # tdata2 bits above 32 stay clear for 32-bit instructions: a hart (or Sail 0.16, sail-riscv#2038) that compared
+    # them would see the disarming csrw match ge/lt/not-equal and skip it. The load and store groups test those bits
+    above = _MS_TDATA2_ABOVE & _ms_mask(xlen) & ~_ms_mask(n) if n == 16 else 0
+    if n == 16:
+        d, step = _MS_CNOP, _MS_CNOP_STEP
+        groups = {
+            0: [(above | d, [("value", d)], [("imm0", d ^ step), ("bit12", d ^ (1 << 12))])],
+            2: [(above | d, [("value", d)], [("below", d - step), ("c_nop", 0x0001)])],
+            3: [(above | d, [("below", d - step), ("c_nop", 0x0001)], [("value", d)])],
+            1: [(above | d | 0x3, [("bit2_0", d), ("bit2_1", d | 0x4)], [("bit3", d ^ 0x8), ("bit12", d ^ (1 << 12))])],
+            4: [
+                (
+                    ((_ms_mask(half) & ~0x8) << half) | (d & ~0x8),
+                    [("value", d), ("unmasked_bit3", d ^ 0x8)],
+                    [("masked_bit2", d ^ 0x4)],
+                )
+            ],
+            5: [
+                (_ms_mask(half) << half, [("value_zero_high", d)], []),
+                ((_ms_mask(half) << half) | d, [], [("value_as_high", d)]),
+            ],
+        }
+    else:
+        d, step, disarm = _MS_ADDI, _MS_ADDI_STEP, _MS_DISARM
+        rd_write, imm_write = disarm | rd << 7, disarm | 1 << 14  # csrrw x{rd}, tdata1, x0 / csrrwi x0, tdata1, 0
+        groups = {
+            0: [(above | d, [("value", d)], [("rs1_bit0", d ^ step), ("bit31", d ^ (1 << 31))])],
+            2: [(above | d, [("value", d)], [("below", d - step), ("addi_x1", _MS_ADDI_SMALL)])],
+            3: [
+                (
+                    above | _MS_ADDI_LT,
+                    [("below", _MS_ADDI_LT - step), ("addi_x1", _MS_ADDI_SMALL)],
+                    [("value", _MS_ADDI_LT), ("signed_below", d)],
+                )
+            ],
+            1: [
+                (
+                    above | d | 0xFFFF,
+                    [("rs1_0", d), ("rs1_3", d | 0x18000)],
+                    [("bit17", d ^ (1 << 17)), ("bit31", d ^ (1 << 31))],
+                )
+            ],
+            # not-equal: everything but the disarming csrw fires
+            8: [(above | disarm, [("rd", rd_write), ("bit14", imm_write)], [("value", disarm)])],
+            # not-NAPOT over bits 13:0, which holds the disarming csrw and the rd variant
+            9: [(above | (disarm & ~0x3FFF) | 0x1FFF, [("bit14", imm_write)], [("value", disarm), ("rd", rd_write)])],
+            # mask low, addi: bit 15 compared, bit 13 (funct3: addi -> slti) masked off
+            4: [
+                (
+                    ((_ms_mask(half) & ~(1 << 13)) << half) | (d & _ms_mask(half) & ~(1 << 13)),
+                    [("value", d), ("unmasked_bit13", d ^ (1 << 13))],
+                    [("masked_bit15", d ^ (1 << 15))],
+                )
+            ],
+            # not-mask-low, csrw: bit 14 compared, rd (bits 11:7) masked off
+            12: [
+                (
+                    ((_ms_mask(half) & ~(0x1F << 7)) << half) | (disarm & _ms_mask(half) & ~(0x1F << 7)),
+                    [("bit14", imm_write)],
+                    [("value", disarm), ("unmasked_rd", rd_write)],
+                )
+            ],
+        }
+        if n > half:  # RV32: compare bit 16 (rs1 bit 1) of the high half; mask high masks off bit 17
+            mask = _ms_mask(half) & ~0b10
+            groups[5] = [
+                (
+                    (mask << half) | (d >> half & mask),
+                    [("value", d), ("unmasked_bit17", d ^ (1 << 17))],
+                    [("masked_bit16", d ^ (1 << 16))],
+                )
+            ]
+            # not-mask-high compares only bit 16, where the disarming csrw and addi x0, x0 hold 0
+            groups[13] = [((1 << half), [("bit16", d ^ (1 << 16))], [("value", d), ("disarm", disarm)])]
+        else:  # RV64: the high half of a 32-bit instruction is 0; only the groups that never fire are safe
+            groups[5] = [((_ms_mask(half) << half) | d, [], [("value_as_high", d)])]
+            groups[13] = [(_ms_mask(half) << half, [], [("value_zero_high", d)])]
+        return groups[match]
+    return _ms_swap(groups[match & 7 if match in (8, 9, 12, 13) else match], match)
+
+
+def _ms_check(match: int, n: int, xlen: int, groups: list[tuple[int, list, list]], disarm: bool) -> None:
+    """Fail generation if a case would not behave as its group says, or the disarming csrw would fire."""
+    for tdata2, fire, nofire in groups:
+        for label, value in fire:
+            assert _ms_fires(match, n, xlen, tdata2, value), (match, n, xlen, label)
+        for label, value in nofire:
+            assert not _ms_fires(match, n, xlen, tdata2, value), (match, n, xlen, label)
+        # the disarming csrw must not match whether the low N or all XLEN bits of tdata2 are compared
+        assert not (disarm and any(_ms_fires(match, w, xlen, tdata2, _MS_DISARM) for w in (n, xlen))), (match, n, xlen)
+
+
+def _ms_sizes(xlen: int, kind: str) -> list[int]:
+    if kind == "execute":
+        return [16, 32]
+    return [n for n in (8, 16, 32, 64) if n <= xlen]
+
+
+def _ms_groups(kind: str, match: int, n: int, xlen: int, rd: int) -> list[tuple[int, list, list]]:
+    if kind == "execute":
+        groups = _ms_exec_groups(match, n, xlen, rd)
+        _ms_check(match, n, xlen, groups, disarm=(n == 32))
+    else:
+        groups = _ms_data_groups(match, n, xlen)
+        _ms_check(match, n, xlen, groups, disarm=False)
+    return groups
+
+
+def _generate_match_size_tests(test_data: TestData, mode: str) -> list[TestChunk]:
+    """Generate the mcontrol6 match x size tests (select = 1) for stores, loads and, in M-mode, execution."""
+    covergroup = f"Sdtrig{mode}_mcontrol6_cg"
+    seed(reproducible_hash(covergroup + "_match_size"))
+    chunks: list[TestChunk] = []
+    addr_reg, data_reg, temp_reg = test_data.int_regs.get_registers(3, reg_range=[8, 9, 12, 13, 14, 15])
+
+    def config(trig_num: int, tdata2: int, xsl: int, match: int, n: int) -> tuple[list[str], list[str]]:
+        """(write tdata2 with the trigger disabled, write tdata1 to arm it)"""
+        lines = _config_mcontrol6(
+            temp_reg, trig_num, tdata2, mode, xsl=xsl, select=1, size=_MS_SIZE_CODE[n], match=match
+        )
+        split = next(i for i, line in enumerate(lines) if line.startswith("# tdata1:"))
+        return lines[:split], lines[split:]
+
+    def data_case(kind: str, arm: list[str], xlen: int, value: int, width: int, note: str) -> list[str]:
+        word = (_MS_DATA_ABOVE & _ms_mask(xlen) & ~_ms_mask(width)) | value
+        insn = _MS_STORE[width] if kind == "store" else _MS_LOAD[width]
+        setup = [f"LI(x{data_reg}, 0x{word:x}) # low {width} bits 0x{value:x}, other bits set"]
+        if kind == "load":
+            setup.append(f"SREG x{data_reg}, 0(x{addr_reg}) # the loaded word, written before the trigger is armed")
+        return [
+            *setup,
+            *arm,
+            f"{insn} x{data_reg}, 0(x{addr_reg}) # {note}",
+            "nop # spacer (data match fires after)",
+            _csr_access("csrw tdata1, x0 # disarm before the signature is written", mode),
+            *_sign_trap_count(data_reg, test_data),
+        ]
+
+    def exec_case(arm: list[str], value: int, width: int, note: str) -> list[str]:
+        target = f".4byte 0x{value:08x}" if width == 32 else f".2byte 0x{value:04x}"
+        return [
+            *arm,
+            f"{target} # {note}",
+            "csrw tdata1, x0 # disarm: never matches this group's tdata2",
+            *_sign_trap_count(data_reg, test_data),
+        ]
+
+    kinds = ["store", "load", *(["execute"] if mode == "Sm" else [])]
+    for kind in kinds:
+        coverpoint = f"cp_mcontrol6_match_size_{kind}"
+        lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
+        lines.extend(_global_ie(mode, True))
+        lines.append(
+            comment_banner(
+                coverpoint,
+                f"Each legal match crossed with each legal size on a select = 1 {kind} trigger: accesses of size N\n"
+                "that fire, narrowly different ones that don't, and accesses of another width that don't.\n"
+                "rvtest_trap_count is signed after each case",
+            )
+        )
+        xsl = {"store": 0b010, "load": 0b001, "execute": 0b100}[kind]
+        for trig_num in TRIGGERS:
+            gates = [*_mcontrol6_gates(trig_num, mode, select=1), *_xsl_ifdefs(xsl)]
+            lines.extend([*gates, *_select_trigger(temp_reg, trig_num, mode)])
+            if kind != "execute":
+                lines.append(f"LA(x{addr_reg}, scratch)")
+            for xlen in (32, 64):
+                lines.append(f"#if __riscv_xlen == {xlen}")
+                for match in _MS_MATCHES:
+                    if match:
+                        lines.append(f"#ifdef {_match_legal(match)}")
+                    for n in _ms_sizes(xlen, kind):
+                        size = _MS_SIZE_CODE[n]
+                        lines.append(f"\n# match = {match}, size = {size} ({n} bits)")
+                        lines.extend(_size_open(size))
+                        cases: list[tuple[int, str, int, int, str]] = []  # (tdata2, label, value, width, note)
+                        groups = _ms_groups(kind, match, n, xlen, temp_reg)
+                        for tdata2, fire, nofire in groups:
+                            cases += [(tdata2, label, v, n, "fires") for label, v in fire]
+                            cases += [(tdata2, label, v, n, "must not fire") for label, v in nofire]
+                        # accesses of another width W, with the tdata2 their own W-bit groups fire on
+                        others = [w for w in (n // 2, n * 2) if w in _ms_sizes(xlen, kind) and w != n]
+                        if kind == "execute":
+                            others = [16 if n == 32 else 32]
+                        for w in others:
+                            for tdata2, fire, _ in _ms_groups(kind, match, w, xlen, temp_reg):
+                                if (
+                                    kind == "execute"
+                                    and n == 32
+                                    and any(_ms_fires(match, b, xlen, tdata2, _MS_DISARM) for b in (n, xlen))
+                                ):
+                                    continue  # the disarming csrw would match this tdata2 at size 32
+                                cases += [
+                                    (tdata2, f"other{w}_{label}", v, w, f"{w}-bit: must not fire (size {n})")
+                                    for label, v in fire
+                                ]
+                        if kind != "execute" and n < xlen:  # an XLEN-wide access that equals tdata2 above N too
+                            tdata2, fire, _ = groups[0]
+                            for label, v in fire[:1]:
+                                full = (tdata2 & ~_ms_mask(n)) | v
+                                cases.append(
+                                    (tdata2, f"xlen_{label}", full, xlen, f"XLEN-wide: must not fire (size {n})")
+                                )
+                        last_tdata2 = None
+                        for i, (tdata2, label, value, width, note) in enumerate(cases):
+                            setup, arm = config(trig_num, tdata2, xsl, match, n)
+                            if tdata2 != last_tdata2:  # tdata2 once per group
+                                lines.extend(setup)
+                                last_tdata2 = tdata2
+                            binname = f"RV{xlen}_trig_{trig_num}_match_{match}_size_{size}_{label}_{i}"
+                            zca = kind == "execute" and 16 in (n, width)
+                            if zca:
+                                lines.append("#ifdef ZCA_SUPPORTED")
+                            # a 32-bit instruction on a size = 2 trigger has a cross of its own
+                            cp = f"{coverpoint}_other" if kind == "execute" and (n, width) == (16, 32) else coverpoint
+                            lines.append(_add_tc(test_data, binname, cp, covergroup))
+                            if kind == "execute":
+                                lines.extend(exec_case(arm, value, width, note))
+                            else:
+                                lines.extend(data_case(kind, arm, xlen, value, width, note))
+                            if zca:
+                                lines.append("#endif")
+                        lines.extend(_size_close(size))
+                    if match:
+                        lines.append(f"#endif // {_match_legal(match)}")
+                lines.append(f"#endif // __riscv_xlen == {xlen}")
+            lines.extend(_close_gates(gates))
+
+    test_data.int_regs.return_registers([addr_reg, data_reg, temp_reg])
+    chunks.append(test_data.end_test_chunk())
+    for chunk in chunks:  # each section is its own file and enables MIE/SIE at its start
+        chunk.code.extend(_global_ie(mode, False))
+    return chunks
 
 
 def _generate_icount_tests(test_data: TestData, mode: str) -> list[TestChunk]:
@@ -3423,7 +3668,7 @@ def _generate_icount_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     # setup registers
     sp_reg, addr_reg, data_reg, temp_reg = test_data.int_regs.get_registers(
         4, exclude_regs=[2], reg_range=list(range(8, 16))
-    )  # exclude a0, a1 because they are used in SBI
+    )
 
     ######################################
     coverpoint = "cp_icount_hardwired"
@@ -3431,16 +3676,11 @@ def _generate_icount_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     # Shares the icount_instr file: a DUT gets exactly one of hardwired and instr, so neither file is ever empty.
     lines = test_data.new_test_chunk(chunks, "icount_instr").code
     lines.extend(_global_ie(mode, True))
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "icount priv/action hard-wired field behavior",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "icount priv/action hard-wired field behavior"))
 
     lines.append("#ifdef UDB_SDTRIG_ICOUNT_COUNT_HARDWIRED_1")
     for trig_num in TRIGGERS:
-        lines.extend(_icount_gates(trig_num, mode))
+        lines.extend([*_icount_gates(trig_num, mode), *_select_trigger(temp_reg, trig_num, mode)])
         binname = f"trig_num_{trig_num}"
         lines.extend(
             [
@@ -3451,7 +3691,7 @@ def _generate_icount_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                 "nop # landing pad",
                 _csr_access(f"csrr x{data_reg}, tdata1 # firing clears m/s/u/vs/vu when count is hard-wired", mode),
                 *_sigupd_masked(data_reg, temp_reg, 0x1000000, test_data, "hit (bit 24) is optional: not signed"),
-                *_disable_trigger(temp_reg, trig_num, mode),
+                *_disable_trigger(mode),
                 *_sign_trap_count(data_reg, test_data),
             ]
         )
@@ -3463,15 +3703,10 @@ def _generate_icount_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     ######################################
     lines = test_data.new_test_chunk(chunks, "icount_instr").code
     lines.extend(_global_ie(mode, True))
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "icount fires after count instructions",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "icount fires after count instructions"))
     lines.append("#ifndef UDB_SDTRIG_ICOUNT_COUNT_HARDWIRED_1")
     for trig_num in TRIGGERS:
-        lines.extend(_icount_gates(trig_num, mode))
+        lines.extend([*_icount_gates(trig_num, mode), *_select_trigger(temp_reg, trig_num, mode)])
         for priv_en in (0, 1):  # test enabled/not enabled in current mode
             privbits = MODE_PRIVBIT[mode] if priv_en else 0
             binname = f"trig_num_{trig_num}_priv_{priv_en}"
@@ -3486,7 +3721,7 @@ def _generate_icount_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                     write_sigupd(addr_reg, test_data),
                     _csr_access(f"csrr x{data_reg}, tdata1 # read back count/pending after firing", mode),
                     *_sigupd_masked(data_reg, temp_reg, 0x1000000, test_data, "hit (bit 24) is optional: not signed"),
-                    *_disable_trigger(temp_reg, trig_num, mode),
+                    *_disable_trigger(mode),
                     *_sign_trap_count(data_reg, test_data),
                 ]
             )
@@ -3498,14 +3733,9 @@ def _generate_icount_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     ######################################
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.extend(_global_ie(mode, True))
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "icount count decrement across a trap",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "icount count decrement across a trap"))
     for trig_num in TRIGGERS:
-        lines.extend(_icount_gates(trig_num, mode))
+        lines.extend([*_icount_gates(trig_num, mode), *_select_trigger(temp_reg, trig_num, mode)])
         for priv_en in (0, 1):  # trigger disabled/enabled in the current mode
             privbits = MODE_PRIVBIT[mode] if priv_en else 0
             binname = f"trig_num_{trig_num}_priv_{priv_en}"
@@ -3519,7 +3749,7 @@ def _generate_icount_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                     write_sigupd(addr_reg, test_data),  # 7 = no fire, 6 = fired after the trap, 5 = trap not counted
                     _csr_access(f"csrr x{data_reg}, tdata1 # count and pending after the trap", mode),
                     *_sigupd_masked(data_reg, temp_reg, 0x1000000, test_data, "hit (bit 24) is optional: not signed"),
-                    *_disable_trigger(temp_reg, trig_num, mode),
+                    *_disable_trigger(mode),
                     *_sign_trap_count(data_reg, test_data),
                 ]
             )
@@ -3530,15 +3760,10 @@ def _generate_icount_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     ######################################
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.extend(_global_ie(mode, True))
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "icount pending bit when count reaches 0",
-        )
-    )
+    lines.append(comment_banner(coverpoint, "icount pending bit when count reaches 0"))
     lines.append("#ifndef UDB_SDTRIG_ICOUNT_COUNT_HARDWIRED_1")
     for trig_num in TRIGGERS:
-        lines.extend(_icount_gates(trig_num, mode))
+        lines.extend([*_icount_gates(trig_num, mode), *_select_trigger(temp_reg, trig_num, mode)])
         for pending in (0, 1):  # tdata1[8]
             binname = f"trig_num_{trig_num}_pending_{pending}"
             lines.extend(
@@ -3551,7 +3776,7 @@ def _generate_icount_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                     *["nop # count stays 0, so nothing matches again"] * 8,
                     _csr_access(f"csrr x{data_reg}, tdata1 # count still 0, pending cleared", mode),
                     *_sigupd_masked(data_reg, temp_reg, 0x1000000, test_data, "hit (bit 24) is optional: not signed"),
-                    *_disable_trigger(temp_reg, trig_num, mode),
+                    *_disable_trigger(mode),
                     *_sign_trap_count(data_reg, test_data),
                 ]
             )
@@ -3581,11 +3806,12 @@ def _generate_icount_tests(test_data: TestData, mode: str) -> list[TestChunk]:
             lines.extend(
                 [
                     *gates,
+                    *_select_trigger(temp_reg, trig_num, mode),
                     _add_tc(test_data, f"trig_num_{trig_num}", coverpoint, covergroup),
-                    *_li_xlen(
+                    *_xlen_li(
                         data_reg,
-                        (self_write[0] << 60) | self_write[1],
                         (self_write[0] << 28) | self_write[1],
+                        (self_write[0] << 60) | self_write[1],
                         "icount, count = 100, m = 1",
                     ),
                     *_config_icount(temp_reg, trig_num, 1, mode),
@@ -3598,7 +3824,7 @@ def _generate_icount_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                     f"sltiu x{data_reg}, x{data_reg}, 2",
                     f"xori x{data_reg}, x{data_reg}, 1 # 1 if count > 1",
                     write_sigupd(data_reg, test_data),
-                    *_disable_trigger(temp_reg, trig_num, mode),
+                    *_disable_trigger(mode),
                     *_sign_trap_count(data_reg, test_data),
                     *_close_gates(gates),
                 ]
@@ -3610,83 +3836,6 @@ def _generate_icount_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     for chunk in chunks:  # each section is its own file and enables MIE/SIE at its start
         chunk.code.extend(_global_ie(mode, False))
     return chunks
-
-
-INTERRUPT_CODES = (1, 3, 5, 7, 9, 11, 13)  # SSI, MSI, STI, MTI, SEI, MEI, LCOFI
-LOWER_MODE_INTERRUPT_CODES = (1, 5, 9, 13)
-TIMER_INTERRUPT_CODE = 7
-
-
-def _set_itrigger_delegation(code: int, delegate: int, reg: int) -> list[str]:
-    return [
-        f"LI(x{reg}, 0x{1 << code:x})",
-        f"{'csrs' if delegate else 'csrc'} mideleg, x{reg}",
-    ]
-
-
-def _goto_itrigger_origin(origin: str) -> list[str]:
-    if origin == "Sm":
-        return []
-    return [f"RVTEST_TSBI_GOTO_{origin}MODE"]
-
-
-# Gates for the textra context matches: the hart matches on that context and implements value bits to compare
-_MCONTEXT_MATCH_GATE = "#if defined(UDB_SDTRIG_TEXTRA_MHSELECT_MCONTEXT_MATCH) && UDB_SDTRIG_TEXTRA_MHVALUE_LEN > 0"
-_SCONTEXT_MATCH_GATE = "#if defined(UDB_SDTRIG_TEXTRA_SSELECT_SCONTEXT_MATCH) && UDB_SDTRIG_TEXTRA_SVALUE_LEN > 0"
-
-
-def _trap_textra_blocks(
-    reg: int, temp_reg: int
-) -> list[tuple[str, str, list[str], list[str], list[tuple[str, list[str]]]]]:
-    """(context, gate, context-set lines, context-clear lines, [(case, tdata3 load into x{reg})]) for the
-    itrigger/etrigger textra cases: mhselect=4 with mhvalue equal to or different from mcontext, and sselect=1 with
-    svalue equal to or different from scontext. Each block runs under its gate (an #if closed by #endif)."""
-    mh = {name: (v32, v64) for name, v32, v64 in _TEXTRA_MCONTEXT_CASES}
-    return [
-        (
-            "mcontext",
-            _MCONTEXT_MATCH_GATE,
-            [
-                *_xlen_li_expr(temp_reg, _mhvalue(_MCONTEXT_TEST_VALUE_RV32), _mhvalue(_MCONTEXT_TEST_VALUE_RV64)),
-                f"csrw mcontext, x{temp_reg}",
-            ],
-            ["csrw mcontext, x0 # clear the test context"],
-            [
-                (
-                    f"mhvalue_{name}",
-                    _xlen_li_expr(
-                        reg,
-                        _textra_expr(32, mhselect=4, mhvalue=_mhvalue(mh[name][0])),
-                        _textra_expr(64, mhselect=4, mhvalue=_mhvalue(mh[name][1])),
-                    ),
-                )
-                for name in ("match", "other")
-            ],
-        ),
-        (
-            "scontext",
-            _SCONTEXT_MATCH_GATE,
-            [
-                *_xlen_li_expr(temp_reg, _svalue(_SCONTEXT_TEST_VALUE_RV32), _svalue(_SCONTEXT_TEST_VALUE_RV64)),
-                f"csrw scontext, x{temp_reg}",
-            ],
-            ["csrw scontext, x0 # clear the test context"],
-            [
-                (
-                    f"svalue_{name}",
-                    _xlen_li_expr(
-                        reg,
-                        _textra_expr(32, sselect=1, svalue=_svalue(sv32)),
-                        _textra_expr(64, sselect=1, svalue=_svalue(sv64)),
-                    ),
-                )
-                for name, sv32, sv64 in (
-                    ("match", _SCONTEXT_TEST_VALUE_RV32, _SCONTEXT_TEST_VALUE_RV64),
-                    ("zero", 0, 0),
-                )
-            ],
-        ),
-    ]
 
 
 def _generate_itrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
@@ -3724,7 +3873,7 @@ def _generate_itrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                 f"#ifdef UDB_SDTRIG_ITRIGGER_SUPPORTED_TRIGGERS_{trig_num}",
                 f"#ifdef {_mode_writable(origin)}",
             ]
-            lines.extend(trig_gates)
+            lines.extend([*trig_gates, *_select_trigger(t1, trig_num, mode)])
             for code in codes:
                 for delegate in delegations:
                     code_guard = guard_symbol(_INT_TYPE[code])
@@ -3746,23 +3895,25 @@ def _generate_itrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                             if cause_gated:
                                 lines.append("#ifdef S_SUPPORTED")
                             lines.extend(_global_ie(mode, enable=False))
-                            wait = [f"RVTEST_IDLE_FOR_INTERRUPT(x{t1})"] if cause in (3, 7, 11) else []
+                            # The M-level sources reach mip only eventually. They are raised only with origin Sm,
+                            # so the wait runs in M-mode and polls mip instead of idling for the whole latency.
+                            wait = (
+                                [
+                                    f"RVTEST_WAIT_MIP_PENDING_M(x{t1}, x{t2}, {cause}) # until interrupt {cause} is pending"
+                                ]
+                                if cause in (3, 7, 11)
+                                else []
+                            )
                             if mode == "Sm":
                                 lines.append("csrci mstatus, 0x2 # SIE=0 while the source is prepared")
                                 if gated:
                                     lines.extend(_set_itrigger_delegation(cause, delegate, t1))
                             lines.extend(
                                 [
-                                    *_config_itrigger(
-                                        t1,
-                                        trig_num,
-                                        1 << code,
-                                        mode,
-                                        privbits=priv,
-                                    ),
+                                    *_config_itrigger(t1, trig_num, 1 << code, mode, privbits=priv),
                                     *(
                                         [
-                                            _load_reg(t1, 1 << cause),
+                                            *_load_reg(t1, 1 << cause),
                                             _csr_access(f"csrs mie, x{t1} # enable the non-matching interrupt", mode),
                                         ]
                                         if cause != code
@@ -3770,7 +3921,7 @@ def _generate_itrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                                     ),
                                     *_cause_interrupt(cause, mode, t1),
                                     *wait,
-                                    *_goto_itrigger_origin(origin),
+                                    *([] if origin == "Sm" else [f"RVTEST_TSBI_GOTO_{origin}MODE"]),
                                     *_global_ie(origin, enable=True),
                                     "nop # allow the pending interrupt to be taken",
                                     *_global_ie(origin, enable=False),
@@ -3782,7 +3933,7 @@ def _generate_itrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                                 [
                                     *_clear_interrupt(cause, mode),
                                     *_sign_trap_count(t2, test_data),
-                                    *_disable_trigger(t1, trig_num, mode),
+                                    *_disable_trigger(mode),
                                 ]
                             )
                             if mode == "Sm" and gated:
@@ -3824,6 +3975,7 @@ def _generate_itrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
             lines.extend([f"\n{gate}", *set_ctx])
             for trig_num in TRIGGERS:
                 lines.append(f"#ifdef UDB_SDTRIG_ITRIGGER_SUPPORTED_TRIGGERS_{trig_num}")
+                lines.extend(_select_trigger(t1, trig_num, mode))
                 for case, tdata3 in cases:
                     lines.extend(
                         [
@@ -3845,7 +3997,7 @@ def _generate_itrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                             "RVTEST_TSBI_GOTO_MMODE",
                             *_clear_interrupt(1, mode),
                             *_sign_trap_count(t2, test_data),
-                            *_disable_trigger(t1, trig_num, mode),
+                            *_disable_trigger(mode),
                             *_set_itrigger_delegation(1, 0, t1),
                         ]
                     )
@@ -3871,9 +4023,7 @@ def _generate_etrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     covergroup = f"Sdtrig{mode}_etrigger_cg"
     chunks: list[TestChunk] = []
 
-    cfg_reg, data_reg, temp_reg = test_data.int_regs.get_registers(
-        3, exclude_regs=[2, 10, 11], reg_range=list(range(8, 16))
-    )
+    cfg_reg, data_reg, temp_reg = test_data.int_regs.get_registers(3, exclude_regs=[2], reg_range=list(range(8, 16)))
 
     ######################################
     coverpoint = f"cp_etrigger_{ {'Sm': 'm', 'S': 's', 'U': 'u'}[mode] }"
@@ -3893,10 +4043,11 @@ def _generate_etrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     codes_to_test = _etrigger_codes_to_test(mode)
 
     if any(code in _PAGE_FAULT_CODES for code in codes_to_test):
-        lines.extend(pf_data_section())
+        lines.extend(_PF_DATA_SECTION)
 
     for trig_num in TRIGGERS:
         lines.extend([f"\n#ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_TRIGGERS_{trig_num}", f"#ifdef {_mode_writable(mode)}"])
+        lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for code, raisable in codes_to_test.items():
             name = ETRIGGER_EXCODE_NAMES[code]
             lines.append(f"\n#ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_{code} // {name}")
@@ -3910,6 +4061,9 @@ def _generate_etrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
 
                     label_cp = coverpoint if raised_code == code else f"{coverpoint}_other"
 
+                    fault_macro = _ACCESS_FAULT_MACROS.get(raised_code)
+                    if fault_macro:
+                        lines.append(f"#ifdef {fault_macro}")
                     if is_pf:
                         lines.append(_PAGING_GUARD)
                     lines.extend(
@@ -3928,16 +4082,17 @@ def _generate_etrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                                 data_reg,
                                 temp_reg,
                                 mprv_scratch_reg=cfg_reg if (is_pf and mode == "Sm") else None,
-                            ),
+                            )
                         ]
                     )
                     if is_pf:
                         lines.extend(pf_mode_disarm(mode))
-                    lines.extend(_sign_trap_count(data_reg, test_data))
+                    lines.extend([*_sign_trap_count(data_reg, test_data), *_disable_trigger(mode)])
                     if is_pf:
                         lines.append("#endif // paging")
+                    if fault_macro:
+                        lines.append(f"#endif // {fault_macro}")
             lines.append(f"#endif // UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_{code}")
-        lines.extend(_disable_trigger(temp_reg, trig_num, mode))
         lines.extend(
             [f"#endif // {_mode_writable(mode)}", f"#endif // UDB_SDTRIG_ETRIGGER_SUPPORTED_TRIGGERS_{trig_num}"]
         )
@@ -3957,9 +4112,7 @@ def etrigger_cross_priv_delegate_test(test_data: TestData, target_mode: str) -> 
     lines = test_data.new_test_chunk(chunks, f"etrigger_cross_priv_{target_mode.lower()}").code
     lines.append("#ifdef S_SUPPORTED")
 
-    cfg_reg, data_reg, temp_reg = test_data.int_regs.get_registers(
-        3, exclude_regs=[2, 10, 11], reg_range=list(range(8, 16))
-    )
+    cfg_reg, data_reg, temp_reg = test_data.int_regs.get_registers(3, exclude_regs=[2], reg_range=list(range(8, 16)))
 
     ######################################
     coverpoint = f"cp_etrigger_{target_mode.lower()}"
@@ -3978,11 +4131,15 @@ def etrigger_cross_priv_delegate_test(test_data: TestData, target_mode: str) -> 
     goto_target = "RVTEST_TSBI_GOTO_SMODE" if target_mode == "S" else "RVTEST_TSBI_GOTO_UMODE"
 
     if any(code in _PAGE_FAULT_CODES for code in codes_to_test):
-        lines.extend(pf_data_section())
+        lines.extend(_PF_DATA_SECTION)
 
     for trig_num in TRIGGERS:
         lines.extend(
-            [f"\n#ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_TRIGGERS_{trig_num}", f"#ifdef {_mode_writable(target_mode)}"]
+            [
+                f"\n#ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_TRIGGERS_{trig_num}",
+                f"#ifdef {_mode_writable(target_mode)}",
+                *_select_trigger(temp_reg, trig_num, "Sm"),
+            ]
         )
         for code, raisable in codes_to_test.items():
             name = ETRIGGER_EXCODE_NAMES[code]
@@ -4019,6 +4176,9 @@ def etrigger_cross_priv_delegate_test(test_data: TestData, target_mode: str) -> 
                         else:
                             label_cp = f"{coverpoint}_deleg" if medeleg_en else coverpoint
 
+                        fault_macro = _ACCESS_FAULT_MACROS.get(raised_code)
+                        if fault_macro:
+                            lines.append(f"#ifdef {fault_macro}")
                         if is_pf:
                             lines.append(_PAGING_GUARD)
                         lines.extend(
@@ -4035,17 +4195,13 @@ def etrigger_cross_priv_delegate_test(test_data: TestData, target_mode: str) -> 
                         lines.extend(_cause_exception(raised_code, target_mode, data_reg, temp_reg))
                         if is_pf:
                             lines.extend(pf_mode_disarm(target_mode))
-                        lines.extend(
-                            [
-                                "RVTEST_TSBI_GOTO_MMODE",
-                                *_set_medeleg(temp_reg, code, False),
-                            ]
-                        )
-                        lines.extend(_sign_trap_count(data_reg, test_data))
+                        lines.extend(["RVTEST_TSBI_GOTO_MMODE", *_set_medeleg(temp_reg, code, False)])
+                        lines.extend([*_sign_trap_count(data_reg, test_data), *_disable_trigger("Sm")])
                         if is_pf:
                             lines.append("#endif // paging")
+                        if fault_macro:
+                            lines.append(f"#endif // {fault_macro}")
             lines.append(f"#endif // UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_{code}")
-        lines.extend(_disable_trigger(temp_reg, trig_num, "Sm"))
         lines.extend(
             [f"#endif // {_mode_writable(target_mode)}", f"#endif // UDB_SDTRIG_ETRIGGER_SUPPORTED_TRIGGERS_{trig_num}"]
         )
@@ -4066,12 +4222,18 @@ def etrigger_cross_priv_delegate_test(test_data: TestData, target_mode: str) -> 
             )
         )
         lines.extend(
-            ["#ifdef S_SUPPORTED", "#ifdef UDB_SDTRIG_S_WRITABLE", "#ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_5"]
+            [
+                "#ifdef S_SUPPORTED",
+                "#ifdef UDB_SDTRIG_S_WRITABLE",
+                "#ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_5",
+                "#ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LOAD",
+            ]
         )
         for ctx, gate, set_ctx, clear_ctx, cases in _trap_textra_blocks(cfg_reg, temp_reg):
             lines.extend([f"\n{gate}", *set_ctx])
             for trig_num in TRIGGERS:
                 lines.append(f"#ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_TRIGGERS_{trig_num}")
+                lines.extend(_select_trigger(cfg_reg, trig_num, "Sm"))
                 for case, tdata3 in cases:
                     lines.extend(
                         [
@@ -4091,13 +4253,14 @@ def etrigger_cross_priv_delegate_test(test_data: TestData, target_mode: str) -> 
                             "RVTEST_TSBI_GOTO_MMODE",
                             *_set_medeleg(temp_reg, 5, False),
                             *_sign_trap_count(data_reg, test_data),
+                            *_disable_trigger("Sm"),
                         ]
                     )
-                lines.extend(_disable_trigger(temp_reg, trig_num, "Sm"))
                 lines.append(f"#endif // UDB_SDTRIG_ETRIGGER_SUPPORTED_TRIGGERS_{trig_num}")
             lines.extend([*clear_ctx, f"#endif // {ctx} textra match"])
         lines.extend(
             [
+                "#endif // RVMODEL_ACCESS_FAULT_ADDRESS_LOAD",
                 "#endif // UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_5",
                 "#endif // UDB_SDTRIG_S_WRITABLE",
                 "#endif // S_SUPPORTED",
@@ -4125,28 +4288,37 @@ def _generate_textra_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     chunks: list[TestChunk] = []
     trig_types = ("icount", "mcontrol6")
     cfg_reg, addr_reg, data_reg, temp_reg = test_data.int_regs.get_registers(
-        4, exclude_regs=[2, 10, 11], reg_range=list(range(8, 16))
+        4, exclude_regs=[2], reg_range=list(range(8, 16))
     )
 
     def case(binname: str, cp: str, trig_num: int, trig_type: str, tdata3_lines: list[str]) -> list[str]:
         return [
             _add_tc(test_data, binname, cp, covergroup),
-            *_config_textra(cfg_reg, trig_num, trig_type, tdata3_lines, mode),
-            *_fire_textra_trigger(trig_type, mode, cfg_reg, addr_reg, data_reg),
-            *_disable_trigger(cfg_reg, trig_num, mode),
+            *_fire_textra_trigger(trig_type, trig_num, tdata3_lines, mode, cfg_reg, addr_reg, data_reg),
+            *_disable_trigger(mode),
             *_sign_trap_count(temp_reg, test_data),
         ]
 
     def per_type(trig_num: int, trig_type: str, body: list[str]) -> list[str]:
-        guards = [
-            g.format(trig_num=trig_num, mode_letter=MODE_UDB_LETTER[mode]) for g in _TEXTRA_TYPE_GUARDS[trig_type]
+        guards = _fire_guards(trig_type, trig_num, mode, select=1)
+        return [
+            f"\n# trig_num {trig_num}, {trig_type}",
+            *guards,
+            *_select_trigger(cfg_reg, trig_num, mode),
+            *body,
+            *(["#endif"] * len(guards)),
         ]
-        return [f"\n# trig_num {trig_num}, {trig_type}", *guards, *body, *(["#endif"] * len(guards))]
+
+    def context_access(csr: str, instr: str) -> list[str]:
+        if mode == "S" and csr in ("scontext", "hcontext"):
+            # set up through T-SBI: mstateen0.CONTEXT may make scontext/hcontext illegal below M-mode
+            return [tsbi_call(instr)]
+        return [_csr_access(instr, mode)]
 
     def set_context(csr: str, expr32: str, expr64: str) -> list[str]:
         return [
             *_xlen_li_expr(temp_reg, expr32, expr64),
-            _csr_access(f"csrw {csr}, x{temp_reg} # live context tag", mode),
+            *context_access(csr, f"csrw {csr}, x{temp_reg} # live context tag"),
         ]
 
     ######################################
@@ -4206,9 +4378,9 @@ def _generate_textra_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                 )
             body.append("#endif")
             lines.extend(per_type(trig_num, trig_type, body))
-    lines.append(_csr_access("csrw scontext, x0 # clear the test context", mode))
+    lines.extend(context_access("scontext", "csrw scontext, x0 # clear the test context"))
     lines.extend(_global_ie(mode, False))
-    lines.append("#endif // scontext textra match")
+    lines.append("#endif // UDB_SCONTEXT_AVAILABLE")
 
     ######################################
     coverpoint = "cp_textra_double_context"
@@ -4247,10 +4419,10 @@ def _generate_textra_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                             body += case(name, coverpoint, trig_num, trig_type, tdata3)
             lines.extend(per_type(trig_num, trig_type, body))
     lines.append(_csr_access("csrw mcontext, x0 # clear the test context", mode))
-    lines.append(_csr_access("csrw scontext, x0 # clear the test context", mode))
+    lines.extend(context_access("scontext", "csrw scontext, x0 # clear the test context"))
     lines.extend(_global_ie(mode, False))
-    lines.append("#endif // scontext textra match")
-    lines.append("#endif // mcontext textra match")
+    lines.append("#endif // UDB_SCONTEXT_AVAILABLE")
+    lines.append("#endif // UDB_MCONTEXT_AVAILABLE")
 
     ######################################
     coverpoint = "cp_textra_asid"
@@ -4278,11 +4450,9 @@ def _generate_textra_tests(test_data: TestData, mode: str) -> list[TestChunk]:
             [
                 f"LA(x{temp_reg}, rvtest_Sroot_pg_tbl)",
                 f"srli x{temp_reg}, x{temp_reg}, 12 # root PPN",
-                "#if __riscv_xlen == 64",
-                f"LI(x{data_reg}, (SATP_MODE_SV39 << 60) | ({_ASID_X} << 44))",
-                "#else",
-                f"LI(x{data_reg}, SATP32_MODE | ({_ASID_X} << 22))",
-                "#endif",
+                *_xlen_li_expr(
+                    data_reg, f"SATP32_MODE | ({_ASID_X} << 22)", f"(SATP_MODE_SV39 << 60) | ({_ASID_X} << 44)"
+                ),
                 f"or x{temp_reg}, x{temp_reg}, x{data_reg}",
                 f"csrw satp, x{temp_reg} # satp.ASID = X",
                 *(["sfence.vma"] if mode == "S" else []),
@@ -4335,7 +4505,7 @@ def _generate_textra_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                     arm = _config_icount(cfg_reg, trig_num, 1, mode, privbits=0)
                 else:
                     arm = _config_mcontrol6(cfg_reg, trig_num, 0x12345678, mode, xsl=0b000, select=1)
-                body = list(arm)
+                body = [*_select_trigger(cfg_reg, trig_num, mode), *arm]
                 for mhsel in (1, 2, 3, 5, 6, 7):
                     body += [
                         _add_tc(
@@ -4353,7 +4523,7 @@ def _generate_textra_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                         f"seqz x{data_reg}, x{data_reg} # 1 if mhselect is 0 or 4",
                         write_sigupd(data_reg, test_data),
                     ]
-                body += _disable_trigger(cfg_reg, trig_num, mode)
+                body += _disable_trigger(mode)
                 # the mcontrol6 arm writes select = 1, and neither arm needs the mode bits
                 guards = [f"UDB_SDTRIG_{trig_type.upper()}_SUPPORTED_TRIGGERS_{trig_num}"]
                 if trig_type == "mcontrol6":
@@ -4370,36 +4540,17 @@ def _generate_textra_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     return chunks
 
 
-def register_sdtrig_textra(mode: str, required_extensions: list[str | list[str]], extra_defines: list[str]) -> None:
-    """Register the textra (tdata3 context-match) section for ``mode`` as its own generator of suite ``Sdtrig{mode}``."""
-
-    @add_priv_test_generator(
-        f"Sdtrig{mode}", required_extensions=required_extensions, march_extensions=[], extra_defines=extra_defines
-    )
-    def make_sdtrig_textra(test_data: TestData) -> list[TestChunk]:
-        """textra context-match tests."""
-        return _with_trap_counts(_generate_textra_tests(test_data, mode))
-
-
-def _with_trap_counts(chunks: list[TestChunk]) -> list[TestChunk]:
-    """Size each chunk's trap signature region: up to 6 traps per testcase (an exception or interrupt, a second
-    one, and the breakpoints they fire) plus one per T-SBI call. With up to SDTRIG_MAX_TRIGGERS triggers a file can
-    take more traps than the default PRIV_TRAP_SIGUPD_COUNT."""
-    for chunk in chunks:
-        tsbi_calls = sum(line.count("RVTEST_TSBI") for line in chunk.code)
-        chunk.trap_sigupd_count = trap_sigupd_count(6 * chunk.num_testcases + tsbi_calls + 16)
-    return chunks
-
-
 # ── Suite registration ─────────────────────────────────────────────────────
 
 
 def register_sdtrig_suite(mode: str, required_extensions: list[str | list[str]], extra_defines: list[str]) -> None:
     """Register each Sdtrig section for ``mode`` ("Sm"/"S"/"U") as its own generator of suite ``Sdtrig{mode}``."""
     suite = f"Sdtrig{mode}"
+    # every section but icount, itrigger and etrigger skips xEPC on breakpoints
+    imprecise = [*extra_defines, SDTRIG_IMPRECISE_XEPC]
 
     @add_priv_test_generator(
-        suite, required_extensions=required_extensions, march_extensions=[], extra_defines=extra_defines
+        suite, required_extensions=required_extensions, march_extensions=[], extra_defines=imprecise
     )
     def make_sdtrig_access(test_data: TestData) -> list[TestChunk]:
         """Access tests."""
@@ -4410,56 +4561,63 @@ def register_sdtrig_suite(mode: str, required_extensions: list[str | list[str]],
         # the crosses that sample them run in M-mode in both suites.
 
         @add_priv_test_generator(
-            suite, required_extensions=required_extensions, march_extensions=[], extra_defines=extra_defines
+            suite, required_extensions=required_extensions, march_extensions=[], extra_defines=imprecise
         )
         def make_sdtrig_csr(test_data: TestData) -> list[TestChunk]:
             """Trigger-module register tests."""
             return _with_trap_counts(_generate_csr_tests(test_data, mode))
 
         @add_priv_test_generator(
-            suite, required_extensions=required_extensions, march_extensions=[], extra_defines=extra_defines
+            suite, required_extensions=required_extensions, march_extensions=[], extra_defines=imprecise
         )
         def make_sdtrig_tcontrol(test_data: TestData) -> list[TestChunk]:
             """tcontrol tests."""
             return _with_trap_counts(_generate_tcontrol_tests(test_data, mode))
 
         @add_priv_test_generator(
-            suite, required_extensions=required_extensions, march_extensions=[], extra_defines=extra_defines
+            suite, required_extensions=required_extensions, march_extensions=[], extra_defines=imprecise
         )
         def make_sdtrig_address_matches(test_data: TestData) -> list[TestChunk]:
             """tdata2 address storage and translated execute-trigger tests."""
             return _with_trap_counts(_generate_address_matches_tests(test_data, mode))
 
     @add_priv_test_generator(
-        suite, required_extensions=required_extensions, march_extensions=[], extra_defines=extra_defines
+        suite, required_extensions=required_extensions, march_extensions=[], extra_defines=imprecise
     )
     def make_sdtrig_mcontrol6(test_data: TestData) -> list[TestChunk]:
         """mcontrol6 tests."""
         return _with_trap_counts(_generate_mcontrol6_tests(test_data, mode))
 
     @add_priv_test_generator(
-        suite, required_extensions=[*required_extensions, "Zvl32b"], march_extensions=[], extra_defines=extra_defines
+        suite, required_extensions=required_extensions, march_extensions=[], extra_defines=imprecise
+    )
+    def make_sdtrig_match_size(test_data: TestData) -> list[TestChunk]:
+        """mcontrol6 match x size tests (select = 1)."""
+        return _with_trap_counts(_generate_match_size_tests(test_data, mode))
+
+    @add_priv_test_generator(
+        suite, required_extensions=[*required_extensions, "Zvl32b"], march_extensions=[], extra_defines=imprecise
     )
     def make_sdtrig_vector(test_data: TestData) -> list[TestChunk]:
         """vector load/store tests."""
         return _with_trap_counts(_generate_vector_tests(test_data, mode))
 
     @add_priv_test_generator(
-        suite, required_extensions=[*required_extensions, "Zicbom"], march_extensions=[], extra_defines=extra_defines
+        suite, required_extensions=[*required_extensions, "Zicbom"], march_extensions=[], extra_defines=imprecise
     )
     def make_sdtrig_zicbom(test_data: TestData) -> list[TestChunk]:
         """cbo.clean/flush/inval tests."""
         return _with_trap_counts(_generate_zicbom_tests(test_data, mode))
 
     @add_priv_test_generator(
-        suite, required_extensions=[*required_extensions, "Zicboz"], march_extensions=[], extra_defines=extra_defines
+        suite, required_extensions=[*required_extensions, "Zicboz"], march_extensions=[], extra_defines=imprecise
     )
     def make_sdtrig_zicboz(test_data: TestData) -> list[TestChunk]:
         """cbo.zero tests."""
         return _with_trap_counts(_generate_zicboz_tests(test_data, mode))
 
     @add_priv_test_generator(
-        suite, required_extensions=[*required_extensions, "Zicbop"], march_extensions=[], extra_defines=extra_defines
+        suite, required_extensions=[*required_extensions, "Zicbop"], march_extensions=[], extra_defines=imprecise
     )
     def make_sdtrig_zicbop(test_data: TestData) -> list[TestChunk]:
         """prefetch tests."""
@@ -4473,14 +4631,14 @@ def register_sdtrig_suite(mode: str, required_extensions: list[str | list[str]],
         return _with_trap_counts(_generate_icount_tests(test_data, mode))
 
     @add_priv_test_generator(
-        suite, required_extensions=[*required_extensions, "Zalrsc"], march_extensions=[], extra_defines=extra_defines
+        suite, required_extensions=[*required_extensions, "Zalrsc"], march_extensions=[], extra_defines=imprecise
     )
     def make_sdtrig_zalrsc(test_data: TestData) -> list[TestChunk]:
         """lr/sc tests."""
         return _with_trap_counts(_generate_zalrsc_tests(test_data, mode))
 
     @add_priv_test_generator(
-        suite, required_extensions=[*required_extensions, "Zaamo"], march_extensions=[], extra_defines=extra_defines
+        suite, required_extensions=[*required_extensions, "Zaamo"], march_extensions=[], extra_defines=imprecise
     )
     def make_sdtrig_zaamo(test_data: TestData) -> list[TestChunk]:
         """AMO tests."""
@@ -4523,13 +4681,18 @@ def register_sdtrig_suite(mode: str, required_extensions: list[str | list[str]],
             suite,
             required_extensions=required_extensions if mode == "S" else [*required_extensions, "S"],
             march_extensions=[],
-            extra_defines=extra_defines,
+            extra_defines=imprecise,
         )
         def make_sdtrig_native_triggers(test_data: TestData) -> list[TestChunk]:
             """Breakpoint delegation tests."""
             return _with_trap_counts(_generate_native_triggers_tests(test_data, mode))
 
-    register_sdtrig_textra(mode, required_extensions, extra_defines)
+    @add_priv_test_generator(
+        suite, required_extensions=required_extensions, march_extensions=[], extra_defines=imprecise
+    )
+    def make_sdtrig_textra(test_data: TestData) -> list[TestChunk]:
+        """textra context-match tests."""
+        return _with_trap_counts(_generate_textra_tests(test_data, mode))
 
     # Disabled section and its extra required extension:
     #   _generate_zcmp_tests: Zcmp; waits for Zcmp in the Sail reference model (riscv/sail-riscv#730)

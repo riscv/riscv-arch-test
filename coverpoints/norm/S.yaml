@@ -36,7 +36,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "InterruptsS_cg/cp_trigger_tsbi",
-        "ExceptionsSm_cg/cp_medeleg_msu_illegalinstruction",
+        "Exceptions_Sm_cg/cp_medeleg_msu_illegalinstruction",
         "S_sprivinst_cg/cp_sret_s",
         "Sm_mprivinst_cg/cp_sret_s",
       ]
@@ -65,13 +65,13 @@ normative_rule_definitions:
   # fill the widest supported XLEN in the destination register.
   - name: sstatus_uxl_behavior
     coverpoint:
-      ["Not tested: ACT does not run U-mode with UXLEN different from SXLEN"]
+      ["Out of scope: the tests use the same XLEN in every privilege mode."]
 
   # If UXLEN < SXLEN, user-mode instruction-fetch addresses and load and store effective
   # addresses are taken modulo 2^UXLEN.
   - name: sstatus_uxl_addr_modulo
     coverpoint:
-      ["Not tested: ACT does not run U-mode with UXLEN different from SXLEN"]
+      ["Out of scope: the tests use the same XLEN in every privilege mode."]
 
   # Some HINT instructions are encoded as integer computational instructions that
   # overwrite their destination register with its current value, e.g., c.addi x8, 0.
@@ -81,7 +81,7 @@ normative_rule_definitions:
   # overwritten with copies of bit XLEN-1.
   - name: hint_sxlen
     coverpoint:
-      ["Not tested: ACT does not run U-mode with UXLEN different from SXLEN"]
+      ["Out of scope: the tests use the same XLEN in every privilege mode."]
 
   # SUM is read-only 0 if satp.MODE is read-only 0.
   - name: sstatus_sum_satp_mode
@@ -119,7 +119,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "S_scsr_cg/{cp_stvec_vaddr_walk1, cp_stvec_vaddr_walk0}",
-        "ExceptionsS_cg/cp_stvec",
+        "Exceptions_S_cg/cp_stvec",
       ]
 
   # Value|Name|Description === 0 1 ≥2|Direct Vectored|All exceptions set pc to BASE.
@@ -127,7 +127,7 @@ normative_rule_definitions:
   - name: stvec_mode_enc
     coverpoint:
       [
-        "ExceptionsS_cg/cp_stvec (Direct)",
+        "Exceptions_S_cg/cp_stvec (Direct)",
         "TODO: S-mode interrupts with stvec.MODE=Vectored, and a write of a reserved MODE value",
       ]
 
@@ -152,11 +152,12 @@ normative_rule_definitions:
   # instruction or an explicit write to a CSR on which these interrupt trap
   # conditions expressly depend (including sip, sie and sstatus).
   - name: sie_sip_strap_time_constraint
-    coverpoint: ["TODO"]
+    coverpoint: ["Needs infrastructure: a way to measure interrupt latency."]
 
   # Interrupts to S-mode take priority over any interrupts to lower privilege modes.
   - name: s_interrupt_priority
-    coverpoint: ["TODO: move to hypervisor VS interrupts"]
+    coverpoint:
+      ["Needs test: priority of S-mode over VS-level interrupts (needs H)."]
 
   # Each individual bit in register sip may be writable or may be read-only.
   - name: sip_acc
@@ -259,7 +260,7 @@ normative_rule_definitions:
   # it appears to be 0. This masking occurs also for the implicit read by the SRET
   # instruction. Though masked, sepc[1] remains writable when IALIGN=32.
   - name: sepc_op_mask_ialign32
-    coverpoint: ["Not tested: ACT does not switch IALIGN by writing misa"]
+    coverpoint: ["Sm_mcsr_cg/{cp_sepc_ialign32_read, cp_sepc_ialign32_sret}"]
 
   # sepc is a WARL register that must be able to hold all valid virtual addresses.
   # It need not be capable of holding all possible invalid addresses. Prior to
@@ -275,7 +276,7 @@ normative_rule_definitions:
   # explicitly written by software.
   - name: sepc_op_trap_write
     coverpoint:
-      ["ExceptionsS_cg/cp_illegal_instruction", "InterruptsS_cg/cp_trigger"]
+      ["Exceptions_S_cg/cp_illegal_instruction", "InterruptsS_cg/cp_trigger"]
 
   # The scause CSR is an SXLEN-bit read-write register formatted as shown in . When a trap
   # is taken into S-mode, scause is written with a code indicating the event that caused
@@ -285,7 +286,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "S_scause_cg/{cp_scause_write_exception, cp_scause_write_interrupt}",
-        "ExceptionsS_cg/cp_illegal_instruction",
+        "Exceptions_S_cg/cp_illegal_instruction",
         "InterruptsS_cg/cp_trigger",
       ]
 
@@ -299,7 +300,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "S_scause_cg/cp_scause_write_{interrupt, exception}",
-        "ExceptionsS_cg/cp_illegal_instruction",
+        "Exceptions_S_cg/cp_illegal_instruction",
         "InterruptsS_cg/cp_trigger",
       ]
 
@@ -310,7 +311,11 @@ normative_rule_definitions:
   # It is required to hold the values 0–31 (i.e., bits 4–0 must be implemented), but
   # otherwise it is only guaranteed to hold supported exception codes.
   - name: scause_exception_code_sz
-    coverpoint: ["S_scause_cg/cp_scause_write_{interrupt, exception}"]
+    coverpoint:
+      [
+        "S_scause_cg/cp_scause_write_{interrupt, exception}",
+        "Sm_mcsr_cg/cp_scause_from_m",
+      ]
 
   # Interrupt|Exception Code|Description === 1 1 1 1 1 1 1 1 1 1|0 1 2-4 5 6-8 9 10-12
   # 13 14-15 ≥16|Reserved Supervisor software interrupt Reserved Supervisor timer
@@ -324,12 +329,12 @@ normative_rule_definitions:
   # Reserved Software check Hardware error Reserved Designated for custom use Reserved
   # Designated for custom use Reserved ===
   - name: scause_exccode_enc_tbl
-    # Representative coverpoints; also the other delegated ExceptionsS_cg trap coverpoints and InterruptsS_cg.
+    # Representative coverpoints; also the other delegated Exceptions_S_cg trap coverpoints and InterruptsS_cg.
     # Not cp_ecall_s: ecall from S traps to M.
     coverpoint:
       [
         "S_scause_cg/{cp_scause_write_exception, cp_scause_write_interrupt}",
-        "ExceptionsS_cg/{cp_illegal_instruction, cp_breakpoint}",
+        "Exceptions_S_cg/{cp_illegal_instruction, cp_breakpoint}",
       ]
 
   # The stval CSR is an SXLEN-bit read-write register formatted as shown in . When a trap
@@ -343,7 +348,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "S_scsr_cg/cp_scsr_access/stval",
-        "ExceptionsS_cg/cp_illegal_instruction",
+        "Exceptions_S_cg/cp_illegal_instruction",
       ]
 
   # If stval is written with a nonzero value when a breakpoint, address-misaligned,
@@ -353,13 +358,13 @@ normative_rule_definitions:
     # Representative coverpoints; also cp_store_address_misaligned, cp_instr_adr_misaligned_{branch,jal,jalr}, cp_load_access_fault
     coverpoint:
       [
-        "ExceptionsS_cg/{cp_breakpoint, cp_load_address_misaligned, cp_instr_access_fault, cp_store_access_fault}",
+        "Exceptions_S_cg/{cp_breakpoint, cp_load_address_misaligned, cp_instr_access_fault, cp_store_access_fault}",
       ]
 
   # On a breakpoint exception raised by an EBREAK or C.EBREAK instruction, stval is
   # written with either zero or the virtual address of the instruction.
   - name: stval_op_breakpoint
-    coverpoint: ["ExceptionsS_cg/cp_breakpoint"]
+    coverpoint: ["Exceptions_S_cg/cp_breakpoint"]
 
   # If stval is written with a nonzero value when a misaligned load or store causes
   # an access-fault, page-fault, or hardware-error exception, then stval will
@@ -375,9 +380,11 @@ normative_rule_definitions:
   # instructions, then stval will contain the virtual address of the portion of the
   # instruction that caused the fault, while sepc will point to the beginning of the
   # instruction.
-  # Needs a 32-bit instruction on a Zca hart whose upper half lies in a page that faults.
   - name: stval_faulting_address_variable_instr
-    coverpoint: [""]
+    coverpoint:
+      [
+        "Needs test: on a Zca hart, a 32-bit instruction at page offset 0xFFE whose second page faults, checking that stval is the second page's address and sepc the instruction's; cp_misaligned_inst_page_fault_s in Sv_Exceptions_cg describes it, but no test reaches its first bin.",
+      ]
 
   # The stval register can optionally also be used to return the faulting
   # instruction bits on an illegal-instruction exception (sepc points to the
@@ -385,14 +392,14 @@ normative_rule_definitions:
   # an illegal-instruction exception occurs, then stval will contain the shortest
   # of:
   - name: stval_op_illegal_instr
-    coverpoint: ["ExceptionsS_cg/cp_illegal_instruction"]
+    coverpoint: ["Exceptions_S_cg/cp_illegal_instruction"]
 
   # The value loaded into stval on an illegal-instruction exception is
   # right-justified and all unused upper bits are cleared to zero.
   - name: stval_op_illegal_instr_format
     coverpoint:
       [
-        "ExceptionsZc_cg/cp_illegal_instruction",
+        "Exceptions_Zc_cg/cp_illegal_instruction",
         "Ssstrict_S_comp_instr_cg/cp_compressed00",
       ]
 
@@ -413,7 +420,10 @@ normative_rule_definitions:
   # Prior to writing stval, implementations may convert an invalid address into some
   # other invalid address that stval is capable of holding.
   - name: stval_inv_addr_conv
-    coverpoint: ["Not tested: the tests write only valid addresses to stval"]
+    coverpoint:
+      [
+        "Needs test: trap on an invalid address and check that stval holds an invalid address.",
+      ]
 
   # If the feature to return the faulting instruction bits is implemented, stval must
   # also be able to hold all values less than 2^N, where N is the smaller of SXLEN and
@@ -440,7 +450,7 @@ normative_rule_definitions:
   - name: senvcfg_fiom_op_atomic
     coverpoint:
       [
-        "Not tested: I/O ordering is not observable in single-hart signature tests",
+        "Needs infrastructure: I/O regions and multiple harts to observe ordering.",
       ]
 
   # If satp.MODE is read-only zero (always Bare), the implementation may make FIOM
@@ -455,7 +465,7 @@ normative_rule_definitions:
   - name: senvcfg_fiom_fence_presuc_op
     coverpoint:
       [
-        "Not tested: I/O ordering is not observable in single-hart signature tests",
+        "Needs infrastructure: I/O regions and multiple harts to observe ordering.",
       ]
 
   # When the Zicboz extension is not implemented, CBZE is read-only zero.
@@ -486,8 +496,10 @@ normative_rule_definitions:
         "S_scsr_cg/cp_ucsr_from_s",
         "Sm_F_cg/cp_fcsr_access",
         "S_F_cg/cp_fcsr_access",
+        "H_F_cg/cp_fcsr_access",
         "Sm_V_cg/cp_vcsrrswc",
         "S_V_cg/cp_vcsrrswc",
+        "H_V_cg/cp_vcsrrswc",
       ]
 
   # The top two bits (csr[11:10]) indicate whether the register is read/write
@@ -534,7 +546,7 @@ normative_rule_definitions:
   # exception if an instruction attempts to write a non-supported value to a WLRL
   # field.
   - name: Zicsr_wlrl_exception
-    coverpoint: ["Not tested: the exception is optional, so no result is wrong"]
+    coverpoint: ["No independent assertion: the exception is optional."]
 
   # Implementations will not raise an exception on writes of unsupported values to a
   # WARL field.
@@ -567,11 +579,75 @@ normative_rule_definitions:
   - name: sret_presence
     coverpoint: ["S_sprivinst_cg/cp_sret_s"]
 
-  - name: sret_ill_inst_exc_rst
-    coverpoint: ["Sm_mprivinst_cg/cp_sret_s"]
-
   - name: xret_op
     coverpoint: ["S_sprivinst_cg/cp_sret_s"]
 
   - name: sfence_vma_op
     coverpoint: ["S_sprivinst_cg/cp_sprivinst sfence_vma bin"]
+
+  # The counter-enable (scounteren) CSR is a 32-bit register that controls the
+  # availability of the hardware performance monitoring counters to U-mode.
+  - name: scounteren
+    coverpoint: ["S_scsr_cg/cp_scsr_access"]
+
+  # scounteren must be implemented. However, any of the bits may be read-only zero,
+  # indicating reads to the corresponding counter will cause an exception when
+  # executing in U-mode. Hence, they are effectively WARL fields.
+  - name: scounteren_acc
+    coverpoint: ["S_Zicntr_cg/cp_scounteren_access_u"]
+
+  # When the CY, TM, IR, or HPMn bit in the scounteren register is clear, attempts
+  # to read the cycle, time, instret, or hpmcountern register while executing in
+  # U-mode will cause an illegal-instruction exception. When one of these bits is
+  # set, access to the corresponding register is permitted.
+  - name: scounteren_op
+    coverpoint:
+      ["S_Zicntr_cg/{cp_scounteren_access_u, cp_mscounteren_access_u}"]
+
+  # The settings in this register only control accessibility. The act of reading or
+  # writing this register does not affect the underlying counters, which continue to
+  # increment even when not accessible.
+  - name: mcounteren_inc_inaccessible
+    coverpoint: ["S_Zicntr_cg/cp_mcounter_inc_inaccessible"]
+
+  # As ECALL and EBREAK cause synchronous exceptions, they are not considered to
+  # retire, and should not increment the minstret CSR.
+  - name: ecall_ebreak_no_minstret_inc
+    coverpoint: ["S_Zicntr_cg/{cp_instret_ecall, cp_instret_ebreak}"]
+
+  # Number|Privilege|Name|Description === Supervisor Trap Setup¶ 0x100|SRW|csr:sstatus[]|Supervisor
+  # status register¶ 0x104|SRW|csr:sie[]|Supervisor interrupt-enable register¶
+  # 0x105|SRW|csr:stvec[]|Supervisor trap handler base address¶
+  # 0x106|SRW|csr:scounteren[]|Supervisor counter enable¶ 0x114|SRW|csr:sieh[]|Upper qty:32[bits] of
+  # csr:sie[], RV32 only¶ Supervisor Configuration¶ 0x10A|SRW|csr:senvcfg[]|Supervisor environment
+  # configuration register¶ Supervisor Counter Setup¶ 0x120|SRW|csr:scountinhibit[]|Supervisor
+  # counter-inhibit register¶ Supervisor Trap Handling¶ 0x140|SRW|csr:sscratch[]|Supervisor scratch
+  # register¶ 0x141|SRW|csr:sepc[]|Supervisor exception program counter¶
+  # 0x142|SRW|csr:scause[]|Supervisor trap cause¶ 0x143|SRW|csr:stval[]|Supervisor trap value¶
+  # 0x144|SRW|csr:sip[]|Supervisor interrupt pending¶ 0x154|SRW|csr:siph[]|Upper qty:32[bits] of
+  # csr:sip[], RV32 only¶ 0x15C|SRW|csr:stopei[]|Supervisor top external interrupt¶
+  # 0xDA0|SRO|csr:scountovf[]|Supervisor count overflow¶ 0xDB0|SRO|csr:stopi[]|Supervisor top
+  # interrupt¶ Supervisor Indirect¶ 0x150|SRW|csr:siselect[]|Supervisor indirect register select¶
+  # 0x151|SRW|csr:sireg[]|Supervisor indirect register alias¶ 0x152|SRW|csr:sireg2[]|Supervisor
+  # indirect register alias 2¶ 0x153|SRW|csr:sireg3[]|Supervisor indirect register alias 3¶
+  # 0x155|SRW|csr:sireg4[]|Supervisor indirect register alias 4¶ 0x156|SRW|csr:sireg5[]|Supervisor
+  # indirect register alias 5¶ 0x157|SRW|csr:sireg6[]|Supervisor indirect register alias 6¶
+  # Supervisor Protection and Translation¶ 0x180|SRW|csr:satp[]|Supervisor address translation and
+  # protection¶ Supervisor Timer Compare¶ 0x14D|SRW|csr:stimecmp[]|Supervisor timer compare¶
+  # 0x15D|SRW|csr:stimecmph[]|Upper qty:32[bits] of csr:stimecmp[], RV32 only¶ Debug/Trace
+  # Registers¶ 0x5A8|SRW|csr:scontext[]|Supervisor-mode context register¶ Supervisor Resource
+  # Management Configuration¶ 0x181|SRW|csr:srmcfg[]|Supervisor Resource Management Configuration¶
+  # Supervisor State Enable Registers¶ 0x10C|SRW|csr:sstateen0[]|Supervisor State Enable 0 Register¶
+  # 0x10D|SRW|csr:sstateen1[]|Supervisor State Enable 1 Register¶
+  # 0x10E|SRW|csr:sstateen2[]|Supervisor State Enable 2 Register¶
+  # 0x10F|SRW|csr:sstateen3[]|Supervisor State Enable 3 Register¶ Supervisor Control Transfer
+  # Records Configuration¶ 0x14E|SRW|csr:sctrctl[]|Supervisor Control Transfer Records Control
+  # Register¶ 0x14F|SRW|csr:sctrstatus[]|Supervisor Control Transfer Records Status Register¶
+  # 0x15F|SRW|csr:sctrdepth[]|Supervisor Control Transfer Records Depth Register ===
+  - name: csr_addr_s_tbl
+    # Representative coverpoints; also the cp_{stvec,sepc,stval}_vaddr_* coverpoints of S_scsr_cg
+    coverpoint:
+      [
+        "S_scsr_cg/{cp_scsr_access, cp_scsrwalk}",
+        "U_ucsr_cg/cp_csr_insufficient_priv",
+      ]

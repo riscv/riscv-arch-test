@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pyjson5
 
-from act.build_types import COVERAGE_STEP_TIMEOUT_SECONDS, BuildTask, PythonAction, SubprocessAction, SymlinkAction
+from act.build_types import COVERAGE_STEP_TIMEOUT_SECONDS, BuildTask, PythonAction, SubprocessAction
 from act.config import Config, CoverageSimulator, RefModelType
 from act.coverreport import generate_report, merge_summaries
 from act.parse_test_constraints import TestMetadata
@@ -28,12 +28,9 @@ from act.trap_report import generate_trap_report
 # -d: disassemble executable sections
 # -S: intermix original source lines with each disassembled instruction (requires DWARF debug info)
 # -M no-aliases,numeric: suppress pseudo-instructions; use numeric register names (x0–x31, f0–f31)
-_OBJDUMP_FLAGS_COMMON = ["-x", "-d", "-S", "-M", "no-aliases,numeric"]
-
-# Extra flags added in debug mode:
 # -t: print the full symbol table
 # -s: print a full hex+ASCII dump of every section
-_OBJDUMP_FLAGS_DEBUG = [*_OBJDUMP_FLAGS_COMMON, "-t", "-s"]
+_OBJDUMP_FLAGS = ["-x", "-d", "-S", "-M", "no-aliases,numeric", "-t", "-s"]
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -75,9 +72,11 @@ def _sail_platform_defines(sail_config_path: Path) -> tuple[str, ...]:
 
     clint_base = _sail_platform_base(config_data, "clint", sail_config_path)
     sig_base = _sail_platform_base(config_data, "simple_interrupt_generator", sail_config_path)
+    hartid = config_data["platform"]["hartid"]
     return (
         f"-DSAIL_CLINT_BASE_ADDRESS=0x{clint_base:x}",
         f"-DSAIL_SIMPLE_INTERRUPT_GENERATOR_BASE_ADDRESS=0x{sig_base:x}",
+        f"-DSAIL_HARTID={hartid}",
     )
 
 
@@ -124,14 +123,15 @@ def gen_compile_tasks(
     c_runtime_sources: tuple[Path, ...] = (),
     ref_model_inputs: tuple[Path, ...] = (),
     debug: bool = False,
-    fast: bool = False,
     enable_experimental_extensions: bool = False,
+    coverage: bool = False,
 ) -> list[BuildTask]:
     """Generate BuildTasks for the compilation pipeline of a single test.
 
     Signature tests build through the reference-model signature pipeline:
         add.S -> add.sig.elf -> add.sig (ref model) -> add.results (sig_modify) -> add.elf
     Tests with NEEDS_SIGNATURE: false compile directly to the final ELF.
+    With coverage, the self-checking test is built with Sail macros as coverage/add.elf instead of add.elf.
 
     Args:
         test_name: Name of the test.
@@ -144,20 +144,23 @@ def gen_compile_tasks(
         compile_inputs: Shared inputs for compilation.
         c_runtime_sources: Runtime sources compiled into C tests.
         ref_model_inputs: Shared inputs for the reference model (e.g. sail.json for Sail).
-        debug: Whether to generate debug output (signature objdump and trace files).
-        fast: Whether to disable objdump generation for faster builds.
+        debug: Whether to generate debug output (objdumps, trace files, and trap reports).
+        enable_experimental_extensions: Whether to enable experimental extensions.
+        coverage: Whether to build the coverage ELF that Sail runs for coverage traces instead of the final ELF.
     """
     tasks: list[BuildTask] = []
 
     # Paths
     build_dir = base_dir / "build"
     elf_dir = base_dir / "elfs"
+    coverage_dir = base_dir / "coverage"
     sig_elf = build_dir / test_name.with_suffix(".sig.elf")
     sig_file = build_dir / test_name.with_suffix(".sig")
     result_file = build_dir / test_name.with_suffix(".results")
     sig_trace_file = build_dir / test_name.with_suffix(".sig.trace")
     sig_log_file = build_dir / test_name.with_suffix(".sig.log")
     final_elf = elf_dir / test_name.with_suffix(".elf")
+    coverage_elf = coverage_dir / test_name.with_suffix(".elf")
 
     compile_prefix = [
         *toolchain.compile_prefix(xlen),
@@ -229,7 +232,7 @@ def gen_compile_tasks(
                     outputs=(objdump_file,),
                     deps=(sig_elf,),
                     action=SubprocessAction(
-                        cmd=[str(config.objdump_exe), *_OBJDUMP_FLAGS_DEBUG, str(sig_elf)],
+                        cmd=[str(config.objdump_exe), *_OBJDUMP_FLAGS, str(sig_elf)],
                         stdout_file=objdump_file,
                     ),
                 )
@@ -279,13 +282,9 @@ def gen_compile_tasks(
         )
 
     # Non-signature tests start here
-    # 4. final.elf – compile with -DRVTEST_SELFCHECK
-    final_elf_cmd = [
-        *compile_prefix,
-        *c_compile_flags,
-        *stack_flags,
-        "-o",
-        str(final_elf),
+    # 4. Self-checking ELF – compile with -DRVTEST_SELFCHECK.
+    # Coverage builds use Sail macros and write coverage/<test>.elf so that Sail can run them for any DUT.
+    selfcheck_flags = [
         *march_flags,
         f"-mabi={mabi}",
         "-DRVTEST_SELFCHECK",
@@ -293,27 +292,39 @@ def gen_compile_tasks(
         f"-DXLEN={xlen}",
         f"-DTEST_FLEN={test_flen}",
         f'-DTEST_FILE="{test_name.name}"',
+    ]
+    if coverage:
+        elf = coverage_elf
+        selfcheck_flags.extend(["-DRVTEST_SAIL_MACROS", *signature_compile_flags])
+    else:
+        elf = final_elf
+    elf_cmd = [
+        *compile_prefix,
+        *c_compile_flags,
+        *stack_flags,
+        "-o",
+        str(elf),
+        *selfcheck_flags,
         *test_sources,
     ]
     tasks.append(
         BuildTask(
-            outputs=(final_elf,),
+            outputs=(elf,),
             extra_inputs=test_inputs,
             deps=(result_file,) if test_metadata.needs_signature else (),
-            action=SubprocessAction(cmd=final_elf_cmd),
+            action=SubprocessAction(cmd=elf_cmd),
         )
     )
 
-    # 4a. final.elf.objdump (optional, not in fast mode)
-    if not fast and config.objdump_exe is not None:
-        objdump_file = Path(f"{final_elf}.objdump")
-        objdump_flags = _OBJDUMP_FLAGS_DEBUG if debug else _OBJDUMP_FLAGS_COMMON
+    # 4a. objdump (optional, debug only)
+    if debug and config.objdump_exe is not None:
+        objdump_file = Path(f"{elf}.objdump")
         tasks.append(
             BuildTask(
                 outputs=(objdump_file,),
-                deps=(final_elf,),
+                deps=(elf,),
                 action=SubprocessAction(
-                    cmd=[str(config.objdump_exe), *objdump_flags, str(final_elf)],
+                    cmd=[str(config.objdump_exe), *_OBJDUMP_FLAGS, str(elf)],
                     stdout_file=objdump_file,
                 ),
             )
@@ -327,7 +338,6 @@ def gen_rvvi_tasks(
     base_dir: Path,
     config: Config,
     ref_model_inputs: tuple[Path, ...] = (),
-    fast: bool = False,
     enable_experimental_extensions: bool = False,
 ) -> list[BuildTask]:
     """Generate BuildTasks for RVVI trace generation (coverage pipeline).
@@ -344,23 +354,10 @@ def gen_rvvi_tasks(
 
     # Paths
     coverage_dir = base_dir / "coverage"
-    elf_dir = base_dir / "elfs"
-    elf = elf_dir / test_name.with_suffix(".elf")
-    objdump_link = coverage_dir / test_name.with_suffix(".elf.objdump")
+    elf = coverage_dir / test_name.with_suffix(".elf")
     sail_trace = coverage_dir / test_name.with_suffix(".trace")
     sail_log = coverage_dir / test_name.with_suffix(".log")
     rvvi_trace = coverage_dir / test_name.with_suffix(".rvvi")
-
-    # Symlink objdump into coverage dir
-    if not fast and config.objdump_exe is not None:
-        objdump_orig_file = Path(f"{elf}.objdump")
-        tasks.append(
-            BuildTask(
-                outputs=(objdump_link,),
-                deps=(objdump_orig_file,),
-                action=SymlinkAction(src=objdump_orig_file, dst=objdump_link),
-            )
-        )
 
     # Run Sail with trace
     sail_cmd = [str(config.ref_model_exe)]
@@ -369,6 +366,7 @@ def gen_rvvi_tasks(
     sail_cmd.extend(
         [
             "--trace",
+            "--trace-ptw",
             "--trace-output",
             str(sail_trace),
             "--config",
@@ -411,10 +409,15 @@ def gen_coverage_tasks(
     dry_run: bool = False,
     enable_experimental_extensions: bool = False,
     exclude_sm: bool = False,
+    jobs: int = 1,
 ) -> list[BuildTask]:
     """Generate BuildTasks for coverage UCDB generation, reports, and summary merging."""
     tasks: list[BuildTask] = []
     coverage_reports: list[Path] = []
+    # Split this config's job share across its Verilator builds so the total stays near jobs.
+    simulator_build_env: tuple[tuple[str, str], ...] = ()
+    if coverage_simulator == CoverageSimulator.VERILATOR:
+        simulator_build_env = (("VERILATOR_BUILD_JOBS", str(max(1, jobs // len(coverage_targets)))),)
 
     # Resolve package resources once for use in commands and dependency tracking.
     # Uses importlib.resources.files() which returns a real filesystem path when the
@@ -423,7 +426,11 @@ def gen_coverage_tasks(
     # a context that spans task execution.
     act_resources = importlib.resources.files("act")
     fcov_path = Path(str(act_resources / "fcov")).absolute()
-    script_name = "riscv-arch-test.do" if coverage_simulator == CoverageSimulator.QUESTA else "riscv-arch-test-vcs.sh"
+    script_name = {
+        CoverageSimulator.QUESTA: "riscv-arch-test.do",
+        CoverageSimulator.VCS: "riscv-arch-test-vcs.sh",
+        CoverageSimulator.VERILATOR: "riscv-arch-test-verilator.sh",
+    }[coverage_simulator]
     sim_script = Path(str(act_resources / script_name)).absolute()
 
     # Collect shared file dependencies for staleness checking. Extension-specific
@@ -447,7 +454,11 @@ def gen_coverage_tasks(
         coverage_dir = base_dir / coverage_group
         base_name = coverage_dir / coverage_group.stem
         tracelist_file = base_name.with_suffix(".tracelist")
-        coverage_db_ext = "ucdb" if coverage_simulator == CoverageSimulator.QUESTA else "vdb"
+        coverage_db_ext = {
+            CoverageSimulator.QUESTA: "ucdb",
+            CoverageSimulator.VCS: "vdb",
+            CoverageSimulator.VERILATOR: "dat",
+        }[coverage_simulator]
         simulator_artifact = base_name.with_suffix(f".{coverage_db_ext}")
         simulator_log = base_name.with_suffix(f".{coverage_db_ext}.log")
         work_dir = base_name.parent / f"{coverage_db_ext}_work"
@@ -524,7 +535,9 @@ def gen_coverage_tasks(
                 outputs=(simulator_artifact,),
                 deps=rvvi_deps,
                 extra_inputs=coverage_inputs if dry_run else (*coverage_inputs, tracelist_file),
-                action=SubprocessAction(cmd=coverage_cmd, stdout_file=simulator_log, cwd=coverage_dir),
+                action=SubprocessAction(
+                    cmd=coverage_cmd, stdout_file=simulator_log, cwd=coverage_dir, env=simulator_build_env
+                ),
                 intermediate=True,
                 timeout=COVERAGE_STEP_TIMEOUT_SECONDS,
             )
@@ -561,7 +574,7 @@ def gen_coverage_tasks(
 # Top-level build plan construction
 # ---------------------------------------------------------------------------
 
-_COVERAGE_GROUPS_WITHOUT_COVERPOINTS = frozenset({Path("priv/H")})
+_COVERAGE_GROUPS_WITHOUT_COVERPOINTS: frozenset[Path] = frozenset()
 
 
 def generate_build_plan(
@@ -574,11 +587,11 @@ def generate_build_plan(
     coverage_enabled: bool,
     coverage_simulator: CoverageSimulator,
     debug: bool = False,
-    fast: bool = False,
     verbose: bool = False,
     dry_run: bool = False,
     enable_experimental_extensions: bool = False,
     exclude_sm: bool = False,
+    jobs: int = 1,
 ) -> list[BuildTask]:
     """Build the full DAG of tasks for a single config."""
     if coverage_enabled and config.ref_model_type != RefModelType.SAIL:
@@ -604,14 +617,14 @@ def generate_build_plan(
     c_runtime_sources = tuple((env_dir / name).absolute() for name in ("c_test_start.S", "c_test_support.c"))
     dut_headers = tuple(sorted(p.absolute() for p in config.dut_include_dir.iterdir() if p.suffix == ".h"))
     udb_headers = tuple(sorted(p.absolute() for p in (config_wkdir / "env").iterdir() if p.suffix == ".h"))
-    compile_inputs = (*env_files, *dut_headers, *udb_headers, config.linker_script.absolute())
+    # sail_macros.h is included by every test, so the platform defines from the Sail config are needed
+    # whatever the reference model is, and a change to the Sail config must recompile every test.
+    sail_config = config.dut_include_dir / "sail.json"
+    signature_compile_flags = _sail_platform_defines(sail_config)
+    compile_inputs = (*env_files, *dut_headers, *udb_headers, config.linker_script.absolute(), sail_config.absolute())
 
     # Sail config affects reference model output.
     ref_model_inputs: tuple[Path, ...] = ()
-    # sail_macros.h is included by every test, so the platform defines are needed
-    # whatever the reference model is; only the model's own inputs are Sail-specific.
-    sail_config = config.dut_include_dir / "sail.json"
-    signature_compile_flags = _sail_platform_defines(sail_config)
     if config.ref_model_type == RefModelType.SAIL:
         ref_model_inputs = (sail_config.absolute(),)
 
@@ -633,8 +646,8 @@ def generate_build_plan(
                 c_runtime_sources,
                 ref_model_inputs,
                 debug,
-                fast,
                 enable_experimental_extensions,
+                coverage_enabled,
             )
         )
 
@@ -667,7 +680,6 @@ def generate_build_plan(
                     config_wkdir,
                     config,
                     ref_model_inputs,
-                    fast,
                     enable_experimental_extensions,
                 )
             )
@@ -687,6 +699,7 @@ def generate_build_plan(
                 dry_run,
                 enable_experimental_extensions,
                 exclude_sm,
+                jobs,
             )
         )
 

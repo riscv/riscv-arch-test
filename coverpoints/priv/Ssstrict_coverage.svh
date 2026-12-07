@@ -40,7 +40,20 @@ covergroup Ssstrict_Sm_mcsr_cg with function sample(ins_t ins);
         bins user_std1[] = {[12'h400:12'h4FF]};
         bins super_std1[] = {[12'h500:12'h5BF]};
         ignore_bins super_custom1 = {[12'h5C0:12'h5FF]};
-        bins hyper_std1[] = {[12'h600:12'h6BF]};
+        // with H, htimedelta and htimedeltah need exist only if the time CSR does (norm:time_htimedelta_req), so
+        // the sweep leaves them out without it; htimedeltah never exists on RV64
+        bins hyper_std1a[] = {[12'h600:12'h604]};
+        bins hyper_std1b[] = {[12'h606:12'h614]};
+        bins hyper_std1c[] = {[12'h616:12'h6BF]};
+        `ifndef H_SUPPORTED
+            bins htimedelta  = {CSR_HTIMEDELTA};
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `elsif UDB_TIME_CSR_IMPLEMENTED
+            bins htimedelta  = {CSR_HTIMEDELTA};
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `elsif UDB_MXLEN_64
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `endif
         ignore_bins hyper_custom1 = {[12'h6C0:12'h6FF]};
         bins mach_std1[] = {[12'h700:12'h7AF]};
         ignore_bins mach_debug = {[12'h7A0:12'h7AF]};
@@ -229,7 +242,20 @@ covergroup Ssstrict_S_scsr_cg with function sample(ins_t ins);
         bins user_std1[] = {[12'h400:12'h4FF]};
         bins super_std1[] = {[12'h500:12'h5BF]};
         ignore_bins super_custom1 = {[12'h5C0:12'h5FF]};
-        bins hyper_std1[] = {[12'h600:12'h6BF]};
+        // with H, htimedelta and htimedeltah need exist only if the time CSR does (norm:time_htimedelta_req), so
+        // the sweep leaves them out without it; htimedeltah never exists on RV64
+        bins hyper_std1a[] = {[12'h600:12'h604]};
+        bins hyper_std1b[] = {[12'h606:12'h614]};
+        bins hyper_std1c[] = {[12'h616:12'h6BF]};
+        `ifndef H_SUPPORTED
+            bins htimedelta  = {CSR_HTIMEDELTA};
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `elsif UDB_TIME_CSR_IMPLEMENTED
+            bins htimedelta  = {CSR_HTIMEDELTA};
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `elsif UDB_MXLEN_64
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `endif
         ignore_bins hyper_custom1 = {[12'h6C0:12'h6FF]};
         ignore_bins mach_std1 = {[12'h700:12'h7AF]};
         ignore_bins mach_debug = {[12'h7A0:12'h7AF]};
@@ -598,7 +624,20 @@ covergroup Ssstrict_H_vscsr_cg with function sample(ins_t ins);
         bins user_std1[] = {[12'h400:12'h4FF]};
         bins super_std1[] = {[12'h500:12'h5BF]};
         ignore_bins super_custom1 = {[12'h5C0:12'h5FF]};
-        bins hyper_std1[] = {[12'h600:12'h6BF]};
+        // with H, htimedelta and htimedeltah need exist only if the time CSR does (norm:time_htimedelta_req), so
+        // the sweep leaves them out without it; htimedeltah never exists on RV64
+        bins hyper_std1a[] = {[12'h600:12'h604]};
+        bins hyper_std1b[] = {[12'h606:12'h614]};
+        bins hyper_std1c[] = {[12'h616:12'h6BF]};
+        `ifndef H_SUPPORTED
+            bins htimedelta  = {CSR_HTIMEDELTA};
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `elsif UDB_TIME_CSR_IMPLEMENTED
+            bins htimedelta  = {CSR_HTIMEDELTA};
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `elsif UDB_MXLEN_64
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `endif
         ignore_bins hyper_custom1 = {[12'h6C0:12'h6FF]};
         ignore_bins mach_std1 = {[12'h700:12'h7AF]};
         ignore_bins mach_debug = {[12'h7A0:12'h7AF]};

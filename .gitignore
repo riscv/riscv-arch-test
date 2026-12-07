@@ -11,6 +11,10 @@
 # IDE settings
 .vscode/
 
+# Local AI files
+CLAUDE.local.md
+AGENTS.local.md
+
 # virtualenv
 .venv
 
@@ -41,6 +45,4 @@ tests/priv/**/*.S
 
 # docs
 docs/crd/build
-coverpoints/norm/norm-rules.json
-coverpoints/norm/yaml/new
-coverpoints/norm/yaml/chapters
+docs/ctp/build

@@ -146,6 +146,14 @@ def format_wvv_acc(
     return setup, test, check
 
 
+@add_instruction_formatter("WVV_ACC_STD", wvv_acc_config)
+def format_wvv_acc_std(
+    instr_str: str, test_data: TestData, params: InstructionParams
+) -> tuple[list[str], list[str], list[str]]:
+    # Widening accumulate in the standard vd, vs2, vs1 order; WVV_ACC prints vd, vs1, vs2 for vwmacc.
+    return format_vvv_like_type(instr_str, test_data, params, "WVV_ACC_STD", widen={"vd"})
+
+
 @add_instruction_formatter("VVV_SAT", vvv_sat_config)
 def format_vvv_sat(
     instr_str: str, test_data: TestData, params: InstructionParams
@@ -236,7 +244,7 @@ def format_vvv_like_type(
 
     # Setup Mask
     if params.maskval:
-        setup.extend(prep_mask_v(params.maskval, test_data, params, clobber_vd=True))
+        setup.extend(prep_mask_v(params.maskval, test_data, params, clobber_reg=params.vd))
 
     # Setup VXRM (if necessary)
     if params.vxrm is not None:
@@ -283,6 +291,6 @@ def format_vvv_like_type(
         test_data.vec_regs.return_register(0)
 
     min_vlen = compute_egs_vlen(params.sew, params.lmul, egs)
-    handle_parameter_exclusions(params.lmul, setup, check, min_vlen=min_vlen)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, min_vlen=min_vlen)
 
     return (setup, test, check)

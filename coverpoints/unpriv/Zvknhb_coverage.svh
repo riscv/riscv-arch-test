@@ -12,8 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 `define COVER_ZVKNHB
-`ifdef ZVE32X_SUPPORTED
-covergroup ZvknhbZve32x_vsha2ch_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvknhb_vsha2ch_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vs1_vs2_egs4
@@ -353,7 +352,7 @@ covergroup ZvknhbZve32x_vsha2ch_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvknhbZve32x_vsha2cl_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvknhb_vsha2cl_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vs1_vs2_egs4
@@ -693,7 +692,7 @@ covergroup ZvknhbZve32x_vsha2cl_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvknhbZve32x_vsha2ms_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvknhb_vsha2ms_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vs1_vs2_egs4
@@ -1033,7 +1032,6 @@ covergroup ZvknhbZve32x_vsha2ms_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-`endif
 `ifdef ZVE64X_SUPPORTED
 covergroup ZvknhbZve64x_vsha2ch_vv_sew64_cg with function sample(ins_t ins);
     option.per_instance = 0;
@@ -2040,21 +2038,15 @@ function void zvknhb_sample(int hart, int issue, ins_t ins);
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
-`ifdef ZVE32X_SUPPORTED
         "vsha2ch.vv"     : begin
-            ZvknhbZve32x_vsha2ch_vv_sew32_cg.sample(ins);
+            Zvknhb_vsha2ch_vv_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vsha2cl.vv"     : begin
-            ZvknhbZve32x_vsha2cl_vv_sew32_cg.sample(ins);
+            Zvknhb_vsha2cl_vv_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vsha2ms.vv"     : begin
-            ZvknhbZve32x_vsha2ms_vv_sew32_cg.sample(ins);
+            Zvknhb_vsha2ms_vv_sew32_cg.sample(ins);
         end
-`endif
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end
@@ -2065,21 +2057,24 @@ function void zvknhb_sample(int hart, int issue, ins_t ins);
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
-`ifdef ZVE64X_SUPPORTED
         "vsha2ch.vv"     : begin
+            Zvknhb_vsha2ch_vv_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
             ZvknhbZve64x_vsha2ch_vv_sew64_cg.sample(ins);
-        end
 `endif
-`ifdef ZVE64X_SUPPORTED
+        end
         "vsha2cl.vv"     : begin
-            ZvknhbZve64x_vsha2cl_vv_sew64_cg.sample(ins);
-        end
-`endif
+            Zvknhb_vsha2cl_vv_sew64_cg.sample(ins);
 `ifdef ZVE64X_SUPPORTED
-        "vsha2ms.vv"     : begin
-            ZvknhbZve64x_vsha2ms_vv_sew64_cg.sample(ins);
-        end
+            ZvknhbZve64x_vsha2cl_vv_sew64_cg.sample(ins);
 `endif
+        end
+        "vsha2ms.vv"     : begin
+            Zvknhb_vsha2ms_vv_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
+            ZvknhbZve64x_vsha2ms_vv_sew64_cg.sample(ins);
+`endif
+        end
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end

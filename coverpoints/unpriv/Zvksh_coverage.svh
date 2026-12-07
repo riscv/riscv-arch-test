@@ -12,8 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 `define COVER_ZVKSH
-`ifdef ZVE32X_SUPPORTED
-covergroup ZvkshZve32x_vsm3c_vi_sew32_cg with function sample(ins_t ins);
+covergroup Zvksh_vsm3c_vi_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     cp_asm_count : coverpoint ins.ins_str == "vsm3c.vi"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
@@ -263,7 +262,7 @@ covergroup ZvkshZve32x_vsm3c_vi_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvkshZve32x_vsm3me_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvksh_vsm3me_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs1_egs8
@@ -648,7 +647,6 @@ covergroup ZvkshZve32x_vsm3me_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-`endif
 function void zvksh_sample(int hart, int issue, ins_t ins);
     string inst_name = traceDataQ[hart][issue][0].inst_name;
 
@@ -678,16 +676,12 @@ function void zvksh_sample(int hart, int issue, ins_t ins);
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
-`ifdef ZVE32X_SUPPORTED
         "vsm3c.vi"     : begin
-            ZvkshZve32x_vsm3c_vi_sew32_cg.sample(ins);
+            Zvksh_vsm3c_vi_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vsm3me.vv"     : begin
-            ZvkshZve32x_vsm3me_vv_sew32_cg.sample(ins);
+            Zvksh_vsm3me_vv_sew32_cg.sample(ins);
         end
-`endif
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end

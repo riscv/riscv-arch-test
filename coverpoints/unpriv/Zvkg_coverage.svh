@@ -12,8 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 `define COVER_ZVKG
-`ifdef ZVE32X_SUPPORTED
-covergroup ZvkgZve32x_vghsh_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvkg_vghsh_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs1_egs4
@@ -470,7 +469,7 @@ covergroup ZvkgZve32x_vghsh_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvkgZve32x_vgmul_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvkg_vgmul_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -735,7 +734,6 @@ covergroup ZvkgZve32x_vgmul_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-`endif
 function void zvkg_sample(int hart, int issue, ins_t ins);
     string inst_name = traceDataQ[hart][issue][0].inst_name;
 
@@ -765,16 +763,12 @@ function void zvkg_sample(int hart, int issue, ins_t ins);
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
-`ifdef ZVE32X_SUPPORTED
         "vghsh.vv"     : begin
-            ZvkgZve32x_vghsh_vv_sew32_cg.sample(ins);
+            Zvkg_vghsh_vv_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vgmul.vv"     : begin
-            ZvkgZve32x_vgmul_vv_sew32_cg.sample(ins);
+            Zvkg_vgmul_vv_sew32_cg.sample(ins);
         end
-`endif
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end

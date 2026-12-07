@@ -10,11 +10,9 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 ////////////////////////////////////////////////////////////////////////////////////////////////
-`ifdef ZVE32X_SUPPORTED
-    ZvknhbZve32x_vsha2ch_vv_sew32_cg = new(); ZvknhbZve32x_vsha2ch_vv_sew32_cg.set_inst_name("obj_ZvknhbZve32x_vsha2ch_vv_sew32");
-    ZvknhbZve32x_vsha2cl_vv_sew32_cg = new(); ZvknhbZve32x_vsha2cl_vv_sew32_cg.set_inst_name("obj_ZvknhbZve32x_vsha2cl_vv_sew32");
-    ZvknhbZve32x_vsha2ms_vv_sew32_cg = new(); ZvknhbZve32x_vsha2ms_vv_sew32_cg.set_inst_name("obj_ZvknhbZve32x_vsha2ms_vv_sew32");
-`endif
+    Zvknhb_vsha2ch_vv_sew32_cg = new(); Zvknhb_vsha2ch_vv_sew32_cg.set_inst_name("obj_Zvknhb_vsha2ch_vv_sew32");
+    Zvknhb_vsha2cl_vv_sew32_cg = new(); Zvknhb_vsha2cl_vv_sew32_cg.set_inst_name("obj_Zvknhb_vsha2cl_vv_sew32");
+    Zvknhb_vsha2ms_vv_sew32_cg = new(); Zvknhb_vsha2ms_vv_sew32_cg.set_inst_name("obj_Zvknhb_vsha2ms_vv_sew32");
 `ifdef ZVE64X_SUPPORTED
     ZvknhbZve64x_vsha2ch_vv_sew64_cg = new(); ZvknhbZve64x_vsha2ch_vv_sew64_cg.set_inst_name("obj_ZvknhbZve64x_vsha2ch_vv_sew64");
     ZvknhbZve64x_vsha2cl_vv_sew64_cg = new(); ZvknhbZve64x_vsha2cl_vv_sew64_cg.set_inst_name("obj_ZvknhbZve64x_vsha2cl_vv_sew64");

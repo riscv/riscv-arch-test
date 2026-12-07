@@ -12,8 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 `define COVER_ZVKNED
-`ifdef ZVE32X_SUPPORTED
-covergroup ZvknedZve32x_vaesdf_vs_sew32_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesdf_vs_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     cp_asm_count : coverpoint ins.ins_str == "vaesdf.vs"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
@@ -322,7 +321,7 @@ covergroup ZvknedZve32x_vaesdf_vs_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvknedZve32x_vaesdf_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesdf_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -670,7 +669,7 @@ covergroup ZvknedZve32x_vaesdf_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvknedZve32x_vaesdm_vs_sew32_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesdm_vs_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     cp_asm_count : coverpoint ins.ins_str == "vaesdm.vs"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
@@ -979,7 +978,7 @@ covergroup ZvknedZve32x_vaesdm_vs_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvknedZve32x_vaesdm_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesdm_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -1327,7 +1326,7 @@ covergroup ZvknedZve32x_vaesdm_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvknedZve32x_vaesef_vs_sew32_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesef_vs_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     cp_asm_count : coverpoint ins.ins_str == "vaesef.vs"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
@@ -1636,7 +1635,7 @@ covergroup ZvknedZve32x_vaesef_vs_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvknedZve32x_vaesef_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesef_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -1984,7 +1983,7 @@ covergroup ZvknedZve32x_vaesef_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvknedZve32x_vaesem_vs_sew32_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesem_vs_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     cp_asm_count : coverpoint ins.ins_str == "vaesem.vs"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
@@ -2293,7 +2292,7 @@ covergroup ZvknedZve32x_vaesem_vs_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvknedZve32x_vaesem_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesem_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -2641,7 +2640,7 @@ covergroup ZvknedZve32x_vaesem_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvknedZve32x_vaeskf1_vi_sew32_cg with function sample(ins_t ins);
+covergroup Zvkned_vaeskf1_vi_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -2958,7 +2957,7 @@ covergroup ZvknedZve32x_vaeskf1_vi_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvknedZve32x_vaeskf2_vi_sew32_cg with function sample(ins_t ins);
+covergroup Zvkned_vaeskf2_vi_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -3315,7 +3314,7 @@ covergroup ZvknedZve32x_vaeskf2_vi_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvknedZve32x_vaesz_vs_sew32_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesz_vs_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     cp_asm_count : coverpoint ins.ins_str == "vaesz.vs"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
@@ -3541,7 +3540,6 @@ covergroup ZvknedZve32x_vaesz_vs_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-`endif
 function void zvkned_sample(int hart, int issue, ins_t ins);
     string inst_name = traceDataQ[hart][issue][0].inst_name;
 
@@ -3571,61 +3569,39 @@ function void zvkned_sample(int hart, int issue, ins_t ins);
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
-`ifdef ZVE32X_SUPPORTED
         "vaesdf.vs"     : begin
-            ZvknedZve32x_vaesdf_vs_sew32_cg.sample(ins);
+            Zvkned_vaesdf_vs_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vaesdf.vv"     : begin
-            ZvknedZve32x_vaesdf_vv_sew32_cg.sample(ins);
+            Zvkned_vaesdf_vv_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vaesdm.vs"     : begin
-            ZvknedZve32x_vaesdm_vs_sew32_cg.sample(ins);
+            Zvkned_vaesdm_vs_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vaesdm.vv"     : begin
-            ZvknedZve32x_vaesdm_vv_sew32_cg.sample(ins);
+            Zvkned_vaesdm_vv_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vaesef.vs"     : begin
-            ZvknedZve32x_vaesef_vs_sew32_cg.sample(ins);
+            Zvkned_vaesef_vs_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vaesef.vv"     : begin
-            ZvknedZve32x_vaesef_vv_sew32_cg.sample(ins);
+            Zvkned_vaesef_vv_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vaesem.vs"     : begin
-            ZvknedZve32x_vaesem_vs_sew32_cg.sample(ins);
+            Zvkned_vaesem_vs_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vaesem.vv"     : begin
-            ZvknedZve32x_vaesem_vv_sew32_cg.sample(ins);
+            Zvkned_vaesem_vv_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vaeskf1.vi"     : begin
-            ZvknedZve32x_vaeskf1_vi_sew32_cg.sample(ins);
+            Zvkned_vaeskf1_vi_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vaeskf2.vi"     : begin
-            ZvknedZve32x_vaeskf2_vi_sew32_cg.sample(ins);
+            Zvkned_vaeskf2_vi_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vaesz.vs"     : begin
-            ZvknedZve32x_vaesz_vs_sew32_cg.sample(ins);
+            Zvkned_vaesz_vs_sew32_cg.sample(ins);
         end
-`endif
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end

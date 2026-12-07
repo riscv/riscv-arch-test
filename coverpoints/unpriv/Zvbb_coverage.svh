@@ -12,8 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 `define COVER_ZVBB
-`ifdef ZVE32X_SUPPORTED
-covergroup ZvbbZve32x_vandn_vv_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vandn_vv_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs1
@@ -213,7 +212,7 @@ covergroup ZvbbZve32x_vandn_vv_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vandn_vv_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vandn_vv_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs1
@@ -412,7 +411,7 @@ covergroup ZvbbZve32x_vandn_vv_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vandn_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvbb_vandn_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs1
@@ -610,7 +609,7 @@ covergroup ZvbbZve32x_vandn_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vandn_vx_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vandn_vx_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -788,7 +787,7 @@ covergroup ZvbbZve32x_vandn_vx_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vandn_vx_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vandn_vx_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -965,7 +964,7 @@ covergroup ZvbbZve32x_vandn_vx_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vandn_vx_sew32_cg with function sample(ins_t ins);
+covergroup Zvbb_vandn_vx_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -1141,7 +1140,7 @@ covergroup ZvbbZve32x_vandn_vx_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vbrev_v_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vbrev_v_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -1269,7 +1268,7 @@ covergroup ZvbbZve32x_vbrev_v_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vbrev_v_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vbrev_v_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -1396,7 +1395,7 @@ covergroup ZvbbZve32x_vbrev_v_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vbrev_v_sew32_cg with function sample(ins_t ins);
+covergroup Zvbb_vbrev_v_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -1522,7 +1521,7 @@ covergroup ZvbbZve32x_vbrev_v_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vbrev8_v_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vbrev8_v_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -1650,7 +1649,7 @@ covergroup ZvbbZve32x_vbrev8_v_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vbrev8_v_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vbrev8_v_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -1777,7 +1776,7 @@ covergroup ZvbbZve32x_vbrev8_v_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vbrev8_v_sew32_cg with function sample(ins_t ins);
+covergroup Zvbb_vbrev8_v_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -1903,7 +1902,7 @@ covergroup ZvbbZve32x_vbrev8_v_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vclz_v_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vclz_v_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -2031,7 +2030,7 @@ covergroup ZvbbZve32x_vclz_v_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vclz_v_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vclz_v_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -2158,7 +2157,7 @@ covergroup ZvbbZve32x_vclz_v_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vclz_v_sew32_cg with function sample(ins_t ins);
+covergroup Zvbb_vclz_v_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -2284,7 +2283,7 @@ covergroup ZvbbZve32x_vclz_v_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vcpop_v_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vcpop_v_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -2412,7 +2411,7 @@ covergroup ZvbbZve32x_vcpop_v_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vcpop_v_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vcpop_v_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -2539,7 +2538,7 @@ covergroup ZvbbZve32x_vcpop_v_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vcpop_v_sew32_cg with function sample(ins_t ins);
+covergroup Zvbb_vcpop_v_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -2665,7 +2664,7 @@ covergroup ZvbbZve32x_vcpop_v_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vctz_v_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vctz_v_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -2793,7 +2792,7 @@ covergroup ZvbbZve32x_vctz_v_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vctz_v_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vctz_v_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -2920,7 +2919,7 @@ covergroup ZvbbZve32x_vctz_v_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vctz_v_sew32_cg with function sample(ins_t ins);
+covergroup Zvbb_vctz_v_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -3046,7 +3045,7 @@ covergroup ZvbbZve32x_vctz_v_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vrev8_v_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vrev8_v_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -3174,7 +3173,7 @@ covergroup ZvbbZve32x_vrev8_v_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vrev8_v_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vrev8_v_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -3301,7 +3300,7 @@ covergroup ZvbbZve32x_vrev8_v_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vrev8_v_sew32_cg with function sample(ins_t ins);
+covergroup Zvbb_vrev8_v_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -3427,7 +3426,7 @@ covergroup ZvbbZve32x_vrev8_v_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vrol_vv_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vrol_vv_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs1
@@ -3627,7 +3626,7 @@ covergroup ZvbbZve32x_vrol_vv_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vrol_vv_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vrol_vv_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs1
@@ -3826,7 +3825,7 @@ covergroup ZvbbZve32x_vrol_vv_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vrol_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvbb_vrol_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs1
@@ -4024,7 +4023,7 @@ covergroup ZvbbZve32x_vrol_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vrol_vx_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vrol_vx_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -4202,7 +4201,7 @@ covergroup ZvbbZve32x_vrol_vx_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vrol_vx_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vrol_vx_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -4379,7 +4378,7 @@ covergroup ZvbbZve32x_vrol_vx_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vrol_vx_sew32_cg with function sample(ins_t ins);
+covergroup Zvbb_vrol_vx_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -4555,7 +4554,7 @@ covergroup ZvbbZve32x_vrol_vx_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vror_vi_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vror_vi_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -4733,7 +4732,7 @@ covergroup ZvbbZve32x_vror_vi_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vror_vi_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vror_vi_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -4910,7 +4909,7 @@ covergroup ZvbbZve32x_vror_vi_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vror_vi_sew32_cg with function sample(ins_t ins);
+covergroup Zvbb_vror_vi_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -5086,7 +5085,7 @@ covergroup ZvbbZve32x_vror_vi_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vror_vv_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vror_vv_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs1
@@ -5286,7 +5285,7 @@ covergroup ZvbbZve32x_vror_vv_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vror_vv_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vror_vv_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs1
@@ -5485,7 +5484,7 @@ covergroup ZvbbZve32x_vror_vv_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vror_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvbb_vror_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs1
@@ -5683,7 +5682,7 @@ covergroup ZvbbZve32x_vror_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vror_vx_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vror_vx_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -5861,7 +5860,7 @@ covergroup ZvbbZve32x_vror_vx_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vror_vx_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vror_vx_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -6038,7 +6037,7 @@ covergroup ZvbbZve32x_vror_vx_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vror_vx_sew32_cg with function sample(ins_t ins);
+covergroup Zvbb_vror_vx_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2
@@ -6214,7 +6213,7 @@ covergroup ZvbbZve32x_vror_vx_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vwsll_vi_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vwsll_vi_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     std_vec: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 0 &
     get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTART) == 0 &
@@ -6450,7 +6449,7 @@ covergroup ZvbbZve32x_vwsll_vi_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vwsll_vi_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vwsll_vi_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     std_vec: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 0 &
     get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTART) == 0 &
@@ -6685,7 +6684,7 @@ covergroup ZvbbZve32x_vwsll_vi_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vwsll_vv_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vwsll_vv_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     std_vec: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 0 &
     get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTART) == 0 &
@@ -7001,7 +7000,7 @@ covergroup ZvbbZve32x_vwsll_vv_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vwsll_vv_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vwsll_vv_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     std_vec: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 0 &
     get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTART) == 0 &
@@ -7316,7 +7315,7 @@ covergroup ZvbbZve32x_vwsll_vv_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vwsll_vx_sew8_cg with function sample(ins_t ins);
+covergroup Zvbb_vwsll_vx_sew8_cg with function sample(ins_t ins);
     option.per_instance = 0;
     std_vec: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 0 &
     get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTART) == 0 &
@@ -7578,7 +7577,7 @@ covergroup ZvbbZve32x_vwsll_vx_sew8_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvbbZve32x_vwsll_vx_sew16_cg with function sample(ins_t ins);
+covergroup Zvbb_vwsll_vx_sew16_cg with function sample(ins_t ins);
     option.per_instance = 0;
     std_vec: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 0 &
     get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTART) == 0 &
@@ -7839,7 +7838,6 @@ covergroup ZvbbZve32x_vwsll_vx_sew16_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-`endif
 `ifdef ZVE64X_SUPPORTED
 covergroup ZvbbZve64x_vandn_vv_sew64_cg with function sample(ins_t ins);
     option.per_instance = 0;
@@ -10674,86 +10672,54 @@ function void zvbb_sample(int hart, int issue, ins_t ins);
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
-`ifdef ZVE32X_SUPPORTED
         "vandn.vv"     : begin
-            ZvbbZve32x_vandn_vv_sew8_cg.sample(ins);
+            Zvbb_vandn_vv_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vandn.vx"     : begin
-            ZvbbZve32x_vandn_vx_sew8_cg.sample(ins);
+            Zvbb_vandn_vx_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vbrev.v"     : begin
-            ZvbbZve32x_vbrev_v_sew8_cg.sample(ins);
+            Zvbb_vbrev_v_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vbrev8.v"     : begin
-            ZvbbZve32x_vbrev8_v_sew8_cg.sample(ins);
+            Zvbb_vbrev8_v_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vclz.v"     : begin
-            ZvbbZve32x_vclz_v_sew8_cg.sample(ins);
+            Zvbb_vclz_v_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vcpop.v"     : begin
-            ZvbbZve32x_vcpop_v_sew8_cg.sample(ins);
+            Zvbb_vcpop_v_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vctz.v"     : begin
-            ZvbbZve32x_vctz_v_sew8_cg.sample(ins);
+            Zvbb_vctz_v_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vrev8.v"     : begin
-            ZvbbZve32x_vrev8_v_sew8_cg.sample(ins);
+            Zvbb_vrev8_v_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vrol.vv"     : begin
-            ZvbbZve32x_vrol_vv_sew8_cg.sample(ins);
+            Zvbb_vrol_vv_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vrol.vx"     : begin
-            ZvbbZve32x_vrol_vx_sew8_cg.sample(ins);
+            Zvbb_vrol_vx_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vror.vi"     : begin
-            ZvbbZve32x_vror_vi_sew8_cg.sample(ins);
+            Zvbb_vror_vi_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vror.vv"     : begin
-            ZvbbZve32x_vror_vv_sew8_cg.sample(ins);
+            Zvbb_vror_vv_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vror.vx"     : begin
-            ZvbbZve32x_vror_vx_sew8_cg.sample(ins);
+            Zvbb_vror_vx_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vwsll.vi"     : begin
-            ZvbbZve32x_vwsll_vi_sew8_cg.sample(ins);
+            Zvbb_vwsll_vi_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vwsll.vv"     : begin
-            ZvbbZve32x_vwsll_vv_sew8_cg.sample(ins);
+            Zvbb_vwsll_vv_sew8_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vwsll.vx"     : begin
-            ZvbbZve32x_vwsll_vx_sew8_cg.sample(ins);
+            Zvbb_vwsll_vx_sew8_cg.sample(ins);
         end
-`endif
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end
@@ -10764,86 +10730,54 @@ function void zvbb_sample(int hart, int issue, ins_t ins);
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
-`ifdef ZVE32X_SUPPORTED
         "vandn.vv"     : begin
-            ZvbbZve32x_vandn_vv_sew16_cg.sample(ins);
+            Zvbb_vandn_vv_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vandn.vx"     : begin
-            ZvbbZve32x_vandn_vx_sew16_cg.sample(ins);
+            Zvbb_vandn_vx_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vbrev.v"     : begin
-            ZvbbZve32x_vbrev_v_sew16_cg.sample(ins);
+            Zvbb_vbrev_v_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vbrev8.v"     : begin
-            ZvbbZve32x_vbrev8_v_sew16_cg.sample(ins);
+            Zvbb_vbrev8_v_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vclz.v"     : begin
-            ZvbbZve32x_vclz_v_sew16_cg.sample(ins);
+            Zvbb_vclz_v_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vcpop.v"     : begin
-            ZvbbZve32x_vcpop_v_sew16_cg.sample(ins);
+            Zvbb_vcpop_v_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vctz.v"     : begin
-            ZvbbZve32x_vctz_v_sew16_cg.sample(ins);
+            Zvbb_vctz_v_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vrev8.v"     : begin
-            ZvbbZve32x_vrev8_v_sew16_cg.sample(ins);
+            Zvbb_vrev8_v_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vrol.vv"     : begin
-            ZvbbZve32x_vrol_vv_sew16_cg.sample(ins);
+            Zvbb_vrol_vv_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vrol.vx"     : begin
-            ZvbbZve32x_vrol_vx_sew16_cg.sample(ins);
+            Zvbb_vrol_vx_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vror.vi"     : begin
-            ZvbbZve32x_vror_vi_sew16_cg.sample(ins);
+            Zvbb_vror_vi_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vror.vv"     : begin
-            ZvbbZve32x_vror_vv_sew16_cg.sample(ins);
+            Zvbb_vror_vv_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vror.vx"     : begin
-            ZvbbZve32x_vror_vx_sew16_cg.sample(ins);
+            Zvbb_vror_vx_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vwsll.vi"     : begin
-            ZvbbZve32x_vwsll_vi_sew16_cg.sample(ins);
+            Zvbb_vwsll_vi_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vwsll.vv"     : begin
-            ZvbbZve32x_vwsll_vv_sew16_cg.sample(ins);
+            Zvbb_vwsll_vv_sew16_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vwsll.vx"     : begin
-            ZvbbZve32x_vwsll_vx_sew16_cg.sample(ins);
+            Zvbb_vwsll_vx_sew16_cg.sample(ins);
         end
-`endif
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end
@@ -10854,86 +10788,63 @@ function void zvbb_sample(int hart, int issue, ins_t ins);
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
-`ifdef ZVE32X_SUPPORTED
         "vandn.vv"     : begin
-            ZvbbZve32x_vandn_vv_sew32_cg.sample(ins);
+            Zvbb_vandn_vv_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vandn.vx"     : begin
-            ZvbbZve32x_vandn_vx_sew32_cg.sample(ins);
+            Zvbb_vandn_vx_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vbrev.v"     : begin
-            ZvbbZve32x_vbrev_v_sew32_cg.sample(ins);
+            Zvbb_vbrev_v_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vbrev8.v"     : begin
-            ZvbbZve32x_vbrev8_v_sew32_cg.sample(ins);
+            Zvbb_vbrev8_v_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vclz.v"     : begin
-            ZvbbZve32x_vclz_v_sew32_cg.sample(ins);
+            Zvbb_vclz_v_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vcpop.v"     : begin
-            ZvbbZve32x_vcpop_v_sew32_cg.sample(ins);
+            Zvbb_vcpop_v_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vctz.v"     : begin
-            ZvbbZve32x_vctz_v_sew32_cg.sample(ins);
+            Zvbb_vctz_v_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vrev8.v"     : begin
-            ZvbbZve32x_vrev8_v_sew32_cg.sample(ins);
+            Zvbb_vrev8_v_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vrol.vv"     : begin
-            ZvbbZve32x_vrol_vv_sew32_cg.sample(ins);
+            Zvbb_vrol_vv_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vrol.vx"     : begin
-            ZvbbZve32x_vrol_vx_sew32_cg.sample(ins);
+            Zvbb_vrol_vx_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vror.vi"     : begin
-            ZvbbZve32x_vror_vi_sew32_cg.sample(ins);
+            Zvbb_vror_vi_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vror.vv"     : begin
-            ZvbbZve32x_vror_vv_sew32_cg.sample(ins);
+            Zvbb_vror_vv_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vror.vx"     : begin
-            ZvbbZve32x_vror_vx_sew32_cg.sample(ins);
+            Zvbb_vror_vx_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE64X_SUPPORTED
         "vwsll.vi"     : begin
+            Zvbb_vwsll_vi_sew32_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vwsll_vi_sew32_cg.sample(ins);
-        end
 `endif
-`ifdef ZVE64X_SUPPORTED
+        end
         "vwsll.vv"     : begin
-            ZvbbZve64x_vwsll_vv_sew32_cg.sample(ins);
-        end
-`endif
+            Zvbb_vwsll_vv_sew32_cg.sample(ins);
 `ifdef ZVE64X_SUPPORTED
-        "vwsll.vx"     : begin
-            ZvbbZve64x_vwsll_vx_sew32_cg.sample(ins);
-        end
+            ZvbbZve64x_vwsll_vv_sew32_cg.sample(ins);
 `endif
+        end
+        "vwsll.vx"     : begin
+            Zvbb_vwsll_vx_sew32_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
+            ZvbbZve64x_vwsll_vx_sew32_cg.sample(ins);
+`endif
+        end
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end
@@ -10944,71 +10855,84 @@ function void zvbb_sample(int hart, int issue, ins_t ins);
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
-`ifdef ZVE64X_SUPPORTED
         "vandn.vv"     : begin
+            Zvbb_vandn_vv_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vandn_vv_sew64_cg.sample(ins);
-        end
 `endif
-`ifdef ZVE64X_SUPPORTED
+        end
         "vandn.vx"     : begin
+            Zvbb_vandn_vx_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vandn_vx_sew64_cg.sample(ins);
-        end
 `endif
-`ifdef ZVE64X_SUPPORTED
+        end
         "vbrev.v"     : begin
+            Zvbb_vbrev_v_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vbrev_v_sew64_cg.sample(ins);
-        end
 `endif
-`ifdef ZVE64X_SUPPORTED
+        end
         "vbrev8.v"     : begin
+            Zvbb_vbrev8_v_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vbrev8_v_sew64_cg.sample(ins);
-        end
 `endif
-`ifdef ZVE64X_SUPPORTED
+        end
         "vclz.v"     : begin
+            Zvbb_vclz_v_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vclz_v_sew64_cg.sample(ins);
-        end
 `endif
-`ifdef ZVE64X_SUPPORTED
+        end
         "vcpop.v"     : begin
+            Zvbb_vcpop_v_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vcpop_v_sew64_cg.sample(ins);
-        end
 `endif
-`ifdef ZVE64X_SUPPORTED
+        end
         "vctz.v"     : begin
+            Zvbb_vctz_v_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vctz_v_sew64_cg.sample(ins);
-        end
 `endif
-`ifdef ZVE64X_SUPPORTED
+        end
         "vrev8.v"     : begin
+            Zvbb_vrev8_v_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vrev8_v_sew64_cg.sample(ins);
-        end
 `endif
-`ifdef ZVE64X_SUPPORTED
+        end
         "vrol.vv"     : begin
+            Zvbb_vrol_vv_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vrol_vv_sew64_cg.sample(ins);
-        end
 `endif
-`ifdef ZVE64X_SUPPORTED
+        end
         "vrol.vx"     : begin
+            Zvbb_vrol_vx_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vrol_vx_sew64_cg.sample(ins);
-        end
 `endif
-`ifdef ZVE64X_SUPPORTED
+        end
         "vror.vi"     : begin
+            Zvbb_vror_vi_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vror_vi_sew64_cg.sample(ins);
-        end
 `endif
-`ifdef ZVE64X_SUPPORTED
+        end
         "vror.vv"     : begin
-            ZvbbZve64x_vror_vv_sew64_cg.sample(ins);
-        end
-`endif
+            Zvbb_vror_vv_sew64_cg.sample(ins);
 `ifdef ZVE64X_SUPPORTED
-        "vror.vx"     : begin
-            ZvbbZve64x_vror_vx_sew64_cg.sample(ins);
-        end
+            ZvbbZve64x_vror_vv_sew64_cg.sample(ins);
 `endif
+        end
+        "vror.vx"     : begin
+            Zvbb_vror_vx_sew64_cg.sample(ins);
+`ifdef ZVE64X_SUPPORTED
+            ZvbbZve64x_vror_vx_sew64_cg.sample(ins);
+`endif
+        end
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end

@@ -12,8 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 `define COVER_ZVKSED
-`ifdef ZVE32X_SUPPORTED
-covergroup ZvksedZve32x_vsm4k_vi_sew32_cg with function sample(ins_t ins);
+covergroup Zvksed_vsm4k_vi_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -272,7 +271,7 @@ covergroup ZvksedZve32x_vsm4k_vi_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvksedZve32x_vsm4r_vs_sew32_cg with function sample(ins_t ins);
+covergroup Zvksed_vsm4r_vs_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     cp_asm_count : coverpoint ins.ins_str == "vsm4r.vs"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
@@ -512,7 +511,7 @@ covergroup ZvksedZve32x_vsm4r_vs_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup ZvksedZve32x_vsm4r_vv_sew32_cg with function sample(ins_t ins);
+covergroup Zvksed_vsm4r_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -791,7 +790,6 @@ covergroup ZvksedZve32x_vsm4r_vv_sew32_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-`endif
 function void zvksed_sample(int hart, int issue, ins_t ins);
     string inst_name = traceDataQ[hart][issue][0].inst_name;
 
@@ -821,21 +819,15 @@ function void zvksed_sample(int hart, int issue, ins_t ins);
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
-`ifdef ZVE32X_SUPPORTED
         "vsm4k.vi"     : begin
-            ZvksedZve32x_vsm4k_vi_sew32_cg.sample(ins);
+            Zvksed_vsm4k_vi_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vsm4r.vs"     : begin
-            ZvksedZve32x_vsm4r_vs_sew32_cg.sample(ins);
+            Zvksed_vsm4r_vs_sew32_cg.sample(ins);
         end
-`endif
-`ifdef ZVE32X_SUPPORTED
         "vsm4r.vv"     : begin
-            ZvksedZve32x_vsm4r_vv_sew32_cg.sample(ins);
+            Zvksed_vsm4r_vv_sew32_cg.sample(ins);
         end
-`endif
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end

@@ -1,5 +1,6 @@
 [[manual:ctp,RISC-V Certification Test Plan]]
 = RISC-V Certification Test Plan
+:revnumber: 0.1
 :description: Certification Test Plan
 :testplansdir: testplans
 include::../common/adoc_common.adoc[]

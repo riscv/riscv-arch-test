@@ -263,6 +263,7 @@ def cp_vill(instr_name: str, instr_type: str, coverpoint: str, test_data: TestDa
         instr_type,
         get_base_lmul(instr_name, instr_type, sew),
         sew=sew,
+        vector_tail_fill=True,
         **register_data,
     )
     setup, test, check = format_instruction(instr_name, instr_type, test_data, params)
@@ -308,6 +309,7 @@ def cp_exceptionsv_address_fault(
             sew,
             rs1val_pointer=f"RVMODEL_ACCESS_FAULT_ADDRESS_{op}",
             vl=1,
+            vector_tail_fill=True,
         )
         label_line = test_data.add_testcase(f"sew{sew}", coverpoint)
         setup, test, check = format_instruction(instr_name, instr_type, test_data, params)
@@ -338,7 +340,13 @@ def cp_misalignv(instr_name: str, instr_type: str, coverpoint: str, test_data: T
         lmul = get_base_lmul(instr_name, instr_type, sew)
         for offset in range(8):
             params = generate_random_vector_params(
-                test_data, instr_name, instr_type, lmul, sew, rs1val_pointer="misaligned_ls_base"
+                test_data,
+                instr_name,
+                instr_type,
+                lmul,
+                sew,
+                rs1val_pointer="misaligned_ls_base",
+                vector_tail_fill=True,
             )
 
             tc = test_data.begin_test_chunk()
@@ -385,6 +393,7 @@ def cp_mstatus_v(instr_name: str, instr_type: str, coverpoint: str, test_data: T
                 instr_type,
                 lmul,
                 sew,
+                vector_tail_fill=True,
             )
 
             tc = test_data.begin_test_chunk()

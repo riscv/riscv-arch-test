@@ -22,12 +22,14 @@ have a single legal result.
 """
 
 import random
+from collections.abc import Callable
 from dataclasses import dataclass, fields
 
 from testgen.asm.helpers import write_sigupd
 from testgen.constants import VLEN_MAX
 from testgen.coverpoints.registry import add_coverpoint_generator
 from testgen.coverpoints.vector import _redusum_model as model
+from testgen.coverpoints.vector.helpers import extract_coverpoint_sews
 from testgen.data.edges import VECTOR_EDGES
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
@@ -79,12 +81,11 @@ class _VecRegs:
 class _Ctx:
     """Per-call state: instruction, element and accumulator formats, and the testcases built so far."""
 
-    def __init__(self, instr_name: str, coverpoint: str, test_data: TestData) -> None:
-        assert test_data.config.sew is not None, "SEW must be provided for vector tests"
+    def __init__(self, instr_name: str, coverpoint: str, test_data: TestData, sew: int) -> None:
         self.instr = instr_name
         self.coverpoint = coverpoint
         self.td = test_data
-        self.sew = test_data.config.sew
+        self.sew = sew
         self.widening = instr_name.startswith("vfw")
         self.efmt = model.FORMATS[self.sew]
         self.acc = model.FORMATS[2 * self.sew] if self.widening else self.efmt
@@ -105,6 +106,10 @@ class _Ctx:
         self.td.register_vector_data(label, width, elements=elems)
         self.labels.append(label)
         return label
+
+    def testcase(self, bin_name: str) -> str:
+        """Add a testcase for bin_name at this SEW; return its label line."""
+        return self.td.add_testcase(f"{bin_name}_sew{self.sew}", self.coverpoint)
 
     def acc_const(self, name: str, value: int) -> str:
         return self.data(f"{name}_{value:x}", [value], self.w)
@@ -396,6 +401,18 @@ def _check(ctx: _Ctx, res: model.Result) -> list[str]:
 # ---------------------------------------------------------------------------------------------------------------
 
 
+def _per_sew(build: Callable[[_Ctx], None], instr_name: str, coverpoint: str, test_data: TestData) -> list[TestChunk]:
+    """Run build once for each SEW the coverpoint lists, skipping SEWs wider than FLEN."""
+    sews, coverpoint = extract_coverpoint_sews(coverpoint)
+    chunks: list[TestChunk] = []
+    for sew in sews:
+        ctx = _Ctx(instr_name, coverpoint, test_data, sew)
+        if not ctx.skip():
+            build(ctx)
+            chunks += ctx.chunks
+    return chunks
+
+
 @add_coverpoint_generator("cp_custom_vfredusum_sweep")
 def cp_custom_vfredusum_sweep(
     instr_name: str, instr_type: str, coverpoint: str, test_data: TestData
@@ -406,9 +423,10 @@ def cp_custom_vfredusum_sweep(
     exact sum by tree (cancel).
     """
     del instr_type
-    ctx = _Ctx(instr_name, coverpoint, test_data)
-    if ctx.skip():
-        return []
+    return _per_sew(_sweep, instr_name, coverpoint, test_data)
+
+
+def _sweep(ctx: _Ctx) -> None:
     sweep = [vl for vl in _VL_SWEEP if vl <= ctx.vlmax]
     mild_scalar, mild_elems = _mild_family(ctx)
     data = [("mild", mild_scalar, mild_elems, vl) for vl in sweep]
@@ -441,7 +459,6 @@ def cp_custom_vfredusum_sweep(
                     None if mask is None else (mask[0], mask[1], 8),
                     res,
                 )
-    return ctx.chunks
 
 
 def _data_case(
@@ -473,7 +490,7 @@ def _data_case(
     lines.append(f"# Testcase {desc}")
     lines += _guard(ctx, vl)
     lines += _load(ctx, vl, elems_label, scalar_label, mask_label, vd_label)
-    lines += _reduce(ctx, mode, ctx.td.add_testcase(bin_name, ctx.coverpoint), masked=mask_label is not None)
+    lines += _reduce(ctx, mode, ctx.testcase(bin_name), masked=mask_label is not None)
     lines += _check(ctx, res)
     lines += _endguard(ctx, vl)
     ctx.end(lines)
@@ -510,9 +527,10 @@ def cp_custom_vfredusum_specials(
     signed-zero sums. Each case runs at RNE and at every other rounding mode whose legal outcomes differ.
     """
     del instr_type
-    ctx = _Ctx(instr_name, coverpoint, test_data)
-    if ctx.skip():
-        return []
+    return _per_sew(_specials, instr_name, coverpoint, test_data)
+
+
+def _specials(ctx: _Ctx) -> None:
     acc_values = _edge_values(ctx.acc)
     elem_values = _edge_values(ctx.efmt)
     cases = [(scalar_cls, elem_list) for elem_list in _SPECIAL_LISTS for scalar_cls in _SPECIAL_SCALARS]
@@ -537,7 +555,6 @@ def cp_custom_vfredusum_specials(
                 None,
                 res,
             )
-    return ctx.chunks
 
 
 @add_coverpoint_generator("cp_custom_vfredusum_noactive")
@@ -551,9 +568,10 @@ def cp_custom_vfredusum_noactive(
     which must leave vd and fflags unchanged.
     """
     del instr_type
-    ctx = _Ctx(instr_name, coverpoint, test_data)
-    if ctx.skip():
-        return []
+    return _per_sew(_noactive, instr_name, coverpoint, test_data)
+
+
+def _noactive(ctx: _Ctx) -> None:
     acc_values = {16: VECTOR_EDGES.f16, 32: VECTOR_EDGES.f32, 64: VECTOR_EDGES.f64}[ctx.w]
     snans = [_edge_values(ctx.efmt)["snan"]] * 8
     zero_mask = (f"{ctx.prefix}_mask_zero", [0] * (_MASK_BITS // 8), 8)
@@ -588,7 +606,6 @@ def cp_custom_vfredusum_noactive(
             keep,
             (f"{ctx.prefix}_sentinel", [sentinel], ctx.w),
         )
-    return ctx.chunks
 
 
 @add_coverpoint_generator("cp_custom_vfredusum_determinism")
@@ -602,9 +619,10 @@ def cp_custom_vfredusum_determinism(
     flags must also match. The first results are also range-checked.
     """
     del instr_type
-    ctx = _Ctx(instr_name, coverpoint, test_data)
-    if ctx.skip():
-        return []
+    return _per_sew(_determinism, instr_name, coverpoint, test_data)
+
+
+def _determinism(ctx: _Ctx) -> None:
     vlmaxes = [vl for vl in _VL_SWEEP if _LMUL <= vl <= ctx.vlmax]
     for vl, at_vlmax in [(vl, False) for vl in _DETERMINISM_VLS] + [(vl, True) for vl in vlmaxes]:
         for family in ("cancel", "mild"):
@@ -617,7 +635,6 @@ def cp_custom_vfredusum_determinism(
                 scale_exp = 3
                 data, scaled, negated = _mild_family(ctx), _mild_family(ctx, scale_exp), _mild_family(ctx, 0, True)
             _determinism_case(ctx, family, vl, scale_exp, data, scaled, negated, at_vlmax)
-    return ctx.chunks
 
 
 def _determinism_case(
@@ -648,7 +665,7 @@ def _determinism_case(
     def run(tag: str, mode: int, bin_name: str, repeat: bool = False) -> list[str]:
         scalar_label, elems_label = labels[tag]
         return _load(ctx, vl, elems_label, scalar_label, repeat=repeat) + _reduce(
-            ctx, mode, ctx.td.add_testcase(bin_name, ctx.coverpoint), repeat=repeat
+            ctx, mode, ctx.testcase(bin_name), repeat=repeat
         )
 
     def compare(expected: int, actual: int, flags_ref: int) -> list[str]:

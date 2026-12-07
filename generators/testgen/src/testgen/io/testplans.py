@@ -19,8 +19,8 @@ def get_extensions(testplan_dir: Path) -> list[str]:
     """Get the list of extensions from the testplan directory."""
     return [
         testplan.stem
-        for testplan in (*testplan_dir.glob("*.csv"), *testplan_dir.glob("priv/*.csv"))
-        if not testplan.stem.startswith(("SsstrictV", "SsstrictZv"))
+        for testplan in testplan_dir.rglob("*.csv")
+        if not testplan.stem.startswith(("SsstrictV", "SsstrictZv", "instruction_formats"))
     ]
 
 

@@ -7,7 +7,7 @@ dev = [ "pyright==1.1.414", "ruff==0.17.6" ]
 
 [tool.uv]
 exclude-newer = "7 days"
-workspace.members = [ "framework", "generators/coverage", "generators/testgen" ]
+workspace.members = [ "framework", "generators/coverage", "generators/ctp", "generators/testgen" ]
 
 ###### RUFF CONFIG #####
 [tool.ruff]

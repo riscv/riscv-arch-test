@@ -11,9 +11,9 @@
 
 """Sm privileged extension test generator."""
 
-from testgen.asm.csr import cntr_access_test, csr_access_test, csr_walk_test, gen_csr_read_sigupd
+from testgen.asm.csr import cntr_access_test, csr_access_test, csr_walk_test, gen_csr_read_sigupd, upper_half
 from testgen.asm.helpers import comment_banner, gated, write_sigupd
-from testgen.constants import INDENT
+from testgen.constants import INDENT, STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.FCommon import gen_fcsr_tests
@@ -407,18 +407,19 @@ def _add_shadow(
     )
 
 
-def _add_deleg_alias(r1: int, r2: int, coverpoint: str, covergroup: str, test_data: TestData) -> list[str]:
+def _add_deleg_alias(r1: int, r2: int, rmask: int, coverpoint: str, covergroup: str, test_data: TestData) -> list[str]:
     """sip/sie alias the delegated bits of mip/mie and read as zero for the bits mideleg does not delegate."""
 
     def read(csr: str, bin_name: str, comment: str) -> list[str]:
         return [
             f"# {comment}",
             test_data.add_testcase(bin_name, coverpoint, covergroup),
-            gen_csr_read_sigupd(r2, (csr, None), test_data),
+            gen_csr_read_sigupd(r2, (csr, STANDARD_INTERRUPT_BITS), test_data, rmask),
         ]
 
     lines = [
         "# Test mip/sip and mie/sie with delegation on and off",
+        f"LI(x{rmask}, {STANDARD_INTERRUPT_BITS:#x})",
         f"LI(x{r1}, 0x3EEE) # all S-, VS-, and M-level interrupts",
         "csrw mideleg, zero # delegate nothing",
         "csrw mie, zero",
@@ -534,7 +535,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
         | (1 << 7)  # CBZE: Cache Block Zero Enable
         | (3 << 32)  # PMM: Pointer Masking
         | (1 << 59)  # DTE: Double Trap Enable
-        | (0 << 60)  # Counter Delegation Smcdeleg not supported by Sail; TODO change to 1 when Smcdeleg implemented
+        | (0 << 60)  # CDE: Sail does not implement Smcdeleg; TODO: change to 1 when Sail implements it
         | (1 << 61)  # ADUE: A/D
         | (1 << 62)  # PBMTE: Page-Based Memory Type Enable
         | (1 << 63)  # STCE: Supervisor Timer Compare Enable
@@ -545,15 +546,15 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
             "medeleg",
             0xDBBFE,
         ),  # mask off custom bits and reserved bits; instr misaligned [0] depends on ZCA_SUPPORTED so don't check it
-        ("mideleg", 0xFFFF),  # limit to standard interrupt bits
-        ("mie", 0xFFFF),  # limit to standard interrupt bits
+        ("mideleg", STANDARD_INTERRUPT_BITS),  # limit to standard interrupt bits
+        ("mie", STANDARD_INTERRUPT_BITS),  # limit to standard interrupt bits
         ("mtvec", 0b10),  # mtvec.MODE[1] must be 0.
         ("mcounteren", None),
         ("mscratch", None),
         ("mepc", None),  # only accessed here; walked as a valid virtual address in cp_mepc_vaddr_walk*
         #        ("mcause", None), # WLRL fields can't be handled with masks.  Use cp_mcause_* instead
         ("mtval", None),  # only accessed here; walked in cp_mtval_* instead
-        ("mip", 0xFFFF),  # limit to standard interrupt bits
+        ("mip", STANDARD_INTERRUPT_BITS),  # limit to standard interrupt bits
         ("mhpmevent3", 0),  # mask all bits because they are WARL and can all be ROZ
         ("mhpmevent4", 0),  # mask all bits because they are WARL and can all be ROZ
         ("mhpmevent5", 0),  # mask all bits because they are WARL and can all be ROZ
@@ -588,6 +589,10 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     # TODO: remove mcountinhibit mask when Sail gets parameters for writable bits
     csr_mcountinhibit = ("mcountinhibit", 0b111)
     csr_menvcfg = ("menvcfg", menvcfg_mask)
+    # TODO: Walk menvcfg.CDE everywhere (and add it to menvcfg_mask) once Sail implements Smcdeleg.
+    # The walks skip it where Smcdeleg is implemented, so its coverage reports missing, and check it
+    # as read-only zero elsewhere.
+    cde_unwalked = [(1 << 60, "defined(SMCDELEG_SUPPORTED)")]
     csr_mseccfg = ("mseccfg", mseccfg_mask)
     # RV32-only high CSRs
     csr_mstatush = ("mstatush", (mstatus_mask >> 32) & 0x7FFFFFFF)  # SD not in bit 31 of mstatush
@@ -742,7 +747,15 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     tc.code.append("\n#ifdef SM1P12P0_OR_LATER_SUPPORTED")
     warl_fields = [("cbie", 4, 2, 0b10), ("pmm", 32, 2, 0b01)]
     tc.code.extend(
-        csr_walk_test(test_data, csr_menvcfg, covergroup, coverpoint_masked, warl_fields=warl_fields, maskedwrites=True)
+        csr_walk_test(
+            test_data,
+            csr_menvcfg,
+            covergroup,
+            coverpoint_masked,
+            warl_fields=warl_fields,
+            maskedwrites=True,
+            unchecked_bits=cde_unwalked,
+        )
     )
     tc.code.append("#endif")
 
@@ -763,7 +776,16 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
 
     tc.code.append("\n#ifdef SM1P12P0_OR_LATER_SUPPORTED")
     tc.code.extend(csr_walk_test(test_data, csr_mstatush, covergroup, coverpoint_masked, maskedwrites=True))
-    tc.code.extend(csr_walk_test(test_data, csr_menvcfgh, covergroup, coverpoint_masked, maskedwrites=True))
+    tc.code.extend(
+        csr_walk_test(
+            test_data,
+            csr_menvcfgh,
+            covergroup,
+            coverpoint_masked,
+            maskedwrites=True,
+            unchecked_bits=upper_half(cde_unwalked),
+        )
+    )
     tc.code.append("#endif // SM1P12P0_OR_LATER_SUPPORTED")
     tc.code.append("\n#ifdef MSECCFG_SUPPORTED")
     tc.code.extend(csr_walk_test(test_data, csr_mseccfgh, covergroup, coverpoint_masked, maskedwrites=True))
@@ -905,7 +927,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
             _add_shadow(r1, r2, rmask, rsave, "mip", "sip", 0x3EEE, coverpoint, covergroup, test_data, "_deleg"),
             _add_shadow(r1, r2, rmask, rsave, "sie", "mie", 0x3EEE, coverpoint, covergroup, test_data, "_deleg"),
             _add_shadow(r1, r2, rmask, rsave, "sip", "mip", 0x3EEE, coverpoint, covergroup, test_data, "_deleg"),
-            *_add_deleg_alias(r1, r2, coverpoint, covergroup, test_data),
+            *_add_deleg_alias(r1, r2, rmask, coverpoint, covergroup, test_data),
             # mideleg restored to 0 by _add_deleg_alias()
             "#endif // S_SUPPORTED",
         ]

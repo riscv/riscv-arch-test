@@ -185,7 +185,8 @@ def norm_table(norm: NormFile, rules: dict[str, Rule], source: Path, has_params:
         longest = max((len(ln) for r in rows for ln in r.splitlines() if ln.strip("|!=") == ""), default=0)
         delimiter = "|" + "=" * max(3, longest)
         header = ["Normative Rule", "Rule Text", "Coverpoints"]
-        lines = adoc.table(header, rows, "1,4,3", title, anchor, _SEPARATOR, delimiter)
+        # docs/common/docinfo.html lets the names and coverpoints of "norm-rules" tables wrap in HTML.
+        lines = adoc.table(header, rows, "2,6,3", title, anchor, _SEPARATOR, delimiter, "norm-rules")
     else:
         lines = [f"[[{anchor}]]", f".{title}", "No normative rules found for this section.", ""]
     # The tables are included from src/norm, and the parameter tables are in src/param.

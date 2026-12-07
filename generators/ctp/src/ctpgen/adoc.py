@@ -29,11 +29,13 @@ def table(
     anchor: str = "",
     separator: str = "|",
     delimiter: str = "|===",
+    role: str = "",
 ) -> list[str]:
     """A table with a header row. Each row is from row(), or a full-width heading such as '3+|text'."""
     lines = [f"[[{anchor}]]"] if anchor else []
     lines += [f".{title}"] if title else []
-    attributes = f'cols="{cols}", options="header"' + (f", separator={separator}" if separator != "|" else "")
+    attributes = (f".{role}," if role else "") + f'cols="{cols}", options="header"'
+    attributes += f", separator={separator}" if separator != "|" else ""
     lines += [f"[{attributes}]", delimiter, row(header_cells, separator), ""]
     for r in rows:
         lines += [r, ""]

@@ -108,12 +108,12 @@ covergroup Zve32f_vfadd_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -174,26 +174,39 @@ covergroup Zve32f_vfadd_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -326,12 +339,12 @@ covergroup Zve32f_vfadd_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -432,26 +445,39 @@ covergroup Zve32f_vfadd_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -545,12 +571,12 @@ covergroup Zve32f_vfclass_v_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -611,26 +637,39 @@ covergroup Zve32f_vfclass_v_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -706,12 +745,12 @@ covergroup Zve32f_vfcvt_f_x_v_sew32_cg with function sample(ins_t ins);
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -764,26 +803,39 @@ covergroup Zve32f_vfcvt_f_x_v_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -859,12 +911,12 @@ covergroup Zve32f_vfcvt_f_xu_v_sew32_cg with function sample(ins_t ins);
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -917,26 +969,39 @@ covergroup Zve32f_vfcvt_f_xu_v_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1018,12 +1083,12 @@ covergroup Zve32f_vfcvt_rtz_x_f_v_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1084,26 +1149,39 @@ covergroup Zve32f_vfcvt_rtz_x_f_v_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1185,12 +1263,12 @@ covergroup Zve32f_vfcvt_rtz_xu_f_v_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1251,26 +1329,39 @@ covergroup Zve32f_vfcvt_rtz_xu_f_v_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1361,12 +1452,12 @@ covergroup Zve32f_vfcvt_x_f_v_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1427,26 +1518,39 @@ covergroup Zve32f_vfcvt_x_f_v_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1537,12 +1641,12 @@ covergroup Zve32f_vfcvt_xu_f_v_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1603,26 +1707,39 @@ covergroup Zve32f_vfcvt_xu_f_v_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1759,12 +1876,12 @@ covergroup Zve32f_vfdiv_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1825,26 +1942,39 @@ covergroup Zve32f_vfdiv_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1987,12 +2117,12 @@ covergroup Zve32f_vfdiv_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2093,26 +2223,39 @@ covergroup Zve32f_vfdiv_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2251,12 +2394,12 @@ covergroup Zve32f_vfmacc_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2317,26 +2460,39 @@ covergroup Zve32f_vfmacc_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2471,12 +2627,12 @@ covergroup Zve32f_vfmacc_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2577,26 +2733,39 @@ covergroup Zve32f_vfmacc_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2735,12 +2904,12 @@ covergroup Zve32f_vfmadd_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2801,26 +2970,39 @@ covergroup Zve32f_vfmadd_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2955,12 +3137,12 @@ covergroup Zve32f_vfmadd_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3061,26 +3243,39 @@ covergroup Zve32f_vfmadd_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3204,12 +3399,12 @@ covergroup Zve32f_vfmax_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3270,26 +3465,39 @@ covergroup Zve32f_vfmax_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3409,12 +3617,12 @@ covergroup Zve32f_vfmax_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3515,26 +3723,39 @@ covergroup Zve32f_vfmax_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3650,12 +3871,12 @@ covergroup Zve32f_vfmerge_vfm_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3718,26 +3939,39 @@ covergroup Zve32f_vfmerge_vfm_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3861,12 +4095,12 @@ covergroup Zve32f_vfmin_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3927,26 +4161,39 @@ covergroup Zve32f_vfmin_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4066,12 +4313,12 @@ covergroup Zve32f_vfmin_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4172,26 +4419,39 @@ covergroup Zve32f_vfmin_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4330,12 +4590,12 @@ covergroup Zve32f_vfmsac_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4396,26 +4656,39 @@ covergroup Zve32f_vfmsac_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4550,12 +4823,12 @@ covergroup Zve32f_vfmsac_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4656,26 +4929,39 @@ covergroup Zve32f_vfmsac_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4814,12 +5100,12 @@ covergroup Zve32f_vfmsub_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4880,26 +5166,39 @@ covergroup Zve32f_vfmsub_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5034,12 +5333,12 @@ covergroup Zve32f_vfmsub_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5140,26 +5439,39 @@ covergroup Zve32f_vfmsub_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5298,12 +5610,12 @@ covergroup Zve32f_vfmul_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5364,26 +5676,39 @@ covergroup Zve32f_vfmul_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5518,12 +5843,12 @@ covergroup Zve32f_vfmul_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5624,26 +5949,39 @@ covergroup Zve32f_vfmul_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5828,26 +6166,39 @@ covergroup Zve32f_vfmv_f_s_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5983,26 +6334,39 @@ covergroup Zve32f_vfmv_s_f_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6102,26 +6466,39 @@ covergroup Zve32f_vfmv_v_f_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6248,12 +6625,12 @@ covergroup Zve32f_vfncvt_rtz_x_f_w_sew16_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6330,26 +6707,39 @@ covergroup Zve32f_vfncvt_rtz_x_f_w_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
+    cr_vl_lmul_lmul4max_sew16 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins fourth = {6};
+            `ifdef ZVL64B_SUPPORTED
+                bins fourth_one = {6'b110_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins fourth_vlmax = {6'b110_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins fourth_legal = {6'b110_011};
+            `endif
         `endif
-        bins half = {7};
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins half_one = {6'b111_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins half_vlmax = {6'b111_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins half_legal = {6'b111_011};
+        `endif
+        bins one_one = {6'b000_001};
+        bins one_vlmax = {6'b000_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        bins two_legal = {6'b001_011};
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6475,12 +6865,12 @@ covergroup Zve32f_vfncvt_rtz_xu_f_w_sew16_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6557,26 +6947,39 @@ covergroup Zve32f_vfncvt_rtz_xu_f_w_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
+    cr_vl_lmul_lmul4max_sew16 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins fourth = {6};
+            `ifdef ZVL64B_SUPPORTED
+                bins fourth_one = {6'b110_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins fourth_vlmax = {6'b110_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins fourth_legal = {6'b110_011};
+            `endif
         `endif
-        bins half = {7};
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins half_one = {6'b111_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins half_vlmax = {6'b111_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins half_legal = {6'b111_011};
+        `endif
+        bins one_one = {6'b000_001};
+        bins one_vlmax = {6'b000_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        bins two_legal = {6'b001_011};
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6711,12 +7114,12 @@ covergroup Zve32f_vfncvt_x_f_w_sew16_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6793,26 +7196,39 @@ covergroup Zve32f_vfncvt_x_f_w_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
+    cr_vl_lmul_lmul4max_sew16 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins fourth = {6};
+            `ifdef ZVL64B_SUPPORTED
+                bins fourth_one = {6'b110_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins fourth_vlmax = {6'b110_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins fourth_legal = {6'b110_011};
+            `endif
         `endif
-        bins half = {7};
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins half_one = {6'b111_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins half_vlmax = {6'b111_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins half_legal = {6'b111_011};
+        `endif
+        bins one_one = {6'b000_001};
+        bins one_vlmax = {6'b000_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        bins two_legal = {6'b001_011};
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6947,12 +7363,12 @@ covergroup Zve32f_vfncvt_xu_f_w_sew16_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7029,26 +7445,39 @@ covergroup Zve32f_vfncvt_xu_f_w_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
+    cr_vl_lmul_lmul4max_sew16 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins fourth = {6};
+            `ifdef ZVL64B_SUPPORTED
+                bins fourth_one = {6'b110_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins fourth_vlmax = {6'b110_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins fourth_legal = {6'b110_011};
+            `endif
         `endif
-        bins half = {7};
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins half_one = {6'b111_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins half_vlmax = {6'b111_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins half_legal = {6'b111_011};
+        `endif
+        bins one_one = {6'b000_001};
+        bins one_vlmax = {6'b000_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        bins two_legal = {6'b001_011};
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7177,12 +7606,12 @@ covergroup Zve32f_vfnmacc_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7243,26 +7672,39 @@ covergroup Zve32f_vfnmacc_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7397,12 +7839,12 @@ covergroup Zve32f_vfnmacc_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7503,26 +7945,39 @@ covergroup Zve32f_vfnmacc_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7661,12 +8116,12 @@ covergroup Zve32f_vfnmadd_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7727,26 +8182,39 @@ covergroup Zve32f_vfnmadd_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7881,12 +8349,12 @@ covergroup Zve32f_vfnmadd_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7987,26 +8455,39 @@ covergroup Zve32f_vfnmadd_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8145,12 +8626,12 @@ covergroup Zve32f_vfnmsac_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8211,26 +8692,39 @@ covergroup Zve32f_vfnmsac_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8365,12 +8859,12 @@ covergroup Zve32f_vfnmsac_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8471,26 +8965,39 @@ covergroup Zve32f_vfnmsac_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8629,12 +9136,12 @@ covergroup Zve32f_vfnmsub_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8695,26 +9202,39 @@ covergroup Zve32f_vfnmsub_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8849,12 +9369,12 @@ covergroup Zve32f_vfnmsub_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8955,26 +9475,39 @@ covergroup Zve32f_vfnmsub_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9121,12 +9654,12 @@ covergroup Zve32f_vfrdiv_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9187,26 +9720,39 @@ covergroup Zve32f_vfrdiv_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9366,12 +9912,12 @@ covergroup Zve32f_vfrec7_v_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9432,26 +9978,39 @@ covergroup Zve32f_vfrec7_v_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9561,12 +10120,12 @@ covergroup Zve32f_vfredmax_vs_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9667,26 +10226,39 @@ covergroup Zve32f_vfredmax_vs_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9806,12 +10378,12 @@ covergroup Zve32f_vfredmin_vs_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9912,26 +10484,39 @@ covergroup Zve32f_vfredmin_vs_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10124,12 +10709,12 @@ covergroup Zve32f_vfredosum_vs_sew32_cg with function sample(ins_t ins);
 //// end cp_custom_vfredosum_ordered_sum ///////////////////////////////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10230,26 +10815,39 @@ covergroup Zve32f_vfredosum_vs_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10382,12 +10980,12 @@ covergroup Zve32f_vfredusum_vs_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10488,26 +11086,39 @@ covergroup Zve32f_vfredusum_vs_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10695,12 +11306,12 @@ covergroup Zve32f_vfrsqrt7_v_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_flags_inactive_not_set////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10761,26 +11372,39 @@ covergroup Zve32f_vfrsqrt7_v_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10907,12 +11531,12 @@ covergroup Zve32f_vfrsub_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10973,26 +11597,39 @@ covergroup Zve32f_vfrsub_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11107,12 +11744,12 @@ covergroup Zve32f_vfsgnj_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11173,26 +11810,39 @@ covergroup Zve32f_vfsgnj_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11303,12 +11953,12 @@ covergroup Zve32f_vfsgnj_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11409,26 +12059,39 @@ covergroup Zve32f_vfsgnj_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11543,12 +12206,12 @@ covergroup Zve32f_vfsgnjn_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11609,26 +12272,39 @@ covergroup Zve32f_vfsgnjn_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11739,12 +12415,12 @@ covergroup Zve32f_vfsgnjn_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11845,26 +12521,39 @@ covergroup Zve32f_vfsgnjn_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11979,12 +12668,12 @@ covergroup Zve32f_vfsgnjx_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12045,26 +12734,39 @@ covergroup Zve32f_vfsgnjx_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12175,12 +12877,12 @@ covergroup Zve32f_vfsgnjx_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12281,26 +12983,39 @@ covergroup Zve32f_vfsgnjx_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12415,12 +13130,12 @@ covergroup Zve32f_vfslide1down_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12481,26 +13196,39 @@ covergroup Zve32f_vfslide1down_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12605,12 +13333,12 @@ covergroup Zve32f_vfslide1up_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12671,26 +13399,39 @@ covergroup Zve32f_vfslide1up_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12791,12 +13532,12 @@ covergroup Zve32f_vfsqrt_v_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12857,26 +13598,39 @@ covergroup Zve32f_vfsqrt_v_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13003,12 +13757,12 @@ covergroup Zve32f_vfsub_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13069,26 +13823,39 @@ covergroup Zve32f_vfsub_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13221,12 +13988,12 @@ covergroup Zve32f_vfsub_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13327,26 +14094,39 @@ covergroup Zve32f_vfsub_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13404,12 +14184,12 @@ covergroup Zve32f_vfwcvt_f_x_v_sew16_cg with function sample(ins_t ins);
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13478,26 +14258,39 @@ covergroup Zve32f_vfwcvt_f_x_v_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
+    cr_vl_lmul_lmul4max_sew16 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins fourth = {6};
+            `ifdef ZVL64B_SUPPORTED
+                bins fourth_one = {6'b110_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins fourth_vlmax = {6'b110_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins fourth_legal = {6'b110_011};
+            `endif
         `endif
-        bins half = {7};
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins half_one = {6'b111_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins half_vlmax = {6'b111_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins half_legal = {6'b111_011};
+        `endif
+        bins one_one = {6'b000_001};
+        bins one_vlmax = {6'b000_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        bins two_legal = {6'b001_011};
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13545,12 +14338,12 @@ covergroup Zve32f_vfwcvt_f_xu_v_sew16_cg with function sample(ins_t ins);
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13619,26 +14412,39 @@ covergroup Zve32f_vfwcvt_f_xu_v_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
+    cr_vl_lmul_lmul4max_sew16 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins fourth = {6};
+            `ifdef ZVL64B_SUPPORTED
+                bins fourth_one = {6'b110_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins fourth_vlmax = {6'b110_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins fourth_legal = {6'b110_011};
+            `endif
         `endif
-        bins half = {7};
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins half_one = {6'b111_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins half_vlmax = {6'b111_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins half_legal = {6'b111_011};
+        `endif
+        bins one_one = {6'b000_001};
+        bins one_vlmax = {6'b000_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        bins two_legal = {6'b001_011};
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13742,12 +14548,12 @@ covergroup Zve32f_vmfeq_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13808,26 +14614,39 @@ covergroup Zve32f_vmfeq_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13917,12 +14736,12 @@ covergroup Zve32f_vmfeq_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14023,26 +14842,39 @@ covergroup Zve32f_vmfeq_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14156,12 +14988,12 @@ covergroup Zve32f_vmfge_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14222,26 +15054,39 @@ covergroup Zve32f_vmfge_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14355,12 +15200,12 @@ covergroup Zve32f_vmfgt_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14421,26 +15266,39 @@ covergroup Zve32f_vmfgt_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14554,12 +15412,12 @@ covergroup Zve32f_vmfle_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14620,26 +15478,39 @@ covergroup Zve32f_vmfle_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14729,12 +15600,12 @@ covergroup Zve32f_vmfle_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14835,26 +15706,39 @@ covergroup Zve32f_vmfle_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14968,12 +15852,12 @@ covergroup Zve32f_vmflt_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15034,26 +15918,39 @@ covergroup Zve32f_vmflt_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15143,12 +16040,12 @@ covergroup Zve32f_vmflt_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15249,26 +16146,39 @@ covergroup Zve32f_vmflt_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15382,12 +16292,12 @@ covergroup Zve32f_vmfne_vf_sew32_cg with function sample(ins_t ins);
     //// end cp_fs1_edges_v_sew32////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15448,26 +16358,39 @@ covergroup Zve32f_vmfne_vf_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15557,12 +16480,12 @@ covergroup Zve32f_vmfne_vv_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_vfp_NaN_input////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register)
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15663,26 +16586,39 @@ covergroup Zve32f_vmfne_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+    cr_vl_lmul_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 1, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 1, 2 and 3 to reach them.
         `ifdef UDB_ELEN_64
-            bins half = {7};
+            `ifdef ZVL64B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL128B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL256B_SUPPORTED
+                bins half_legal = {6'b111_011};
+            `endif
         `endif
-        bins one = {0};
-        bins two = {1};
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // vl = 1, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_sew32 : cross cp_csr_vtype_lmul_sew32, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 1, VLMAX and a value in between
+        bins one_one = {6'b000_001};
+        `ifdef ZVL64B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL128B_SUPPORTED
+            bins one_legal = {6'b000_011};
+        `endif
+        bins two_one = {6'b001_001};
+        bins two_vlmax = {6'b001_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
+        bins four_vlmax = {6'b010_010};
+        bins four_legal = {6'b010_011};
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        bins eight_legal = {6'b011_011};
     }
 
     //////////////////////////////////////////////////////////////////////////////////

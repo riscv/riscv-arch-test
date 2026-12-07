@@ -204,63 +204,50 @@ covergroup Zvkned_vaesdf_vs_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                bins half = {7};
+    cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        `ifdef UDB_ELEN_64
+            `ifdef ZVL256B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL512B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL1024B_SUPPORTED
+                bins half_legal = {6'b111_011};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one = {0};
+            bins one_one = {6'b000_001};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL512B_SUPPORTED
+            bins one_legal = {6'b000_011};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two = {1};
-        `endif
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges_egs4 : coverpoint vl_check(ins.hart, ins.issue, 4)  iff (ins.trap == 0 )  {
-        // vl = 4, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 4, VLMAX and a value in between
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                `ifndef ZVL512B_SUPPORTED
-                    ignore_bins vlmax_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-                `endif
-                `ifndef ZVL1024B_SUPPORTED
-                    ignore_bins legal_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.legal);
-                `endif
-            `endif
+            bins two_one = {6'b001_001};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins vlmax_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL512B_SUPPORTED
-                ignore_bins legal_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins two_vlmax = {6'b001_010};
         `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
         `ifdef ZVL64B_SUPPORTED
-            `ifndef ZVL128B_SUPPORTED
-                ignore_bins vlmax_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins legal_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins four_vlmax = {6'b010_010};
         `endif
-        `ifndef ZVL64B_SUPPORTED
-            ignore_bins vlmax_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.vlmax);
+        `ifdef ZVL128B_SUPPORTED
+            bins four_legal = {6'b010_011};
         `endif
-        `ifndef ZVL128B_SUPPORTED
-            ignore_bins legal_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.legal);
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins eight_legal = {6'b011_011};
         `endif
     }
 
@@ -542,63 +529,50 @@ covergroup Zvkned_vaesdf_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                bins half = {7};
+    cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        `ifdef UDB_ELEN_64
+            `ifdef ZVL256B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL512B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL1024B_SUPPORTED
+                bins half_legal = {6'b111_011};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one = {0};
+            bins one_one = {6'b000_001};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL512B_SUPPORTED
+            bins one_legal = {6'b000_011};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two = {1};
-        `endif
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges_egs4 : coverpoint vl_check(ins.hart, ins.issue, 4)  iff (ins.trap == 0 )  {
-        // vl = 4, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 4, VLMAX and a value in between
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                `ifndef ZVL512B_SUPPORTED
-                    ignore_bins vlmax_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-                `endif
-                `ifndef ZVL1024B_SUPPORTED
-                    ignore_bins legal_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.legal);
-                `endif
-            `endif
+            bins two_one = {6'b001_001};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins vlmax_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL512B_SUPPORTED
-                ignore_bins legal_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins two_vlmax = {6'b001_010};
         `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
         `ifdef ZVL64B_SUPPORTED
-            `ifndef ZVL128B_SUPPORTED
-                ignore_bins vlmax_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins legal_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins four_vlmax = {6'b010_010};
         `endif
-        `ifndef ZVL64B_SUPPORTED
-            ignore_bins vlmax_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.vlmax);
+        `ifdef ZVL128B_SUPPORTED
+            bins four_legal = {6'b010_011};
         `endif
-        `ifndef ZVL128B_SUPPORTED
-            ignore_bins legal_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.legal);
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins eight_legal = {6'b011_011};
         `endif
     }
 
@@ -841,63 +815,50 @@ covergroup Zvkned_vaesdm_vs_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                bins half = {7};
+    cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        `ifdef UDB_ELEN_64
+            `ifdef ZVL256B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL512B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL1024B_SUPPORTED
+                bins half_legal = {6'b111_011};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one = {0};
+            bins one_one = {6'b000_001};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL512B_SUPPORTED
+            bins one_legal = {6'b000_011};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two = {1};
-        `endif
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges_egs4 : coverpoint vl_check(ins.hart, ins.issue, 4)  iff (ins.trap == 0 )  {
-        // vl = 4, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 4, VLMAX and a value in between
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                `ifndef ZVL512B_SUPPORTED
-                    ignore_bins vlmax_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-                `endif
-                `ifndef ZVL1024B_SUPPORTED
-                    ignore_bins legal_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.legal);
-                `endif
-            `endif
+            bins two_one = {6'b001_001};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins vlmax_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL512B_SUPPORTED
-                ignore_bins legal_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins two_vlmax = {6'b001_010};
         `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
         `ifdef ZVL64B_SUPPORTED
-            `ifndef ZVL128B_SUPPORTED
-                ignore_bins vlmax_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins legal_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins four_vlmax = {6'b010_010};
         `endif
-        `ifndef ZVL64B_SUPPORTED
-            ignore_bins vlmax_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.vlmax);
+        `ifdef ZVL128B_SUPPORTED
+            bins four_legal = {6'b010_011};
         `endif
-        `ifndef ZVL128B_SUPPORTED
-            ignore_bins legal_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.legal);
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins eight_legal = {6'b011_011};
         `endif
     }
 
@@ -1179,63 +1140,50 @@ covergroup Zvkned_vaesdm_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                bins half = {7};
+    cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        `ifdef UDB_ELEN_64
+            `ifdef ZVL256B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL512B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL1024B_SUPPORTED
+                bins half_legal = {6'b111_011};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one = {0};
+            bins one_one = {6'b000_001};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL512B_SUPPORTED
+            bins one_legal = {6'b000_011};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two = {1};
-        `endif
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges_egs4 : coverpoint vl_check(ins.hart, ins.issue, 4)  iff (ins.trap == 0 )  {
-        // vl = 4, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 4, VLMAX and a value in between
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                `ifndef ZVL512B_SUPPORTED
-                    ignore_bins vlmax_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-                `endif
-                `ifndef ZVL1024B_SUPPORTED
-                    ignore_bins legal_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.legal);
-                `endif
-            `endif
+            bins two_one = {6'b001_001};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins vlmax_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL512B_SUPPORTED
-                ignore_bins legal_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins two_vlmax = {6'b001_010};
         `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
         `ifdef ZVL64B_SUPPORTED
-            `ifndef ZVL128B_SUPPORTED
-                ignore_bins vlmax_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins legal_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins four_vlmax = {6'b010_010};
         `endif
-        `ifndef ZVL64B_SUPPORTED
-            ignore_bins vlmax_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.vlmax);
+        `ifdef ZVL128B_SUPPORTED
+            bins four_legal = {6'b010_011};
         `endif
-        `ifndef ZVL128B_SUPPORTED
-            ignore_bins legal_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.legal);
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins eight_legal = {6'b011_011};
         `endif
     }
 
@@ -1478,63 +1426,50 @@ covergroup Zvkned_vaesef_vs_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                bins half = {7};
+    cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        `ifdef UDB_ELEN_64
+            `ifdef ZVL256B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL512B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL1024B_SUPPORTED
+                bins half_legal = {6'b111_011};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one = {0};
+            bins one_one = {6'b000_001};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL512B_SUPPORTED
+            bins one_legal = {6'b000_011};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two = {1};
-        `endif
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges_egs4 : coverpoint vl_check(ins.hart, ins.issue, 4)  iff (ins.trap == 0 )  {
-        // vl = 4, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 4, VLMAX and a value in between
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                `ifndef ZVL512B_SUPPORTED
-                    ignore_bins vlmax_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-                `endif
-                `ifndef ZVL1024B_SUPPORTED
-                    ignore_bins legal_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.legal);
-                `endif
-            `endif
+            bins two_one = {6'b001_001};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins vlmax_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL512B_SUPPORTED
-                ignore_bins legal_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins two_vlmax = {6'b001_010};
         `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
         `ifdef ZVL64B_SUPPORTED
-            `ifndef ZVL128B_SUPPORTED
-                ignore_bins vlmax_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins legal_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins four_vlmax = {6'b010_010};
         `endif
-        `ifndef ZVL64B_SUPPORTED
-            ignore_bins vlmax_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.vlmax);
+        `ifdef ZVL128B_SUPPORTED
+            bins four_legal = {6'b010_011};
         `endif
-        `ifndef ZVL128B_SUPPORTED
-            ignore_bins legal_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.legal);
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins eight_legal = {6'b011_011};
         `endif
     }
 
@@ -1816,63 +1751,50 @@ covergroup Zvkned_vaesef_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                bins half = {7};
+    cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        `ifdef UDB_ELEN_64
+            `ifdef ZVL256B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL512B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL1024B_SUPPORTED
+                bins half_legal = {6'b111_011};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one = {0};
+            bins one_one = {6'b000_001};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL512B_SUPPORTED
+            bins one_legal = {6'b000_011};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two = {1};
-        `endif
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges_egs4 : coverpoint vl_check(ins.hart, ins.issue, 4)  iff (ins.trap == 0 )  {
-        // vl = 4, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 4, VLMAX and a value in between
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                `ifndef ZVL512B_SUPPORTED
-                    ignore_bins vlmax_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-                `endif
-                `ifndef ZVL1024B_SUPPORTED
-                    ignore_bins legal_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.legal);
-                `endif
-            `endif
+            bins two_one = {6'b001_001};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins vlmax_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL512B_SUPPORTED
-                ignore_bins legal_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins two_vlmax = {6'b001_010};
         `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
         `ifdef ZVL64B_SUPPORTED
-            `ifndef ZVL128B_SUPPORTED
-                ignore_bins vlmax_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins legal_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins four_vlmax = {6'b010_010};
         `endif
-        `ifndef ZVL64B_SUPPORTED
-            ignore_bins vlmax_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.vlmax);
+        `ifdef ZVL128B_SUPPORTED
+            bins four_legal = {6'b010_011};
         `endif
-        `ifndef ZVL128B_SUPPORTED
-            ignore_bins legal_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.legal);
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins eight_legal = {6'b011_011};
         `endif
     }
 
@@ -2115,63 +2037,50 @@ covergroup Zvkned_vaesem_vs_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                bins half = {7};
+    cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        `ifdef UDB_ELEN_64
+            `ifdef ZVL256B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL512B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL1024B_SUPPORTED
+                bins half_legal = {6'b111_011};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one = {0};
+            bins one_one = {6'b000_001};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL512B_SUPPORTED
+            bins one_legal = {6'b000_011};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two = {1};
-        `endif
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges_egs4 : coverpoint vl_check(ins.hart, ins.issue, 4)  iff (ins.trap == 0 )  {
-        // vl = 4, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 4, VLMAX and a value in between
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                `ifndef ZVL512B_SUPPORTED
-                    ignore_bins vlmax_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-                `endif
-                `ifndef ZVL1024B_SUPPORTED
-                    ignore_bins legal_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.legal);
-                `endif
-            `endif
+            bins two_one = {6'b001_001};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins vlmax_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL512B_SUPPORTED
-                ignore_bins legal_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins two_vlmax = {6'b001_010};
         `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
         `ifdef ZVL64B_SUPPORTED
-            `ifndef ZVL128B_SUPPORTED
-                ignore_bins vlmax_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins legal_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins four_vlmax = {6'b010_010};
         `endif
-        `ifndef ZVL64B_SUPPORTED
-            ignore_bins vlmax_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.vlmax);
+        `ifdef ZVL128B_SUPPORTED
+            bins four_legal = {6'b010_011};
         `endif
-        `ifndef ZVL128B_SUPPORTED
-            ignore_bins legal_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.legal);
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins eight_legal = {6'b011_011};
         `endif
     }
 
@@ -2453,63 +2362,50 @@ covergroup Zvkned_vaesem_vv_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                bins half = {7};
+    cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        `ifdef UDB_ELEN_64
+            `ifdef ZVL256B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL512B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL1024B_SUPPORTED
+                bins half_legal = {6'b111_011};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one = {0};
+            bins one_one = {6'b000_001};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL512B_SUPPORTED
+            bins one_legal = {6'b000_011};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two = {1};
-        `endif
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges_egs4 : coverpoint vl_check(ins.hart, ins.issue, 4)  iff (ins.trap == 0 )  {
-        // vl = 4, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 4, VLMAX and a value in between
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                `ifndef ZVL512B_SUPPORTED
-                    ignore_bins vlmax_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-                `endif
-                `ifndef ZVL1024B_SUPPORTED
-                    ignore_bins legal_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.legal);
-                `endif
-            `endif
+            bins two_one = {6'b001_001};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins vlmax_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL512B_SUPPORTED
-                ignore_bins legal_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins two_vlmax = {6'b001_010};
         `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
         `ifdef ZVL64B_SUPPORTED
-            `ifndef ZVL128B_SUPPORTED
-                ignore_bins vlmax_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins legal_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins four_vlmax = {6'b010_010};
         `endif
-        `ifndef ZVL64B_SUPPORTED
-            ignore_bins vlmax_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.vlmax);
+        `ifdef ZVL128B_SUPPORTED
+            bins four_legal = {6'b010_011};
         `endif
-        `ifndef ZVL128B_SUPPORTED
-            ignore_bins legal_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.legal);
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins eight_legal = {6'b011_011};
         `endif
     }
 
@@ -2783,63 +2679,50 @@ covergroup Zvkned_vaeskf1_vi_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                bins half = {7};
+    cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        `ifdef UDB_ELEN_64
+            `ifdef ZVL256B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL512B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL1024B_SUPPORTED
+                bins half_legal = {6'b111_011};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one = {0};
+            bins one_one = {6'b000_001};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL512B_SUPPORTED
+            bins one_legal = {6'b000_011};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two = {1};
-        `endif
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges_egs4 : coverpoint vl_check(ins.hart, ins.issue, 4)  iff (ins.trap == 0 )  {
-        // vl = 4, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 4, VLMAX and a value in between
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                `ifndef ZVL512B_SUPPORTED
-                    ignore_bins vlmax_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-                `endif
-                `ifndef ZVL1024B_SUPPORTED
-                    ignore_bins legal_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.legal);
-                `endif
-            `endif
+            bins two_one = {6'b001_001};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins vlmax_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL512B_SUPPORTED
-                ignore_bins legal_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins two_vlmax = {6'b001_010};
         `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
         `ifdef ZVL64B_SUPPORTED
-            `ifndef ZVL128B_SUPPORTED
-                ignore_bins vlmax_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins legal_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins four_vlmax = {6'b010_010};
         `endif
-        `ifndef ZVL64B_SUPPORTED
-            ignore_bins vlmax_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.vlmax);
+        `ifdef ZVL128B_SUPPORTED
+            bins four_legal = {6'b010_011};
         `endif
-        `ifndef ZVL128B_SUPPORTED
-            ignore_bins legal_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.legal);
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins eight_legal = {6'b011_011};
         `endif
     }
 
@@ -3106,63 +2989,50 @@ covergroup Zvkned_vaeskf2_vi_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                bins half = {7};
+    cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        `ifdef UDB_ELEN_64
+            `ifdef ZVL256B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL512B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL1024B_SUPPORTED
+                bins half_legal = {6'b111_011};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one = {0};
+            bins one_one = {6'b000_001};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL512B_SUPPORTED
+            bins one_legal = {6'b000_011};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two = {1};
-        `endif
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges_egs4 : coverpoint vl_check(ins.hart, ins.issue, 4)  iff (ins.trap == 0 )  {
-        // vl = 4, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 4, VLMAX and a value in between
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                `ifndef ZVL512B_SUPPORTED
-                    ignore_bins vlmax_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-                `endif
-                `ifndef ZVL1024B_SUPPORTED
-                    ignore_bins legal_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.legal);
-                `endif
-            `endif
+            bins two_one = {6'b001_001};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins vlmax_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL512B_SUPPORTED
-                ignore_bins legal_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins two_vlmax = {6'b001_010};
         `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
         `ifdef ZVL64B_SUPPORTED
-            `ifndef ZVL128B_SUPPORTED
-                ignore_bins vlmax_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins legal_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins four_vlmax = {6'b010_010};
         `endif
-        `ifndef ZVL64B_SUPPORTED
-            ignore_bins vlmax_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.vlmax);
+        `ifdef ZVL128B_SUPPORTED
+            bins four_legal = {6'b010_011};
         `endif
-        `ifndef ZVL128B_SUPPORTED
-            ignore_bins legal_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.legal);
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins eight_legal = {6'b011_011};
         `endif
     }
 
@@ -3336,63 +3206,50 @@ covergroup Zvkned_vaesz_vs_sew32_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                bins half = {7};
+    cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
+        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
+        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        `ifdef UDB_ELEN_64
+            `ifdef ZVL256B_SUPPORTED
+                bins half_one = {6'b111_001};
+            `endif
+            `ifdef ZVL512B_SUPPORTED
+                bins half_vlmax = {6'b111_010};
+            `endif
+            `ifdef ZVL1024B_SUPPORTED
+                bins half_legal = {6'b111_011};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one = {0};
+            bins one_one = {6'b000_001};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_vlmax = {6'b000_010};
+        `endif
+        `ifdef ZVL512B_SUPPORTED
+            bins one_legal = {6'b000_011};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two = {1};
-        `endif
-        bins four = {2};
-        bins eight = {3};
-    }
-
-    cp_csr_vl_edges_egs4 : coverpoint vl_check(ins.hart, ins.issue, 4)  iff (ins.trap == 0 )  {
-        // vl = 4, VLMAX and a value in between
-        bins one   = {vl_one};
-        bins vlmax = {vl_vlmax};
-        bins legal = {vl_legal};
-    }
-
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // Each LMUL crossed with vl = 4, VLMAX and a value in between
-        `ifdef ZVL256B_SUPPORTED
-            `ifdef UDB_ELEN_64
-                `ifndef ZVL512B_SUPPORTED
-                    ignore_bins vlmax_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.vlmax);
-                `endif
-                `ifndef ZVL1024B_SUPPORTED
-                    ignore_bins legal_half = binsof(cp_csr_vtype_lmul_egs4_sew32.half) && binsof(cp_csr_vl_edges_egs4.legal);
-                `endif
-            `endif
+            bins two_one = {6'b001_001};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins vlmax_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL512B_SUPPORTED
-                ignore_bins legal_one = binsof(cp_csr_vtype_lmul_egs4_sew32.one) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins two_vlmax = {6'b001_010};
         `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins two_legal = {6'b001_011};
+        `endif
+        bins four_one = {6'b010_001};
         `ifdef ZVL64B_SUPPORTED
-            `ifndef ZVL128B_SUPPORTED
-                ignore_bins vlmax_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.vlmax);
-            `endif
-            `ifndef ZVL256B_SUPPORTED
-                ignore_bins legal_two = binsof(cp_csr_vtype_lmul_egs4_sew32.two) && binsof(cp_csr_vl_edges_egs4.legal);
-            `endif
+            bins four_vlmax = {6'b010_010};
         `endif
-        `ifndef ZVL64B_SUPPORTED
-            ignore_bins vlmax_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.vlmax);
+        `ifdef ZVL128B_SUPPORTED
+            bins four_legal = {6'b010_011};
         `endif
-        `ifndef ZVL128B_SUPPORTED
-            ignore_bins legal_four = binsof(cp_csr_vtype_lmul_egs4_sew32.four) && binsof(cp_csr_vl_edges_egs4.legal);
+        bins eight_one = {6'b011_001};
+        bins eight_vlmax = {6'b011_010};
+        `ifdef ZVL64B_SUPPORTED
+            bins eight_legal = {6'b011_011};
         `endif
     }
 

@@ -82,12 +82,14 @@ def make_vl_lmul(instr_name: str, instr_type: str, coverpoint: str, test_data: T
 def vl_lmul_max(suffix: str, sew: int) -> float:
     """Return the largest LMUL that the cr_vl_lmul_<suffix> coverpoint covers at an SEW.
 
-    e<EEW>[_emul<N>max]: data of EEW, so EMUL = EEW / SEW * LMUL <= N (default 8) when EEW > SEW.
+    e<EEW>[_emul<N>max]: unit-stride or strided data of EEW, so EMUL = EEW / SEW * LMUL <= N (default 8).
+    ei<EEW>_lmul<N>max: indexed segments, so data EMUL = LMUL <= N and index EMUL = EEW / SEW * LMUL <= 8.
     lmul<N>max: LMUL <= N. Anything else: LMUL <= 8.
     """
     cap_match = re.search(r"[el]mul(\d)max", suffix)
     cap = int(cap_match.group(1)) if cap_match else 8
-    eew_match = re.match(r"e(\d+)", suffix)
-    if eew_match and int(eew_match.group(1)) > sew:
-        return cap * sew / int(eew_match.group(1))
+    if index_match := re.match(r"ei(\d+)", suffix):
+        return min(cap, 8 * sew / int(index_match.group(1)))
+    if eew_match := re.match(r"e(\d+)", suffix):
+        return min(8, cap * sew / int(eew_match.group(1)))
     return cap

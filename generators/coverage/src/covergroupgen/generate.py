@@ -27,7 +27,8 @@ from rich.progress import (
     TimeElapsedColumn,
 )
 from testgen.coverpoints.vector.cr_vl_lmul import vl_lmul_max
-from testgen.instructions.vector import get_legal_lmuls
+from testgen.formatters import get_instruction_type_config
+from testgen.instructions.vector import get_legal_lmuls, get_max_lmul
 
 
 def _progress(description: str) -> Progress:
@@ -211,11 +212,11 @@ def customize_template(templates: dict[str, str], name: str, arch: str = "", ins
 _LMUL_BINS = {-3: "eighth", -2: "fourth", -1: "half", 0: "one", 1: "two", 2: "four", 3: "eight"}
 
 
-def _ifdef(macro: str, lines: list[str], directive: str = "ifdef") -> list[str]:
-    """Wrap 8-space-indented lines in `<directive> macro, or return them unchanged if macro is empty."""
+def _ifdef(macro: str, lines: list[str]) -> list[str]:
+    """Wrap 8-space-indented lines in `ifdef macro, or return them unchanged if macro is empty."""
     if not macro:
         return lines
-    return [f"        `{directive} {macro}\n", *(f"    {line}" for line in lines), "        `endif\n"]
+    return [f"        `ifdef {macro}\n", *(f"    {line}" for line in lines), "        `endif\n"]
 
 
 def _zvl(vlen: float, sew: int) -> str:
@@ -231,58 +232,58 @@ def _render_vl_lmul(suffix: str, sew: int) -> str:
     """Render cr_vl_lmul[_<suffix>]_sew<sew>: each legal LMUL crossed with vl = EGS, VLMAX and a value in between.
 
     The LMULs run from the smallest legal at this SEW to vl_lmul_max(suffix, sew), the LMULs testgen tests.
-    Fractional LMUL needs ELEN = 64 when SEW > 32 * LMUL. For element-group suffixes (egs<N>), each LMUL needs
-    VLEN * LMUL >= EGW = EGS * SEW, and ignore_bins drop the vls that VLMAX is too small to make distinct.
+    vl_check codes these vls 1, 2 and 3. VLMAX = VLEN * LMUL / SEW must be at least EGS, 2 * EGS and 3 * EGS
+    for them to be reachable and distinct, so each bin is guarded on the smallest such ZVL<N>B.
+    Fractional LMUL needs ELEN = 64 when SEW > 32 * LMUL.
     """
     name = f"cr_vl_lmul_{suffix}_sew{sew}" if suffix else f"cr_vl_lmul_sew{sew}"
-    lmul_cp = name.replace("cr_vl_lmul", "cp_csr_vtype_lmul", 1)
     egs_match = re.search(r"egs(\d)", suffix)
     egs = int(egs_match.group(1)) if egs_match else 1
-    vl_cp = f"cp_csr_vl_edges_egs{egs}" if egs > 1 else "cp_csr_vl_edges"
     vl_args = f"ins.hart, ins.issue, {egs}" if egs > 1 else "ins.hart, ins.issue"
     exps = range(min(get_legal_lmuls(sew)), int(math.log2(vl_lmul_max(suffix, sew))) + 1)
     lmuls = ", ".join(f"1/{2**-e}" if e < 0 else str(2**e) for e in exps)
     vlmul = 'get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")'
     vsew = f'get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == {int(math.log2(sew)) - 3}'
-    iff = f"iff (ins.trap == 0 & {vsew})"
     banner = "    " + "/" * 82 + "\n"
 
-    def guard(e: int, lines: list[str]) -> list[str]:
-        """Wrap lines in the guards of the LMUL = 2**e bin."""
-        if e < 0 and sew > 32 * 2**e:
-            lines = _ifdef("UDB_ELEN_64", lines)
-        return _ifdef(_zvl(egs * sew / 2**e, sew), lines) if egs > 1 else lines
-
     out = [banner, f"    // {name}\n", banner, "\n"]
-    out.append(f"    {lmul_cp} : coverpoint {vlmul}  {iff} {{\n")
-    out.append(f"        // LMUL = {lmuls} at SEW = {sew}\n")
+    out.append(f"    {name} : coverpoint {{{vlmul}[2:0], 3'(vl_check({vl_args}))}}\n")
+    out.append(f"        iff (ins.trap == 0 & {vsew})  {{\n")
+    out.append(f"        // LMUL = {lmuls} at SEW = {sew} crossed with vl = {egs}, VLMAX and a value in between.\n")
+    out.append(f"        // VLMAX = VLEN * LMUL / SEW must be at least {egs}, {2 * egs} and {3 * egs} to reach them.\n")
     for e in exps:
-        out += guard(e, [f"        bins {_LMUL_BINS[e]} = {{{e % 8}}};\n"])
-    out.append("    }\n\n")
-
-    out.append(f"    {vl_cp} : coverpoint vl_check({vl_args})  iff (ins.trap == 0 )  {{\n")
-    out.append(f"        // vl = {egs}, VLMAX and a value in between\n")
-    out.append("        bins one   = {vl_one};\n")
-    out.append("        bins vlmax = {vl_vlmax};\n")
-    out.append("        bins legal = {vl_legal};\n")
-    out.append("    }\n\n")
-
-    out.append(f"    {name} : cross {lmul_cp}, {vl_cp}  {iff}  {{\n")
-    out.append(f"        // Each LMUL crossed with vl = {egs}, VLMAX and a value in between\n")
-    for e in exps if egs > 1 else ():
-        # VLMAX = EGS at this VLEN; VLMAX reaches 2 * EGS and 3 * EGS at twice and four times it.
-        vlen = egs * sew / 2**e
-        if vlen < max(32, sew):
-            continue
-        lmul = _LMUL_BINS[e]
-        ignores: list[str] = []
-        for kind, factor in (("vlmax", 2), ("legal", 4)):
-            ignore = f"        ignore_bins {kind}_{lmul} = binsof({lmul_cp}.{lmul}) && binsof({vl_cp}.{kind});\n"
-            ignores += _ifdef(f"ZVL{int(factor * vlen)}B_SUPPORTED", [ignore], "ifndef")
-        out += guard(e, ignores)
+        lines: list[str] = []
+        for code, kind in enumerate(("one", "vlmax", "legal"), 1):
+            bin_line = f"        bins {_LMUL_BINS[e]}_{kind} = {{6'b{e % 8:03b}_{code:03b}}};\n"
+            lines += _ifdef(_zvl(code * egs * sew / 2**e, sew), [bin_line])
+        out += _ifdef("UDB_ELEN_64", lines) if e < 0 and sew > 32 * 2**e else lines
     out.append("    }\n\n")
     out.append(banner + "\n")
     out.append(f"    //// end {name}" + "/" * 48 + "\n")
+    return "".join(out)
+
+
+# Smallest VLMAX at which each mask_edges_check value differs from the others; zero and all ones need none.
+_MASK_EDGE_MIN_VLMAX = {"zero": 1, "ones": 1, "vlmaxm1ones": 2, "vlmaxd2p1ones": 8, "random": 2}
+
+
+def _render_masking_edges(instr: str, instr_type: str, sew: int) -> str:
+    """Render cp_masking_edges with each bin guarded on the smallest VLEN at which its test reaches it.
+
+    mask_edges_check classifies the low VLMAX bits of v0. cp_masking_edges tests all but zero and all ones at
+    the instruction's largest legal LMUL, at which VLMAX = VLEN * LMUL / SEW.
+    """
+    vector_data = get_instruction_type_config(instr_type).vector_data
+    assert vector_data is not None, f"{instr} ({instr_type}) is not a vector instruction"
+    lmul = get_max_lmul(instr, instr_type, sew, vector_data)
+    sample = "mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])"
+    out = [
+        f"    cp_masking_edges : coverpoint {sample}  iff (ins.trap == 0 & ins.current.vm == 0)  {{\n",
+        "        // Edge values of v0 (vector mask register)\n",
+    ]
+    for name, vlmax in _MASK_EDGE_MIN_VLMAX.items():
+        out += _ifdef(_zvl(vlmax * sew / lmul, sew) if vlmax > 1 else "", [f"        bins {name} = {{mask_{name}}};\n"])
+    out.append("    }\n")
     return "".join(out)
 
 
@@ -360,8 +361,9 @@ def _resolve_coverpoint(cp: str, instr: str, sew: int | None, templates: dict[st
         if eew >= 32:
             cp += f"_eew{eew}"
 
-    # Append SEW suffix for SEW-dependent coverpoints.
-    if cp not in templates:
+    # Append SEW suffix for SEW-dependent coverpoints. Element-group register bins depend on EGW = EGS * SEW,
+    # so an element-group coverpoint uses its SEW-specific template when there is one.
+    if cp not in templates or "egs" in cp:
         retry_cp = f"{cp}_sew{sew}"
         if retry_cp in templates:
             cp = retry_cp
@@ -448,6 +450,8 @@ def _gen_instrs(
                     continue
                 if sew is not None and resolved.startswith("cr_vl_lmul"):
                     rendered = _render_vl_lmul(resolved.removeprefix("cr_vl_lmul").removeprefix("_"), sew)
+                elif sew is not None and resolved == "cp_masking_edges":
+                    rendered = _render_masking_edges(instr, _instr_type, sew)
                 else:
                     rendered = customize_template(templates, resolved, arch, instr)
                 covergroup_lines.append(rendered + "\n")

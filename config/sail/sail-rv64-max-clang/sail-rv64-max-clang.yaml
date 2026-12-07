@@ -27,9 +27,9 @@ implemented_extensions:
   - { name: Shvstvecd, version: "= 1.0.0" }
   - { name: Sm, version: "= 1.13.0" }
   # - { name: Smaia, version: "= 1.0.0" } # Sail does not support this extension yet
-  - { name: Smcdeleg, version: "= 1.0.0" }
+  # - { name: Smcdeleg, version: "= 1.0.0" } # Sail does not support this extension yet
   - { name: Smcntrpmf, version: "= 1.0.0" }
-  - { name: Smcsrind, version: "= 1.0.0" }
+  # - { name: Smcsrind, version: "= 1.0.0" } # Sail does not support this extension yet
   # - { name: Smctr, version: "= 1.0.0" } # Sail does not support this extension yet
   - { name: Smdbltrp, version: "= 1.0.0" }
   - { name: Smepmp, version: "= 1.0.0" }
@@ -38,11 +38,11 @@ implemented_extensions:
   # - { name: Smrnmi, version: "= 1.0.0" } # Sail does not support this extension yet
   - { name: Smstateen, version: "= 1.0.0" }
   # - { name: Ssaia, version: "= 1.0.0" } # Sail does not support this extension yet
-  - { name: Ssccfg, version: "= 1.0.0" }
+  # - { name: Ssccfg, version: "= 1.0.0" } # Sail does not support this extension yet
   - { name: Ssccptr, version: "= 1.0.0" }
   - { name: Sscofpmf, version: "= 1.0.0" }
   - { name: Sscounterenw, version: "= 1.0.0" }
-  - { name: Sscsrind, version: "= 1.0.0" }
+  # - { name: Sscsrind, version: "= 1.0.0" } # Sail does not support this extension yet
   # - { name: Ssctr, version: "= 1.0.0" } # Sail does not support this extension yet
   - { name: Ssdbltrp, version: "= 1.0.0" }
   - { name: Ssnpm, version: "= 1.0.0" }
@@ -718,8 +718,8 @@ params:
   MSTATEEN_ENVCFG_TYPE: rw
   MSTATEEN_CONTEXT_TYPE: rw
   # Csrind params
-  HSTATEEN_CSRIND_TYPE: rw
-  MSTATEEN_CSRIND_TYPE: rw
+  # HSTATEEN_CSRIND_TYPE: rw
+  # MSTATEEN_CSRIND_TYPE: rw
   # AIA params
   # HSTATEEN_AIA_TYPE: rw
   # MSTATEEN_AIA_TYPE: rw
@@ -806,3 +806,18 @@ params:
   SDTRIG_TEXTRA_MHSELECT_VMID_MATCH: true
   SDTRIG_TEXTRA_SSELECT_SCONTEXT_MATCH: true
   SDTRIG_TEXTRA_SSELECT_ASID_MATCH: true
+
+# Device addresses and timings baked into test objects. The objects are built
+# without rvmodel_macros.h, and the reference model needs the same values.
+dut_environment:
+  RVMODEL_ACCESS_FAULT_ADDRESS: 0x00000000
+  RVMODEL_MSIP_ADDRESS: 0x02000000
+  RVMODEL_MTIME_ADDRESS: 0x0200BFF8
+  RVMODEL_MTIMECMP_ADDRESS: 0x02004000
+  RVMODEL_INTERRUPT_LATENCY: 1
+  RVMODEL_TIMER_INT_SOON_DELAY: 5000
+  RVMODEL_HPM_COUNTER: 3
+  # Selector 1 is mapped to EV_FENCE by base.event_selectors in sail.json. A fence raises
+  # the event in every privilege mode and never traps.
+  RVMODEL_MHPMEVENT_VAL: 1
+  STANDARD_SM_SUPPORTED: true

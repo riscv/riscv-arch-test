@@ -11,11 +11,6 @@
 //   Weight 0: only the crosses count.
 //
 ///////////////////////////////////////////
-arm_type: coverpoint ins.current.rs1_val[XLEN-1:XLEN-4] {
-    type_option.weight = 0;
-    bins icount    = {4'd3};
-    bins mcontrol6 = {4'd6};
-}
 mhselect: coverpoint sdtrig_textra_mhselect(ins.current.csr[CSR_TDATA3]) {
     type_option.weight = 0;
     bins ignore   = {3'd0};
@@ -63,13 +58,9 @@ sbytemask_all: coverpoint sdtrig_textra_sbytemask(ins.current.csr[CSR_TDATA3]) {
 }
 mcontext_match: coverpoint sdtrig_textra_mcontext_match(ins.current.csr[CSR_TDATA3], ins.current.csr[CSR_MCONTEXT]) {
     type_option.weight = 0;
-    bins mismatch = {1'b0};
-    bins match    = {1'b1};
 }
 scontext_match: coverpoint sdtrig_textra_scontext_match(ins.current.csr[CSR_TDATA3], ins.current.csr[CSR_SCONTEXT]) {
     type_option.weight = 0;
-    bins mismatch = {1'b0};
-    bins match    = {1'b1};
 }
 
 sselect_asid: coverpoint sdtrig_textra_sselect(ins.current.csr[CSR_TDATA3]) {
@@ -78,8 +69,6 @@ sselect_asid: coverpoint sdtrig_textra_sselect(ins.current.csr[CSR_TDATA3]) {
 }
 asid_match: coverpoint sdtrig_textra_asid_match(ins.current.csr[CSR_TDATA3], ins.current.csr[CSR_SATP]) {
     type_option.weight = 0;
-    bins mismatch = {1'b0};
-    bins match    = {1'b1};
 }
 
 // cp_textra_mhselect_no_h: a tdata3 write of an mhselect value that needs H, on a trigger armed as icount or mcontrol6
@@ -87,7 +76,7 @@ csr_tdata3: coverpoint ins.current.insn[31:20] {
     type_option.weight = 0;
     bins tdata3 = {CSR_TDATA3};
 }
-armed_type: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata1", "type")[3:0] {
+armed_type: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA1, "type")[3:0] {
     type_option.weight = 0;
     bins icount    = {4'd3};
     bins mcontrol6 = {4'd6};

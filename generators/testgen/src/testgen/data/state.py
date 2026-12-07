@@ -57,7 +57,7 @@ class TestData:
         self._fp_load_size: Literal["single", "double", "half", "quad"] | None = None
         self.test_chunk: TestChunk | None = None
         self._vector_labels: dict[str, tuple[VectorData, int]] = {}
-        self._length_data_rng = Random(f"{instr_name}-{test_config.sew}-{test_config.xlen}")
+        self._length_data_rng = Random(f"{instr_name}-{test_config.name_prefix}-{test_config.xlen}")
         self._length_data_pool: tuple[int, ...] = ()
         self._length_data_slots: dict[int, list[int]] = {}
 

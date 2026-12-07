@@ -9,6 +9,11 @@ normative_rule_definitions:
   - name: vector_ls_vstart
     coverpoint: ["ExceptionsVls_vle8_v_cg/cp_vstart"]
 
+  # Vector loads and stores can be masked, and they only access memory or raise
+  # exceptions for active elements.
+  - name: vector_masked_memory_access
+    coverpoint: ["ExceptionsZve32x_vlse32_v_sew32_cg/cp_exceptionsv_masked_no_access"]
+
   # For implementations with precise vector traps, exceptions on indexed-unordered stores
   # must also be precise.
   - name: vector_ls_stride_unordered_precise

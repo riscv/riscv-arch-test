@@ -179,6 +179,7 @@ def htimedelta_tests(test_data: TestData, covergroup: str, mode: Mode) -> list[s
     """Read time in mode for each htimedelta.
 
     VS and VU read time + htimedelta; M, HS and U read time; each read must be within 2^30 of a baseline read.
+    Only where the time CSR is implemented: without it, htimedelta need not exist (norm:time_htimedelta_req).
     """
     coverpoint = f"cp_delta_{'hs' if mode == 'S' else mode.lower()}"
     virtual = mode in ("VS", "VU")
@@ -240,7 +241,7 @@ def htimedelta_tests(test_data: TestData, covergroup: str, mode: Mode) -> list[s
         )
     lines.extend(write64_csr("htimedelta", 0, tmp))
     test_data.int_regs.return_registers([base_lo, base_hi, val_lo, val_hi, tmp])
-    return lines
+    return gated(lines, "defined(UDB_TIME_CSR_IMPLEMENTED)")
 
 
 def _counter_prep(test_data: TestData, mode: Mode) -> list[str]:

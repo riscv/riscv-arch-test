@@ -560,9 +560,15 @@ def cp_custom_fmv_sf_vd_all_lmul(
 ) -> list[TestChunk]:
     sews, coverpoint = extract_coverpoint_sews(coverpoint)
     return (
-        make_voffgroup_vd(instr_name, instr_type, "voffgroup_lmul2_" + "_".join(str(sew) for sew in sews), test_data)
-        + make_voffgroup_vd(instr_name, instr_type, "voffgroup_lmul4_" + "_".join(str(sew) for sew in sews), test_data)
-        + make_voffgroup_vd(instr_name, instr_type, "voffgroup_lmul8_" + "_".join(str(sew) for sew in sews), test_data)
+        make_voffgroup_vd(
+            instr_name, instr_type, "voffgroup_lmul2_SEWS_" + "_".join(str(sew) for sew in sews), test_data
+        )
+        + make_voffgroup_vd(
+            instr_name, instr_type, "voffgroup_lmul4_SEWS_" + "_".join(str(sew) for sew in sews), test_data
+        )
+        + make_voffgroup_vd(
+            instr_name, instr_type, "voffgroup_lmul8_SEWS_" + "_".join(str(sew) for sew in sews), test_data
+        )
     )
 
 
@@ -572,9 +578,15 @@ def cp_custom_fmv_fs_vs2_all_lmul(
 ) -> list[TestChunk]:
     sews, coverpoint = extract_coverpoint_sews(coverpoint)
     return (
-        make_voffgroup_vs2(instr_name, instr_type, "voffgroup_lmul2_" + "_".join(str(sew) for sew in sews), test_data)
-        + make_voffgroup_vs2(instr_name, instr_type, "voffgroup_lmul4_" + "_".join(str(sew) for sew in sews), test_data)
-        + make_voffgroup_vs2(instr_name, instr_type, "voffgroup_lmul8_" + "_".join(str(sew) for sew in sews), test_data)
+        make_voffgroup_vs2(
+            instr_name, instr_type, "voffgroup_lmul2_SEWS_" + "_".join(str(sew) for sew in sews), test_data
+        )
+        + make_voffgroup_vs2(
+            instr_name, instr_type, "voffgroup_lmul4_SEWS_" + "_".join(str(sew) for sew in sews), test_data
+        )
+        + make_voffgroup_vs2(
+            instr_name, instr_type, "voffgroup_lmul8_SEWS_" + "_".join(str(sew) for sew in sews), test_data
+        )
     )
 
 

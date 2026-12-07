@@ -1,0 +1,45 @@
+<style>
+  /* Shaded table headings, matching pdf-theme.yml for the PDF. */
+  table.tableblock thead th {
+    background: #dde6f0;
+  }
+
+  /* Strip default gray background from typewriter font */
+  code {
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  /* Collapsible table of contents, from riscv-isa-manual */
+  #toc li.has-children > a::before {
+    content: "▼ ";
+    font-size: 0.8em;
+    cursor: pointer;
+  }
+
+  #toc li.has-children.collapsed > a::before {
+    content: "▶ ";
+  }
+
+  #toc li.collapsed > ul {
+    display: none;
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("#toc li").forEach(function (item) {
+      if (!item.querySelector(":scope > ul")) {
+        return;
+      }
+      item.classList.add("has-children", "collapsed");
+      const link = item.querySelector(":scope > a");
+      if (link) {
+        link.addEventListener("click", function () {
+          item.classList.toggle("collapsed");
+        });
+      }
+    });
+  });
+</script>

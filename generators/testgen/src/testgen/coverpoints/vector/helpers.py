@@ -10,7 +10,7 @@ from testgen.data.state import TestData
 
 
 def make_and_register_edge_label(
-    reg_name: str, edge_name: str, suffix: str, test_data: TestData, vlmax_count: int | None = None
+    reg_name: str, edge_name: str, suffix: str, test_data: TestData, sew: int, vlmax_count: int | None = None
 ) -> str:
     """
     Makes an edge data label out of the reg_name, edge_name, and suffix in the form of
@@ -20,9 +20,6 @@ def make_and_register_edge_label(
     For a register the instruction loads at VLMAX, vlmax_count (from vlmax_label_length) pads the edge value with
     random elements to a whole register group, so every element the instruction can read holds distinct data.
     """
-    assert test_data.config.sew is not None, "SEW must be set for vector operations"
-    sew = test_data.config.sew
-
     emul: float = 1
     emulf_match = re.search(r"emulf(\d+)", suffix)
     if emulf_match is not None:
@@ -32,7 +29,7 @@ def make_and_register_edge_label(
     if emul_match is not None:
         emul = int(emul_match.group(1))
 
-    label = f"{reg_name}_edge_{edge_name}_{suffix}"
+    label = f"{reg_name}_edge_{edge_name}_{suffix}_sew{sew}"
     eew = int(sew * emul)
     if vlmax_count is not None:
         label += f"_vlmax_n{vlmax_count}"
@@ -43,3 +40,22 @@ def make_and_register_edge_label(
         test_data.register_vector_data(label, eew, elements=[get_vector_edge(edge_name, suffix, sew)])
 
     return label
+
+
+def extract_coverpoint_sews(cp: str) -> tuple[list[int], str]:
+    """
+    Takes a coverpoint name of the form cp_name_SEWS_8_16_... and returns set of SEWs to test and a cleaned coverpoint
+    """
+    *pre_sew_parts, sew_parts = cp.split("_SEWS_")
+
+    if len(pre_sew_parts) == 0:
+        # Then there isn't the SEWS suffix
+        return [], sew_parts
+
+    available_sews = set()
+    parts = sew_parts.split("_")
+
+    for cp_part in parts:
+        available_sews.add(int(cp_part))
+
+    return sorted(available_sews), "_".join(pre_sew_parts)

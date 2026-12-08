@@ -1,7 +1,7 @@
 ##################################
 # priv/extensions/pmp/_lower_mode.py
 #
-# PMP S, U and H groups: PMP configured in M mode and probed from S, U, VS or VU mode.
+# PMP S, U and H groups: PMP configured in M-mode and probed from S-mode, U-mode, VS-mode or VU-mode.
 # SPDX-License-Identifier: Apache-2.0
 ##################################
 
@@ -192,7 +192,7 @@ def _make_mprv_chunk(test_data: TestData, mode: Mode, part: int) -> TestChunk:
             )
     chunk.section_header = comment_banner(
         f"{mode.suite} cp_mprv_jalr, cp_mprv_lw and cp_mprv_sw",
-        f"{{jalr, sw, lw}} from M mode with mstatus.MPRV = {{0, 1}} and {fields} = {mode.letter}, region L = {{0, 1}}, XWR = {xwr}.",
+        f"{{jalr, sw, lw}} from M-mode with mstatus.MPRV = {{0, 1}} and {fields} = {mode.letter}, region L = {{0, 1}}, XWR = {xwr}.",
     )
     chunk.code.extend(body)
     chunk.raw_data.extend(REGION_BLOBS["napot_pad"])

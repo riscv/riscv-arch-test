@@ -549,6 +549,20 @@ covergroup Sscofpmf_H_cg with function sample(ins_t ins);
         bins scountovf = {CSR_SCOUNTOVF};
     }
     cp_scountovf_access_vs : cross priv_mode_vs, csr_access_pattern, scountovf_csr;
+
+    // With Ssccfg and menvcfg.CDE = 1, VS-mode reads of scountovf raise virtual instruction
+    `ifdef SSCCFG_SUPPORTED
+        `ifdef UDB_MXLEN_64
+            menvcfg_cde : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "cde")[0] {
+                bins one = {1'b1};
+            }
+        `else
+            menvcfg_cde : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFGH, "cde")[0] {
+                bins one = {1'b1};
+            }
+        `endif
+        cp_scountovf_access_vs_cde : cross priv_mode_vs, csr_access_pattern, scountovf_csr, menvcfg_cde;
+    `endif
 endgroup
 `endif
 

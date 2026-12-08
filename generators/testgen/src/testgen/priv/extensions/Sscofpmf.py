@@ -10,11 +10,12 @@
 from collections.abc import Callable
 
 from testgen.asm.csr import csr_access_test
-from testgen.asm.helpers import comment_banner, write_sigupd
+from testgen.asm.helpers import comment_banner, gated, write_sigupd
 from testgen.asm.tsbi import tsbi_call_or_direct
 from testgen.constants import STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
+from testgen.priv.extensions.HCommon import CDE_OFF, CDE_ON
 from testgen.priv.registry import add_priv_test_generator
 
 # Covergroup group (and test file name prefix) for each privilege mode
@@ -1347,17 +1348,18 @@ _VS_SCOUNTOVF_CASES = (
 
 
 def _generate_vs_scountovf_tests(test_data: TestData) -> list[str]:
-    """With every OF bit set, VS-mode reads scountovf as OF & mcounteren & hcounteren, whatever scounteren holds,
-    and cannot write it.  menvcfg.CDE stays 0 (Smcdeleg makes VS-mode reads raise virtual instruction with CDE = 1)."""
+    """With every OF bit set and menvcfg.CDE = 0, VS-mode reads scountovf as OF & mcounteren & hcounteren, whatever
+    scounteren holds, and cannot write it.  With Ssccfg and menvcfg.CDE = 1, VS-mode reads raise virtual instruction."""
     r_of_bit, r_val, r_scountovf = test_data.int_regs.get_registers(3)
     # rvtest_setup.h clears mhpmevent3..31 and the RV32 high halves at boot, so OF starts at 0.
     of_state = [0] * NUM_OF_BITS
     lines = [
         comment_banner(
-            "cp_scountovf_vs, cp_scountovf_access_vs",
+            "cp_scountovf_vs, cp_scountovf_access_vs, cp_scountovf_access_vs_cde",
             "Set OF in mhpmevent3..31.  For each (mcounteren, hcounteren, scounteren), read scountovf in VS-mode: it\n"
             "reads OF & mcounteren & hcounteren, and scounteren does not mask it.  Then read, write and set and clear\n"
-            "scountovf in VS-mode: the writes raise illegal instruction because scountovf is read-only",
+            "scountovf in VS-mode: the writes raise illegal instruction because scountovf is read-only.  With Ssccfg,\n"
+            "repeat the accesses with menvcfg.CDE = 1: the reads raise virtual instruction",
         ),
         *write_of_pattern(r_of_bit, "all_ones", lambda _: 1, "S", of_state),
     ]
@@ -1390,7 +1392,17 @@ def _generate_vs_scountovf_tests(test_data: TestData) -> list[str]:
     )
     test_data.int_regs.return_registers([r_val, r_scountovf])
     lines.extend(csr_access_test(test_data, ("scountovf", None), "Sscofpmf_H_cg", "cp_scountovf_access_vs"))
-    lines.extend(["RVTEST_TSBI_GOTO_SMODE", *write_of_pattern(r_of_bit, "all_zeros", lambda _: 0, "S", of_state)])
+    lines.append("RVTEST_TSBI_GOTO_SMODE")
+    cde_access = csr_access_test(
+        test_data, ("scountovf", None), "Sscofpmf_H_cg", "cp_scountovf_access_vs_cde", bin_prefix="cde1_"
+    )
+    lines.extend(
+        gated(
+            [*CDE_ON, "RVTEST_TSBI_GOTO_VSMODE", *cde_access, "RVTEST_TSBI_GOTO_SMODE", *CDE_OFF],
+            "defined(SSCCFG_SUPPORTED)",
+        )
+    )
+    lines.extend(write_of_pattern(r_of_bit, "all_zeros", lambda _: 0, "S", of_state))
     test_data.int_regs.return_registers([r_of_bit])
     return lines
 

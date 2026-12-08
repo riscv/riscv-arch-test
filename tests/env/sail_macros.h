@@ -222,8 +222,11 @@
 ##### Sscofpmf #####
 # The reference build triggers Sail's own event counter instead of the DUT's.
 # The Sail model is configured to count fences.
-#undef RVMODEL_MHPMEVENT_CODE
-#define RVMODEL_MHPMEVENT_CODE(_R1, _R2) \
-  fence
+# Replaced only when the DUT defines it, so that check_defines.h still checks the Sscofpmf macros.
+#ifdef RVMODEL_MHPMEVENT_CODE
+  #undef RVMODEL_MHPMEVENT_CODE
+  #define RVMODEL_MHPMEVENT_CODE(_R1, _R2) \
+    fence
+#endif
 
 #endif // _SAIL_MACROS_H

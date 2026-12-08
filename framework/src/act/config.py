@@ -7,12 +7,14 @@
 # Parse test framework configuration files
 ##################################
 
+import os
 import shutil
 import subprocess
 from enum import Enum
 from pathlib import Path
 
 from pydantic import BaseModel, DirectoryPath, Field, FilePath, ValidationInfo, field_validator, model_validator
+from rich import print as rprint
 from ruamel.yaml import YAML
 
 from act.toolchain import CompilerType, Toolchain
@@ -131,7 +133,10 @@ REQUIRED_CLANG_MAJOR_VERSION = 20
 
 
 def check_ref_model_version(config: Config) -> None:
-    """Check that the reference model version is compatible."""
+    """Check that the reference model version is compatible.
+
+    If ACT_ALLOW_ANY_SAIL_VERSION is set, a mismatch only prints a warning, so that developers can use unreleased Sail builds.
+    """
     if config.ref_model_type == RefModelType.SAIL:
         try:
             result = subprocess.run(
@@ -143,10 +148,15 @@ def check_ref_model_version(config: Config) -> None:
             )
             version = result.stdout.strip()
             if version != REQUIRED_SAIL_VERSION:
-                raise ValueError(
-                    f"Sail reference model version mismatch. ACT4 requires version {REQUIRED_SAIL_VERSION}, but {version} was found. "
-                    "Refer to the ACT4 README for installation instructions: https://github.com/riscv/riscv-arch-test/tree/act4?tab=readme-ov-file#4-risc-v-sail-reference-model",
-                )
+                if os.environ.get("ACT_ALLOW_ANY_SAIL_VERSION"):
+                    rprint(
+                        f"[bold yellow]Warning:[/] using Sail version {version}. ACT4 requires version {REQUIRED_SAIL_VERSION}."
+                    )
+                else:
+                    raise ValueError(
+                        f"Sail reference model version mismatch. ACT4 requires version {REQUIRED_SAIL_VERSION}, but {version} was found. "
+                        "Refer to the ACT4 README for installation instructions: https://github.com/riscv/riscv-arch-test/tree/act4?tab=readme-ov-file#4-risc-v-sail-reference-model",
+                    )
         except subprocess.CalledProcessError as e:
             raise RuntimeError(f"Failed to check Sail version: {e}") from e
         except subprocess.TimeoutExpired as e:

@@ -22,7 +22,13 @@ lists the ones each kind of change needs at least.
 - Comments describe the code as it is now. No history ("moved from", "previously", "now passes") and no account of
   alternatives that didn't work.
 - Keep only what a later reader needs. Leave out simulator internals, language-syntax lessons, and details of other
-  functions that will drift out of sync.
+  functions that will drift out of sync. Do keep the reason for anything that looks like an omission, such as a mask
+  that drops bits or a variant that a sibling coverpoint has and this one lacks.
+- Give the architectural reason for a choice, not a simulator's behavior. Simulator and core names belong in `ci.yaml`
+  exclusions and config notes, not in tests, generators or coverpoints.
+- Name privilege modes in full: "S-mode", "HS-mode", "VU-mode", not "S" or "HS".
+- Counts in comments, docstrings and testplans (bins, cases, files) must match the code. Leave a count out if it will
+  drift.
 - Delete comments that contradict the code, and cross-file "X is defined in Y" notes.
 - A docstring says what a function does, not how, and names every argument correctly.
 - Explain magic numbers. A comment goes on the line it describes or the line before, not after.
@@ -48,6 +54,7 @@ lists the ones each kind of change needs at least.
   - existing coverpoints and coverpoint variants.
 - Build one `lines.extend([...])` block rather than a chain of `append`/`extend` calls, with each assembly line in its
   own list element and a trailing comma.
+- Loop over combinations of independent values with `itertools.product`, not a comprehension that builds the tuples.
 - Types: `Literal` or `Enum` rather than validated strings; real defaults in the signature rather than `None` plus a
   later check; no annotations on constants whose type is obvious; no `from __future__ import annotations`; no mutable
   sets shared between callers.
@@ -103,6 +110,7 @@ lists the ones each kind of change needs at least.
 - A test never hangs: a bounded wait followed by a check, with margins for slow DUTs.
 - A test passes on any legal DUT, not only the ones in CI. It doesn't write illegal values to WLRL fields or touch
   WPRI fields, and it waits for state that changes eventually (e.g. `mip` after a timer write) before relying on it.
+  The wait belongs in the shared `RVTEST_*` macro that changes the state, so every caller gets it.
 - Each test file sets up any state it depends on beyond what `RVTEST_BOOT_TO_*` initializes. Enable the M-level
   `*stateen`/`*envcfg` bits before initializing H CSRs.
 - Allow legal implementation variation: xtval may be 0, `mtval` may be read-only zero, xtinst may be 0 or the defined
@@ -145,6 +153,12 @@ lists the ones each kind of change needs at least.
 - Name each coverpoint for what it matches. No duplicates, and consistent names across related suites.
 - Write coverpoints inline in the covergroup. Don't hide coverpoint blocks, bin lists or gates in `` `define``
   macros.
+- When one bin depends on the config, put the `` `ifdef`` around that bin, not around two copies of the coverpoint.
+- Size constants and casts to the expression they meet, so RV32 and Verilator see the same widths. Cast a UDB mask
+  macro to the width it is ANDed with (``16'(`UDB_MIDELEG_DELEGATABLE_MASK)``), compare a CSR field with a cause
+  constant through `int'()`, and use a shift instead of a bit select when the index can exceed the CSR's width.
+- A condition that matters in only one mode goes into the mode coverpoint (separate bins for that mode), not into a
+  cross term that makes bins unreachable in the other modes.
 - Gate coverpoints for a feature that exists only with an extension on that extension's macro. Don't gate them on
   whether Sail supports the extension: the coverpoint stays live so a test skipped for a Sail gap shows as a miss.
 - A coverpoint that wants every value of its expression (both values of a 1-bit signal, all four of a 2-bit field)
@@ -166,8 +180,9 @@ lists the ones each kind of change needs at least.
   which simulator versions CI pins.
 - Normative mapping (`coverpoints/norm/*.yaml`): the coverpoints listed for a rule reasonably exercise it; about four
   at most, marked representative if more apply. Every listed coverpoint exists. A missing rule that an existing
-  coverpoint plainly covers should be added; one that can't be covered in ACT scope says why; otherwise it is listed
-  with `coverpoint: [""]` as a TODO.
+  coverpoint plainly covers should be added. A rule without a coverpoint, or with a gap in its coverage, gets a short
+  explanation starting with one of the prefixes in `docs/ctp/src/strategy.adoc` (`No independent assertion:`,
+  `Configuration requirement:`, `Needs test:`, `Needs infrastructure:`, `Out of scope:`), not "TODO".
 - Names match across the testplan, coverpoints, generator, tests, normative mapping and CTP, and the CTP links to the
   suite's coverpoints and rules.
 - Normative tags in the ISA manual make sense on their own (include "On RV32 systems" and the like), don't tag NOTEs,

@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 82
+#define SIGUPD_COUNT 91
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 #define BOOT_TO_SMODE
@@ -33,7 +33,7 @@ RVTEST_BEGIN
 
 /////////////////////////////////
 // SvukteS
-//   Generate SvukteS U-mode tests for every supported RV64 mode.
+//   Generate SvukteS U-mode and S-mode tests for every supported RV64 paging mode.
 /////////////////////////////////
 main:
 
@@ -340,6 +340,41 @@ SvukteS_cg_cp_not_svukte_qualified_addr_i_sv39_ukte_set_mapped_low_exec:
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x13, SvukteS_cg_cp_not_svukte_qualified_addr_i_sv39_ukte_set_mapped_low_exec, SvukteS_cg_cp_not_svukte_qualified_addr_i_sv39_ukte_set_mapped_low_exec_str)
 
+# S-mode accesses to a permissive supervisor mapping.
+  SUPERPAGE_PTE_SETUP_SV39(rvtest_data_1, (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V), 0xffffffc040000000, LEVEL2)
+  sfence.vma
+  RVTEST_FENCEI
+
+# smode_ukte_set_mapped_high: senvcfg.UKTE set, sv39
+  LI(x14, (SENVCFG_UKTE))
+  csrs senvcfg, x14
+# Virtual address under test: superpage 0xffffffc040000000 + rvtest_data_1's page offset
+  LI(x6, 0xffffffc040000000)
+  LA(x14, rvtest_data_1)
+  slli x14, x14, 34
+  srli x14, x14, 34
+  add x6, x6, x14
+# Seed the result registers so a faulting access leaves its sentinel in place.
+  LI(x9, 0xdeadbeef)
+  LI(x13, 0xdeadbeef)
+  addi x15, x15, 16
+SvukteS_cg_cp_not_svukte_qualified_s_sv39_smode_ukte_set_mapped_high_store:
+  sw x15, 20(x6)
+  nop
+SvukteS_cg_cp_not_svukte_qualified_s_sv39_smode_ukte_set_mapped_high_load:
+  lw x9, 20(x6)
+  nop
+SvukteS_cg_cp_not_svukte_qualified_s_i_sv39_smode_ukte_set_mapped_high_exec:
+  jalr ra, x6, 0
+  nop
+# Check each access after returning to the driver mode.
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, SvukteS_cg_cp_not_svukte_qualified_s_sv39_smode_ukte_set_mapped_high_store, SvukteS_cg_cp_not_svukte_qualified_s_sv39_smode_ukte_set_mapped_high_store_str)
+  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x9, SvukteS_cg_cp_not_svukte_qualified_s_sv39_smode_ukte_set_mapped_high_load, SvukteS_cg_cp_not_svukte_qualified_s_sv39_smode_ukte_set_mapped_high_load_str)
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, SvukteS_cg_cp_not_svukte_qualified_s_i_sv39_smode_ukte_set_mapped_high_exec, SvukteS_cg_cp_not_svukte_qualified_s_i_sv39_smode_ukte_set_mapped_high_exec_str)
+
 # Back to Bare translation before the next translation mode's block.
   csrw satp, zero
   sfence.vma
@@ -631,6 +666,41 @@ SvukteS_cg_cp_not_svukte_qualified_addr_i_sv48_ukte_set_mapped_low_exec:
   RVTEST_SIGUPD(x2, x5, x4, x9, SvukteS_cg_cp_not_svukte_qualified_addr_sv48_ukte_set_mapped_low_load, SvukteS_cg_cp_not_svukte_qualified_addr_sv48_ukte_set_mapped_low_load_str)
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x13, SvukteS_cg_cp_not_svukte_qualified_addr_i_sv48_ukte_set_mapped_low_exec, SvukteS_cg_cp_not_svukte_qualified_addr_i_sv48_ukte_set_mapped_low_exec_str)
+
+# S-mode accesses to a permissive supervisor mapping.
+  SUPERPAGE_PTE_SETUP_SV48(rvtest_data_1, (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V), 0xffff808000000000, LEVEL3)
+  sfence.vma
+  RVTEST_FENCEI
+
+# smode_ukte_set_mapped_high: senvcfg.UKTE set, sv48
+  LI(x14, (SENVCFG_UKTE))
+  csrs senvcfg, x14
+# Virtual address under test: superpage 0xffff808000000000 + rvtest_data_1's page offset
+  LI(x6, 0xffff808000000000)
+  LA(x14, rvtest_data_1)
+  slli x14, x14, 25
+  srli x14, x14, 25
+  add x6, x6, x14
+# Seed the result registers so a faulting access leaves its sentinel in place.
+  LI(x9, 0xdeadbeef)
+  LI(x13, 0xdeadbeef)
+  addi x15, x15, 16
+SvukteS_cg_cp_not_svukte_qualified_s_sv48_smode_ukte_set_mapped_high_store:
+  sw x15, 20(x6)
+  nop
+SvukteS_cg_cp_not_svukte_qualified_s_sv48_smode_ukte_set_mapped_high_load:
+  lw x9, 20(x6)
+  nop
+SvukteS_cg_cp_not_svukte_qualified_s_i_sv48_smode_ukte_set_mapped_high_exec:
+  jalr ra, x6, 0
+  nop
+# Check each access after returning to the driver mode.
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, SvukteS_cg_cp_not_svukte_qualified_s_sv48_smode_ukte_set_mapped_high_store, SvukteS_cg_cp_not_svukte_qualified_s_sv48_smode_ukte_set_mapped_high_store_str)
+  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x9, SvukteS_cg_cp_not_svukte_qualified_s_sv48_smode_ukte_set_mapped_high_load, SvukteS_cg_cp_not_svukte_qualified_s_sv48_smode_ukte_set_mapped_high_load_str)
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, SvukteS_cg_cp_not_svukte_qualified_s_i_sv48_smode_ukte_set_mapped_high_exec, SvukteS_cg_cp_not_svukte_qualified_s_i_sv48_smode_ukte_set_mapped_high_exec_str)
 
 # Back to Bare translation before the next translation mode's block.
   csrw satp, zero
@@ -924,6 +994,41 @@ SvukteS_cg_cp_not_svukte_qualified_addr_i_sv57_ukte_set_mapped_low_exec:
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x13, SvukteS_cg_cp_not_svukte_qualified_addr_i_sv57_ukte_set_mapped_low_exec, SvukteS_cg_cp_not_svukte_qualified_addr_i_sv57_ukte_set_mapped_low_exec_str)
 
+# S-mode accesses to a permissive supervisor mapping.
+  SUPERPAGE_PTE_SETUP_SV57(rvtest_data_1, (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V), 0xff01000000000000, LEVEL4)
+  sfence.vma
+  RVTEST_FENCEI
+
+# smode_ukte_set_mapped_high: senvcfg.UKTE set, sv57
+  LI(x14, (SENVCFG_UKTE))
+  csrs senvcfg, x14
+# Virtual address under test: superpage 0xff01000000000000 + rvtest_data_1's page offset
+  LI(x6, 0xff01000000000000)
+  LA(x14, rvtest_data_1)
+  slli x14, x14, 16
+  srli x14, x14, 16
+  add x6, x6, x14
+# Seed the result registers so a faulting access leaves its sentinel in place.
+  LI(x9, 0xdeadbeef)
+  LI(x13, 0xdeadbeef)
+  addi x15, x15, 16
+SvukteS_cg_cp_not_svukte_qualified_s_sv57_smode_ukte_set_mapped_high_store:
+  sw x15, 20(x6)
+  nop
+SvukteS_cg_cp_not_svukte_qualified_s_sv57_smode_ukte_set_mapped_high_load:
+  lw x9, 20(x6)
+  nop
+SvukteS_cg_cp_not_svukte_qualified_s_i_sv57_smode_ukte_set_mapped_high_exec:
+  jalr ra, x6, 0
+  nop
+# Check each access after returning to the driver mode.
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, SvukteS_cg_cp_not_svukte_qualified_s_sv57_smode_ukte_set_mapped_high_store, SvukteS_cg_cp_not_svukte_qualified_s_sv57_smode_ukte_set_mapped_high_store_str)
+  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x9, SvukteS_cg_cp_not_svukte_qualified_s_sv57_smode_ukte_set_mapped_high_load, SvukteS_cg_cp_not_svukte_qualified_s_sv57_smode_ukte_set_mapped_high_load_str)
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, SvukteS_cg_cp_not_svukte_qualified_s_i_sv57_smode_ukte_set_mapped_high_exec, SvukteS_cg_cp_not_svukte_qualified_s_i_sv57_smode_ukte_set_mapped_high_exec_str)
+
 # Back to Bare translation before the next translation mode's block.
   csrw satp, zero
   sfence.vma
@@ -963,54 +1068,63 @@ SvukteS_cg_cp_not_svukte_qualified_addr_clear_i_sv39_ukte_clear_mapped_low_exec_
 SvukteS_cg_cp_not_svukte_qualified_addr_sv39_ukte_set_mapped_low_store_str: .string "\"test: 22; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr; bin: sv39_ukte_set_mapped_low_store\""
 SvukteS_cg_cp_not_svukte_qualified_addr_sv39_ukte_set_mapped_low_load_str: .string "\"test: 23; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr; bin: sv39_ukte_set_mapped_low_load\""
 SvukteS_cg_cp_not_svukte_qualified_addr_i_sv39_ukte_set_mapped_low_exec_str: .string "\"test: 24; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_i; bin: sv39_ukte_set_mapped_low_exec\""
-SvukteS_cg_cp_unmapped_high_ukte_clear_write_sv48_ukte_clear_unmapped_high_store_str: .string "\"test: 25; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_clear_write; bin: sv48_ukte_clear_unmapped_high_store\""
-SvukteS_cg_cp_unmapped_high_ukte_clear_read_sv48_ukte_clear_unmapped_high_load_str: .string "\"test: 26; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_clear_read; bin: sv48_ukte_clear_unmapped_high_load\""
-SvukteS_cg_cp_unmapped_high_ukte_clear_i_sv48_ukte_clear_unmapped_high_exec_str: .string "\"test: 27; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_clear_i; bin: sv48_ukte_clear_unmapped_high_exec\""
-SvukteS_cg_cp_unmapped_high_ukte_set_write_sv48_ukte_set_unmapped_high_store_str: .string "\"test: 28; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_set_write; bin: sv48_ukte_set_unmapped_high_store\""
-SvukteS_cg_cp_unmapped_high_ukte_set_read_sv48_ukte_set_unmapped_high_load_str: .string "\"test: 29; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_set_read; bin: sv48_ukte_set_unmapped_high_load\""
-SvukteS_cg_cp_unmapped_high_ukte_set_i_sv48_ukte_set_unmapped_high_exec_str: .string "\"test: 30; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_set_i; bin: sv48_ukte_set_unmapped_high_exec\""
-SvukteS_cg_cp_not_svukte_qualified_disabled_sv48_ukte_clear_mapped_high_store_str: .string "\"test: 31; cg: SvukteS_cg; cp: cp_not_svukte_qualified_disabled; bin: sv48_ukte_clear_mapped_high_store\""
-SvukteS_cg_cp_not_svukte_qualified_disabled_sv48_ukte_clear_mapped_high_load_str: .string "\"test: 32; cg: SvukteS_cg; cp: cp_not_svukte_qualified_disabled; bin: sv48_ukte_clear_mapped_high_load\""
-SvukteS_cg_cp_not_svukte_qualified_disabled_i_sv48_ukte_clear_mapped_high_exec_str: .string "\"test: 33; cg: SvukteS_cg; cp: cp_not_svukte_qualified_disabled_i; bin: sv48_ukte_clear_mapped_high_exec\""
-SvukteS_cg_cp_svukte_qualified_write_fault_sv48_ukte_set_mapped_high_store_str: .string "\"test: 34; cg: SvukteS_cg; cp: cp_svukte_qualified_write_fault; bin: sv48_ukte_set_mapped_high_store\""
-SvukteS_cg_cp_svukte_qualified_read_fault_sv48_ukte_set_mapped_high_load_str: .string "\"test: 35; cg: SvukteS_cg; cp: cp_svukte_qualified_read_fault; bin: sv48_ukte_set_mapped_high_load\""
-SvukteS_cg_cp_svukte_qualified_exec_fault_sv48_ukte_set_mapped_high_exec_str: .string "\"test: 36; cg: SvukteS_cg; cp: cp_svukte_qualified_exec_fault; bin: sv48_ukte_set_mapped_high_exec\""
-SvukteS_cg_cp_unmapped_low_ukte_clear_write_sv48_ukte_clear_unmapped_low_store_str: .string "\"test: 37; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_clear_write; bin: sv48_ukte_clear_unmapped_low_store\""
-SvukteS_cg_cp_unmapped_low_ukte_clear_read_sv48_ukte_clear_unmapped_low_load_str: .string "\"test: 38; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_clear_read; bin: sv48_ukte_clear_unmapped_low_load\""
-SvukteS_cg_cp_unmapped_low_ukte_clear_i_sv48_ukte_clear_unmapped_low_exec_str: .string "\"test: 39; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_clear_i; bin: sv48_ukte_clear_unmapped_low_exec\""
-SvukteS_cg_cp_unmapped_low_ukte_set_write_sv48_ukte_set_unmapped_low_store_str: .string "\"test: 40; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_set_write; bin: sv48_ukte_set_unmapped_low_store\""
-SvukteS_cg_cp_unmapped_low_ukte_set_read_sv48_ukte_set_unmapped_low_load_str: .string "\"test: 41; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_set_read; bin: sv48_ukte_set_unmapped_low_load\""
-SvukteS_cg_cp_unmapped_low_ukte_set_i_sv48_ukte_set_unmapped_low_exec_str: .string "\"test: 42; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_set_i; bin: sv48_ukte_set_unmapped_low_exec\""
-SvukteS_cg_cp_not_svukte_qualified_addr_clear_sv48_ukte_clear_mapped_low_store_str: .string "\"test: 43; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_clear; bin: sv48_ukte_clear_mapped_low_store\""
-SvukteS_cg_cp_not_svukte_qualified_addr_clear_sv48_ukte_clear_mapped_low_load_str: .string "\"test: 44; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_clear; bin: sv48_ukte_clear_mapped_low_load\""
-SvukteS_cg_cp_not_svukte_qualified_addr_clear_i_sv48_ukte_clear_mapped_low_exec_str: .string "\"test: 45; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_clear_i; bin: sv48_ukte_clear_mapped_low_exec\""
-SvukteS_cg_cp_not_svukte_qualified_addr_sv48_ukte_set_mapped_low_store_str: .string "\"test: 46; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr; bin: sv48_ukte_set_mapped_low_store\""
-SvukteS_cg_cp_not_svukte_qualified_addr_sv48_ukte_set_mapped_low_load_str: .string "\"test: 47; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr; bin: sv48_ukte_set_mapped_low_load\""
-SvukteS_cg_cp_not_svukte_qualified_addr_i_sv48_ukte_set_mapped_low_exec_str: .string "\"test: 48; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_i; bin: sv48_ukte_set_mapped_low_exec\""
-SvukteS_cg_cp_unmapped_high_ukte_clear_write_sv57_ukte_clear_unmapped_high_store_str: .string "\"test: 49; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_clear_write; bin: sv57_ukte_clear_unmapped_high_store\""
-SvukteS_cg_cp_unmapped_high_ukte_clear_read_sv57_ukte_clear_unmapped_high_load_str: .string "\"test: 50; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_clear_read; bin: sv57_ukte_clear_unmapped_high_load\""
-SvukteS_cg_cp_unmapped_high_ukte_clear_i_sv57_ukte_clear_unmapped_high_exec_str: .string "\"test: 51; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_clear_i; bin: sv57_ukte_clear_unmapped_high_exec\""
-SvukteS_cg_cp_unmapped_high_ukte_set_write_sv57_ukte_set_unmapped_high_store_str: .string "\"test: 52; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_set_write; bin: sv57_ukte_set_unmapped_high_store\""
-SvukteS_cg_cp_unmapped_high_ukte_set_read_sv57_ukte_set_unmapped_high_load_str: .string "\"test: 53; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_set_read; bin: sv57_ukte_set_unmapped_high_load\""
-SvukteS_cg_cp_unmapped_high_ukte_set_i_sv57_ukte_set_unmapped_high_exec_str: .string "\"test: 54; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_set_i; bin: sv57_ukte_set_unmapped_high_exec\""
-SvukteS_cg_cp_not_svukte_qualified_disabled_sv57_ukte_clear_mapped_high_store_str: .string "\"test: 55; cg: SvukteS_cg; cp: cp_not_svukte_qualified_disabled; bin: sv57_ukte_clear_mapped_high_store\""
-SvukteS_cg_cp_not_svukte_qualified_disabled_sv57_ukte_clear_mapped_high_load_str: .string "\"test: 56; cg: SvukteS_cg; cp: cp_not_svukte_qualified_disabled; bin: sv57_ukte_clear_mapped_high_load\""
-SvukteS_cg_cp_not_svukte_qualified_disabled_i_sv57_ukte_clear_mapped_high_exec_str: .string "\"test: 57; cg: SvukteS_cg; cp: cp_not_svukte_qualified_disabled_i; bin: sv57_ukte_clear_mapped_high_exec\""
-SvukteS_cg_cp_svukte_qualified_write_fault_sv57_ukte_set_mapped_high_store_str: .string "\"test: 58; cg: SvukteS_cg; cp: cp_svukte_qualified_write_fault; bin: sv57_ukte_set_mapped_high_store\""
-SvukteS_cg_cp_svukte_qualified_read_fault_sv57_ukte_set_mapped_high_load_str: .string "\"test: 59; cg: SvukteS_cg; cp: cp_svukte_qualified_read_fault; bin: sv57_ukte_set_mapped_high_load\""
-SvukteS_cg_cp_svukte_qualified_exec_fault_sv57_ukte_set_mapped_high_exec_str: .string "\"test: 60; cg: SvukteS_cg; cp: cp_svukte_qualified_exec_fault; bin: sv57_ukte_set_mapped_high_exec\""
-SvukteS_cg_cp_unmapped_low_ukte_clear_write_sv57_ukte_clear_unmapped_low_store_str: .string "\"test: 61; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_clear_write; bin: sv57_ukte_clear_unmapped_low_store\""
-SvukteS_cg_cp_unmapped_low_ukte_clear_read_sv57_ukte_clear_unmapped_low_load_str: .string "\"test: 62; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_clear_read; bin: sv57_ukte_clear_unmapped_low_load\""
-SvukteS_cg_cp_unmapped_low_ukte_clear_i_sv57_ukte_clear_unmapped_low_exec_str: .string "\"test: 63; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_clear_i; bin: sv57_ukte_clear_unmapped_low_exec\""
-SvukteS_cg_cp_unmapped_low_ukte_set_write_sv57_ukte_set_unmapped_low_store_str: .string "\"test: 64; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_set_write; bin: sv57_ukte_set_unmapped_low_store\""
-SvukteS_cg_cp_unmapped_low_ukte_set_read_sv57_ukte_set_unmapped_low_load_str: .string "\"test: 65; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_set_read; bin: sv57_ukte_set_unmapped_low_load\""
-SvukteS_cg_cp_unmapped_low_ukte_set_i_sv57_ukte_set_unmapped_low_exec_str: .string "\"test: 66; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_set_i; bin: sv57_ukte_set_unmapped_low_exec\""
-SvukteS_cg_cp_not_svukte_qualified_addr_clear_sv57_ukte_clear_mapped_low_store_str: .string "\"test: 67; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_clear; bin: sv57_ukte_clear_mapped_low_store\""
-SvukteS_cg_cp_not_svukte_qualified_addr_clear_sv57_ukte_clear_mapped_low_load_str: .string "\"test: 68; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_clear; bin: sv57_ukte_clear_mapped_low_load\""
-SvukteS_cg_cp_not_svukte_qualified_addr_clear_i_sv57_ukte_clear_mapped_low_exec_str: .string "\"test: 69; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_clear_i; bin: sv57_ukte_clear_mapped_low_exec\""
-SvukteS_cg_cp_not_svukte_qualified_addr_sv57_ukte_set_mapped_low_store_str: .string "\"test: 70; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr; bin: sv57_ukte_set_mapped_low_store\""
-SvukteS_cg_cp_not_svukte_qualified_addr_sv57_ukte_set_mapped_low_load_str: .string "\"test: 71; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr; bin: sv57_ukte_set_mapped_low_load\""
-SvukteS_cg_cp_not_svukte_qualified_addr_i_sv57_ukte_set_mapped_low_exec_str: .string "\"test: 72; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_i; bin: sv57_ukte_set_mapped_low_exec\""
+SvukteS_cg_cp_not_svukte_qualified_s_sv39_smode_ukte_set_mapped_high_store_str: .string "\"test: 25; cg: SvukteS_cg; cp: cp_not_svukte_qualified_s; bin: sv39_smode_ukte_set_mapped_high_store\""
+SvukteS_cg_cp_not_svukte_qualified_s_sv39_smode_ukte_set_mapped_high_load_str: .string "\"test: 26; cg: SvukteS_cg; cp: cp_not_svukte_qualified_s; bin: sv39_smode_ukte_set_mapped_high_load\""
+SvukteS_cg_cp_not_svukte_qualified_s_i_sv39_smode_ukte_set_mapped_high_exec_str: .string "\"test: 27; cg: SvukteS_cg; cp: cp_not_svukte_qualified_s_i; bin: sv39_smode_ukte_set_mapped_high_exec\""
+SvukteS_cg_cp_unmapped_high_ukte_clear_write_sv48_ukte_clear_unmapped_high_store_str: .string "\"test: 28; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_clear_write; bin: sv48_ukte_clear_unmapped_high_store\""
+SvukteS_cg_cp_unmapped_high_ukte_clear_read_sv48_ukte_clear_unmapped_high_load_str: .string "\"test: 29; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_clear_read; bin: sv48_ukte_clear_unmapped_high_load\""
+SvukteS_cg_cp_unmapped_high_ukte_clear_i_sv48_ukte_clear_unmapped_high_exec_str: .string "\"test: 30; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_clear_i; bin: sv48_ukte_clear_unmapped_high_exec\""
+SvukteS_cg_cp_unmapped_high_ukte_set_write_sv48_ukte_set_unmapped_high_store_str: .string "\"test: 31; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_set_write; bin: sv48_ukte_set_unmapped_high_store\""
+SvukteS_cg_cp_unmapped_high_ukte_set_read_sv48_ukte_set_unmapped_high_load_str: .string "\"test: 32; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_set_read; bin: sv48_ukte_set_unmapped_high_load\""
+SvukteS_cg_cp_unmapped_high_ukte_set_i_sv48_ukte_set_unmapped_high_exec_str: .string "\"test: 33; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_set_i; bin: sv48_ukte_set_unmapped_high_exec\""
+SvukteS_cg_cp_not_svukte_qualified_disabled_sv48_ukte_clear_mapped_high_store_str: .string "\"test: 34; cg: SvukteS_cg; cp: cp_not_svukte_qualified_disabled; bin: sv48_ukte_clear_mapped_high_store\""
+SvukteS_cg_cp_not_svukte_qualified_disabled_sv48_ukte_clear_mapped_high_load_str: .string "\"test: 35; cg: SvukteS_cg; cp: cp_not_svukte_qualified_disabled; bin: sv48_ukte_clear_mapped_high_load\""
+SvukteS_cg_cp_not_svukte_qualified_disabled_i_sv48_ukte_clear_mapped_high_exec_str: .string "\"test: 36; cg: SvukteS_cg; cp: cp_not_svukte_qualified_disabled_i; bin: sv48_ukte_clear_mapped_high_exec\""
+SvukteS_cg_cp_svukte_qualified_write_fault_sv48_ukte_set_mapped_high_store_str: .string "\"test: 37; cg: SvukteS_cg; cp: cp_svukte_qualified_write_fault; bin: sv48_ukte_set_mapped_high_store\""
+SvukteS_cg_cp_svukte_qualified_read_fault_sv48_ukte_set_mapped_high_load_str: .string "\"test: 38; cg: SvukteS_cg; cp: cp_svukte_qualified_read_fault; bin: sv48_ukte_set_mapped_high_load\""
+SvukteS_cg_cp_svukte_qualified_exec_fault_sv48_ukte_set_mapped_high_exec_str: .string "\"test: 39; cg: SvukteS_cg; cp: cp_svukte_qualified_exec_fault; bin: sv48_ukte_set_mapped_high_exec\""
+SvukteS_cg_cp_unmapped_low_ukte_clear_write_sv48_ukte_clear_unmapped_low_store_str: .string "\"test: 40; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_clear_write; bin: sv48_ukte_clear_unmapped_low_store\""
+SvukteS_cg_cp_unmapped_low_ukte_clear_read_sv48_ukte_clear_unmapped_low_load_str: .string "\"test: 41; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_clear_read; bin: sv48_ukte_clear_unmapped_low_load\""
+SvukteS_cg_cp_unmapped_low_ukte_clear_i_sv48_ukte_clear_unmapped_low_exec_str: .string "\"test: 42; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_clear_i; bin: sv48_ukte_clear_unmapped_low_exec\""
+SvukteS_cg_cp_unmapped_low_ukte_set_write_sv48_ukte_set_unmapped_low_store_str: .string "\"test: 43; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_set_write; bin: sv48_ukte_set_unmapped_low_store\""
+SvukteS_cg_cp_unmapped_low_ukte_set_read_sv48_ukte_set_unmapped_low_load_str: .string "\"test: 44; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_set_read; bin: sv48_ukte_set_unmapped_low_load\""
+SvukteS_cg_cp_unmapped_low_ukte_set_i_sv48_ukte_set_unmapped_low_exec_str: .string "\"test: 45; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_set_i; bin: sv48_ukte_set_unmapped_low_exec\""
+SvukteS_cg_cp_not_svukte_qualified_addr_clear_sv48_ukte_clear_mapped_low_store_str: .string "\"test: 46; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_clear; bin: sv48_ukte_clear_mapped_low_store\""
+SvukteS_cg_cp_not_svukte_qualified_addr_clear_sv48_ukte_clear_mapped_low_load_str: .string "\"test: 47; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_clear; bin: sv48_ukte_clear_mapped_low_load\""
+SvukteS_cg_cp_not_svukte_qualified_addr_clear_i_sv48_ukte_clear_mapped_low_exec_str: .string "\"test: 48; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_clear_i; bin: sv48_ukte_clear_mapped_low_exec\""
+SvukteS_cg_cp_not_svukte_qualified_addr_sv48_ukte_set_mapped_low_store_str: .string "\"test: 49; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr; bin: sv48_ukte_set_mapped_low_store\""
+SvukteS_cg_cp_not_svukte_qualified_addr_sv48_ukte_set_mapped_low_load_str: .string "\"test: 50; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr; bin: sv48_ukte_set_mapped_low_load\""
+SvukteS_cg_cp_not_svukte_qualified_addr_i_sv48_ukte_set_mapped_low_exec_str: .string "\"test: 51; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_i; bin: sv48_ukte_set_mapped_low_exec\""
+SvukteS_cg_cp_not_svukte_qualified_s_sv48_smode_ukte_set_mapped_high_store_str: .string "\"test: 52; cg: SvukteS_cg; cp: cp_not_svukte_qualified_s; bin: sv48_smode_ukte_set_mapped_high_store\""
+SvukteS_cg_cp_not_svukte_qualified_s_sv48_smode_ukte_set_mapped_high_load_str: .string "\"test: 53; cg: SvukteS_cg; cp: cp_not_svukte_qualified_s; bin: sv48_smode_ukte_set_mapped_high_load\""
+SvukteS_cg_cp_not_svukte_qualified_s_i_sv48_smode_ukte_set_mapped_high_exec_str: .string "\"test: 54; cg: SvukteS_cg; cp: cp_not_svukte_qualified_s_i; bin: sv48_smode_ukte_set_mapped_high_exec\""
+SvukteS_cg_cp_unmapped_high_ukte_clear_write_sv57_ukte_clear_unmapped_high_store_str: .string "\"test: 55; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_clear_write; bin: sv57_ukte_clear_unmapped_high_store\""
+SvukteS_cg_cp_unmapped_high_ukte_clear_read_sv57_ukte_clear_unmapped_high_load_str: .string "\"test: 56; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_clear_read; bin: sv57_ukte_clear_unmapped_high_load\""
+SvukteS_cg_cp_unmapped_high_ukte_clear_i_sv57_ukte_clear_unmapped_high_exec_str: .string "\"test: 57; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_clear_i; bin: sv57_ukte_clear_unmapped_high_exec\""
+SvukteS_cg_cp_unmapped_high_ukte_set_write_sv57_ukte_set_unmapped_high_store_str: .string "\"test: 58; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_set_write; bin: sv57_ukte_set_unmapped_high_store\""
+SvukteS_cg_cp_unmapped_high_ukte_set_read_sv57_ukte_set_unmapped_high_load_str: .string "\"test: 59; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_set_read; bin: sv57_ukte_set_unmapped_high_load\""
+SvukteS_cg_cp_unmapped_high_ukte_set_i_sv57_ukte_set_unmapped_high_exec_str: .string "\"test: 60; cg: SvukteS_cg; cp: cp_unmapped_high_ukte_set_i; bin: sv57_ukte_set_unmapped_high_exec\""
+SvukteS_cg_cp_not_svukte_qualified_disabled_sv57_ukte_clear_mapped_high_store_str: .string "\"test: 61; cg: SvukteS_cg; cp: cp_not_svukte_qualified_disabled; bin: sv57_ukte_clear_mapped_high_store\""
+SvukteS_cg_cp_not_svukte_qualified_disabled_sv57_ukte_clear_mapped_high_load_str: .string "\"test: 62; cg: SvukteS_cg; cp: cp_not_svukte_qualified_disabled; bin: sv57_ukte_clear_mapped_high_load\""
+SvukteS_cg_cp_not_svukte_qualified_disabled_i_sv57_ukte_clear_mapped_high_exec_str: .string "\"test: 63; cg: SvukteS_cg; cp: cp_not_svukte_qualified_disabled_i; bin: sv57_ukte_clear_mapped_high_exec\""
+SvukteS_cg_cp_svukte_qualified_write_fault_sv57_ukte_set_mapped_high_store_str: .string "\"test: 64; cg: SvukteS_cg; cp: cp_svukte_qualified_write_fault; bin: sv57_ukte_set_mapped_high_store\""
+SvukteS_cg_cp_svukte_qualified_read_fault_sv57_ukte_set_mapped_high_load_str: .string "\"test: 65; cg: SvukteS_cg; cp: cp_svukte_qualified_read_fault; bin: sv57_ukte_set_mapped_high_load\""
+SvukteS_cg_cp_svukte_qualified_exec_fault_sv57_ukte_set_mapped_high_exec_str: .string "\"test: 66; cg: SvukteS_cg; cp: cp_svukte_qualified_exec_fault; bin: sv57_ukte_set_mapped_high_exec\""
+SvukteS_cg_cp_unmapped_low_ukte_clear_write_sv57_ukte_clear_unmapped_low_store_str: .string "\"test: 67; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_clear_write; bin: sv57_ukte_clear_unmapped_low_store\""
+SvukteS_cg_cp_unmapped_low_ukte_clear_read_sv57_ukte_clear_unmapped_low_load_str: .string "\"test: 68; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_clear_read; bin: sv57_ukte_clear_unmapped_low_load\""
+SvukteS_cg_cp_unmapped_low_ukte_clear_i_sv57_ukte_clear_unmapped_low_exec_str: .string "\"test: 69; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_clear_i; bin: sv57_ukte_clear_unmapped_low_exec\""
+SvukteS_cg_cp_unmapped_low_ukte_set_write_sv57_ukte_set_unmapped_low_store_str: .string "\"test: 70; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_set_write; bin: sv57_ukte_set_unmapped_low_store\""
+SvukteS_cg_cp_unmapped_low_ukte_set_read_sv57_ukte_set_unmapped_low_load_str: .string "\"test: 71; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_set_read; bin: sv57_ukte_set_unmapped_low_load\""
+SvukteS_cg_cp_unmapped_low_ukte_set_i_sv57_ukte_set_unmapped_low_exec_str: .string "\"test: 72; cg: SvukteS_cg; cp: cp_unmapped_low_ukte_set_i; bin: sv57_ukte_set_unmapped_low_exec\""
+SvukteS_cg_cp_not_svukte_qualified_addr_clear_sv57_ukte_clear_mapped_low_store_str: .string "\"test: 73; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_clear; bin: sv57_ukte_clear_mapped_low_store\""
+SvukteS_cg_cp_not_svukte_qualified_addr_clear_sv57_ukte_clear_mapped_low_load_str: .string "\"test: 74; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_clear; bin: sv57_ukte_clear_mapped_low_load\""
+SvukteS_cg_cp_not_svukte_qualified_addr_clear_i_sv57_ukte_clear_mapped_low_exec_str: .string "\"test: 75; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_clear_i; bin: sv57_ukte_clear_mapped_low_exec\""
+SvukteS_cg_cp_not_svukte_qualified_addr_sv57_ukte_set_mapped_low_store_str: .string "\"test: 76; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr; bin: sv57_ukte_set_mapped_low_store\""
+SvukteS_cg_cp_not_svukte_qualified_addr_sv57_ukte_set_mapped_low_load_str: .string "\"test: 77; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr; bin: sv57_ukte_set_mapped_low_load\""
+SvukteS_cg_cp_not_svukte_qualified_addr_i_sv57_ukte_set_mapped_low_exec_str: .string "\"test: 78; cg: SvukteS_cg; cp: cp_not_svukte_qualified_addr_i; bin: sv57_ukte_set_mapped_low_exec\""
+SvukteS_cg_cp_not_svukte_qualified_s_sv57_smode_ukte_set_mapped_high_store_str: .string "\"test: 79; cg: SvukteS_cg; cp: cp_not_svukte_qualified_s; bin: sv57_smode_ukte_set_mapped_high_store\""
+SvukteS_cg_cp_not_svukte_qualified_s_sv57_smode_ukte_set_mapped_high_load_str: .string "\"test: 80; cg: SvukteS_cg; cp: cp_not_svukte_qualified_s; bin: sv57_smode_ukte_set_mapped_high_load\""
+SvukteS_cg_cp_not_svukte_qualified_s_i_sv57_smode_ukte_set_mapped_high_exec_str: .string "\"test: 81; cg: SvukteS_cg; cp: cp_not_svukte_qualified_s_i; bin: sv57_smode_ukte_set_mapped_high_exec\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

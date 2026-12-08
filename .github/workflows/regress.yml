@@ -4,7 +4,11 @@
 name: ACT Regression
 
 on:
+  merge_group:
   push:
+    branches:
+      - act4
+      - main
   pull_request:
 
 # Only run CI on the latest commit if a PR is updated
@@ -67,10 +71,9 @@ jobs:
 
       # Generated tests (e.g. priv) are not checked in but count toward the
       # suite weights used for shard bin-packing, so generate them first.
-      # EXCLUDE_EXTENSIONS='' overrides the Makefile's default exclusions, so
-      # each simulator's ci.yaml exclude_extensions decides what CI skips.
+      # Each simulator's ci.yaml exclude_extensions decides what CI skips.
       - name: Generate tests
-        run: EXCLUDE_EXTENSIONS='' make tests --jobs "$(nproc)"
+        run: make tests --jobs "$(nproc)"
 
       - name: Discover CI configs
         id: discover
@@ -166,7 +169,6 @@ jobs:
           MATRIX_EXCLUDE_EXTENSIONS: ${{ matrix.exclude_extensions }}
           MATRIX_CONFIG_FILE: ${{ matrix.config_file }}
         run: |
-          FAST=True \
           EXTENSIONS="${MATRIX_EXTENSIONS}" \
           EXCLUDE_EXTENSIONS="${MATRIX_EXCLUDE_EXTENSIONS}" \
           CONFIG_FILES="${MATRIX_CONFIG_FILE}" \
@@ -235,9 +237,8 @@ jobs:
 
       - name: Build ELFs
         run: |
-          FAST=True \
           ENABLE_EXPERIMENTAL_EXTENSIONS=True \
-          EXTENSIONS=Zibi,ExceptionsS,ExceptionsU,ExceptionsSm,SvukteH,SvukteS,SvukteSm \
+          EXTENSIONS=Zibi,Exceptions,SvukteH,SvukteS,SvukteSm,Zvabd \
           CONFIG_FILES=config/spike/spike-rv64-experimental/test_config.yaml \
           make elfs
 
@@ -369,8 +370,8 @@ jobs:
 
       - name: Build ELFs (exercises full act build DAG)
         run: |
-          FAST=True \
           EXTENSIONS=I \
+          CONFIG_FILES="config/spike/spike-rv32-max/test_config.yaml config/spike/spike-rv64-max/test_config.yaml" \
           make
 
   # This is here so that the "Status checks that are required" Github

@@ -29,14 +29,15 @@ vsus_config = InstructionTypeConfig(
 )
 vsseg_config = InstructionTypeConfig(
     required_params={"vs3", "rs1"},
-    instruction_class=["store", "segmented"],
-    vector_data=VectorTypeConfig(),
+    instruction_class=["store"],
+    vector_data=VectorTypeConfig(segmented_regs={"vs3"}),
 )
 vsm_config = InstructionTypeConfig(
     required_params={"vs3", "rs1"},
     instruction_class=["store"],
     vector_data=VectorTypeConfig(
         mask_regs={"vs3"},
+        maskable=False,
     ),
 )
 
@@ -85,11 +86,12 @@ def format_vsseg_like_type(
     assert params.lmul is not None, f"lmul must be provided for {instr_type}-type instructions"
     assert test_data.test_chunk is not None, f"format_{instr_type.lower()}_type must be used with an active TestChunk"
 
-    test_data.test_chunk.vector_labels.extend(
-        [
-            (params.rs1val_pointer, *test_data.vector_labels[params.rs1val_pointer]),
-            (params.vs3_val_pointer, *test_data.vector_labels[params.vs3_val_pointer]),
-        ]
+    if params.rs1val_pointer != "RVMODEL_ACCESS_FAULT_ADDRESS_STORE":
+        test_data.test_chunk.vector_labels.append(
+            (params.rs1val_pointer, *test_data.vector_labels[params.rs1val_pointer])
+        )
+    test_data.test_chunk.vector_labels.append(
+        (params.vs3_val_pointer, *test_data.vector_labels[params.vs3_val_pointer])
     )
 
     # Extract General Instruction Info
@@ -128,18 +130,15 @@ def format_vsseg_like_type(
     # Reload after storing to arbitrary memory
     equivalent_load = "vl" + instr_str[2:]
     if params.maskval:
-        test = [
-            f"{instr_str} v{params.vs3}, (x{params.rs1}), v0.t",
-            f"{equivalent_load} v{params.vd}, (x{params.rs1}), v0.t",
-        ]
+        test = [f"{instr_str} v{params.vs3}, (x{params.rs1}), v0.t"]
+        read_back = f"{equivalent_load} v{params.vd}, (x{params.rs1}), v0.t"
     else:
-        test = [
-            f"{instr_str} v{params.vs3}, (x{params.rs1})",
-            f"{equivalent_load} v{params.vd}, (x{params.rs1})",
-        ]
+        test = [f"{instr_str} v{params.vs3}, (x{params.rs1})"]
+        read_back = f"{equivalent_load} v{params.vd}, (x{params.rs1})"
 
     if params.vector_suite == "length":
         check = [
+            read_back,
             *write_sigupd_v_len(
                 test_data,
                 params,
@@ -148,7 +147,7 @@ def format_vsseg_like_type(
                 sew_override=info.load_store_eew,
                 mask_producing=vs3_mask,
                 check_reg=reload_register,
-            )
+            ),
         ]
 
         if vs3_mask:
@@ -161,15 +160,16 @@ def format_vsseg_like_type(
             )
     else:
         check = [
+            read_back,
             *write_sigupd_v(
                 test_data, params, sew_override=info.load_store_eew, mask_producing=vs3_mask, check_reg=reload_register
-            )
+            ),
         ]
 
     # This can only be released after sigupd
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, setup, check, encoded_eew=eew)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
 
     return (setup, test, check)

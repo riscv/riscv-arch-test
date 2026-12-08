@@ -34,11 +34,22 @@ TESTCASES_PER_PRIV_FILE = 512
 # Default number of traps allocated for a privileged test that does not specify its own count.
 PRIV_TRAP_SIGUPD_COUNT = 1500
 
+# Reserve registers for priv tests:
+#   - x0: avoid so desired values are actually loaded into registers
+#   - x1/ra: used as the return address for function calls
+#   - x7 is clobbered in rtn_fm_mmode in rvtest_trap_handler.h  Might be freed up if this is redesigned.
+#   - x10, x11, x12 (a0/a1/a2): Used by T-SBI.
+#   - x16-x31: ensure the same test can be used for I or E bases
+PRIV_EXCLUDE_REGS = [0, 1, 7, 10, 11, 12, *range(16, 32)]
+
+# Bits 15:0 of mip/mie and their aliases hold the standard interrupts; bits 16 and up are for platform use.
+STANDARD_INTERRUPT_BITS = 0xFFFF
+
 # =============================================================================
 # Extension Configuration
 # =============================================================================
 
-EXPERIMENTAL_EXTENSIONS = frozenset({"Svukte", "Zibi"})
+EXPERIMENTAL_EXTENSIONS = frozenset({"Svukte", "Zibi", "Zvabd"})
 
 # Extensions that should generate RV32E/RV64E variants
 # TODO: Add Zcmp and Zcmt when implemented
@@ -54,12 +65,6 @@ E_EXTENSION_TESTS = frozenset(
         "Zbs",
     }
 )
-
-# Testplan to param mapping. These names are removed from the extension list and the corresponding
-# parameter is added to the @PARAMS@ field in the header of the generated test along with the required value.
-EXTENSION_PARAM_MAP = {
-    "Misalign": "MISALIGNED_LDST: true",
-}
 
 # =============================================================================
 # FLEN Mapping

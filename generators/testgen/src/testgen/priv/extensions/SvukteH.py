@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from testgen.asm.helpers import comment_banner
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
+from testgen.priv.extensions.sv.generate import set_atp
+from testgen.priv.extensions.sv.page_tables import VS_SV39, VS_SV48, VS_SV57
 from testgen.priv.extensions.SvukteCommon import (
     PTE_SUPERVISOR_RWX,
     PTE_USER_RWX,
@@ -139,11 +141,15 @@ _VU_CASES = (
 )
 
 
-def _enable_hypervisor_translation(mode: SvMode) -> list[str]:
+def _enable_hypervisor_translation(mode: SvMode, regs: SvukteRegs) -> list[str]:
     """Put the hart in the configuration every case below shares.
 
     S-stage and G-stage translation are Bare and only the VS stage is active.
     """
+    vs = {"sv39": VS_SV39, "sv48": VS_SV48, "sv57": VS_SV57}[mode.name]
+    # Access results and the target VA are initialized by each case, so setup may clobber them.
+    reg, tmp = regs.load_dst, regs.exec_dst
+    pte_regs = (reg, tmp, regs.scratch)
     return [
         f"# ---- {mode.name}: hypervisor Svukte behavior ----",
         "# S-stage Bare: the HS-mode and U-mode code below runs untranslated, so only the",
@@ -152,27 +158,37 @@ def _enable_hypervisor_translation(mode: SvMode) -> list[str]:
         "sfence.vma",
         "# G-stage Bare, so guest physical addresses are physical addresses.",
         "csrw hgatp, zero",
+        "hfence.gvma",
         "# VS-stage mappings. Superpages only, so rvtest_Vroot_pg_tbl holds every leaf PTE.",
-        *vs_stage_pte(mode, "rvtest_code_begin", PTE_USER_RX, mode.va_code, fence=False),
-        *vs_stage_pte(mode, "rvtest_data_1", PTE_USER_RWX, mode.va_data, fence=False),
-        *vs_stage_pte(mode, "rvtest_data_1", PTE_SUPERVISOR_RWX, mode.va_data_super, fence=False),
-        *vs_stage_pte(mode, "rvtest_data_1", PTE_USER_RWX, mode.va_data_lower, fence=False),
+        *vs_stage_pte(vs, "rvtest_code_begin", PTE_USER_RX, mode.va_code, regs=pte_regs, fence=False),
+        *vs_stage_pte(vs, "rvtest_data_1", PTE_USER_RWX, mode.va_data, regs=pte_regs, fence=False),
+        *vs_stage_pte(vs, "rvtest_data_1", PTE_SUPERVISOR_RWX, mode.va_data_super, regs=pte_regs, fence=False),
+        *vs_stage_pte(vs, "rvtest_data_1", PTE_USER_RWX, mode.va_data_lower, regs=pte_regs, fence=False),
         "hfence.vvma",
         "RVTEST_FENCEI",
         "# Register the guest code alias for T-SBI mode switches.",
-        "LA(a0, Mtramptbl_sv)",
-        f"V_SAVE_AREA_SETUP({hex(mode.va_code)}, rvtest_code_begin, code, {mode.level_macro})",
-        f"VSATP_SETUP({mode.name}, ADDR_PA)",
+        f"LI(x{reg}, {hex(mode.superpage_base(mode.va_code))})",
+        f"LA(x{tmp}, rvtest_code_begin)",
+        f"slli x{tmp}, x{tmp}, {64 - mode.va_shift}",
+        f"srli x{tmp}, x{tmp}, {64 - mode.va_shift}",
+        f"or x{reg}, x{reg}, x{tmp}",
+        f"LA(x{tmp}, Vtramptbl_sv)",
+        f"SREG x{reg}, code_bgn_off(x{tmp})",
+        *set_atp(vs, reg, tmp),
         "hfence.vvma",
     ]
 
 
-def _disable_hypervisor_translation() -> list[str]:
+def _disable_hypervisor_translation(regs: SvukteRegs) -> list[str]:
     """Return every translation stage to Bare before the next mode's block."""
     return [
         "csrw vsatp, zero",
         "csrw hgatp, zero",
+        "hfence.gvma",
         "hfence.vvma",
+        f"LA(x{regs.va}, rvtest_code_begin)",
+        f"LA(x{regs.scratch}, Vtramptbl_sv)",
+        f"SREG x{regs.va}, code_bgn_off(x{regs.scratch})",
         *disable_translation(),
     ]
 
@@ -252,7 +268,7 @@ def _vu_case(test_data: TestData, mode: SvMode, regs: SvukteRegs, case: _VuCase)
 
 def _mode_block(test_data: TestData, mode: SvMode, regs: SvukteRegs) -> list[str]:
     """Emit every hypervisor case for one translation mode."""
-    lines = list(_enable_hypervisor_translation(mode))
+    lines = _enable_hypervisor_translation(mode, regs)
 
     lines.append("")
     lines.append("# Explicit guest accesses from HS-mode (senvcfg.UKTE qualifies)")
@@ -269,7 +285,7 @@ def _mode_block(test_data: TestData, mode: SvMode, regs: SvukteRegs) -> list[str
     for case in _VU_CASES:
         lines.extend(_vu_case(test_data, mode, regs, case))
 
-    lines.extend(["", *_disable_hypervisor_translation()])
+    lines.extend(["", *_disable_hypervisor_translation(regs)])
     return mode_guarded(mode, lines)
 
 

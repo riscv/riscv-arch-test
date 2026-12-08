@@ -61,17 +61,51 @@ rvtest_data_1:
   sfence.vma
 # G-stage Bare, so guest physical addresses are physical addresses.
   csrw hgatp, zero
+  hfence.gvma
 # VS-stage mappings. Superpages only, so rvtest_Vroot_pg_tbl holds every leaf PTE.
-  SUPERPAGE_VS_PTE_SETUP(sv39, rvtest_code_begin, (PTE_D | PTE_A | PTE_U | PTE_X | PTE_R | PTE_V), 0x180000000, LEVEL2)
-  SUPERPAGE_VS_PTE_SETUP(sv39, rvtest_data_1, (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), 0xffffffc000000000, LEVEL2)
-  SUPERPAGE_VS_PTE_SETUP(sv39, rvtest_data_1, (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V), 0xffffffc040000000, LEVEL2)
-  SUPERPAGE_VS_PTE_SETUP(sv39, rvtest_data_1, (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), 0x40000000, LEVEL2)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0x180000000) >> 30) & 0x1ff) * 8)
+  LA(x6, rvtest_code_begin)
+  srli x6, x6, 30
+  slli x6, x6, 28
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0xffffffc000000000) >> 30) & 0x1ff) * 8)
+  LA(x6, rvtest_data_1)
+  srli x6, x6, 30
+  slli x6, x6, 28
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0xffffffc040000000) >> 30) & 0x1ff) * 8)
+  LA(x6, rvtest_data_1)
+  srli x6, x6, 30
+  slli x6, x6, 28
+  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0x40000000) >> 30) & 0x1ff) * 8)
+  LA(x6, rvtest_data_1)
+  srli x6, x6, 30
+  slli x6, x6, 28
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
   hfence.vvma
   RVTEST_FENCEI
 # Register the guest code alias for T-SBI mode switches.
-  LA(a0, Mtramptbl_sv)
-  V_SAVE_AREA_SETUP(0x180000000, rvtest_code_begin, code, LEVEL2)
-  VSATP_SETUP(sv39, ADDR_PA)
+  LI(x6, 0x180000000)
+  LA(x8, rvtest_code_begin)
+  slli x8, x8, 34
+  srli x8, x8, 34
+  or x6, x6, x8
+  LA(x8, Vtramptbl_sv)
+  SREG x6, code_bgn_off(x8)
+  LI(x6, 0x8000000000000000)
+  LA(x8, rvtest_Vroot_pg_tbl)
+  srli x8, x8, 12
+  or x8, x8, x6
+  csrw vsatp, x8
   hfence.vvma
 
 # Explicit guest accesses from HS-mode (senvcfg.UKTE qualifies)
@@ -494,7 +528,11 @@ SvukteH_cg_cp_not_svukte_qualified_vu_addr_i_sv39_vu_ukte_set_low_exec:
 
   csrw vsatp, zero
   csrw hgatp, zero
+  hfence.gvma
   hfence.vvma
+  LA(x15, rvtest_code_begin)
+  LA(x9, Vtramptbl_sv)
+  SREG x15, code_bgn_off(x9)
 # Back to Bare translation before the next translation mode's block.
   csrw satp, zero
   sfence.vma
@@ -508,17 +546,51 @@ SvukteH_cg_cp_not_svukte_qualified_vu_addr_i_sv39_vu_ukte_set_low_exec:
   sfence.vma
 # G-stage Bare, so guest physical addresses are physical addresses.
   csrw hgatp, zero
+  hfence.gvma
 # VS-stage mappings. Superpages only, so rvtest_Vroot_pg_tbl holds every leaf PTE.
-  SUPERPAGE_VS_PTE_SETUP(sv48, rvtest_code_begin, (PTE_D | PTE_A | PTE_U | PTE_X | PTE_R | PTE_V), 0x30080000000, LEVEL3)
-  SUPERPAGE_VS_PTE_SETUP(sv48, rvtest_data_1, (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), 0xffff800000000000, LEVEL3)
-  SUPERPAGE_VS_PTE_SETUP(sv48, rvtest_data_1, (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V), 0xffff808000000000, LEVEL3)
-  SUPERPAGE_VS_PTE_SETUP(sv48, rvtest_data_1, (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), 0x400000000000, LEVEL3)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0x30080000000) >> 39) & 0x1ff) * 8)
+  LA(x6, rvtest_code_begin)
+  srli x6, x6, 39
+  slli x6, x6, 37
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0xffff800000000000) >> 39) & 0x1ff) * 8)
+  LA(x6, rvtest_data_1)
+  srli x6, x6, 39
+  slli x6, x6, 37
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0xffff808000000000) >> 39) & 0x1ff) * 8)
+  LA(x6, rvtest_data_1)
+  srli x6, x6, 39
+  slli x6, x6, 37
+  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0x400000000000) >> 39) & 0x1ff) * 8)
+  LA(x6, rvtest_data_1)
+  srli x6, x6, 39
+  slli x6, x6, 37
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
   hfence.vvma
   RVTEST_FENCEI
 # Register the guest code alias for T-SBI mode switches.
-  LA(a0, Mtramptbl_sv)
-  V_SAVE_AREA_SETUP(0x30080000000, rvtest_code_begin, code, LEVEL3)
-  VSATP_SETUP(sv48, ADDR_PA)
+  LI(x6, 0x30000000000)
+  LA(x8, rvtest_code_begin)
+  slli x8, x8, 25
+  srli x8, x8, 25
+  or x6, x6, x8
+  LA(x8, Vtramptbl_sv)
+  SREG x6, code_bgn_off(x8)
+  LI(x6, 0x9000000000000000)
+  LA(x8, rvtest_Vroot_pg_tbl)
+  srli x8, x8, 12
+  or x8, x8, x6
+  csrw vsatp, x8
   hfence.vvma
 
 # Explicit guest accesses from HS-mode (senvcfg.UKTE qualifies)
@@ -941,7 +1013,11 @@ SvukteH_cg_cp_not_svukte_qualified_vu_addr_i_sv48_vu_ukte_set_low_exec:
 
   csrw vsatp, zero
   csrw hgatp, zero
+  hfence.gvma
   hfence.vvma
+  LA(x15, rvtest_code_begin)
+  LA(x9, Vtramptbl_sv)
+  SREG x15, code_bgn_off(x9)
 # Back to Bare translation before the next translation mode's block.
   csrw satp, zero
   sfence.vma
@@ -955,17 +1031,51 @@ SvukteH_cg_cp_not_svukte_qualified_vu_addr_i_sv48_vu_ukte_set_low_exec:
   sfence.vma
 # G-stage Bare, so guest physical addresses are physical addresses.
   csrw hgatp, zero
+  hfence.gvma
 # VS-stage mappings. Superpages only, so rvtest_Vroot_pg_tbl holds every leaf PTE.
-  SUPERPAGE_VS_PTE_SETUP(sv57, rvtest_code_begin, (PTE_D | PTE_A | PTE_U | PTE_X | PTE_R | PTE_V), 0x5000080000000, LEVEL4)
-  SUPERPAGE_VS_PTE_SETUP(sv57, rvtest_data_1, (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), 0xff00000000000000, LEVEL4)
-  SUPERPAGE_VS_PTE_SETUP(sv57, rvtest_data_1, (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V), 0xff01000000000000, LEVEL4)
-  SUPERPAGE_VS_PTE_SETUP(sv57, rvtest_data_1, (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V), 0x1000000000000, LEVEL4)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0x5000080000000) >> 48) & 0x1ff) * 8)
+  LA(x6, rvtest_code_begin)
+  srli x6, x6, 48
+  slli x6, x6, 46
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0xff00000000000000) >> 48) & 0x1ff) * 8)
+  LA(x6, rvtest_data_1)
+  srli x6, x6, 48
+  slli x6, x6, 46
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0xff01000000000000) >> 48) & 0x1ff) * 8)
+  LA(x6, rvtest_data_1)
+  srli x6, x6, 48
+  slli x6, x6, 46
+  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0x1000000000000) >> 48) & 0x1ff) * 8)
+  LA(x6, rvtest_data_1)
+  srli x6, x6, 48
+  slli x6, x6, 46
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
   hfence.vvma
   RVTEST_FENCEI
 # Register the guest code alias for T-SBI mode switches.
-  LA(a0, Mtramptbl_sv)
-  V_SAVE_AREA_SETUP(0x5000080000000, rvtest_code_begin, code, LEVEL4)
-  VSATP_SETUP(sv57, ADDR_PA)
+  LI(x6, 0x5000000000000)
+  LA(x8, rvtest_code_begin)
+  slli x8, x8, 16
+  srli x8, x8, 16
+  or x6, x6, x8
+  LA(x8, Vtramptbl_sv)
+  SREG x6, code_bgn_off(x8)
+  LI(x6, 0xa000000000000000)
+  LA(x8, rvtest_Vroot_pg_tbl)
+  srli x8, x8, 12
+  or x8, x8, x6
+  csrw vsatp, x8
   hfence.vvma
 
 # Explicit guest accesses from HS-mode (senvcfg.UKTE qualifies)
@@ -1388,7 +1498,11 @@ SvukteH_cg_cp_not_svukte_qualified_vu_addr_i_sv57_vu_ukte_set_low_exec:
 
   csrw vsatp, zero
   csrw hgatp, zero
+  hfence.gvma
   hfence.vvma
+  LA(x15, rvtest_code_begin)
+  LA(x9, Vtramptbl_sv)
+  SREG x15, code_bgn_off(x9)
 # Back to Bare translation before the next translation mode's block.
   csrw satp, zero
   sfence.vma

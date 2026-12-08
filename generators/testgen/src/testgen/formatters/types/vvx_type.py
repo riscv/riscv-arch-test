@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: Apache-2.0
 ##################################
 
+from testgen.asm.helpers import write_sigupd
 from testgen.asm.vector_helpers import (
     VectorLoad,
     handle_parameter_exclusions,
@@ -14,7 +15,6 @@ from testgen.asm.vector_helpers import (
     prep_mask_v,
     write_sigupd_v,
     write_sigupd_v_len,
-    write_sigupd_vxsat,
 )
 from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
@@ -113,13 +113,21 @@ def format_wvx_acc(
     return setup, test, check
 
 
+@add_instruction_formatter("WVX_ACC_STD", wvx_acc_config)
+def format_wvx_acc_std(
+    instr_str: str, test_data: TestData, params: InstructionParams
+) -> tuple[list[str], list[str], list[str]]:
+    # Widening accumulate in the standard vd, vs2, rs1 order; WVX_ACC prints vd, rs1, vs2 for vwmacc.
+    return format_vvx_like_type(instr_str, test_data, params, "WVX_ACC_STD", widen={"vd"})
+
+
 @add_instruction_formatter("VVX_SAT", vvx_sat_config)
 def format_vvx_sat(
     instr_str: str, test_data: TestData, params: InstructionParams
 ) -> tuple[list[str], list[str], list[str]]:
     setup, test, check = format_vvx_like_type(instr_str, test_data, params, "VVX_SAT")
     setup = ["csrwi vxsat, 0"] + setup
-    check = write_sigupd_vxsat(test_data) + check
+    check = [write_sigupd(None, test_data, "vxsat")] + check
     return setup, test, check
 
 
@@ -174,7 +182,7 @@ def format_vvx_like_type(
 
     # Setup Mask
     if params.maskval:
-        setup.extend(prep_mask_v(params.maskval, test_data, params, clobber_vd=True))
+        setup.extend(prep_mask_v(params.maskval, test_data, params, clobber_reg=params.vd))
 
     # Setup VXRM (if necessary)
     if params.vxrm is not None:
@@ -217,6 +225,6 @@ def format_vvx_like_type(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
 
     return (setup, test, check)

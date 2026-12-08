@@ -14,10 +14,10 @@ covergroup SvukteS_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include  "general/RISCV_coverage_standard_coverpoints.svh"
 
-    ukte_set: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "senvcfg", "ukte") {
+    ukte_set: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "ukte") {
         bins set = {1};
     }
-    ukte_not_set: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "senvcfg", "ukte") {
+    ukte_not_set: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "ukte") {
         bins not_set = {0};
     }
     no_trap: coverpoint ins.current.trap {
@@ -44,8 +44,14 @@ covergroup SvukteS_cg with function sample(ins_t ins);
         // Ensures the leaf page is readable, writable and user-accessible.
         wildcard bins user_rw = {8'b???1?111};
     }
+    pte_supervisor_i: coverpoint ins.current.pte_i[7:0] {
+        wildcard bins supervisor_rx = {8'b???01?11};
+    }
+    pte_supervisor_d: coverpoint ins.current.pte_d[7:0] {
+        wildcard bins supervisor_rw = {8'b???0?111};
+    }
 
-    satp_not_bare: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "satp", "mode") {
+    satp_not_bare: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode") {
         // At least one of these should always be active, as Svukte requires Sv39.
         `ifdef SV39_SUPPORTED
             bins sv39 = {4'b1000};
@@ -57,17 +63,17 @@ covergroup SvukteS_cg with function sample(ins_t ins);
             bins sv57 = {4'b1010};
         `endif
     }
-    satp_bare: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "satp", "mode") {
+    satp_bare: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode") {
         bins bare = {4'b0000};
     }
 
-    ins_page_fault: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "mcause", "code") {
+    ins_page_fault: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code") {
         bins ins_page_fault = {INSTRUCTION_PAGE_FAULT} iff (ins.current.trap);
     }
-    load_page_fault: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "mcause", "code") {
+    load_page_fault: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code") {
         bins load_page_fault = {LOAD_PAGE_FAULT} iff (ins.current.trap);
     }
-    store_page_fault: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "mcause", "code") {
+    store_page_fault: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code") {
         bins store_amo_page_fault = {STORE_AMO_PAGE_FAULT} iff (ins.current.trap);
     }
 
@@ -83,10 +89,10 @@ covergroup SvukteS_cg with function sample(ins_t ins);
     no_va_high_bit_d: coverpoint ins.current.virt_adr_d[63] {
         bins high = {1'b0};
     }
-    fault_va_high_bit_i: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "mtval", "mtval")[63] {
+    fault_va_high_bit_i: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_STVAL) >> 63) {
         bins high = {1'b1};
     }
-    fault_va_low_bit_i: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "mtval", "mtval")[63] {
+    fault_va_low_bit_i: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_STVAL) >> 63) {
         bins low = {1'b0};
     }
 
@@ -98,8 +104,9 @@ covergroup SvukteS_cg with function sample(ins_t ins);
     cp_svukte_qualified_read_fault:  cross ukte_set, priv_mode_u, satp_not_bare, va_high_bit_d, read_acc,  load_page_fault;
     cp_svukte_qualified_write_fault: cross ukte_set, priv_mode_u, satp_not_bare, va_high_bit_d, write_acc, store_page_fault;
 
-    // An invalid mapping faults irrespective of UKTE. The high UKTE-set fault can
-    // precede a page walk, so these bins do not assume the leaf PTE was observed.
+    // The cp_unmapped_high_ukte_set_* crosses use the same predicates as the
+    // qualified-fault crosses above: a high-address fault with UKTE set can occur
+    // before a page walk, so neither set of crosses checks the mapping.
     cp_unmapped_high_ukte_clear_write: cross ukte_not_set, priv_mode_u, satp_not_bare, va_high_bit_d, write_acc, store_page_fault;
     cp_unmapped_high_ukte_clear_read:  cross ukte_not_set, priv_mode_u, satp_not_bare, va_high_bit_d, read_acc, load_page_fault;
     cp_unmapped_high_ukte_set_write:   cross ukte_set,     priv_mode_u, satp_not_bare, va_high_bit_d, write_acc, store_page_fault;
@@ -115,7 +122,7 @@ covergroup SvukteS_cg with function sample(ins_t ins);
     cp_unmapped_low_ukte_set_i:    cross ukte_set,     priv_mode_u, satp_not_bare, fault_va_low_bit_i, exec_acc, ins_page_fault;
 
     // -----------------------------------------------------------------------
-    // Non-Svukte-Qualified Accesses
+    // Accesses not rejected by Svukte
     // -----------------------------------------------------------------------
 
     cp_not_svukte_qualified_disabled: cross ukte_not_set, priv_mode_u, satp_not_bare, va_high_bit_d,    pte_permissive_d, rw_acc, no_trap;
@@ -123,12 +130,12 @@ covergroup SvukteS_cg with function sample(ins_t ins);
     cp_not_svukte_qualified_addr:     cross ukte_set,     priv_mode_u, satp_not_bare, no_va_high_bit_d, pte_permissive_d, rw_acc, no_trap;
     cp_not_svukte_qualified_addr_clear: cross ukte_not_set, priv_mode_u, satp_not_bare, no_va_high_bit_d, pte_permissive_d, rw_acc, no_trap;
     cp_not_svukte_qualified_addr_clear_i: cross ukte_not_set, priv_mode_u, satp_not_bare, no_va_high_bit_i, pte_permissive_i, exec_acc, no_trap;
-    cp_not_svukte_qualified_s:        cross ukte_set,     priv_mode_s, satp_not_bare, va_high_bit_d,    pte_permissive_d, rw_acc;
+    cp_not_svukte_qualified_s:        cross ukte_set,     priv_mode_s, satp_not_bare, va_high_bit_d,    pte_supervisor_d, rw_acc, no_trap;
 
     cp_not_svukte_qualified_disabled_i: cross ukte_not_set, priv_mode_u, satp_not_bare, va_high_bit_i, pte_permissive_i, exec_acc, no_trap;
     cp_not_svukte_qualified_bare_i:     cross ukte_set,     priv_mode_u, satp_bare,     va_high_bit_i,                      exec_acc;
     cp_not_svukte_qualified_addr_i:     cross ukte_set,     priv_mode_u, satp_not_bare, no_va_high_bit_i, pte_permissive_i, exec_acc, no_trap;
-    cp_not_svukte_qualified_s_i:        cross ukte_set,     priv_mode_s, satp_not_bare, va_high_bit_i,    pte_permissive_i, exec_acc;
+    cp_not_svukte_qualified_s_i:        cross ukte_set,     priv_mode_s, satp_not_bare, va_high_bit_i,    pte_supervisor_i, exec_acc, no_trap;
 
 endgroup
 

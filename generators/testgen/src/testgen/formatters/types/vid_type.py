@@ -18,7 +18,7 @@ from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig, add_instruction_formatter
 
-vid_config = InstructionTypeConfig(required_params={"vd"}, vector_data=VectorTypeConfig())
+vid_config = InstructionTypeConfig(required_params={"vd"}, vector_data=VectorTypeConfig(require_zero_vstart=True))
 
 
 @add_instruction_formatter("VID", vid_config)
@@ -65,6 +65,6 @@ def format_vid(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
 
     return (setup, test, check)

@@ -20,12 +20,15 @@ from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig,
 
 vvsr_config = InstructionTypeConfig(
     required_params={"vd", "vs1", "vs2"},
-    vector_data=VectorTypeConfig(scalar_regs={"vd", "vs1"}),
+    vector_data=VectorTypeConfig(scalar_regs={"vd", "vs1"}, require_zero_vstart=True),
 )
 wvwsr_config = InstructionTypeConfig(
     required_params={"vd", "vs1", "vs2"},
     vector_data=VectorTypeConfig(
-        overlap_constraints={("vs2", "vs1")}, scalar_regs={"vd", "vs1"}, widened_regs={"vd", "vs1"}
+        overlap_constraints={("vs2", "vs1")},
+        scalar_regs={"vd", "vs1"},
+        widened_regs={"vd", "vs1"},
+        require_zero_vstart=True,
     ),
 )
 
@@ -84,7 +87,7 @@ def format_vvsr_like_type(
     load_vd = True
     mask_copy_reg = None
     if params.maskval:
-        setup.extend(prep_mask_v(params.maskval, test_data, params, clobber_vd=True, vd_v0=params.vd == 0))
+        setup.extend(prep_mask_v(params.maskval, test_data, params, clobber_reg=params.vs2, vd_v0=params.vd == 0))
         if params.vector_suite == "length" and params.vd == 0:
             mask_copy_reg = test_data.vec_regs.get_register(lmul=1)
             setup.extend(
@@ -138,6 +141,6 @@ def format_vvsr_like_type(
     if params.maskval:
         test_data.vec_regs.return_register(mask_reg)
 
-    handle_parameter_exclusions(params.lmul, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
 
     return (setup, test, check)

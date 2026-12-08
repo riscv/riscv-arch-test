@@ -17,6 +17,7 @@ from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.SvukteCommon import (
     PTE_INVALID,
+    PTE_SUPERVISOR_RWX,
     PTE_USER_RWX,
     SV_MODES,
     SvMode,
@@ -68,6 +69,13 @@ _BASELINE_MAPPED_LOW = (
     "cp_not_svukte_qualified_addr_clear",
     "cp_not_svukte_qualified_addr_clear",
     "cp_not_svukte_qualified_addr_clear_i",
+)
+
+
+_SUPERVISOR_MAPPED_HIGH = (
+    "cp_not_svukte_qualified_s",
+    "cp_not_svukte_qualified_s",
+    "cp_not_svukte_qualified_s_i",
 )
 
 
@@ -139,14 +147,16 @@ _MAPPED_LOW_CASES = (
 )
 
 
-def _umode_case(
+def _access_case(
     test_data: TestData,
     mode: SvMode,
     regs: SvukteRegs,
     va: int,
     case: _Case,
+    *,
+    umode: bool,
 ) -> list[str]:
-    """Emit one U-mode case."""
+    """Emit one access case in U-mode or S-mode."""
     lines = [
         "",
         (f"# {case.bin_name}: senvcfg.UKTE {'set' if case.ukte else 'clear'}, {mode.name}"),
@@ -160,8 +170,9 @@ def _umode_case(
             regs,
         ),
         *bump_store_value(regs),
-        "RVTEST_TSBI_GOTO_UMODE",
     ]
+    if umode:
+        lines.append("RVTEST_TSBI_GOTO_UMODE")
 
     results: list[tuple[str, int]] = []
 
@@ -181,7 +192,8 @@ def _umode_case(
         lines.extend(asm)
         results.append((label, check_reg))
 
-    lines.append("RVTEST_TSBI_GOTO_SMODE")
+    if umode:
+        lines.append("RVTEST_TSBI_GOTO_SMODE")
     lines.extend(
         deferred_sigupds(
             test_data,
@@ -197,7 +209,7 @@ def _mode_block(
     mode: SvMode,
     regs: SvukteRegs,
 ) -> list[str]:
-    """Emit every U-mode case for one translation mode."""
+    """Emit the access cases for one translation mode."""
     lines = [
         (f"# ---- {mode.name}: U-mode accesses qualified by senvcfg.UKTE ----"),
         *enable_s_stage(mode),
@@ -246,18 +258,21 @@ def _mode_block(
         )
 
         for case in cases:
-            lines.extend(
-                _umode_case(
-                    test_data,
-                    mode,
-                    regs,
-                    va,
-                    case,
-                )
-            )
+            lines.extend(_access_case(test_data, mode, regs, va, case, umode=True))
 
     lines.extend(
         [
+            "",
+            "# S-mode accesses to a permissive supervisor mapping.",
+            *s_stage_pte(mode, "rvtest_data_1", PTE_SUPERVISOR_RWX, mode.va_data_super),
+            *_access_case(
+                test_data,
+                mode,
+                regs,
+                mode.va_data_super,
+                _Case("smode_ukte_set_mapped_high", True, _SUPERVISOR_MAPPED_HIGH),
+                umode=False,
+            ),
             "",
             *disable_translation(),
         ]
@@ -277,7 +292,7 @@ def _mode_block(
     extra_defines=["#define BOOT_TO_SMODE"],
 )
 def make_svuktes(test_data: TestData) -> list[TestChunk]:
-    """Generate SvukteS U-mode tests for every supported RV64 mode."""
+    """Generate SvukteS U-mode and S-mode tests for every supported RV64 paging mode."""
     tc = test_data.begin_test_chunk()
     regs = allocate_regs(test_data)
 

@@ -14,30 +14,30 @@ covergroup SvukteH_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include  "general/RISCV_coverage_standard_coverpoints.svh"
 
-    ukte_set: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "senvcfg", "ukte") {
+    ukte_set: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "ukte") {
         bins set = {1};
     }
-    ukte_not_set: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "senvcfg", "ukte") {
+    ukte_not_set: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "ukte") {
         bins not_set = {0};
     }
 
-    hukte_set: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "hstatus", "hukte") {
+    hukte_set: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "hukte") {
         bins set = {1};
     }
-    hukte_not_set: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "hstatus", "hukte") {
+    hukte_not_set: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "hukte") {
         bins not_set = {0};
     }
 
     // hstatus.SPVP selects the effective privilege of hlv/hlvx/hsv: VU when clear, VS when set.
-    spvp_vu: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "hstatus", "spvp") {
+    spvp_vu: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "spvp") {
         bins eff_vu = {0};
     }
-    spvp_vs: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "hstatus", "spvp") {
+    spvp_vs: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "spvp") {
         bins eff_vs = {1};
     }
 
     // hstatus.HU permits hlv/hlvx/hsv to execute in U-mode.
-    hu_set: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "hstatus", "hu") {
+    hu_set: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "hu") {
         bins set = {1};
     }
 
@@ -57,6 +57,9 @@ covergroup SvukteH_cg with function sample(ins_t ins);
     guest_write_insn: coverpoint ins.current.insn {
         wildcard bins hsv_w = {HSV_W};
     }
+    guest_access_insn: coverpoint ins.current.insn {
+        wildcard bins explicit_guest_access = {HLV_W, HLVX_WU, HSV_W};
+    }
     no_trap: coverpoint ins.current.trap {
         bins success = {0};
     }
@@ -74,7 +77,7 @@ covergroup SvukteH_cg with function sample(ins_t ins);
     }
 
     // With V=1, or for the guest accesses made by hlv/hlvx/hsv, vsatp is the active satp register.
-    vsatp_not_bare: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vsatp", "mode") {
+    vsatp_not_bare: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode") {
         // At least one of these should always be active, as Svukte requires Sv39.
         `ifdef SV39_SUPPORTED
             bins sv39 = {4'b1000};
@@ -87,13 +90,13 @@ covergroup SvukteH_cg with function sample(ins_t ins);
         `endif
     }
 
-    ins_page_fault: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "scause", "code") {
+    ins_page_fault: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code") {
         bins ins_page_fault = {INSTRUCTION_PAGE_FAULT} iff (ins.current.trap);
     }
-    load_page_fault: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "scause", "code") {
+    load_page_fault: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code") {
         bins load_page_fault = {LOAD_PAGE_FAULT} iff (ins.current.trap);
     }
-    store_page_fault: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "scause", "code") {
+    store_page_fault: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code") {
         bins store_amo_page_fault = {STORE_AMO_PAGE_FAULT} iff (ins.current.trap);
     }
 
@@ -103,7 +106,7 @@ covergroup SvukteH_cg with function sample(ins_t ins);
     no_va_high_bit_i: coverpoint ins.current.virt_adr_i[63] {
         bins high = {1'b0};
     }
-    fault_va_high_bit_i: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "stval", "stval")[63] {
+    fault_va_high_bit_i: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_STVAL) >> 63) {
         bins high = {1'b1};
     }
     va_high_bit_d: coverpoint ins.current.virt_adr_d[63] {
@@ -142,19 +145,19 @@ covergroup SvukteH_cg with function sample(ins_t ins);
     cp_svukte_qualified_vu_write_fault: cross ukte_set, priv_mode_vu, vsatp_not_bare, va_high_bit_d, write_acc, store_page_fault;
 
     // -----------------------------------------------------------------------
-    // Non-Svukte-Qualified Accesses
+    // Accesses not rejected by Svukte
     // -----------------------------------------------------------------------
 
-    cp_not_svukte_qualified_hs_disabled: cross ukte_not_set, priv_mode_hs, spvp_vu, vsatp_not_bare, va_high_bit_d,    pte_permissive_d, rw_acc;
-    cp_not_svukte_qualified_hs_addr:     cross ukte_set,     priv_mode_hs, spvp_vu, vsatp_not_bare, no_va_high_bit_d, pte_permissive_d, rw_acc;
-    // Effective privilege VS is never qualified, so the leaf PTE here is a supervisor page.
-    cp_not_svukte_qualified_hs_eff_vs:   cross ukte_set,     priv_mode_hs, spvp_vs, vsatp_not_bare, va_high_bit_d,                      rw_acc;
+    cp_not_svukte_qualified_hs_disabled: cross ukte_not_set, priv_mode_hs, spvp_vu, vsatp_not_bare, va_high_bit_d,    pte_permissive_d, guest_access_insn, rw_acc, no_trap;
+    cp_not_svukte_qualified_hs_addr:     cross ukte_set,     priv_mode_hs, spvp_vu, vsatp_not_bare, no_va_high_bit_d, pte_permissive_d, guest_access_insn, rw_acc, no_trap;
+    // Effective privilege VS is never qualified, so the test maps a supervisor page.
+    cp_not_svukte_qualified_hs_eff_vs:   cross ukte_set,     priv_mode_hs, spvp_vs, vsatp_not_bare, va_high_bit_d,                      guest_access_insn, rw_acc, no_trap;
 
-    cp_not_svukte_qualified_hukte_clear: cross hukte_not_set, ukte_set, priv_mode_u, hu_set, spvp_vu, vsatp_not_bare, va_high_bit_d,    pte_permissive_d, rw_acc;
-    cp_not_svukte_qualified_hukte_addr:  cross hukte_set,     priv_mode_u, hu_set,   spvp_vu, vsatp_not_bare,         no_va_high_bit_d, pte_permissive_d, rw_acc;
+    cp_not_svukte_qualified_hukte_clear: cross hukte_not_set, ukte_set, priv_mode_u, hu_set, spvp_vu, vsatp_not_bare, va_high_bit_d,    pte_permissive_d, guest_access_insn, rw_acc, no_trap;
+    cp_not_svukte_qualified_hukte_addr:  cross hukte_set,     priv_mode_u, hu_set,   spvp_vu, vsatp_not_bare,         no_va_high_bit_d, pte_permissive_d, guest_access_insn, rw_acc, no_trap;
 
-    cp_not_svukte_qualified_vu_disabled:   cross ukte_not_set, priv_mode_vu, vsatp_not_bare, va_high_bit_d,    pte_permissive_d, rw_acc;
-    cp_not_svukte_qualified_vu_addr:       cross ukte_set,     priv_mode_vu, vsatp_not_bare, no_va_high_bit_d, pte_permissive_d, rw_acc;
+    cp_not_svukte_qualified_vu_disabled:   cross ukte_not_set, priv_mode_vu, vsatp_not_bare, va_high_bit_d,    pte_permissive_d, rw_acc, no_trap;
+    cp_not_svukte_qualified_vu_addr:       cross ukte_set,     priv_mode_vu, vsatp_not_bare, no_va_high_bit_d, pte_permissive_d, rw_acc, no_trap;
     cp_not_svukte_qualified_vu_disabled_i: cross ukte_not_set, priv_mode_vu, vsatp_not_bare, va_high_bit_i,    pte_permissive_i, exec_acc, no_trap;
     cp_not_svukte_qualified_vu_addr_i:     cross ukte_set,     priv_mode_vu, vsatp_not_bare, no_va_high_bit_i, pte_permissive_i, exec_acc, no_trap;
 

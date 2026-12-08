@@ -17,7 +17,9 @@ from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig, add_instruction_formatter
 
 fvmvfs_config = InstructionTypeConfig(
-    instruction_class=["vector_fp"], required_params={"fd", "vs2"}, vector_data=VectorTypeConfig(scalar_regs={"vs2"})
+    instruction_class=["vector_fp"],
+    required_params={"fd", "vs2"},
+    vector_data=VectorTypeConfig(scalar_regs={"vs2"}, maskable=False, require_zero_vstart=True),
 )
 
 
@@ -55,7 +57,7 @@ def format_fvmvfs_type(
 
     check = [write_sigupd(params.fd, test_data, "float")]
 
-    handle_parameter_exclusions(params.lmul, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
     # These moves do not need frm to be set or fflags checked
 
     return (setup, test, check)

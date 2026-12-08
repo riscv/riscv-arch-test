@@ -23,10 +23,12 @@ from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig, add_instruction_formatter
 
 fvmvvf_config = InstructionTypeConfig(
-    instruction_class=["vector_fp"], required_params={"vd", "fs1"}, vector_data=VectorTypeConfig()
+    instruction_class=["vector_fp"], required_params={"vd", "fs1"}, vector_data=VectorTypeConfig(maskable=False)
 )
 fvmvsf_config = InstructionTypeConfig(
-    instruction_class=["vector_fp"], required_params={"vd", "fs1"}, vector_data=VectorTypeConfig(scalar_regs={"vd"})
+    instruction_class=["vector_fp"],
+    required_params={"vd", "fs1"},
+    vector_data=VectorTypeConfig(scalar_regs={"vd"}, maskable=False, require_zero_vstart=True),
 )
 
 
@@ -101,7 +103,7 @@ def format_fvmvvf_like_type(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
     handle_vector_fp(setup, check, params.csr_frm_val, test_data)
 
     return (setup, test, check)

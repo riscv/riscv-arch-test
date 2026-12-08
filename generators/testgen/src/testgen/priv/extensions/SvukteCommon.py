@@ -14,6 +14,8 @@ from dataclasses import dataclass
 
 from testgen.asm.helpers import write_sigupd
 from testgen.data.state import TestData
+from testgen.priv.extensions.sv.page_tables import SvMode as TranslationMode
+from testgen.priv.extensions.sv.page_tables import write_pte
 
 SENTINEL = 0xDEADBEEF
 
@@ -229,15 +231,24 @@ def s_stage_pte(
 
 
 def vs_stage_pte(
-    mode: SvMode,
+    mode: TranslationMode,
     pa_label: str,
     perms: str,
     va: int,
     *,
+    regs: tuple[int, int, int],
     fence: bool = True,
 ) -> list[str]:
     """Map `va` to `pa_label` in the VS-stage page table."""
-    lines = [(f"SUPERPAGE_VS_PTE_SETUP({mode.name}, {pa_label}, ({perms}), {hex(va)}, {mode.level_macro})")]
+    lines = write_pte(
+        mode,
+        level=mode.levels - 1,
+        flags=perms,
+        virtual_address=hex(va),
+        physical_address=pa_label,
+        regs=regs,
+        superpage=True,
+    )
 
     if fence:
         lines.extend(["hfence.vvma", "RVTEST_FENCEI"])

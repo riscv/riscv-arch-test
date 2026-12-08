@@ -17,8 +17,11 @@ from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig, add_instruction_formatter
 
-xv_config = InstructionTypeConfig(required_params={"rd", "vs2"}, vector_data=VectorTypeConfig())
-vmvxs_config = InstructionTypeConfig(required_params={"rd", "vs2"}, vector_data=VectorTypeConfig(scalar_regs={"vs2"}))
+xv_config = InstructionTypeConfig(required_params={"rd", "vs2"}, vector_data=VectorTypeConfig(require_zero_vstart=True))
+vmvxs_config = InstructionTypeConfig(
+    required_params={"rd", "vs2"},
+    vector_data=VectorTypeConfig(scalar_regs={"vs2"}, maskable=False, require_zero_vstart=True),
+)
 
 
 @add_instruction_formatter("XV", xv_config)
@@ -80,6 +83,6 @@ def format_xv_like_type(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
 
     return (setup, test, check)

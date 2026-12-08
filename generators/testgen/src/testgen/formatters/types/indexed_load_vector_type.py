@@ -8,8 +8,8 @@
 
 from testgen.asm.vector_helpers import (
     VectorLoad,
-    get_lmul_flag,
     handle_parameter_exclusions,
+    index_register_safety,
     load_test_vtype,
     load_vec_regs,
     prep_mask_v,
@@ -22,27 +22,27 @@ from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig,
 from testgen.instructions.vector import parse_vector_instruction_info
 
 vlux_config = InstructionTypeConfig(
-    required_params={"vd", "rs1", "vs2"}, instruction_class=["load", "indexed"], vector_data=VectorTypeConfig()
+    required_params={"vd", "rs1", "vs2"},
+    instruction_class=["load", "indexed"],
+    vector_data=VectorTypeConfig(index_register="vs2"),
 )
 
 vlox_config = InstructionTypeConfig(
-    required_params={"vd", "rs1", "vs2"}, instruction_class=["load", "indexed"], vector_data=VectorTypeConfig()
+    required_params={"vd", "rs1", "vs2"},
+    instruction_class=["load", "indexed"],
+    vector_data=VectorTypeConfig(index_register="vs2"),
 )
 
 vluxseg_config = InstructionTypeConfig(
     required_params={"vd", "rs1", "vs2"},
-    instruction_class=["load", "indexed", "segmented"],
-    vector_data=VectorTypeConfig(
-        overlap_constraints={("vd", "vs2")},
-    ),
+    instruction_class=["load", "indexed"],
+    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")}, index_register="vs2", segmented_regs={"vd"}),
 )
 
 vloxseg_config = InstructionTypeConfig(
     required_params={"vd", "rs1", "vs2"},
-    instruction_class=["load", "indexed", "segmented"],
-    vector_data=VectorTypeConfig(
-        overlap_constraints={("vd", "vs2")},
-    ),
+    instruction_class=["load", "indexed"],
+    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")}, index_register="vs2", segmented_regs={"vd"}),
 )
 
 
@@ -94,9 +94,12 @@ def format_vlxseg_like_type(
     assert params.lmul is not None, f"lmul must be provided for {instr_type}-type instructions"
     assert test_data.test_chunk is not None, f"format_{instr_type.lower()}_type must be used with an active TestChunk"
 
+    if params.rs1val_pointer != "RVMODEL_ACCESS_FAULT_ADDRESS_LOAD":
+        test_data.test_chunk.vector_labels.append(
+            (params.rs1val_pointer, *test_data.vector_labels[params.rs1val_pointer])
+        )
     test_data.test_chunk.vector_labels.extend(
         [
-            (params.rs1val_pointer, *test_data.vector_labels[params.rs1val_pointer]),
             (params.vs2_val_pointer, *test_data.vector_labels[params.vs2_val_pointer]),
             (params.vd_val_pointer, *test_data.vector_labels[params.vd_val_pointer]),
         ]
@@ -127,30 +130,7 @@ def format_vlxseg_like_type(
 
     # Ensure that the data in vs2 is within the range [0, 2*vlmax) and sew-aligned
     if not params.ignore_vector_safety:
-        setup.extend(
-            [
-                "# Ensure that the data in vs2 is within the range [0, 2*vlmax) and sew-aligned",
-                f"vsetvli x{params.temp_reg}, x0, e{params.sew}, m{get_lmul_flag(params.lmul)}, ta, ma",
-                f"add x{params.temp_reg}, x{params.temp_reg}, x{params.temp_reg}",
-            ]
-        )
-        if params.vl == "vlmax":
-            temp_reg2 = test_data.int_regs.get_register(exclude_regs=[0])
-            setup.append(f"vsetvli x{temp_reg2}, x0, e{index_eew}, m{get_lmul_flag(index_emul)}, tu, mu")
-            test_data.int_regs.return_register(temp_reg2)
-        elif params.vl == "random":
-            setup.append(f"vsetvli x0, {random_vl_reg}, e{index_eew}, m{get_lmul_flag(index_emul)}, tu, mu")
-        else:
-            assert isinstance(params.vl, int)
-            setup.append(f"vsetivli x0, {params.vl}, e{index_eew}, m{get_lmul_flag(index_emul)}, tu, mu")
-        # Construct a factor that masks off the correct bits to align load to the SEW
-        sew_alignment_factor = -params.sew // 8
-        setup.extend(
-            [
-                f"vremu.vx v{params.vs2}, v{params.vs2}, x{params.temp_reg}",
-                f"vand.vi v{params.vs2}, v{params.vs2}, {sew_alignment_factor}",
-            ]
-        )
+        setup.extend(index_register_safety(params.vs2, index_eew, segments, random_vl_reg, test_data, params))
 
     setup.append(f"LA (x{params.rs1}, {params.rs1val_pointer})")
     setup.append(load_test_vtype(params, random_vl_reg))
@@ -173,6 +153,6 @@ def format_vlxseg_like_type(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, setup, check, encoded_eew=info.index_eew, index_eew=info.index_eew)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
 
     return (setup, test, check)

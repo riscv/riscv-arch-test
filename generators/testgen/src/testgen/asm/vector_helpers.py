@@ -14,7 +14,7 @@ from typing import Literal
 from testgen.asm.helpers import write_sigupd
 from testgen.constants import INDENT, VLEN_MAX
 from testgen.data.params import InstructionParams, PresetMask
-from testgen.data.random import random_int
+from testgen.data.random import random_int, random_range
 from testgen.data.state import TestData
 
 
@@ -377,7 +377,7 @@ def prep_mask_v(
     test_data: TestData,
     params: InstructionParams,
     *,
-    clobber_vd: bool = False,
+    clobber_reg: int | None = None,
     vd_v0: bool = False,
 ) -> list[str]:
     """
@@ -390,7 +390,7 @@ def prep_mask_v(
         params: Gives access to lmul for VLMAX calculation
 
     Optional Args:
-        clobber_vd: When there are not enough registers, this gives the option to use vd as an lmul-aligned temp register.
+        clobber_reg: When there are not enough registers, clobber this LMUL-aligned register group
         vd_v0: When vd = v0, v0 is already taken from the register file, so when this flag is active, we overwrite the value in
             v0 and do not claim it from the register file.
     """
@@ -401,21 +401,20 @@ def prep_mask_v(
         test_data.vec_regs.consume_registers([0])  # Ensure that we can actually use the mask register
 
     # We need an lmul aligned register for vid.v
-    clobbered_vd = False
+    did_clobber = False
     try:
         vtmp = test_data.vec_regs.get_register(lmul=int(max(params.lmul, 1)))
     except ValueError:
-        if clobber_vd:
-            assert params.vd is not None, "vd is required for all vector operations"
+        if clobber_reg is not None:
             alignment = int(max(params.lmul, 1))
-            if params.vd % alignment == 0:
-                vtmp = params.vd
-                clobbered_vd = True
+            if clobber_reg % alignment == 0:
+                vtmp = clobber_reg
+                did_clobber = True
             else:
                 raise ValueError("Not Enough Free Registers to Allocate LMUL-Aligned vtmp For Mask Calculation")
         else:
             raise ValueError(
-                "Not Enough Free Registers to Allocate LMUL-Aligned vtmp For Mask Calculation. Try passing clobber_vd=True"
+                "Not Enough Free Registers to Allocate LMUL-Aligned vtmp For Mask Calculation. Try passing a register to clobber_reg"
             )
 
     lines: list[str] = []
@@ -465,7 +464,7 @@ def prep_mask_v(
         assert test_data.test_chunk is not None, "Test chunk must be set to prepare mask asm"
         test_data.test_chunk.vector_labels.append((mask_val, *test_data.vector_labels[mask_val]))
 
-    if not clobbered_vd:
+    if not did_clobber:
         test_data.vec_regs.return_register(vtmp)
 
     return lines
@@ -480,22 +479,6 @@ def load_vxrm(vxrm: str) -> list[str]:
         f"# Clear vxrm and vcsr, then set vxrm = {vxrm}",
         "csrci vcsr, 0x6",
         f"csrsi vcsr, {vxrm_set_map[vxrm]}",
-    ]
-
-
-def write_sigupd_vxsat(test_data: TestData) -> list[str]:
-    assert test_data.test_chunk is not None, "No active test chunk — call begin_test_chunk() first"
-
-    test_data.test_chunk.sigupd_count += 1
-
-    sig_reg = test_data.int_regs.sig_reg
-    link_reg = test_data.int_regs.link_reg
-    temp_reg = test_data.int_regs.temp_reg
-    label = test_data.current_testcase_label
-
-    return [
-        "# Run SIGUPD to see if vxsat was correctly set",
-        f"RVTEST_SIGUPD_VXSAT(x{sig_reg}, x{link_reg}, x{temp_reg}, {label}, {label}_str)",
     ]
 
 
@@ -697,35 +680,22 @@ def load_vec_regs(regs: list[VectorLoad], params: InstructionParams, test_data: 
 
 def handle_parameter_exclusions(
     lmul: float,
+    sew: int,
     setup: list[str],
     check: list[str],
     *,
-    encoded_eew: int | None = None,
-    index_eew: int | None = None,
     min_vlen: int | None = None,
 ) -> None:
     """
     Modifies setup and check in place to ensure that the test is only run if the test is supported by the core. This
-    includes, but is not limited to parameters defining support of fractional LMUL, maximum indew EEWs, minimum SEWs,
-    and ELEN.
+    includes parameters defining support of fractional LMUL and minimum required VLEN.
     """
 
     parameters_needed: list[str] = []
 
-    match lmul:
-        case 0.5:
-            parameters_needed.append("defined(TEST_LMULf2_SUPPORTED)")
-        case 0.25:
-            parameters_needed.append("defined(TEST_LMULf4_SUPPORTED)")
-        case 0.125:
-            parameters_needed.append("defined(TEST_LMULf8_SUPPORTED)")
-
-    if encoded_eew is not None:
-        parameters_needed.append(f"(UDB_ELEN >= {encoded_eew})")
-        parameters_needed.append(f"(UDB_SEW_MIN <= {encoded_eew})")
-
-    if index_eew is not None:
-        parameters_needed.append(f"(MAXINDEXEEW >= {index_eew})")
+    if lmul < 1:
+        required_sew = int(sew / lmul)
+        parameters_needed.append(f"(UDB_ELEN >= {required_sew})")
 
     if min_vlen is not None and min_vlen > 32:
         parameters_needed.append(f"defined (ZVL{min_vlen}B_SUPPORTED)")
@@ -776,3 +746,190 @@ def handle_vector_fp(setup: list[str], check: list[str], frm_val: int, test_data
             break
     else:
         check.insert(0, "fsrmi 0x0")
+
+
+def prep_vstart(
+    test_data: TestData,
+    params: InstructionParams,
+    vstart_val: Literal["one", "vlmaxm1", "vlmaxd2", "random", "vstart_gt_vl"],
+    is_mask_ls: bool,
+    eew_override: int | None,
+    lmul_override: float | None,
+) -> list[str]:
+    """
+    Prepares vl and vstart for the given value. For vstart_val in {one, vlmaxm1, vlmaxd2, random}, vstart
+    will be less than the resulting vl. For vstart_val = vstart_gt_vl, it generates vstart and vl such that
+    0 < vl < vstart < vlmax.
+
+    Optional Args:
+        is_mask_ls: Flag for mask load/stores. These use units of bytes for vstart while vl is in bits
+        eew_override: Used when vstart and vl are calculated using a different EEW
+    """
+
+    assert params.lmul is not None, "LMUL must be provided for vector tests"
+    assert params.sew is not None, "SEW must be provided for vector tests"
+
+    eew = eew_override if eew_override is not None else params.sew
+    lmul = lmul_override if lmul_override is not None else params.lmul
+
+    vstart_reg, vlmax_reg = test_data.int_regs.get_registers(2, exclude_regs=[0])
+    lines = [
+        f"# Load vstart={vstart_val}",
+        f"vsetvli x{vlmax_reg}, x0, e{eew}, m{get_lmul_flag(lmul)}, ta, ma",
+    ]
+
+    if is_mask_ls:
+        temp_reg = test_data.int_regs.get_register(exclude_regs=[0])
+        lines.extend(
+            [
+                "# Perform Ceiling Division By 8 because mask load/store has vstart in units of bytes",
+                f"andi x{temp_reg}, x{vlmax_reg}, 0x7",
+                f"snez x{temp_reg}, x{temp_reg}",
+                f"srli x{vlmax_reg}, x{vlmax_reg}, 3",
+                f"or x{vlmax_reg}, x{vlmax_reg}, x{temp_reg}",
+            ]
+        )
+        test_data.int_regs.return_register(temp_reg)
+
+    match vstart_val:
+        case "one":
+            lines.append(f"LI (x{vstart_reg}, 1)")
+        case "vlmaxm1":
+            lines.extend(
+                [
+                    f"addi x{vstart_reg}, x{vlmax_reg}, -1",
+                ]
+            )
+        case "vlmaxd2":
+            lines.extend(
+                [
+                    f"srli x{vstart_reg}, x{vlmax_reg}, 1",
+                ]
+            )
+        case "random":
+            temp_reg = test_data.int_regs.get_register(exclude_regs=[0])
+
+            lines.extend(
+                [
+                    f"LI (x{vstart_reg}, {random_range(0, VLEN_MAX - 3)})",
+                    "#ifdef M_SUPPORTED",
+                    f"{INDENT}# On cores with M, using remu to give legal vstart values is more uniformly random",
+                    f"{INDENT}.option push",
+                    f"{INDENT}.option arch, +m",
+                    f"{INDENT}addi x{vlmax_reg}, x{vlmax_reg}, -4",
+                    f"{INDENT}bgt x{vlmax_reg}, x0, 1f",
+                    f"{INDENT}addi x{vstart_reg}, x{vlmax_reg}, 3  # if vlmax is too low, default to vlmax-1",
+                    f"{INDENT}j 2f",
+                    "1:",
+                    f"{INDENT}remu x{vstart_reg}, x{vstart_reg}, x{vlmax_reg}",
+                    f"{INDENT}addi x{vstart_reg}, x{vstart_reg}, 2",
+                    f"{INDENT}# Check if the generated vstart is equal to vlmax/2",
+                    f"{INDENT}addi x{vlmax_reg}, x{vlmax_reg}, 4",
+                    f"{INDENT}srli x{vlmax_reg}, x{vlmax_reg}, 1",
+                    f"{INDENT}blt x{vstart_reg}, x{vlmax_reg}, 2f",
+                    f"{INDENT}addi x{vstart_reg}, x{vstart_reg}, 1",
+                    "2:",
+                    f"{INDENT}.option pop",
+                    "#else",
+                    f"{INDENT}addi x{vlmax_reg}, x{vlmax_reg}, -1",
+                    f"{INDENT}and x{vstart_reg}, x{vstart_reg}, x{vlmax_reg}",
+                    f"{INDENT}# Ensure that we have an interesting value for vstart",
+                    f"{INDENT}LI (x{temp_reg}, 2)",
+                    f"{INDENT}bge x{vstart_reg}, x{temp_reg}, 1f",
+                    f"{INDENT}addi x{vstart_reg}, x{vstart_reg}, 2",
+                    "1:",
+                    f"{INDENT}# Avoid vlmax/2",
+                    f"{INDENT}addi x{temp_reg}, x{vlmax_reg}, 1",
+                    f"{INDENT}srli x{temp_reg}, x{temp_reg}, 1",
+                    f"{INDENT}bne x{temp_reg}, x{vstart_reg}, 2f",
+                    f"{INDENT}addi x{vstart_reg}, x{vstart_reg}, 1",
+                    "2:",
+                    f"{INDENT}# Clamp to vlmax-2 and zero",
+                    f"{INDENT}addi x{temp_reg}, x{vlmax_reg}, -1",
+                    f"{INDENT}ble x{vstart_reg}, x{temp_reg}, 3f",
+                    f"{INDENT}add x{vstart_reg}, x{temp_reg}, x0",
+                    "3:",
+                    f"{INDENT}and x{vstart_reg}, x{vstart_reg}, x{vlmax_reg}",
+                    "#endif",
+                ]
+            )
+
+            test_data.int_regs.return_register(temp_reg)
+        case "vstart_gt_vl":
+            # Prepare a vstart and vl such that 0 < vl < vstart < vlmax
+            vl_reg = test_data.int_regs.get_register(exclude_regs=[0])
+            # Ensure that these differ in the last bit and are at least 1. Also, ensure that rand_vl will be
+            # non-zero mod vlmax (provided vlmax > 2, which is a requirement for the bounds we want)
+            rand_vstart = random_range(1, VLEN_MAX - 1) | 1
+            rand_vl = (random_range(2, VLEN_MAX - 1) & ~1) | 2
+            lines.extend(
+                [
+                    "# Load random values for vl and vstart, and get their remainder mod vlmax",
+                    f"addi x{vlmax_reg}, x{vlmax_reg}, -1",
+                    f"LI (x{vstart_reg}, {rand_vstart})",
+                    f"and x{vstart_reg}, x{vstart_reg}, x{vlmax_reg}",
+                    f"LI (x{vl_reg}, {rand_vl})",
+                    f"and x{vl_reg}, x{vl_reg}, x{vlmax_reg}",
+                    "# Set vl < vstart",
+                    f"bgt x{vstart_reg}, x{vl_reg}, 1f",
+                    f"add x{vlmax_reg}, x{vstart_reg}, x0",
+                    f"add x{vstart_reg}, x{vl_reg}, x0",
+                    f"add x{vl_reg}, x{vlmax_reg}, x0",
+                    "1:",
+                    reload_vtype(params, f"x{vl_reg}"),
+                ]
+            )
+            test_data.int_regs.return_register(vl_reg)
+
+    if (eew_override or lmul_override) and vstart_val != "vstart_gt_vl":
+        lines.append(reload_vtype(params, "x0"))
+
+    lines.append(f"csrw vstart, x{vstart_reg}")
+    test_data.int_regs.return_registers([vstart_reg, vlmax_reg])
+
+    return lines
+
+
+def index_register_safety(
+    index_reg: int,
+    index_eew: int,
+    segments: int,
+    random_vl_reg: str,
+    test_data: TestData,
+    params: InstructionParams,
+    align_indices: bool = True,
+) -> list[str]:
+    assert params.lmul is not None, "LMUL must be set for vector instructions"
+    assert params.sew is not None, "SEW must be set for vector instructions"
+
+    lines = [
+        "# Ensure that the data in vs2 is within the range [0, 2*vlmax) and sew-aligned",
+        f"vsetvli x{params.temp_reg}, x0, e{params.sew}, m{get_lmul_flag(params.lmul)}, ta, ma",
+        f"add x{params.temp_reg}, x{params.temp_reg}, x{params.temp_reg}",
+    ]
+
+    index_emul = params.lmul * index_eew / params.sew
+    if params.vl == "vlmax":
+        temp_reg2 = test_data.int_regs.get_register(exclude_regs=[0])
+        lines.append(f"vsetvli x{temp_reg2}, x0, e{index_eew}, m{get_lmul_flag(index_emul)}, tu, mu")
+        test_data.int_regs.return_register(temp_reg2)
+    elif params.vl == "random":
+        lines.append(f"vsetvli x0, {random_vl_reg}, e{index_eew}, m{get_lmul_flag(index_emul)}, tu, mu")
+    else:
+        assert isinstance(params.vl, int)
+        lines.append(f"vsetivli x0, {params.vl}, e{index_eew}, m{get_lmul_flag(index_emul)}, tu, mu")
+
+    # Construct a factor that shifts an index so that the correct alignment is read
+    # This will not overflow the specified space as the vlmax calculation implicitly
+    # takes into account SEW
+    index_alignment_factor = params.sew // 8 * segments
+    # Turn this into a bit shift for the nearest power of 2
+    index_alignment_shift = index_alignment_factor.bit_length() - 1
+    if 2**index_alignment_shift < index_alignment_factor:
+        index_alignment_shift += 1
+
+    lines.append(f"vremu.vx v{index_reg}, v{index_reg}, x{params.temp_reg}")
+    if align_indices:
+        lines.append(f"vsll.vi v{index_reg}, v{index_reg}, {index_alignment_shift}")
+
+    return lines

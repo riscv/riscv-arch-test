@@ -207,7 +207,7 @@ def _make_mprv_chunk(test_data: TestData, mode: Mode, part: int, amode: str = "n
             )
     chunk.section_header = comment_banner(
         f"{mode.suite} cp_mprv{suffix}_jalr, cp_mprv{suffix}_lw and cp_mprv{suffix}_sw",
-        f"{{jalr, sw, lw}} from M mode with mstatus.MPRV = {{0, 1}} and MPP = {mode.letter}, "
+        f"{{jalr, sw, lw}} from M-mode with mstatus.MPRV = {{0, 1}} and MPP = {mode.letter}, "
         f"{amode.upper()} region on entry {entry}, L = {{0, 1}}, XWR = {xwr}.",
     )
     chunk.code.extend(body)

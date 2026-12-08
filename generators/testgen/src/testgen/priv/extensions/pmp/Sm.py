@@ -305,7 +305,7 @@ def _make_a_tor_zero_chunk(test_data: TestData) -> TestChunk:
 
 
 def _make_l_access_all_chunk(test_data: TestData, amode: str = "napot") -> TestChunk:
-    """L = 0 never restricts M mode. The TOR twin walks entries 13..1, each bounded below by the
+    """L = 0 never restricts M-mode. The TOR twin walks entries 13..1, each bounded below by the
     preceding pmpaddr; entries that would reach the background entry are compiled out."""
     tor = amode == "tor"
     chunk = test_data.begin_test_chunk("Sm_cfg_L_access_all" + ("_tor" if tor else ""))

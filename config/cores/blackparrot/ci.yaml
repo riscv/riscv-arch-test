@@ -11,6 +11,9 @@ exclude_extensions:
   # 17a2c059 widened their types, but writes still go through the 48-bit compress_mcounter_s,
   # bp_common/src/include/bp_common_rv64_csr_defines.svh#L1000-L1001
   - Sm_mcsr_cntr
+  # The CLINT ignores mtime writes, so time does not show them:
+  # bp_me/src/v/dev/bp_me_clint_slice.sv#L128
+  - Sm_Zicntr_mtime
   # stval keeps only the 39-bit virtual address width, sign-extended, so a non-canonical address is
   # reported as a canonical one: bp_be/src/include/bp_be_defines.svh#L137
   # (https://github.com/black-parrot/black-parrot/pull/1355)

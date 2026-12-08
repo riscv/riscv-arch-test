@@ -38,14 +38,13 @@ CSR_GUARDS = {
     **{f"{level}stateen{n}h": "__riscv_xlen == 32" for level in "mh" for n in range(4)},
 }
 
-# TODO: Walk and check these bits everywhere once Sail models Smaia/Ssaia, Smctr, Sscsrind and Zcmt.
+# TODO: Walk and check these bits everywhere once Sail models Smaia/Ssaia, Smctr and Zcmt.
 # Where the DUT implements the extension, the walks skip the bit, so its coverage reports missing, and
 # hstateen0 readbacks do not check it. Without the extension, the bit is walked and checked as read-only zero.
 STATEEN0_SAIL_GAP_BITS = [
     (1 << 2, "defined(ZCMT_SUPPORTED)"),  # JVT
     (1 << 54, "defined(SSCTR_SUPPORTED)"),  # CTR
     (0b11 << 58, "defined(SSAIA_SUPPORTED)"),  # IMSIC, AIA
-    (1 << 60, "defined(SSCSRIND_SUPPORTED)"),  # CSRIND
 ]
 
 
@@ -115,8 +114,10 @@ FEATURES = {
     "csrind": StateenFeature(
         "MSTATEEN0_CSRIND",
         "MSTATEEN0H_CSRIND",
-        csrs=("siselect", "sireg", "sireg2", "sireg3", "sireg4", "sireg5", "sireg6"),
-        h_csrs=("vsiselect", "vsireg", "vsireg2", "vsireg3", "vsireg4", "vsireg5", "vsireg6"),
+        # TODO: Add sireg* and vsireg*. An access while siselect or vsiselect holds an unimplemented value is
+        # UNSPECIFIED, so first set them to an implemented value.
+        csrs=("siselect",),  # "sireg", "sireg2", "sireg3", "sireg4", "sireg5", "sireg6"
+        h_csrs=("vsiselect",),  # "vsireg", "vsireg2", "vsireg3", "vsireg4", "vsireg5", "vsireg6"
         guard="defined(SSCSRIND_SUPPORTED)",
     ),
     "ctr": StateenFeature(

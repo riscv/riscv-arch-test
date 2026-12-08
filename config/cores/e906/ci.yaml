@@ -42,6 +42,7 @@ exclude_extensions:
   - Sm_csr_ro
   - Sm_F
   - Sm_inst
+  - Sm_xret
   # LR raises the store causes 6 and 7 for a misaligned or faulting access instead of 4 and 5
   # (lsu/rtl/pa_lsu_ag.v#L1501).
   - Exceptions_Zalrsc
@@ -58,9 +59,6 @@ exclude_extensions:
   # not exclude excepting instructions. Sm_Zicntr also hits the mcause alias above.
   - Sm_Zicntr
   - U_Zicntr
-  # mret leaves mstatus.MPRV set when MPP is U, as privileged 1.11 allows; Sail 0.16 clears it regardless
-  # (https://github.com/riscv/sail-riscv/issues/2075). Drop this once ACT pins a Sail release with sail-riscv#2096.
-  - Sm_xret
 
 apt_packages: "autoconf flex bison help2man libfl-dev ccache patch"
 install_script: ".github/scripts/install-e906.sh"

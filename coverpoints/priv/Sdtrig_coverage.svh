@@ -96,8 +96,13 @@ endgroup
 // nothing fired; 2 = with mte = 1 the trigger fired on it (mepc = tdata2); 0 = anything else
 function automatic logic [1:0] sdtrig_tcontrol_exec_outcome(ins_t ins);
     logic mte = get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_TCONTROL, "mte")[0];
-    if (sdtrig_exec_fired(ins) && ins.current.csr[CSR_MEPC] == ins.current.csr[CSR_TDATA2]) return mte ? 2'd2 : 2'd0;
-    if (ins.current.insn == 32'h00208033 && ins.current.pc_rdata == ins.current.csr[CSR_TDATA2]) return mte ? 2'd0 : 2'd1;
+    if (sdtrig_exec_fired(ins) &&
+        get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MEPC) ==
+        get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA2))
+        return mte ? 2'd2 : 2'd0;
+    if (ins.current.insn == 32'h00208033 &&
+        ins.current.pc_rdata == get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA2))
+        return mte ? 2'd0 : 2'd1;
     return 2'd0;
 endfunction
 

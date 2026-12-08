@@ -375,7 +375,15 @@ The ACT framework first compiles signature-generating versions of the tests (wit
 
 ### Running Certification Tests
 
-All ELFs produced in the `$WORKDIR/<config_name>/elfs` directory must be run on your DUT for certification. Depending on your DUT, you may need to convert these ELFs into a format that your testbench accepts (hex files are common). It is recommended to use a script or Makefile to run all ELFs in the directory on your DUT. Some examples for this are coming soon.
+All ELFs produced in the `$WORKDIR/<config_name>/elfs` directory must be run on your DUT for certification. Depending on your DUT, you may need to convert these ELFs into a format that your testbench accepts (hex files are common). It is recommended to use a script or Makefile to run all ELFs in the directory on your DUT.
+
+The [`run_tests.py`](./run_tests.py) script does this for any command that runs a single ELF. It appends each ELF path to the command and reports the result of every test. For example, to run the ELFs built for the `spike-rv64-max` config on Spike:
+
+```bash
+uv run ./run_tests.py "$(cat config/spike/spike-rv64-max/run_cmd.txt)" work/spike-rv64-max/elfs
+```
+
+To run your DUT the same way, add a `run_cmd.txt` file to its config directory, as described in [Adding a New Simulator or DUT Config](./docs/DeveloperGuide.md#adding-a-new-simulator-or-dut-config). Then `make <config_name>` builds all of its ELFs and runs them.
 
 Each test will print one of the following to the console:
 

@@ -15,6 +15,9 @@ exclude_extensions:
   # but the other CSRs are 1.11 (no menvcfg, mconfigptr or mseccfg). Sail cannot model this mix, and
   # with 1.11 it keeps MPRV.
   - Sm_xret
+  # The CLINT ignores mtime writes, so time does not show them:
+  # bp_me/src/v/dev/bp_me_clint_slice.sv#L128
+  - Sm_Zicntr_mtime
   # stval keeps only the 39-bit virtual address width, sign-extended, so a non-canonical address is
   # reported as a canonical one: bp_be/src/include/bp_be_defines.svh#L137
   # (https://github.com/black-parrot/black-parrot/pull/1355)

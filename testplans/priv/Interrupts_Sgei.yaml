@@ -57,8 +57,8 @@ coverpoints:
       In HS-mode with sstatus.SIE = 1, hideleg[10] = {0/1} and hgeie[1] = {0/1}, write hie.VSEIE = 1
       With sstatus.SIE = 0, hie.VSEIE = 1 and hideleg[10] = {0/1}, change to {U, VS, VU} mode, with vstvec.MODE = {DIRECT/VECTORED} and vsstatus.SIE = 1 when VS-mode or VU-mode takes it
     expectation: |-
-      hideleg[10] = 0: interrupt to HS-mode with cause 10, in HS-mode on the write of hie, and on entering U, VS or VU mode.
-      hideleg[10] = 1: interrupt to VS-mode with cause 9 through vstvec on entering VS or VU mode; HS-mode and U-mode do not take it.
+      hideleg[10] = 0: interrupt to HS-mode with cause 10, in HS-mode on the write of hie, and on entering U-mode, VS-mode or VU-mode.
+      hideleg[10] = 1: interrupt to VS-mode with cause 9 through vstvec on entering VS-mode or VU-mode; HS-mode and U-mode do not take it.
       hgeie does not change the outcome.
     bins: "HS: 2 hideleg * 2 hgeie; lower: 3 priv * 2 hideleg; delegated: 2 priv * 2 vstvec.MODE"
   - name: |-

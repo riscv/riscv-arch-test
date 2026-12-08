@@ -152,7 +152,7 @@ def _vsei_hgeip_tests(test_data: TestData) -> list[str]:
             "cp_trigger_vsei_hgeip_taken",
             "With hstatus.VGEIN = 1, guest external interrupt 1 pending, hvip = 0 and hie.SGEIE = 0, write\n"
             "hie.VSEIE = 1 in HS-mode with sstatus.SIE = 1 and hideleg[10] = 0/1 and hgeie[1] = 0/1, or then enter\n"
-            "U, VS or VU mode with hideleg[10] = 0/1, vstvec.MODE = DIRECT/VECTORED and vsstatus.SIE = 1.\n"
+            "U-mode, VS-mode or VU-mode with hideleg[10] = 0/1, vstvec.MODE = DIRECT/VECTORED and vsstatus.SIE = 1.\n"
             "HS-mode takes cause 10 when hideleg[10] = 0; VS and VU modes take cause 9 when hideleg[10] = 1",
         ),
         "csrw hideleg, zero",

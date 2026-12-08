@@ -1689,7 +1689,7 @@ covergroup Interrupts_Sgei_cg with function sample(ins_t ins);
     // VSEI raised by hgeip[VGEIN] alone, with hvip.VSEIP = 0, is taken like any VS-level interrupt. HS-mode
     // takes it when hideleg[10] = 0 (in HS-mode on the csrw hie that enables it, with sstatus.SIE = 1), and
     // VS-mode and VU-mode take it through vstvec when hideleg[10] = 1. Sampled at the csrw hie in HS-mode, or at
-    // the mret into U, VS or VU mode. hgeie does not affect it.
+    // the mret into U-mode, VS-mode or VU-mode. hgeie does not affect it.
     vseip_from_hgeip : coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS)[17:12] != 0 &&
                                    ((get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGEIP) >> get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS)[17:12]) & 1) != 0 &&
                                    get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HVIP)[10] == 0) {

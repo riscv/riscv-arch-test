@@ -9,6 +9,8 @@
 
 """Interrupts test generator for interrupts relying on M-mode (covergroup Interrupts_Sm_cg)."""
 
+from itertools import product
+
 from testgen.asm.csr import write_stce
 from testgen.asm.helpers import comment_banner, write_sigupd
 from testgen.constants import STANDARD_INTERRUPT_BITS
@@ -80,8 +82,6 @@ def _generate_cp_trigger_sm(
         f"Trigger each interrupt in {priv} mode with mie=1s x mideleg = zeros/ones x mtvec.MODE=DIRECT/VECTORED"
         " x mstatus.SIE=0/1 x mstatus.MIE=0/1 (x hideleg=0/1 for the VS-level interrupts)"
     )
-    tmp_reg = test_data.int_regs.get_register()
-
     # One test file per group keeps each file short enough for slow targets: the M- and S-level interrupts,
     # the interrupts raised by writing a pending bit or stimecmp, and the VS-level interrupts.
     groups = {"": [*machine_ints, *supervisor_ints], "_reg": [*reg_ints, *sstc_ints], "_vs": [*vs_ints]}
@@ -89,22 +89,20 @@ def _generate_cp_trigger_sm(
         tc = test_data.new_test_chunk(test_chunks, f"trigger_{priv}{suffix}")
         tc.section_header = comment_banner(banner, title)
         for int_type in int_types:
-            _trigger_sm_cases(test_data, tc, suite, priv, int_type, tmp_reg)
-
-    test_data.int_regs.return_register(tmp_reg)
+            _trigger_sm_cases(test_data, tc, suite, priv, int_type)
 
 
-def _trigger_sm_cases(
-    test_data: TestData, tc: TestChunk, suite: InterruptSuite, priv: str, int_type: str, tmp_reg: int
-) -> None:
+def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, priv: str, int_type: str) -> None:
     """The _generate_cp_trigger_sm cases for one interrupt."""
+    tmp_reg = test_data.int_regs.get_register()
     macro = int_macro[int_type]
     guard = guard_symbol(int_type)
-    for hideleg, mideleg in [(h, m) for h in ([0, 1] if int_type in vs_ints else [0]) for m in [0, -1]]:
+    hidelegs = [0, 1] if int_type in vs_ints else [0]
+    for hideleg, mideleg in product(hidelegs, [0, -1]):
         delegstr = "zeros" if mideleg == 0 else "ones"
         cp = label_coverpoint(suite, int_coverpoint.get(int_type, "cp_trigger"), priv, int_type, mideleg == -1)
-        # mideleg only exists with S-mode. Without it the mideleg = zeros cases still run and just
-        # skip the write, while the mideleg = ones cases are meaningless and are left out entirely.
+        # mideleg exists only with S-mode. Without S, the mideleg = zeros cases run without the write,
+        # and the mideleg = ones cases are left out.
         case_open = ["#ifdef S_SUPPORTED // only test delegation if S_SUPPORTED"] if mideleg == -1 else []
         case_close = ["#endif // S_SUPPORTED"] if mideleg == -1 else []
         write_open = ["#ifdef S_SUPPORTED // only write mideleg if S_SUPPORTED"] if mideleg == 0 else []
@@ -139,8 +137,8 @@ def _trigger_sm_cases(
                         f"{miecmd} mstatus, x{tmp_reg} # mstatus.MIE = {mie}",
                         f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
                         f"{siecmd} mstatus, x{tmp_reg} # mstatus.SIE = {sie}",
-                        # Leave a nonzero xtval so the trap handler's xtval == 0 check sees the interrupt write it.
-                        # The T-SBI ecall into S or U zeroes mtval again; it does not touch stval.
+                        # Set xtval nonzero, so the trap handler's xtval == 0 check shows that the interrupt wrote it.
+                        # The T-SBI ecall into S or U writes mtval = 0 again. It does not change stval.
                         f"auipc x{tmp_reg}, 0 # nonzero valid address",
                         f"csrw mtval, x{tmp_reg} # mtval = nonzero",
                         "#ifdef S_SUPPORTED",
@@ -172,6 +170,8 @@ def _trigger_sm_cases(
                         f"#endif // {guard}",
                         "",
                     ]
+
+    test_data.int_regs.return_register(tmp_reg)
 
 
 def _generate_cp_priority_mideleg(
@@ -234,7 +234,6 @@ def _generate_cp_mip_seip(test_data: TestData, test_chunks: list[TestChunk], sui
     software bit.
 
     Needs a platform interrupt controller (RVMODEL_SET/CLR_SEXT_INT) that can drop SEI without touching mip.SEIP.
-    The coverage model gates on the same macros (RVMODEL_SEXT_INT_EXTERNAL).
     With SEI asserted and software SEIP = 0, csrrs and csrrc of mip with rs1 = 0 or SSIP return SEIP = 1.  Once the
     platform drops SEI, mip.SEIP reads 0: none of the writes set the software bit.
     """
@@ -249,7 +248,7 @@ def _generate_cp_mip_seip(test_data: TestData, test_chunks: list[TestChunk], sui
     tmp_reg, check_reg = test_data.int_regs.get_registers(2)
 
     tc.code += [
-        "#if defined(UDB_SEI_INTR_IMPL) && defined(UDB_SSI_INTR_IMPL) && defined(RVMODEL_SET_SEXT_INT_M)",
+        "#if defined(UDB_SEI_INTR_IMPL) && defined(RVMODEL_SET_SEXT_INT_M)",
         "csrw mideleg, zero # mideleg = zeros",
         "csrw mie, zero # mie = 0 so SEI and SSI are not taken",
         f"LI(x{tmp_reg}, MIP_SEIP)",

@@ -14,10 +14,6 @@ does.  vsip.LCOFIP and vsie.LCOFIE are aliases of sip.LCOFIP and sie.LCOFIE, and
 
 Interrupts_SmShlcofideleg boots to M-mode with mideleg[13] = 0, which makes hideleg[13] read-only zero, so LCOFI
 goes to M-mode from every mode.
-
-No CI configuration runs these groups yet: Sail 0.16 lacks Shlcofideleg, and xiangshan-kmhv2, the only configuration
-that declares it, excludes them.  Sail master's legalize_hideleg keeps hideleg[13] writable when mideleg[13] = 0, so
-cp_trigger_lcofi_m needs that fixed before it can run against Sail.
 """
 
 from testgen.asm.helpers import comment_banner, write_sigupd

@@ -289,8 +289,8 @@ def _sgei_tests(test_data: TestData) -> list[str]:
     return lines
 
 
-# (form, old VGEIN, new VGEIN, VGEIN bits of rs1 for csrrs and csrrc, GEILEN needed): guest external interrupt 3 is
-# pending, and files 1 and 7 are idle
+# (form, old VGEIN, new VGEIN, VGEIN bits of rs1 for csrrs and csrrc, GEILEN needed). Guest external interrupt 3 is
+# pending, and 1 and 7 are not.
 _VGEIN_SWITCHES = (
     ("csrrw", 3, 0, None, 3),
     ("csrrw", 3, 1, None, 3),

@@ -82,8 +82,6 @@ def _generate_cp_trigger_sm(
         f"Trigger each interrupt in {priv} mode with mie=1s x mideleg = zeros/ones x mtvec.MODE=DIRECT/VECTORED"
         " x mstatus.SIE=0/1 x mstatus.MIE=0/1 (x hideleg=0/1 for the VS-level interrupts)"
     )
-    tmp_reg = test_data.int_regs.get_register()
-
     # One test file per group keeps each file short enough for slow targets: the M- and S-level interrupts,
     # the interrupts raised by writing a pending bit or stimecmp, and the VS-level interrupts.
     groups = {"": [*machine_ints, *supervisor_ints], "_reg": [*reg_ints, *sstc_ints], "_vs": [*vs_ints]}
@@ -91,15 +89,12 @@ def _generate_cp_trigger_sm(
         tc = test_data.new_test_chunk(test_chunks, f"trigger_{priv}{suffix}")
         tc.section_header = comment_banner(banner, title)
         for int_type in int_types:
-            _trigger_sm_cases(test_data, tc, suite, priv, int_type, tmp_reg)
-
-    test_data.int_regs.return_register(tmp_reg)
+            _trigger_sm_cases(test_data, tc, suite, priv, int_type)
 
 
-def _trigger_sm_cases(
-    test_data: TestData, tc: TestChunk, suite: InterruptSuite, priv: str, int_type: str, tmp_reg: int
-) -> None:
+def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, priv: str, int_type: str) -> None:
     """The _generate_cp_trigger_sm cases for one interrupt."""
+    tmp_reg = test_data.int_regs.get_register()
     macro = int_macro[int_type]
     guard = guard_symbol(int_type)
     hidelegs = [0, 1] if int_type in vs_ints else [0]
@@ -176,6 +171,8 @@ def _trigger_sm_cases(
                         "",
                     ]
 
+    test_data.int_regs.return_register(tmp_reg)
+
 
 def _generate_cp_priority_mideleg(
     test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str
@@ -237,7 +234,6 @@ def _generate_cp_mip_seip(test_data: TestData, test_chunks: list[TestChunk], sui
     software bit.
 
     Needs a platform interrupt controller (RVMODEL_SET/CLR_SEXT_INT) that can drop SEI without touching mip.SEIP.
-    The coverage model gates on the same macros (RVMODEL_SEXT_INT_EXTERNAL).
     With SEI asserted and software SEIP = 0, csrrs and csrrc of mip with rs1 = 0 or SSIP return SEIP = 1.  Once the
     platform drops SEI, mip.SEIP reads 0: none of the writes set the software bit.
     """

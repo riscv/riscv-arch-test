@@ -189,7 +189,7 @@ coverpoints:
       cp_xtinst_zacas_access
     goal: Atomic memory operation exceptions write xtinst
     description: |-
-      From VS mode with hedeleg = 0, after HS-mode writes a nonzero value to htval and htinst, attempt each of:
+      From VS-mode with hedeleg = 0, after HS-mode writes a nonzero value to htval and htinst, attempt each of:
       amoswap.w at the AMO access-fault address (Zaamo)
       amoswap.w at scratch + 14, which crosses a 16-byte misaligned atomicity granule (Zaamo)
       lr.w and sc.w at the LR/SC access-fault address (Zalrsc)
@@ -204,14 +204,14 @@ coverpoints:
       cp_xtinst_c_store_access
       cp_xtinst_zcb_access
     goal: Compressed load and store exceptions write xtinst
-    description: From VS mode with hedeleg = 0, after HS-mode writes a nonzero value to htval and htinst, c.lw and c.sw (Zca) and c.lbu (Zcb) at the access-fault address.
+    description: From VS-mode with hedeleg = 0, after HS-mode writes a nonzero value to htval and htinst, c.lw and c.sw (Zca) and c.lbu (Zcb) at the access-fault address.
     expectation: Access fault into HS-mode with htval = 0 and htinst = 0 or the transformed 32-bit equivalent with bit 1 = 0.  rd keeps its value.
     bins: "3"
   - name: |-
       cp_xtinst_cbom_access
       cp_xtinst_cboz_access
     goal: Cache-block operation exceptions write xtinst
-    description: From VS mode with hedeleg = 0 and menvcfg and henvcfg enabling every CBO (CBIE = 11, CBCFE = 1, CBZE = 1, as set by the boot), after HS-mode writes a nonzero value to htval and htinst, cbo.clean, cbo.flush, cbo.inval (Zicbom) and cbo.zero (Zicboz) at the store access-fault address.
+    description: From VS-mode with hedeleg = 0 and menvcfg and henvcfg enabling every CBO (CBIE = 11, CBCFE = 1, CBZE = 1, as set by the boot), after HS-mode writes a nonzero value to htval and htinst, cbo.clean, cbo.flush, cbo.inval (Zicbom) and cbo.zero (Zicboz) at the store access-fault address.
     expectation: Store/AMO access fault into HS-mode with htval = 0 and htinst = 0 or the transformed instruction (operation field kept, rs1 = 0).
     bins: "4"
     notes: |-

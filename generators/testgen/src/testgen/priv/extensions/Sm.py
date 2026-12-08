@@ -1898,8 +1898,11 @@ def make_zicntrsm(test_data: TestData) -> list[TestChunk]:
     tc.code.extend(instret_retire_tests(test_data, _ZICNTR_CG, "M"))
     tc.code.extend(instret_exception_tests(test_data, _ZICNTR_CG, "M"))
     tc.code.extend(instret_interrupt_tests(test_data, _ZICNTR_CG, "M"))
-    tc.code.extend(_mtime_write_tests(test_data))
+    test_chunks.append(test_data.end_test_chunk())
 
+    # Separate file so that DUTs with a read-only mtime can exclude only this test.
+    tc = test_data.begin_test_chunk("Zicntr_mtime")
+    tc.code.extend(_mtime_write_tests(test_data))
     test_chunks.append(test_data.end_test_chunk())
     return test_chunks
 

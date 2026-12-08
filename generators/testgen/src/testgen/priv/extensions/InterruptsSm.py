@@ -101,6 +101,8 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
     for hideleg, mideleg in product(hidelegs, [0, -1]):
         delegstr = "zeros" if mideleg == 0 else "ones"
         cp = label_coverpoint(suite, int_coverpoint.get(int_type, "cp_trigger"), priv, int_type, mideleg == -1)
+        if hideleg:
+            cp += "_vs"
         # mideleg exists only with S-mode. Without S, the mideleg = zeros cases run without the write,
         # and the mideleg = ones cases are left out.
         case_open = ["#ifdef S_SUPPORTED // only test delegation if S_SUPPORTED"] if mideleg == -1 else []

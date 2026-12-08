@@ -103,7 +103,14 @@ def _priority_level_tests(test_data: TestData, mode: str) -> list[str]:
                 *[f"#endif // {guard}" for guard in reversed(guards)],
             ]
         )
-    lines.extend(["csrw mideleg, zero", "csrw hideleg, zero"])
+    lines.extend(
+        [
+            "csrw mideleg, zero",
+            "csrw hideleg, zero",
+            f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
+            f"csrc vsstatus, x{tmp_reg}",
+        ]
+    )
     test_data.int_regs.return_register(tmp_reg)
     return lines
 

@@ -12,6 +12,7 @@ from collections.abc import Callable
 from testgen.asm.csr import csr_access_test
 from testgen.asm.helpers import comment_banner, write_sigupd
 from testgen.asm.tsbi import tsbi_call_or_direct
+from testgen.constants import STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.registry import add_priv_test_generator
@@ -147,12 +148,12 @@ def write_event_pattern(r_val: int, r_hval: int, inhibit_pattern: int, priv_mode
     """Write RVMODEL_MHPMEVENT_VAL with the given MINH/SINH/UINH/VSINH/VUINH pattern and OF=0."""
     return [
         "#if __riscv_xlen == 32",
-        f"LI(x{r_val}, RVMODEL_MHPMEVENT_VAL)",
+        f"LI_FIXED_LEN(x{r_val}, RVMODEL_MHPMEVENT_VAL)",
         tsbi_call_or_direct(f"csrw RVTEST_CSR_MHPMEVENT, x{r_val}", priv_mode),
-        f"LI(x{r_hval}, {EVENT_VAL_HI} | ({inhibit_pattern} << 26))   # 58-32 = 26",
+        f"LI_FIXED_LEN(x{r_hval}, {EVENT_VAL_HI} | ({inhibit_pattern} << 26))   # 58-32 = 26",
         tsbi_call_or_direct(f"csrw RVTEST_CSR_MHPMEVENTH, x{r_hval}", priv_mode),
         "#else",
-        f"LI(x{r_val}, RVMODEL_MHPMEVENT_VAL | ({inhibit_pattern} << 58))   # OF starts at 0",
+        f"LI_FIXED_LEN(x{r_val}, RVMODEL_MHPMEVENT_VAL | ({inhibit_pattern} << 58))   # OF starts at 0",
         tsbi_call_or_direct(f"csrw RVTEST_CSR_MHPMEVENT, x{r_val}", priv_mode),
         "#endif",
     ]
@@ -239,12 +240,12 @@ def _generate_xinh_inhibits_tests(
             [
                 f"# Testcase: {inh_prefix}inh = {inh_val}",
                 "#if __riscv_xlen == 32",
-                f"LI(x{r_val}, RVMODEL_MHPMEVENT_VAL)",
+                f"LI_FIXED_LEN(x{r_val}, RVMODEL_MHPMEVENT_VAL)",
                 f"{tsbi_call_or_direct(f'csrw RVTEST_CSR_MHPMEVENT, x{r_val}', priv_mode)}",
-                f"LI(x{r_val}, {EVENT_VAL_HI} | {hex(higher_inhibits_32 | (inh_val << inh_bit_pos_32))})",
+                f"LI_FIXED_LEN(x{r_val}, {EVENT_VAL_HI} | {hex(higher_inhibits_32 | (inh_val << inh_bit_pos_32))})",
                 f"{tsbi_call_or_direct(f'csrw RVTEST_CSR_MHPMEVENTH, x{r_val}', priv_mode)}",
                 "#else",
-                f"LI(x{r_val}, RVMODEL_MHPMEVENT_VAL | {hex(higher_inhibits | (inh_val << inh_bit_pos))})",
+                f"LI_FIXED_LEN(x{r_val}, RVMODEL_MHPMEVENT_VAL | {hex(higher_inhibits | (inh_val << inh_bit_pos))})",
                 f"{tsbi_call_or_direct(f'csrw RVTEST_CSR_MHPMEVENT, x{r_val}', priv_mode)}",
                 "#endif",
                 f"{tsbi_call_or_direct('csrw RVTEST_CSR_MHPMCOUNTER, zero', priv_mode)}",
@@ -262,10 +263,10 @@ def _generate_xinh_inhibits_tests(
 
     lines.extend(
         [
-            f"LI(x{r_val}, RVMODEL_MHPMEVENT_VAL)",
+            f"LI_FIXED_LEN(x{r_val}, RVMODEL_MHPMEVENT_VAL)",
             f"{tsbi_call_or_direct(f'csrw RVTEST_CSR_MHPMEVENT, x{r_val}', priv_mode)}",
             "#if __riscv_xlen == 32",
-            f"LI(x{r_val}, {EVENT_VAL_HI})",
+            f"LI_FIXED_LEN(x{r_val}, {EVENT_VAL_HI})",
             f"{tsbi_call_or_direct(f'csrw RVTEST_CSR_MHPMEVENTH, x{r_val}', priv_mode)}",
             "#endif",
             "",
@@ -279,10 +280,10 @@ def _generate_xinh_inhibits_tests(
         lines.extend(
             [
                 "#if __riscv_xlen == 32",
-                f"LI(x{r_hval}, {EVENT_VAL_HI} | ({combo} << 26))",
+                f"LI_FIXED_LEN(x{r_hval}, {EVENT_VAL_HI} | ({combo} << 26))",
                 f"{tsbi_call_or_direct(f'csrw RVTEST_CSR_MHPMEVENTH, x{r_hval}', priv_mode)}",
                 "#else",
-                f"LI(x{r_val}, RVMODEL_MHPMEVENT_VAL | ({combo} << 58))",
+                f"LI_FIXED_LEN(x{r_val}, RVMODEL_MHPMEVENT_VAL | ({combo} << 58))",
                 f"{tsbi_call_or_direct(f'csrw RVTEST_CSR_MHPMEVENT, x{r_val}', priv_mode)}",
                 "#endif",
                 "",
@@ -409,6 +410,8 @@ def _generate_of_set_on_overflow_tests(test_data: TestData, priv_mode: str) -> l
                 "",
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{r_temp})   # wait for RVMODEL_INTERRUPT_LATENCY",
                 *lcofip_read,
+                f"LI(x{r_temp}, {STANDARD_INTERRUPT_BITS:#x})",
+                f"and x{r_lcofip}, x{r_lcofip}, x{r_temp}",
                 write_sigupd(r_lcofip, test_data),
             ]
         )
@@ -424,12 +427,12 @@ def _generate_of_set_on_overflow_tests(test_data: TestData, priv_mode: str) -> l
             tsbi_call_or_direct(f"csrr x{r_preset}, RVTEST_CSR_MHPMCOUNTER   # preset as read back", priv_mode),
             *clear_lcofip(r_temp, priv_mode),
             "#if __riscv_xlen == 32",
-            f"LI(x{r_val}, RVMODEL_MHPMEVENT_VAL)",
+            f"LI_FIXED_LEN(x{r_val}, RVMODEL_MHPMEVENT_VAL)",
             tsbi_call_or_direct(f"csrw RVTEST_CSR_MHPMEVENT, x{r_val}", priv_mode),
-            f"LI(x{r_hval}, {EVENT_VAL_HI} | {hex((1 << 31) | HIGHER_MODE_INHIBITS_32[priv_mode])})   # OF = 1",
+            f"LI_FIXED_LEN(x{r_hval}, {EVENT_VAL_HI} | {hex((1 << 31) | HIGHER_MODE_INHIBITS_32[priv_mode])})   # OF = 1",
             tsbi_call_or_direct(f"csrw RVTEST_CSR_MHPMEVENTH, x{r_hval}", priv_mode),
             "#else",
-            f"LI(x{r_val}, RVMODEL_MHPMEVENT_VAL | {hex((1 << 63) | HIGHER_MODE_INHIBITS[priv_mode])})   # OF = 1",
+            f"LI_FIXED_LEN(x{r_val}, RVMODEL_MHPMEVENT_VAL | {hex((1 << 63) | HIGHER_MODE_INHIBITS[priv_mode])})   # OF = 1",
             tsbi_call_or_direct(f"csrw RVTEST_CSR_MHPMEVENT, x{r_val}", priv_mode),
             "#endif",
             "# Counting starts here, after LCOFIP was cleared, so a wrongly raised LCOFIP stays visible",
@@ -958,7 +961,7 @@ def _generate_lcofip_priority_sm_tests(test_data: TestData) -> list[str]:
                 "# mie = all 0s: LCOFIP and the competing interrupt stay pending, nothing fires",
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{r_temp})",
                 "",
-                f"LI(x{r_temp}, -1)",
+                f"LI(x{r_temp}, {STANDARD_INTERRUPT_BITS:#x})",
                 test_data.add_testcase(
                     binname,
                     coverpoint,
@@ -969,6 +972,8 @@ def _generate_lcofip_priority_sm_tests(test_data: TestData) -> list[str]:
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{r_temp})",
                 "",
                 f"csrr x{r_temp2}, mip   # sample point for lcofip priority outcome",
+                f"LI(x{r_temp}, {STANDARD_INTERRUPT_BITS:#x})",
+                f"and x{r_temp2}, x{r_temp2}, x{r_temp}",
                 write_sigupd(r_temp2, test_data),
                 "",
             ]

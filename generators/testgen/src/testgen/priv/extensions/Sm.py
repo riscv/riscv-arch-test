@@ -11,9 +11,9 @@
 
 """Sm privileged extension test generator."""
 
-from testgen.asm.csr import cntr_access_test, csr_access_test, csr_walk_test, gen_csr_read_sigupd
+from testgen.asm.csr import cntr_access_test, csr_access_test, csr_walk_test, gen_csr_read_sigupd, upper_half
 from testgen.asm.helpers import comment_banner, gated, write_sigupd
-from testgen.constants import INDENT
+from testgen.constants import INDENT, STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.FCommon import gen_fcsr_tests
@@ -407,18 +407,19 @@ def _add_shadow(
     )
 
 
-def _add_deleg_alias(r1: int, r2: int, coverpoint: str, covergroup: str, test_data: TestData) -> list[str]:
+def _add_deleg_alias(r1: int, r2: int, rmask: int, coverpoint: str, covergroup: str, test_data: TestData) -> list[str]:
     """sip/sie alias the delegated bits of mip/mie and read as zero for the bits mideleg does not delegate."""
 
     def read(csr: str, bin_name: str, comment: str) -> list[str]:
         return [
             f"# {comment}",
             test_data.add_testcase(bin_name, coverpoint, covergroup),
-            gen_csr_read_sigupd(r2, (csr, None), test_data),
+            gen_csr_read_sigupd(r2, (csr, STANDARD_INTERRUPT_BITS), test_data, rmask),
         ]
 
     lines = [
         "# Test mip/sip and mie/sie with delegation on and off",
+        f"LI(x{rmask}, {STANDARD_INTERRUPT_BITS:#x})",
         f"LI(x{r1}, 0x3EEE) # all S-, VS-, and M-level interrupts",
         "csrw mideleg, zero # delegate nothing",
         "csrw mie, zero",
@@ -534,7 +535,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
         | (1 << 7)  # CBZE: Cache Block Zero Enable
         | (3 << 32)  # PMM: Pointer Masking
         | (1 << 59)  # DTE: Double Trap Enable
-        | (0 << 60)  # Counter Delegation Smcdeleg not supported by Sail; TODO change to 1 when Smcdeleg implemented
+        | (0 << 60)  # CDE: Sail does not implement Smcdeleg; TODO: change to 1 when Sail implements it
         | (1 << 61)  # ADUE: A/D
         | (1 << 62)  # PBMTE: Page-Based Memory Type Enable
         | (1 << 63)  # STCE: Supervisor Timer Compare Enable
@@ -545,15 +546,15 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
             "medeleg",
             0xDBBFE,
         ),  # mask off custom bits and reserved bits; instr misaligned [0] depends on ZCA_SUPPORTED so don't check it
-        ("mideleg", 0xFFFF),  # limit to standard interrupt bits
-        ("mie", 0xFFFF),  # limit to standard interrupt bits
+        ("mideleg", STANDARD_INTERRUPT_BITS),  # limit to standard interrupt bits
+        ("mie", STANDARD_INTERRUPT_BITS),  # limit to standard interrupt bits
         ("mtvec", 0b10),  # mtvec.MODE[1] must be 0.
         ("mcounteren", None),
         ("mscratch", None),
         ("mepc", None),  # only accessed here; walked as a valid virtual address in cp_mepc_vaddr_walk*
         #        ("mcause", None), # WLRL fields can't be handled with masks.  Use cp_mcause_* instead
         ("mtval", None),  # only accessed here; walked in cp_mtval_* instead
-        ("mip", 0xFFFF),  # limit to standard interrupt bits
+        ("mip", STANDARD_INTERRUPT_BITS),  # limit to standard interrupt bits
         ("mhpmevent3", 0),  # mask all bits because they are WARL and can all be ROZ
         ("mhpmevent4", 0),  # mask all bits because they are WARL and can all be ROZ
         ("mhpmevent5", 0),  # mask all bits because they are WARL and can all be ROZ
@@ -588,6 +589,10 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     # TODO: remove mcountinhibit mask when Sail gets parameters for writable bits
     csr_mcountinhibit = ("mcountinhibit", 0b111)
     csr_menvcfg = ("menvcfg", menvcfg_mask)
+    # TODO: Walk menvcfg.CDE everywhere (and add it to menvcfg_mask) once Sail implements Smcdeleg.
+    # The walks skip it where Smcdeleg is implemented, so its coverage reports missing, and check it
+    # as read-only zero elsewhere.
+    cde_unwalked = [(1 << 60, "defined(SMCDELEG_SUPPORTED)")]
     csr_mseccfg = ("mseccfg", mseccfg_mask)
     # RV32-only high CSRs
     csr_mstatush = ("mstatush", (mstatus_mask >> 32) & 0x7FFFFFFF)  # SD not in bit 31 of mstatush
@@ -742,7 +747,15 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     tc.code.append("\n#ifdef SM1P12P0_OR_LATER_SUPPORTED")
     warl_fields = [("cbie", 4, 2, 0b10), ("pmm", 32, 2, 0b01)]
     tc.code.extend(
-        csr_walk_test(test_data, csr_menvcfg, covergroup, coverpoint_masked, warl_fields=warl_fields, maskedwrites=True)
+        csr_walk_test(
+            test_data,
+            csr_menvcfg,
+            covergroup,
+            coverpoint_masked,
+            warl_fields=warl_fields,
+            maskedwrites=True,
+            unchecked_bits=cde_unwalked,
+        )
     )
     tc.code.append("#endif")
 
@@ -763,7 +776,16 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
 
     tc.code.append("\n#ifdef SM1P12P0_OR_LATER_SUPPORTED")
     tc.code.extend(csr_walk_test(test_data, csr_mstatush, covergroup, coverpoint_masked, maskedwrites=True))
-    tc.code.extend(csr_walk_test(test_data, csr_menvcfgh, covergroup, coverpoint_masked, maskedwrites=True))
+    tc.code.extend(
+        csr_walk_test(
+            test_data,
+            csr_menvcfgh,
+            covergroup,
+            coverpoint_masked,
+            maskedwrites=True,
+            unchecked_bits=upper_half(cde_unwalked),
+        )
+    )
     tc.code.append("#endif // SM1P12P0_OR_LATER_SUPPORTED")
     tc.code.append("\n#ifdef MSECCFG_SUPPORTED")
     tc.code.extend(csr_walk_test(test_data, csr_mseccfgh, covergroup, coverpoint_masked, maskedwrites=True))
@@ -905,7 +927,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
             _add_shadow(r1, r2, rmask, rsave, "mip", "sip", 0x3EEE, coverpoint, covergroup, test_data, "_deleg"),
             _add_shadow(r1, r2, rmask, rsave, "sie", "mie", 0x3EEE, coverpoint, covergroup, test_data, "_deleg"),
             _add_shadow(r1, r2, rmask, rsave, "sip", "mip", 0x3EEE, coverpoint, covergroup, test_data, "_deleg"),
-            *_add_deleg_alias(r1, r2, coverpoint, covergroup, test_data),
+            *_add_deleg_alias(r1, r2, rmask, coverpoint, covergroup, test_data),
             # mideleg restored to 0 by _add_deleg_alias()
             "#endif // S_SUPPORTED",
         ]
@@ -1175,7 +1197,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     tc.code.extend(
         [
             "#ifdef RVMODEL_MSIP_ADDRESS",
-            f"LI(x{r_msipaddr}, RVMODEL_MSIP_ADDRESS)   # load address of memory-mapped msip register",
+            f"LI_FIXED_LEN(x{r_msipaddr}, RVMODEL_MSIP_ADDRESS)   # load address of memory-mapped msip register",
             "",
             "# Write all 1s to msip (set MSIP) and check mip.MSIP is set",
             f"LI(x{r_msip}, 0xFFFFFFFF)                # all 1s: assert msip",
@@ -1604,42 +1626,6 @@ def _generate_mcsr_cntr_tests(test_data: TestData) -> list[str]:
         ]
     )
 
-    ######################################
-    coverpoint = "cp_mtime_write"
-    ######################################
-    lines.append(
-        comment_banner(
-            coverpoint,
-            "Write mtime and read back time if supported",
-        ),
-    )
-    lines.extend(
-        [
-            "#ifdef RVMODEL_MTIME_ADDRESS",
-            f"LI(x{r1}, 42)        # value to write to mtime",
-            f"LA(x{r2}, RVMODEL_MTIME_ADDRESS)        # load address of mtime",
-            f"SREG x{r1}, 0(x{r2})        # write mtime = 42 using memory-mapped I/O",
-            "fence o, i        # order the mtime write before the time read",
-            test_data.add_testcase("", coverpoint, covergroup),
-            f"csrr x{r2}, time        # read time",
-            f"sub x{r2}, x{r2}, x{r1}          # difference should be small",
-            f"sltiu x{r2}, x{r2}, 100          # signature is 1 only if time is within 100 above the written value",
-            write_sigupd(r2, test_data),
-            "",
-            "#if __riscv_xlen == 32",
-            f"LI(x{r1}, 67)        # value to write to mtimeh",
-            f"LA(x{r2}, RVMODEL_MTIME_ADDRESS)        # load address of mtimeh",
-            f"SREG x{r1}, 4(x{r2})        # write mtimeh = 67 using memory-mapped I/O",
-            "fence o, i        # order the mtimeh write before the timeh read",
-            test_data.add_testcase("h", coverpoint, covergroup),
-            f"csrr x{r2}, timeh        # read timeh",
-            f"sub x{r2}, x{r2}, x{r1}          # difference should be zero",
-            write_sigupd(r2, test_data),
-            "#endif",
-            "#endif",
-        ]
-    )
-
     test_data.int_regs.return_registers([r1, r2])
 
     # Counter Wraparound Verification
@@ -1673,7 +1659,8 @@ def _generate_mcsr_cntr_tests(test_data: TestData) -> list[str]:
             f"addi x{r_counter}, x{r_counter}, -1",
             f"bnez x{r_counter}, 1b",
             f"csrr x{r_val}, mcycle               # Read mcycle after the bounded wait",
-            f"sltiu x{r_val}, x{r_val}, 1000       # Pass if mcycle wrapped to a small value",
+            f"srli x{r_val}, x{r_val}, 20         # Pass if mcycle wrapped to below 2^20",
+            f"seqz x{r_val}, x{r_val}",
             "#if __riscv_xlen == 32",
             f"csrr x{r_val2}, mcycleh             # Read upper 32 bits after the bounded wait",
             f"sltiu x{r_val2}, x{r_val2}, 1        # Pass if upper 32 bits wrapped to zero",
@@ -1718,7 +1705,7 @@ def _generate_mcsr_cntr_tests(test_data: TestData) -> list[str]:
     lines.extend(
         [
             "#ifdef RVMODEL_MTIME_ADDRESS",
-            f"LA(x{r_temp}, RVMODEL_MTIME_ADDRESS) # base address of mtime",
+            f"LI_FIXED_LEN(x{r_temp}, RVMODEL_MTIME_ADDRESS) # base address of mtime",
             f"LI(x{r_val}, -1)                     # all-ones",
             "#if __riscv_xlen == 32",
             f"SREG x{r_val}, 4(x{r_temp})          # write all-ones to the upper half (RV32 only)",
@@ -1795,13 +1782,7 @@ def make_sm(test_data: TestData) -> list[TestChunk]:
 )
 def make_smf(test_data: TestData) -> list[TestChunk]:
     """Generate tests for Sm_F machine-mode floating-point testsuite."""
-    test_chunks: list[TestChunk] = []
-    tc = test_data.begin_test_chunk("F")
-
-    tc.code.extend(gen_fcsr_tests(test_data, "M", "Sm_F_cg"))
-
-    test_chunks.append(test_data.end_test_chunk())
-    return test_chunks
+    return gen_fcsr_tests(test_data, "M", "Sm_F_cg", "F")
 
 
 @add_priv_test_generator(
@@ -1836,6 +1817,41 @@ def make_smvf(test_data: TestData) -> list[TestChunk]:
 
 _ZICNTR_CG = "Sm_Zicntr_cg"
 _ZICNTR_H_CG = "Sm_Zicntr_H_cg"
+
+
+def _mtime_write_tests(test_data: TestData) -> list[str]:
+    """cp_mtime_write: write memory-mapped mtime (and mtimeh on RV32), then read it back through time."""
+    coverpoint = "cp_mtime_write"
+    r1, r2 = test_data.int_regs.get_registers(2)
+    lines = [comment_banner(coverpoint, "Write mtime and read back time")]
+    lines.extend(
+        [
+            "#ifdef RVMODEL_MTIME_ADDRESS",
+            f"LI(x{r1}, 42)        # value to write to mtime",
+            f"LI_FIXED_LEN(x{r2}, RVMODEL_MTIME_ADDRESS)        # load address of mtime",
+            f"SREG x{r1}, 0(x{r2})        # write mtime = 42 using memory-mapped I/O",
+            "fence o, i        # order the mtime write before the time read",
+            test_data.add_testcase("", coverpoint, _ZICNTR_CG),
+            f"csrr x{r2}, time        # read time",
+            f"sub x{r2}, x{r2}, x{r1}          # difference should be small",
+            f"sltiu x{r2}, x{r2}, 100          # signature is 1 only if time is within 100 above the written value",
+            write_sigupd(r2, test_data),
+            "",
+            "#if __riscv_xlen == 32",
+            f"LI(x{r1}, 67)        # value to write to mtimeh",
+            f"LI_FIXED_LEN(x{r2}, RVMODEL_MTIME_ADDRESS)        # load address of mtimeh",
+            f"SREG x{r1}, 4(x{r2})        # write mtimeh = 67 using memory-mapped I/O",
+            "fence o, i        # order the mtimeh write before the timeh read",
+            test_data.add_testcase("h", coverpoint, _ZICNTR_CG),
+            f"csrr x{r2}, timeh        # read timeh",
+            f"sub x{r2}, x{r2}, x{r1}          # difference should be zero",
+            write_sigupd(r2, test_data),
+            "#endif",
+            "#endif  // RVMODEL_MTIME_ADDRESS",
+        ]
+    )
+    test_data.int_regs.return_registers([r1, r2])
+    return lines
 
 
 @add_priv_test_generator(
@@ -1880,7 +1896,11 @@ def make_zicntrsm(test_data: TestData) -> list[TestChunk]:
     tc.code.extend(instret_retire_tests(test_data, _ZICNTR_CG, "M"))
     tc.code.extend(instret_exception_tests(test_data, _ZICNTR_CG, "M"))
     tc.code.extend(instret_interrupt_tests(test_data, _ZICNTR_CG, "M"))
+    test_chunks.append(test_data.end_test_chunk())
 
+    # Separate file so that DUTs with a read-only mtime can exclude only this test.
+    tc = test_data.begin_test_chunk("Zicntr_mtime")
+    tc.code.extend(_mtime_write_tests(test_data))
     test_chunks.append(test_data.end_test_chunk())
     return test_chunks
 

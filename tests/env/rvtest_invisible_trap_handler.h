@@ -66,34 +66,15 @@
 
   invisible_Mtime_read:
     // T6 is saved by the trap entry, so it is free here.
-    li      \VALUE_REG, RVMODEL_MTIME_ADDRESS
+    LI_FIXED_LEN(\VALUE_REG, RVMODEL_MTIME_ADDRESS)
     #if UDB_MXLEN == 32
       lw      \DEST_REG, 4(\VALUE_REG)
       lw      \VALUE_REG, 0(\VALUE_REG)
     #else
       ld      \VALUE_REG, 0(\VALUE_REG)
     #endif
-    #ifdef H_SUPPORTED
-      // time reads as mtime + htimedelta in VS and VU.
-      #if UDB_MXLEN == 32
-        csrr    T6, CSR_MSTATUSH
-        andi    T6, T6, (1 << MPV_LSB)
-        beqz    T6, invisible_Mtime_select
-        csrr    T6, CSR_HTIMEDELTA
-        add     \VALUE_REG, \VALUE_REG, T6
-        sltu    T6, \VALUE_REG, T6                   // carry out of the low word
-        add     \DEST_REG, \DEST_REG, T6
-        csrr    T6, CSR_HTIMEDELTAH
-        add     \DEST_REG, \DEST_REG, T6
-      #else
-        csrr    T6, mstatus
-        srli    T6, T6, (32 + MPV_LSB)
-        andi    T6, T6, 1
-        beqz    T6, invisible_Mtime_select
-        csrr    T6, CSR_HTIMEDELTA
-        add     \VALUE_REG, \VALUE_REG, T6
-      #endif
-    #endif
+    // time reads as mtime in VS and VU too: without a time CSR, htimedelta need not exist
+    // (norm:time_htimedelta_req), so the tests leave it out.
   invisible_Mtime_select:
     #if UDB_MXLEN == 32
       // timeh differs from time in CSR address bit 7, which is instruction bit 27.

@@ -12,14 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 `define COVER_ZVKSED
-`define COVER_ZVKSEDCUSTOM32
-`ifdef UDB_ELEN_32
-    `define SEW_32_EQ_ELEN
-`endif
-`ifdef UDB_ELEN_64
-    `define SEW_32_EQ_ELEN_DIV_2
-`endif
-covergroup Zvksed_vsm4k_vi_cg with function sample(ins_t ins);
+covergroup Zvksed_vsm4k_vi_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -108,7 +101,7 @@ covergroup Zvksed_vsm4k_vi_cg with function sample(ins_t ins);
 
     //// end cp_vd_egs4////////////////////////////////////////////////
 
-    cp_vl_0_egs4 : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vl", "vl") {
+    cp_vl_0_egs4 : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) {
         bins zero = {0};
     }
 
@@ -120,22 +113,22 @@ covergroup Zvksed_vsm4k_vi_cg with function sample(ins_t ins);
     //   rk0..rk3 = vs2 words 0..3 = vs2[31:0], vs2[63:32], vs2[95:64], vs2[127:96]
     //   ck(4*rnd) is a fixed constant per round; excluded here as it only shifts values
     cp_vs2_edges_egs4_sm_byte_0 : coverpoint (shangmi_key_schedule_subbyte(ins.get_vr_val_lmul4(ins.current.vs2)[127:0], ins.current.imm, 0))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         bins subbyte[] = {[0:255]} with (item % 4 == 0);
     }
 
     cp_vs2_edges_egs4_sm_byte_1 : coverpoint (shangmi_key_schedule_subbyte(ins.get_vr_val_lmul4(ins.current.vs2)[127:0], ins.current.imm, 1))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         bins subbyte[] = {[0:255]} with (item % 4 == 1);
     }
 
     cp_vs2_edges_egs4_sm_byte_2 : coverpoint (shangmi_key_schedule_subbyte(ins.get_vr_val_lmul4(ins.current.vs2)[127:0], ins.current.imm, 2))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         bins subbyte[] = {[0:255]} with (item % 4 == 2);
     }
 
     cp_vs2_edges_egs4_sm_byte_3 : coverpoint (shangmi_key_schedule_subbyte(ins.get_vr_val_lmul4(ins.current.vs2)[127:0], ins.current.imm, 3))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         bins subbyte[] = {[0:255]} with (item % 4 == 3);
     }
 
@@ -184,7 +177,7 @@ covergroup Zvksed_vsm4k_vi_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul")  iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vsew") == 2) {
+    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
         // LMUL values for EGS=4, SEW=32 instructions (EGS*SEW = 128 bits per group)
         // LMUL=8/4/2: always valid since VLEN=64 (minimum) satisfies LMUL*VLEN >= 128 bits
         bins eight  = {3};
@@ -197,7 +190,7 @@ covergroup Zvksed_vsm4k_vi_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -210,7 +203,7 @@ covergroup Zvksed_vsm4k_vi_cg with function sample(ins_t ins);
         bins vl_legal      = {vl_legal     };
     }
 
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vsew") == 2)  {
+    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
             `ifndef ZVL512B_SUPPORTED
@@ -262,9 +255,9 @@ covergroup Zvksed_vsm4k_vi_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_egs4
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_vta_egs4 : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vta")[0]  iff (ins.trap == 0)  {}
+    cp_csr_vtype_vta_egs4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {}
 
-    cp_csr_vtype_vma_egs4 : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vma")[0]  iff (ins.trap == 0)  {}
+    cp_csr_vtype_vma_egs4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vma")[0]  iff (ins.trap == 0)  {}
 
     mask_enabled_agnostic_egs4: coverpoint ins.current.insn[25] {
         bins enabled = {1'b1};
@@ -278,7 +271,7 @@ covergroup Zvksed_vsm4k_vi_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup Zvksed_vsm4r_vs_cg with function sample(ins_t ins);
+covergroup Zvksed_vsm4r_vs_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     cp_asm_count : coverpoint ins.ins_str == "vsm4r.vs"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
@@ -293,22 +286,22 @@ covergroup Zvksed_vsm4r_vs_cg with function sample(ins_t ins);
     //   x0..x3 = vd words 0..3 = vd[31:0], vd[63:32], vd[95:64], vd[127:96]
     //   rk0..rk3 = vs2 words 0..3; rk0 = vs2[31:0]
     cp_vd_edges_egs4_sm_byte_0 : coverpoint (shangmi_round_subbyte(ins.get_vr_val_lmul4(ins.current.vd)[127:0], ins.get_vr_val_lmul4(ins.current.vs2)[127:0], 0))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         bins subbyte[] = {[0:255]} with (item % 4 == 0);
     }
 
     cp_vd_edges_egs4_sm_byte_1 : coverpoint (shangmi_round_subbyte(ins.get_vr_val_lmul4(ins.current.vd)[127:0], ins.get_vr_val_lmul4(ins.current.vs2)[127:0], 1))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         bins subbyte[] = {[0:255]} with (item % 4 == 1);
     }
 
     cp_vd_edges_egs4_sm_byte_2 : coverpoint (shangmi_round_subbyte(ins.get_vr_val_lmul4(ins.current.vd)[127:0], ins.get_vr_val_lmul4(ins.current.vs2)[127:0], 2))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         bins subbyte[] = {[0:255]} with (item % 4 == 2);
     }
 
     cp_vd_edges_egs4_sm_byte_3 : coverpoint (shangmi_round_subbyte(ins.get_vr_val_lmul4(ins.current.vd)[127:0], ins.get_vr_val_lmul4(ins.current.vs2)[127:0], 3))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         bins subbyte[] = {[0:255]} with (item % 4 == 3);
     }
 
@@ -358,7 +351,7 @@ covergroup Zvksed_vsm4r_vs_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_vs2_edges_egs4 : coverpoint vs_edges_check_egs4(ins.hart, ins.issue, ins.get_vr_val_lmul4(ins.current.vs2))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         // Edge values of vs2 (EGS=4), assuming vl = 4
         bins zero       = {vs_zero      };   //  = {(`EGS*SEW){1'b0}},
         bins ones       = {vs_ones      };   //  = {(`EGS*SEW){1'b1}},
@@ -412,7 +405,7 @@ covergroup Zvksed_vsm4r_vs_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul")  iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vsew") == 2) {
+    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
         // LMUL values for EGS=4, SEW=32 instructions (EGS*SEW = 128 bits per group)
         // LMUL=8/4/2: always valid since VLEN=64 (minimum) satisfies LMUL*VLEN >= 128 bits
         bins eight  = {3};
@@ -425,7 +418,7 @@ covergroup Zvksed_vsm4r_vs_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -438,7 +431,7 @@ covergroup Zvksed_vsm4r_vs_cg with function sample(ins_t ins);
         bins vl_legal      = {vl_legal     };
     }
 
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vsew") == 2)  {
+    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
             `ifndef ZVL512B_SUPPORTED
@@ -502,9 +495,9 @@ covergroup Zvksed_vsm4r_vs_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_egs4
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_vta_egs4 : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vta")[0]  iff (ins.trap == 0)  {}
+    cp_csr_vtype_vta_egs4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {}
 
-    cp_csr_vtype_vma_egs4 : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vma")[0]  iff (ins.trap == 0)  {}
+    cp_csr_vtype_vma_egs4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vma")[0]  iff (ins.trap == 0)  {}
 
     mask_enabled_agnostic_egs4: coverpoint ins.current.insn[25] {
         bins enabled = {1'b1};
@@ -518,7 +511,7 @@ covergroup Zvksed_vsm4r_vs_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup Zvksed_vsm4r_vv_cg with function sample(ins_t ins);
+covergroup Zvksed_vsm4r_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -572,22 +565,22 @@ covergroup Zvksed_vsm4r_vv_cg with function sample(ins_t ins);
     //   x0..x3 = vd words 0..3 = vd[31:0], vd[63:32], vd[95:64], vd[127:96]
     //   rk0..rk3 = vs2 words 0..3; rk0 = vs2[31:0]
     cp_vd_edges_egs4_sm_byte_0 : coverpoint (shangmi_round_subbyte(ins.get_vr_val_lmul4(ins.current.vd)[127:0], ins.get_vr_val_lmul4(ins.current.vs2)[127:0], 0))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         bins subbyte[] = {[0:255]} with (item % 4 == 0);
     }
 
     cp_vd_edges_egs4_sm_byte_1 : coverpoint (shangmi_round_subbyte(ins.get_vr_val_lmul4(ins.current.vd)[127:0], ins.get_vr_val_lmul4(ins.current.vs2)[127:0], 1))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         bins subbyte[] = {[0:255]} with (item % 4 == 1);
     }
 
     cp_vd_edges_egs4_sm_byte_2 : coverpoint (shangmi_round_subbyte(ins.get_vr_val_lmul4(ins.current.vd)[127:0], ins.get_vr_val_lmul4(ins.current.vs2)[127:0], 2))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         bins subbyte[] = {[0:255]} with (item % 4 == 2);
     }
 
     cp_vd_edges_egs4_sm_byte_3 : coverpoint (shangmi_round_subbyte(ins.get_vr_val_lmul4(ins.current.vd)[127:0], ins.get_vr_val_lmul4(ins.current.vs2)[127:0], 3))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         bins subbyte[] = {[0:255]} with (item % 4 == 3);
     }
 
@@ -637,7 +630,7 @@ covergroup Zvksed_vsm4r_vv_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_vs2_edges_egs4 : coverpoint vs_edges_check_egs4(ins.hart, ins.issue, ins.get_vr_val_lmul4(ins.current.vs2))
-        iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul") == 2)  {
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 2)  {
         // Edge values of vs2 (EGS=4), assuming vl = 4
         bins zero       = {vs_zero      };   //  = {(`EGS*SEW){1'b0}},
         bins ones       = {vs_ones      };   //  = {(`EGS*SEW){1'b1}},
@@ -691,7 +684,7 @@ covergroup Zvksed_vsm4r_vv_cg with function sample(ins_t ins);
     // cr_vl_lmul_egs4_sew32
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vlmul")  iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vsew") == 2) {
+    cp_csr_vtype_lmul_egs4_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
         // LMUL values for EGS=4, SEW=32 instructions (EGS*SEW = 128 bits per group)
         // LMUL=8/4/2: always valid since VLEN=64 (minimum) satisfies LMUL*VLEN >= 128 bits
         bins eight  = {3};
@@ -704,7 +697,7 @@ covergroup Zvksed_vsm4r_vv_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -717,7 +710,7 @@ covergroup Zvksed_vsm4r_vv_cg with function sample(ins_t ins);
         bins vl_legal      = {vl_legal     };
     }
 
-    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vsew") == 2)  {
+    cr_vl_lmul_egs4_sew32 : cross cp_csr_vtype_lmul_egs4_sew32, cp_csr_vl_edges_egs4  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=4 instructions at SEW=32
         `ifdef ZVL256B_SUPPORTED
             `ifndef ZVL512B_SUPPORTED
@@ -781,9 +774,9 @@ covergroup Zvksed_vsm4r_vv_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_egs4
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_vta_egs4 : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vta")[0]  iff (ins.trap == 0)  {}
+    cp_csr_vtype_vta_egs4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {}
 
-    cp_csr_vtype_vma_egs4 : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vma")[0]  iff (ins.trap == 0)  {}
+    cp_csr_vtype_vma_egs4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vma")[0]  iff (ins.trap == 0)  {}
 
     mask_enabled_agnostic_egs4: coverpoint ins.current.insn[25] {
         bins enabled = {1'b1};
@@ -803,18 +796,48 @@ function void zvksed_sample(int hart, int issue, ins_t ins);
     // Want to sample only if the SEW matches the target SEW of the file, some tests require
     // testing when vill is set, if vill=1 all other vtype bits are set to 0 so there is no
     // associated sew with these tests
-    if (get_csr_val(hart, issue, `SAMPLE_BEFORE, "vtype", "vsew") == 2 ||
-        get_csr_val(hart, issue, `SAMPLE_BEFORE, "vtype", "vill") == 1) begin
+    if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0 ||
+        get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
-            "vsm4k.vi"     : begin
-                Zvksed_vsm4k_vi_cg.sample(ins);
-            end
-            "vsm4r.vs"     : begin
-                Zvksed_vsm4r_vs_cg.sample(ins);
-            end
-            "vsm4r.vv"     : begin
-                Zvksed_vsm4r_vv_cg.sample(ins);
-            end
+            default: ; // a case needs at least one item, and some configurations select none
+        endcase
+    end
+
+    // Want to sample only if the SEW matches the target SEW of the file, some tests require
+    // testing when vill is set, if vill=1 all other vtype bits are set to 0 so there is no
+    // associated sew with these tests
+    if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1 ||
+        get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
+        case (inst_name)
+            default: ; // a case needs at least one item, and some configurations select none
+        endcase
+    end
+
+    // Want to sample only if the SEW matches the target SEW of the file, some tests require
+    // testing when vill is set, if vill=1 all other vtype bits are set to 0 so there is no
+    // associated sew with these tests
+    if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2 ||
+        get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
+        case (inst_name)
+        "vsm4k.vi"     : begin
+            Zvksed_vsm4k_vi_sew32_cg.sample(ins);
+        end
+        "vsm4r.vs"     : begin
+            Zvksed_vsm4r_vs_sew32_cg.sample(ins);
+        end
+        "vsm4r.vv"     : begin
+            Zvksed_vsm4r_vv_sew32_cg.sample(ins);
+        end
+            default: ; // a case needs at least one item, and some configurations select none
+        endcase
+    end
+
+    // Want to sample only if the SEW matches the target SEW of the file, some tests require
+    // testing when vill is set, if vill=1 all other vtype bits are set to 0 so there is no
+    // associated sew with these tests
+    if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3 ||
+        get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
+        case (inst_name)
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end

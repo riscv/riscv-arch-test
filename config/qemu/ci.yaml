@@ -32,6 +32,16 @@ exclude_extensions:
   - SsstrictV
   # amocas with rd=x0 corrupts subsequent branch on x0 (https://gitlab.com/qemu-project/qemu/-/work_items/3526)
   - Zacas
+  # A PMP access fault on an implicit page-table access writes the transformed instruction to mtinst
+  # instead of zero (QEMU issue TBD).
+  - PMP_Sv_sv32_pmp_on_pte
+  - PMP_Sv_sv39_pmp_on_pte
+  - PMP_Sv_sv48_pmp_on_pte
+  - PMP_Sv_sv57_pmp_on_pte
+  - PMP_Svadu_sv32_Svadu_no_pmp_perm
+  - PMP_Svadu_sv39_Svadu_no_pmp_perm
+  - PMP_Svadu_sv48_Svadu_no_pmp_perm
+  - PMP_Svadu_sv57_Svadu_no_pmp_perm
   # Interrupt tests never enter VS/VU (https://gitlab.com/qemu-project/qemu/-/issues/4620). The WFI tests record
   # SPV/MPV = 0, and Interrupts_wfi_VS then waits in HS-mode for a timer interrupt that SIE = 0 masks.
   # Interrupts_trigger_vsti_sstc_U also fails on RV32 because a write to mstateen0 clears mstateen0h.ENVCFG, so

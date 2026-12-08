@@ -114,6 +114,14 @@ STCE_ON = (
     "#endif",
 )
 STCE_OFF = tuple(line.replace("_SET(", "_CLEAR(") for line in STCE_ON)
+CDE_ON = (
+    "#if __riscv_xlen == 64",
+    "RVTEST_TSBI_CSR_SET(CSR_MENVCFG, MENVCFG_CDE)",
+    "#else",
+    "RVTEST_TSBI_CSR_SET(CSR_MENVCFGH, MENVCFGH_CDE)",
+    "#endif",
+)
+CDE_OFF = tuple(line.replace("_SET(", "_CLEAR(") for line in CDE_ON)
 P1P13_ON = ("#ifdef SMSTATEEN_SUPPORTED", "RVTEST_TSBI_CSR_SET(CSR_MSTATEEN0H, MSTATEEN0H_PRIV113)", "#endif")
 P1P13_OFF = ("#ifdef SMSTATEEN_SUPPORTED", "RVTEST_TSBI_CSR_CLEAR(CSR_MSTATEEN0H, MSTATEEN0H_PRIV113)", "#endif")
 

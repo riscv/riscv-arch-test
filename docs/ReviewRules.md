@@ -54,7 +54,6 @@ lists the ones each kind of change needs at least.
   - existing coverpoints and coverpoint variants.
 - Build one `lines.extend([...])` block rather than a chain of `append`/`extend` calls, with each assembly line in its
   own list element and a trailing comma.
-- Loop over combinations of independent values with `itertools.product`, not a comprehension that builds the tuples.
 - Types: `Literal` or `Enum` rather than validated strings; real defaults in the signature rather than `None` plus a
   later check; no annotations on constants whose type is obvious; no `from __future__ import annotations`; no mutable
   sets shared between callers.

@@ -8,11 +8,6 @@ ci_enabled: true
 exclude_configs:
   - spike-rv64-experimental
 exclude_extensions:
-  # Sail lacks Ssaia, so expects illegal instead of virtual instruction for its CSRs from VU-mode
-  # (https://github.com/riscv/sail-riscv/issues/1134). Spike also raises virtual instead of illegal
-  # instruction for scountinhibit from VU-mode with menvcfg.CDE = 0
-  # (https://github.com/riscv-software-src/riscv-isa-sim/issues/2537).
-  - H_vucsr
   # Spike does not raise virtual instruction for scountinhibit from VS-mode with menvcfg.CDE = 1
   # (https://github.com/riscv-software-src/riscv-isa-sim/issues/2537).
   - H_vscsr_ro
@@ -30,6 +25,10 @@ exclude_extensions:
   - Sscofpmf_S_shadow
   - Sscofpmf_U_inhibit
   - Sscofpmf_U_overflow
+  # VS-mode reads of scountovf see the OF bits Spike keeps writable, while the Sail reference config, which
+  # makes no HPM counter writable for the same reason, predicts 0
+  # (https://github.com/riscv-software-src/riscv-isa-sim/issues/2370).
+  - Sscofpmf_H_scountovf
 install_script: ".github/scripts/install-spike.sh"
 apt_packages: "device-tree-compiler libboost-regex-dev libboost-system-dev"
 shards: 1

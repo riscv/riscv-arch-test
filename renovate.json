@@ -110,7 +110,7 @@
         "/^Dockerfile$/"
       ],
       "matchStrings": [
-        "riscv-toolchain-version:[^\\n]+\\n\\s+description:[^\\n]+\\n\\s+required: false\\n\\s+default: \\\"(?<currentValue>[\\d.]+)\\\"",
+        "riscv-toolchain-version:[^\\n]*\\n\\s+description:[^\\n]+\\n\\s+required: false\\n\\s+default: \\\"(?<currentValue>[\\d.]+)\\\"",
         "RISCV_TOOLCHAIN_VERSION[=:]\\s*\\\"?(?<currentValue>[\\d.]+)\\\"?"
       ],
       "depNameTemplate": "riscv-collab/riscv-gnu-toolchain",
@@ -122,11 +122,22 @@
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/actions/setup-tools/action\\.yml$/"],
       "matchStrings": [
-        "llvm-version:[^\\n]+\\n\\s+description:[^\\n]+\\n\\s+required: false\\n\\s+default: \\\"(?<currentValue>\\d+)\\\""
+        "llvm-version:[^\\n]*\\n\\s+description:[^\\n]+\\n\\s+required: false\\n\\s+default: \\\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\\\""
       ],
       "depNameTemplate": "llvm/llvm-project",
-      "datasourceTemplate": "github-tags",
-      "extractVersionTemplate": "^llvmorg-(?<version>\\d+)\\.\\d+\\.\\d+$"
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^llvmorg-(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "description": "riscv-isa-manual release that provides the CTP's norm-rules.json",
+      "customType": "regex",
+      "managerFilePatterns": ["/^docs/ctp/Makefile$/"],
+      "matchStrings": [
+        "NORM_RULES_RELEASE := (?<currentValue>riscv-isa-release-\\S+)"
+      ],
+      "depNameTemplate": "riscv/riscv-isa-manual",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "regex:^riscv-isa-release-[0-9a-f]+-(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})$"
     },
     {
       "description": "Bundler version recorded in Gemfile.lock (kept in sync with .mise.toml gem:bundler)",
@@ -152,6 +163,17 @@
       ],
       "minimumReleaseAge": null,
       "schedule": ["after 12am and before 5am"]
+    },
+    {
+      "description": "Update the ISA manual normative rules once a week. A failed update PR needs the coverpoints/norm YAML files fixed for upstream changes.",
+      "matchDepNames": ["riscv/riscv-isa-manual"],
+      "minimumReleaseAge": null,
+      "schedule": ["before 6am on monday"]
+    },
+    {
+      "description": "Git submodule updates have no release timestamp, so minimumReleaseAge would hold them forever",
+      "matchManagers": ["git-submodules"],
+      "minimumReleaseAge": null
     },
     {
       "description": "Do not update Ruby major versions",

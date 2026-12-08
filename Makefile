@@ -77,6 +77,9 @@ TESTPLANS_DIR := testplans
 TESTPLANS := $(wildcard $(TESTPLANS_DIR)/*.csv $(TESTPLANS_DIR)/**/*.csv)
 
 STAMP_DIR := $(WORKDIR)/stamps
+# Generator stamps are per extension filter, so a change to the filter reruns the generators.
+# A digest keeps the name short for long filter lists.
+FILTER_STAMP_SUFFIX := $(if $(EXTENSIONS)$(EXCLUDE_EXTENSIONS),-$(shell printf '$(EXTENSIONS)|$(EXCLUDE_EXTENSIONS)' | cksum | tr ' ' '-'))
 $(STAMP_DIR):
 	@mkdir -p $@
 
@@ -85,8 +88,13 @@ $(STAMP_DIR):
 ########## Installation Check ##########
 # Tool management — prefer mise, then uv, then an activated venv with the
 # CLIs already installed. uv/mise always wins over VIRTUAL_ENV.
-MISE := $(shell command -v mise 2> /dev/null)
-UV   := $(shell command -v uv 2> /dev/null)
+# Set MISE or UV (an empty value disables that tool) in the environment or on the command line to override detection.
+ifeq ($(origin MISE),undefined)
+  MISE := $(shell command -v mise 2> /dev/null)
+endif
+ifeq ($(origin UV),undefined)
+  UV := $(shell command -v uv 2> /dev/null)
+endif
 
 ifneq ($(MISE),)
   UV_RUN := $(MISE) exec -- uv run
@@ -200,14 +208,14 @@ clean:
 
 ########## Test generation ##########
 .PHONY: covergroupgen
-covergroupgen: $(STAMP_DIR)/covergroupgen.stamp
-$(STAMP_DIR)/covergroupgen.stamp: $(COVERGROUPGEN_DEPS) $(TESTPLANS) Makefile | $(STAMP_DIR)
+covergroupgen: $(STAMP_DIR)/covergroupgen$(FILTER_STAMP_SUFFIX).stamp
+$(STAMP_DIR)/covergroupgen$(FILTER_STAMP_SUFFIX).stamp: $(COVERGROUPGEN_DEPS) $(TESTPLANS) Makefile | $(STAMP_DIR)
 	@$(UV_RUN) covergroupgen testplans $(if $(EXTENSIONS),--extensions $(EXTENSIONS)) $(if $(EXCLUDE_EXTENSIONS),--exclude $(EXCLUDE_EXTENSIONS))
 	@touch $@
 
 .PHONY: testgen
-testgen: $(STAMP_DIR)/testgen.stamp
-$(STAMP_DIR)/testgen.stamp: $(TESTGEN_DEPS) $(TESTPLANS) Makefile | $(STAMP_DIR)
+testgen: $(STAMP_DIR)/testgen$(FILTER_STAMP_SUFFIX).stamp
+$(STAMP_DIR)/testgen$(FILTER_STAMP_SUFFIX).stamp: $(TESTGEN_DEPS) $(TESTPLANS) Makefile | $(STAMP_DIR)
 	@$(UV_RUN) testgen testplans -o tests --jobs $(JOBS) $(if $(EXTENSIONS),--extensions $(EXTENSIONS)) $(if $(EXCLUDE_EXTENSIONS),--exclude $(EXCLUDE_EXTENSIONS))
 	@touch $@
 
@@ -247,7 +255,7 @@ regression: clean
 	CONFIG_FILES="$(patsubst %/run_cmd.txt,%/test_config.yaml,$(RUN_CMD_FILES))" \
 	$(MAKE) elfs || exit_code=1; \
 	$(foreach f,$(RUN_CMD_FILES),\
-	  ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$$(cat $(f))" $(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(f)))/elfs || exit_code=1; ) \
+	  $(UV_RUN) ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$$(cat $(f))" $(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(f)))/elfs || exit_code=1; ) \
 	exit $$exit_code
 
 
@@ -284,7 +292,7 @@ $(1): tests
 	$$(MAKE) elfs
 	@exit_code=0; \
 	$(foreach f,$(_TARGETS_$(1)),\
-	  ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$$$$(cat $(f))" $$(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(f)))/elfs || exit_code=1; ) \
+	  $(UV_RUN) ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$$$$(cat $(f))" $$(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(f)))/elfs || exit_code=1; ) \
 	exit $$$$exit_code
 endef
 

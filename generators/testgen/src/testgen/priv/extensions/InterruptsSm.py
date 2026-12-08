@@ -9,6 +9,8 @@
 
 """Interrupts test generator for interrupts relying on M-mode (covergroup Interrupts_Sm_cg)."""
 
+from itertools import product
+
 from testgen.asm.csr import write_stce
 from testgen.asm.helpers import comment_banner, write_sigupd
 from testgen.constants import STANDARD_INTERRUPT_BITS
@@ -100,11 +102,12 @@ def _trigger_sm_cases(
     """The _generate_cp_trigger_sm cases for one interrupt."""
     macro = int_macro[int_type]
     guard = guard_symbol(int_type)
-    for hideleg, mideleg in [(h, m) for h in ([0, 1] if int_type in vs_ints else [0]) for m in [0, -1]]:
+    hidelegs = [0, 1] if int_type in vs_ints else [0]
+    for hideleg, mideleg in product(hidelegs, [0, -1]):
         delegstr = "zeros" if mideleg == 0 else "ones"
         cp = label_coverpoint(suite, int_coverpoint.get(int_type, "cp_trigger"), priv, int_type, mideleg == -1)
-        # mideleg only exists with S-mode. Without it the mideleg = zeros cases still run and just
-        # skip the write, while the mideleg = ones cases are meaningless and are left out entirely.
+        # mideleg exists only with S-mode. Without S, the mideleg = zeros cases run without the write,
+        # and the mideleg = ones cases are left out.
         case_open = ["#ifdef S_SUPPORTED // only test delegation if S_SUPPORTED"] if mideleg == -1 else []
         case_close = ["#endif // S_SUPPORTED"] if mideleg == -1 else []
         write_open = ["#ifdef S_SUPPORTED // only write mideleg if S_SUPPORTED"] if mideleg == 0 else []
@@ -139,8 +142,8 @@ def _trigger_sm_cases(
                         f"{miecmd} mstatus, x{tmp_reg} # mstatus.MIE = {mie}",
                         f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
                         f"{siecmd} mstatus, x{tmp_reg} # mstatus.SIE = {sie}",
-                        # Leave a nonzero xtval so the trap handler's xtval == 0 check sees the interrupt write it.
-                        # The T-SBI ecall into S or U zeroes mtval again; it does not touch stval.
+                        # Set xtval nonzero, so the trap handler's xtval == 0 check shows that the interrupt wrote it.
+                        # The T-SBI ecall into S or U writes mtval = 0 again. It does not change stval.
                         f"auipc x{tmp_reg}, 0 # nonzero valid address",
                         f"csrw mtval, x{tmp_reg} # mtval = nonzero",
                         "#ifdef S_SUPPORTED",

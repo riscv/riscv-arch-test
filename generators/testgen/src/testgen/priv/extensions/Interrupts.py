@@ -9,6 +9,8 @@
 
 """Interrupts test generator for interrupts not relying on M-mode (covergroup Interrupts_cg)."""
 
+from itertools import product
+
 from testgen.asm.helpers import comment_banner
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
@@ -75,23 +77,16 @@ def _generate_cp_trigger_s(test_data: TestData, test_chunks: list[TestChunk], su
 
     for int_type in [*supervisor_ints, *reg_ints, *sstc_ints, *vs_ints]:
         if priv in ("U", "VS", "VU") and int_type == "SSTC_STCE0":
-            # Arming Sstc from U mode (or VS or VU mode) goes through T-SBI.  This suite boots to S mode with
-            # medeleg delegating U-mode ecalls, so the S-mode handler services the request and
-            # executes the stimecmp write at S privilege.  That access is illegal while
-            # menvcfg.STCE = 0, and the trap fires inside the handler after it has swapped
-            # sscratch, so re-entry overwrites the saved context instead of recording a test
-            # trap.  Interrupts_Sm covers priv U with STCE = 0: it boots to M mode, leaving
-            # medeleg = 0, so the same request reaches M mode where stimecmp is accessible.
+            # In U, VS, and VU-mode, the stimecmp write goes through T-SBI to the S-mode handler. With
+            # menvcfg.STCE = 0, the write traps in the handler after it has swapped sscratch, so the nested
+            # trap overwrites the saved context. Interrupts_Sm covers this case: it boots to M-mode, so the
+            # T-SBI call goes to M-mode, which can write stimecmp.
             continue
         macro = int_macro[int_type]
         guard = guard_symbol(int_type)
         cp = label_coverpoint(suite, int_coverpoint.get(int_type, "cp_trigger"), priv, int_type)
-        for hideleg, mode, enable in [
-            (hideleg, mode, enable)
-            for hideleg in ([0, 1] if int_type in vs_ints else [0])
-            for mode in [0, 1]
-            for enable in [0, 1]
-        ]:
+        hidelegs = [0, 1] if int_type in vs_ints else [0]
+        for hideleg, mode, enable in product(hidelegs, [0, 1], [0, 1]):
             # stvec.MODE, or vstvec.MODE (set and gated by hideleg_vs_target) for a case delegated to VS-mode
             modecmd = "csrs" if mode == 1 else "csrc"
             enablecmd = "csrs" if enable == 1 else "csrc"

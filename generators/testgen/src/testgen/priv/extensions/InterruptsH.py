@@ -128,7 +128,7 @@ def _sip_vs_tests(test_data: TestData) -> list[str]:
             "cp_sip_vs",
             "With sie = 0, sip.SSIP = 1 (pending in HS-mode, not enabled), hideleg = hie = 0x444 and hvip.VSSIP = 0/1,\n"
             "enter VS-mode with vsstatus.SIE = 0 and read sip.  sip.SSIP reads hvip.VSSIP, never the HS-level SSIP.\n"
-            "With vsstatus.SIE = 1, VS-mode would take VSSI and clear it first (cp_trigger_tsbi)",
+            "With vsstatus.SIE = 1, VS-mode would take VSSI and clear it first (cp_trigger_tsbi_vs)",
         ),
         "#ifdef UDB_SSI_INTR_IMPL",
         "csrw sie, zero",

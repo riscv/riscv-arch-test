@@ -247,12 +247,18 @@ exclude_extensions:
   - Zicfiss_U
   - Zicfiss_S
   - Zicfiss_Sm
-  # Qemu ignores vstart on scalar move instructions
-  - ExceptionsZve32x
-  - ExceptionsZve64x
-  - ExceptionsZve32f
-  - ExceptionsZve64d
-  - ExceptionsZvfh
+  # With 0 < vstart < vl, QEMU writes the scalar to vd[0] for vmv.s.x and vfmv.s.f.
+  # The tests expect vd[0] to keep its previous value.
+  - ExceptionsZve32x_rv32-vmv.s.x
+  - ExceptionsZve32x_rv64-vmv.s.x
+  - ExceptionsZve64x_rv32-vmv.s.x
+  - ExceptionsZve64x_rv64-vmv.s.x
+  - ExceptionsZve32f_rv32-vfmv.s.f
+  - ExceptionsZve32f_rv64-vfmv.s.f
+  - ExceptionsZve64d_rv32-vfmv.s.f
+  - ExceptionsZve64d_rv64-vfmv.s.f
+  - ExceptionsZvfh_rv32-vfmv.s.f
+  - ExceptionsZvfh_rv64-vfmv.s.f
 # qemu-rv32-mu, qemu-rv64-mu: U-mode cbo.zero/clean/flush/inval raise illegal-instruction without S-mode
 #   because check_zicbo_envcfg() also requires senvcfg, which does not exist
 #   (https://gitlab.com/qemu-project/qemu/-/work_items/4596)

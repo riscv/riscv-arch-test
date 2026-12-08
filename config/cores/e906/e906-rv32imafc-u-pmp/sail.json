@@ -4,10 +4,14 @@
 // Generated from e906-rv32imafc-u-pmp.yaml by the UDB feature extractor's udb_to_sail.py
 // (riscv-arch-test PR 2442), then edited by hand where noted.
 {
-  "$schema": "https://github.com/riscv/sail-riscv/releases/download/0.16/sail_riscv_config_schema.json",
+  "$schema": "https://github.com/riscv/sail-riscv/releases/download/0.17.1/sail_riscv_config_schema.json",
   "base": {
     "xlen": 32,
     "E": false,
+    "misa": {
+      "implemented": true,
+      "has_non_standard_extensions": true
+    },
     // menvcfg does not exist (privileged 1.11, no S-mode).
     "writable_fiom": false,
     "writable_hpm_counters": {
@@ -76,6 +80,10 @@
       "delegatable_bits": {
         "len": "xlen",
         "value": "0x0"
+      },
+      "read_only_one_bits": {
+        "len": "xlen",
+        "value": "0x0"
       }
     },
     "xtval_nonzero": {
@@ -105,11 +113,20 @@
       "pmpcfg_write_only": "PMP_ClearPermissions",
       "xenvcfg_cbie": "Xenvcfg_ClearPermissions",
       "xtvec_mode": "Xtvec_Ignore",
+      // An mstatus write stores MPP as written, also the unsupported 1 and 2, which Sail cannot
+      // model.
+      //   https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/cp0/rtl/pa_cp0_trap_csr.v#L507-L508
+      "illegal_privilege": "IllegalPriv_Lowest",
       "rv32zdinx_odd_register": "Zdinx_Illegal"
     },
     "mstatus": {
       "fs_legal_states": "ExtContext_FourState",
       "vs_legal_states": "ExtContext_Off"
+    },
+    "envcfg": {
+      "menvcfg_legal_cbie": "CBIE_AllowFlushAndInval",
+      "senvcfg_legal_cbie": "CBIE_AllowFlushAndInval",
+      "henvcfg_legal_cbie": "CBIE_AllowFlushAndInval"
     },
     "privileged_isa_version": "Privileged_ISA_1_11"
   },
@@ -239,7 +256,11 @@
     "reservation": {
       "reservation_set_size_exp": 2,
       "require_exact_reservation_addr": true,
-      "invalidate_on_same_hart_store": false
+      "invalidate_on_same_hart_store": false,
+      // mret clears the local monitor.
+      //   https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/lsu/rtl/pa_lsu_lm.v#L99
+      //   https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/rtu/rtl/pa_rtu_retire.v#L1318
+      "invalidate_on_xret": true
     },
     "interrupts": {
       "machine": {
@@ -336,6 +357,7 @@
       "supported": false,
       "mutable_misa": false,
       "geilen": 31,
+      "hedeleg_zero_writable": true,
       "implicit_vs_pte_access_sets_gstage_d": false,
       "transformed_instruction": {
         "load_address_misaligned": true,
@@ -588,52 +610,46 @@
       "supported": false,
       "num_triggers": 16,
       "breakpoint_reentrancy": "Use_interrupt_enables",
+      "tcontrol": {
+        "supported": false
+      },
       "mcontext": {
         "supported": false
       },
       "hcontext": {
-        "supported": false
+        "supported": false,
+        "width": 7
       },
       "scontext": {
-        "supported": false
-      },
-      "icount": {
         "supported": false,
-        "count_hardwired_one": false,
-        "self_write_sets_pending": true
+        "width": 16
       },
-      "etrigger": {
-        "supported": false,
-        "supported_exceptions": {
-          "len": "xlen",
-          "value": "0x00fd_bfff"
-        }
-      },
-      "itrigger": {
-        "supported": false,
-        "supported_interrupts": {
-          "len": "xlen",
-          "value": "0x0000_3eee"
-        }
-      },
+      "triggers": [],
       "mcontrol6": {
-        "supported": false,
-        "maskmax6": 31,
-        "address_select_matches_all_addresses": true,
         "max_chain_length": 4
       },
       "textra": {
-        "mhselect": {
-          "mcontext_match": true,
-          "vmid_match": true
-        },
-        "sselect": {
-          "scontext_match": true,
-          "asid_match": true
-        },
+        "supported": false,
         "mhvalue_len": 6,
         "svalue_len": 16
       }
+    },
+    "Smcdeleg": {
+      "supported": false
+    },
+    "Ssccfg": {
+      "supported": false
+    },
+    "Smcsrind": {
+      "supported": false,
+      "miselectlen": 12
+    },
+    "Sscsrind": {
+      "supported": false,
+      "siselectlen": 12
+    },
+    "Shlcofideleg": {
+      "supported": false
     },
     "Sscofpmf": {
       "supported": false
@@ -742,6 +758,7 @@
       "mstateen0": {
         "SE0": "CSRBit_Writable",
         "ENVCFG": "CSRBit_Writable",
+        "CSRIND": "CSRBit_ReadOnlyZero",
         "CONTEXT": "CSRBit_Writable",
         "P1P13": "CSRBit_Writable",
         "SRMCFG": "CSRBit_Writable",
@@ -759,6 +776,7 @@
       },
       "hstateen0": {
         "ENVCFG": "CSRBit_Writable",
+        "CSRIND": "CSRBit_ReadOnlyZero",
         "CONTEXT": "CSRBit_Writable",
         "FCSR": "CSRBit_ReadOnlyZero",
         "C": "CSRBit_ReadOnlyZero"
@@ -774,7 +792,13 @@
       "mcid_length": 12
     },
     "Svpbmt": {
-      "supported": false
+      "supported": false,
+      "nc_overrides": {
+        "None": null
+      },
+      "io_overrides": {
+        "None": null
+      }
     },
     "Svvptc": {
       "supported": false

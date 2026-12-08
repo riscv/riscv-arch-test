@@ -203,7 +203,7 @@ coverpoints:
       cp_xtinst_c_load_access
       cp_xtinst_c_store_access
     goal: Compressed load and store exceptions write xtinst
-    description: From VS mode with hedeleg = 0, after HS-mode writes a nonzero value to htval and htinst, c.lw, c.sw and (RV64) c.ld and c.sd (Zca), and c.lbu, c.lhu, c.lh, c.sb and c.sh (Zcb) at the access-fault address.
+    description: From VS-mode with hedeleg = 0, after HS-mode writes a nonzero value to htval and htinst, c.lw, c.sw and (RV64) c.ld and c.sd (Zca), and c.lbu, c.lhu, c.lh, c.sb and c.sh (Zcb) at the access-fault address.
     expectation: Access fault into HS-mode with htval = 0 and htinst = 0 or the transformed 32-bit equivalent with bit 1 = 0.  rd keeps its value.
     bins: 9 on RV64, 7 on RV32
   - name: |-

@@ -24,7 +24,7 @@ exclude_extensions:
   - S_scsr-
   # RV32 has no mseccfgh (https://gitlab.com/qemu-project/qemu/-/work_items/4680).
   - Ssstrict_Sm_CSR
-  # qemu-rv32-m: without S-mode, QEMU executes sfence.vma in M-mode, where Sail raises illegal instruction.
+  # Without S-mode (the m and mu configs), QEMU executes sfence.vma in M-mode, where Sail raises illegal instruction.
   # QEMU executes reserved Zalasr encodings, such as ld.aq with rs2 != x0, instead of raising illegal instruction
   # (https://gitlab.com/qemu-project/qemu/-/work_items/4201).
   - Ssstrict_Sm_IllegalInstr
@@ -34,6 +34,8 @@ exclude_extensions:
   # QEMU executes reserved Zalasr encodings, such as ld.aq with rs2 != x0, instead of raising illegal instruction
   # (https://gitlab.com/qemu-project/qemu/-/work_items/4201).
   - Ssstrict_S_IllegalInstr
+  # The same Zalasr bug. Without S-mode (the mu configs), U-mode cbo.inval also raises illegal instruction
+  # (https://gitlab.com/qemu-project/qemu/-/work_items/4596).
   - Ssstrict_U_IllegalInstr
   # amocas with rd=x0 corrupts subsequent branch on x0 (https://gitlab.com/qemu-project/qemu/-/work_items/3526)
   - Zacas

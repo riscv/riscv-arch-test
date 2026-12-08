@@ -1,12 +1,16 @@
 // Copyright (c) 2026, Harvey Mudd College
 // SPDX-License-Identifier: Apache-2.0
 {
-  "$schema": "https://github.com/riscv/sail-riscv/releases/download/0.16/sail_riscv_config_schema.json",
+  "$schema": "https://github.com/riscv/sail-riscv/releases/download/0.17.1/sail_riscv_config_schema.json",
   "base": {
     "xlen": 32,
     // RV32E: 16 GPRs.  An instruction that names x16-x31 raises illegal instruction.
     //   https://github.com/T-head-Semi/opene902/blob/991836411b405ac6a0a8d7668f2f5de6fa2a5b8c/E902_RTL_FACTORY/gen_rtl/iu/rtl/cr_iu_decd.v#L758-L760
     "E": true,
+    "misa": {
+      "implemented": true,
+      "has_non_standard_extensions": false
+    },
     // E902 has no mhpmcounter3-31 or mhpmevent3-31 (see writable_hpm_counters), so the
     // four HPM settings below have no effect.
     "hpmcounter_increments_in_self_hpmevent_write": false,
@@ -89,6 +93,10 @@
       "delegatable_bits": {
         "len": "xlen",
         "value": "0x0"
+      },
+      "read_only_one_bits": {
+        "len": "xlen",
+        "value": "0x0"
       }
     },
     // mtval follows user manual Table 4.3 (section 4.1.1): the access address for causes 1, 4,
@@ -123,11 +131,20 @@
       "pmpcfg_write_only": "PMP_ClearPermissions",
       "xenvcfg_cbie": "Xenvcfg_ClearPermissions",
       "xtvec_mode": "Xtvec_Ignore",
+      // A write to mstatus copies bit 11 into both MPP bits, so MPP = 2 reads back as U and
+      // MPP = 1 as M.  Sail cannot model the second.
+      //   https://github.com/T-head-Semi/opene902/blob/991836411b405ac6a0a8d7668f2f5de6fa2a5b8c/E902_RTL_FACTORY/gen_rtl/cp0/rtl/cr_cp0_status.v#L343-L344
+      "illegal_privilege": "IllegalPriv_Lowest",
       "rv32zdinx_odd_register": "Zdinx_Illegal"
     },
     "mstatus": {
       "fs_legal_states": "ExtContext_Off",
       "vs_legal_states": "ExtContext_Off"
+    },
+    "envcfg": {
+      "menvcfg_legal_cbie": "CBIE_AllowFlushAndInval",
+      "senvcfg_legal_cbie": "CBIE_AllowFlushAndInval",
+      "henvcfg_legal_cbie": "CBIE_AllowFlushAndInval"
     },
     // The user manual (section 1.6) names privileged specification 1.10; 1.11 is the lowest Sail
     // offers.  There is no mstatush, menvcfg or mconfigptr.
@@ -314,7 +331,8 @@
     "reservation": {
       "reservation_set_size_exp": 3,
       "require_exact_reservation_addr": false,
-      "invalidate_on_same_hart_store": false
+      "invalidate_on_same_hart_store": false,
+      "invalidate_on_xret": false
     },
     // In CLIC mode mie and mip read 0 and ignore writes; every interrupt is enabled and
     // reported through the CLIC.
@@ -420,6 +438,7 @@
       "mutable_misa": false,
       "supported": false,
       "geilen": 31,
+      "hedeleg_zero_writable": true,
       "implicit_vs_pte_access_sets_gstage_d": false,
       "guest_page_fault_writes_htval": true,
       "transformed_instruction": {
@@ -768,6 +787,7 @@
       "mstateen0": {
         "SE0": "CSRBit_Writable",
         "ENVCFG": "CSRBit_ReadOnlyZero",
+        "CSRIND": "CSRBit_ReadOnlyZero",
         "CONTEXT": "CSRBit_ReadOnlyZero",
         "P1P13": "CSRBit_ReadOnlyZero",
         "SRMCFG": "CSRBit_ReadOnlyZero",
@@ -785,6 +805,7 @@
       },
       "hstateen0": {
         "ENVCFG": "CSRBit_ReadOnlyZero",
+        "CSRIND": "CSRBit_ReadOnlyZero",
         "CONTEXT": "CSRBit_ReadOnlyZero",
         "FCSR": "CSRBit_ReadOnlyZero",
         "C": "CSRBit_ReadOnlyZero"
@@ -800,61 +821,61 @@
       "mcid_length": 12
     },
     "Svpbmt": {
-      "supported": false
+      "supported": false,
+      "nc_overrides": {
+        "None": null
+      },
+      "io_overrides": {
+        "None": null
+      }
     },
     "Svvptc": {
       "supported": false
     },
     "Sdtrig": {
       "supported": false,
+      "num_triggers": 0,
       "breakpoint_reentrancy": "No_reentrancy_support",
-      "etrigger": {
-        "supported": false,
-        "supported_exceptions": {
-          "len": "xlen",
-          "value": "0"
-        }
-      },
-      "hcontext": {
+      "tcontrol": {
         "supported": false
-      },
-      "icount": {
-        "supported": false,
-        "count_hardwired_one": false,
-        "self_write_sets_pending": false
-      },
-      "itrigger": {
-        "supported": false,
-        "supported_interrupts": {
-          "len": "xlen",
-          "value": "0"
-        }
-      },
-      "mcontrol6": {
-        "supported": false,
-        "maskmax6": 31,
-        "address_select_matches_all_addresses": true,
-        "max_chain_length": 4
-      },
-      "textra": {
-        "mhselect": {
-          "mcontext_match": false,
-          "vmid_match": false
-        },
-        "sselect": {
-          "scontext_match": false,
-          "asid_match": false
-        },
-        "mhvalue_len": 6,
-        "svalue_len": 16
       },
       "mcontext": {
         "supported": false
       },
-      "num_triggers": 0,
+      "hcontext": {
+        "supported": false,
+        "width": 7
+      },
       "scontext": {
-        "supported": false
+        "supported": false,
+        "width": 16
+      },
+      "triggers": [],
+      "mcontrol6": {
+        "max_chain_length": 4
+      },
+      "textra": {
+        "supported": false,
+        "mhvalue_len": 6,
+        "svalue_len": 16
       }
+    },
+    "Smcdeleg": {
+      "supported": false
+    },
+    "Ssccfg": {
+      "supported": false
+    },
+    "Smcsrind": {
+      "supported": false,
+      "miselectlen": 12
+    },
+    "Sscsrind": {
+      "supported": false,
+      "siselectlen": 12
+    },
+    "Shlcofideleg": {
+      "supported": false
     },
     "Smdbltrp": {
       "supported": false

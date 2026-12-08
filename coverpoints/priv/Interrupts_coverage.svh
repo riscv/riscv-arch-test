@@ -1344,20 +1344,18 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     // software bit. Tested only when the platform has a supervisor external interrupt controller.
     `ifdef RVMODEL_SEXT_INT_EXTERNAL
         `ifdef UDB_SEI_INTR_IMPL
-            `ifdef UDB_SSI_INTR_IMPL
-                csrrs_csrrc: coverpoint ins.current.insn {
-                    wildcard bins csrrs = {CSRRS};
-                    wildcard bins csrrc = {CSRRC};
-                }
-                rs1_zero_ssip: coverpoint ins.current.rs1_val {
-                    bins zero = {0};
-                    bins ssip = {'h2};
-                }
-                mip_seip_one: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIP)[9] {
-                    bins one = {1};
-                }
-                cp_mip_seip:    cross priv_mode_m, csrrs_csrrc, csr_mip, rs1_zero_ssip, mip_seip_one, mideleg_zeros, mie_zeros;
-            `endif
+            csrrs_csrrc: coverpoint ins.current.insn {
+                wildcard bins csrrs = {CSRRS};
+                wildcard bins csrrc = {CSRRC};
+            }
+            rs1_zero_ssip: coverpoint ins.current.rs1_val {
+                bins zero = {0};
+                bins ssip = {'h2};
+            }
+            mip_seip_one: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIP)[9] {
+                bins one = {1};
+            }
+            cp_mip_seip:    cross priv_mode_m, csrrs_csrrc, csr_mip, rs1_zero_ssip, mip_seip_one, mideleg_zeros, mie_zeros;
         `endif
     `endif
 

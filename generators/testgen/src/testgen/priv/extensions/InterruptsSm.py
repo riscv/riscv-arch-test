@@ -248,7 +248,7 @@ def _generate_cp_mip_seip(test_data: TestData, test_chunks: list[TestChunk], sui
     tmp_reg, check_reg = test_data.int_regs.get_registers(2)
 
     tc.code += [
-        "#if defined(UDB_SEI_INTR_IMPL) && defined(UDB_SSI_INTR_IMPL) && defined(RVMODEL_SET_SEXT_INT_M)",
+        "#if defined(UDB_SEI_INTR_IMPL) && defined(RVMODEL_SET_SEXT_INT_M)",
         "csrw mideleg, zero # mideleg = zeros",
         "csrw mie, zero # mie = 0 so SEI and SSI are not taken",
         f"LI(x{tmp_reg}, MIP_SEIP)",

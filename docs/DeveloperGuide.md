@@ -124,13 +124,14 @@ assembly code in the file.
 The following top-level keys are recognized. No other keys are permitted
 (the parser uses strict validation and will reject unknown keys).
 
-| Key                    | Type                                | Required | Description                                                                                                              |
-| ---------------------- | ----------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `REQUIRED_EXTENSIONS`  | list of strings or lists of strings | **Yes**  | Extensions required by this test. A nested list indicates at least one of the extensions in the sublist must be present. |
-| `FORBIDDEN_EXTENSIONS` | list of strings                     | No       | Extensions that the DUT must NOT implement for the test to be selected.                                                  |
-| `MARCH`                | string                              | **Yes**  | The `-march` string passed to the compiler, such as `rv32i_zba` or `rv64ifd_zfh`.                                        |
-| `MIN_HARTS`            | positive integer                    | No       | Minimum number of harts required by the test. Defaults to `1`.                                                           |
-| `params`               | mapping                             | No       | Parameter constraints that must match the DUT's UDB configuration for the test to be selected.                           |
+| Key                    | Type                                | Required | Description                                                                                                                                |
+| ---------------------- | ----------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `REQUIRED_EXTENSIONS`  | list of strings or lists of strings | **Yes**  | Extensions required by this test. A nested list indicates at least one of the extensions in the sublist must be present.                   |
+| `FORBIDDEN_EXTENSIONS` | list of strings                     | No       | Extensions that the DUT must NOT implement for the test to be selected.                                                                    |
+| `MARCH`                | string                              | **Yes**  | The `-march` string passed to the compiler, such as `rv32i_zba` or `rv64ifd_zfh`.                                                          |
+| `NEEDS_SIGNATURE`      | boolean                             | No       | Whether the test uses the reference-model signature pipeline. Defaults to `true`. If `false`, the test compiles directly to the final ELF. |
+| `MIN_HARTS`            | positive integer                    | No       | Minimum number of harts required by the test. Defaults to `1`.                                                                             |
+| `params`               | mapping                             | No       | Parameter constraints that must match the DUT's UDB configuration for the test to be selected.                                             |
 
 #### `REQUIRED_EXTENSIONS`
 

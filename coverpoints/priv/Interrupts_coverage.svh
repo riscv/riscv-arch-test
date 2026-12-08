@@ -57,7 +57,7 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         bins one = {1};
     }
     mstatus_tw_zero: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "tw")[0] {
-        bins zero = {0}; // WFI is permitted in S mode
+        bins zero = {0}; // WFI is permitted in S-mode
     }
     mstatus_tw_one: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "tw")[0] {
         bins one = {1}; // WFI in S/U traps after the implementation-defined timeout
@@ -732,11 +732,11 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         `endif
     }
     mstatus_tw_zero: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "tw")[0] {
-        bins zero = {0}; // WFI is permitted outside M mode
+        bins zero = {0}; // WFI is permitted outside M-mode
     }
     `ifdef U_SUPPORTED
         mstatus_tw_one: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "tw")[0] {
-            bins one = {1}; // WFI outside M mode traps after the implementation-defined timeout
+            bins one = {1}; // WFI outside M-mode traps after the implementation-defined timeout
         }
     `endif
     `ifdef H_SUPPORTED
@@ -1381,7 +1381,7 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         // mie.VS*IE and mie.SGEIE are aliases of hie, and mip.VS*IP reflect hvip
         cp_mie_mip:     cross priv_mode_m, csrr, csr_mie_mip, alias_setup;
 
-        // Enter VS or VU mode with two or three of MSI (M-level), SSI (delegated to HS-mode by mideleg) and VSSI
+        // Enter VS-mode or VU-mode with two or three of MSI (M-level), SSI (delegated to HS-mode by mideleg) and VSSI
         // (delegated to VS-mode by hideleg) pending and enabled, sampled at the T-SBI call: an ecall with
         // a0 = TSBI_GOTO_VSMODE (4) or TSBI_GOTO_VUMODE (5) (CTP abstraction.adoc)
         ecall: coverpoint ins.current.insn {
@@ -1497,7 +1497,7 @@ covergroup Interrupts_Sgei_cg with function sample(ins_t ins);
         bins VS_mode = {3'b101};
         bins VU_mode = {3'b100};
     }
-    // SGEI goes to HS-mode. Sampled at the csrw hie in HS-mode, or at the mret into U, VS or VU mode.
+    // SGEI goes to HS-mode. Sampled at the csrw hie in HS-mode, or at the mret into U-mode, VS-mode or VU-mode.
     cp_trigger_sgei:       cross priv_mode_hs, csrrw, hie, hie_write_sgeie, sstatus_sie, sgei_pending;
     mret_insn : coverpoint ins.current.insn {
         bins mret = {MRET};
@@ -1584,7 +1584,7 @@ endgroup
 
 `ifndef EXCLUDE_SM
 // With mideleg = 0, SGEI still goes to HS-mode because mideleg[12] is read-only one. Sampled at an M-mode
-// instruction, with mstatus.MIE = 0/1, or at the mret into HS, U, VS or VU mode.
+// instruction, with mstatus.MIE = 0/1, or at the mret into HS-mode, U-mode, VS-mode or VU-mode.
 covergroup Interrupts_SgeiSm_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
@@ -1619,9 +1619,9 @@ endgroup
 `ifdef SHLCOFIDELEG_SUPPORTED
 
 // hideleg[13] = 1 delegates LCOFI to VS-mode. LCOFI is raised through T-SBI, so it is sampled on the xret
-// back to the test: the mret to an HS-mode test, or the sret to a U, VS or VU mode test. The HS-mode test runs
-// with sstatus.SIE = 1; a T-SBI call from U, VS or VU mode also does an mret to HS-mode, but in the HS-mode
-// handler, where SIE = 0.
+// back to the test: the mret to an HS-mode test, or the sret to a U-mode, VS-mode or VU-mode test. The HS-mode
+// test runs with sstatus.SIE = 1; a T-SBI call from U-mode, VS-mode or VU-mode also does an mret to HS-mode, but
+// in the HS-mode handler, where SIE = 0.
 covergroup Interrupts_Shlcofideleg_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
@@ -1667,7 +1667,7 @@ endgroup
 
 `ifndef EXCLUDE_SM
 // With mideleg[13] = 0, hideleg[13] is read-only zero and LCOFI goes to M-mode from every mode. Sampled at the
-// M-mode instruction that raises it, or at the mret into HS, U, VS or VU mode.
+// M-mode instruction that raises it, or at the mret into HS-mode, U-mode, VS-mode or VU-mode.
 covergroup Interrupts_SmShlcofideleg_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"

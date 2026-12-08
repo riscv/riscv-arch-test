@@ -75,7 +75,7 @@ def _trigger_tests(test_data: TestData) -> list[str]:
         comment_banner(
             "cp_trigger_sgei_lower",
             "With guest external interrupt 1 pending and enabled in hgeie, sstatus.SIE = 0 and hie.SGEIE = 0/1,\n"
-            "enter U, VS or VU mode.  HS-mode takes cause 12 on the mret into the mode when SGEIE = 1",
+            "enter U-mode, VS-mode or VU-mode.  HS-mode takes cause 12 on the mret into the mode when SGEIE = 1",
         )
     )
     for mode, ie in product(lower_modes[1:], (0, 1)):
@@ -108,7 +108,8 @@ def _trigger_sm_tests(test_data: TestData) -> list[str]:
         comment_banner(
             "cp_trigger_sgei",
             "With mideleg = 0 and guest external interrupt 1 pending and enabled in hgeie, set mstatus.SIE = 0/1 and\n"
-            "hie.SGEIE = 0/1, then read mip in M-mode with mstatus.MIE = 0/1 or enter HS, U, VS or VU mode",
+            "hie.SGEIE = 0/1, then read mip in M-mode with mstatus.MIE = 0/1 or enter HS-mode, U-mode, VS-mode or\n"
+            "VU-mode",
         ),
         "csrw mideleg, zero",
         "csrw hideleg, zero",

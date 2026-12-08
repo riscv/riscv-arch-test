@@ -34,9 +34,9 @@ def _trigger_tests(test_data: TestData) -> list[str]:
     lines = [
         comment_banner(
             "cp_trigger_lcofi_vs",
-            "With hideleg[13] = 1, sie.LCOFIE = 1 and vsstatus.SIE = 0/1, raise LCOFI in HS, U, VS or VU mode.\n"
-            "HS-mode (with sstatus.SIE = 1) and U-mode never take it; VS-mode takes cause 13 when vsstatus.SIE = 1\n"
-            "and VU-mode always does",
+            "With hideleg[13] = 1, sie.LCOFIE = 1 and vsstatus.SIE = 0/1, raise LCOFI in HS-mode, U-mode, VS-mode or\n"
+            "VU-mode.  HS-mode (with sstatus.SIE = 1) and U-mode never take it; VS-mode takes cause 13 when\n"
+            "vsstatus.SIE = 1 and VU-mode always does",
         ),
         "csrci sstatus, SSTATUS_SIE",
     ]
@@ -122,9 +122,9 @@ def _trigger_sm_tests(test_data: TestData) -> list[str]:
         comment_banner(
             "cp_trigger_lcofi_m",
             "With mideleg = 0, write hideleg[13] = 1 (it reads 0) and set mie.LCOFIE = 1 and vsstatus.SIE = 1.\n"
-            "Raise LCOFI in M-mode with mstatus.MIE = 0/1, or with MIE = 0 and then enter HS, U, VS or VU mode.\n"
-            "M-mode takes it when MIE = 1 and on the mret into every other mode.  Before VS-mode is entered, with\n"
-            "LCOFI pending and enabled, vsip.LCOFIP and vsie.LCOFIE read 0",
+            "Raise LCOFI in M-mode with mstatus.MIE = 0/1, or with MIE = 0 and then enter HS-mode, U-mode, VS-mode\n"
+            "or VU-mode.  M-mode takes it when MIE = 1 and on the mret into every other mode.  Before VS-mode is\n"
+            "entered, with LCOFI pending and enabled, vsip.LCOFIP and vsie.LCOFIE read 0",
         ),
         "csrw mideleg, zero",
     ]

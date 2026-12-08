@@ -62,7 +62,7 @@ def _mcsr_tests(test_data: TestData) -> list[str]:
 
 
 def _priority_level_tests(test_data: TestData, mode: str) -> list[str]:
-    """Enter VS or VU mode with interrupts pending for two or three of M-mode (MSI), HS-mode (SSI, delegated by
+    """Enter VS-mode or VU-mode with interrupts pending for two or three of M-mode (MSI), HS-mode (SSI, delegated by
     mideleg) and VS-mode (VSSI, delegated by hideleg).  They are taken in the order M, HS, VS."""
     coverpoint = "cp_priority_levels"
     tmp_reg = test_data.int_regs.get_register()

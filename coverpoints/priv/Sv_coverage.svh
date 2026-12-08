@@ -12,6 +12,12 @@
 
 `define COVER_SV
 
+`ifdef CBO_SUPPORTED
+    `define SV_ZICBO_ANY
+`elsif ZICBOP_SUPPORTED
+    `define SV_ZICBO_ANY
+`endif
+
 covergroup Sv_satp_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include  "general/RISCV_coverage_standard_coverpoints.svh"
@@ -1090,6 +1096,7 @@ covergroup Sv_Sm_mstatus_mprv_cg with function sample(ins_t ins);
 endgroup
 `endif // EXCLUDE_SM
 
+`ifdef SV_ZICBO_ANY
 covergroup Sv_Zicbo_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include  "general/RISCV_coverage_standard_coverpoints.svh"
@@ -1263,6 +1270,7 @@ covergroup Sv_Zicbo_cg with function sample(ins_t ins);
     }
     `endif
 
+    `ifdef ZICBOP_SUPPORTED
     zicbop_ins: coverpoint ins.current.insn {
         wildcard bins any_prefetch_ins = {PREFETCH_I, PREFETCH_R, PREFETCH_W};
     }
@@ -1270,6 +1278,7 @@ covergroup Sv_Zicbo_cg with function sample(ins_t ins);
     // A prefetch is a hint that need not translate, so it has no PTE or page type to cross with
     cp_zicbop_no_fault_s: cross zicbop_ins, mode, priv_mode_s iff (ins.trap == 0);
     cp_zicbop_no_fault_u: cross zicbop_ins, mode, priv_mode_u iff (ins.trap == 0);
+    `endif
 
     `ifdef CBO_SUPPORTED
     cp_PTE_inv_cbo_s: cross PTE_d_inv, PageType_d, store_page_fault, cbo_ins, priv_mode_s {
@@ -1402,6 +1411,7 @@ covergroup Sv_Zicbo_cg with function sample(ins_t ins);
     `endif
 
 endgroup
+`endif // SV_ZICBO_ANY
 
 covergroup Sv_Exceptions_cg with function sample(ins_t ins);
     option.per_instance = 0;
@@ -2740,7 +2750,9 @@ function void sv_sample(int hart, int issue, ins_t ins);
     Sv_Sm_satp_cg.sample(ins);
     Sv_Sm_mstatus_mprv_cg.sample(ins);
 `endif // EXCLUDE_SM
+`ifdef SV_ZICBO_ANY
     Sv_Zicbo_cg.sample(ins);
+`endif // SV_ZICBO_ANY
     Sv_Exceptions_cg.sample(ins);
 `ifndef EXCLUDE_SM
     Sv_ExceptionsSm_cg.sample(ins);

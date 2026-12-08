@@ -320,7 +320,7 @@ def _add_exception_cases(
 
 def _begin_test(test_data: TestData, regs: SvRegs, sv: SvMode, mode: str, family: str) -> TestChunk:
     setup = []
-    # No envcfg bit controls prefetch, and harts without Zicbop may not have menvcfg.
+    # No envcfg bit controls prefetch.
     if family != "zicbop":
         envmask = "MENVCFG_CBCFE | MENVCFG_CBIE" if family == "zicbom" else "MENVCFG_CBZE"
         scratch = f"x{regs.scratch}"
@@ -410,8 +410,7 @@ def make_svzicbo_sv32_zicboz(test_data: TestData) -> list[TestChunk]:
 
 @add_priv_test_generator(
     "Sv",
-    # prefetch.i/r/w are HINTs (ORI with rd = x0), so the test runs with or without Zicbop
-    required_extensions=["Sv32"],
+    required_extensions=["Sv32", "Zicbop"],
     march_extensions=["Zicbop"],
     extra_defines=["#define BOOT_TO_SMODE"],
 )
@@ -441,8 +440,7 @@ def make_svzicbo_sv39_zicboz(test_data: TestData) -> list[TestChunk]:
 
 @add_priv_test_generator(
     "Sv",
-    # prefetch.i/r/w are HINTs (ORI with rd = x0), so the test runs with or without Zicbop
-    required_extensions=["Sv39"],
+    required_extensions=["Sv39", "Zicbop"],
     march_extensions=["Zicbop"],
     extra_defines=["#define BOOT_TO_SMODE"],
 )
@@ -472,8 +470,7 @@ def make_svzicbo_sv48_zicboz(test_data: TestData) -> list[TestChunk]:
 
 @add_priv_test_generator(
     "Sv",
-    # prefetch.i/r/w are HINTs (ORI with rd = x0), so the test runs with or without Zicbop
-    required_extensions=["Sv48"],
+    required_extensions=["Sv48", "Zicbop"],
     march_extensions=["Zicbop"],
     extra_defines=["#define BOOT_TO_SMODE"],
 )
@@ -503,8 +500,7 @@ def make_svzicbo_sv57_zicboz(test_data: TestData) -> list[TestChunk]:
 
 @add_priv_test_generator(
     "Sv",
-    # prefetch.i/r/w are HINTs (ORI with rd = x0), so the test runs with or without Zicbop
-    required_extensions=["Sv57"],
+    required_extensions=["Sv57", "Zicbop"],
     march_extensions=["Zicbop"],
     extra_defines=["#define BOOT_TO_SMODE"],
 )

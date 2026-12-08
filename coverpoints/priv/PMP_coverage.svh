@@ -23,6 +23,12 @@
   `endif
 `endif
 
+`ifdef CBO_SUPPORTED
+  `define PMP_HAS_ZICBO
+`elsif ZICBOP_SUPPORTED
+  `define PMP_HAS_ZICBO
+`endif
+
 `ifdef PMP_HAS_SV
   `ifdef CBO_SUPPORTED
     `define PMP_COVER_SVZICBO
@@ -3078,6 +3084,7 @@ function void pmp_Zca_sample(int hart, int issue, ins_t ins);
 endfunction
 `endif
 
+`ifdef PMP_HAS_ZICBO
 `define PMPZICBO_REGION_SHIFT ((`UDB_PMP_GRANULARITY > 12) ? `UDB_PMP_GRANULARITY : 12)
 `define PMPZICBO_PMPADDR_MASK ((2 ** (`PMPZICBO_REGION_SHIFT - 3)) - 1)
 `define PMPZICBO_STANDARD_REGION ((`PMP_SPECIAL_REGION_START >> 2) | `PMPZICBO_PMPADDR_MASK)
@@ -3086,17 +3093,18 @@ covergroup PMP_Zicbo_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
 
+  `ifdef CBO_SUPPORTED
     pmpaddr_region: coverpoint ((pmpaddr[0] & `PMP_PMPADDR_GRAINMASK) ==
                                  (`PMPZICBO_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK)) {
         bins region = {1};
     }
 
-    addr_in_region: coverpoint (ins.current.rs1_val & `PMP_ADDR_LOWMASK) {
-        bins address = {`PMP_SPECIAL_REGION_START & `PMP_ADDR_LOWMASK};
+    wr_combinations: coverpoint pmpcfg[0] {
+        bins cfg_l000 = {8'b10011000};
+        bins cfg_l001 = {8'b10011001};
+        bins cfg_l011 = {8'b10011011};
     }
-
-    // cbo.clean/flush/inval need Zicbom and cbo.zero needs Zicboz. prefetch.i/r/w are HINTs
-    // (ORI with rd = x0), so they run on every hart.
+  `endif
 
   `ifdef ZICBOM_SUPPORTED
     cbo_clean_instr: coverpoint ins.current.insn {
@@ -3117,6 +3125,11 @@ covergroup PMP_Zicbo_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0
         wildcard bins cbo_zero = {CBO_ZERO};
     }
   `endif
+
+  `ifdef ZICBOP_SUPPORTED
+    addr_in_region: coverpoint (ins.current.rs1_val & `PMP_ADDR_LOWMASK) {
+        bins address = {`PMP_SPECIAL_REGION_START & `PMP_ADDR_LOWMASK};
+    }
 
     prefetch_i_instr: coverpoint ins.current.insn {
         wildcard bins prefetch_i_instr = {PREFETCH_I};
@@ -3143,14 +3156,7 @@ covergroup PMP_Zicbo_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0
     cp_prefetch_w: cross priv_mode_m, legal_lxwr, prefetch_w_instr, addr_in_region;
     cp_prefetch_r: cross priv_mode_m, legal_lxwr, prefetch_r_instr, addr_in_region;
     cp_prefetch_i: cross priv_mode_m, legal_lxwr, prefetch_i_instr, addr_in_region;
-
-    // Weight 0: used only by the cp_cbo_* crosses, which a hart without Zicbom or Zicboz does not have
-    wr_combinations: coverpoint pmpcfg[0] {
-        type_option.weight = 0;
-        bins cfg_l000 = {8'b10011000};
-        bins cfg_l001 = {8'b10011001};
-        bins cfg_l011 = {8'b10011011};
-    }
+  `endif
 
   `ifdef ZICBOZ_SUPPORTED
     cp_cbo_zero:  cross priv_mode_m, wr_combinations, pmpaddr_region, cbo_zero_instr;
@@ -3203,6 +3209,7 @@ function void pmp_Zicbo_sample(int hart, int issue, ins_t ins);
 
   PMP_Zicbo_cg.sample(ins, pmpcfg, pmp_hit, pmpaddr);
 endfunction
+`endif
 
 `ifdef PMP_HAS_SV
 covergroup PMP_Sv_cg with function sample(ins_t ins);
@@ -3607,7 +3614,9 @@ function void pmp_sample(int hart, int issue, ins_t ins);
   `ifdef ZCA_SUPPORTED
     pmp_Zca_sample(hart, issue, ins);
   `endif
-  pmp_Zicbo_sample(hart, issue, ins);
+  `ifdef PMP_HAS_ZICBO
+    pmp_Zicbo_sample(hart, issue, ins);
+  `endif
   `ifdef PMP_HAS_SV
     pmp_Sv_sample(hart, issue, ins);
   `endif

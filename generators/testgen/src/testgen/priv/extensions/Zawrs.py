@@ -224,13 +224,13 @@ def wrs_interrupt_helper(test_data: TestData, covergroup: str) -> list[str]:
 
     r_count, r_temp, r_temp2 = test_data.int_regs.get_registers(3)
     description = [
-        "Generate VS mode WRS tests with a pending, locally enabled, globally disabled interrupt.",
+        "Generate VS-mode WRS tests with a pending, locally enabled, globally disabled interrupt.",
         "",
         "mstatus.TW = 0, hstatus.VTW = 0",
         "hideleg.VSSIP = 1, hie.VSSIE (vsie.SSIE) = 1, hvip.VSSIP = 1",
         "vsstatus.SIE = 0",
         "cross lr instruction to set up reservation",
-        "execute {WRS.NTO/WRS.STO} in VS mode: it completes without taking the interrupt, and vsip.SSIP stays set",
+        "execute {WRS.NTO/WRS.STO} in VS-mode: it completes without taking the interrupt, and vsip.SSIP stays set",
         "2 bins",
     ]
     lines = [comment_banner(coverpoint, "\n".join(description))]
@@ -310,7 +310,7 @@ def wrs_no_mie_helper(
         *(["hstatus.VTW = 0"] if virtual else []),
         "mip = {SSIP + SEIP + STIP + MSIP + MEIP + MTIP (without Sstc)}" if lower else "mip = {MSIP + MEIP + MTIP}",
         *(["hvip = {VSSIP + VSTIP + VSEIP}"] if virtual else []),
-        f"execute {{WRS.NTO/WRS.STO}} in {mode} mode" if lower else "execute WRS.STO in M mode",
+        f"execute {{WRS.NTO/WRS.STO}} in {mode}-mode" if lower else "execute WRS.STO in M-mode",
         "2 bins" if lower else "1 bin",
     ]
     # Needs an interrupt that can be made pending, S-mode interrupts can be set through mip.

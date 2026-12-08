@@ -1440,6 +1440,9 @@
       csrw mepc, zero
       csrw mtval, zero
       csrw mcause, zero
+      #ifdef SMCSRIND_SUPPORTED
+        csrw miselect, zero
+      #endif
       #ifdef S_SUPPORTED
         csrw sepc, zero
         csrw stval, zero
@@ -1452,6 +1455,12 @@
           csrw vsepc, zero
           csrw vstval, zero
           csrw vscause, zero
+        #endif
+        #ifdef SSCSRIND_SUPPORTED
+          csrw siselect, zero
+          #ifdef H_SUPPORTED
+            csrw vsiselect, zero
+          #endif
         #endif
       #endif
 

@@ -21,6 +21,7 @@ exclude_extensions:
   - Sm_csr_ro
   - Sm_csr_insufficient_priv
   - Sm_inst
+  - Sm_xret
   - Sm_Zicntr
   - PMP_U_csr_access
   - InterruptsSm_enable_M
@@ -62,12 +63,6 @@ exclude_extensions:
   - Sm_misa
   # mhpmcounter16..31 raise illegal instruction (decode.bsv#L101).
   - Sm_mcsr_cntr
-  # Not an E-class bug: Sail clears mstatus.MPRV on an mret to a lower mode, a privileged 1.12
-  # rule, also when it models privileged 1.11
-  # (https://github.com/riscv/sail-riscv/issues/2075). Fixed by
-  # https://github.com/riscv/sail-riscv/pull/2096 after Sail 0.16; drop this exclusion once ACT
-  # uses a later Sail.
-  - Sm_xret
   # An LR at a misaligned address raises store-address-misaligned (alu.bsv#L215).
   - Exceptions_Zalrsc
   # An sc.w without a reservation skips its PMP check (stage2.bsv#L245-L248).

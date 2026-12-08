@@ -46,12 +46,17 @@ exclude_extensions:
   # misa.I can be cleared, leaving I = E = 0
   # (https://gitlab.com/shaktiproject/cores/c-class/-/issues/326).
   - Sm_misa
+  # mret to S or U mode and sret clear mstatus.MPRV, the privileged 1.12 rule, but the core
+  # implements privileged 1.11, in which xRET leaves MPRV unchanged
+  # (https://gitlab.com/shaktiproject/cores/csrbox/-/blob/d9cedf03e2454f4cbd6b492f5d132f8540483ddc/csrbox/constants.py#L242-L256).
+  - Sm_xret
   # A platform deviation in test_soc, not a core bug: a store to the CLINT's mtime faults,
   # because the CLINT has no write path for mtime
   # (https://gitlab.com/shaktiproject/uncore/devices/-/blob/60d9dee9090f0015ccd14de47dd09277c3d608a7/clint/clint.bsv#L149-L199),
   # whereas the privileged specification makes mtime a machine-mode read-write register
   # (https://github.com/riscv/riscv-isa-manual/blob/f467e5dfd4acb4391870b8bfcfd687a0e5d8eddc/src/machine.tex#L1444-L1445).
   - Sm_mcsr_cntr
+  - Sm_Zicntr_mtime
   # An LR at a misaligned address raises store-address-misaligned, and an LR denied by PMP raises
   # a store access fault (src/stage3.bsv#L598-L599;
   # https://gitlab.com/shaktiproject/cores/c-class/-/issues/323; the page-fault case was

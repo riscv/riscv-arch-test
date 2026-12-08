@@ -60,7 +60,7 @@ coverpoints:
       hstatus.VTW = 0
       hideleg.VSSIP = 1, hie.VSSIE (vsie.SSIE) = 1, hvip.VSSIP = 1
       vsstatus.SIE = 0
-      execute {WRS.NTO/WRS.STO} in VS mode
+      execute {WRS.NTO/WRS.STO} in VS-mode
     expectation: WRS completes without taking the interrupt, and vsip.SSIP stays pending
     bins: 2 bins
     rules:

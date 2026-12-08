@@ -1345,7 +1345,7 @@ endfunction
 
 // 1 when a trap with cause was taken into HS-mode on this record
 function automatic logic sdtrig_h_hs_trap(ins_t ins, logic [XLEN-1:0] cause);
-    return sdtrig_trap_wrote(ins, CSR_SCAUSE) && ins.current.csr[CSR_SCAUSE] == cause;
+    return sdtrig_trap_wrote(ins, CSR_SCAUSE) && get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE) == cause;
 endfunction
 
 // With an icount trigger selected: the marker, or the record that takes the breakpoint, which the trace puts on the

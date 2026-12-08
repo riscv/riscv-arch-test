@@ -13,7 +13,7 @@
       "implemented": true,
       // Whether non-standard extensions are supported.  This affects
       // the value of the `misa.X` bit, which is currently read-only.
-      "has_non_standard_extensions": false
+      "has_non_standard_extensions": true
     },
     // Whether a `mhpmcounter` increments if the event it is counting
     // was generated during a write to its corresponding `mhpmevent`
@@ -433,8 +433,9 @@
     },
     "B": {
       "mutable_misa": false,
-      // VERIFIED — B_EXT=ZBA_ZBB_ZBC_ZBS per User Manual, Introduction
-      "supported": true
+      // misa.B is hardwired to 0 (CORE_MISA in rtl/cv32e40x_cs_registers.sv has no B bit),
+      // although B_EXT=ZBA_ZBB_ZBC_ZBS implements Zba, Zbb and Zbs.
+      "supported": false
     },
     "S": {
       "mutable_misa": false,

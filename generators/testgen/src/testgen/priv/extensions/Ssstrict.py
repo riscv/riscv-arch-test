@@ -89,9 +89,6 @@ PRIVILEGED_000_EXCLUSIONS: tuple[str, ...] = (
 # for instructions.
 # TODO: remove each entry once Sail implements its extension.
 SAIL_GAP_ENCODINGS: tuple[tuple[str, str], ...] = (
-    # Zilsd: ld and sd on RV32
-    ("XXXXXXXXXXXXXXXXX011XXXXX0000011", "defined(ZILSD_SUPPORTED) && __riscv_xlen == 32"),
-    ("XXXXXXXXXXXXXXXXX011XXXXX0100011", "defined(ZILSD_SUPPORTED) && __riscv_xlen == 32"),
     # Zalasr: l{b,h,w}.aq[rl] (funct5 00110, aq = 1, rs2 = 0) and s{b,h,w}.[aq]rl (funct5 00111, rl = 1, rd = 0);
     # l{d}.aq[rl] and s{d}.[aq]rl only on RV64.  Other encodings in these funct5 values stay reserved.
     ("001101X00000XXXXX00XXXXXX0101111", "defined(ZALASR_SUPPORTED)"),

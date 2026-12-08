@@ -27,11 +27,11 @@ CG = "Smstateen_cg"
 MSTATEEN_REGS = [f"mstateen{n}" for n in range(4)]
 MSTATEENH_REGS = [f"{csr}h" for csr in MSTATEEN_REGS]
 MODES = ["M", "U", "S", "VS", "VU"]
-# TODO: Enable the skipped features once Sail models Smaia/Ssaia, Sscsrind, Zcmt and Smctr
+# TODO: Enable the skipped features once Sail models Smaia/Ssaia, Zcmt and Smctr.
 # (feature, coverpoint)
 FEATURE_COVERPOINTS = [
     ("envcfg", "cp_envcfg"),
-    # ("csrind", "cp_csrind"),
+    ("csrind", "cp_csrind"),
     # ("imsic", "cp_imsic"),
     # ("aia", "cp_aia"),
     # ("jvt", "cp_jvt_access"),

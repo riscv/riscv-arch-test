@@ -521,8 +521,10 @@ def _sail_gap_table() -> dict[int, str]:
         # Smaia: mtopi, mtopei, mvien, mvip; RV32 midelegh, mieh, mvienh, mviph, miph
         (maia, [0xFB0, 0x35C, 0x308, 0x309]),
         (f"{maia} && {rv32}", [0x313, 0x314, 0x318, 0x319, 0x354]),
-        # Smcsrind (and Smaia, which defines miselect and mireg): miselect, mireg, mireg2-6
-        (f"({maia} || {mcsrind})", [0x350, 0x351]),
+        # miselect, which Smaia also defines and Sail models only with Smcsrind
+        (f"{maia} && !{mcsrind}", [0x350]),
+        # mireg, mireg2-6 (see SAIL_GAP_CSRS for why these stay out with Smcsrind)
+        (f"({maia} || {mcsrind})", [0x351]),
         (mcsrind, [0x352, 0x353, 0x355, 0x356, 0x357]),
         # Ssaia: stopi, stopei; RV32 sieh, siph
         (aia, [0xDB0, 0x15C]),
@@ -531,10 +533,13 @@ def _sail_gap_table() -> dict[int, str]:
         # RV32 hidelegh, hvienh, hviph, hviprio1h, hviprio2h, vsieh, vsiph
         (f"{aia} && {h}", [0xEB0, 0x25C, 0x608, 0x609, 0x646, 0x647]),
         (f"{aia} && {h} && {rv32}", [0x613, 0x618, 0x655, 0x656, 0x657, 0x214, 0x254]),
-        # Sscsrind (and Ssaia, which defines siselect and sireg): siselect, sireg, sireg2-6, and the VS copies
-        (f"({aia} || {csrind})", [0x150, 0x151]),
+        # siselect and vsiselect, which Ssaia also defines and Sail models only with Sscsrind
+        (f"{aia} && !{csrind}", [0x150]),
+        (f"{aia} && !{csrind} && {h}", [0x250]),
+        # sireg, sireg2-6 and the VS copies (see SAIL_GAP_CSRS for why these stay out with Sscsrind)
+        (f"({aia} || {csrind})", [0x151]),
         (csrind, [0x152, 0x153, 0x155, 0x156, 0x157]),
-        (f"({aia} || {csrind}) && {h}", [0x250, 0x251]),
+        (f"({aia} || {csrind}) && {h}", [0x251]),
         (f"{csrind} && {h}", [0x252, 0x253, 0x255, 0x256, 0x257]),
         # Smrnmi: mnscratch, mnepc, mncause, mnstatus
         ("defined(SMRNMI_SUPPORTED)", [0x740, 0x741, 0x742, 0x744]),
@@ -544,8 +549,6 @@ def _sail_gap_table() -> dict[int, str]:
         (f"defined(SSCTR_SUPPORTED) && {h}", [0x24E]),
         # Zcmt: jvt
         ("defined(ZCMT_SUPPORTED)", [0x017]),
-        # Ssccfg's scountinhibit is not listed: with menvcfg.CDE = 0, as boot leaves it, every access raises
-        # illegal instruction, as Sail predicts for a CSR it lacks.
     ]
     return {csr: cond for cond, csrs in groups for csr in csrs}
 
@@ -555,7 +558,9 @@ def _sail_gap_table() -> dict[int, str]:
 # allows (or that raises virtual rather than illegal instruction).  The CSR sweeps leave such a CSR out where its
 # condition holds, so its per-CSR coverage bin reports missing until Sail implements the extension; elsewhere the
 # CSR does not exist and the access is checked against Sail as usual.
-# TODO: remove each entry once Sail implements its extension.
+# The indirect alias registers (mireg*, sireg*, vsireg*) stay out with Smcsrind and Sscsrind too, which Sail models:
+# an access while the select CSR holds an unimplemented value, such as the 0 that boot writes, is UNSPECIFIED.
+# TODO: remove each other entry once Sail implements its extension.
 SAIL_GAP_CSRS: dict[int, str] = _sail_gap_table()
 
 

@@ -11,8 +11,6 @@ exclude_extensions:
   # 17a2c059 widened their types, but writes still go through the 48-bit compress_mcounter_s,
   # bp_common/src/include/bp_common_rv64_csr_defines.svh#L1000-L1001
   - Sm_mcsr_cntr
-  # misa.X is set (non-standard extensions), but Sail cannot set it yet (https://github.com/riscv/sail-riscv/issues/2067)
-  - Sm_reset
   # xRET clears mstatus.MPRV as in privileged ISA 1.12 (bp_be/src/v/bp_be_calculator/bp_be_csr.sv#L805),
   # but the other CSRs are 1.11 (no menvcfg, mconfigptr or mseccfg). Sail cannot model this mix, and
   # with 1.11 it keeps MPRV.

@@ -106,6 +106,9 @@ covergroup Smstateen_cg with function sample(ins_t ins);
         csrind_state: coverpoint {mstateen0_bit(ins.hart, ins.issue, `SAMPLE_CURRENT, "csrind", 1), hstateen0_bit(ins.hart, ins.issue, `SAMPLE_CURRENT, "csrind", 1)} {
             wildcard bins csrind_disabled = {2'b0?};
             bins csrind_enabled  = {2'b11};
+            `ifdef H_SUPPORTED
+                bins csrind_lower_disabled = {2'b10};  // hstateen0 bit = 0 restricts only VS and VU-mode
+            `endif
         }
         csrind_csrs: coverpoint ins.current.insn[31:20] {
             bins siselect = {CSR_SISELECT};

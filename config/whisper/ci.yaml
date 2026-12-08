@@ -4,8 +4,6 @@
 
 ci_enabled: true
 exclude_extensions:
-  # Sail lacks Ssaia, so expects illegal instead of virtual instruction for its CSRs from VU-mode.
-  - H_vucsr
   # RV32: Whisper does not enable scountinhibit when menvcfgh.CDE is set, so VS-mode accesses raise
   # illegal instead of virtual instruction (https://github.com/tenstorrent/whisper/issues/242).
   - H_vscsr_ro
@@ -16,13 +14,6 @@ exclude_extensions:
   - SdtrigSm_csr_access_global
   - SdtrigSm_tcontrol
   - SdtrigS_csr_access_global
-  # Sail lacks Smaia and Smrnmi, whose CSRs Whisper implements
-  - Ssstrict_Sm_CSR
-  # Sail traps on siselect/stopi accesses that Whisper permits with mstateen0 enabled.
-  # In VS-mode, Whisper raises virtual instruction on the AIA and Sscsrind CSRs (siselect/sireg, stopi,
-  # vsiselect, vstopi, vstopei, hvien), where Sail raises illegal instruction because it lacks them.
-  - Ssstrict_S_CSR
-  - Ssstrict_H_vs_CSR
 install_script: ".github/scripts/install-whisper.sh"
 apt_packages: "libboost-program-options-dev"
 shards: 2

@@ -8,11 +8,6 @@ ci_enabled: true
 exclude_configs:
   - spike-rv64-experimental
 exclude_extensions:
-  # Sail lacks Ssaia, so expects illegal instead of virtual instruction for its CSRs from VU-mode
-  # (https://github.com/riscv/sail-riscv/issues/1134). Spike also raises virtual instead of illegal
-  # instruction for scountinhibit from VU-mode with menvcfg.CDE = 0
-  # (https://github.com/riscv-software-src/riscv-isa-sim/issues/2537).
-  - H_vucsr
   # Spike does not raise virtual instruction for scountinhibit from VS-mode with menvcfg.CDE = 1
   # (https://github.com/riscv-software-src/riscv-isa-sim/issues/2537).
   - H_vscsr_ro

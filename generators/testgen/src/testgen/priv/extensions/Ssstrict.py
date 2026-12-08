@@ -34,7 +34,7 @@ from testgen.constants import INDENT
 from testgen.data.registers import IntegerRegisterFile
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
-from testgen.priv.extensions.PrivCommon import csr_existence_gate
+from testgen.priv.extensions.PrivCommon import csr_existence_gate, unless_sail_gap
 from testgen.priv.registry import add_priv_test_generator
 
 # Number of CSR addresses per CSR-sweep chunk. Each CSR contributes 5 testcases
@@ -80,8 +80,36 @@ PRIVILEGED_000_EXCLUSIONS: tuple[str, ...] = (
     "00X10000001000000000000001110011",  # mret/sret
     "00000000000000000000000001110011",  # ecall
     "00010000010100000000000001110011",  # wfi
-    "01110000001000000000000001110011",  # MNRET (Smrnmi)
 )
+
+# Encodings of ratified extensions that Sail does not implement yet, each with the preprocessor condition under
+# which the hart has the extension.  Sail treats them as illegal, so where the hart has the extension it cannot
+# predict them.  The sweeps assemble such an encoding only where its condition is false (the encoding is then
+# illegal on the hart too), so its coverage reports missing elsewhere.  These are the CSR sweeps' SAIL_GAP_CSRS
+# for instructions.
+# TODO: remove each entry once Sail implements its extension.
+SAIL_GAP_ENCODINGS: tuple[tuple[str, str], ...] = (
+    # Zalasr: l{b,h,w}.aq[rl] (funct5 00110, aq = 1, rs2 = 0) and s{b,h,w}.[aq]rl (funct5 00111, rl = 1, rd = 0);
+    # l{d}.aq[rl] and s{d}.[aq]rl only on RV64.  Other encodings in these funct5 values stay reserved.
+    ("001101X00000XXXXX00XXXXXX0101111", "defined(ZALASR_SUPPORTED)"),
+    ("001101X00000XXXXX010XXXXX0101111", "defined(ZALASR_SUPPORTED)"),
+    ("001101X00000XXXXX011XXXXX0101111", "defined(ZALASR_SUPPORTED) && __riscv_xlen == 64"),
+    ("00111X1XXXXXXXXXX00X000000101111", "defined(ZALASR_SUPPORTED)"),
+    ("00111X1XXXXXXXXXX010000000101111", "defined(ZALASR_SUPPORTED)"),
+    ("00111X1XXXXXXXXXX011000000101111", "defined(ZALASR_SUPPORTED) && __riscv_xlen == 64"),
+    # Smctr/Ssctr: sctrclr
+    ("00010000010000000000000001110011", "defined(SMCTR_SUPPORTED) || defined(SSCTR_SUPPORTED)"),
+    # Smrnmi: mnret
+    ("01110000001000000000000001110011", "defined(SMRNMI_SUPPORTED)"),
+)
+
+
+def _sail_gap_condition(encoding: str) -> str | None:
+    """Condition under which the hart has an extension that Sail lacks and that defines encoding, or None."""
+    for pattern, cond in SAIL_GAP_ENCODINGS:
+        if len(pattern) == len(encoding) and _excluded(encoding, (pattern,)):
+            return cond
+    return None
 
 
 # ── Encoding helpers ──────────────────────────────────────────────────────
@@ -231,7 +259,8 @@ def _emit_raw_words(
         part = f" part {grp_start // MAX_WORDS_PER_CHUNK}" if total > MAX_WORDS_PER_CHUNK else ""
         lines.append(f"# {comment}{part}  ({len(group)} of {total} encodings) template {template}")
         for enc in group:
-            lines.append(f"\t{directive} 0b{enc}")
+            cond = _sail_gap_condition(enc)
+            lines += gated([f"\t{directive} 0b{enc}"], None if cond is None else f"!({cond})")
         if length == 16:
             # Without Zca (IALIGN=32) the hart can reach only 4-byte-aligned code after an odd count of halfwords
             lines.append("\t.balign 4")
@@ -310,23 +339,26 @@ def _generate_csr_sweep_body(
 
             ih = hex(csr_addr)
             lines.extend(
-                gated(
-                    [
-                        f"# CSR {ih}",
-                        f"\t{test_data.add_testcase(f'csrr_{ih}', 'cp_csrr', covergroup)}",
-                        f"\tcsrr x{r1}, {ih}",  # save CSR value
-                        f"\tli x{r2}, -1",  # all-ones value
-                        f"\t{test_data.add_testcase(f'csrw_ones_{ih}', 'cp_csrw_edges', covergroup)}",
-                        f"\tcsrrw x{r3}, {ih}, x{r2}",  # write all-ones
-                        f"\t{test_data.add_testcase(f'csrw_zeros_{ih}', 'cp_csrw_edges', covergroup)}",
-                        f"\tcsrrw x{r3}, {ih}, x0",  # write all-zeros
-                        f"\t{test_data.add_testcase(f'csrrs_{ih}', 'cp_csrcs', covergroup)}",
-                        f"\tcsrrs x{r3}, {ih}, x{r2}",  # set all bits
-                        f"\t{test_data.add_testcase(f'csrrc_{ih}', 'cp_csrcs', covergroup)}",
-                        f"\tcsrrc x{r3}, {ih}, x{r2}",  # clear all bits
-                        f"\tcsrrw x{r3}, {ih}, x{r1}",  # restore
-                    ],
-                    csr_existence_gate(csr_addr, priv_mode),
+                unless_sail_gap(
+                    csr_addr,
+                    gated(
+                        [
+                            f"# CSR {ih}",
+                            f"\t{test_data.add_testcase(f'csrr_{ih}', 'cp_csrr', covergroup)}",
+                            f"\tcsrr x{r1}, {ih}",  # save CSR value
+                            f"\tli x{r2}, -1",  # all-ones value
+                            f"\t{test_data.add_testcase(f'csrw_ones_{ih}', 'cp_csrw_edges', covergroup)}",
+                            f"\tcsrrw x{r3}, {ih}, x{r2}",  # write all-ones
+                            f"\t{test_data.add_testcase(f'csrw_zeros_{ih}', 'cp_csrw_edges', covergroup)}",
+                            f"\tcsrrw x{r3}, {ih}, x0",  # write all-zeros
+                            f"\t{test_data.add_testcase(f'csrrs_{ih}', 'cp_csrcs', covergroup)}",
+                            f"\tcsrrs x{r3}, {ih}, x{r2}",  # set all bits
+                            f"\t{test_data.add_testcase(f'csrrc_{ih}', 'cp_csrcs', covergroup)}",
+                            f"\tcsrrc x{r3}, {ih}, x{r2}",  # clear all bits
+                            f"\tcsrrw x{r3}, {ih}, x{r1}",  # restore
+                        ],
+                        csr_existence_gate(csr_addr, priv_mode),
+                    ),
                 )
             )
             lines.append("")

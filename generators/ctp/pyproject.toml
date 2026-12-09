@@ -1,0 +1,26 @@
+# pyproject.toml
+# ctpgen python project configuration file for riscv-arch-test
+# SPDX-License-Identifier: Apache-2.0
+[build-system]
+build-backend = "uv_build"
+requires = [ "uv-build>=0.13,<0.14" ]
+
+[project]
+name = "ctpgen"
+version = "0.1.0"
+description = "RISC-V Certification Test Plan (CTP) table generator"
+requires-python = ">=3.10"
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+dependencies = [ "act", "ruamel-yaml>=0.18.16", "typer>=0.23.1" ]
+scripts.ctpgen = "ctpgen.cli:app"
+
+[tool.uv]
+sources.act = { workspace = true }

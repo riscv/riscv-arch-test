@@ -462,29 +462,46 @@
   // A write to msip, mtimecmp, or stimecmp reaches mip only eventually. After
   // clearing an interrupt source, poll mip until the pending bit reads 0, for at most
   // RVMODEL_INTERRUPT_LATENCY iterations, so the interrupt is not taken again
-  // when the test next enables it. The _SU flavor reads mip through T-SBI.
-  .macro RVTEST_WAIT_MIP_CLEAR_M mask
+  // when the test next enables it. The _SET flavors wait for the bit to read 1.
+  // The _SU flavors read mip through T-SBI. done is beqz or bnez.
+  .macro RVTEST_WAIT_MIP_M mask, done
     LI_FIXED_LEN(a2, RVMODEL_INTERRUPT_LATENCY)
     1:
     csrr a0, mip
     andi a0, a0, \mask
-    beqz a0, 2f // pending bit is clear
+    \done a0, 2f // pending bit has the expected value
     beqz a2, 2f // latency exhausted
     addi a2, a2, -1
     j 1b
     2:
   .endm
 
-  .macro RVTEST_WAIT_MIP_CLEAR_SU mask
+  .macro RVTEST_WAIT_MIP_SU mask, done
     LI_FIXED_LEN(a2, RVMODEL_INTERRUPT_LATENCY)
     1:
     RVTEST_TSBI_CSR_READ(CSR_MIP) // a0 = mip; a2 is preserved
     andi a0, a0, \mask
-    beqz a0, 2f // pending bit is clear
+    \done a0, 2f // pending bit has the expected value
     beqz a2, 2f // latency exhausted
     addi a2, a2, -1
     j 1b
     2:
+  .endm
+
+  .macro RVTEST_WAIT_MIP_CLEAR_M mask
+    RVTEST_WAIT_MIP_M \mask, beqz
+  .endm
+
+  .macro RVTEST_WAIT_MIP_SET_M mask
+    RVTEST_WAIT_MIP_M \mask, bnez
+  .endm
+
+  .macro RVTEST_WAIT_MIP_CLEAR_SU mask
+    RVTEST_WAIT_MIP_SU \mask, beqz
+  .endm
+
+  .macro RVTEST_WAIT_MIP_SET_SU mask
+    RVTEST_WAIT_MIP_SU \mask, bnez
   .endm
 
   // Read the time that stimecmp is compared against into a0: the low (word = lo) or high (word = hi)
@@ -664,12 +681,18 @@
         #endif
         ret
 
-      // Set STI using Sstc.  Assumes menvcfg.STCE=1
-      rvtest_set_sstc_int_ms:
+      // Set STI using Sstc. With menvcfg.STCE = 0, stimecmp has no effect, so skip the wait.
+      rvtest_set_sstc_int_m:
         #if UDB_MXLEN == 32
           csrw stimecmph, zero // clear upper word of stimecmp
+          csrr a0, menvcfgh
+        #else
+          csrr a0, menvcfg
         #endif
         csrw stimecmp, zero // clear stimecmp, set STI
+        bgez a0, 3f // STCE is the sign bit
+        RVTEST_WAIT_MIP_SET_M 0x20 // mip.STIP
+        3:
         ret
 
       // Clear STI using Sstc.  Assumes menvcfg.STCE=1
@@ -915,6 +938,15 @@
         #endif
         ret
 
+      // Set STI from S-mode using Sstc.  Assumes menvcfg.STCE=1
+      rvtest_set_sstc_int_s:
+        #if UDB_MXLEN == 32
+          csrw stimecmph, zero // clear upper word of stimecmp
+        #endif
+        csrw stimecmp, zero // clear stimecmp, set STI
+        RVTEST_WAIT_MIP_SET_SU 0x20 // mip.STIP
+        ret
+
       #ifdef H_SUPPORTED
         // Arm vstimecmp from HS-mode
         rvtest_set_vsstc_int_soon_s:
@@ -1004,12 +1036,20 @@
         #endif
         ret
 
-      // Set STI using Sstc.  Assumes menvcfg.STCE=1
+      // Set STI using Sstc. With menvcfg.STCE = 0, stimecmp has no effect, so skip the wait.
       rvtest_set_sstc_int_u:
         #if UDB_MXLEN == 32
           RVTEST_TSBI_CSR_WRITE(CSR_STIMECMPH, 0) // clear upper word of stimecmp
         #endif
         RVTEST_TSBI_CSR_WRITE(CSR_STIMECMP, 0) // clear stimecmp, set STI
+        #if UDB_MXLEN == 32
+          RVTEST_TSBI_CSR_READ(CSR_MENVCFGH) // a0 = menvcfgh
+        #else
+          RVTEST_TSBI_CSR_READ(CSR_MENVCFG) // a0 = menvcfg
+        #endif
+        bgez a0, 3f // STCE is the sign bit
+        RVTEST_WAIT_MIP_SET_SU 0x20 // mip.STIP
+        3:
         ret
 
       // Clear STI using Sstc.  Assumes menvcfg.STCE=1
@@ -1270,6 +1310,9 @@
       csrw mepc, zero
       csrw mtval, zero
       csrw mcause, zero
+      #ifdef SMCSRIND_SUPPORTED
+        csrw miselect, zero
+      #endif
       #ifdef S_SUPPORTED
         csrw sepc, zero
         csrw stval, zero
@@ -1282,6 +1325,12 @@
           csrw vsepc, zero
           csrw vstval, zero
           csrw vscause, zero
+        #endif
+        #ifdef SSCSRIND_SUPPORTED
+          csrw siselect, zero
+          #ifdef H_SUPPORTED
+            csrw vsiselect, zero
+          #endif
         #endif
       #endif
 
@@ -1574,9 +1623,12 @@
         #endif
         csrw vsstatus, t0
 
-        csrw htimedelta, zero
-        #if __riscv_xlen == 32
-          csrw htimedeltah, zero
+        // htimedelta is required only when the time CSR is implemented (norm:time_htimedelta_req).
+        #ifdef UDB_TIME_CSR_IMPLEMENTED
+          csrw htimedelta, zero
+          #if __riscv_xlen == 32
+            csrw htimedeltah, zero
+          #endif
         #endif
 
         // No pending virtual interrupts and no guest external interrupts enabled.

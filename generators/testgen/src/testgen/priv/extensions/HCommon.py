@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 from testgen.asm.csr import csr_access_test, csr_walk_test, gen_csr_read_sigupd, gen_csr_write_sigupd
 from testgen.asm.helpers import comment_banner, gated, write_sigupd
+from testgen.constants import STANDARD_INTERRUPT_BITS
 from testgen.data.random import random_int
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
@@ -92,12 +93,14 @@ P113_GATE = "defined(SM1P13P0_OR_LATER_SUPPORTED)"
 HIDELEG_MASK = 0x1666
 # The VS-level interrupts (MIP_VS_MASK)
 VS_INTERRUPTS = 0x444
-# Standard portion (bits 15:0) of hie and hvip, except bit 13 (LCOFI), which Shlcofideleg can make writable in hvip.
-# Only the VS-level bits and hie.SGEIE (when GEILEN > 0) are writable; the rest are read-only zero (hie_acc,
-# hvip_sz_op).
-HIE_HVIP_MASK = 0xFFFF & ~(1 << 13)
-# hip also has the read-only SGEIP, which is zero while no guest external interrupt is pending (MIP_HS_MASK)
-HIP_MASK = 0x1444
+# hie and hip are walked across bits 15:0, as mie and mip are in Sm.  The reference model decides each bit:
+# the VS-level bits and hie.SGEIE (when GEILEN > 0) are writable in hie, only VSSIP is writable in hip, and the
+# bits that are writable in sie, the reserved bits, and hip.SGEIP (no guest external interrupt is pending)
+# read zero.
+HIE_HIP_MASK = 0xFFFF
+# Standard portion (bits 15:0) of hvip, except bit 13 (LCOFI), which Shlcofideleg can make writable in hvip.
+# Only the VS-level bits are writable; the rest are read-only zero (hvip_sz_op).
+HVIP_MASK = 0xFFFF & ~(1 << 13)
 # henvcfg fields, as for menvcfg in Sm
 HENVCFG_MASK = (
     (1 << 0)  # FIOM
@@ -126,6 +129,14 @@ STCE_ON = (
     "#endif",
 )
 STCE_OFF = tuple(line.replace("_SET(", "_CLEAR(") for line in STCE_ON)
+CDE_ON = (
+    "#if __riscv_xlen == 64",
+    "RVTEST_TSBI_CSR_SET(CSR_MENVCFG, MENVCFG_CDE)",
+    "#else",
+    "RVTEST_TSBI_CSR_SET(CSR_MENVCFGH, MENVCFGH_CDE)",
+    "#endif",
+)
+CDE_OFF = tuple(line.replace("_SET(", "_CLEAR(") for line in CDE_ON)
 P1P13_ON = ("#ifdef SMSTATEEN_SUPPORTED", "RVTEST_TSBI_CSR_SET(CSR_MSTATEEN0H, MSTATEEN0H_PRIV113)", "#endif")
 P1P13_OFF = ("#ifdef SMSTATEEN_SUPPORTED", "RVTEST_TSBI_CSR_CLEAR(CSR_MSTATEEN0H, MSTATEEN0H_PRIV113)", "#endif")
 
@@ -144,7 +155,7 @@ H_HS_CSRS = [
     ),
     HCsr("hedeleg", HEDELEG_MASK),
     HCsr("hideleg", HIDELEG_MASK),
-    HCsr("hie", HIE_HVIP_MASK),
+    HCsr("hie", HIE_HIP_MASK),
     HCsr("hcounteren"),
     HCsr("hgeie"),
     HCsr(
@@ -156,11 +167,11 @@ H_HS_CSRS = [
         access_unchecked=tuple(pmm_access_unchecked("SSNPM")),
     ),
     HCsr("htval", zero=True),
-    HCsr("hip", HIP_MASK),
-    HCsr("hvip", HIE_HVIP_MASK),
+    HCsr("hip", HIE_HIP_MASK),
+    HCsr("hvip", HVIP_MASK),
     HCsr("htinst", zero=True),
     HCsr("hgatp", zero=True),
-    HCsr("htimedelta", gate="defined(ZICNTR_SUPPORTED)"),
+    HCsr("htimedelta", gate="defined(UDB_TIME_CSR_IMPLEMENTED)"),
     # RV32-only high halves
     HCsr(
         "hedelegh",
@@ -170,16 +181,16 @@ H_HS_CSRS = [
         setup=P1P13_ON,
         restore=P1P13_OFF,
     ),
-    HCsr("htimedeltah", gate="__riscv_xlen == 32 && defined(ZICNTR_SUPPORTED)"),
+    HCsr("htimedeltah", gate="__riscv_xlen == 32 && defined(UDB_TIME_CSR_IMPLEMENTED)"),
     HCsr("henvcfgh", HENVCFG_MASK >> 32, masked=True, gate="__riscv_xlen == 32"),
 ]
 
 # vscause is WLRL, so it is written only with legal values (cp_vscause_write_*)
 H_VS_CSRS = [
     HCsr("vsstatus", S_SSTATUS_MASK),
-    HCsr("vsie", 0xFFFF, setup=HIDELEG_ON, restore=HIDELEG_OFF),
+    HCsr("vsie", STANDARD_INTERRUPT_BITS, setup=HIDELEG_ON, restore=HIDELEG_OFF),
     HCsr("vstval", vaddr=True),
-    HCsr("vsip", 0xFFFF, setup=HIDELEG_ON, restore=HIDELEG_OFF),
+    HCsr("vsip", STANDARD_INTERRUPT_BITS, setup=HIDELEG_ON, restore=HIDELEG_OFF),
     HCsr("vstvec", 0b10),  # as stvec: legal BASE values are implementation-defined
     HCsr("vsscratch"),
     HCsr("vsepc", vaddr=True),

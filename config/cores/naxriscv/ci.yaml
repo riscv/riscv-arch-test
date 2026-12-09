@@ -33,10 +33,10 @@ exclude_extensions:
   # Interrupt priority follows registration order, the last pending source wins: STI over SSI,
   # and an undelegated SEI/SSI/STI over MEI/MSI/MTI (misc/PrivilegedPlugin.scala#L481-L483,
   # #L544-L546, #L645-L660).
-  - InterruptsSm_priority_mideleg_M
-  - InterruptsSm_priority_mie
-  - InterruptsSm_priority_mip
-  - InterruptsS_priority
+  - Interrupts_Sm_priority_mideleg_M
+  - Interrupts_Sm_priority_mie
+  - Interrupts_Sm_priority_mip
+  - Interrupts_priority
   # With mstatus.MPRV = 1 and MPP = S, SUM and the U-page check use the current privilege (M)
   # instead of MPP (misc/MmuPlugin.scala#L322).
   - Sv_Sm_sv39_upage_mprv_set_sum_unset

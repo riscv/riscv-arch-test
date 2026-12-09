@@ -21,7 +21,7 @@ exclude_extensions:
   - Sm_inst
   - Sm_Zicntr
   # An interrupt leaves mtval unchanged instead of writing 0 (plugin/CsrPlugin.scala#L1420-L1422)
-  - InterruptsSm_trigger_M
+  - Interrupts_Sm_trigger_M
   # mret sets mstatus.MPP to 0 (U) on a hart without U-mode (plugin/CsrPlugin.scala#L1462)
   - Sm_xret
   # A csrw to minstret takes effect in execute, and the csrw is then counted when it retires in

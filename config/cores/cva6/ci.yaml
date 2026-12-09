@@ -66,7 +66,7 @@ exclude_extensions:
   - U_F
   # cbo.clean/cbo.flush raise a store page fault on a page with R=1, W=0.
   # https://github.com/openhwfoundation/cva6/issues/3431
-  - Sv_Zicbo_sv39_zicbom_exceptions
+  - Sv_Zicbom_sv39
 
 # device-tree-compiler and the Boost libraries are required by CVA6's Spike build
 # (verif/regress/install-spike.sh). Without them fesvr is not installed and the

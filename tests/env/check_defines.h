@@ -80,12 +80,64 @@
   #endif
 #endif
 
-#ifdef RVMODEL_MTIME_ADDRESS
-  // If RVMODEL_MTIME_ADDRESS is defined, these other MTIME-related macros must also be defined
-  // because the tests will need them to cause timer interrupts and test timer functionality.
-  // If these macros are not defined, the tests will fail to assemble due to the checks below.
-  #ifndef RVMODEL_MTIMECMP_ADDRESS
-    #error "RVMODEL_MTIMECMP_ADDRESS not defined. Make sure to define it in rvmodel_macros.h."
+#if defined(RVMODEL_MTIME_ADDRESS) != defined(RVMODEL_MTIMECMP_ADDRESS)
+  #error "RVMODEL_MTIME_ADDRESS and RVMODEL_MTIMECMP_ADDRESS must be defined together. Define both or neither in rvmodel_macros.h."
+#endif
+
+##### Paired interrupt macros #####
+// Each RVMODEL_SET_<type>_INT needs the matching RVMODEL_CLR_<type>_INT, and the reverse.
+#if defined(RVMODEL_SET_MEXT_INT) != defined(RVMODEL_CLR_MEXT_INT)
+  #error "RVMODEL_SET_MEXT_INT and RVMODEL_CLR_MEXT_INT must be defined together. Define both or neither in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_MSW_INT) != defined(RVMODEL_CLR_MSW_INT)
+  #error "RVMODEL_SET_MSW_INT and RVMODEL_CLR_MSW_INT must be defined together. Define both or neither in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_SEXT_INT) != defined(RVMODEL_CLR_SEXT_INT)
+  #error "RVMODEL_SET_SEXT_INT and RVMODEL_CLR_SEXT_INT must be defined together. Define both or neither in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_SSW_INT) != defined(RVMODEL_CLR_SSW_INT)
+  #error "RVMODEL_SET_SSW_INT and RVMODEL_CLR_SSW_INT must be defined together. Define both or neither in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_GUEST_EXT_INT) != defined(RVMODEL_CLR_GUEST_EXT_INT)
+  #error "RVMODEL_SET_GUEST_EXT_INT and RVMODEL_CLR_GUEST_EXT_INT must be defined together. Define both or neither in rvmodel_macros.h."
+#endif
+
+// An _M flavor overrides its non-M macro in M-mode, so the non-M macro must also be defined.
+#if defined(RVMODEL_SET_MEXT_INT_M) && !defined(RVMODEL_SET_MEXT_INT)
+  #error "RVMODEL_SET_MEXT_INT_M is defined but RVMODEL_SET_MEXT_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_CLR_MEXT_INT_M) && !defined(RVMODEL_CLR_MEXT_INT)
+  #error "RVMODEL_CLR_MEXT_INT_M is defined but RVMODEL_CLR_MEXT_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_MSW_INT_M) && !defined(RVMODEL_SET_MSW_INT)
+  #error "RVMODEL_SET_MSW_INT_M is defined but RVMODEL_SET_MSW_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_CLR_MSW_INT_M) && !defined(RVMODEL_CLR_MSW_INT)
+  #error "RVMODEL_CLR_MSW_INT_M is defined but RVMODEL_CLR_MSW_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_SEXT_INT_M) && !defined(RVMODEL_SET_SEXT_INT)
+  #error "RVMODEL_SET_SEXT_INT_M is defined but RVMODEL_SET_SEXT_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_CLR_SEXT_INT_M) && !defined(RVMODEL_CLR_SEXT_INT)
+  #error "RVMODEL_CLR_SEXT_INT_M is defined but RVMODEL_CLR_SEXT_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_SSW_INT_M) && !defined(RVMODEL_SET_SSW_INT)
+  #error "RVMODEL_SET_SSW_INT_M is defined but RVMODEL_SET_SSW_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_CLR_SSW_INT_M) && !defined(RVMODEL_CLR_SSW_INT)
+  #error "RVMODEL_CLR_SSW_INT_M is defined but RVMODEL_CLR_SSW_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_GUEST_EXT_INT_M) && !defined(RVMODEL_SET_GUEST_EXT_INT)
+  #error "RVMODEL_SET_GUEST_EXT_INT_M is defined but RVMODEL_SET_GUEST_EXT_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_CLR_GUEST_EXT_INT_M) && !defined(RVMODEL_CLR_GUEST_EXT_INT)
+  #error "RVMODEL_CLR_GUEST_EXT_INT_M is defined but RVMODEL_CLR_GUEST_EXT_INT is not. Define it in rvmodel_macros.h."
+#endif
+
+##### Paired Sscofpmf macros #####
+#if defined(RVMODEL_HPM_COUNTER) || defined(RVMODEL_MHPMEVENT_VAL) || defined(RVMODEL_MHPMEVENT_CODE)
+  #if !defined(RVMODEL_HPM_COUNTER) || !defined(RVMODEL_MHPMEVENT_VAL) || !defined(RVMODEL_MHPMEVENT_CODE)
+    #error "RVMODEL_HPM_COUNTER, RVMODEL_MHPMEVENT_VAL and RVMODEL_MHPMEVENT_CODE must be defined together. Define all or none in rvmodel_macros.h."
   #endif
 #endif
 
@@ -103,15 +155,14 @@
 
 ##### Machine Interrupts #####
 // UDB_{MEI,MTI,MSI}_INTR_IMPL say which machine interrupts the platform can raise. Each one that
-// is implemented needs a way to raise it, and a platform providing a raise must also provide the
-// matching clear.
+// is implemented needs a way to raise it. The matching clear is checked above.
 
 #if defined(UDB_MEI_INTR_IMPL) && !defined(RVMODEL_SET_MEXT_INT)
   #error "UDB_MEI_INTR_IMPL is set but RVMODEL_SET_MEXT_INT is not defined. Define it in rvmodel_macros.h."
 #endif
 
 // Machine timer interrupts are armed by writing mtimecmp relative to mtime, so they need
-// RVMODEL_MTIME_ADDRESS, which in turn requires RVMODEL_MTIMECMP_ADDRESS (checked above).
+// RVMODEL_MTIME_ADDRESS and RVMODEL_MTIMECMP_ADDRESS (paired above).
 #if defined(UDB_MTI_INTR_IMPL) && !defined(RVMODEL_MTIME_ADDRESS)
   #error "UDB_MTI_INTR_IMPL is set but RVMODEL_MTIME_ADDRESS is not defined. Define it in rvmodel_macros.h."
 #endif
@@ -121,10 +172,6 @@
 #endif
 
 #ifdef RVMODEL_SET_MEXT_INT
-  #ifndef RVMODEL_CLR_MEXT_INT
-    #error "RVMODEL_SET_MEXT_INT is defined but RVMODEL_CLR_MEXT_INT is not. Define both in rvmodel_macros.h."
-  #endif
-
   #ifndef RVMODEL_CLR_MEXT_INT_M
     #define RVMODEL_CLR_MEXT_INT_M RVMODEL_CLR_MEXT_INT
   #endif
@@ -135,10 +182,6 @@
 #endif
 
 #ifdef RVMODEL_SET_MSW_INT
-  #ifndef RVMODEL_CLR_MSW_INT
-    #error "RVMODEL_SET_MSW_INT is defined but RVMODEL_CLR_MSW_INT is not. Define both in rvmodel_macros.h."
-  #endif
-
   #ifndef RVMODEL_CLR_MSW_INT_M
     #define RVMODEL_CLR_MSW_INT_M RVMODEL_CLR_MSW_INT
   #endif
@@ -196,10 +239,6 @@
 #endif
 
 #ifdef RVMODEL_SET_GUEST_EXT_INT
-  #ifndef RVMODEL_CLR_GUEST_EXT_INT
-    #error "RVMODEL_SET_GUEST_EXT_INT is defined but RVMODEL_CLR_GUEST_EXT_INT is not. Define both in rvmodel_macros.h."
-  #endif
-
   #ifndef RVMODEL_CLR_GUEST_EXT_INT_M
     #define RVMODEL_CLR_GUEST_EXT_INT_M RVMODEL_CLR_GUEST_EXT_INT
   #endif
@@ -241,6 +280,11 @@
   #if UDB_NUM_USABLE_PMP_ENTRIES < 8
     #error "DUTs with fewer than 8 usable PMP entries are not currently supported by ACTs. Please report this as an issue on the riscv/riscv-arch-test repository."
   #endif
+#endif
+
+// Boot and the S/U-mode tests write satp = 0 to run untranslated
+#if defined(S_SUPPORTED) && !defined(UDB_SATP_MODE_BARE)
+  #error "DUTs with S-mode but without satp.MODE = Bare (SATP_MODE_BARE: false) are not currently supported by ACTs. Please report this as an issue on the riscv/riscv-arch-test repository."
 #endif
 
 // Generated vector tests size their data and signature regions for VLEN <= RVTEST_VLEN_MAX.

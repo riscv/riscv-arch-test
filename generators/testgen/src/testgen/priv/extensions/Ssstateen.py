@@ -17,6 +17,7 @@ from testgen.priv.extensions.StateenCommon import (
     FEATURES,
     feature_tests,
     illegal_access_tests,
+    sail_gap_bits,
     stateen_walk_tests,
     walk_tests,
 )
@@ -24,12 +25,10 @@ from testgen.priv.registry import add_priv_test_generator
 
 CG = "Ssstateen_cg"
 SSTATEEN_REGS = [f"sstateen{n}" for n in range(4)]
-# TODO: Check sstateen0.JVT again once Sail supports Zcmt.
-SSTATEEN0_UNCHECKED_BITS = [(1 << 2, "ZCMT_SUPPORTED")]  # JVT
 HSTATEEN_REGS = [f"hstateen{n}" for n in range(4)]
 # Access from every mode to also check that a bit does not affect the modes it does not control
 MODES = ["S", "U", "VS", "VU"]
-# TODO: Enable the skipped features once Sail models Zcmt, Sscsrind, Ssaia and Smctr
+# TODO: Enable the skipped features once Sail models Zcmt, Ssaia and Smctr.
 # (feature, coverpoint), gated by hstateen0 and sstateen0
 FEATURE_COVERPOINTS = [
     ("fcsr", "cp_fcsr"),
@@ -40,7 +39,7 @@ FEATURE_COVERPOINTS = [
 HSTATEEN_FEATURE_COVERPOINTS = [
     ("envcfg", "cp_hstateen_envcfg"),
     ("context", "cp_hstateen_context"),
-    # ("csrind", "cp_hstateen_csrind"),
+    ("csrind", "cp_hstateen_csrind"),
     # ("imsic", "cp_hstateen_imsic"),
     # ("aia", "cp_hstateen_aia"),
     # ("ctr", "cp_hstateen_ctr"),
@@ -62,9 +61,8 @@ def make_ssstateen(test_data: TestData) -> list[TestChunk]:
     )
     for csr in SSTATEEN_REGS:
         tc = test_data.new_test_chunk(test_chunks)
-        unchecked = SSTATEEN0_UNCHECKED_BITS if csr == "sstateen0" else None
         tc.code.extend(
-            walk_tests(test_data, CG, "cp_walking_ones", csr, modes=["S"], base="S", unchecked_bits=unchecked)
+            walk_tests(test_data, CG, "cp_walking_ones", csr, modes=["S"], base="S", unchecked_bits=sail_gap_bits(csr))
         )
     # Every combination of the bit in the lower-level CSRs that have it (hstateen0 with H, sstateen0)
     for key, cp in FEATURE_COVERPOINTS + HSTATEEN_FEATURE_COVERPOINTS:

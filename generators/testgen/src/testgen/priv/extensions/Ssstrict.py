@@ -33,7 +33,7 @@ from testgen.asm.helpers import comment_banner, gated, reproducible_hash
 from testgen.constants import INDENT
 from testgen.data.registers import IntegerRegisterFile
 from testgen.data.state import TestData
-from testgen.data.test_chunk import TestChunk
+from testgen.data.test_chunk import TestChunk, trap_sigupd_count
 from testgen.priv.extensions.PrivCommon import csr_existence_gate
 from testgen.priv.registry import add_priv_test_generator
 
@@ -930,3 +930,39 @@ def make_ssstricth(test_data: TestData) -> list[TestChunk]:
         "H_vu", _in_virtual_mode("VU", generate_ssstrict_suite(test_data, "Ssstrict_H", "VU", _U_CSR_SKIP, "vu_"))
     )
     return test_chunks
+
+
+@add_priv_test_generator("Ssstrict", required_extensions=["Ssstrict", "Zilx", ["Sm", "U"]])
+def make_ssstrict_zilx(test_data: TestData) -> list[TestChunk]:
+    """Check the reserved Zilx width and addressing-mode encodings."""
+    chunk = test_data.begin_test_chunk("Zilx")
+    chunk.section_header = comment_banner("Zilx reserved encodings", "Reserved indexed loads must trap")
+    base, index = test_data.int_regs.get_registers(2)
+    chunk.code.extend([f"LA(x{base}, scratch)", f"LI(x{index}, 0)"])
+    for mode in (0b10010, 0b11010, 0b11110):
+        for funct3 in range(8):
+            if funct3 == 0b111:
+                coverpoint = "cp_funct3_rsv"
+            elif mode == 0b10010 and funct3 in (0b000, 0b100):
+                coverpoint = "cp_unscaled_byte_rsv"
+            elif mode == 0b11110 or funct3 in (0b011, 0b110):
+                coverpoint = "cp_rv32_rsv"
+            else:
+                continue
+            rv32_only = coverpoint == "cp_rv32_rsv"
+            if rv32_only:
+                chunk.code.append("#if __riscv_xlen == 32")
+            template = f"{mode:05b}00BBBBB{index:05b}{funct3:03b}RRRRR0101111"
+            seed(reproducible_hash(template))
+            encoding = _gen_encodings(test_data.int_regs, base, template)[0]
+            chunk.code.extend(
+                [
+                    test_data.add_testcase(f"mode{mode:05b}_width{funct3:03b}", coverpoint, "Ssstrict_Zilx_cg"),
+                    f".word 0b{encoding}",
+                ]
+            )
+            if rv32_only:
+                chunk.code.append("#endif")
+    chunk.trap_sigupd_count = trap_sigupd_count(16)
+    test_data.int_regs.return_registers([base, index])
+    return [test_data.end_test_chunk()]

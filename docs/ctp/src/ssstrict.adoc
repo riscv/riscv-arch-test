@@ -40,6 +40,13 @@ Same as <<t-Ssstrict_S-coverpoints,Ssstrict_S>> from VS-mode and <<t-Ssstrict_U-
 
 include::{testplansdir}/priv/Ssstrict_H.adoc[]
 
+==== Ssstrict_Zilx
+
+When Zilx is implemented, test its reserved width and addressing-mode encodings using raw instruction words.
+The tests run in the default test mode and check for illegal-instruction exceptions.
+
+include::{testplansdir}/priv/Ssstrict_Zilx.adoc[]
+
 ==== Ssstrict Normative Rules
 
 include::norm/Ssstrict_norm_rules.adoc[]

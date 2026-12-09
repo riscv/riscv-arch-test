@@ -11,7 +11,7 @@
 
 from itertools import product
 
-from testgen.asm.helpers import comment_banner
+from testgen.asm.helpers import comment_banner, gated, unless_required
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.InterruptsCommon import (
@@ -49,8 +49,15 @@ SUITE = InterruptSuite(
     ip="sip",
     ie="sie",
     status={"csr": "sstatus", "mask": 0x22, "field": "SIE"},
-    # cp_wfi: wake on the Sstc supervisor timer, enabled by sie.STIE, pending in sip.STIP
-    wfi={"guard": "SSTC_SUPPORTED", "timer": "SSTC", "ie": ("STIE", 0x20), "ip": ("sip", "STIP", 0x20), "stce": True},
+    # cp_wfi: wake on the Sstc supervisor timer, enabled by sie.STIE, pending in sip.STIP. sie.STIE and sip.STIP
+    # are read-only zero unless mideleg can delegate STI, so the WFI would never wake without it.
+    wfi={
+        "guard": "defined(UDB_MIDELEG_DELEGATABLE_5)",
+        "timer": "SSTC",
+        "ie": ("STIE", 0x20),
+        "ip": ("sip", "STIP", 0x20),
+        "stce": True,
+    },
     deleg=[],
     hie=True,
 )
@@ -90,7 +97,6 @@ def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, 
         return
     tmp_reg = test_data.int_regs.get_register()
     macro = int_macro[int_type]
-    guard = guard_symbol(int_type)
     cp = label_coverpoint(suite, int_coverpoint.get(int_type, "cp_trigger"), priv, int_type)
     hidelegs = [0, 1] if int_type in vs_ints else [0]
     for hideleg, mode, enable in product(hidelegs, [0, 1], [0, 1]):
@@ -101,12 +107,11 @@ def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, 
         stvec_open = [] if hideleg else [f"#ifdef UDB_STVEC_MODES_{mode}"]
         stvec_close = [] if hideleg else [f"#endif // UDB_STVEC_MODES_{mode}"]
         stvec_write = [] if hideleg else [f"LI(x{tmp_reg}, 1)", f"{modecmd} stvec, x{tmp_reg} # stvec.mode = {mode}"]
-        tc.code += [
-            f"#ifdef {guard}",
+        case = [
             *stvec_open,
             *vs_open,
             f"LI(x{tmp_reg}, -1)",
-            *write_ie(suite, tmp_reg, "1s"),
+            *write_ie(test_data, suite, tmp_reg, "1s"),
             *stvec_write,
             f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
             f"{enablecmd} sstatus, x{tmp_reg} # sstatus.SIE = {enable}",
@@ -115,11 +120,14 @@ def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, 
             f"csrw stval, x{tmp_reg} # stval = nonzero",
             # Likewise htval and htinst, which an interrupt taken into HS-mode must also zero.
             # htinst gets a transformed load, lw x1, 0(x0).
-            "#ifdef H_SUPPORTED",
-            f"csrw htval, x{tmp_reg} # htval = nonzero",
-            f"LI(x{tmp_reg}, 0x2083) # transformed lw x1, 0(x0)",
-            f"csrw htinst, x{tmp_reg} # htinst = nonzero",
-            "#endif // H_SUPPORTED",
+            *gated(
+                [
+                    f"csrw htval, x{tmp_reg} # htval = nonzero",
+                    f"LI(x{tmp_reg}, 0x2083) # transformed lw x1, 0(x0)",
+                    f"csrw htinst, x{tmp_reg} # htinst = nonzero",
+                ],
+                unless_required(test_data, "H_SUPPORTED"),
+            ),
             test_data.add_testcase(
                 f"priv_{priv}_{int_type}_mode_{mode}_enable_{enable}{'_hideleg' if hideleg else ''}",
                 f"{cp}_vs" if hideleg else cp,
@@ -132,9 +140,8 @@ def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, 
             *mode_exit(suite, priv),
             *vs_close,
             *stvec_close,
-            f"#endif // {guard}",
-            "",
         ]
+        tc.code += [*gated(case, unless_required(test_data, guard_symbol(int_type))), ""]
 
     test_data.int_regs.return_register(tmp_reg)
 
@@ -147,31 +154,64 @@ _COMMON_GENERATORS = [
 ]
 
 
+# One generator per test mode and section, each requiring the extensions its section needs, so no test file is
+# compiled away entirely on a target without them.  cp_wfi waits for the Sstc timer, and cp_trigger_vsti_sstc
+# needs H and Sstc.
 @add_priv_test_generator("Interrupts", required_extensions=["S"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_s(test_data: TestData) -> list[TestChunk]:
     """Interrupts tests that run in S-mode."""
-    generators = _COMMON_GENERATORS + [generate_cp_wfi, generate_cp_wfi_timeout, generate_cp_trigger_vsti_sstc]
+    generators = _COMMON_GENERATORS + [generate_cp_wfi_timeout]
     return emit_interrupts(test_data, SUITE, "S", generators)
+
+
+@add_priv_test_generator("Interrupts", required_extensions=["S", "Sstc"], extra_defines=["#define BOOT_TO_SMODE"])
+def make_interrupts_s_wfi(test_data: TestData) -> list[TestChunk]:
+    """Interrupts WFI test that runs in S-mode."""
+    return emit_interrupts(test_data, SUITE, "S", [generate_cp_wfi])
+
+
+@add_priv_test_generator("Interrupts", required_extensions=["S", "H", "Sstc"], extra_defines=["#define BOOT_TO_SMODE"])
+def make_interrupts_s_vsti_sstc(test_data: TestData) -> list[TestChunk]:
+    """Interrupts vstimecmp test that runs in S-mode."""
+    return emit_interrupts(test_data, SUITE, "S", [generate_cp_trigger_vsti_sstc])
 
 
 @add_priv_test_generator("Interrupts", required_extensions=["S"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_u(test_data: TestData) -> list[TestChunk]:
     """Interrupts tests that run in U-mode."""
     # U-mode WFI traps after a bounded time when S-mode is implemented, so only test the timeout.
-    generators = _COMMON_GENERATORS + [generate_cp_wfi_timeout, generate_cp_trigger_vsti_sstc]
+    generators = _COMMON_GENERATORS + [generate_cp_wfi_timeout]
     return emit_interrupts(test_data, SUITE, "U", generators)
+
+
+@add_priv_test_generator("Interrupts", required_extensions=["S", "H", "Sstc"], extra_defines=["#define BOOT_TO_SMODE"])
+def make_interrupts_u_vsti_sstc(test_data: TestData) -> list[TestChunk]:
+    """Interrupts vstimecmp test that runs in U-mode."""
+    return emit_interrupts(test_data, SUITE, "U", [generate_cp_trigger_vsti_sstc])
 
 
 @add_priv_test_generator("Interrupts", required_extensions=["H"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_vs(test_data: TestData) -> list[TestChunk]:
     """Interrupts tests that run in VS-mode."""
-    generators = _COMMON_GENERATORS + [generate_cp_wfi, generate_cp_wfi_timeout, generate_cp_trigger_vsti_sstc]
+    generators = _COMMON_GENERATORS + [generate_cp_wfi_timeout]
     return emit_interrupts(test_data, SUITE, "VS", generators)
+
+
+@add_priv_test_generator("Interrupts", required_extensions=["H", "Sstc"], extra_defines=["#define BOOT_TO_SMODE"])
+def make_interrupts_vs_sstc(test_data: TestData) -> list[TestChunk]:
+    """Interrupts WFI and vstimecmp tests that run in VS-mode."""
+    return emit_interrupts(test_data, SUITE, "VS", [generate_cp_wfi, generate_cp_trigger_vsti_sstc])
 
 
 @add_priv_test_generator("Interrupts", required_extensions=["H"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_vu(test_data: TestData) -> list[TestChunk]:
     """Interrupts tests that run in VU-mode."""
     # VU-mode WFI never waits: it raises virtual instruction with TW = 0, so only test the timeout.
-    generators = _COMMON_GENERATORS + [generate_cp_wfi_timeout, generate_cp_trigger_vsti_sstc]
+    generators = _COMMON_GENERATORS + [generate_cp_wfi_timeout]
     return emit_interrupts(test_data, SUITE, "VU", generators)
+
+
+@add_priv_test_generator("Interrupts", required_extensions=["H", "Sstc"], extra_defines=["#define BOOT_TO_SMODE"])
+def make_interrupts_vu_vsti_sstc(test_data: TestData) -> list[TestChunk]:
+    """Interrupts vstimecmp test that runs in VU-mode."""
+    return emit_interrupts(test_data, SUITE, "VU", [generate_cp_trigger_vsti_sstc])

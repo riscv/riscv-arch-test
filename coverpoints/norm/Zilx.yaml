@@ -28,11 +28,7 @@ normative_rule_definitions:
       ]
 
   - name: Zilx_rd_x0
-    coverpoint:
-      [
-        "{Exceptions_S_cg, Exceptions_Sm_cg, Exceptions_U_cg}/cp_zilx_rd_x0_fault",
-        "Not tested - platform-specific non-idempotent read side effects",
-      ]
+    coverpoint: ["Exceptions_Zilx_cg/cp_load_fault"]
 
   - name: Zilx_load_semantics
     coverpoint:
@@ -54,7 +50,7 @@ normative_rule_definitions:
   - name: Zilx_exceptions_ordering
     coverpoint:
       [
-        "{Exceptions_S_cg, Exceptions_Sm_cg, Exceptions_U_cg}/{cp_load_address_misaligned, cp_load_access_fault}",
+        "Exceptions_Zilx_cg/{cp_load_fault, cp_rd_not_updated}",
         "{Smmpm_cg, Smnpm_S_cg, Smnpm_U_cg, Ssnpm_cg}/cp_pmlen_masking",
         "PMP_Zilx_cg/cp_cfg_R",
         "Not tested - multi-hart memory-ordering behavior",

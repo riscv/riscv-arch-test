@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=testplan.schema.json
+suite: Exceptions_Zilx
+coverpoints:
+  - name: cp_load_fault
+    goal: Verify indexed loads raise access and misalignment faults for zero and nonzero destinations.
+    description: Execute every legal Zilx instruction at the configured load-access-fault address, and non-byte loads at scratch+1. Repeat with rd=x0 and a nonzero destination initialized to a sentinel. Run in the default test mode, following the other instruction-family exception suites.
+    expectation: Access faults and supported misalignment faults occur for both destination classes. The trap signature records the cause and address.
+    bins: "loads x destination {x0, nonzero} x cause: 28 bins on RV32, 68 on RV64; byte misalignment is architecturally unreachable"
+  - name: cp_rd_not_updated
+    goal: Verify trapping indexed loads leave nonzero destinations unchanged.
+    description: Record the sentinel register after each load, and compare its before and after values when the instruction traps.
+    expectation: The sentinel is preserved for access faults and misalignment faults.
+    bins: "loads x cause x unchanged destination: 14 bins on RV32, 34 on RV64"

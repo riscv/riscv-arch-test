@@ -8,6 +8,9 @@
 //
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
+`ifdef ZILX_SUPPORTED
+    Exceptions_Zilx_cg = new(); Exceptions_Zilx_cg.set_inst_name("obj_Exceptions_Zilx");
+`endif
 `ifdef F_SUPPORTED
     Exceptions_F_cg = new();   Exceptions_F_cg.set_inst_name("obj_Exceptions_F");
 `endif // F_SUPPORTED

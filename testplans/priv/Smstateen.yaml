@@ -57,6 +57,7 @@ coverpoints:
       Always successful from M-mode, whatever the bits are. With mstateen0.JVT = 0, illegal instruction from S, U,
       VS and VU-mode. With mstateen0.JVT = 1, as hstateen0 and sstateen0 and the usual CSR privilege rules allow; a
       clear hstateen0 and sstateen0 bit restricts only the modes below its own level.
+    bins: "3 states (fewer without H or S) x 5 modes x 3 accesses"
     rules:
       - stateen0_jvt_op
   - name: cp_envcfg
@@ -102,8 +103,8 @@ coverpoints:
     goal: ismic controls access
     description: |-
       If an IMSIC is supported: With mstateen0.IMSIC = 0, mstateen0.IMSIC = 1 with the hstateen0 bit set, and
-      mstateen0.IMSIC = 1 with the hstateen0 bit clear, read and write stopei from M, S, U, VS and VU-mode (S, VS
-      and VU where supported).
+      mstateen0.IMSIC = 1 with the hstateen0 bit clear, read and write stopei (and vstopei with H) from M, S, U, VS
+      and VU-mode (S, VS and VU where supported).
     expectation: |-
       Always successful from M-mode, whatever the bits are. With mstateen0.IMSIC = 0, illegal instruction from S, U,
       VS and VU-mode. With mstateen0.IMSIC = 1, as hstateen0 and the usual CSR privilege rules allow; a clear

@@ -49,7 +49,7 @@ pins (rocket-chip `55bcad0`, Saturn `dfe75de`), and changes nothing in either:
   translation faults neither retires nor traps.
 - Saturn master `390ee77540e86c74616bacc8af6e974e2d8af921` has the permute/reduction sequencer fix
   ([ucb-bar/saturn-vectors#112](https://github.com/ucb-bar/saturn-vectors/pull/112), related to
-  [#74](https://github.com/ucb-bar/saturn-vectors/issues/74)), without which 115 Vx and Vls tests
+  [#74](https://github.com/ucb-bar/saturn-vectors/issues/74)), without which 115 integer vector and vector load/store tests
   hang, and the vector FP flag fixes of
   [#113](https://github.com/ucb-bar/saturn-vectors/pull/113).
 

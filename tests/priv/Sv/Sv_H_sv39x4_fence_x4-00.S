@@ -38,108 +38,108 @@ RVTEST_BEGIN
 /////////////////////////////////
 
 // Identity map the test image in both stages
-  LA(x6, rvtest_code_begin)
-  srli x6, x6, 30
-  slli x6, x6, 53
-  srli x6, x6, 50
-  LA(x15, rvtest_Hroot_pg_tbl)
-  add x6, x6, x15
   LA(x9, rvtest_code_begin)
   srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x15
-  SREG x9, 0(x6)
+  slli x9, x9, 53
+  srli x9, x9, 50
+  LA(x8, rvtest_Hroot_pg_tbl)
+  add x9, x9, x8
   LA(x6, rvtest_code_begin)
   srli x6, x6, 30
-  slli x6, x6, 55
-  srli x6, x6, 52
-  LA(x15, rvtest_Vroot_pg_tbl)
-  add x6, x6, x15
+  slli x6, x6, 28
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
   LA(x9, rvtest_code_begin)
   srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x15
-  SREG x9, 0(x6)
-  LA(x6, rvtest_data_begin)
+  slli x9, x9, 55
+  srli x9, x9, 52
+  LA(x8, rvtest_Vroot_pg_tbl)
+  add x9, x9, x8
+  LA(x6, rvtest_code_begin)
   srli x6, x6, 30
-  slli x6, x6, 53
-  srli x6, x6, 50
-  LA(x15, rvtest_Hroot_pg_tbl)
-  add x6, x6, x15
+  slli x6, x6, 28
+  LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
   LA(x9, rvtest_data_begin)
   srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x15
-  SREG x9, 0(x6)
+  slli x9, x9, 53
+  srli x9, x9, 50
+  LA(x8, rvtest_Hroot_pg_tbl)
+  add x9, x9, x8
   LA(x6, rvtest_data_begin)
   srli x6, x6, 30
-  slli x6, x6, 55
-  srli x6, x6, 52
-  LA(x15, rvtest_Vroot_pg_tbl)
-  add x6, x6, x15
+  slli x6, x6, 28
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
   LA(x9, rvtest_data_begin)
   srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x15
-  SREG x9, 0(x6)
-  LA(x6, rvtest_sig_end)
+  slli x9, x9, 55
+  srli x9, x9, 52
+  LA(x8, rvtest_Vroot_pg_tbl)
+  add x9, x9, x8
+  LA(x6, rvtest_data_begin)
   srli x6, x6, 30
-  slli x6, x6, 53
-  srli x6, x6, 50
-  LA(x15, rvtest_Hroot_pg_tbl)
-  add x6, x6, x15
+  slli x6, x6, 28
+  LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
   LA(x9, rvtest_sig_end)
   srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x15
-  SREG x9, 0(x6)
+  slli x9, x9, 53
+  srli x9, x9, 50
+  LA(x8, rvtest_Hroot_pg_tbl)
+  add x9, x9, x8
   LA(x6, rvtest_sig_end)
   srli x6, x6, 30
-  slli x6, x6, 55
-  srli x6, x6, 52
-  LA(x15, rvtest_Vroot_pg_tbl)
-  add x6, x6, x15
+  slli x6, x6, 28
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
   LA(x9, rvtest_sig_end)
   srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x15
-  SREG x9, 0(x6)
+  slli x9, x9, 55
+  srli x9, x9, 52
+  LA(x8, rvtest_Vroot_pg_tbl)
+  add x9, x9, x8
+  LA(x6, rvtest_sig_end)
+  srli x6, x6, 30
+  slli x6, x6, 28
+  LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
 // Map the code region again at the guest alias
-  LA(x6, rvtest_Hroot_pg_tbl + (((0x240000000) >> 30) & 0x7ff) * 8)
-  LA(x9, rvtest_code_begin)
-  srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x15
-  SREG x9, 0(x6)
-  LA(x6, rvtest_Vroot_pg_tbl + (((0x180000000) >> 30) & 0x1ff) * 8)
-  LI(x9, (((0x240000000) >> 30) << 28) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
-  SREG x9, 0(x6)
-// Register the alias of rvtest_code_begin
-  LI(x9, ((0x180000000) >> 30) << 30)
+  LA(x9, rvtest_Hroot_pg_tbl + (((0x240000000) >> 30) & 0x7ff) * 8)
   LA(x6, rvtest_code_begin)
-  slli x6, x6, 34
-  srli x6, x6, 34
-  or x9, x9, x6
-  LA(x6, Vtramptbl_sv)
-  SREG x9, code_bgn_off(x6)
+  srli x6, x6, 30
+  slli x6, x6, 28
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
+  LA(x9, rvtest_Vroot_pg_tbl + (((0x180000000) >> 30) & 0x1ff) * 8)
+  LI(x6, (((0x240000000) >> 30) << 28) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x6, 0(x9)
+// Register the alias of rvtest_code_begin
+  LI(x6, ((0x180000000) >> 30) << 30)
+  LA(x9, rvtest_code_begin)
+  slli x9, x9, 34
+  srli x9, x9, 34
+  or x6, x6, x9
+  LA(x9, Vtramptbl_sv)
+  SREG x6, code_bgn_off(x9)
 
-  LI(x9, 0x8000000000000000)
-  LA(x6, rvtest_Hroot_pg_tbl)
-  srli x6, x6, 12
-  or x6, x6, x9
-  csrw hgatp, x6
-  LI(x9, 0x8000000000000000)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  or x6, x6, x9
-  csrw vsatp, x6
+  LI(x6, 0x8000000000000000)
+  LA(x9, rvtest_Hroot_pg_tbl)
+  srli x9, x9, 12
+  or x9, x9, x6
+  csrw hgatp, x9
+  LI(x6, 0x8000000000000000)
+  LA(x9, rvtest_Vroot_pg_tbl)
+  srli x9, x9, 12
+  or x9, x9, x6
+  csrw vsatp, x9
   hfence.gvma
   hfence.vvma
 
@@ -149,93 +149,18 @@ RVTEST_BEGIN
   LI(x8, SATP64_ASID)
   csrs vsatp, x8
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x13)
-  LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x13)
-  LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LI(x15, (((0x8db23b6000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
-  SREG x15, 0(x13)
-  LA(x13, rvtest_Hroot_pg_tbl + (((0x8db23b6000) >> 30) & 0x7ff) * 8)
-  LA(x15, rvtest_hlvl1_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x13)
-  LA(x13, rvtest_hlvl1_pg_tbl + (((0x8db23b6000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_hlvl0_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x13)
-  LA(x13, rvtest_hlvl0_pg_tbl + (((0x8db23b6000) >> 12) & 0x1ff) * 8)
-  LA(x15, fence_page_a)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x13)
-  LA(x13, rvtest_hlvl0_pg_tbl + ((((0x8db23b6000 + 0x1000)) >> 12) & 0x1ff) * 8)
-  LA(x15, fence_page_b)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x13)
-  hfence.gvma
-  hfence.vvma
-  LI(x13, 0x140802000)
-  RVTEST_TSBI_GOTO_VSMODE
-  lw x14, 0(x13)
-  RVTEST_TSBI_GOTO_SMODE
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits01, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits01_str)
-  LA(x9, rvtest_hlvl0_pg_tbl + (((0x8db23b6000) >> 12) & 0x1ff) * 8)
-  LA(x14, fence_page_b)
-  srli x14, x14, 12
-  slli x14, x14, 10
-  LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x14, x14, x15
-  SREG x14, 0(x9)
-  LI(x15, (0x8db23b6000) >> 2)
-Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits01:
-  hfence.gvma x15, x0
-  RVTEST_TSBI_GOTO_VSMODE
-  lw x8, 0(x13)
-  RVTEST_TSBI_GOTO_SMODE
-  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x8, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits01, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits01_str)
-
-
-// Testcase: hfence_gvma with rs1_gpa_rs2_vmid_x4bits01
-  LI(x9, HGATP64_VMID)
-  csrs hgatp, x9
-  LI(x9, SATP64_ASID)
-  csrs vsatp, x9
-  LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
   LA(x8, rvtest_vlvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
-  LI(x14, PTE_V)
-  or x8, x8, x14
+  LI(x6, PTE_V)
+  or x8, x8, x6
   SREG x8, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
   LA(x8, rvtest_vlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
-  LI(x14, PTE_V)
-  or x8, x8, x14
+  LI(x6, PTE_V)
+  or x8, x8, x6
   SREG x8, 0(x13)
   LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
   LI(x8, (((0x8db23b6000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
@@ -244,57 +169,132 @@ Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits01:
   LA(x8, rvtest_hlvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
-  LI(x14, PTE_V)
-  or x8, x8, x14
+  LI(x6, PTE_V)
+  or x8, x8, x6
   SREG x8, 0(x13)
   LA(x13, rvtest_hlvl1_pg_tbl + (((0x8db23b6000) >> 21) & 0x1ff) * 8)
   LA(x8, rvtest_hlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
-  LI(x14, PTE_V)
-  or x8, x8, x14
+  LI(x6, PTE_V)
+  or x8, x8, x6
   SREG x8, 0(x13)
   LA(x13, rvtest_hlvl0_pg_tbl + (((0x8db23b6000) >> 12) & 0x1ff) * 8)
   LA(x8, fence_page_a)
   srli x8, x8, 12
   slli x8, x8, 10
-  LI(x14, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x8, x8, x14
+  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x8, x8, x6
   SREG x8, 0(x13)
   LA(x13, rvtest_hlvl0_pg_tbl + ((((0x8db23b6000 + 0x1000)) >> 12) & 0x1ff) * 8)
   LA(x8, fence_page_b)
   srli x8, x8, 12
   slli x8, x8, 10
-  LI(x14, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x8, x8, x14
+  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x8, x8, x6
   SREG x8, 0(x13)
   hfence.gvma
   hfence.vvma
-  LI(x13, 0x140802000)
+  LI(x6, 0x140802000)
   RVTEST_TSBI_GOTO_VSMODE
-  lw x14, 0(x13)
+  lw x14, 0(x6)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits01, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits01_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits01, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits01_str)
   LA(x9, rvtest_hlvl0_pg_tbl + (((0x8db23b6000) >> 12) & 0x1ff) * 8)
-  LA(x14, fence_page_b)
-  srli x14, x14, 12
-  slli x14, x14, 10
+  LA(x8, fence_page_b)
+  srli x8, x8, 12
+  slli x8, x8, 10
+  LI(x14, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x8, x8, x14
+  SREG x8, 0(x9)
+  LI(x8, (0x8db23b6000) >> 2)
+Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits01:
+  hfence.gvma x8, x0
+  RVTEST_TSBI_GOTO_VSMODE
+  lw x15, 0(x6)
+  RVTEST_TSBI_GOTO_SMODE
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits01, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits01_str)
+
+
+// Testcase: hfence_gvma with rs1_gpa_rs2_vmid_x4bits01
+  LI(x13, HGATP64_VMID)
+  csrs hgatp, x13
+  LI(x13, SATP64_ASID)
+  csrs vsatp, x13
+  LA(x14, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
+  LA(x9, rvtest_vlvl1_pg_tbl)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x13, PTE_V)
+  or x9, x9, x13
+  SREG x9, 0(x14)
+  LA(x14, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
+  LA(x9, rvtest_vlvl0_pg_tbl)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x13, PTE_V)
+  or x9, x9, x13
+  SREG x9, 0(x14)
+  LA(x14, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
+  LI(x9, (((0x8db23b6000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x9, 0(x14)
+  LA(x14, rvtest_Hroot_pg_tbl + (((0x8db23b6000) >> 30) & 0x7ff) * 8)
+  LA(x9, rvtest_hlvl1_pg_tbl)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x13, PTE_V)
+  or x9, x9, x13
+  SREG x9, 0(x14)
+  LA(x14, rvtest_hlvl1_pg_tbl + (((0x8db23b6000) >> 21) & 0x1ff) * 8)
+  LA(x9, rvtest_hlvl0_pg_tbl)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x13, PTE_V)
+  or x9, x9, x13
+  SREG x9, 0(x14)
+  LA(x14, rvtest_hlvl0_pg_tbl + (((0x8db23b6000) >> 12) & 0x1ff) * 8)
+  LA(x9, fence_page_a)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x9, x9, x13
+  SREG x9, 0(x14)
+  LA(x14, rvtest_hlvl0_pg_tbl + ((((0x8db23b6000 + 0x1000)) >> 12) & 0x1ff) * 8)
+  LA(x9, fence_page_b)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x9, x9, x13
+  SREG x9, 0(x14)
+  hfence.gvma
+  hfence.vvma
+  LI(x14, 0x140802000)
+  RVTEST_TSBI_GOTO_VSMODE
+  lw x15, 0(x14)
+  RVTEST_TSBI_GOTO_SMODE
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits01, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits01_str)
+  LA(x6, rvtest_hlvl0_pg_tbl + (((0x8db23b6000) >> 12) & 0x1ff) * 8)
+  LA(x15, fence_page_b)
+  srli x15, x15, 12
+  slli x15, x15, 10
   LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x14, x14, x8
-  SREG x14, 0(x9)
-  LI(x9, (0x8db23b6000) >> 2)
-  LI(x14, HGATP64_VMID)
+  or x15, x15, x8
+  SREG x15, 0(x6)
+  LI(x13, (0x8db23b6000) >> 2)
+  LI(x15, HGATP64_VMID)
   csrr x6, hgatp
-  and x6, x6, x14
+  and x6, x6, x15
   srli x6, x6, 44
 Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits01:
-  hfence.gvma x9, x6
+  hfence.gvma x13, x6
   RVTEST_TSBI_GOTO_VSMODE
-  lw x8, 0(x13)
+  lw x9, 0(x14)
   RVTEST_TSBI_GOTO_SMODE
-  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x8, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits01, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits01_str)
+  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits01, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits01_str)
 
 
 // Testcase: hfence_gvma with rs1_gpa_rs2_x0_x4bits10
@@ -302,173 +302,248 @@ Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits01:
   csrs hgatp, x6
   LI(x6, SATP64_ASID)
   csrs vsatp, x6
-  LA(x14, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
-  srli x13, x13, 12
-  slli x13, x13, 10
-  LI(x9, PTE_V)
-  or x13, x13, x9
-  SREG x13, 0(x14)
-  LA(x14, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl0_pg_tbl)
-  srli x13, x13, 12
-  slli x13, x13, 10
-  LI(x9, PTE_V)
-  or x13, x13, x9
-  SREG x13, 0(x14)
-  LA(x14, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LI(x13, (((0x121a66c8000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
-  SREG x13, 0(x14)
-  LA(x14, rvtest_Hroot_pg_tbl + (((0x121a66c8000) >> 30) & 0x7ff) * 8)
-  LA(x13, rvtest_hlvl1_pg_tbl)
-  srli x13, x13, 12
-  slli x13, x13, 10
-  LI(x9, PTE_V)
-  or x13, x13, x9
-  SREG x13, 0(x14)
-  LA(x14, rvtest_hlvl1_pg_tbl + (((0x121a66c8000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_hlvl0_pg_tbl)
-  srli x13, x13, 12
-  slli x13, x13, 10
-  LI(x9, PTE_V)
-  or x13, x13, x9
-  SREG x13, 0(x14)
-  LA(x14, rvtest_hlvl0_pg_tbl + (((0x121a66c8000) >> 12) & 0x1ff) * 8)
-  LA(x13, fence_page_a)
-  srli x13, x13, 12
-  slli x13, x13, 10
-  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x13, x13, x9
-  SREG x13, 0(x14)
-  LA(x14, rvtest_hlvl0_pg_tbl + ((((0x121a66c8000 + 0x1000)) >> 12) & 0x1ff) * 8)
-  LA(x13, fence_page_b)
-  srli x13, x13, 12
-  slli x13, x13, 10
-  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x13, x13, x9
-  SREG x13, 0(x14)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
+  LA(x14, rvtest_vlvl1_pg_tbl)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x6, PTE_V)
+  or x14, x14, x6
+  SREG x14, 0(x13)
+  LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
+  LA(x14, rvtest_vlvl0_pg_tbl)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x6, PTE_V)
+  or x14, x14, x6
+  SREG x14, 0(x13)
+  LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
+  LI(x14, (((0x121a66c8000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x14, 0(x13)
+  LA(x13, rvtest_Hroot_pg_tbl + (((0x121a66c8000) >> 30) & 0x7ff) * 8)
+  LA(x14, rvtest_hlvl1_pg_tbl)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x6, PTE_V)
+  or x14, x14, x6
+  SREG x14, 0(x13)
+  LA(x13, rvtest_hlvl1_pg_tbl + (((0x121a66c8000) >> 21) & 0x1ff) * 8)
+  LA(x14, rvtest_hlvl0_pg_tbl)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x6, PTE_V)
+  or x14, x14, x6
+  SREG x14, 0(x13)
+  LA(x13, rvtest_hlvl0_pg_tbl + (((0x121a66c8000) >> 12) & 0x1ff) * 8)
+  LA(x14, fence_page_a)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x6
+  SREG x14, 0(x13)
+  LA(x13, rvtest_hlvl0_pg_tbl + ((((0x121a66c8000 + 0x1000)) >> 12) & 0x1ff) * 8)
+  LA(x14, fence_page_b)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x6
+  SREG x14, 0(x13)
   hfence.gvma
   hfence.vvma
-  LI(x6, 0x140802000)
+  LI(x9, 0x140802000)
   RVTEST_TSBI_GOTO_VSMODE
-  lw x9, 0(x6)
+  lw x8, 0(x9)
   RVTEST_TSBI_GOTO_SMODE
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits10, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits10_str)
-  LA(x15, rvtest_hlvl0_pg_tbl + (((0x121a66c8000) >> 12) & 0x1ff) * 8)
-  LA(x9, fence_page_b)
-  srli x9, x9, 12
-  slli x9, x9, 10
+  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x8, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits10, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits10_str)
+  LA(x13, rvtest_hlvl0_pg_tbl + (((0x121a66c8000) >> 12) & 0x1ff) * 8)
+  LA(x15, fence_page_b)
+  srli x15, x15, 12
+  slli x15, x15, 10
   LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x8
-  SREG x9, 0(x15)
+  or x15, x15, x8
+  SREG x15, 0(x13)
   LI(x14, (0x121a66c8000) >> 2)
 Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits10:
   hfence.gvma x14, x0
   RVTEST_TSBI_GOTO_VSMODE
-  lw x15, 0(x6)
+  lw x13, 0(x9)
   RVTEST_TSBI_GOTO_SMODE
-  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits10, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits10_str)
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits10, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits10_str)
 
 
 // Testcase: hfence_gvma with rs1_gpa_rs2_vmid_x4bits10
-  LI(x6, HGATP64_VMID)
-  csrs hgatp, x6
-  LI(x6, SATP64_ASID)
-  csrs vsatp, x6
-  LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x14, rvtest_vlvl1_pg_tbl)
-  srli x14, x14, 12
-  slli x14, x14, 10
-  LI(x13, PTE_V)
-  or x14, x14, x13
-  SREG x14, 0(x8)
-  LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x14, rvtest_vlvl0_pg_tbl)
-  srli x14, x14, 12
-  slli x14, x14, 10
-  LI(x13, PTE_V)
-  or x14, x14, x13
-  SREG x14, 0(x8)
-  LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LI(x14, (((0x121a66c8000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
-  SREG x14, 0(x8)
-  LA(x8, rvtest_Hroot_pg_tbl + (((0x121a66c8000) >> 30) & 0x7ff) * 8)
-  LA(x14, rvtest_hlvl1_pg_tbl)
-  srli x14, x14, 12
-  slli x14, x14, 10
-  LI(x13, PTE_V)
-  or x14, x14, x13
-  SREG x14, 0(x8)
-  LA(x8, rvtest_hlvl1_pg_tbl + (((0x121a66c8000) >> 21) & 0x1ff) * 8)
-  LA(x14, rvtest_hlvl0_pg_tbl)
-  srli x14, x14, 12
-  slli x14, x14, 10
-  LI(x13, PTE_V)
-  or x14, x14, x13
-  SREG x14, 0(x8)
-  LA(x8, rvtest_hlvl0_pg_tbl + (((0x121a66c8000) >> 12) & 0x1ff) * 8)
-  LA(x14, fence_page_a)
-  srli x14, x14, 12
-  slli x14, x14, 10
-  LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x14, x14, x13
-  SREG x14, 0(x8)
-  LA(x8, rvtest_hlvl0_pg_tbl + ((((0x121a66c8000 + 0x1000)) >> 12) & 0x1ff) * 8)
-  LA(x14, fence_page_b)
-  srli x14, x14, 12
-  slli x14, x14, 10
-  LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x14, x14, x13
-  SREG x14, 0(x8)
+  LI(x15, HGATP64_VMID)
+  csrs hgatp, x15
+  LI(x15, SATP64_ASID)
+  csrs vsatp, x15
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
+  LA(x8, rvtest_vlvl1_pg_tbl)
+  srli x8, x8, 12
+  slli x8, x8, 10
+  LI(x9, PTE_V)
+  or x8, x8, x9
+  SREG x8, 0(x13)
+  LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
+  LA(x8, rvtest_vlvl0_pg_tbl)
+  srli x8, x8, 12
+  slli x8, x8, 10
+  LI(x9, PTE_V)
+  or x8, x8, x9
+  SREG x8, 0(x13)
+  LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
+  LI(x8, (((0x121a66c8000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x8, 0(x13)
+  LA(x13, rvtest_Hroot_pg_tbl + (((0x121a66c8000) >> 30) & 0x7ff) * 8)
+  LA(x8, rvtest_hlvl1_pg_tbl)
+  srli x8, x8, 12
+  slli x8, x8, 10
+  LI(x9, PTE_V)
+  or x8, x8, x9
+  SREG x8, 0(x13)
+  LA(x13, rvtest_hlvl1_pg_tbl + (((0x121a66c8000) >> 21) & 0x1ff) * 8)
+  LA(x8, rvtest_hlvl0_pg_tbl)
+  srli x8, x8, 12
+  slli x8, x8, 10
+  LI(x9, PTE_V)
+  or x8, x8, x9
+  SREG x8, 0(x13)
+  LA(x13, rvtest_hlvl0_pg_tbl + (((0x121a66c8000) >> 12) & 0x1ff) * 8)
+  LA(x8, fence_page_a)
+  srli x8, x8, 12
+  slli x8, x8, 10
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x8, x8, x9
+  SREG x8, 0(x13)
+  LA(x13, rvtest_hlvl0_pg_tbl + ((((0x121a66c8000 + 0x1000)) >> 12) & 0x1ff) * 8)
+  LA(x8, fence_page_b)
+  srli x8, x8, 12
+  slli x8, x8, 10
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x8, x8, x9
+  SREG x8, 0(x13)
   hfence.gvma
   hfence.vvma
-  LI(x6, 0x140802000)
+  LI(x15, 0x140802000)
   RVTEST_TSBI_GOTO_VSMODE
-  lw x9, 0(x6)
+  lw x14, 0(x15)
   RVTEST_TSBI_GOTO_SMODE
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits10, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits10_str)
-  LA(x14, rvtest_hlvl0_pg_tbl + (((0x121a66c8000) >> 12) & 0x1ff) * 8)
-  LA(x15, fence_page_b)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x15, x15, x9
-  SREG x15, 0(x14)
-  LI(x15, (0x121a66c8000) >> 2)
-  LI(x13, HGATP64_VMID)
-  csrr x14, hgatp
-  and x14, x14, x13
-  srli x14, x14, 44
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits10, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits10_str)
+  LA(x8, rvtest_hlvl0_pg_tbl + (((0x121a66c8000) >> 12) & 0x1ff) * 8)
+  LA(x9, fence_page_b)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x14, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x9, x9, x14
+  SREG x9, 0(x8)
+  LI(x13, (0x121a66c8000) >> 2)
+  LI(x14, HGATP64_VMID)
+  csrr x8, hgatp
+  and x8, x8, x14
+  srli x8, x8, 44
 Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits10:
-  hfence.gvma x15, x14
+  hfence.gvma x13, x8
   RVTEST_TSBI_GOTO_VSMODE
-  lw x15, 0(x6)
+  lw x6, 0(x15)
   RVTEST_TSBI_GOTO_SMODE
-  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits10, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits10_str)
+  # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x6, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits10, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits10_str)
 
 
 // Testcase: hfence_gvma with rs1_gpa_rs2_x0_x4bits11
-  LI(x14, HGATP64_VMID)
-  csrs hgatp, x14
-  LI(x14, SATP64_ASID)
-  csrs vsatp, x14
+  LI(x15, HGATP64_VMID)
+  csrs hgatp, x15
+  LI(x15, SATP64_ASID)
+  csrs vsatp, x15
+  LA(x14, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x6, PTE_V)
+  or x15, x15, x6
+  SREG x15, 0(x14)
+  LA(x14, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x6, PTE_V)
+  or x15, x15, x6
+  SREG x15, 0(x14)
+  LA(x14, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
+  LI(x15, (((0x1bbc3df2000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x15, 0(x14)
+  LA(x14, rvtest_Hroot_pg_tbl + (((0x1bbc3df2000) >> 30) & 0x7ff) * 8)
+  LA(x15, rvtest_hlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x6, PTE_V)
+  or x15, x15, x6
+  SREG x15, 0(x14)
+  LA(x14, rvtest_hlvl1_pg_tbl + (((0x1bbc3df2000) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_hlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x6, PTE_V)
+  or x15, x15, x6
+  SREG x15, 0(x14)
+  LA(x14, rvtest_hlvl0_pg_tbl + (((0x1bbc3df2000) >> 12) & 0x1ff) * 8)
+  LA(x15, fence_page_a)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x15, x15, x6
+  SREG x15, 0(x14)
+  LA(x14, rvtest_hlvl0_pg_tbl + ((((0x1bbc3df2000 + 0x1000)) >> 12) & 0x1ff) * 8)
+  LA(x15, fence_page_b)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x15, x15, x6
+  SREG x15, 0(x14)
+  hfence.gvma
+  hfence.vvma
+  LI(x9, 0x140802000)
+  RVTEST_TSBI_GOTO_VSMODE
+  lw x13, 0(x9)
+  RVTEST_TSBI_GOTO_SMODE
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits11, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits11_str)
+  LA(x13, rvtest_hlvl0_pg_tbl + (((0x1bbc3df2000) >> 12) & 0x1ff) * 8)
+  LA(x14, fence_page_b)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x13)
+  LI(x13, (0x1bbc3df2000) >> 2)
+Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits11:
+  hfence.gvma x13, x0
+  RVTEST_TSBI_GOTO_VSMODE
+  lw x13, 0(x9)
+  RVTEST_TSBI_GOTO_SMODE
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits11, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits11_str)
+
+
+// Testcase: hfence_gvma with rs1_gpa_rs2_vmid_x4bits11
+  LI(x8, HGATP64_VMID)
+  csrs hgatp, x8
+  LI(x8, SATP64_ASID)
+  csrs vsatp, x8
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
   LA(x6, rvtest_vlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
-  LI(x13, PTE_V)
-  or x6, x6, x13
+  LI(x8, PTE_V)
+  or x6, x6, x8
   SREG x6, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
   LA(x6, rvtest_vlvl0_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
-  LI(x13, PTE_V)
-  or x6, x6, x13
+  LI(x8, PTE_V)
+  or x6, x6, x8
   SREG x6, 0(x9)
   LA(x9, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
   LI(x6, (((0x1bbc3df2000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
@@ -477,140 +552,65 @@ Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits10:
   LA(x6, rvtest_hlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
-  LI(x13, PTE_V)
-  or x6, x6, x13
+  LI(x8, PTE_V)
+  or x6, x6, x8
   SREG x6, 0(x9)
   LA(x9, rvtest_hlvl1_pg_tbl + (((0x1bbc3df2000) >> 21) & 0x1ff) * 8)
   LA(x6, rvtest_hlvl0_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
-  LI(x13, PTE_V)
-  or x6, x6, x13
+  LI(x8, PTE_V)
+  or x6, x6, x8
   SREG x6, 0(x9)
   LA(x9, rvtest_hlvl0_pg_tbl + (((0x1bbc3df2000) >> 12) & 0x1ff) * 8)
   LA(x6, fence_page_a)
   srli x6, x6, 12
   slli x6, x6, 10
-  LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x13
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
   SREG x6, 0(x9)
   LA(x9, rvtest_hlvl0_pg_tbl + ((((0x1bbc3df2000 + 0x1000)) >> 12) & 0x1ff) * 8)
   LA(x6, fence_page_b)
   srli x6, x6, 12
   slli x6, x6, 10
-  LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x13
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
   SREG x6, 0(x9)
   hfence.gvma
   hfence.vvma
   LI(x6, 0x140802000)
   RVTEST_TSBI_GOTO_VSMODE
-  lw x15, 0(x6)
+  lw x14, 0(x6)
   RVTEST_TSBI_GOTO_SMODE
-  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits11, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits11_str)
-  LA(x8, rvtest_hlvl0_pg_tbl + (((0x1bbc3df2000) >> 12) & 0x1ff) * 8)
-  LA(x13, fence_page_b)
-  srli x13, x13, 12
-  slli x13, x13, 10
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits11, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits11_str)
+  LA(x13, rvtest_hlvl0_pg_tbl + (((0x1bbc3df2000) >> 12) & 0x1ff) * 8)
+  LA(x8, fence_page_b)
+  srli x8, x8, 12
+  slli x8, x8, 10
   LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x13, x13, x15
-  SREG x13, 0(x8)
-  LI(x14, (0x1bbc3df2000) >> 2)
-Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits11:
-  hfence.gvma x14, x0
-  RVTEST_TSBI_GOTO_VSMODE
-  lw x9, 0(x6)
-  RVTEST_TSBI_GOTO_SMODE
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits11, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits11_str)
-
-
-// Testcase: hfence_gvma with rs1_gpa_rs2_vmid_x4bits11
-  LI(x14, HGATP64_VMID)
-  csrs hgatp, x14
-  LI(x14, SATP64_ASID)
-  csrs vsatp, x14
-  LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
-  srli x9, x9, 12
-  slli x9, x9, 10
-  LI(x13, PTE_V)
-  or x9, x9, x13
-  SREG x9, 0(x15)
-  LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl0_pg_tbl)
-  srli x9, x9, 12
-  slli x9, x9, 10
-  LI(x13, PTE_V)
-  or x9, x9, x13
-  SREG x9, 0(x15)
-  LA(x15, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LI(x9, (((0x1bbc3df2000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
-  SREG x9, 0(x15)
-  LA(x15, rvtest_Hroot_pg_tbl + (((0x1bbc3df2000) >> 30) & 0x7ff) * 8)
-  LA(x9, rvtest_hlvl1_pg_tbl)
-  srli x9, x9, 12
-  slli x9, x9, 10
-  LI(x13, PTE_V)
-  or x9, x9, x13
-  SREG x9, 0(x15)
-  LA(x15, rvtest_hlvl1_pg_tbl + (((0x1bbc3df2000) >> 21) & 0x1ff) * 8)
-  LA(x9, rvtest_hlvl0_pg_tbl)
-  srli x9, x9, 12
-  slli x9, x9, 10
-  LI(x13, PTE_V)
-  or x9, x9, x13
-  SREG x9, 0(x15)
-  LA(x15, rvtest_hlvl0_pg_tbl + (((0x1bbc3df2000) >> 12) & 0x1ff) * 8)
-  LA(x9, fence_page_a)
-  srli x9, x9, 12
-  slli x9, x9, 10
-  LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x13
-  SREG x9, 0(x15)
-  LA(x15, rvtest_hlvl0_pg_tbl + ((((0x1bbc3df2000 + 0x1000)) >> 12) & 0x1ff) * 8)
-  LA(x9, fence_page_b)
-  srli x9, x9, 12
-  slli x9, x9, 10
-  LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x13
-  SREG x9, 0(x15)
-  hfence.gvma
-  hfence.vvma
-  LI(x13, 0x140802000)
-  RVTEST_TSBI_GOTO_VSMODE
-  lw x8, 0(x13)
-  RVTEST_TSBI_GOTO_SMODE
-  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x8, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits11, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits11_str)
-  LA(x8, rvtest_hlvl0_pg_tbl + (((0x1bbc3df2000) >> 12) & 0x1ff) * 8)
-  LA(x9, fence_page_b)
-  srli x9, x9, 12
-  slli x9, x9, 10
-  LI(x14, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x14
-  SREG x9, 0(x8)
-  LI(x9, (0x1bbc3df2000) >> 2)
-  LI(x14, HGATP64_VMID)
-  csrr x15, hgatp
-  and x15, x15, x14
-  srli x15, x15, 44
+  or x8, x8, x15
+  SREG x8, 0(x13)
+  LI(x8, (0x1bbc3df2000) >> 2)
+  LI(x13, HGATP64_VMID)
+  csrr x14, hgatp
+  and x14, x14, x13
+  srli x14, x14, 44
 Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits11:
-  hfence.gvma x9, x15
+  hfence.gvma x8, x14
   RVTEST_TSBI_GOTO_VSMODE
-  lw x8, 0(x13)
+  lw x13, 0(x6)
   RVTEST_TSBI_GOTO_SMODE
-  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x8, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits11, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits11_str)
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits11, Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits11_str)
 
   csrw vsatp, zero
   csrw hgatp, zero
   hfence.gvma
   hfence.vvma
-  LA(x15, rvtest_code_begin)
-  LA(x13, Vtramptbl_sv)
-  SREG x15, code_bgn_off(x13)
+  LA(x9, rvtest_code_begin)
+  LA(x6, Vtramptbl_sv)
+  SREG x9, code_bgn_off(x6)
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
 RVTEST_CODE_END
@@ -662,12 +662,12 @@ rvtest_vlvl1_pg_tbl:
 #endif
 
 // Testcase strings
-Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits01_str: .string "\"test: 1234; cg: Sv_H_fence_cg; cp: cp_hfence_gvma_x4; bin: rs1_gpa_rs2_x0_x4bits01\""
-Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits01_str: .string "\"test: 1235; cg: Sv_H_fence_cg; cp: cp_hfence_gvma_x4; bin: rs1_gpa_rs2_vmid_x4bits01\""
-Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits10_str: .string "\"test: 1236; cg: Sv_H_fence_cg; cp: cp_hfence_gvma_x4; bin: rs1_gpa_rs2_x0_x4bits10\""
-Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits10_str: .string "\"test: 1237; cg: Sv_H_fence_cg; cp: cp_hfence_gvma_x4; bin: rs1_gpa_rs2_vmid_x4bits10\""
-Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits11_str: .string "\"test: 1238; cg: Sv_H_fence_cg; cp: cp_hfence_gvma_x4; bin: rs1_gpa_rs2_x0_x4bits11\""
-Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits11_str: .string "\"test: 1239; cg: Sv_H_fence_cg; cp: cp_hfence_gvma_x4; bin: rs1_gpa_rs2_vmid_x4bits11\""
+Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits01_str: .string "\"test: 1236; cg: Sv_H_fence_cg; cp: cp_hfence_gvma_x4; bin: rs1_gpa_rs2_x0_x4bits01\""
+Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits01_str: .string "\"test: 1237; cg: Sv_H_fence_cg; cp: cp_hfence_gvma_x4; bin: rs1_gpa_rs2_vmid_x4bits01\""
+Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits10_str: .string "\"test: 1238; cg: Sv_H_fence_cg; cp: cp_hfence_gvma_x4; bin: rs1_gpa_rs2_x0_x4bits10\""
+Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits10_str: .string "\"test: 1239; cg: Sv_H_fence_cg; cp: cp_hfence_gvma_x4; bin: rs1_gpa_rs2_vmid_x4bits10\""
+Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_x0_x4bits11_str: .string "\"test: 1240; cg: Sv_H_fence_cg; cp: cp_hfence_gvma_x4; bin: rs1_gpa_rs2_x0_x4bits11\""
+Sv_H_fence_cg_cp_hfence_gvma_x4_rs1_gpa_rs2_vmid_x4bits11_str: .string "\"test: 1241; cg: Sv_H_fence_cg; cp: cp_hfence_gvma_x4; bin: rs1_gpa_rs2_vmid_x4bits11\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

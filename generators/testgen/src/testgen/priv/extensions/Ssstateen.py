@@ -28,7 +28,7 @@ SSTATEEN_REGS = [f"sstateen{n}" for n in range(4)]
 HSTATEEN_REGS = [f"hstateen{n}" for n in range(4)]
 # Access from every mode to also check that a bit does not affect the modes it does not control
 MODES = ["S", "U", "VS", "VU"]
-# TODO: Enable the skipped features once Sail models Zcmt, Sscsrind, Ssaia and Smctr
+# TODO: Enable the skipped features once Sail models Zcmt, Ssaia and Smctr.
 # (feature, coverpoint), gated by hstateen0 and sstateen0
 FEATURE_COVERPOINTS = [
     ("fcsr", "cp_fcsr"),
@@ -39,7 +39,7 @@ FEATURE_COVERPOINTS = [
 HSTATEEN_FEATURE_COVERPOINTS = [
     ("envcfg", "cp_hstateen_envcfg"),
     ("context", "cp_hstateen_context"),
-    # ("csrind", "cp_hstateen_csrind"),
+    ("csrind", "cp_hstateen_csrind"),
     # ("imsic", "cp_hstateen_imsic"),
     # ("aia", "cp_hstateen_aia"),
     # ("ctr", "cp_hstateen_ctr"),

@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 195
+#define SIGUPD_COUNT 198
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 #define RVTEST_EXPERIMENTAL
@@ -2121,6 +2121,29 @@ Zilx_lxh_cg_cp_memval_hword_0xffff:
   RVTEST_SIGUPD(x3, x5, x4, x10, Zilx_lxh_cg_cp_memval_hword_0xffff, Zilx_lxh_cg_cp_memval_hword_0xffff_str)
   addi x24, x24, 1*SIG_STRIDE # increment data_ptr
 
+/////////////////////////////////
+// cp_custom_zilx_aliases
+/////////////////////////////////
+
+  LA(x31, scratch)
+  LI(x10, 0xfedcba9889abcdef)
+  SREG x10, 0(x31)
+  srli x21, x31, 1
+Zilx_lxh_cg_cp_custom_zilx_aliases_shared_sources:
+  lxh x1, (x21), x21
+  # Check if x1 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x1, Zilx_lxh_cg_cp_custom_zilx_aliases_shared_sources, Zilx_lxh_cg_cp_custom_zilx_aliases_shared_sources_str)
+  srli x21, x31, 1
+Zilx_lxh_cg_cp_custom_zilx_aliases_shared_all:
+  lxh x21, (x21), x21
+  # Check if x21 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x21, Zilx_lxh_cg_cp_custom_zilx_aliases_shared_all, Zilx_lxh_cg_cp_custom_zilx_aliases_shared_all_str)
+  srli x21, x31, 0
+Zilx_lxh_cg_cp_custom_zilx_aliases_zero_base:
+  lxh x1, (x0), x21
+  # Check if x1 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x1, Zilx_lxh_cg_cp_custom_zilx_aliases_zero_base, Zilx_lxh_cg_cp_custom_zilx_aliases_zero_base_str)
+
   mv x2, x3 # restore signature pointer to default register for teardown
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
@@ -2684,6 +2707,9 @@ Zilx_lxh_cg_cp_memval_hword_0x1_str: .string "\"test: 182; cg: Zilx_lxh_cg; cp: 
 Zilx_lxh_cg_cp_memval_hword_0x7fff_str: .string "\"test: 183; cg: Zilx_lxh_cg; cp: cp_memval_hword; bin: 0x7fff\""
 Zilx_lxh_cg_cp_memval_hword_0x8000_str: .string "\"test: 184; cg: Zilx_lxh_cg; cp: cp_memval_hword; bin: 0x8000\""
 Zilx_lxh_cg_cp_memval_hword_0xffff_str: .string "\"test: 185; cg: Zilx_lxh_cg; cp: cp_memval_hword; bin: 0xffff\""
+Zilx_lxh_cg_cp_custom_zilx_aliases_shared_sources_str: .string "\"test: 186; cg: Zilx_lxh_cg; cp: cp_custom_zilx_aliases; bin: shared_sources\""
+Zilx_lxh_cg_cp_custom_zilx_aliases_shared_all_str: .string "\"test: 187; cg: Zilx_lxh_cg; cp: cp_custom_zilx_aliases; bin: shared_all\""
+Zilx_lxh_cg_cp_custom_zilx_aliases_zero_base_str: .string "\"test: 188; cg: Zilx_lxh_cg; cp: cp_custom_zilx_aliases; bin: zero_base\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

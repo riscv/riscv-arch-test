@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 193
+#define SIGUPD_COUNT 196
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 #define RVTEST_EXPERIMENTAL
@@ -2453,6 +2453,136 @@ Zilx_lxsuww_cg_cp_memval_word_0xffffffff:
   RVTEST_SIGUPD(x16, x5, x4, x10, Zilx_lxsuww_cg_cp_memval_word_0xffffffff, Zilx_lxsuww_cg_cp_memval_word_0xffffffff_str)
   addi x3, x3, 1*SIG_STRIDE # increment data_ptr
 
+/////////////////////////////////
+// cp_custom_zilx_aliases
+/////////////////////////////////
+
+  LA(x25, scratch)
+  LI(x30, 0xfedcba9889abcdef)
+  SREG x30, 0(x25)
+  addi x31, x25, 0
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 32
+  srli x31, x31, 32
+  slli x31, x31, 2
+  sub x31, x25, x31
+Zilx_lxsuww_cg_cp_custom_zilx_aliases_shared_sources:
+  lxsuww x13, (x31), x31
+  # Check if x13 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x13, Zilx_lxsuww_cg_cp_custom_zilx_aliases_shared_sources, Zilx_lxsuww_cg_cp_custom_zilx_aliases_shared_sources_str)
+  addi x31, x25, 0
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 1
+  slli x31, x31, 1
+  add x31, x31, x25
+  slli x31, x31, 32
+  srli x31, x31, 32
+  slli x31, x31, 2
+  sub x31, x25, x31
+Zilx_lxsuww_cg_cp_custom_zilx_aliases_shared_all:
+  lxsuww x31, (x31), x31
+  # Check if x31 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x31, Zilx_lxsuww_cg_cp_custom_zilx_aliases_shared_all, Zilx_lxsuww_cg_cp_custom_zilx_aliases_shared_all_str)
+  srli x30, x25, 34
+  bnez x30, zilx_zero_base_skip_185
+  srli x31, x25, 2
+  LI(x30, 0xa5a5a5a500000000)
+  or x31, x31, x30
+Zilx_lxsuww_cg_cp_custom_zilx_aliases_zero_base:
+  lxsuww x13, (x0), x31
+  # Check if x13 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x13, Zilx_lxsuww_cg_cp_custom_zilx_aliases_zero_base, Zilx_lxsuww_cg_cp_custom_zilx_aliases_zero_base_str)
+zilx_zero_base_skip_185:
+
   mv x2, x16 # restore signature pointer to default register for teardown
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
@@ -3008,6 +3138,9 @@ Zilx_lxsuww_cg_cp_memval_word_0x1_str: .string "\"test: 180; cg: Zilx_lxsuww_cg;
 Zilx_lxsuww_cg_cp_memval_word_0x7fffffff_str: .string "\"test: 181; cg: Zilx_lxsuww_cg; cp: cp_memval_word; bin: 0x7fffffff\""
 Zilx_lxsuww_cg_cp_memval_word_0x80000000_str: .string "\"test: 182; cg: Zilx_lxsuww_cg; cp: cp_memval_word; bin: 0x80000000\""
 Zilx_lxsuww_cg_cp_memval_word_0xffffffff_str: .string "\"test: 183; cg: Zilx_lxsuww_cg; cp: cp_memval_word; bin: 0xffffffff\""
+Zilx_lxsuww_cg_cp_custom_zilx_aliases_shared_sources_str: .string "\"test: 184; cg: Zilx_lxsuww_cg; cp: cp_custom_zilx_aliases; bin: shared_sources\""
+Zilx_lxsuww_cg_cp_custom_zilx_aliases_shared_all_str: .string "\"test: 185; cg: Zilx_lxsuww_cg; cp: cp_custom_zilx_aliases; bin: shared_all\""
+Zilx_lxsuww_cg_cp_custom_zilx_aliases_zero_base_str: .string "\"test: 186; cg: Zilx_lxsuww_cg; cp: cp_custom_zilx_aliases; bin: zero_base\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

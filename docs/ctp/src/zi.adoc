@@ -141,6 +141,7 @@ include::norm/Zilx_norm_rules.adoc[]
 |cp_align_byte|8|All values of effective address bits [2:0] for byte loads.
 |cp_align_hword|4|All values of effective address bits [2:1] for aligned halfword loads.
 |cp_align_word|2|All values of effective address bit [2] for aligned word loads.
+|cp_custom_zilx_aliases|3|Equal source registers, all three registers equal, and a zero base register.
 |===
 
 

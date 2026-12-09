@@ -5,7 +5,8 @@ untagged_upstream: Zilx is not yet in riscv/riscv-isa-manual
 
 normative_rule_definitions:
   - name: Zilx_operand_roles
-    coverpoint: ["Zilx_lxh_cg/{cp_rs1, cp_rs2_nx0, cp_rd}"]
+    coverpoint:
+      ["Zilx_lxh_cg/{cp_rs1, cp_rs2_nx0, cp_rd, cp_custom_zilx_aliases}"]
 
   - name: Zilx_addr_width
     coverpoint: ["Zilx_lxh_cg/cp_rs1_edges"]

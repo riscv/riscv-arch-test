@@ -31,6 +31,16 @@ covergroup Zilx_lxh_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
+    }
+
     cp_memval_hword : coverpoint {ins.current.rd_val[15:0]} iff (ins.trap == 0) {
         bins zero = {16'h0000};
         bins one  = {16'h0001};
@@ -107,6 +117,16 @@ covergroup Zilx_lxhu_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "lxhu"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
+    }
+
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
     }
 
     cp_memval_hword : coverpoint {ins.current.rd_val[15:0]} iff (ins.trap == 0) {
@@ -187,6 +207,16 @@ covergroup Zilx_lxsb_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
+    }
+
     cp_memval_byte : coverpoint {ins.current.rd_val[7:0]} iff (ins.trap == 0) {
         bins zero = {8'h00};
         bins one  = {8'h01};
@@ -263,6 +293,16 @@ covergroup Zilx_lxsbu_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "lxsbu"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
+    }
+
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
     }
 
     cp_memval_byte : coverpoint {ins.current.rd_val[7:0]} iff (ins.trap == 0) {
@@ -343,6 +383,16 @@ covergroup Zilx_lxsh_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
+    }
+
     cp_memval_hword : coverpoint {ins.current.rd_val[15:0]} iff (ins.trap == 0) {
         bins zero = {16'h0000};
         bins one  = {16'h0001};
@@ -419,6 +469,16 @@ covergroup Zilx_lxshu_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "lxshu"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
+    }
+
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
     }
 
     cp_memval_hword : coverpoint {ins.current.rd_val[15:0]} iff (ins.trap == 0) {
@@ -499,6 +559,16 @@ covergroup Zilx_lxsw_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
+    }
+
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
         bins zero = {32'h00000000};
         bins one  = {32'h00000001};
@@ -577,6 +647,16 @@ covergroup Zilx_lxw_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
+    }
+
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
         bins zero = {32'h00000000};
         bins one  = {32'h00000001};
@@ -653,6 +733,16 @@ covergroup Zilx_lxd_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
+    }
+
     cp_memval_double : coverpoint {ins.current.rd_val[63:0]} iff (ins.trap == 0) {
         bins zero = {64'h0000000000000000};
         bins one  = {64'h0000000000000001};
@@ -726,6 +816,16 @@ covergroup Zilx_lxsd_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "lxsd"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
+    }
+
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
     }
 
     cp_memval_double : coverpoint {ins.current.rd_val[63:0]} iff (ins.trap == 0) {
@@ -806,6 +906,16 @@ covergroup Zilx_lxsuwb_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
+    }
+
     cp_memval_byte : coverpoint {ins.current.rd_val[7:0]} iff (ins.trap == 0) {
         bins zero = {8'h00};
         bins one  = {8'h01};
@@ -884,6 +994,16 @@ covergroup Zilx_lxsuwbu_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
+    }
+
     cp_memval_byte : coverpoint {ins.current.rd_val[7:0]} iff (ins.trap == 0) {
         bins zero = {8'h00};
         bins one  = {8'h01};
@@ -957,6 +1077,16 @@ covergroup Zilx_lxsuwd_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "lxsuwd"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
+    }
+
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
     }
 
     cp_memval_double : coverpoint {ins.current.rd_val[63:0]} iff (ins.trap == 0) {
@@ -1037,6 +1167,16 @@ covergroup Zilx_lxsuwh_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
+    }
+
     cp_memval_hword : coverpoint {ins.current.rd_val[15:0]} iff (ins.trap == 0) {
         bins zero = {16'h0000};
         bins one  = {16'h0001};
@@ -1113,6 +1253,16 @@ covergroup Zilx_lxsuwhu_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "lxsuwhu"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
+    }
+
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
     }
 
     cp_memval_hword : coverpoint {ins.current.rd_val[15:0]} iff (ins.trap == 0) {
@@ -1193,6 +1343,16 @@ covergroup Zilx_lxsuww_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
+    }
+
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
         bins zero = {32'h00000000};
         bins one  = {32'h00000001};
@@ -1269,6 +1429,16 @@ covergroup Zilx_lxsuwwu_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "lxsuwwu"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
+    }
+
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
     }
 
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
@@ -1349,6 +1519,16 @@ covergroup Zilx_lxswu_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
+    }
+
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
         bins zero = {32'h00000000};
         bins one  = {32'h00000001};
@@ -1425,6 +1605,16 @@ covergroup Zilx_lxwu_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "lxwu"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
+    }
+
+    cp_custom_zilx_aliases: coverpoint {
+        ins.current.insn[11:7] == ins.current.insn[19:15],
+        ins.current.insn[19:15] == ins.current.insn[24:20],
+        ins.current.insn[24:20] == 5'b00000
+    } iff (ins.trap == 0) {
+        bins shared_sources = {3'b010};
+        bins shared_all = {3'b110};
+        bins zero_base = {3'b001};
     }
 
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {

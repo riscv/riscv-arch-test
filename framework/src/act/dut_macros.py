@@ -34,6 +34,13 @@ _MIRRORED_INDEX_DEFINES: list[str] = [
     "RVMODEL_HPM_COUNTER",
 ]
 
+# Defines emitted without a value, only so coverpoints can test them with `ifdef. Each is emitted when any of
+# its listed rvmodel_macros.h macros has an active #define, whatever its value or parameters.
+_MIRRORED_FLAG_DEFINES: dict[str, list[str]] = {
+    # The DUT raises SEI through a supervisor external interrupt controller, not only through mip.SEIP
+    "RVMODEL_SEXT_INT_EXTERNAL": ["RVMODEL_SET_SEXT_INT", "RVMODEL_SET_SEXT_INT_M"],
+}
+
 _PROBE_PREFIX = "ACT_MIRROR_"
 _C_INT_RE = re.compile(r"\b(?:0[xX]([0-9a-fA-F]+)|([0-9]+))\b")
 
@@ -76,7 +83,8 @@ def generate_rvmodel_svh(cpp_cmd: Sequence[str], output_svh: Path, guard_name: s
 
     cpp_cmd is the compiler command with target and include flags, without an input file.
     """
-    defines = _preprocess_defines(cpp_cmd, _MIRRORED_DEFINES + _MIRRORED_INDEX_DEFINES)
+    flag_sources = [source for sources in _MIRRORED_FLAG_DEFINES.values() for source in sources]
+    defines = _preprocess_defines(cpp_cmd, _MIRRORED_DEFINES + _MIRRORED_INDEX_DEFINES + flag_sources)
     # Same defaults as tests/env/check_defines.h: each undefined variant takes the general value.
     if _ACCESS_FAULT_ADDRESS in defines:
         for name in _ACCESS_FAULT_VARIANTS:
@@ -97,6 +105,9 @@ def generate_rvmodel_svh(cpp_cmd: Sequence[str], output_svh: Path, guard_name: s
     for name in _MIRRORED_INDEX_DEFINES:
         if name in defines:
             lines.append(f"`define {name} {int(defines[name], 0)}")
+    for name, sources in _MIRRORED_FLAG_DEFINES.items():
+        if any(source in defines for source in sources):
+            lines.append(f"`define {name}")
     lines += ["", f"`endif // {guard}", ""]
 
     output_svh.parent.mkdir(parents=True, exist_ok=True)

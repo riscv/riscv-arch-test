@@ -726,7 +726,7 @@
     "Sha": { "supported": true },
     "Shcounterenw": { "supported": true },
     "Shgatpa": { "supported": true },
-    "Shlcofideleg": { "supported": false },
+    "Shlcofideleg": { "supported": true },
     "Shtvala": { "supported": true },
     "Shvsatpa": { "supported": true },
     "Shvstvala": { "supported": true },

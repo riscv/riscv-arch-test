@@ -81,6 +81,8 @@ class InstructionParams:
     vl: int | Literal["vlmax", "random"] | None = None
     vstart: int | None = None
     vector_suite: Literal["length", "base"] | None = None
+    # Fill vector tails in the base suite too: a trapping instruction leaves vd for the check to read unwritten
+    vector_tail_fill: bool = False
     vxrm: str | None = None  # Vector Fixed Point Rounding Mode
     ta: bool | None = None  # Tail Agnostic
     ma: bool | None = None  # Mask Agnostic

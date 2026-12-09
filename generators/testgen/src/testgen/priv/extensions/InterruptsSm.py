@@ -12,7 +12,7 @@
 from itertools import product
 
 from testgen.asm.csr import write_stce
-from testgen.asm.helpers import comment_banner, write_sigupd
+from testgen.asm.helpers import comment_banner, gated, unless_required, write_sigupd
 from testgen.constants import STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
@@ -54,13 +54,12 @@ SUITE = InterruptSuite(
     status={"csr": "mstatus", "mask": 0x88, "field": "MIE"},
     # cp_wfi: wake on the machine timer, enabled by mie.MTIE, pending in mip.MTIP
     wfi={
-        "guard": "UDB_MTI_INTR_IMPL",
         "timer": "MTIME",
         "ie": ("MTIE", 0x80),
         "ip": ("mip", "MTIP", 0x80),
         "stce": False,
     },
-    deleg=["#ifdef S_SUPPORTED", "csrw mideleg, zero # mideleg = zeros", "#endif // S_SUPPORTED"],
+    deleg=["csrw mideleg, zero # mideleg = zeros"],
 )
 COVERGROUP = SUITE.covergroup
 
@@ -68,12 +67,35 @@ COVERGROUP = SUITE.covergroup
 def _generate_cp_trigger_sm(
     test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str
 ) -> None:
-    """Raise each interrupt in ``priv`` mode with every bit of mie set, for each mideleg = 0s/1s, mtvec.MODE,
-    mstatus.SIE and mstatus.MIE.
-
-    With H, raise each VS-level interrupt again with hideleg delegating it to VS-mode, for each vstvec.MODE and
-    vsstatus.SIE.
+    """Raise each M- and S-level interrupt in ``priv`` mode with every bit of mie set, for each mideleg = 0s/1s,
+    mtvec.MODE, mstatus.SIE and mstatus.MIE.
     """
+    # One test file per group keeps each file short enough for slow targets: the M- and S-level interrupts,
+    # the interrupts raised by writing a pending bit or stimecmp, and (in _generate_cp_trigger_sm_vs) the
+    # VS-level interrupts.
+    _trigger_sm_file(test_data, test_chunks, suite, priv, "", [*machine_ints, *supervisor_ints])
+    _trigger_sm_file(test_data, test_chunks, suite, priv, "_reg", [*reg_ints, *sstc_ints])
+
+
+def _generate_cp_trigger_sm_vs(
+    test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str
+) -> None:
+    """Raise each VS-level interrupt in ``priv`` mode with every bit of mie set, for each mideleg = 0s/1s,
+    mtvec.MODE, mstatus.SIE and mstatus.MIE, then again with hideleg delegating it to VS-mode, for each
+    vstvec.MODE and vsstatus.SIE.
+    """
+    _trigger_sm_file(test_data, test_chunks, suite, priv, "_vs", [*vs_ints])
+
+
+def _trigger_sm_file(
+    test_data: TestData,
+    test_chunks: list[TestChunk],
+    suite: InterruptSuite,
+    priv: str,
+    suffix: str,
+    int_types: list[str],
+) -> None:
+    """One cp_trigger test file, trigger_<priv><suffix>, raising each of ``int_types``."""
 
     ######################################
     banner = "cp_trigger / cp_trigger_reg / cp_trigger_sti_sstc"
@@ -82,21 +104,17 @@ def _generate_cp_trigger_sm(
         f"Trigger each interrupt in {priv} mode with mie=1s x mideleg = zeros/ones x mtvec.MODE=DIRECT/VECTORED"
         " x mstatus.SIE=0/1 x mstatus.MIE=0/1 (x hideleg=0/1 for the VS-level interrupts)"
     )
-    # One test file per group keeps each file short enough for slow targets: the M- and S-level interrupts,
-    # the interrupts raised by writing a pending bit or stimecmp, and the VS-level interrupts.
-    groups = {"": [*machine_ints, *supervisor_ints], "_reg": [*reg_ints, *sstc_ints], "_vs": [*vs_ints]}
-    for suffix, int_types in groups.items():
-        tc = test_data.new_test_chunk(test_chunks, f"trigger_{priv}{suffix}")
-        tc.section_header = comment_banner(banner, title)
-        for int_type in int_types:
-            _trigger_sm_cases(test_data, tc, suite, priv, int_type)
+    tc = test_data.new_test_chunk(test_chunks, f"trigger_{priv}{suffix}")
+    tc.section_header = comment_banner(banner, title)
+    for int_type in int_types:
+        _trigger_sm_cases(test_data, tc, suite, priv, int_type)
 
 
 def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, priv: str, int_type: str) -> None:
     """The _generate_cp_trigger_sm cases for one interrupt."""
     tmp_reg = test_data.int_regs.get_register()
     macro = int_macro[int_type]
-    guard = guard_symbol(int_type)
+    s_gate = unless_required(test_data, "S_SUPPORTED")
     hidelegs = [0, 1] if int_type in vs_ints else [0]
     for hideleg, mideleg in product(hidelegs, [0, -1]):
         delegstr = "zeros" if mideleg == 0 else "ones"
@@ -105,10 +123,7 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
             cp += "_vs"
         # mideleg exists only with S-mode. Without S, the mideleg = zeros cases run without the write,
         # and the mideleg = ones cases are left out.
-        case_open = ["#ifdef S_SUPPORTED // only test delegation if S_SUPPORTED"] if mideleg == -1 else []
-        case_close = ["#endif // S_SUPPORTED"] if mideleg == -1 else []
-        write_open = ["#ifdef S_SUPPORTED // only write mideleg if S_SUPPORTED"] if mideleg == 0 else []
-        write_close = ["#endif // S_SUPPORTED"] if mideleg == 0 else []
+        write_mideleg = [f"LI(x{tmp_reg}, {mideleg})", f"csrw mideleg, x{tmp_reg} # mideleg = {delegstr}"]
         for mode in [0, 1]:
             for sie in [0, 1]:
                 for mie in [0, 1]:
@@ -122,15 +137,10 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
                     mtvec_write = (
                         [] if hideleg else [f"LI(x{tmp_reg}, 1)", f"{modecmd} mtvec, x{tmp_reg} # mtvec.mode = {mode}"]
                     )
-                    tc.code += [
-                        f"#ifdef {guard}",
-                        *case_open,
+                    case = [
                         *mtvec_open,
                         *vs_open,
-                        *write_open,
-                        f"LI(x{tmp_reg}, {mideleg})",
-                        f"csrw mideleg, x{tmp_reg} # mideleg = {delegstr}",
-                        *write_close,
+                        *(gated(write_mideleg, s_gate) if mideleg == 0 else write_mideleg),
                         *mtvec_write,
                         # The trap handler clears the taken interrupt's xIE bit, so re-enable before every case
                         f"LI(x{tmp_reg}, {STANDARD_INTERRUPT_BITS:#x})",
@@ -143,18 +153,19 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
                         # The T-SBI ecall into S or U writes mtval = 0 again. It does not change stval.
                         f"auipc x{tmp_reg}, 0 # nonzero valid address",
                         f"csrw mtval, x{tmp_reg} # mtval = nonzero",
-                        "#ifdef S_SUPPORTED",
-                        f"csrw stval, x{tmp_reg} # stval = nonzero",
-                        "#endif // S_SUPPORTED",
+                        *gated([f"csrw stval, x{tmp_reg} # stval = nonzero"], s_gate),
                         # Likewise the second trap value and xtinst. The ecall zeroes mtval2 and mtinst but
                         # not htval and htinst. xtinst gets a transformed load, lw x1, 0(x0).
-                        "#ifdef H_SUPPORTED",
-                        f"csrw mtval2, x{tmp_reg} # mtval2 = nonzero",
-                        f"csrw htval, x{tmp_reg} # htval = nonzero",
-                        f"LI(x{tmp_reg}, 0x2083) # transformed lw x1, 0(x0)",
-                        f"csrw mtinst, x{tmp_reg} # mtinst = nonzero",
-                        f"csrw htinst, x{tmp_reg} # htinst = nonzero",
-                        "#endif // H_SUPPORTED",
+                        *gated(
+                            [
+                                f"csrw mtval2, x{tmp_reg} # mtval2 = nonzero",
+                                f"csrw htval, x{tmp_reg} # htval = nonzero",
+                                f"LI(x{tmp_reg}, 0x2083) # transformed lw x1, 0(x0)",
+                                f"csrw mtinst, x{tmp_reg} # mtinst = nonzero",
+                                f"csrw htinst, x{tmp_reg} # htinst = nonzero",
+                            ],
+                            unless_required(test_data, "H_SUPPORTED"),
+                        ),
                         test_data.add_testcase(
                             f"priv_{priv}_{int_type}_mideleg_{delegstr}_mode_{mode}_sie_{sie}_mie_{mie}"
                             + ("_hideleg" if hideleg else ""),
@@ -168,10 +179,10 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
                         *mode_exit(suite, priv),
                         *vs_close,
                         *mtvec_close,
-                        *case_close,
-                        f"#endif // {guard}",
-                        "",
                     ]
+                    if mideleg == -1:
+                        case = gated(case, s_gate)
+                    tc.code += [*gated(case, unless_required(test_data, guard_symbol(int_type))), ""]
 
     test_data.int_regs.return_register(tmp_reg)
 
@@ -186,8 +197,15 @@ def _generate_cp_priority_mideleg(
 def _generate_cp_priority_mie_sm(
     test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str
 ) -> None:
-    """Priority of enabled interrupts, with the pairs that include a VS-level interrupt in their own test file."""
-    generate_cp_priority(test_data, test_chunks, suite, priv, "ie", split_vs=True)
+    """Priority of enabled interrupts, for the pairs without a VS-level interrupt."""
+    generate_cp_priority(test_data, test_chunks, suite, priv, "ie", vs_pairs=False)
+
+
+def _generate_cp_priority_mie_sm_vs(
+    test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str
+) -> None:
+    """Priority of enabled interrupts, for the pairs that include a VS-level interrupt."""
+    generate_cp_priority(test_data, test_chunks, suite, priv, "ie", vs_pairs=True)
 
 
 def _generate_cp_write_stip_sstc(
@@ -205,7 +223,6 @@ def _generate_cp_write_stip_sstc(
     tmp_reg = test_data.int_regs.get_register()
 
     tc.code += [
-        "#ifdef SSTC_SUPPORTED",
         "csrw mideleg, zero # mideleg = zeros",
         "csrw mie, zero # mie = 0 so a pending STIP is not taken",
         *write_stce(test_data, True, priv),
@@ -226,7 +243,7 @@ def _generate_cp_write_stip_sstc(
                 write_sigupd(tmp_reg, test_data),
                 "",
             ]
-    tc.code += ["#endif // SSTC_SUPPORTED", ""]
+    tc.code.append("")
 
     test_data.int_regs.return_register(tmp_reg)
 
@@ -290,47 +307,131 @@ _COMMON_GENERATORS = [
     generate_cp_priority_pending,
     _generate_cp_priority_mie_sm,
 ]
+# The VS-level interrupt tests, which require H
+_VS_INT_GENERATORS = [_generate_cp_trigger_sm_vs, _generate_cp_priority_mie_sm_vs]
 
 
-# One generator per test mode, each requiring the extension for its mode, so no test file is
-# compiled away entirely on a target without that mode.
+# One generator per test mode and section, each requiring the extensions and parameters its section needs, so no
+# test file is compiled away entirely on a target without them.  cp_wfi waits for the machine timer, so it needs
+# MTI_INTR_IMPL; cp_priority_mideleg delegates S-level interrupts, so it needs S; the VS-level interrupts need H.
+
+
 @add_priv_test_generator("Interrupts", required_extensions=["Sm"], extra_defines=["#define BOOT_TO_MMODE"])
 def make_interrupts_sm_m(test_data: TestData) -> list[TestChunk]:
     """Interrupts_Sm tests that run in M-mode."""
-    generators = _COMMON_GENERATORS + [
-        generate_cp_wfi,
-        _generate_cp_priority_mideleg,
-        _generate_cp_write_stip_sstc,
-        _generate_cp_mip_seip,
-        generate_cp_trigger_vsti_sstc,
-    ]
-    return emit_interrupts(test_data, SUITE, "M", generators)
+    return emit_interrupts(test_data, SUITE, "M", _COMMON_GENERATORS + [_generate_cp_mip_seip])
+
+
+@add_priv_test_generator("Interrupts", required_extensions=["Sm", "H"], extra_defines=["#define BOOT_TO_MMODE"])
+def make_interrupts_sm_m_vs(test_data: TestData) -> list[TestChunk]:
+    """Interrupts_Sm VS-level interrupt tests that run in M-mode."""
+    return emit_interrupts(test_data, SUITE, "M", _VS_INT_GENERATORS)
+
+
+@add_priv_test_generator(
+    "Interrupts", required_extensions=["Sm"], params=["MTI_INTR_IMPL: true"], extra_defines=["#define BOOT_TO_MMODE"]
+)
+def make_interrupts_sm_m_wfi(test_data: TestData) -> list[TestChunk]:
+    """Interrupts_Sm WFI test that runs in M-mode."""
+    return emit_interrupts(test_data, SUITE, "M", [generate_cp_wfi])
+
+
+@add_priv_test_generator("Interrupts", required_extensions=["Sm", "S"], extra_defines=["#define BOOT_TO_MMODE"])
+def make_interrupts_sm_m_mideleg(test_data: TestData) -> list[TestChunk]:
+    """Interrupts_Sm delegated-interrupt priority test that runs in M-mode."""
+    return emit_interrupts(test_data, SUITE, "M", [_generate_cp_priority_mideleg])
+
+
+@add_priv_test_generator("Interrupts", required_extensions=["Sm", "Sstc"], extra_defines=["#define BOOT_TO_MMODE"])
+def make_interrupts_sm_m_sstc(test_data: TestData) -> list[TestChunk]:
+    """Interrupts_Sm stimecmp test that runs in M-mode."""
+    return emit_interrupts(test_data, SUITE, "M", [_generate_cp_write_stip_sstc])
+
+
+@add_priv_test_generator("Interrupts", required_extensions=["Sm", "H", "Sstc"], extra_defines=["#define BOOT_TO_MMODE"])
+def make_interrupts_sm_m_vsti_sstc(test_data: TestData) -> list[TestChunk]:
+    """Interrupts_Sm vstimecmp test that runs in M-mode."""
+    return emit_interrupts(test_data, SUITE, "M", [generate_cp_trigger_vsti_sstc])
 
 
 @add_priv_test_generator("Interrupts", required_extensions=["Sm", "S"], extra_defines=["#define BOOT_TO_MMODE"])
 def make_interrupts_sm_s(test_data: TestData) -> list[TestChunk]:
     """Interrupts_Sm tests that run in S-mode."""
-    generators = _COMMON_GENERATORS + [generate_cp_wfi, generate_cp_wfi_timeout, _generate_cp_priority_mideleg]
+    generators = _COMMON_GENERATORS + [generate_cp_wfi_timeout, _generate_cp_priority_mideleg]
     return emit_interrupts(test_data, SUITE, "S", generators)
+
+
+@add_priv_test_generator("Interrupts", required_extensions=["Sm", "H"], extra_defines=["#define BOOT_TO_MMODE"])
+def make_interrupts_sm_s_vs(test_data: TestData) -> list[TestChunk]:
+    """Interrupts_Sm VS-level interrupt tests that run in S-mode."""
+    return emit_interrupts(test_data, SUITE, "S", _VS_INT_GENERATORS)
+
+
+@add_priv_test_generator(
+    "Interrupts",
+    required_extensions=["Sm", "S"],
+    params=["MTI_INTR_IMPL: true"],
+    extra_defines=["#define BOOT_TO_MMODE"],
+)
+def make_interrupts_sm_s_wfi(test_data: TestData) -> list[TestChunk]:
+    """Interrupts_Sm WFI test that runs in S-mode."""
+    return emit_interrupts(test_data, SUITE, "S", [generate_cp_wfi])
 
 
 @add_priv_test_generator("Interrupts", required_extensions=["Sm", "U"], extra_defines=["#define BOOT_TO_MMODE"])
 def make_interrupts_sm_u(test_data: TestData) -> list[TestChunk]:
     """Interrupts_Sm tests that run in U-mode."""
-    generators = _COMMON_GENERATORS + [generate_cp_wfi, generate_cp_wfi_timeout, _generate_cp_priority_mideleg]
+    generators = _COMMON_GENERATORS + [generate_cp_wfi_timeout]
     return emit_interrupts(test_data, SUITE, "U", generators)
+
+
+@add_priv_test_generator("Interrupts", required_extensions=["Sm", "H"], extra_defines=["#define BOOT_TO_MMODE"])
+def make_interrupts_sm_u_vs(test_data: TestData) -> list[TestChunk]:
+    """Interrupts_Sm VS-level interrupt tests that run in U-mode."""
+    return emit_interrupts(test_data, SUITE, "U", _VS_INT_GENERATORS)
+
+
+@add_priv_test_generator("Interrupts", required_extensions=["Sm", "U", "S"], extra_defines=["#define BOOT_TO_MMODE"])
+def make_interrupts_sm_u_mideleg(test_data: TestData) -> list[TestChunk]:
+    """Interrupts_Sm delegated-interrupt priority test that runs in U-mode."""
+    return emit_interrupts(test_data, SUITE, "U", [_generate_cp_priority_mideleg])
+
+
+# U-mode WFI waits only when S-mode is not implemented (with S it traps after a bounded time), and only where
+# WFI_U_MODE makes it legal at all
+@add_priv_test_generator(
+    "Interrupts",
+    required_extensions=["Sm", "U"],
+    forbidden_extensions=["S"],
+    params=["MTI_INTR_IMPL: true", "WFI_U_MODE: true"],
+    extra_defines=["#define BOOT_TO_MMODE"],
+)
+def make_interrupts_sm_u_wfi(test_data: TestData) -> list[TestChunk]:
+    """Interrupts_Sm WFI test that runs in U-mode."""
+    return emit_interrupts(test_data, SUITE, "U", [generate_cp_wfi])
 
 
 @add_priv_test_generator("Interrupts", required_extensions=["Sm", "H"], extra_defines=["#define BOOT_TO_MMODE"])
 def make_interrupts_sm_vs(test_data: TestData) -> list[TestChunk]:
     """Interrupts_Sm tests that run in VS-mode."""
-    generators = _COMMON_GENERATORS + [generate_cp_wfi, generate_cp_wfi_timeout, _generate_cp_priority_mideleg]
+    generators = _COMMON_GENERATORS + _VS_INT_GENERATORS + [generate_cp_wfi_timeout, _generate_cp_priority_mideleg]
     return emit_interrupts(test_data, SUITE, "VS", generators)
+
+
+@add_priv_test_generator(
+    "Interrupts",
+    required_extensions=["Sm", "H"],
+    params=["MTI_INTR_IMPL: true"],
+    extra_defines=["#define BOOT_TO_MMODE"],
+)
+def make_interrupts_sm_vs_wfi(test_data: TestData) -> list[TestChunk]:
+    """Interrupts_Sm WFI test that runs in VS-mode."""
+    return emit_interrupts(test_data, SUITE, "VS", [generate_cp_wfi])
 
 
 @add_priv_test_generator("Interrupts", required_extensions=["Sm", "H"], extra_defines=["#define BOOT_TO_MMODE"])
 def make_interrupts_sm_vu(test_data: TestData) -> list[TestChunk]:
     """Interrupts_Sm tests that run in VU-mode."""
     # VU-mode WFI never waits: it raises virtual instruction with TW = 0, so only test the timeout.
-    generators = _COMMON_GENERATORS + [generate_cp_wfi_timeout, _generate_cp_priority_mideleg]
+    generators = _COMMON_GENERATORS + _VS_INT_GENERATORS + [generate_cp_wfi_timeout, _generate_cp_priority_mideleg]
     return emit_interrupts(test_data, SUITE, "VU", generators)

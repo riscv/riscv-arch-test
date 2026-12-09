@@ -5,7 +5,11 @@
 // Do not modify directly.
 //
 // Copyright (C) 2026 Breker Verification Systems
-// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2017-2019 Shaked Flur, Luc Maranget - Inria, Paris, France
+// SPDX-License-Identifier: BSD-2-Clause-Views
+//
+// The comments quote litmus tests from
+// https://github.com/litmus-tests/litmus-tests-riscv.
 ///////////////////////////////////////////
 
 // ##### START_TEST_CONFIG #####
@@ -434,10 +438,6 @@ trek_hart0_T0(void) {
       long unsigned start_ticket_num = trek_read32_shared(trek_mem_DDR0+0x00001bc4);
       TREK_UNUSED(start_ticket_num); // potentially not used
       // pss_top.riscv.rvULoops.rvLitmus.svip::RvLitmus2P_SB_posxxs_1
-      // SPDX-SnippetBegin
-      // SPDX-SnippetCopyrightText: 2017-2019 Shaked Flur, Luc Maranget - Inria, Paris, France
-      // SPDX-License-Identifier: BSD-2-Clause-Views
-      // SPDX-SnippetComment: Litmus test from https://github.com/litmus-tests/litmus-tests-riscv
       // RISCV SB+posxxs
       // "PosWRXX FreXX PosWRXX FreXX"
       // {
@@ -451,7 +451,6 @@ trek_hart0_T0(void) {
       //  sc.w x10,x9,0(x5) | sc.w x10,x9,0(x5) ;
       //
       // exists (not (0:x7=0 /\ (0:x8=0 /\ (0:x9=1 /\ (1:x8=1 /\ [x]=1 /\ (1:x7=0 /\ (0:x10=0 /\ (1:x10=0 /\ (1:x9=0 \/ 1:x9=1) \/ 1:x10=1 /\ (1:x9=1 \/ 1:x9=0)) \/ 0:x10=1 /\ (1:x10=0 /\ (1:x9=1 \/ 1:x9=0) \/ 1:x10=1 /\ (1:x9=0 \/ 1:x9=1))) \/ 1:x7=1 /\ 1:x9=1 /\ (0:x10=0 /\ (1:x10=1 \/ 1:x10=0) \/ 0:x10=1 /\ (1:x10=0 \/ 1:x10=1))) \/ 1:x7=1 /\ 1:x8=0 /\ 1:x9=2 /\ [x]=2 /\ (0:x10=0 /\ (1:x10=1 \/ 1:x10=0) \/ 0:x10=1 /\ (1:x10=0 \/ 1:x10=1))) \/ 0:x9=2 /\ 1:x7=1 /\ 1:x8=0 /\ 1:x9=2 /\ [x]=2 /\ (0:x10=0 /\ (1:x10=1 \/ 1:x10=0) \/ 0:x10=1 /\ (1:x10=0 \/ 1:x10=1))) \/ 0:x8=1 /\ 1:x7=0 /\ (0:x9=0 /\ (0:x10=0 /\ (1:x10=0 /\ (1:x8=0 /\ 1:x9=2 /\ [x]=2 \/ 1:x8=1 /\ 1:x9=0 /\ [x]=0) \/ 1:x10=1 /\ (1:x8=0 /\ 1:x9=2 /\ [x]=2 \/ 1:x8=1 /\ 1:x9=0 /\ [x]=0)) \/ 0:x10=1 /\ (1:x10=0 /\ (1:x8=0 /\ 1:x9=2 /\ [x]=2 \/ 1:x8=1 /\ 1:x9=0 /\ [x]=0) \/ 1:x10=1 /\ (1:x8=0 /\ 1:x9=2 /\ [x]=2 \/ 1:x8=1 /\ 1:x9=0 /\ [x]=0))) \/ 0:x9=2 /\ 1:x8=0 /\ 1:x9=2 /\ [x]=2 /\ (0:x10=0 /\ (1:x10=0 \/ 1:x10=1) \/ 0:x10=1 /\ (1:x10=1 \/ 1:x10=0)))) \/ 0:x7=2 /\ 1:x7=0 /\ 1:x8=0 /\ (0:x8=0 /\ 0:x9=1 /\ [x]=1 /\ (0:x10=0 /\ (1:x10=0 /\ (1:x9=2 \/ 1:x9=1) \/ 1:x10=1 /\ (1:x9=1 \/ 1:x9=2)) \/ 0:x10=1 /\ (1:x10=0 /\ (1:x9=1 \/ 1:x9=2) \/ 1:x10=1 /\ (1:x9=2 \/ 1:x9=1))) \/ 0:x8=1 /\ 0:x9=2 /\ 1:x9=2 /\ [x]=2 /\ (0:x10=0 /\ (1:x10=0 \/ 1:x10=1) \/ 0:x10=1 /\ (1:x10=1 \/ 1:x10=0)))))
-      // SPDX-SnippetEnd
 
       // wait for ticket 0x1
       __sync_fetch_and_add((volatile int*)(trek_mem_DDR0+0x00001bc4), 1);
@@ -676,10 +675,6 @@ trek_hart1_T0(void) {
       long unsigned start_ticket_num = trek_read32_shared(trek_mem_DDR0+0x00001bc4);
       TREK_UNUSED(start_ticket_num); // potentially not used
       // pss_top.riscv.rvULoops.rvLitmus.svip::RvLitmus2P_SB_posxxs_1
-      // SPDX-SnippetBegin
-      // SPDX-SnippetCopyrightText: 2017-2019 Shaked Flur, Luc Maranget - Inria, Paris, France
-      // SPDX-License-Identifier: BSD-2-Clause-Views
-      // SPDX-SnippetComment: Litmus test from https://github.com/litmus-tests/litmus-tests-riscv
       // RISCV SB+posxxs
       // "PosWRXX FreXX PosWRXX FreXX"
       // {
@@ -693,7 +688,6 @@ trek_hart1_T0(void) {
       //  sc.w x10,x9,0(x5) | sc.w x10,x9,0(x5) ;
       //
       // exists (not (0:x7=0 /\ (0:x8=0 /\ (0:x9=1 /\ (1:x8=1 /\ [x]=1 /\ (1:x7=0 /\ (0:x10=0 /\ (1:x10=0 /\ (1:x9=0 \/ 1:x9=1) \/ 1:x10=1 /\ (1:x9=1 \/ 1:x9=0)) \/ 0:x10=1 /\ (1:x10=0 /\ (1:x9=1 \/ 1:x9=0) \/ 1:x10=1 /\ (1:x9=0 \/ 1:x9=1))) \/ 1:x7=1 /\ 1:x9=1 /\ (0:x10=0 /\ (1:x10=1 \/ 1:x10=0) \/ 0:x10=1 /\ (1:x10=0 \/ 1:x10=1))) \/ 1:x7=1 /\ 1:x8=0 /\ 1:x9=2 /\ [x]=2 /\ (0:x10=0 /\ (1:x10=1 \/ 1:x10=0) \/ 0:x10=1 /\ (1:x10=0 \/ 1:x10=1))) \/ 0:x9=2 /\ 1:x7=1 /\ 1:x8=0 /\ 1:x9=2 /\ [x]=2 /\ (0:x10=0 /\ (1:x10=1 \/ 1:x10=0) \/ 0:x10=1 /\ (1:x10=0 \/ 1:x10=1))) \/ 0:x8=1 /\ 1:x7=0 /\ (0:x9=0 /\ (0:x10=0 /\ (1:x10=0 /\ (1:x8=0 /\ 1:x9=2 /\ [x]=2 \/ 1:x8=1 /\ 1:x9=0 /\ [x]=0) \/ 1:x10=1 /\ (1:x8=0 /\ 1:x9=2 /\ [x]=2 \/ 1:x8=1 /\ 1:x9=0 /\ [x]=0)) \/ 0:x10=1 /\ (1:x10=0 /\ (1:x8=0 /\ 1:x9=2 /\ [x]=2 \/ 1:x8=1 /\ 1:x9=0 /\ [x]=0) \/ 1:x10=1 /\ (1:x8=0 /\ 1:x9=2 /\ [x]=2 \/ 1:x8=1 /\ 1:x9=0 /\ [x]=0))) \/ 0:x9=2 /\ 1:x8=0 /\ 1:x9=2 /\ [x]=2 /\ (0:x10=0 /\ (1:x10=0 \/ 1:x10=1) \/ 0:x10=1 /\ (1:x10=1 \/ 1:x10=0)))) \/ 0:x7=2 /\ 1:x7=0 /\ 1:x8=0 /\ (0:x8=0 /\ 0:x9=1 /\ [x]=1 /\ (0:x10=0 /\ (1:x10=0 /\ (1:x9=2 \/ 1:x9=1) \/ 1:x10=1 /\ (1:x9=1 \/ 1:x9=2)) \/ 0:x10=1 /\ (1:x10=0 /\ (1:x9=1 \/ 1:x9=2) \/ 1:x10=1 /\ (1:x9=2 \/ 1:x9=1))) \/ 0:x8=1 /\ 0:x9=2 /\ 1:x9=2 /\ [x]=2 /\ (0:x10=0 /\ (1:x10=0 \/ 1:x10=1) \/ 0:x10=1 /\ (1:x10=1 \/ 1:x10=0)))))
-      // SPDX-SnippetEnd
 
       // wait for ticket 0x1
       __sync_fetch_and_add((volatile int*)(trek_mem_DDR0+0x00001bc4), 1);

@@ -5,7 +5,11 @@
 // Do not modify directly.
 //
 // Copyright (C) 2026 Breker Verification Systems
-// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2017-2019 Shaked Flur, Luc Maranget - Inria, Paris, France
+// SPDX-License-Identifier: BSD-2-Clause-Views
+//
+// The comments quote litmus tests from
+// https://github.com/litmus-tests/litmus-tests-riscv.
 ///////////////////////////////////////////
 
 // ##### START_TEST_CONFIG #####
@@ -174,10 +178,6 @@ trek_hart0_T0(void) {
       long unsigned start_ticket_num = trek_read32_shared(trek_mem_DDR0+0x000045c4);
       TREK_UNUSED(start_ticket_num); // potentially not used
       // pss_top.riscv.rvULoops.rvLitmus.svip::RvLitmus2P_LB_amoadd_data_amoadd_rl_amoadd_aq_data_amoadd_1
-      // SPDX-SnippetBegin
-      // SPDX-SnippetCopyrightText: 2017-2019 Shaked Flur, Luc Maranget - Inria, Paris, France
-      // SPDX-License-Identifier: BSD-2-Clause-Views
-      // SPDX-SnippetComment: Litmus test from https://github.com/litmus-tests/litmus-tests-riscv
       // RISCV LB+amoadd-data-amoadd.rl+amoadd.aq-data-amoadd
       // {
       //  0:x3=x; 0:x6=y;
@@ -191,7 +191,6 @@ trek_hart0_T0(void) {
       //  amoadd.w.rl x5,x4,(x6) | amoadd.w x5,x4,(x6)    ;
       //
       // exists ([x]=2 /\ [y]=2 /\ 0:x1=1 /\ 0:x5=0 /\ 1:x1=1 /\ 1:x5=0)
-      // SPDX-SnippetEnd
 
       // wait for ticket 0x1
       __sync_fetch_and_add((volatile int*)(trek_mem_DDR0+0x000045c4), 1);
@@ -400,10 +399,6 @@ trek_hart1_T0(void) {
       long unsigned start_ticket_num = trek_read32_shared(trek_mem_DDR0+0x000045c4);
       TREK_UNUSED(start_ticket_num); // potentially not used
       // pss_top.riscv.rvULoops.rvLitmus.svip::RvLitmus2P_LB_amoadd_data_amoadd_rl_amoadd_aq_data_amoadd_1
-      // SPDX-SnippetBegin
-      // SPDX-SnippetCopyrightText: 2017-2019 Shaked Flur, Luc Maranget - Inria, Paris, France
-      // SPDX-License-Identifier: BSD-2-Clause-Views
-      // SPDX-SnippetComment: Litmus test from https://github.com/litmus-tests/litmus-tests-riscv
       // RISCV LB+amoadd-data-amoadd.rl+amoadd.aq-data-amoadd
       // {
       //  0:x3=x; 0:x6=y;
@@ -417,7 +412,6 @@ trek_hart1_T0(void) {
       //  amoadd.w.rl x5,x4,(x6) | amoadd.w x5,x4,(x6)    ;
       //
       // exists ([x]=2 /\ [y]=2 /\ 0:x1=1 /\ 0:x5=0 /\ 1:x1=1 /\ 1:x5=0)
-      // SPDX-SnippetEnd
 
       // wait for ticket 0x1
       __sync_fetch_and_add((volatile int*)(trek_mem_DDR0+0x000045c4), 1);

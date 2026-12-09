@@ -5,7 +5,11 @@
 // Do not modify directly.
 //
 // Copyright (C) 2026 Breker Verification Systems
-// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2017-2019 Shaked Flur, Luc Maranget - Inria, Paris, France
+// SPDX-License-Identifier: BSD-2-Clause-Views
+//
+// The comments quote litmus tests from
+// https://github.com/litmus-tests/litmus-tests-riscv.
 ///////////////////////////////////////////
 
 // ##### START_TEST_CONFIG #####
@@ -153,10 +157,6 @@ trek_hart0_T0(void) {
       long unsigned start_ticket_num = trek_read32_shared(trek_mem_DDR0+0x00005a10);
       TREK_UNUSED(start_ticket_num); // potentially not used
       // pss_top.riscv.rvULoops.rvLitmus.svip::RvLitmus2P_RSW_W_1
-      // SPDX-SnippetBegin
-      // SPDX-SnippetCopyrightText: 2017-2019 Shaked Flur, Luc Maranget - Inria, Paris, France
-      // SPDX-License-Identifier: BSD-2-Clause-Views
-      // SPDX-SnippetComment: Litmus test from https://github.com/litmus-tests/litmus-tests-riscv
       // RISCV RSW+W
       // {
       //  0:x6=x; 0:x4=z; 0:x8=y;
@@ -173,7 +173,6 @@ trek_hart0_T0(void) {
       //  sw x7,0(x8) | lw x13,0(x15)   ;
       //
       // exists (1:x5=1 /\ 1:x13=0)
-      // SPDX-SnippetEnd
 
       // wait for ticket 0x1
       __sync_fetch_and_add((volatile int*)(trek_mem_DDR0+0x00005a10), 1);
@@ -385,10 +384,6 @@ trek_hart1_T0(void) {
       long unsigned start_ticket_num = trek_read32_shared(trek_mem_DDR0+0x00005a10);
       TREK_UNUSED(start_ticket_num); // potentially not used
       // pss_top.riscv.rvULoops.rvLitmus.svip::RvLitmus2P_RSW_W_1
-      // SPDX-SnippetBegin
-      // SPDX-SnippetCopyrightText: 2017-2019 Shaked Flur, Luc Maranget - Inria, Paris, France
-      // SPDX-License-Identifier: BSD-2-Clause-Views
-      // SPDX-SnippetComment: Litmus test from https://github.com/litmus-tests/litmus-tests-riscv
       // RISCV RSW+W
       // {
       //  0:x6=x; 0:x4=z; 0:x8=y;
@@ -405,7 +400,6 @@ trek_hart1_T0(void) {
       //  sw x7,0(x8) | lw x13,0(x15)   ;
       //
       // exists (1:x5=1 /\ 1:x13=0)
-      // SPDX-SnippetEnd
 
       // wait for ticket 0x1
       __sync_fetch_and_add((volatile int*)(trek_mem_DDR0+0x00005a10), 1);

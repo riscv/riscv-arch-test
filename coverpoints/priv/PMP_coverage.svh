@@ -56,26 +56,14 @@ endfunction
   `endif
 `endif
 
-// PMP_HAS_CBO: Zicbom or Zicboz. PMP_HAS_ZICBO: Zicbom and Zicboz, or Zicbop.
-`ifdef ZICBOM_SUPPORTED
-  `define PMP_HAS_CBO
-`elsif ZICBOZ_SUPPORTED
-  `define PMP_HAS_CBO
-`endif
-
-`ifdef ZICBOM_SUPPORTED
-  `ifdef ZICBOZ_SUPPORTED
-    `define PMP_HAS_ZICBO
-  `endif
-`endif
-`ifdef ZICBOP_SUPPORTED
-  `ifndef PMP_HAS_ZICBO
-    `define PMP_HAS_ZICBO
-  `endif
+`ifdef CBO_SUPPORTED
+  `define PMP_HAS_ZICBO
+`elsif ZICBOP_SUPPORTED
+  `define PMP_HAS_ZICBO
 `endif
 
 `ifdef PMP_HAS_SV
-  `ifdef PMP_HAS_CBO
+  `ifdef CBO_SUPPORTED
     `define PMP_COVER_SVZICBO
   `endif
 `endif
@@ -88,7 +76,7 @@ endfunction
   `define PMP_HSVZICBO_AMODE
 `endif
 `ifdef H_SUPPORTED
-  `ifdef PMP_HAS_CBO
+  `ifdef CBO_SUPPORTED
     `ifdef PMP_HSVZICBO_AMODE
       `ifdef UDB_PMP_GRANULARITY_2
         `define PMP_COVER_HSVZICBO
@@ -135,15 +123,23 @@ covergroup PMP_F_cg with function sample(ins_t ins,logic [7:0] pmpcfg [63:0],log
   }
 
   read_fp_instr: coverpoint ins.current.insn {
+  `ifdef ZFHMIN_SUPPORTED
     wildcard bins flh = {FLH};
+  `endif
     wildcard bins flw = {FLW};
+  `ifdef D_SUPPORTED
     wildcard bins fld = {FLD};
+  `endif
   }
 
   write_fp_instr: coverpoint ins.current.insn {
+  `ifdef ZFHMIN_SUPPORTED
     wildcard bins fsh = {FSH};
+  `endif
     wildcard bins fsw = {FSW};
+  `ifdef D_SUPPORTED
     wildcard bins fsd = {FSD};
+  `endif
   }
 
   `ifdef UDB_PMP_NAPOT_SUPPORTED
@@ -3486,21 +3482,31 @@ covergroup PMP_Zicbo_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
 
-    cfg_for_menvcfg: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFG)[7:4] {
-        bins configuration = {4'b1111}; //menvcfg.CBIE, CBCFE, CBZE = 1
-    }
-
+  `ifdef CBO_SUPPORTED
     `ifdef UDB_PMP_NAPOT_SUPPORTED
     pmpaddr_region: coverpoint ((pmpaddr[0] & `PMP_PMPADDR_GRAINMASK) ==
                                  (`PMPZICBO_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK)) {
         bins region = {1};
     }
+
+    wr_combinations: coverpoint pmpcfg[0] {
+        bins cfg_l000 = {8'b10011000};
+        bins cfg_l001 = {8'b10011001};
+        bins cfg_l011 = {8'b10011011};
+    }
     `endif
 
-    addr_in_region: coverpoint (ins.current.rs1_val & `PMP_ADDR_LOWMASK) {
-        bins address = {`PMP_SPECIAL_REGION_START & `PMP_ADDR_LOWMASK};
+    `ifdef UDB_PMP_TOR_SUPPORTED
+    // TOR twins: the deciding entry is a locked TOR region over the same page
+    wr_combinations_tor: coverpoint tor_cfg {
+        bins cfg_l000 = {8'b10001000};
+        bins cfg_l001 = {8'b10001001};
+        bins cfg_l011 = {8'b10001011};
     }
+    `endif
+  `endif
 
+  `ifdef ZICBOM_SUPPORTED
     cbo_clean_instr: coverpoint ins.current.insn {
         wildcard bins cbo_clean = {CBO_CLEAN};
     }
@@ -3512,9 +3518,17 @@ covergroup PMP_Zicbo_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0
     cbo_inval_instr: coverpoint ins.current.insn {
         wildcard bins cbo_inval = {CBO_INVAL};
     }
+  `endif
 
+  `ifdef ZICBOZ_SUPPORTED
     cbo_zero_instr: coverpoint ins.current.insn {
         wildcard bins cbo_zero = {CBO_ZERO};
+    }
+  `endif
+
+  `ifdef ZICBOP_SUPPORTED
+    addr_in_region: coverpoint (ins.current.rs1_val & `PMP_ADDR_LOWMASK) {
+        bins address = {`PMP_SPECIAL_REGION_START & `PMP_ADDR_LOWMASK};
     }
 
     prefetch_i_instr: coverpoint ins.current.insn {
@@ -3529,8 +3543,8 @@ covergroup PMP_Zicbo_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0
         wildcard bins prefetch_w_instr = {PREFETCH_W};
     }
 
-    // NAPOT regions 5, 4, 3, 2, 1, and 0.
     `ifdef UDB_PMP_NAPOT_SUPPORTED
+    // NAPOT regions 5, 4, 3, 2, 1, and 0.
     legal_lxwr: coverpoint {pmpcfg[0],pmpcfg[1],pmpcfg[2],pmpcfg[3],pmpcfg[4],pmpcfg[5],pmp_hit[5:0]} {
         wildcard bins cfg_l000 = {54'b????????????????????????????????????????10011000_100000};
         wildcard bins cfg_l001 = {54'b????????????????????????????????10011001????????_?10000};
@@ -3539,52 +3553,49 @@ covergroup PMP_Zicbo_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0
         wildcard bins cfg_l101 = {54'b????????10011101????????????????????????????????_????10};
         wildcard bins cfg_l111 = {54'b10011111????????????????????????????????????????_?????1};
     }
-    `endif
 
-    `ifdef UDB_PMP_NAPOT_SUPPORTED
-    wr_combinations: coverpoint pmpcfg[0] {
-        bins cfg_l000 = {8'b10011000};
-        bins cfg_l001 = {8'b10011001};
-        bins cfg_l011 = {8'b10011011};
-    }
-    `endif
-
-    `ifdef UDB_PMP_NAPOT_SUPPORTED
-      cp_prefetch_w: cross priv_mode_m, legal_lxwr, cfg_for_menvcfg, prefetch_w_instr, addr_in_region;
-      cp_prefetch_r: cross priv_mode_m, legal_lxwr, cfg_for_menvcfg, prefetch_r_instr, addr_in_region;
-      cp_prefetch_i: cross priv_mode_m, legal_lxwr, cfg_for_menvcfg, prefetch_i_instr, addr_in_region;
-
-      cp_cbo_zero:  cross priv_mode_m, wr_combinations, pmpaddr_region, cfg_for_menvcfg, cbo_zero_instr;
-      cp_cbo_inval: cross priv_mode_m, wr_combinations, pmpaddr_region, cfg_for_menvcfg, cbo_inval_instr;
-      cp_cbo_flush: cross priv_mode_m, wr_combinations, pmpaddr_region, cfg_for_menvcfg, cbo_flush_instr;
-      cp_cbo_clean: cross priv_mode_m, wr_combinations, pmpaddr_region, cfg_for_menvcfg, cbo_clean_instr;
+    cp_prefetch_w: cross priv_mode_m, legal_lxwr, prefetch_w_instr, addr_in_region;
+    cp_prefetch_r: cross priv_mode_m, legal_lxwr, prefetch_r_instr, addr_in_region;
+    cp_prefetch_i: cross priv_mode_m, legal_lxwr, prefetch_i_instr, addr_in_region;
     `endif
 
     `ifdef UDB_PMP_TOR_SUPPORTED
-      // TOR twins: the deciding entry is a locked TOR region over the same page
-      legal_lxwr_tor: coverpoint tor_cfg {
+    // TOR twins: the deciding entry is a locked TOR region over the same page
+    legal_lxwr_tor: coverpoint tor_cfg {
         bins cfg_l000 = {8'b10001000};
         bins cfg_l001 = {8'b10001001};
         bins cfg_l011 = {8'b10001011};
         bins cfg_l100 = {8'b10001100};
         bins cfg_l101 = {8'b10001101};
         bins cfg_l111 = {8'b10001111};
-      }
-      wr_combinations_tor: coverpoint tor_cfg {
-        bins cfg_l000 = {8'b10001000};
-        bins cfg_l001 = {8'b10001001};
-        bins cfg_l011 = {8'b10001011};
-      }
+    }
 
-      cp_prefetch_w_tor: cross priv_mode_m, legal_lxwr_tor, cfg_for_menvcfg, prefetch_w_instr, addr_in_region;
-      cp_prefetch_r_tor: cross priv_mode_m, legal_lxwr_tor, cfg_for_menvcfg, prefetch_r_instr, addr_in_region;
-      cp_prefetch_i_tor: cross priv_mode_m, legal_lxwr_tor, cfg_for_menvcfg, prefetch_i_instr, addr_in_region;
-
-      cp_cbo_zero_tor:  cross priv_mode_m, wr_combinations_tor, cfg_for_menvcfg, cbo_zero_instr;
-      cp_cbo_inval_tor: cross priv_mode_m, wr_combinations_tor, cfg_for_menvcfg, cbo_inval_instr;
-      cp_cbo_flush_tor: cross priv_mode_m, wr_combinations_tor, cfg_for_menvcfg, cbo_flush_instr;
-      cp_cbo_clean_tor: cross priv_mode_m, wr_combinations_tor, cfg_for_menvcfg, cbo_clean_instr;
+    cp_prefetch_w_tor: cross priv_mode_m, legal_lxwr_tor, prefetch_w_instr, addr_in_region;
+    cp_prefetch_r_tor: cross priv_mode_m, legal_lxwr_tor, prefetch_r_instr, addr_in_region;
+    cp_prefetch_i_tor: cross priv_mode_m, legal_lxwr_tor, prefetch_i_instr, addr_in_region;
     `endif
+  `endif
+
+  `ifdef ZICBOZ_SUPPORTED
+    `ifdef UDB_PMP_NAPOT_SUPPORTED
+    cp_cbo_zero:  cross priv_mode_m, wr_combinations, pmpaddr_region, cbo_zero_instr;
+    `endif
+    `ifdef UDB_PMP_TOR_SUPPORTED
+    cp_cbo_zero_tor:  cross priv_mode_m, wr_combinations_tor, cbo_zero_instr;
+    `endif
+  `endif
+  `ifdef ZICBOM_SUPPORTED
+    `ifdef UDB_PMP_NAPOT_SUPPORTED
+    cp_cbo_inval: cross priv_mode_m, wr_combinations, pmpaddr_region, cbo_inval_instr;
+    cp_cbo_flush: cross priv_mode_m, wr_combinations, pmpaddr_region, cbo_flush_instr;
+    cp_cbo_clean: cross priv_mode_m, wr_combinations, pmpaddr_region, cbo_clean_instr;
+    `endif
+    `ifdef UDB_PMP_TOR_SUPPORTED
+    cp_cbo_inval_tor: cross priv_mode_m, wr_combinations_tor, cbo_inval_instr;
+    cp_cbo_flush_tor: cross priv_mode_m, wr_combinations_tor, cbo_flush_instr;
+    cp_cbo_clean_tor: cross priv_mode_m, wr_combinations_tor, cbo_clean_instr;
+    `endif
+  `endif
 
 endgroup
 

@@ -546,6 +546,8 @@ def _gen_vector_sample_lines(
     lines = []
     for sew in all_sews:
         relevant_instrs = [instr for instr, cps in vector_instrs if sew in _get_test_sews(cps)]
+        # Only the rows that test this SEW have a covergroup for it; an ExtraExtensions row may add a SEW the base row lacks
+        relevant_tp = {instr: cps for instr, cps in tp.items() if "VECTOR" in cps and sew in _get_test_sews(cps)}
         relevant_extras = {
             extensions: {instr: cps for instr, cps in group.items() if sew in _get_test_sews(cps)}
             for extensions, group in extras.items()
@@ -554,19 +556,28 @@ def _gen_vector_sample_lines(
         lines.append(customize_template(templates, "covergroup_case_header_vector", arch, effew=str(sew)))
         lines.append(
             _gen_covergroup_samples(
-                relevant_instrs, templates, tp, arch, True, True, extras=relevant_extras, is_vector=True, effew=str(sew)
+                relevant_instrs,
+                templates,
+                relevant_tp,
+                arch,
+                True,
+                True,
+                extras=relevant_extras,
+                is_vector=True,
+                effew=str(sew),
             )
         )
         for rv32, rv64, exclude_marker in ((True, False, "RV64"), (False, True, "RV32")):
             if any(
-                _any_xlen_exclusion(exclude_marker, relevant_instrs, testplan) for testplan in [tp, *extras.values()]
+                _any_xlen_exclusion(exclude_marker, relevant_instrs, testplan)
+                for testplan in [relevant_tp, *relevant_extras.values()]
             ):
                 lines.append(customize_template(templates, "RV32" if rv32 else "RV64", arch))
                 lines.append(
                     _gen_covergroup_samples(
                         relevant_instrs,
                         templates,
-                        tp,
+                        relevant_tp,
                         arch,
                         rv32,
                         rv64,

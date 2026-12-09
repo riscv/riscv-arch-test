@@ -1997,24 +1997,21 @@ function void zvknhb_sample(int hart, int issue, ins_t ins);
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
+`ifdef ZVE64X_SUPPORTED
         "vsha2ch.vv"     : begin
-            Zvknhb_vsha2ch_vv_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvknhbZve64x_vsha2ch_vv_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vsha2cl.vv"     : begin
-            Zvknhb_vsha2cl_vv_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvknhbZve64x_vsha2cl_vv_sew64_cg.sample(ins);
-`endif
         end
-        "vsha2ms.vv"     : begin
-            Zvknhb_vsha2ms_vv_sew64_cg.sample(ins);
+`endif
 `ifdef ZVE64X_SUPPORTED
+        "vsha2ms.vv"     : begin
             ZvknhbZve64x_vsha2ms_vv_sew64_cg.sample(ins);
-`endif
         end
+`endif
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end

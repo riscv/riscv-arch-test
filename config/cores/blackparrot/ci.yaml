@@ -11,6 +11,13 @@ exclude_extensions:
   # 17a2c059 widened their types, but writes still go through the 48-bit compress_mcounter_s,
   # bp_common/src/include/bp_common_rv64_csr_defines.svh#L1000-L1001
   - Sm_mcsr_cntr
+  # xRET clears mstatus.MPRV as in privileged ISA 1.12 (bp_be/src/v/bp_be_calculator/bp_be_csr.sv#L805),
+  # but the other CSRs are 1.11 (no menvcfg, mconfigptr or mseccfg). Sail cannot model this mix, and
+  # with 1.11 it keeps MPRV.
+  - Sm_xret
+  # The CLINT ignores mtime writes, so time does not show them:
+  # bp_me/src/v/dev/bp_me_clint_slice.sv#L128
+  - Sm_Zicntr_mtime
   # stval keeps only the 39-bit virtual address width, sign-extended, so a non-canonical address is
   # reported as a canonical one: bp_be/src/include/bp_be_defines.svh#L137
   # (https://github.com/black-parrot/black-parrot/pull/1355)
@@ -25,6 +32,10 @@ exclude_extensions:
   - Sv_ExceptionsZalrscSm_sv39_exceptions
   - Sv_ExceptionsZalrsc_sv39_exceptions
   - Sv_Exceptions_sv39_exceptions
+  # csrrs and csrrc of mip write back the read value, which ORs in the external SEI, so they set the
+  # software SEIP bit. Only the software bit may participate in the read-modify-write:
+  # bp_be/src/v/bp_be_calculator/bp_be_csr.sv#L846 and bp_be_pipe_sys.sv#L160-L165
+  - Interrupts_Sm_mip_seip
 
 apt_packages: "autoconf flex bison help2man libfl-dev ccache"
 install_script: ".github/scripts/install-blackparrot.sh"

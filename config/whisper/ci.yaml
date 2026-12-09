@@ -4,8 +4,11 @@
 
 ci_enabled: true
 exclude_extensions:
-  # Sail lacks Ssaia/Sscsrind, so expects illegal instead of virtual instruction for their CSRs from VU-mode.
+  # Sail lacks Ssaia, so expects illegal instead of virtual instruction for its CSRs from VU-mode.
   - H_vucsr
+  # RV32: Whisper does not enable scountinhibit when menvcfgh.CDE is set, so VS-mode accesses raise
+  # illegal instead of virtual instruction (https://github.com/tenstorrent/whisper/issues/242).
+  - H_vscsr_ro
   # Max configs: Whisper implements tcontrol while using mstatus.MIE/SIE for breakpoint
   # reentrancy, which Sail cannot model (it has tcontrol only with Use_tcontrol,
   # https://github.com/riscv/sail-riscv/issues/2039), so the reference traps on the tcontrol accesses.
@@ -13,7 +16,7 @@ exclude_extensions:
   - SdtrigSm_csr_access_global
   - SdtrigSm_tcontrol
   - SdtrigS_csr_access_global
-  # Sail 0.16 lacks Smaia and Smrnmi, whose CSRs Whisper implements
+  # Sail lacks Smaia and Smrnmi, whose CSRs Whisper implements
   - Ssstrict_Sm_CSR
   # Sail traps on siselect/stopi accesses that Whisper permits with mstateen0 enabled.
   # In VS-mode, Whisper raises virtual instruction on the AIA and Sscsrind CSRs (siselect/sireg, stopi,

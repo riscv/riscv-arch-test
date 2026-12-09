@@ -8,7 +8,6 @@ from testgen.asm.helpers import load_int_reg, write_sigupd
 from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, add_instruction_formatter
-from testgen.instructions.zilx import ZILX_INSTRUCTIONS
 
 xl_config = InstructionTypeConfig(
     required_params={"rd", "rs1", "rs1val", "rs2", "temp_reg", "temp_val"},
@@ -16,9 +15,8 @@ xl_config = InstructionTypeConfig(
 )
 
 
-@add_instruction_formatter("XL", xl_config)
-def format_xl_type(
-    instr_name: str, test_data: TestData, params: InstructionParams
+def _format_indexed_load(
+    instr_name: str, test_data: TestData, params: InstructionParams, *, scaled: bool, unsigned_word_index: bool
 ) -> tuple[list[str], list[str], list[str]]:
     """Format a Zilx indexed-load instruction."""
     assert params.rd is not None
@@ -27,9 +25,10 @@ def format_xl_type(
     assert params.temp_reg is not None and params.temp_val is not None
     assert test_data.test_chunk is not None
 
-    _, scale, unsigned_word_index, _ = ZILX_INSTRUCTIONS[instr_name]
+    size = {"b": 1, "h": 2, "w": 4, "d": 8}[instr_name.removesuffix("u")[-1]]
+    scale = size.bit_length() - 1 if scaled else 0
     setup: list[str] = []
-    alignment = params.immval or 0
+    alignment = params.address_offset
 
     if params.rs2 == 0:
         test_data.int_regs.return_register(params.rs2)
@@ -73,3 +72,24 @@ def format_xl_type(
         ),
     ]
     return (setup, test, check)
+
+
+@add_instruction_formatter("XL", xl_config)
+def format_xl_type(
+    instr_name: str, test_data: TestData, params: InstructionParams
+) -> tuple[list[str], list[str], list[str]]:
+    return _format_indexed_load(instr_name, test_data, params, scaled=False, unsigned_word_index=False)
+
+
+@add_instruction_formatter("XLS", xl_config)
+def format_xls_type(
+    instr_name: str, test_data: TestData, params: InstructionParams
+) -> tuple[list[str], list[str], list[str]]:
+    return _format_indexed_load(instr_name, test_data, params, scaled=True, unsigned_word_index=False)
+
+
+@add_instruction_formatter("XLUW", xl_config)
+def format_xluw_type(
+    instr_name: str, test_data: TestData, params: InstructionParams
+) -> tuple[list[str], list[str], list[str]]:
+    return _format_indexed_load(instr_name, test_data, params, scaled=True, unsigned_word_index=True)

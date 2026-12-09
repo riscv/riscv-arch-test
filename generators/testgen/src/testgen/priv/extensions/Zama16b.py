@@ -12,10 +12,9 @@ Verifies that misaligned loads, stores, and AMOs that do not cross a
 naturally aligned 16-byte boundary do NOT raise a misaligned fault.
 """
 
-from testgen.asm.helpers import comment_banner, write_sigupd
+from testgen.asm.helpers import comment_banner, indexed_load, write_sigupd
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
-from testgen.instructions.zilx import ZILX_INSTRUCTIONS, indexed_load
 from testgen.priv.registry import add_priv_test_generator
 
 # Each row: (mnemonic, access_size_bytes, is_fp, guard).

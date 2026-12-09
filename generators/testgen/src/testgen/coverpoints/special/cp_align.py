@@ -33,10 +33,10 @@ def make_align(instr_name: str, instr_type: str, coverpoint: str, test_data: Tes
     else:
         raise ValueError(f"Unknown cp_align coverpoint variant: {coverpoint} for {instr_name}")
 
-    if instr_type == "XL":
+    if instr_type.startswith("XL"):
         test_chunks: list[TestChunk] = []
         for alignment in alignments:
-            params = generate_random_params(test_data, instr_type, exclude_regs=[0], immval=alignment)
+            params = generate_random_params(test_data, instr_type, exclude_regs=[0], address_offset=alignment)
             desc = f"{coverpoint} (address[2:0] = {alignment:03b})"
             test_chunks.append(
                 format_single_testcase(instr_name, instr_type, test_data, params, desc, f"b{alignment}", coverpoint)

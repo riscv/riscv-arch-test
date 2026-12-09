@@ -15,11 +15,32 @@ test generators.
 from dataclasses import dataclass
 
 from testgen.asm.csr import gen_csr_write_sigupd
-from testgen.asm.helpers import arch_block, comment_banner, write_sigupd
+from testgen.asm.helpers import arch_block, comment_banner, indexed_load, write_sigupd
 from testgen.asm.tsbi import tsbi_call
 from testgen.data.state import TestData
-from testgen.instructions.zilx import ZILX_INSTRUCTIONS, indexed_load
 from testgen.priv.extensions.sv.page_tables import RV64_SV_MODES, SV39, PteFlags, create_page_mapping
+
+ZILX_LOAD_OPS = (
+    "lxh",
+    "lxw",
+    "lxd",
+    "lxhu",
+    "lxwu",
+    "lxsb",
+    "lxsh",
+    "lxsw",
+    "lxsd",
+    "lxsbu",
+    "lxshu",
+    "lxswu",
+    "lxsuwb",
+    "lxsuwh",
+    "lxsuww",
+    "lxsuwd",
+    "lxsuwbu",
+    "lxsuwhu",
+    "lxsuwwu",
+)
 
 # ── Constants ──────────────────────────────────────────────────────────────
 
@@ -847,7 +868,7 @@ def generate_instruction_sweep_tests(
         for mn in READS:
             lines.extend(probe_load(mn, upper, _binname(prefix, upper, mn), test_data, cg))
         lines.append("#ifdef ZILX_SUPPORTED")
-        for mn in ZILX_INSTRUCTIONS:
+        for mn in ZILX_LOAD_OPS:
             addr, base, result, index = test_data.int_regs.get_registers(4)
             setup, load, cleanup = indexed_load(mn, result, addr, index)
             lines.extend(

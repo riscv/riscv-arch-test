@@ -2,11 +2,32 @@
 
 """Zilx load faults and destination preservation."""
 
-from testgen.asm.helpers import comment_banner, write_sigupd
+from testgen.asm.helpers import comment_banner, indexed_load, write_sigupd
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk, trap_sigupd_count
-from testgen.instructions.zilx import ZILX_INSTRUCTIONS, indexed_load
 from testgen.priv.registry import add_priv_test_generator
+
+ZILX_LOAD_OPS = (
+    "lxh",
+    "lxw",
+    "lxd",
+    "lxhu",
+    "lxwu",
+    "lxsb",
+    "lxsh",
+    "lxsw",
+    "lxsd",
+    "lxsbu",
+    "lxshu",
+    "lxswu",
+    "lxsuwb",
+    "lxsuwh",
+    "lxsuww",
+    "lxsuwd",
+    "lxsuwbu",
+    "lxsuwhu",
+    "lxsuwwu",
+)
 
 
 @add_priv_test_generator("Exceptions", required_extensions=["Zilx", ["Sm", "U"]])
@@ -16,12 +37,12 @@ def make_exceptions_zilx(test_data: TestData) -> list[TestChunk]:
         "cp_load_fault, cp_rd_not_updated", "Indexed loads retain destinations on faults"
     )
     addr, index, result = test_data.int_regs.get_registers(3)
-    for mnemonic, instruction in ZILX_INSTRUCTIONS.items():
-        if instruction.rv64_only:
+    for mnemonic in ZILX_LOAD_OPS:
+        if mnemonic.endswith(("d", "wu")) or mnemonic.startswith("lxsuw"):
             chunk.code.append("#if __riscv_xlen == 64")
         for dest in (0, result):
             for fault in ("access_fault", "misaligned"):
-                if fault == "misaligned" and instruction.size == 1:
+                if fault == "misaligned" and mnemonic.removesuffix("u").endswith("b"):
                     continue
                 if fault == "access_fault":
                     chunk.code.extend(
@@ -45,8 +66,8 @@ def make_exceptions_zilx(test_data: TestData) -> list[TestChunk]:
                     chunk.code.append(write_sigupd(dest, test_data))
                 if fault == "access_fault":
                     chunk.code.append("#endif")
-        if instruction.rv64_only:
+        if mnemonic.endswith(("d", "wu")) or mnemonic.startswith("lxsuw"):
             chunk.code.append("#endif")
-    chunk.trap_sigupd_count = trap_sigupd_count(4 * len(ZILX_INSTRUCTIONS))
+    chunk.trap_sigupd_count = trap_sigupd_count(4 * len(ZILX_LOAD_OPS))
     test_data.int_regs.return_registers([addr, index, result])
     return [test_data.end_test_chunk()]

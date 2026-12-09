@@ -10,13 +10,6 @@
 
 ci_enabled: true
 
-# Not run in CI, because only `make vector-tests` generates them (last measured on act4 049ab8580):
-#   ExceptionsZve32f_rv64, ExceptionsZve64f_rv64, ExceptionsZve64d_rv64, ExceptionsZvfh_rv64,
-#   ExceptionsZvfhmin_rv64
-#                 Most tests fail; the first mismatch is usually fflags (C2, below).
-#   ExceptionsV_rv64, ExceptionsZve32x_rv64, ExceptionsZve64x_rv64
-#                 Pass.
-
 exclude_extensions:
   # Every saturating instruction (vsadd, vsaddu, vssub, vssubu, vsmul, vnclip, vnclipu):
   # csrr vxsat is not ordered after in-flight vector instructions (C2, RC rocket/RocketCore.scala:1066),
@@ -324,6 +317,13 @@ exclude_extensions:
   - Zve64x-vs2r.v
   - Zve64x-vs4r.v
   - Zve64x-vs8r.v
+  # Vector FP instructions in the Exceptions suite: most tests' first mismatch is fflags (C2, above); the
+  # rest mismatch a vector register and are not triaged. Of 274 tests, 37 pass (2 Zve32f, 30 Zve64d, 5 Zvfh).
+  - ExceptionsZve32f_rv64
+  - ExceptionsZve64f_rv64
+  - ExceptionsZve64d_rv64
+  - ExceptionsZvfh_rv64
+  - ExceptionsZvfhmin_rv64
   # Sm_V_vset_M, S_V_vset_S, U_V_vset_U, H_V_vset_VU: vsetvli x0, x0 right after another vset uses the
   # stale vl; the rd = rs1 = x0 form reads the CSR in EX before the earlier vset writes it in WB
   # (C22, RC rocket/RocketCore.scala:498-504,1032-1035).

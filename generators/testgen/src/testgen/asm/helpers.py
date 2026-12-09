@@ -256,3 +256,15 @@ def reproducible_hash(s: str) -> int:
     for c in s:
         h = (h * 31 + ord(c)) & 0xFFFFFFFF
     return h
+
+
+def indexed_load(mnemonic: str, dest: int, base: int, index: int, offset: int = 0) -> tuple[list[str], str, list[str]]:
+    """Load at base + offset using a nonzero index, then restore the base."""
+    size = {"b": 1, "h": 2, "w": 4, "d": 8}[mnemonic.removesuffix("u")[-1]]
+    scale = size.bit_length() - 1 if mnemonic.startswith("lxs") else 0
+    index_value = 0x100000001 if mnemonic.startswith("lxsuw") else 1
+    adjustment = offset - (1 << scale)
+    setup = [f"LI(x{index}, {index_value:#x})", f"addi x{base}, x{base}, {adjustment}"]
+    load = f"{mnemonic} x{dest}, (x{base}), x{index}"
+    cleanup = [f"addi x{base}, x{base}, {-adjustment}"]
+    return setup, load, cleanup

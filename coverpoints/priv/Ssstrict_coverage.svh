@@ -854,7 +854,54 @@ covergroup Ssstrict_H_comp_instr_cg with function sample(ins_t ins);
 endgroup
 `endif // H_SUPPORTED
 
+`ifdef ZILX_SUPPORTED
+covergroup Ssstrict_Zilx_cg with function sample(ins_t ins);
+    option.per_instance = 0;
+    illegal_instruction: coverpoint (
+        `ifdef S_SUPPORTED
+            ins.current.csr_wb[CSR_SCAUSE] ?
+                get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code") :
+        `endif
+        get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code")
+    ) iff (ins.trap) {
+        type_option.weight = 0;
+        bins illegal = {ILLEGAL_INSTRUCTION};
+    }
+    reserved_funct3: coverpoint ins.current.insn[31:27]
+        iff (ins.current.insn[6:0] == 7'b0101111 && ins.current.insn[26:25] == 0 &&
+             ins.current.insn[14:12] == 3'b111) {
+        type_option.weight = 0;
+        bins unscaled = {5'b10010};
+        bins scaled = {5'b11010};
+        bins unsigned_word_index = {5'b11110};
+    }
+    unscaled_byte: coverpoint ins.current.insn[14:12]
+        iff (ins.current.insn[6:0] == 7'b0101111 && ins.current.insn[31:25] == 7'b1001000) {
+        type_option.weight = 0;
+        bins signed_byte = {3'b000};
+        bins unsigned_byte = {3'b100};
+    }
+    cp_funct3_rsv: cross reserved_funct3, illegal_instruction;
+    cp_unscaled_byte_rsv: cross unscaled_byte, illegal_instruction;
+    `ifdef UDB_MXLEN_32
+        rv32_reserved: coverpoint {ins.current.insn[31:27], ins.current.insn[14:12]}
+            iff (ins.current.insn[6:0] == 7'b0101111 && ins.current.insn[26:25] == 0) {
+            type_option.weight = 0;
+            bins unscaled_double = {8'b10010_011};
+            bins unscaled_unsigned_word = {8'b10010_110};
+            bins scaled_double = {8'b11010_011};
+            bins scaled_unsigned_word = {8'b11010_110};
+            bins unsigned_word_index[] = {[8'b11110_000:8'b11110_111]};
+        }
+        cp_rv32_rsv: cross rv32_reserved, illegal_instruction;
+    `endif
+endgroup
+`endif
+
 function void ssstrict_sample(int hart, int issue, ins_t ins);
+    `ifdef ZILX_SUPPORTED
+    Ssstrict_Zilx_cg.sample(ins);
+    `endif
     `ifndef EXCLUDE_SM
     Ssstrict_Sm_mcsr_cg.sample(ins);
     Ssstrict_Sm_instr_cg.sample(ins);

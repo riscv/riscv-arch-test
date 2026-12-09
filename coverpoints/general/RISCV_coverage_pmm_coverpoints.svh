@@ -33,6 +33,28 @@
         wildcard bins lw  = {LW};
         wildcard bins lwu = {LWU};
         wildcard bins ld  = {LD};
+        // Zilx indexed loads
+        `ifdef ZILX_SUPPORTED
+            wildcard bins lxh = {LXH};
+            wildcard bins lxw = {LXW};
+            wildcard bins lxd = {LXD};
+            wildcard bins lxhu = {LXHU};
+            wildcard bins lxwu = {LXWU};
+            wildcard bins lxsb = {LXSB};
+            wildcard bins lxsh = {LXSH};
+            wildcard bins lxsw = {LXSW};
+            wildcard bins lxsd = {LXSD};
+            wildcard bins lxsbu = {LXSBU};
+            wildcard bins lxshu = {LXSHU};
+            wildcard bins lxswu = {LXSWU};
+            wildcard bins lxsuwb = {LXSUWB};
+            wildcard bins lxsuwh = {LXSUWH};
+            wildcard bins lxsuww = {LXSUWW};
+            wildcard bins lxsuwd = {LXSUWD};
+            wildcard bins lxsuwbu = {LXSUWBU};
+            wildcard bins lxsuwhu = {LXSUWHU};
+            wildcard bins lxsuwwu = {LXSUWWU};
+        `endif
         // RV64A / Zaamo atomics (treated as write operation for masking coverage)
         `ifdef ZAAMO_SUPPORTED
             wildcard bins amoswap_w = {AMOSWAP_W};

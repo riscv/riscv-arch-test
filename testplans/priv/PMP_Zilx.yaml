@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=testplan.schema.json
+suite: PMP_Zilx
+coverpoints:
+  - name: cp_cfg_R
+    goal: Verify that locked PMP read permissions govern indexed loads.
+    description: Execute every legal Zilx instruction at a naturally aligned NAPOT region with each of the six legal locked XWR encodings. Use a nonzero index and record the destination.
+    expectation: Loads succeed when R=1 and raise load access faults when R=0.
+    bins: "6 locked XWR encodings x indexed loads: 48 bins on RV32, 114 on RV64"
+    rules:
+      - pmp_load_fault
+      - pmp_cfg_permissions
+      - pmp_rwx_check
+      - pmp_l_bit_m_mode_enforcement

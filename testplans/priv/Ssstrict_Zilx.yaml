@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=testplan.schema.json
+# SPDX-License-Identifier: Apache-2.0
+suite: Ssstrict_Zilx
+coverpoints:
+  - name: cp_funct3_rsv
+    goal: Check reserved Zilx funct3 encodings.
+    description: Emit raw instruction words with funct3=111 for all three Zilx addressing modes, with aq=rl=0.
+    expectation: Each encoding raises an illegal-instruction exception when Ssstrict is implemented.
+    bins: "3 addressing modes x illegal-instruction exception"
+    rules:
+      - Zilx_funct3_rsv
+  - name: cp_unscaled_byte_rsv
+    goal: Check reserved unscaled byte loads.
+    description: Emit raw instruction words with funct5=10010 and funct3=000 or 100, with aq=rl=0.
+    expectation: Both encodings raise an illegal-instruction exception when Ssstrict is implemented.
+    bins: "2 byte signedness encodings x illegal-instruction exception"
+    rules:
+      - Zilx_unscaled_byte_rsv
+  - name: cp_rv32_rsv
+    goal: Check Zilx encodings reserved on RV32.
+    description: On RV32, test doubleword and unsigned-word loads in the unscaled and scaled modes, and all eight funct3 values in the scaled unsigned-word-index mode. Use aq=rl=0.
+    expectation: Each encoding raises an illegal-instruction exception when Ssstrict is implemented.
+    bins: "12 RV32-only reserved encodings x illegal-instruction exception"
+    rules:
+      - Zilx_rv32_rsv

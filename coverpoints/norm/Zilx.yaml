@@ -56,7 +56,7 @@ normative_rule_definitions:
       [
         "{Exceptions_S_cg, Exceptions_Sm_cg, Exceptions_U_cg}/{cp_load_address_misaligned, cp_load_access_fault}",
         "{Smmpm_cg, Smnpm_S_cg, Smnpm_U_cg, Ssnpm_cg}/cp_pmlen_masking",
-        "{PMP_S_cg, PMP_Sm_cg, PMP_U_cg}/cp_cfg_R",
+        "PMP_Zilx_cg/cp_cfg_R",
         "Not tested - multi-hart memory-ordering behavior",
       ]
 

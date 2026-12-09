@@ -5,7 +5,7 @@ description: |
   to HS-mode, enters VS-mode or VU-mode at the start of each block of tests and returns to HS-mode at its end.  Boot
   delegates illegal-instruction and virtual-instruction exceptions to HS-mode and leaves hedeleg = 0, so the HS-mode
   fast trap handler records cause, epc and tval for every trap.  vsatp and hgatp stay Bare.  The handler records a
-  virtual-instruction trap as illegal instruction, so either cause passes: an encoding or CSR the hart does not implement
+  trap from VS-mode or VU-mode as illegal instruction, so either cause passes: an encoding or CSR the hart does not implement
   raises illegal instruction, one it implements but forbids when V=1 raises virtual instruction, and the test does not
   know which the hart implements.  The H suite checks which of the two the standard encodings raise.
 coverpoints:

@@ -3095,8 +3095,8 @@ excpt_\__MODE__\()hndlr_tbl:
 //  S-mode handler (stvec, S_SUPPORTED only): handles illegal-instruction
 //  traps delegated to S-mode via medeleg[2] (set by RVTEST_BOOT_TO_SMODE).
 //  With H, it also handles the virtual-instruction traps from VS and VU
-//  delegated to HS-mode via medeleg[22] (hedeleg = 0), records them with
-//  cause 2, and sret returns to the virtual mode. Any other S-mode trap is
+//  delegated to HS-mode via medeleg[22] (hedeleg = 0). It records any trap
+//  from V=1 (hstatus.SPV) with cause 2, and sret returns to the virtual mode. Any other S-mode trap is
 //  forwarded to Strampoline.
 //
 //  Assumptions:
@@ -3279,12 +3279,14 @@ fast_Shandled_cause:
 fast_Sillegalinstruction:
         csrr a0, CSR_SCAUSE
 #ifdef H_SUPPORTED
-        // Record a virtual-instruction trap as illegal instruction: from VS and VU, an encoding or CSR
-        // the hart does not implement raises illegal instruction, and one it implements but forbids
-        // when V=1 raises virtual instruction. The sweeps do not know which the hart implements.
-        xori a1, a0, 22
-        bnez a1, fast_Scause_recorded
-        addi a0, a0, 2 - 22             // scause 22 -> 2
+        // From VS or VU, record either cause as illegal instruction: an encoding or CSR the hart
+        // does not implement raises illegal instruction, and one it implements but forbids when
+        // V=1 raises virtual instruction. The sweeps do not know which the hart implements.
+        // From HS or U, record scause as is, so a virtual-instruction trap there fails.
+        csrr a1, CSR_HSTATUS
+        andi a1, a1, HSTATUS_SPV
+        beqz a1, fast_Scause_recorded   // trap from V=0
+        li   a0, CAUSE_ILLEGAL_INSTRUCTION
 fast_Scause_recorded:
 #endif
         RVTEST_SIGUPD_FAST_TRAP_REG(x2, a1, a0, 0, fast_Scause_mismatch)

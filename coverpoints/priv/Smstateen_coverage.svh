@@ -80,6 +80,9 @@ covergroup Smstateen_cg with function sample(ins_t ins);
         imsic_state: coverpoint {mstateen0_bit(ins.hart, ins.issue, `SAMPLE_CURRENT, "imsic", 1), hstateen0_bit(ins.hart, ins.issue, `SAMPLE_CURRENT, "imsic", 1)} {
             wildcard bins imsic_disabled = {2'b0?};
             bins imsic_enabled  = {2'b11};
+            `ifdef H_SUPPORTED
+                bins imsic_lower_disabled = {2'b10};  // hstateen0 bit = 0 restricts only VS and VU-mode
+            `endif
         }
         imsic_csrs: coverpoint ins.current.insn[31:20] {
             wildcard bins stopei = {CSR_STOPEI};
@@ -90,6 +93,9 @@ covergroup Smstateen_cg with function sample(ins_t ins);
         aia_state: coverpoint {mstateen0_bit(ins.hart, ins.issue, `SAMPLE_CURRENT, "aia", 1), hstateen0_bit(ins.hart, ins.issue, `SAMPLE_CURRENT, "aia", 1)} {
             wildcard bins aia_disabled = {2'b0?};
             bins aia_enabled  = {2'b11};
+            `ifdef H_SUPPORTED
+                bins aia_lower_disabled = {2'b10};  // hstateen0 bit = 0 restricts only VS and VU-mode
+            `endif
         }
         // Ssaia state gated by mstateen0.AIA and not by CSRIND or IMSIC
         aia_csrs: coverpoint ins.current.insn[31:20] {
@@ -183,6 +189,12 @@ covergroup Smstateen_cg with function sample(ins_t ins);
         jvt_state: coverpoint {mstateen0_bit(ins.hart, ins.issue, `SAMPLE_CURRENT, "jvt", 0), hstateen0_bit(ins.hart, ins.issue, `SAMPLE_CURRENT, "jvt", 0), sstateen0_bit(ins.hart, ins.issue, `SAMPLE_CURRENT, "jvt")} {
             wildcard bins jvt_disabled = {3'b0??};
             bins jvt_enabled  = {3'b111};
+            // hstateen0 and sstateen0 bits = 0 restrict only the modes below their own level
+            `ifdef H_SUPPORTED
+                bins jvt_lower_disabled = {3'b100};
+            `elsif S_SUPPORTED
+                bins jvt_lower_disabled = {3'b110};
+            `endif
         }
         jvt_csr: coverpoint ins.current.insn[31:20] {
             wildcard bins jvt = {CSR_JVT};
@@ -243,6 +255,9 @@ covergroup Smstateen_cg with function sample(ins_t ins);
         ctr_state: coverpoint {mstateen0_bit(ins.hart, ins.issue, `SAMPLE_CURRENT, "ctr", 1), hstateen0_bit(ins.hart, ins.issue, `SAMPLE_CURRENT, "ctr", 1)} {
             wildcard bins ctr_disabled = {2'b0?};
             bins ctr_enabled  = {2'b11};
+            `ifdef H_SUPPORTED
+                bins ctr_lower_disabled = {2'b10};  // hstateen0 bit = 0 restricts only VS and VU-mode
+            `endif
         }
         ctr_csrs: coverpoint ins.current.insn[31:20] {
             wildcard bins sctrdepth  = {CSR_SCTRDEPTH};

@@ -69,6 +69,7 @@ exclude_extensions:
   # https://github.com/openhwfoundation/cva6/issues/3431
   - Sv_Zicbom_sv39
   - PMP_Zicbo_cbom_wr_02
+  - PMP_Zicbo_cbom_wr_tor_02
 
 # device-tree-compiler and the Boost libraries are required by CVA6's Spike build
 # (verif/regress/install-spike.sh). Without them fesvr is not installed and the

@@ -32,275 +32,511 @@ RVTEST_BEGIN
 
 
 /////////////////////////////////
-// cp_twostage_access_fault
-//   In VS-mode, store, load and fetch where the G-stage leaf maps the access to RVMODEL_ACCESS_FAULT_ADDRESS,
-//   where the G-stage maps the VS-stage leaf table there, and where a G-stage non-leaf PTE points at a table
-//   there.  Each takes an access fault of the original access type
+// cp_twostage_access_fault_load, cp_twostage_access_fault_store, cp_twostage_access_fault_fetch
+//   In VS-mode, store, load and fetch where the G-stage leaf maps the access to the access-fault address for its
+//   type, where the G-stage maps the VS-stage leaf table there, and where a G-stage non-leaf PTE points at a table
+//   there.  The tables are in the load access-fault region.  Each takes an access fault of the original access type
 /////////////////////////////////
 
-#if defined(RVMODEL_ACCESS_FAULT_ADDRESS)
+#if defined(RVMODEL_ACCESS_FAULT_ADDRESS_STORE) || defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) || defined(RVMODEL_ACCESS_FAULT_ADDRESS_FETCH)
 // Identity map the test image in both stages
+  LA(x13, rvtest_code_begin)
+  srli x13, x13, 30
+  slli x13, x13, 53
+  srli x13, x13, 50
+  LA(x9, rvtest_Hroot_pg_tbl)
+  add x13, x13, x9
   LA(x14, rvtest_code_begin)
   srli x14, x14, 30
-  slli x14, x14, 53
-  srli x14, x14, 50
-  LA(x6, rvtest_Hroot_pg_tbl)
-  add x14, x14, x6
-  LA(x9, rvtest_code_begin)
-  srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x6
-  SREG x9, 0(x14)
+  slli x14, x14, 28
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x9
+  SREG x14, 0(x13)
+  LA(x13, rvtest_code_begin)
+  srli x13, x13, 30
+  slli x13, x13, 55
+  srli x13, x13, 52
+  LA(x9, rvtest_Vroot_pg_tbl)
+  add x13, x13, x9
   LA(x14, rvtest_code_begin)
   srli x14, x14, 30
-  slli x14, x14, 55
-  srli x14, x14, 52
-  LA(x6, rvtest_Vroot_pg_tbl)
-  add x14, x14, x6
-  LA(x9, rvtest_code_begin)
-  srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x6
-  SREG x9, 0(x14)
+  slli x14, x14, 28
+  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x9
+  SREG x14, 0(x13)
+  LA(x13, rvtest_data_begin)
+  srli x13, x13, 30
+  slli x13, x13, 53
+  srli x13, x13, 50
+  LA(x9, rvtest_Hroot_pg_tbl)
+  add x13, x13, x9
   LA(x14, rvtest_data_begin)
   srli x14, x14, 30
-  slli x14, x14, 53
-  srli x14, x14, 50
-  LA(x6, rvtest_Hroot_pg_tbl)
-  add x14, x14, x6
-  LA(x9, rvtest_data_begin)
-  srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x6
-  SREG x9, 0(x14)
+  slli x14, x14, 28
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x9
+  SREG x14, 0(x13)
+  LA(x13, rvtest_data_begin)
+  srli x13, x13, 30
+  slli x13, x13, 55
+  srli x13, x13, 52
+  LA(x9, rvtest_Vroot_pg_tbl)
+  add x13, x13, x9
   LA(x14, rvtest_data_begin)
   srli x14, x14, 30
-  slli x14, x14, 55
-  srli x14, x14, 52
-  LA(x6, rvtest_Vroot_pg_tbl)
-  add x14, x14, x6
-  LA(x9, rvtest_data_begin)
-  srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x6
-  SREG x9, 0(x14)
+  slli x14, x14, 28
+  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x9
+  SREG x14, 0(x13)
+  LA(x13, rvtest_sig_end)
+  srli x13, x13, 30
+  slli x13, x13, 53
+  srli x13, x13, 50
+  LA(x9, rvtest_Hroot_pg_tbl)
+  add x13, x13, x9
   LA(x14, rvtest_sig_end)
   srli x14, x14, 30
-  slli x14, x14, 53
-  srli x14, x14, 50
-  LA(x6, rvtest_Hroot_pg_tbl)
-  add x14, x14, x6
-  LA(x9, rvtest_sig_end)
-  srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x6
-  SREG x9, 0(x14)
+  slli x14, x14, 28
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x9
+  SREG x14, 0(x13)
+  LA(x13, rvtest_sig_end)
+  srli x13, x13, 30
+  slli x13, x13, 55
+  srli x13, x13, 52
+  LA(x9, rvtest_Vroot_pg_tbl)
+  add x13, x13, x9
   LA(x14, rvtest_sig_end)
   srli x14, x14, 30
-  slli x14, x14, 55
-  srli x14, x14, 52
-  LA(x6, rvtest_Vroot_pg_tbl)
-  add x14, x14, x6
-  LA(x9, rvtest_sig_end)
-  srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x6
-  SREG x9, 0(x14)
+  slli x14, x14, 28
+  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x9
+  SREG x14, 0(x13)
 // Map the code region again at the guest alias
-  LA(x14, rvtest_Hroot_pg_tbl + (((0x240000000) >> 30) & 0x7ff) * 8)
-  LA(x9, rvtest_code_begin)
-  srli x9, x9, 30
-  slli x9, x9, 28
-  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x9, x9, x6
-  SREG x9, 0(x14)
-  LA(x14, rvtest_Vroot_pg_tbl + (((0x180000000) >> 30) & 0x1ff) * 8)
-  LI(x9, (((0x240000000) >> 30) << 28) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
-  SREG x9, 0(x14)
-// Register the alias of rvtest_code_begin
-  LI(x9, ((0x180000000) >> 30) << 30)
+  LA(x13, rvtest_Hroot_pg_tbl + (((0x240000000) >> 30) & 0x7ff) * 8)
   LA(x14, rvtest_code_begin)
-  slli x14, x14, 34
-  srli x14, x14, 34
-  or x9, x9, x14
-  LA(x14, Vtramptbl_sv)
-  SREG x9, code_bgn_off(x14)
-
-  LI(x9, 0x8000000000000000)
-  LA(x14, rvtest_Hroot_pg_tbl)
-  srli x14, x14, 12
+  srli x14, x14, 30
+  slli x14, x14, 28
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x9
-  csrw hgatp, x14
-  LI(x9, 0x8000000000000000)
-  LA(x14, rvtest_Vroot_pg_tbl)
-  srli x14, x14, 12
-  or x14, x14, x9
-  csrw vsatp, x14
-  hfence.gvma
-  hfence.vvma
-  LI(x13, SSTATUS_SUM | SSTATUS_MXR)
-  csrc sstatus, x13
-  LI(x13, SSTATUS_SUM | SSTATUS_MXR)
-  csrc vsstatus, x13
-  csrw hedeleg, zero
-  LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x8)
-  LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x8)
-  LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LI(x15, (((0x2C0802000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
-  SREG x15, 0(x8)
-  LA(x8, rvtest_Hroot_pg_tbl + (((0x2C0802000) >> 30) & 0x7ff) * 8)
-  LA(x15, rvtest_hlvl1_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x8)
-  LA(x8, rvtest_hlvl1_pg_tbl + (((0x2C0802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_hlvl0_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x8)
-  LA(x8, rvtest_hlvl0_pg_tbl + (((0x2C0802000) >> 12) & 0x1ff) * 8)
-  LI(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
-  SREG x15, 0(x8)
-  hfence.vvma
-  hfence.gvma
-  LI(x8, 0x140802000 + (RVMODEL_ACCESS_FAULT_ADDRESS & 0xFFF))
-  LI(x14, 0x2c9)
-  RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_access_fault_leaf_store:
-  sw x14, 8(x8)
-  LI(x14, -1)
-Sv_H_twostage_cg_cp_twostage_access_fault_leaf_load:
-  lw x14, 8(x8)
-Sv_H_twostage_cg_cp_twostage_access_fault_leaf_exec:
-  jalr ra, 0(x8)
-  RVTEST_TSBI_GOTO_SMODE
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_access_fault_leaf_load, Sv_H_twostage_cg_cp_twostage_access_fault_leaf_load_str)
-
-  LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x8)
-  LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LI(x15, ((((0x2C0802000 + 0x1000)) >> 12) << 10) | (PTE_V))
-  SREG x15, 0(x8)
-  LA(x8, rvtest_Hroot_pg_tbl + ((((0x2C0802000 + 0x1000)) >> 30) & 0x7ff) * 8)
-  LA(x15, rvtest_hlvl1_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x8)
-  LA(x8, rvtest_hlvl1_pg_tbl + ((((0x2C0802000 + 0x1000)) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_hlvl0_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x8)
-  LA(x8, rvtest_hlvl0_pg_tbl + ((((0x2C0802000 + 0x1000)) >> 12) & 0x1ff) * 8)
-  LI(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
-  SREG x15, 0(x8)
-  hfence.vvma
-  hfence.gvma
-  LI(x15, (((0x140802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS + 7) & ~7) & 0xFFF) / 8) << 12)))
-  LI(x8, 0x2cc)
-  RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_access_fault_vs_table_store:
-  sw x8, 8(x15)
-  LI(x8, -1)
-Sv_H_twostage_cg_cp_twostage_access_fault_vs_table_load:
-  lw x8, 8(x15)
-Sv_H_twostage_cg_cp_twostage_access_fault_vs_table_exec:
-  jalr ra, 0(x15)
-  RVTEST_TSBI_GOTO_SMODE
-  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x8, Sv_H_twostage_cg_cp_twostage_access_fault_vs_table_load, Sv_H_twostage_cg_cp_twostage_access_fault_vs_table_load_str)
-
-  LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x8)
-  LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x8)
-  LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LI(x15, ((((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS + 7) & ~7) & 0xFFF) / 8) << 12))) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
-  SREG x15, 0(x8)
-  LA(x8, rvtest_Hroot_pg_tbl + ((((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS + 7) & ~7) & 0xFFF) / 8) << 12))) >> 30) & 0x7ff) * 8)
-  LA(x15, rvtest_hlvl1_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x8)
-  LA(x8, rvtest_hlvl1_pg_tbl + ((((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS + 7) & ~7) & 0xFFF) / 8) << 12))) >> 21) & 0x1ff) * 8)
-  LI(x15, (((((RVMODEL_ACCESS_FAULT_ADDRESS + 7) & ~7)) >> 12) << 10) | (PTE_V))
-  SREG x15, 0(x8)
-  hfence.vvma
-  hfence.gvma
-  LI(x9, 0x140802000)
-  LI(x6, 0x2cf)
-  RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_access_fault_g_table_store:
-  sw x6, 8(x9)
-  LI(x6, -1)
-Sv_H_twostage_cg_cp_twostage_access_fault_g_table_load:
-  lw x6, 8(x9)
-Sv_H_twostage_cg_cp_twostage_access_fault_g_table_exec:
-  jalr ra, 0(x9)
-  RVTEST_TSBI_GOTO_SMODE
-  # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x6, Sv_H_twostage_cg_cp_twostage_access_fault_g_table_load, Sv_H_twostage_cg_cp_twostage_access_fault_g_table_load_str)
-
-  csrw vsatp, zero
-  csrw hgatp, zero
-  hfence.gvma
-  hfence.vvma
-  LA(x9, rvtest_code_begin)
+  SREG x14, 0(x13)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x180000000) >> 30) & 0x1ff) * 8)
+  LI(x14, (((0x240000000) >> 30) << 28) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x14, 0(x13)
+// Register the alias of rvtest_code_begin
+  LI(x14, ((0x180000000) >> 30) << 30)
+  LA(x13, rvtest_code_begin)
+  slli x13, x13, 34
+  srli x13, x13, 34
+  or x14, x14, x13
   LA(x13, Vtramptbl_sv)
-  SREG x9, code_bgn_off(x13)
+  SREG x14, code_bgn_off(x13)
+
+  LI(x14, 0x8000000000000000)
+  LA(x13, rvtest_Hroot_pg_tbl)
+  srli x13, x13, 12
+  or x13, x13, x14
+  csrw hgatp, x13
+  LI(x14, 0x8000000000000000)
+  LA(x13, rvtest_Vroot_pg_tbl)
+  srli x13, x13, 12
+  or x13, x13, x14
+  csrw vsatp, x13
+  hfence.gvma
+  hfence.vvma
   LI(x6, SSTATUS_SUM | SSTATUS_MXR)
   csrc sstatus, x6
   LI(x6, SSTATUS_SUM | SSTATUS_MXR)
   csrc vsstatus, x6
-  LI(x6, HENVCFG_ADUE | HENVCFG_PBMTE)
-  csrc henvcfg, x6
+  csrw hedeleg, zero
+#if defined(RVMODEL_ACCESS_FAULT_ADDRESS_STORE)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
+  LI(x15, (((0x2C0802000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x15, 0(x13)
+  LA(x13, rvtest_Hroot_pg_tbl + (((0x2C0802000) >> 30) & 0x7ff) * 8)
+  LA(x15, rvtest_hlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl1_pg_tbl + (((0x2C0802000) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_hlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl0_pg_tbl + (((0x2C0802000) >> 12) & 0x1ff) * 8)
+  LI_FIXED_LEN(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS_STORE) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x15, 0(x13)
+  hfence.vvma
+  hfence.gvma
+  LI_FIXED_LEN(x14, 0x140802000 + (RVMODEL_ACCESS_FAULT_ADDRESS_STORE & 0xFFF))
+  LI(x15, 0x2cb)
+  RVTEST_TSBI_GOTO_VSMODE
+Sv_H_twostage_cg_cp_twostage_access_fault_store_leaf_store:
+  sw x15, 8(x14)
+  RVTEST_TSBI_GOTO_SMODE
+
+#if defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
+  LI(x15, ((((0x2C0802000 + 0x1000)) >> 12) << 10) | (PTE_V))
+  SREG x15, 0(x13)
+  LA(x13, rvtest_Hroot_pg_tbl + ((((0x2C0802000 + 0x1000)) >> 30) & 0x7ff) * 8)
+  LA(x15, rvtest_hlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl1_pg_tbl + ((((0x2C0802000 + 0x1000)) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_hlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl0_pg_tbl + ((((0x2C0802000 + 0x1000)) >> 12) & 0x1ff) * 8)
+  LI_FIXED_LEN(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x15, 0(x13)
+  hfence.vvma
+  hfence.gvma
+  LI_FIXED_LEN(x8, (((0x140802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12)))
+  LI(x9, 0x2cc)
+  RVTEST_TSBI_GOTO_VSMODE
+Sv_H_twostage_cg_cp_twostage_access_fault_store_vs_table_store:
+  sw x9, 8(x8)
+  RVTEST_TSBI_GOTO_SMODE
+
+#endif // defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+#if defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
+  LI_FIXED_LEN(x15, ((((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x15, 0(x13)
+  LA(x13, rvtest_Hroot_pg_tbl + ((((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 30) & 0x7ff) * 8)
+  LA(x15, rvtest_hlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl1_pg_tbl + ((((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 21) & 0x1ff) * 8)
+  LI_FIXED_LEN(x15, (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7)) >> 12) << 10) | (PTE_V))
+  SREG x15, 0(x13)
+  hfence.vvma
+  hfence.gvma
+  LI(x13, 0x140802000)
+  LI(x14, 0x2cd)
+  RVTEST_TSBI_GOTO_VSMODE
+Sv_H_twostage_cg_cp_twostage_access_fault_store_g_table_store:
+  sw x14, 8(x13)
+  RVTEST_TSBI_GOTO_SMODE
+
+#endif // defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+#endif // defined(RVMODEL_ACCESS_FAULT_ADDRESS_STORE)
+#if defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
+  LI(x15, (((0x2C0802000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x15, 0(x13)
+  LA(x13, rvtest_Hroot_pg_tbl + (((0x2C0802000) >> 30) & 0x7ff) * 8)
+  LA(x15, rvtest_hlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl1_pg_tbl + (((0x2C0802000) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_hlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl0_pg_tbl + (((0x2C0802000) >> 12) & 0x1ff) * 8)
+  LI_FIXED_LEN(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x15, 0(x13)
+  hfence.vvma
+  hfence.gvma
+  LI_FIXED_LEN(x14, 0x140802000 + (RVMODEL_ACCESS_FAULT_ADDRESS_LOAD & 0xFFF))
+  LI(x15, 0x2ce)
+  RVTEST_TSBI_GOTO_VSMODE
+  LI(x15, -1)
+Sv_H_twostage_cg_cp_twostage_access_fault_load_leaf_load:
+  lw x15, 8(x14)
+  RVTEST_TSBI_GOTO_SMODE
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_twostage_cg_cp_twostage_access_fault_load_leaf_load, Sv_H_twostage_cg_cp_twostage_access_fault_load_leaf_load_str)
+
+#if defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
+  LI(x15, ((((0x2C0802000 + 0x1000)) >> 12) << 10) | (PTE_V))
+  SREG x15, 0(x13)
+  LA(x13, rvtest_Hroot_pg_tbl + ((((0x2C0802000 + 0x1000)) >> 30) & 0x7ff) * 8)
+  LA(x15, rvtest_hlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl1_pg_tbl + ((((0x2C0802000 + 0x1000)) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_hlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl0_pg_tbl + ((((0x2C0802000 + 0x1000)) >> 12) & 0x1ff) * 8)
+  LI_FIXED_LEN(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x15, 0(x13)
+  hfence.vvma
+  hfence.gvma
+  LI_FIXED_LEN(x8, (((0x140802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12)))
+  LI(x14, 0x2cf)
+  RVTEST_TSBI_GOTO_VSMODE
+  LI(x14, -1)
+Sv_H_twostage_cg_cp_twostage_access_fault_load_vs_table_load:
+  lw x14, 8(x8)
+  RVTEST_TSBI_GOTO_SMODE
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_access_fault_load_vs_table_load, Sv_H_twostage_cg_cp_twostage_access_fault_load_vs_table_load_str)
+
+#endif // defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+#if defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
+  LI_FIXED_LEN(x15, ((((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x15, 0(x13)
+  LA(x13, rvtest_Hroot_pg_tbl + ((((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 30) & 0x7ff) * 8)
+  LA(x15, rvtest_hlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl1_pg_tbl + ((((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 21) & 0x1ff) * 8)
+  LI_FIXED_LEN(x15, (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7)) >> 12) << 10) | (PTE_V))
+  SREG x15, 0(x13)
+  hfence.vvma
+  hfence.gvma
+  LI(x8, 0x140802000)
+  LI(x14, 0x2d0)
+  RVTEST_TSBI_GOTO_VSMODE
+  LI(x14, -1)
+Sv_H_twostage_cg_cp_twostage_access_fault_load_g_table_load:
+  lw x14, 8(x8)
+  RVTEST_TSBI_GOTO_SMODE
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_access_fault_load_g_table_load, Sv_H_twostage_cg_cp_twostage_access_fault_load_g_table_load_str)
+
+#endif // defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+#endif // defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+#if defined(RVMODEL_ACCESS_FAULT_ADDRESS_FETCH)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
+  LI(x15, (((0x2C0802000) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x15, 0(x13)
+  LA(x13, rvtest_Hroot_pg_tbl + (((0x2C0802000) >> 30) & 0x7ff) * 8)
+  LA(x15, rvtest_hlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl1_pg_tbl + (((0x2C0802000) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_hlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl0_pg_tbl + (((0x2C0802000) >> 12) & 0x1ff) * 8)
+  LI_FIXED_LEN(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS_FETCH) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x15, 0(x13)
+  hfence.vvma
+  hfence.gvma
+  LI_FIXED_LEN(x6, 0x140802000 + (RVMODEL_ACCESS_FAULT_ADDRESS_FETCH & 0xFFF))
+  LI(x13, 0x2d1)
+  RVTEST_TSBI_GOTO_VSMODE
+Sv_H_twostage_cg_cp_twostage_access_fault_fetch_leaf_exec:
+  jalr ra, 0(x6)
+  RVTEST_TSBI_GOTO_SMODE
+
+#if defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
+  LI(x15, ((((0x2C0802000 + 0x1000)) >> 12) << 10) | (PTE_V))
+  SREG x15, 0(x13)
+  LA(x13, rvtest_Hroot_pg_tbl + ((((0x2C0802000 + 0x1000)) >> 30) & 0x7ff) * 8)
+  LA(x15, rvtest_hlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl1_pg_tbl + ((((0x2C0802000 + 0x1000)) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_hlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl0_pg_tbl + ((((0x2C0802000 + 0x1000)) >> 12) & 0x1ff) * 8)
+  LI_FIXED_LEN(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x15, 0(x13)
+  hfence.vvma
+  hfence.gvma
+  LI_FIXED_LEN(x6, (((0x140802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12)))
+  LI(x14, 0x2d2)
+  RVTEST_TSBI_GOTO_VSMODE
+Sv_H_twostage_cg_cp_twostage_access_fault_fetch_vs_table_exec:
+  jalr ra, 0(x6)
+  RVTEST_TSBI_GOTO_SMODE
+
+#endif // defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+#if defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl0_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
+  LI_FIXED_LEN(x15, ((((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  SREG x15, 0(x13)
+  LA(x13, rvtest_Hroot_pg_tbl + ((((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 30) & 0x7ff) * 8)
+  LA(x15, rvtest_hlvl1_pg_tbl)
+  srli x15, x15, 12
+  slli x15, x15, 10
+  LI(x8, PTE_V)
+  or x15, x15, x8
+  SREG x15, 0(x13)
+  LA(x13, rvtest_hlvl1_pg_tbl + ((((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 21) & 0x1ff) * 8)
+  LI_FIXED_LEN(x15, (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7)) >> 12) << 10) | (PTE_V))
+  SREG x15, 0(x13)
+  hfence.vvma
+  hfence.gvma
+  LI(x8, 0x140802000)
+  LI(x13, 0x2d3)
+  RVTEST_TSBI_GOTO_VSMODE
+Sv_H_twostage_cg_cp_twostage_access_fault_fetch_g_table_exec:
+  jalr ra, 0(x8)
+  RVTEST_TSBI_GOTO_SMODE
+
+#endif // defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
+#endif // defined(RVMODEL_ACCESS_FAULT_ADDRESS_FETCH)
+  csrw vsatp, zero
+  csrw hgatp, zero
+  hfence.gvma
+  hfence.vvma
+  LA(x13, rvtest_code_begin)
+  LA(x6, Vtramptbl_sv)
+  SREG x13, code_bgn_off(x6)
+  LI(x9, SSTATUS_SUM | SSTATUS_MXR)
+  csrc sstatus, x9
+  LI(x9, SSTATUS_SUM | SSTATUS_MXR)
+  csrc vsstatus, x9
+  LI(x9, HENVCFG_ADUE | HENVCFG_PBMTE)
+  csrc henvcfg, x9
   RVTEST_TSBI_CSR_CLEAR(CSR_MENVCFG, MENVCFG_ADUE | MENVCFG_PBMTE)
   csrw hedeleg, zero
-#endif // defined(RVMODEL_ACCESS_FAULT_ADDRESS)
+#endif // defined(RVMODEL_ACCESS_FAULT_ADDRESS_STORE) || defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) || defined(RVMODEL_ACCESS_FAULT_ADDRESS_FETCH)
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
 RVTEST_CODE_END
@@ -375,15 +611,15 @@ rvtest_vlvl1_pg_tbl:
   .endif
 
 // Testcase strings
-Sv_H_twostage_cg_cp_twostage_access_fault_leaf_store_str: .string "\"test: 458; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault; bin: leaf_store\""
-Sv_H_twostage_cg_cp_twostage_access_fault_leaf_load_str: .string "\"test: 459; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault; bin: leaf_load\""
-Sv_H_twostage_cg_cp_twostage_access_fault_leaf_exec_str: .string "\"test: 460; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault; bin: leaf_exec\""
-Sv_H_twostage_cg_cp_twostage_access_fault_vs_table_store_str: .string "\"test: 461; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault; bin: vs_table_store\""
-Sv_H_twostage_cg_cp_twostage_access_fault_vs_table_load_str: .string "\"test: 462; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault; bin: vs_table_load\""
-Sv_H_twostage_cg_cp_twostage_access_fault_vs_table_exec_str: .string "\"test: 463; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault; bin: vs_table_exec\""
-Sv_H_twostage_cg_cp_twostage_access_fault_g_table_store_str: .string "\"test: 464; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault; bin: g_table_store\""
-Sv_H_twostage_cg_cp_twostage_access_fault_g_table_load_str: .string "\"test: 465; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault; bin: g_table_load\""
-Sv_H_twostage_cg_cp_twostage_access_fault_g_table_exec_str: .string "\"test: 466; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault; bin: g_table_exec\""
+Sv_H_twostage_cg_cp_twostage_access_fault_store_leaf_store_str: .string "\"test: 460; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault_store; bin: leaf_store\""
+Sv_H_twostage_cg_cp_twostage_access_fault_store_vs_table_store_str: .string "\"test: 461; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault_store; bin: vs_table_store\""
+Sv_H_twostage_cg_cp_twostage_access_fault_store_g_table_store_str: .string "\"test: 462; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault_store; bin: g_table_store\""
+Sv_H_twostage_cg_cp_twostage_access_fault_load_leaf_load_str: .string "\"test: 463; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault_load; bin: leaf_load\""
+Sv_H_twostage_cg_cp_twostage_access_fault_load_vs_table_load_str: .string "\"test: 464; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault_load; bin: vs_table_load\""
+Sv_H_twostage_cg_cp_twostage_access_fault_load_g_table_load_str: .string "\"test: 465; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault_load; bin: g_table_load\""
+Sv_H_twostage_cg_cp_twostage_access_fault_fetch_leaf_exec_str: .string "\"test: 466; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault_fetch; bin: leaf_exec\""
+Sv_H_twostage_cg_cp_twostage_access_fault_fetch_vs_table_exec_str: .string "\"test: 467; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault_fetch; bin: vs_table_exec\""
+Sv_H_twostage_cg_cp_twostage_access_fault_fetch_g_table_exec_str: .string "\"test: 468; cg: Sv_H_twostage_cg; cp: cp_twostage_access_fault_fetch; bin: g_table_exec\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

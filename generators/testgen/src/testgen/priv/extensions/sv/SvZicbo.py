@@ -1,7 +1,7 @@
 ##################################
 # priv/extensions/sv/SvZicbo.py
 #
-# Sv suite, Zicbo group: cache-block operations under virtual memory.
+# Sv suite, Zicbom, Zicboz and Zicbop groups: cache-block operations under virtual memory.
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 # SPDX-License-Identifier: Apache-2.0
 ##################################
@@ -11,7 +11,7 @@
 from dataclasses import replace
 from typing import NamedTuple
 
-from testgen.asm.helpers import write_sigupd
+from testgen.asm.helpers import gated, write_sigupd
 from testgen.asm.tsbi import tsbi_call
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
@@ -30,6 +30,10 @@ from testgen.priv.extensions.sv.page_tables import (
     create_page_walk,
 )
 from testgen.priv.registry import add_priv_test_generator
+
+# A page-table read is an implicit load, so a table in the access-fault region uses the LOAD region
+_TABLE_FAULT = "RVMODEL_ACCESS_FAULT_ADDRESS_LOAD"
+_TABLE_GATE = f"defined(RVMODEL_ACCESS_FAULT_ADDRESS_STORE) && defined({_TABLE_FAULT})"
 
 
 class CboLeaf(NamedTuple):
@@ -68,18 +72,19 @@ def _add_operation(
 ) -> list[str]:
     lines = [*address, *([] if mode == "Smode" else [f"RVTEST_TSBI_GOTO_{mode.upper()}"])]
     value, addr = f"x{regs.value}", f"x{regs.addr}"
+    covergroup = f"Sv_{family.capitalize()}_cg"
     if family == "zicbop":
         for operation in ("prefetch.i", "prefetch.r", "prefetch.w"):
             lines.extend(
                 [
-                    test_data.add_testcase(f"test{number}_{operation.replace('.', '_')}", cross, "Sv_Zicbo_cg"),
+                    test_data.add_testcase(f"test{number}_{operation.replace('.', '_')}", cross, covergroup),
                     f"{operation} 0({addr})",
                     "nop",
                 ]
             )
     elif family == "zicbom":
         labels = {
-            operation: test_data.add_testcase(f"test{number}_{operation}", cross, "Sv_Zicbo_cg").removesuffix(":")
+            operation: test_data.add_testcase(f"test{number}_{operation}", cross, covergroup).removesuffix(":")
             for operation in ("clean", "flush", "inval")
         }
         results = (("clean", regs.value), ("flush", regs.load), ("inval", regs.result))
@@ -94,7 +99,7 @@ def _add_operation(
         )
         return lines
     else:
-        label = test_data.add_testcase(f"test{number}_zero", cross, "Sv_Zicbo_cg").removesuffix(":")
+        label = test_data.add_testcase(f"test{number}_zero", cross, covergroup).removesuffix(":")
         lines.extend(
             [
                 f"addi {value}, {value}, 16",
@@ -152,6 +157,7 @@ def _add_exception_cases(
         before: tuple[str, ...] = (),
         after: tuple[str, ...] = (),
         ifdef: str | None = None,
+        gate: str | None = None,
     ) -> None:
         nonlocal number
         number += 1
@@ -179,7 +185,7 @@ def _add_exception_cases(
         ]
         if ifdef:
             lines = [f"#ifdef {ifdef}", *lines, "#endif"]
-        chunk.code.extend([*lines, ""])
+        chunk.code.extend([*gated(lines, gate), ""])
 
     def add_standard(
         level: int,
@@ -263,11 +269,11 @@ def _add_exception_cases(
                     *create_page_walk(
                         sv,
                         leaf_level=level,
-                        table_addresses={level + 1: "RVMODEL_ACCESS_FAULT_ADDRESS"},
+                        table_addresses={level + 1: _TABLE_FAULT},
                     ),
                     leaf(walk_fault_permissions, level),
                 ],
-                ifdef="RVMODEL_ACCESS_FAULT_ADDRESS",
+                gate=_TABLE_GATE,
             )
         if level == 0:
             add(
@@ -279,21 +285,21 @@ def _add_exception_cases(
                     *create_page_walk(
                         sv,
                         leaf_level=level,
-                        table_addresses={1: "RVMODEL_ACCESS_FAULT_ADDRESS"},
+                        table_addresses={1: _TABLE_FAULT},
                     ),
                     leaf(leaf_permissions, level),
                 ],
-                physical_address="RVMODEL_ACCESS_FAULT_ADDRESS",
-                ifdef="RVMODEL_ACCESS_FAULT_ADDRESS",
+                physical_address=_TABLE_FAULT,
+                gate=_TABLE_GATE,
             )
         add(
             level,
             "Leaf PTE points to the access-fault region",
             "Store access fault",
             f"cp_leaf_PTE_to_nonexistent_pa_cbo_{m}",
-            [*walk, leaf(leaf_permissions, level, physical_address="RVMODEL_ACCESS_FAULT_ADDRESS")],
-            physical_address="RVMODEL_ACCESS_FAULT_ADDRESS",
-            ifdef="RVMODEL_ACCESS_FAULT_ADDRESS",
+            [*walk, leaf(leaf_permissions, level, physical_address="RVMODEL_ACCESS_FAULT_ADDRESS_STORE")],
+            physical_address="RVMODEL_ACCESS_FAULT_ADDRESS_STORE",
+            ifdef="RVMODEL_ACCESS_FAULT_ADDRESS_STORE",
         )
 
         if not top:
@@ -314,22 +320,24 @@ def _add_exception_cases(
 
 
 def _begin_test(test_data: TestData, regs: SvRegs, sv: SvMode, mode: str, family: str) -> TestChunk:
-    envmask = "MENVCFG_CBCFE | MENVCFG_CBIE" if family == "zicbom" else "MENVCFG_CBZE"
-    scratch = f"x{regs.scratch}"
-    # T-SBI calls preserve every register but a0-a2, so the mask survives for senvcfg.
-    setup = [f"LI({scratch}, {envmask})", tsbi_call(f"csrs menvcfg, {scratch}")]
-    if mode == "Umode":
-        setup.append(f"csrs senvcfg, {scratch}")
-    qualifier = "_exceptions" if family != "zicbop" else ""
+    setup = []
+    # No envcfg bit controls prefetch.
+    if family != "zicbop":
+        envmask = "MENVCFG_CBCFE | MENVCFG_CBIE" if family == "zicbom" else "MENVCFG_CBZE"
+        scratch = f"x{regs.scratch}"
+        # T-SBI calls preserve every register but a0-a2, so the mask survives for senvcfg.
+        setup = [f"LI({scratch}, {envmask})", tsbi_call(f"csrs menvcfg, {scratch}")]
+        if mode == "Umode":
+            setup.append(f"csrs senvcfg, {scratch}")
     return begin_sv_test(
         test_data,
         regs,
         sv,
         mode,
-        f"Zicbo_{sv.name}_{family}{qualifier}_{mode}",
+        f"{family.capitalize()}_{sv.name}_{mode}",
         coverpoint=f"cp_zicbop_no_fault_{mode[0].lower()}"
         if family == "zicbop"
-        else f"Sv_Zicbo {family} exception crosses",
+        else f"Sv_{family.capitalize()} exception crosses",
         sig_init=None if family == "zicbop" else "0x800",
         setup_asm=tuple(setup),
     )

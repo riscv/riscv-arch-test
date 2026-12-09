@@ -39,60 +39,18 @@ RVTEST_BEGIN
 /////////////////////////////////
 
   csrr x6, vsatp
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0x0)
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0x0)
 Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode0:
-  csrw vsatp, x15
-  # Read vsatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(vsatp, x8, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode0, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode0_str)
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0x1000000000000000)
+  csrw vsatp, x8
+  # Read vsatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(vsatp, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode0, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode0_str)
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0x1000000000000000)
 Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode1:
-  csrw vsatp, x15
-  csrr x9, vsatp
-  srli x9, x9, 60
-  LI(x13, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x13, x13, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x13, x13, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x13, x13, 0x400
-#endif
-  srl x9, x13, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode1, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode1_str)
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0x2000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode2:
-  csrw vsatp, x15
-  csrr x9, vsatp
-  srli x9, x9, 60
-  LI(x14, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x14, x14, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x14, x14, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x14, x14, 0x400
-#endif
-  srl x9, x14, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode2, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode2_str)
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0x3000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode3:
-  csrw vsatp, x15
+  csrw vsatp, x8
   csrr x14, vsatp
   srli x14, x14, 60
   LI(x13, 1)    # Bare
@@ -108,33 +66,12 @@ Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode3:
   srl x14, x13, x14
   andi x14, x14, 1
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode3, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode3_str)
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0x4000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode4:
-  csrw vsatp, x15
-  csrr x9, vsatp
-  srli x9, x9, 60
-  LI(x13, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x13, x13, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x13, x13, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x13, x13, 0x400
-#endif
-  srl x9, x13, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode4, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode4_str)
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0x5000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode5:
-  csrw vsatp, x15
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode1, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode1_str)
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0x2000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode2:
+  csrw vsatp, x8
   csrr x14, vsatp
   srli x14, x14, 60
   LI(x13, 1)    # Bare
@@ -148,351 +85,77 @@ Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode5:
   ori x13, x13, 0x400
 #endif
   srl x14, x13, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode2, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode2_str)
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0x3000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode3:
+  csrw vsatp, x8
+  csrr x13, vsatp
+  srli x13, x13, 60
+  LI(x14, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x14, x14, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x14, x14, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x14, x14, 0x400
+#endif
+  srl x13, x14, x13
+  andi x13, x13, 1
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode3, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode3_str)
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0x4000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode4:
+  csrw vsatp, x8
+  csrr x15, vsatp
+  srli x15, x15, 60
+  LI(x14, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x14, x14, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x14, x14, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x14, x14, 0x400
+#endif
+  srl x15, x14, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode4, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode4_str)
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0x5000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode5:
+  csrw vsatp, x8
+  csrr x14, vsatp
+  srli x14, x14, 60
+  LI(x15, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x15, x15, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x15, x15, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x15, x15, 0x400
+#endif
+  srl x14, x15, x14
   andi x14, x14, 1
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode5, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode5_str)
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0x6000000000000000)
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0x6000000000000000)
 Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode6:
-  csrw vsatp, x15
-  csrr x13, vsatp
-  srli x13, x13, 60
-  LI(x9, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x9, x9, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x9, x9, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x9, x9, 0x400
-#endif
-  srl x13, x9, x13
-  andi x13, x13, 1
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode6, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode6_str)
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0x7000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode7:
-  csrw vsatp, x15
-  csrr x13, vsatp
-  srli x13, x13, 60
-  LI(x9, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x9, x9, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x9, x9, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x9, x9, 0x400
-#endif
-  srl x13, x9, x13
-  andi x13, x13, 1
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode7, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode7_str)
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0x8000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode8:
-  csrw vsatp, x15
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  # Read vsatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(vsatp, x8, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode8, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode8_str)
-#else
-  csrr x9, vsatp
-  srli x9, x9, 60
-  LI(x14, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x14, x14, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x14, x14, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x14, x14, 0x400
-#endif
-  srl x9, x14, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode8, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode8_str)
-#endif
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0x9000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode9:
-  csrw vsatp, x15
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  # Read vsatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(vsatp, x8, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode9_str)
-#else
-  csrr x14, vsatp
-  srli x14, x14, 60
-  LI(x9, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x9, x9, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x9, x9, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x9, x9, 0x400
-#endif
-  srl x14, x9, x14
-  andi x14, x14, 1
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode9_str)
-#endif
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0xa000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode10:
-  csrw vsatp, x15
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  # Read vsatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(vsatp, x8, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode10, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode10_str)
-#else
-  csrr x13, vsatp
-  srli x13, x13, 60
-  LI(x9, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x9, x9, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x9, x9, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x9, x9, 0x400
-#endif
-  srl x13, x9, x13
-  andi x13, x13, 1
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode10, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode10_str)
-#endif
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0xb000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode11:
-  csrw vsatp, x15
-  csrr x9, vsatp
-  srli x9, x9, 60
-  LI(x13, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x13, x13, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x13, x13, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x13, x13, 0x400
-#endif
-  srl x9, x13, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode11, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode11_str)
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0xc000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode12:
-  csrw vsatp, x15
-  csrr x9, vsatp
-  srli x9, x9, 60
-  LI(x14, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x14, x14, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x14, x14, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x14, x14, 0x400
-#endif
-  srl x9, x14, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode12, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode12_str)
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0xd000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode13:
-  csrw vsatp, x15
-  csrr x9, vsatp
-  srli x9, x9, 60
-  LI(x13, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x13, x13, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x13, x13, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x13, x13, 0x400
-#endif
-  srl x9, x13, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode13, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode13_str)
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0xe000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode14:
-  csrw vsatp, x15
-  csrr x13, vsatp
-  srli x13, x13, 60
-  LI(x14, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x14, x14, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x14, x14, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x14, x14, 0x400
-#endif
-  srl x13, x14, x13
-  andi x13, x13, 1
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode14, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode14_str)
-  LI(x15, 0x0)
-  csrw vsatp, x15
-  LI(x15, 0xf000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode15:
-  csrw vsatp, x15
-  csrr x13, vsatp
-  srli x13, x13, 60
-  LI(x14, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x14, x14, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x14, x14, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x14, x14, 0x400
-#endif
-  srl x13, x14, x13
-  andi x13, x13, 1
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode15, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode15_str)
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0x0)
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode0:
-  csrw vsatp, x15
-  # Read vsatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(vsatp, x8, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode0, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode0_str)
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0x1000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode1:
-  csrw vsatp, x15
-  csrr x9, vsatp
-  srli x9, x9, 60
-  LI(x14, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x14, x14, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x14, x14, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x14, x14, 0x400
-#endif
-  srl x9, x14, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode1, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode1_str)
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0x2000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode2:
-  csrw vsatp, x15
-  csrr x13, vsatp
-  srli x13, x13, 60
-  LI(x14, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x14, x14, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x14, x14, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x14, x14, 0x400
-#endif
-  srl x13, x14, x13
-  andi x13, x13, 1
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode2, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode2_str)
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0x3000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode3:
-  csrw vsatp, x15
-  csrr x14, vsatp
-  srli x14, x14, 60
-  LI(x9, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x9, x9, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x9, x9, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x9, x9, 0x400
-#endif
-  srl x14, x9, x14
-  andi x14, x14, 1
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode3, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode3_str)
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0x4000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode4:
-  csrw vsatp, x15
-  csrr x13, vsatp
-  srli x13, x13, 60
-  LI(x9, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x9, x9, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x9, x9, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x9, x9, 0x400
-#endif
-  srl x13, x9, x13
-  andi x13, x13, 1
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode4, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode4_str)
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0x5000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode5:
-  csrw vsatp, x15
-  csrr x9, vsatp
-  srli x9, x9, 60
-  LI(x13, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x13, x13, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x13, x13, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x13, x13, 0x400
-#endif
-  srl x9, x13, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode5, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode5_str)
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0x6000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode6:
-  csrw vsatp, x15
+  csrw vsatp, x8
   csrr x14, vsatp
   srli x14, x14, 60
   LI(x13, 1)    # Bare
@@ -508,12 +171,349 @@ Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode6:
   srl x14, x13, x14
   andi x14, x14, 1
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode6, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode6_str)
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0x7000000000000000)
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode6, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode6_str)
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0x7000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode7:
+  csrw vsatp, x8
+  csrr x13, vsatp
+  srli x13, x13, 60
+  LI(x15, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x15, x15, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x15, x15, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x15, x15, 0x400
+#endif
+  srl x13, x15, x13
+  andi x13, x13, 1
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode7, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode7_str)
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0x8000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode8:
+  csrw vsatp, x8
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  # Read vsatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(vsatp, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode8, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode8_str)
+#else
+  csrr x13, vsatp
+  srli x13, x13, 60
+  LI(x14, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x14, x14, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x14, x14, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x14, x14, 0x400
+#endif
+  srl x13, x14, x13
+  andi x13, x13, 1
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode8, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode8_str)
+#endif
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0x9000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode9:
+  csrw vsatp, x8
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  # Read vsatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(vsatp, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode9_str)
+#else
+  csrr x13, vsatp
+  srli x13, x13, 60
+  LI(x15, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x15, x15, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x15, x15, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x15, x15, 0x400
+#endif
+  srl x13, x15, x13
+  andi x13, x13, 1
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode9_str)
+#endif
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0xa000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode10:
+  csrw vsatp, x8
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  # Read vsatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(vsatp, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode10, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode10_str)
+#else
+  csrr x14, vsatp
+  srli x14, x14, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x14, x13, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode10, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode10_str)
+#endif
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0xb000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode11:
+  csrw vsatp, x8
+  csrr x14, vsatp
+  srli x14, x14, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x14, x13, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode11, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode11_str)
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0xc000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode12:
+  csrw vsatp, x8
+  csrr x15, vsatp
+  srli x15, x15, 60
+  LI(x14, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x14, x14, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x14, x14, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x14, x14, 0x400
+#endif
+  srl x15, x14, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode12, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode12_str)
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0xd000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode13:
+  csrw vsatp, x8
+  csrr x15, vsatp
+  srli x15, x15, 60
+  LI(x14, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x14, x14, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x14, x14, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x14, x14, 0x400
+#endif
+  srl x15, x14, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode13, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode13_str)
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0xe000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode14:
+  csrw vsatp, x8
+  csrr x14, vsatp
+  srli x14, x14, 60
+  LI(x15, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x15, x15, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x15, x15, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x15, x15, 0x400
+#endif
+  srl x14, x15, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode14, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode14_str)
+  LI(x8, 0x0)
+  csrw vsatp, x8
+  LI(x8, 0xf000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode15:
+  csrw vsatp, x8
+  csrr x14, vsatp
+  srli x14, x14, 60
+  LI(x15, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x15, x15, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x15, x15, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x15, x15, 0x400
+#endif
+  srl x14, x15, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode15, Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode15_str)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0x0)
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode0:
+  csrw vsatp, x8
+  # Read vsatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(vsatp, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode0, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode0_str)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0x1000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode1:
+  csrw vsatp, x8
+  csrr x14, vsatp
+  srli x14, x14, 60
+  LI(x15, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x15, x15, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x15, x15, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x15, x15, 0x400
+#endif
+  srl x14, x15, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode1, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode1_str)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0x2000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode2:
+  csrw vsatp, x8
+  csrr x15, vsatp
+  srli x15, x15, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x15, x13, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode2, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode2_str)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0x3000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode3:
+  csrw vsatp, x8
+  csrr x14, vsatp
+  srli x14, x14, 60
+  LI(x15, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x15, x15, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x15, x15, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x15, x15, 0x400
+#endif
+  srl x14, x15, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode3, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode3_str)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0x4000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode4:
+  csrw vsatp, x8
+  csrr x15, vsatp
+  srli x15, x15, 60
+  LI(x14, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x14, x14, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x14, x14, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x14, x14, 0x400
+#endif
+  srl x15, x14, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode4, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode4_str)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0x5000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode5:
+  csrw vsatp, x8
+  csrr x14, vsatp
+  srli x14, x14, 60
+  LI(x15, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x15, x15, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x15, x15, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x15, x15, 0x400
+#endif
+  srl x14, x15, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode5, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode5_str)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0x6000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode6:
+  csrw vsatp, x8
+  csrr x15, vsatp
+  srli x15, x15, 60
+  LI(x14, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x14, x14, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x14, x14, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x14, x14, 0x400
+#endif
+  srl x15, x14, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode6, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode6_str)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0x7000000000000000)
 Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode7:
-  csrw vsatp, x15
+  csrw vsatp, x8
   csrr x13, vsatp
   srli x13, x13, 60
   LI(x14, 1)    # Bare
@@ -530,43 +530,43 @@ Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode7:
   andi x13, x13, 1
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode7, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode7_str)
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0x8000000000000000)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0x8000000000000000)
 Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode8:
-  csrw vsatp, x15
+  csrw vsatp, x8
 #ifdef UDB_SV39_VSMODE_TRANSLATION
-  # Read vsatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(vsatp, x8, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode8, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode8_str)
+  # Read vsatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(vsatp, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode8, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode8_str)
 #else
-  csrr x13, vsatp
-  srli x13, x13, 60
-  LI(x9, 1)    # Bare
+  csrr x14, vsatp
+  srli x14, x14, 60
+  LI(x15, 1)    # Bare
 #ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x9, x9, 0x100
+  ori x15, x15, 0x100
 #endif
 #ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x9, x9, 0x200
+  ori x15, x15, 0x200
 #endif
 #ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x9, x9, 0x400
+  ori x15, x15, 0x400
 #endif
-  srl x13, x9, x13
-  andi x13, x13, 1
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode8, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode8_str)
+  srl x14, x15, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode8, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode8_str)
 #endif
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0x9000000000000000)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0x9000000000000000)
 Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode9:
-  csrw vsatp, x15
+  csrw vsatp, x8
 #ifdef UDB_SV48_VSMODE_TRANSLATION
-  # Read vsatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(vsatp, x8, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode9, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode9_str)
+  # Read vsatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(vsatp, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode9, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode9_str)
 #else
-  csrr x9, vsatp
-  srli x9, x9, 60
+  csrr x15, vsatp
+  srli x15, x15, 60
   LI(x14, 1)    # Bare
 #ifdef UDB_SV39_VSMODE_TRANSLATION
   ori x14, x14, 0x100
@@ -577,22 +577,22 @@ Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode9:
 #ifdef UDB_SV57_VSMODE_TRANSLATION
   ori x14, x14, 0x400
 #endif
-  srl x9, x14, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode9, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode9_str)
+  srl x15, x14, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode9, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode9_str)
 #endif
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0xa000000000000000)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0xa000000000000000)
 Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode10:
-  csrw vsatp, x15
+  csrw vsatp, x8
 #ifdef UDB_SV57_VSMODE_TRANSLATION
-  # Read vsatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(vsatp, x8, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode10, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode10_str)
+  # Read vsatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(vsatp, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode10, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode10_str)
 #else
-  csrr x9, vsatp
-  srli x9, x9, 60
+  csrr x15, vsatp
+  srli x15, x15, 60
   LI(x13, 1)    # Bare
 #ifdef UDB_SV39_VSMODE_TRANSLATION
   ori x13, x13, 0x100
@@ -603,151 +603,151 @@ Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode10:
 #ifdef UDB_SV57_VSMODE_TRANSLATION
   ori x13, x13, 0x400
 #endif
-  srl x9, x13, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode10, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode10_str)
+  srl x15, x13, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode10, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode10_str)
 #endif
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0xb000000000000000)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0xb000000000000000)
 Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode11:
-  csrw vsatp, x15
-  csrr x9, vsatp
-  srli x9, x9, 60
-  LI(x14, 1)    # Bare
+  csrw vsatp, x8
+  csrr x14, vsatp
+  srli x14, x14, 60
+  LI(x13, 1)    # Bare
 #ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x14, x14, 0x100
+  ori x13, x13, 0x100
 #endif
 #ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x14, x14, 0x200
+  ori x13, x13, 0x200
 #endif
 #ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x14, x14, 0x400
+  ori x13, x13, 0x400
 #endif
-  srl x9, x14, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode11, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode11_str)
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0xc000000000000000)
+  srl x14, x13, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode11, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode11_str)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0xc000000000000000)
 Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode12:
-  csrw vsatp, x15
+  csrw vsatp, x8
   csrr x13, vsatp
   srli x13, x13, 60
-  LI(x9, 1)    # Bare
+  LI(x15, 1)    # Bare
 #ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x9, x9, 0x100
+  ori x15, x15, 0x100
 #endif
 #ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x9, x9, 0x200
+  ori x15, x15, 0x200
 #endif
 #ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x9, x9, 0x400
+  ori x15, x15, 0x400
 #endif
-  srl x13, x9, x13
+  srl x13, x15, x13
   andi x13, x13, 1
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode12, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode12_str)
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0xd000000000000000)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0xd000000000000000)
 Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode13:
-  csrw vsatp, x15
+  csrw vsatp, x8
+  csrr x15, vsatp
+  srli x15, x15, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x15, x13, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode13, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode13_str)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0xe000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode14:
+  csrw vsatp, x8
+  csrr x15, vsatp
+  srli x15, x15, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39_VSMODE_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48_VSMODE_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57_VSMODE_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x15, x13, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode14, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode14_str)
+  LI(x8, 0x8000000000000000)
+  csrw vsatp, x8
+  LI(x8, 0xf000000000000000)
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode15:
+  csrw vsatp, x8
   csrr x13, vsatp
   srli x13, x13, 60
-  LI(x9, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x9, x9, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x9, x9, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x9, x9, 0x400
-#endif
-  srl x13, x9, x13
-  andi x13, x13, 1
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode13, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode13_str)
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0xe000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode14:
-  csrw vsatp, x15
-  csrr x14, vsatp
-  srli x14, x14, 60
-  LI(x13, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x13, x13, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x13, x13, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x13, x13, 0x400
-#endif
-  srl x14, x13, x14
-  andi x14, x14, 1
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode14, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode14_str)
-  LI(x15, 0x8000000000000000)
-  csrw vsatp, x15
-  LI(x15, 0xf000000000000000)
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode15:
-  csrw vsatp, x15
-  csrr x14, vsatp
-  srli x14, x14, 60
-  LI(x13, 1)    # Bare
-#ifdef UDB_SV39_VSMODE_TRANSLATION
-  ori x13, x13, 0x100
-#endif
-#ifdef UDB_SV48_VSMODE_TRANSLATION
-  ori x13, x13, 0x200
-#endif
-#ifdef UDB_SV57_VSMODE_TRANSLATION
-  ori x13, x13, 0x400
-#endif
-  srl x14, x13, x14
-  andi x14, x14, 1
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode15, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode15_str)
-  csrw vsatp, x6
-  csrr x6, hgatp
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0x0)
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode0:
-  csrw hgatp, x15
-  # Read hgatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(hgatp, x8, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode0, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode0_str)
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0x1000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode1:
-  csrw hgatp, x15
-  csrr x13, hgatp
-  srli x13, x13, 60
   LI(x14, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
+#ifdef UDB_SV39_VSMODE_TRANSLATION
   ori x14, x14, 0x100
 #endif
-#ifdef UDB_SV48X4_TRANSLATION
+#ifdef UDB_SV48_VSMODE_TRANSLATION
   ori x14, x14, 0x200
 #endif
-#ifdef UDB_SV57X4_TRANSLATION
+#ifdef UDB_SV57_VSMODE_TRANSLATION
   ori x14, x14, 0x400
 #endif
   srl x13, x14, x13
   andi x13, x13, 1
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode1, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode1_str)
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0x2000000000000000)
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode15, Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode15_str)
+  csrw vsatp, x6
+  csrr x6, hgatp
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0x0)
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode0:
+  csrw hgatp, x8
+  # Read hgatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(hgatp, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode0, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode0_str)
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0x1000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode1:
+  csrw hgatp, x8
+  csrr x15, hgatp
+  srli x15, x15, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x15, x13, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode1, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode1_str)
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0x2000000000000000)
 Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode2:
-  csrw hgatp, x15
+  csrw hgatp, x8
   csrr x13, hgatp
   srli x13, x13, 60
   LI(x14, 1)    # Bare
@@ -764,55 +764,55 @@ Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode2:
   andi x13, x13, 1
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode2, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode2_str)
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0x3000000000000000)
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0x3000000000000000)
 Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode3:
-  csrw hgatp, x15
-  csrr x13, hgatp
-  srli x13, x13, 60
-  LI(x14, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x14, x14, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x14, x14, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x14, x14, 0x400
-#endif
-  srl x13, x14, x13
-  andi x13, x13, 1
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode3, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode3_str)
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0x4000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode4:
-  csrw hgatp, x15
+  csrw hgatp, x8
   csrr x14, hgatp
   srli x14, x14, 60
-  LI(x9, 1)    # Bare
+  LI(x15, 1)    # Bare
 #ifdef UDB_SV39X4_TRANSLATION
-  ori x9, x9, 0x100
+  ori x15, x15, 0x100
 #endif
 #ifdef UDB_SV48X4_TRANSLATION
-  ori x9, x9, 0x200
+  ori x15, x15, 0x200
 #endif
 #ifdef UDB_SV57X4_TRANSLATION
-  ori x9, x9, 0x400
+  ori x15, x15, 0x400
 #endif
-  srl x14, x9, x14
+  srl x14, x15, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode3, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode3_str)
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0x4000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode4:
+  csrw hgatp, x8
+  csrr x14, hgatp
+  srli x14, x14, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x14, x13, x14
   andi x14, x14, 1
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode4, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode4_str)
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0x5000000000000000)
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0x5000000000000000)
 Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode5:
-  csrw hgatp, x15
-  csrr x13, hgatp
-  srli x13, x13, 60
+  csrw hgatp, x8
+  csrr x15, hgatp
+  srli x15, x15, 60
   LI(x14, 1)    # Bare
 #ifdef UDB_SV39X4_TRANSLATION
   ori x14, x14, 0x100
@@ -823,36 +823,15 @@ Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode5:
 #ifdef UDB_SV57X4_TRANSLATION
   ori x14, x14, 0x400
 #endif
-  srl x13, x14, x13
-  andi x13, x13, 1
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode5, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode5_str)
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0x6000000000000000)
+  srl x15, x14, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode5, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode5_str)
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0x6000000000000000)
 Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode6:
-  csrw hgatp, x15
-  csrr x14, hgatp
-  srli x14, x14, 60
-  LI(x13, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x13, x13, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x13, x13, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x13, x13, 0x400
-#endif
-  srl x14, x13, x14
-  andi x14, x14, 1
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode6, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode6_str)
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0x7000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode7:
-  csrw hgatp, x15
+  csrw hgatp, x8
   csrr x13, hgatp
   srli x13, x13, 60
   LI(x14, 1)    # Bare
@@ -868,67 +847,36 @@ Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode7:
   srl x13, x14, x13
   andi x13, x13, 1
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode7, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode7_str)
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0x8000000000000000)
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode6, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode6_str)
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0x7000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode7:
+  csrw hgatp, x8
+  csrr x15, hgatp
+  srli x15, x15, 60
+  LI(x14, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x14, x14, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x14, x14, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x14, x14, 0x400
+#endif
+  srl x15, x14, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode7, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode7_str)
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0x8000000000000000)
 Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode8:
-  csrw hgatp, x15
+  csrw hgatp, x8
 #ifdef UDB_SV39X4_TRANSLATION
-  # Read hgatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(hgatp, x8, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode8, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode8_str)
-#else
-  csrr x14, hgatp
-  srli x14, x14, 60
-  LI(x13, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x13, x13, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x13, x13, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x13, x13, 0x400
-#endif
-  srl x14, x13, x14
-  andi x14, x14, 1
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode8, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode8_str)
-#endif
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0x9000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode9:
-  csrw hgatp, x15
-#ifdef UDB_SV48X4_TRANSLATION
-  # Read hgatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(hgatp, x8, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode9, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode9_str)
-#else
-  csrr x9, hgatp
-  srli x9, x9, 60
-  LI(x13, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x13, x13, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x13, x13, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x13, x13, 0x400
-#endif
-  srl x9, x13, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode9, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode9_str)
-#endif
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0xa000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode10:
-  csrw hgatp, x15
-#ifdef UDB_SV57X4_TRANSLATION
-  # Read hgatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(hgatp, x8, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode10, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode10_str)
+  # Read hgatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(hgatp, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode8, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode8_str)
 #else
   csrr x13, hgatp
   srli x13, x13, 60
@@ -943,192 +891,202 @@ Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode10:
   ori x14, x14, 0x400
 #endif
   srl x13, x14, x13
+  andi x13, x13, 1
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode8, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode8_str)
+#endif
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0x9000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode9:
+  csrw hgatp, x8
+#ifdef UDB_SV48X4_TRANSLATION
+  # Read hgatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(hgatp, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode9, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode9_str)
+#else
+  csrr x15, hgatp
+  srli x15, x15, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x15, x13, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode9, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode9_str)
+#endif
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0xa000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode10:
+  csrw hgatp, x8
+#ifdef UDB_SV57X4_TRANSLATION
+  # Read hgatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(hgatp, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode10, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode10_str)
+#else
+  csrr x13, hgatp
+  srli x13, x13, 60
+  LI(x15, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x15, x15, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x15, x15, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x15, x15, 0x400
+#endif
+  srl x13, x15, x13
   andi x13, x13, 1
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode10, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode10_str)
 #endif
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0xb000000000000000)
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0xb000000000000000)
 Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode11:
-  csrw hgatp, x15
-  csrr x14, hgatp
-  srli x14, x14, 60
-  LI(x13, 1)    # Bare
+  csrw hgatp, x8
+  csrr x13, hgatp
+  srli x13, x13, 60
+  LI(x15, 1)    # Bare
 #ifdef UDB_SV39X4_TRANSLATION
-  ori x13, x13, 0x100
+  ori x15, x15, 0x100
 #endif
 #ifdef UDB_SV48X4_TRANSLATION
-  ori x13, x13, 0x200
+  ori x15, x15, 0x200
 #endif
 #ifdef UDB_SV57X4_TRANSLATION
-  ori x13, x13, 0x400
+  ori x15, x15, 0x400
 #endif
-  srl x14, x13, x14
-  andi x14, x14, 1
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode11, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode11_str)
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0xc000000000000000)
+  srl x13, x15, x13
+  andi x13, x13, 1
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode11, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode11_str)
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0xc000000000000000)
 Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode12:
-  csrw hgatp, x15
+  csrw hgatp, x8
   csrr x14, hgatp
   srli x14, x14, 60
-  LI(x9, 1)    # Bare
+  LI(x15, 1)    # Bare
 #ifdef UDB_SV39X4_TRANSLATION
-  ori x9, x9, 0x100
+  ori x15, x15, 0x100
 #endif
 #ifdef UDB_SV48X4_TRANSLATION
-  ori x9, x9, 0x200
+  ori x15, x15, 0x200
 #endif
 #ifdef UDB_SV57X4_TRANSLATION
-  ori x9, x9, 0x400
+  ori x15, x15, 0x400
 #endif
-  srl x14, x9, x14
+  srl x14, x15, x14
   andi x14, x14, 1
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode12, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode12_str)
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0xd000000000000000)
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0xd000000000000000)
 Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode13:
-  csrw hgatp, x15
+  csrw hgatp, x8
+  csrr x15, hgatp
+  srli x15, x15, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x15, x13, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode13, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode13_str)
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0xe000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode14:
+  csrw hgatp, x8
+  csrr x15, hgatp
+  srli x15, x15, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x15, x13, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode14, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode14_str)
+  LI(x8, 0x0)
+  csrw hgatp, x8
+  LI(x8, 0xf000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode15:
+  csrw hgatp, x8
+  csrr x15, hgatp
+  srli x15, x15, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x15, x13, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode15, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode15_str)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0x0)
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode0:
+  csrw hgatp, x8
+  # Read hgatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(hgatp, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode0, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode0_str)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0x1000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode1:
+  csrw hgatp, x8
   csrr x13, hgatp
   srli x13, x13, 60
-  LI(x9, 1)    # Bare
+  LI(x15, 1)    # Bare
 #ifdef UDB_SV39X4_TRANSLATION
-  ori x9, x9, 0x100
+  ori x15, x15, 0x100
 #endif
 #ifdef UDB_SV48X4_TRANSLATION
-  ori x9, x9, 0x200
+  ori x15, x15, 0x200
 #endif
 #ifdef UDB_SV57X4_TRANSLATION
-  ori x9, x9, 0x400
+  ori x15, x15, 0x400
 #endif
-  srl x13, x9, x13
+  srl x13, x15, x13
   andi x13, x13, 1
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode13, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode13_str)
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0xe000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode14:
-  csrw hgatp, x15
-  csrr x9, hgatp
-  srli x9, x9, 60
-  LI(x14, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x14, x14, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x14, x14, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x14, x14, 0x400
-#endif
-  srl x9, x14, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode14, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode14_str)
-  LI(x15, 0x0)
-  csrw hgatp, x15
-  LI(x15, 0xf000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode15:
-  csrw hgatp, x15
-  csrr x14, hgatp
-  srli x14, x14, 60
-  LI(x9, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x9, x9, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x9, x9, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x9, x9, 0x400
-#endif
-  srl x14, x9, x14
-  andi x14, x14, 1
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode15, Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode15_str)
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0x0)
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode0:
-  csrw hgatp, x15
-  # Read hgatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(hgatp, x8, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode0, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode0_str)
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0x1000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode1:
-  csrw hgatp, x15
-  csrr x14, hgatp
-  srli x14, x14, 60
-  LI(x9, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x9, x9, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x9, x9, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x9, x9, 0x400
-#endif
-  srl x14, x9, x14
-  andi x14, x14, 1
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode1, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode1_str)
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0x2000000000000000)
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode1, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode1_str)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0x2000000000000000)
 Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode2:
-  csrw hgatp, x15
-  csrr x9, hgatp
-  srli x9, x9, 60
-  LI(x13, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x13, x13, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x13, x13, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x13, x13, 0x400
-#endif
-  srl x9, x13, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode2, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode2_str)
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0x3000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode3:
-  csrw hgatp, x15
+  csrw hgatp, x8
   csrr x14, hgatp
   srli x14, x14, 60
-  LI(x9, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x9, x9, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x9, x9, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x9, x9, 0x400
-#endif
-  srl x14, x9, x14
-  andi x14, x14, 1
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode3, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode3_str)
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0x4000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode4:
-  csrw hgatp, x15
-  csrr x9, hgatp
-  srli x9, x9, 60
   LI(x13, 1)    # Bare
 #ifdef UDB_SV39X4_TRANSLATION
   ori x13, x13, 0x100
@@ -1139,15 +1097,15 @@ Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode4:
 #ifdef UDB_SV57X4_TRANSLATION
   ori x13, x13, 0x400
 #endif
-  srl x9, x13, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode4, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode4_str)
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0x5000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode5:
-  csrw hgatp, x15
+  srl x14, x13, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode2, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode2_str)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0x3000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode3:
+  csrw hgatp, x8
   csrr x13, hgatp
   srli x13, x13, 60
   LI(x14, 1)    # Bare
@@ -1163,60 +1121,102 @@ Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode5:
   srl x13, x14, x13
   andi x13, x13, 1
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode5, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode5_str)
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0x6000000000000000)
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode3, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode3_str)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0x4000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode4:
+  csrw hgatp, x8
+  csrr x15, hgatp
+  srli x15, x15, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x15, x13, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode4, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode4_str)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0x5000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode5:
+  csrw hgatp, x8
+  csrr x14, hgatp
+  srli x14, x14, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x14, x13, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode5, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode5_str)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0x6000000000000000)
 Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode6:
-  csrw hgatp, x15
+  csrw hgatp, x8
+  csrr x15, hgatp
+  srli x15, x15, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x15, x13, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode6, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode6_str)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0x7000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode7:
+  csrw hgatp, x8
   csrr x13, hgatp
   srli x13, x13, 60
-  LI(x9, 1)    # Bare
+  LI(x14, 1)    # Bare
 #ifdef UDB_SV39X4_TRANSLATION
-  ori x9, x9, 0x100
+  ori x14, x14, 0x100
 #endif
 #ifdef UDB_SV48X4_TRANSLATION
-  ori x9, x9, 0x200
+  ori x14, x14, 0x200
 #endif
 #ifdef UDB_SV57X4_TRANSLATION
-  ori x9, x9, 0x400
+  ori x14, x14, 0x400
 #endif
-  srl x13, x9, x13
+  srl x13, x14, x13
   andi x13, x13, 1
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode6, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode6_str)
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0x7000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode7:
-  csrw hgatp, x15
-  csrr x14, hgatp
-  srli x14, x14, 60
-  LI(x13, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x13, x13, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x13, x13, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x13, x13, 0x400
-#endif
-  srl x14, x13, x14
-  andi x14, x14, 1
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode7, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode7_str)
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0x8000000000000000)
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode7, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode7_str)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0x8000000000000000)
 Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode8:
-  csrw hgatp, x15
+  csrw hgatp, x8
 #ifdef UDB_SV39X4_TRANSLATION
-  # Read hgatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(hgatp, x8, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode8, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode8_str)
+  # Read hgatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(hgatp, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode8, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode8_str)
 #else
-  csrr x9, hgatp
-  srli x9, x9, 60
+  csrr x15, hgatp
+  srli x15, x15, 60
   LI(x13, 1)    # Bare
 #ifdef UDB_SV39X4_TRANSLATION
   ori x13, x13, 0x100
@@ -1227,20 +1227,68 @@ Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode8:
 #ifdef UDB_SV57X4_TRANSLATION
   ori x13, x13, 0x400
 #endif
-  srl x9, x13, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode8, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode8_str)
+  srl x15, x13, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode8, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode8_str)
 #endif
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0x9000000000000000)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0x9000000000000000)
 Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode9:
-  csrw hgatp, x15
+  csrw hgatp, x8
 #ifdef UDB_SV48X4_TRANSLATION
-  # Read hgatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(hgatp, x8, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode9_str)
+  # Read hgatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(hgatp, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode9_str)
 #else
+  csrr x15, hgatp
+  srli x15, x15, 60
+  LI(x14, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x14, x14, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x14, x14, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x14, x14, 0x400
+#endif
+  srl x15, x14, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode9_str)
+#endif
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0xa000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode10:
+  csrw hgatp, x8
+#ifdef UDB_SV57X4_TRANSLATION
+  # Read hgatp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(hgatp, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode10, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode10_str)
+#else
+  csrr x13, hgatp
+  srli x13, x13, 60
+  LI(x15, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x15, x15, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x15, x15, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x15, x15, 0x400
+#endif
+  srl x13, x15, x13
+  andi x13, x13, 1
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode10, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode10_str)
+#endif
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0xb000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode11:
+  csrw hgatp, x8
   csrr x14, hgatp
   srli x14, x14, 60
   LI(x13, 1)    # Bare
@@ -1254,191 +1302,143 @@ Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode9:
   ori x13, x13, 0x400
 #endif
   srl x14, x13, x14
-  andi x14, x14, 1
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode9_str)
-#endif
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0xa000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode10:
-  csrw hgatp, x15
-#ifdef UDB_SV57X4_TRANSLATION
-  # Read hgatp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(hgatp, x8, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode10, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode10_str)
-#else
-  csrr x9, hgatp
-  srli x9, x9, 60
-  LI(x13, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x13, x13, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x13, x13, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x13, x13, 0x400
-#endif
-  srl x9, x13, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode10, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode10_str)
-#endif
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0xb000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode11:
-  csrw hgatp, x15
-  csrr x14, hgatp
-  srli x14, x14, 60
-  LI(x9, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x9, x9, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x9, x9, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x9, x9, 0x400
-#endif
-  srl x14, x9, x14
   andi x14, x14, 1
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode11, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode11_str)
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0xc000000000000000)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0xc000000000000000)
 Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode12:
-  csrw hgatp, x15
-  csrr x9, hgatp
-  srli x9, x9, 60
-  LI(x14, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x14, x14, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x14, x14, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x14, x14, 0x400
-#endif
-  srl x9, x14, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode12, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode12_str)
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0xd000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode13:
-  csrw hgatp, x15
-  csrr x9, hgatp
-  srli x9, x9, 60
-  LI(x14, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x14, x14, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x14, x14, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x14, x14, 0x400
-#endif
-  srl x9, x14, x9
-  andi x9, x9, 1
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode13, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode13_str)
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0xe000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode14:
-  csrw hgatp, x15
-  csrr x13, hgatp
-  srli x13, x13, 60
-  LI(x14, 1)    # Bare
-#ifdef UDB_SV39X4_TRANSLATION
-  ori x14, x14, 0x100
-#endif
-#ifdef UDB_SV48X4_TRANSLATION
-  ori x14, x14, 0x200
-#endif
-#ifdef UDB_SV57X4_TRANSLATION
-  ori x14, x14, 0x400
-#endif
-  srl x13, x14, x13
-  andi x13, x13, 1
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode14, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode14_str)
-  LI(x15, 0x8000000000000000)
-  csrw hgatp, x15
-  LI(x15, 0xf000000000000000)
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode15:
-  csrw hgatp, x15
+  csrw hgatp, x8
   csrr x14, hgatp
   srli x14, x14, 60
-  LI(x9, 1)    # Bare
+  LI(x13, 1)    # Bare
 #ifdef UDB_SV39X4_TRANSLATION
-  ori x9, x9, 0x100
+  ori x13, x13, 0x100
 #endif
 #ifdef UDB_SV48X4_TRANSLATION
-  ori x9, x9, 0x200
+  ori x13, x13, 0x200
 #endif
 #ifdef UDB_SV57X4_TRANSLATION
-  ori x9, x9, 0x400
+  ori x13, x13, 0x400
 #endif
-  srl x14, x9, x14
+  srl x14, x13, x14
+  andi x14, x14, 1
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode12, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode12_str)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0xd000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode13:
+  csrw hgatp, x8
+  csrr x13, hgatp
+  srli x13, x13, 60
+  LI(x15, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x15, x15, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x15, x15, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x15, x15, 0x400
+#endif
+  srl x13, x15, x13
+  andi x13, x13, 1
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode13, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode13_str)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0xe000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode14:
+  csrw hgatp, x8
+  csrr x15, hgatp
+  srli x15, x15, 60
+  LI(x13, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x13, x13, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x13, x13, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x13, x13, 0x400
+#endif
+  srl x15, x13, x15
+  andi x15, x15, 1
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode14, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode14_str)
+  LI(x8, 0x8000000000000000)
+  csrw hgatp, x8
+  LI(x8, 0xf000000000000000)
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode15:
+  csrw hgatp, x8
+  csrr x14, hgatp
+  srli x14, x14, 60
+  LI(x15, 1)    # Bare
+#ifdef UDB_SV39X4_TRANSLATION
+  ori x15, x15, 0x100
+#endif
+#ifdef UDB_SV48X4_TRANSLATION
+  ori x15, x15, 0x200
+#endif
+#ifdef UDB_SV57X4_TRANSLATION
+  ori x15, x15, 0x400
+#endif
+  srl x14, x15, x14
   andi x14, x14, 1
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode15, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode15_str)
   csrw hgatp, x6
 // Identity map the test image in the VS-stage
-  LA(x15, rvtest_code_begin)
-  srli x15, x15, 30
-  slli x15, x15, 55
-  srli x15, x15, 52
-  LA(x8, rvtest_Vroot_pg_tbl)
-  add x15, x15, x8
+  LA(x8, rvtest_code_begin)
+  srli x8, x8, 30
+  slli x8, x8, 55
+  srli x8, x8, 52
+  LA(x9, rvtest_Vroot_pg_tbl)
+  add x8, x8, x9
   LA(x6, rvtest_code_begin)
   srli x6, x6, 30
   slli x6, x6, 28
-  LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x8
-  SREG x6, 0(x15)
-  LA(x15, rvtest_data_begin)
-  srli x15, x15, 30
-  slli x15, x15, 55
-  srli x15, x15, 52
-  LA(x8, rvtest_Vroot_pg_tbl)
-  add x15, x15, x8
+  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
+  LA(x8, rvtest_data_begin)
+  srli x8, x8, 30
+  slli x8, x8, 55
+  srli x8, x8, 52
+  LA(x9, rvtest_Vroot_pg_tbl)
+  add x8, x8, x9
   LA(x6, rvtest_data_begin)
   srli x6, x6, 30
   slli x6, x6, 28
-  LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x8
-  SREG x6, 0(x15)
-  LA(x15, rvtest_sig_end)
-  srli x15, x15, 30
-  slli x15, x15, 55
-  srli x15, x15, 52
-  LA(x8, rvtest_Vroot_pg_tbl)
-  add x15, x15, x8
+  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
+  LA(x8, rvtest_sig_end)
+  srli x8, x8, 30
+  slli x8, x8, 55
+  srli x8, x8, 52
+  LA(x9, rvtest_Vroot_pg_tbl)
+  add x8, x8, x9
   LA(x6, rvtest_sig_end)
   srli x6, x6, 30
   slli x6, x6, 28
-  LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x8
-  SREG x6, 0(x15)
-  LA(x15, rvtest_code_begin)
-  srli x15, x15, 39
-  slli x15, x15, 55
-  srli x15, x15, 52
-  LA(x8, rvtest_Vroot_pg_tbl)
-  add x15, x15, x8
+  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
+  LA(x8, rvtest_code_begin)
+  srli x8, x8, 39
+  slli x8, x8, 55
+  srli x8, x8, 52
+  LA(x9, rvtest_Vroot_pg_tbl)
+  add x8, x8, x9
   LA(x6, rvtest_code_begin)
   srli x6, x6, 39
   slli x6, x6, 37
-  LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x8
-  SREG x6, 0(x15)
+  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x9
+  SREG x6, 0(x8)
   csrw vsatp, zero
   csrw hgatp, zero
   hfence.vvma
@@ -1446,402 +1446,402 @@ Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode15:
   RVTEST_TSBI_GOTO_VSMODE
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
   LI(x8, 0x0)
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0x0)
 Sv_H_csr_cg_cp_satp_mode_field_start0_mode0:
-  csrw satp, x8
+  csrw satp, x9
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode0, Sv_H_csr_cg_cp_satp_mode_field_start0_mode0_str)
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode0, Sv_H_csr_cg_cp_satp_mode_field_start0_mode0_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x1000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode1:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode1, Sv_H_csr_cg_cp_satp_mode_field_start0_mode1_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x2000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode2:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode2, Sv_H_csr_cg_cp_satp_mode_field_start0_mode2_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x3000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode3:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode3, Sv_H_csr_cg_cp_satp_mode_field_start0_mode3_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x4000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode4:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode4, Sv_H_csr_cg_cp_satp_mode_field_start0_mode4_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x5000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode5:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode5, Sv_H_csr_cg_cp_satp_mode_field_start0_mode5_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x6000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode6:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode6, Sv_H_csr_cg_cp_satp_mode_field_start0_mode6_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x7000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode7:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode7, Sv_H_csr_cg_cp_satp_mode_field_start0_mode7_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x8000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode8:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode8_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x9000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode9:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode9_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0xa000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode10:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode10, Sv_H_csr_cg_cp_satp_mode_field_start0_mode10_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0xb000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode11:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode11, Sv_H_csr_cg_cp_satp_mode_field_start0_mode11_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0xc000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode12:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode12, Sv_H_csr_cg_cp_satp_mode_field_start0_mode12_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0xd000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode13:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode13, Sv_H_csr_cg_cp_satp_mode_field_start0_mode13_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0xe000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode14:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode14, Sv_H_csr_cg_cp_satp_mode_field_start0_mode14_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x0)
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0xf000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode15:
-  csrw satp, x8
-  sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode15, Sv_H_csr_cg_cp_satp_mode_field_start0_mode15_str)
-  LA(x6, rvtest_Vroot_pg_tbl)
-  srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
   LI(x8, 0x0)
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode0:
   csrw satp, x8
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode0, Sv_H_csr_cg_cp_satp_mode_field_start8_mode0_str)
+  LI(x9, 0x1000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode1:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode1, Sv_H_csr_cg_cp_satp_mode_field_start0_mode1_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x1000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode1:
+  LI(x8, 0x0)
   csrw satp, x8
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode1, Sv_H_csr_cg_cp_satp_mode_field_start8_mode1_str)
+  LI(x9, 0x2000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode2:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode2, Sv_H_csr_cg_cp_satp_mode_field_start0_mode2_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x2000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode2:
+  LI(x8, 0x0)
   csrw satp, x8
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode2, Sv_H_csr_cg_cp_satp_mode_field_start8_mode2_str)
+  LI(x9, 0x3000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode3:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode3, Sv_H_csr_cg_cp_satp_mode_field_start0_mode3_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x3000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode3:
+  LI(x8, 0x0)
   csrw satp, x8
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode3, Sv_H_csr_cg_cp_satp_mode_field_start8_mode3_str)
+  LI(x9, 0x4000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode4:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode4, Sv_H_csr_cg_cp_satp_mode_field_start0_mode4_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x4000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode4:
+  LI(x8, 0x0)
   csrw satp, x8
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode4, Sv_H_csr_cg_cp_satp_mode_field_start8_mode4_str)
+  LI(x9, 0x5000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode5:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode5, Sv_H_csr_cg_cp_satp_mode_field_start0_mode5_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x5000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode5:
+  LI(x8, 0x0)
   csrw satp, x8
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode5, Sv_H_csr_cg_cp_satp_mode_field_start8_mode5_str)
+  LI(x9, 0x6000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode6:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode6, Sv_H_csr_cg_cp_satp_mode_field_start0_mode6_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x6000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode6:
+  LI(x8, 0x0)
   csrw satp, x8
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode6, Sv_H_csr_cg_cp_satp_mode_field_start8_mode6_str)
+  LI(x9, 0x7000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode7:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode7, Sv_H_csr_cg_cp_satp_mode_field_start0_mode7_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x7000000000000000)
-  or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode7:
+  LI(x8, 0x0)
   csrw satp, x8
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode7, Sv_H_csr_cg_cp_satp_mode_field_start8_mode7_str)
+  LI(x9, 0x8000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode8:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode8, Sv_H_csr_cg_cp_satp_mode_field_start0_mode8_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
+  LI(x8, 0x0)
+  csrw satp, x8
   sfence.vma
+  LI(x9, 0x9000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode9:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode9_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x0)
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0xa000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode10:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode10, Sv_H_csr_cg_cp_satp_mode_field_start0_mode10_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x0)
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0xb000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode11:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode11, Sv_H_csr_cg_cp_satp_mode_field_start0_mode11_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x0)
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0xc000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode12:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode12, Sv_H_csr_cg_cp_satp_mode_field_start0_mode12_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x0)
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0xd000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode13:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode13, Sv_H_csr_cg_cp_satp_mode_field_start0_mode13_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x0)
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0xe000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode14:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode14, Sv_H_csr_cg_cp_satp_mode_field_start0_mode14_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x0)
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0xf000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode15:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start0_mode15, Sv_H_csr_cg_cp_satp_mode_field_start0_mode15_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
   LI(x8, 0x8000000000000000)
   or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0x0)
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode0:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode0, Sv_H_csr_cg_cp_satp_mode_field_start8_mode0_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x8000000000000000)
+  or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0x1000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode1:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode1, Sv_H_csr_cg_cp_satp_mode_field_start8_mode1_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x8000000000000000)
+  or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0x2000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode2:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode2, Sv_H_csr_cg_cp_satp_mode_field_start8_mode2_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x8000000000000000)
+  or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0x3000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode3:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode3, Sv_H_csr_cg_cp_satp_mode_field_start8_mode3_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x8000000000000000)
+  or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0x4000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode4:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode4, Sv_H_csr_cg_cp_satp_mode_field_start8_mode4_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x8000000000000000)
+  or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0x5000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode5:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode5, Sv_H_csr_cg_cp_satp_mode_field_start8_mode5_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x8000000000000000)
+  or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0x6000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode6:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode6, Sv_H_csr_cg_cp_satp_mode_field_start8_mode6_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x8000000000000000)
+  or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0x7000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode7:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode7, Sv_H_csr_cg_cp_satp_mode_field_start8_mode7_str)
+  LA(x6, rvtest_Vroot_pg_tbl)
+  srli x6, x6, 12
+  LI(x8, 0x8000000000000000)
+  or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0x8000000000000000)
+  or x9, x9, x6
 Sv_H_csr_cg_cp_satp_mode_field_start8_mode8:
-  csrw satp, x8
+  csrw satp, x9
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode8_str)
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode8_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0x9000000000000000)
+  LI(x8, 0x8000000000000000)
   or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0x9000000000000000)
+  or x9, x9, x6
 Sv_H_csr_cg_cp_satp_mode_field_start8_mode9:
-  csrw satp, x8
+  csrw satp, x9
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode9_str)
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode9_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0xa000000000000000)
+  LI(x8, 0x8000000000000000)
   or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0xa000000000000000)
+  or x9, x9, x6
 Sv_H_csr_cg_cp_satp_mode_field_start8_mode10:
-  csrw satp, x8
+  csrw satp, x9
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode10, Sv_H_csr_cg_cp_satp_mode_field_start8_mode10_str)
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode10, Sv_H_csr_cg_cp_satp_mode_field_start8_mode10_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0xb000000000000000)
+  LI(x8, 0x8000000000000000)
   or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0xb000000000000000)
+  or x9, x9, x6
 Sv_H_csr_cg_cp_satp_mode_field_start8_mode11:
-  csrw satp, x8
+  csrw satp, x9
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode11, Sv_H_csr_cg_cp_satp_mode_field_start8_mode11_str)
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode11, Sv_H_csr_cg_cp_satp_mode_field_start8_mode11_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0xc000000000000000)
+  LI(x8, 0x8000000000000000)
   or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0xc000000000000000)
+  or x9, x9, x6
 Sv_H_csr_cg_cp_satp_mode_field_start8_mode12:
-  csrw satp, x8
+  csrw satp, x9
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode12, Sv_H_csr_cg_cp_satp_mode_field_start8_mode12_str)
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode12, Sv_H_csr_cg_cp_satp_mode_field_start8_mode12_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0xd000000000000000)
+  LI(x8, 0x8000000000000000)
   or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0xd000000000000000)
+  or x9, x9, x6
 Sv_H_csr_cg_cp_satp_mode_field_start8_mode13:
-  csrw satp, x8
+  csrw satp, x9
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode13, Sv_H_csr_cg_cp_satp_mode_field_start8_mode13_str)
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode13, Sv_H_csr_cg_cp_satp_mode_field_start8_mode13_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0xe000000000000000)
+  LI(x8, 0x8000000000000000)
   or x8, x8, x6
+  csrw satp, x8
+  sfence.vma
+  LI(x9, 0xe000000000000000)
+  or x9, x9, x6
 Sv_H_csr_cg_cp_satp_mode_field_start8_mode14:
-  csrw satp, x8
+  csrw satp, x9
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode14, Sv_H_csr_cg_cp_satp_mode_field_start8_mode14_str)
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode14, Sv_H_csr_cg_cp_satp_mode_field_start8_mode14_str)
   LA(x6, rvtest_Vroot_pg_tbl)
   srli x6, x6, 12
-  LI(x15, 0x8000000000000000)
-  or x15, x15, x6
-  csrw satp, x15
-  sfence.vma
-  LI(x8, 0xf000000000000000)
+  LI(x8, 0x8000000000000000)
   or x8, x8, x6
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode15:
   csrw satp, x8
   sfence.vma
-  # Read satp into x8 and check against expected.
-  RVTEST_SIGUPD_CSR_READ(satp, x8, Sv_H_csr_cg_cp_satp_mode_field_start8_mode15, Sv_H_csr_cg_cp_satp_mode_field_start8_mode15_str)
+  LI(x9, 0xf000000000000000)
+  or x9, x9, x6
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode15:
+  csrw satp, x9
+  sfence.vma
+  # Read satp into x9 and check against expected.
+  RVTEST_SIGUPD_CSR_READ(satp, x9, Sv_H_csr_cg_cp_satp_mode_field_start8_mode15, Sv_H_csr_cg_cp_satp_mode_field_start8_mode15_str)
   csrw satp, zero
   sfence.vma
   RVTEST_TSBI_GOTO_SMODE
@@ -1899,102 +1899,102 @@ rvtest_vlvl1_pg_tbl:
 #endif
 
 // Testcase strings
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode0_str: .string "\"test: 615; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode0\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode1_str: .string "\"test: 616; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode1\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode2_str: .string "\"test: 617; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode2\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode3_str: .string "\"test: 618; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode3\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode4_str: .string "\"test: 619; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode4\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode5_str: .string "\"test: 620; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode5\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode6_str: .string "\"test: 621; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode6\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode7_str: .string "\"test: 622; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode7\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode8_str: .string "\"test: 623; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode8\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode9_str: .string "\"test: 624; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode9\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode10_str: .string "\"test: 625; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode10\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode11_str: .string "\"test: 626; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode11\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode12_str: .string "\"test: 627; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode12\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode13_str: .string "\"test: 628; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode13\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode14_str: .string "\"test: 629; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode14\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode15_str: .string "\"test: 630; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode15\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode0_str: .string "\"test: 631; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode0\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode1_str: .string "\"test: 632; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode1\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode2_str: .string "\"test: 633; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode2\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode3_str: .string "\"test: 634; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode3\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode4_str: .string "\"test: 635; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode4\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode5_str: .string "\"test: 636; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode5\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode6_str: .string "\"test: 637; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode6\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode7_str: .string "\"test: 638; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode7\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode8_str: .string "\"test: 639; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode8\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode9_str: .string "\"test: 640; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode9\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode10_str: .string "\"test: 641; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode10\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode11_str: .string "\"test: 642; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode11\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode12_str: .string "\"test: 643; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode12\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode13_str: .string "\"test: 644; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode13\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode14_str: .string "\"test: 645; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode14\""
-Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode15_str: .string "\"test: 646; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode15\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode0_str: .string "\"test: 647; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode0\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode1_str: .string "\"test: 648; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode1\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode2_str: .string "\"test: 649; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode2\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode3_str: .string "\"test: 650; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode3\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode4_str: .string "\"test: 651; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode4\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode5_str: .string "\"test: 652; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode5\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode6_str: .string "\"test: 653; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode6\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode7_str: .string "\"test: 654; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode7\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode8_str: .string "\"test: 655; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode8\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode9_str: .string "\"test: 656; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode9\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode10_str: .string "\"test: 657; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode10\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode11_str: .string "\"test: 658; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode11\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode12_str: .string "\"test: 659; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode12\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode13_str: .string "\"test: 660; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode13\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode14_str: .string "\"test: 661; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode14\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode15_str: .string "\"test: 662; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode15\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode0_str: .string "\"test: 663; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode0\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode1_str: .string "\"test: 664; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode1\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode2_str: .string "\"test: 665; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode2\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode3_str: .string "\"test: 666; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode3\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode4_str: .string "\"test: 667; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode4\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode5_str: .string "\"test: 668; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode5\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode6_str: .string "\"test: 669; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode6\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode7_str: .string "\"test: 670; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode7\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode8_str: .string "\"test: 671; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode8\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode9_str: .string "\"test: 672; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode9\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode10_str: .string "\"test: 673; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode10\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode11_str: .string "\"test: 674; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode11\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode12_str: .string "\"test: 675; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode12\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode13_str: .string "\"test: 676; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode13\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode14_str: .string "\"test: 677; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode14\""
-Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode15_str: .string "\"test: 678; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode15\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode0_str: .string "\"test: 679; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode0\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode1_str: .string "\"test: 680; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode1\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode2_str: .string "\"test: 681; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode2\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode3_str: .string "\"test: 682; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode3\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode4_str: .string "\"test: 683; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode4\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode5_str: .string "\"test: 684; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode5\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode6_str: .string "\"test: 685; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode6\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode7_str: .string "\"test: 686; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode7\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode8_str: .string "\"test: 687; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode8\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode9_str: .string "\"test: 688; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode9\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode10_str: .string "\"test: 689; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode10\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode11_str: .string "\"test: 690; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode11\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode12_str: .string "\"test: 691; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode12\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode13_str: .string "\"test: 692; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode13\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode14_str: .string "\"test: 693; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode14\""
-Sv_H_csr_cg_cp_satp_mode_field_start0_mode15_str: .string "\"test: 694; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode15\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode0_str: .string "\"test: 695; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode0\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode1_str: .string "\"test: 696; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode1\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode2_str: .string "\"test: 697; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode2\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode3_str: .string "\"test: 698; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode3\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode4_str: .string "\"test: 699; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode4\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode5_str: .string "\"test: 700; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode5\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode6_str: .string "\"test: 701; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode6\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode7_str: .string "\"test: 702; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode7\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode8_str: .string "\"test: 703; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode8\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode9_str: .string "\"test: 704; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode9\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode10_str: .string "\"test: 705; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode10\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode11_str: .string "\"test: 706; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode11\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode12_str: .string "\"test: 707; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode12\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode13_str: .string "\"test: 708; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode13\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode14_str: .string "\"test: 709; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode14\""
-Sv_H_csr_cg_cp_satp_mode_field_start8_mode15_str: .string "\"test: 710; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode15\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode0_str: .string "\"test: 617; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode0\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode1_str: .string "\"test: 618; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode1\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode2_str: .string "\"test: 619; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode2\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode3_str: .string "\"test: 620; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode3\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode4_str: .string "\"test: 621; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode4\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode5_str: .string "\"test: 622; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode5\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode6_str: .string "\"test: 623; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode6\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode7_str: .string "\"test: 624; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode7\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode8_str: .string "\"test: 625; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode8\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode9_str: .string "\"test: 626; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode9\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode10_str: .string "\"test: 627; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode10\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode11_str: .string "\"test: 628; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode11\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode12_str: .string "\"test: 629; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode12\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode13_str: .string "\"test: 630; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode13\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode14_str: .string "\"test: 631; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode14\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start0_mode15_str: .string "\"test: 632; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start0_mode15\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode0_str: .string "\"test: 633; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode0\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode1_str: .string "\"test: 634; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode1\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode2_str: .string "\"test: 635; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode2\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode3_str: .string "\"test: 636; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode3\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode4_str: .string "\"test: 637; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode4\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode5_str: .string "\"test: 638; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode5\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode6_str: .string "\"test: 639; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode6\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode7_str: .string "\"test: 640; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode7\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode8_str: .string "\"test: 641; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode8\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode9_str: .string "\"test: 642; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode9\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode10_str: .string "\"test: 643; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode10\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode11_str: .string "\"test: 644; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode11\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode12_str: .string "\"test: 645; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode12\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode13_str: .string "\"test: 646; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode13\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode14_str: .string "\"test: 647; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode14\""
+Sv_H_csr_cg_cp_vsatp_mode_field_start8_mode15_str: .string "\"test: 648; cg: Sv_H_csr_cg; cp: cp_vsatp_mode_field; bin: start8_mode15\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode0_str: .string "\"test: 649; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode0\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode1_str: .string "\"test: 650; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode1\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode2_str: .string "\"test: 651; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode2\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode3_str: .string "\"test: 652; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode3\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode4_str: .string "\"test: 653; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode4\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode5_str: .string "\"test: 654; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode5\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode6_str: .string "\"test: 655; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode6\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode7_str: .string "\"test: 656; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode7\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode8_str: .string "\"test: 657; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode8\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode9_str: .string "\"test: 658; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode9\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode10_str: .string "\"test: 659; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode10\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode11_str: .string "\"test: 660; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode11\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode12_str: .string "\"test: 661; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode12\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode13_str: .string "\"test: 662; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode13\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode14_str: .string "\"test: 663; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode14\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start0_mode15_str: .string "\"test: 664; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start0_mode15\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode0_str: .string "\"test: 665; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode0\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode1_str: .string "\"test: 666; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode1\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode2_str: .string "\"test: 667; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode2\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode3_str: .string "\"test: 668; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode3\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode4_str: .string "\"test: 669; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode4\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode5_str: .string "\"test: 670; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode5\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode6_str: .string "\"test: 671; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode6\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode7_str: .string "\"test: 672; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode7\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode8_str: .string "\"test: 673; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode8\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode9_str: .string "\"test: 674; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode9\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode10_str: .string "\"test: 675; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode10\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode11_str: .string "\"test: 676; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode11\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode12_str: .string "\"test: 677; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode12\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode13_str: .string "\"test: 678; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode13\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode14_str: .string "\"test: 679; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode14\""
+Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode15_str: .string "\"test: 680; cg: Sv_H_csr_cg; cp: cp_hgatp_mode_field; bin: start8_mode15\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode0_str: .string "\"test: 681; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode0\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode1_str: .string "\"test: 682; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode1\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode2_str: .string "\"test: 683; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode2\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode3_str: .string "\"test: 684; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode3\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode4_str: .string "\"test: 685; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode4\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode5_str: .string "\"test: 686; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode5\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode6_str: .string "\"test: 687; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode6\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode7_str: .string "\"test: 688; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode7\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode8_str: .string "\"test: 689; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode8\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode9_str: .string "\"test: 690; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode9\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode10_str: .string "\"test: 691; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode10\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode11_str: .string "\"test: 692; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode11\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode12_str: .string "\"test: 693; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode12\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode13_str: .string "\"test: 694; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode13\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode14_str: .string "\"test: 695; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode14\""
+Sv_H_csr_cg_cp_satp_mode_field_start0_mode15_str: .string "\"test: 696; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start0_mode15\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode0_str: .string "\"test: 697; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode0\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode1_str: .string "\"test: 698; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode1\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode2_str: .string "\"test: 699; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode2\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode3_str: .string "\"test: 700; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode3\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode4_str: .string "\"test: 701; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode4\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode5_str: .string "\"test: 702; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode5\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode6_str: .string "\"test: 703; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode6\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode7_str: .string "\"test: 704; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode7\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode8_str: .string "\"test: 705; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode8\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode9_str: .string "\"test: 706; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode9\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode10_str: .string "\"test: 707; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode10\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode11_str: .string "\"test: 708; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode11\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode12_str: .string "\"test: 709; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode12\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode13_str: .string "\"test: 710; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode13\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode14_str: .string "\"test: 711; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode14\""
+Sv_H_csr_cg_cp_satp_mode_field_start8_mode15_str: .string "\"test: 712; cg: Sv_H_csr_cg; cp: cp_satp_mode_field; bin: start8_mode15\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

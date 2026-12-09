@@ -944,8 +944,7 @@ normative_rule_definitions:
 
   # If Smcdeleg is not implemented, CDE is read-only zero.
   - name: menvcfg_cde_rdonly0
-    coverpoint:
-      ["TODO: check menvcfg.CDE in the Sm walk once Sail supports Smcdeleg"]
+    coverpoint: ["Sm_mcsr_cg/cp_mcsrwalk_masked/menvcfg"]
 
   # The Sstc extension adds the STCE (STimecmp Enable) bit to menvcfg CSR.
   - name: menvcfg_stce_exists
@@ -1329,7 +1328,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Zicntr_csrrs_cg/cp_cntr/csr_time",
-        "Sm_mcsr_cg/{cp_mtime_write, cp_mtime_wraparound, cp_csr_ro}",
+        "Sm_mcsr_cg/{cp_mtime_wraparound, cp_csr_ro}",
+        "Sm_Zicntr_cg/cp_mtime_write",
       ]
 
   # when XLEN=32, the csr:cycleh[], csr:instreth[] and hpmcounternh CSRs are read-only
@@ -1350,7 +1350,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Zicntr_csrrs_cg/cp_cntr/csr_timeh",
-        "Sm_mcsr_cg/{cp_mtimeh_write, cp_csr_ro}",
+        "Sm_mcsr_cg/cp_csr_ro",
+        "Sm_Zicntr_cg/cp_mtimeh_write",
       ]
 
   - name: mcountinhibit_enc_img
@@ -1501,7 +1502,7 @@ normative_rule_definitions:
   # For other traps, mtval is set to zero
   # ECALL and interrupt entries record mtval; cp_trigger leaves it nonzero before each interrupt.
   - name: mtval_other_traps_zero
-    coverpoint: ["Exceptions_Sm_cg/cp_ecall_m", "InterruptsSm_cg/cp_trigger"]
+    coverpoint: ["Exceptions_Sm_cg/cp_ecall_m", "Interrupts_Sm_cg/cp_trigger"]
 
   # must be able to hold all valid virtual addresses and the value zero.
   - name: mtval_vaddr_and_0_sz
@@ -1634,7 +1635,8 @@ normative_rule_definitions:
   # Platforms provide a real-time counter, exposed as a memory-mapped machine-mode read-write
   # register, mtime.
   - name: mtime_acc
-    coverpoint: ["Sm_mcsr_cg/{cp_mtime_write, cp_mtime_wraparound}"]
+    coverpoint:
+      ["Sm_mcsr_cg/cp_mtime_wraparound", "Sm_Zicntr_cg/cp_mtime_write"]
 
   # mtime must increment at constant frequency
   - name: mtime_op
@@ -1656,7 +1658,8 @@ normative_rule_definitions:
   - name: mtime_sz
     coverpoint:
       [
-        "Sm_mcsr_cg/{cp_mtimeh_write, cp_mtimeh_wraparound}",
+        "Sm_mcsr_cg/cp_mtime_wraparound",
+        "Sm_Zicntr_cg/cp_mtimeh_write",
         "TODO: on RV64, check that mtime bits 63:32 are writable",
       ]
 
@@ -1665,7 +1668,8 @@ normative_rule_definitions:
     coverpoint: ["TODO: write and read back all 64 bits of mtimecmp"]
 
   - name: mtime_enc_img
-    coverpoint: ["Sm_mcsr_cg/{cp_mtime_write, cp_mtime_wraparound}"]
+    coverpoint:
+      ["Sm_mcsr_cg/cp_mtime_wraparound", "Sm_Zicntr_cg/cp_mtime_write"]
 
   - name: mtimecmp_enc_img
     coverpoint: ["TODO: write and read back all 64 bits of mtimecmp"]
@@ -1688,7 +1692,7 @@ normative_rule_definitions:
   # When mtime changes, it is guaranteed to be reflected in time and timeh eventually, but not
   # necessarily immediately.
   - name: time_timeh_visibility_mtime
-    coverpoint: ["Sm_mcsr_cg/{cp_mtime_write, cp_mtimeh_write}"]
+    coverpoint: ["Sm_Zicntr_cg/{cp_mtime_write, cp_mtimeh_write}"]
 
   # ECALL and EBREAK cause the receiving privilege mode’s epc register to be set to the address of
   # the ECALL or EBREAK instruction itself, not the address of the following instruction.

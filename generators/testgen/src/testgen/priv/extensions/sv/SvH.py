@@ -1018,9 +1018,7 @@ def _t_implicit(test_data: TestData, test_chunks: list[TestChunk], g: SvMode, vs
 def _t_implicit_mxr(test_data: TestData, test_chunks: list[TestChunk], g: SvMode, vs: SvMode) -> None:
     """sstatus.MXR does not make an execute-only G-stage leaf readable for an implicit VS-stage page-table read.
 
-    MXR applies only to explicit loads (hypervisor.adoc, "readable by explicit loads").  This file is separate from
-    _t_implicit because Sail applies sstatus.MXR to implicit reads, so its expected results do not raise the
-    guest-page fault.
+    MXR applies only to explicit loads (hypervisor.adoc, "readable by explicit loads").
     """
     chunk = begin_chunk(
         test_data,
@@ -1775,8 +1773,7 @@ def _two_stage_tests(test_data: TestData, g: SvMode, vs: SvMode) -> list[TestChu
     for mode in ("VS", "VU"):
         _t_two_stage(test_data, test_chunks, g, vs, mode)
     _t_implicit(test_data, test_chunks, g, vs)
-    # TODO: Uncomment when Sail no longer applies sstatus.MXR to implicit VS-stage page-table reads.
-    # _t_implicit_mxr(test_data, test_chunks, g, vs)
+    _t_implicit_mxr(test_data, test_chunks, g, vs)
     _t_access_fault(test_data, test_chunks, g, vs)
     _t_page_sizes(test_data, test_chunks, g, vs)
     _t_hlv(test_data, test_chunks, g, vs)

@@ -140,11 +140,13 @@ def rule_map(
 
 
 COVERPOINT_DECL = re.compile(r"^\s*(\w+)\s*:\s*(?:coverpoint|cross)\b", re.MULTILINE)
+INCLUDE = re.compile(r'^\s*`include\s+"([^"]+)"', re.MULTILINE)
 
 
 def coverage_names(coverage_dir: Path | None, suite: str) -> set[str] | None:
     """Coverpoint names declared in the suite's coverage file, or, for a test plan named after one
-    covergroup <suite>_<group>_cg of a merged suite, in that covergroup. None if neither exists."""
+    covergroup <suite>_<group>_cg of a merged suite, in that covergroup and the files it includes.
+    None if neither exists."""
     if coverage_dir is None:
         return None
     files = list(coverage_dir.glob(f"{suite}_coverage.svh"))
@@ -155,7 +157,11 @@ def coverage_names(coverage_dir: Path | None, suite: str) -> set[str] | None:
             rf"^\s*covergroup\s+{suite}_cg\b.*?^\s*endgroup\b", f.read_text(encoding="utf-8"), re.MULTILINE | re.DOTALL
         )
         if m:
-            return set(COVERPOINT_DECL.findall(m.group(0)))
+            texts = [
+                m.group(0),
+                *((coverage_dir.parent / inc).read_text(encoding="utf-8") for inc in INCLUDE.findall(m.group(0))),
+            ]
+            return {n for text in texts for n in COVERPOINT_DECL.findall(text)}
     return None
 
 

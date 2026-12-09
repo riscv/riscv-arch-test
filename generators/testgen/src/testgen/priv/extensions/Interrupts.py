@@ -58,11 +58,30 @@ COVERGROUP = SUITE.covergroup
 
 
 def _generate_cp_trigger_s(test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str) -> None:
-    """Raise each interrupt in ``priv`` mode with every bit of sie (and hie) set, for each stvec.MODE and sstatus.SIE.
-
-    With H, raise each VS-level interrupt again with hideleg delegating it to VS-mode, for each vstvec.MODE and
-    vsstatus.SIE.
+    """Raise each S-level interrupt in ``priv`` mode with every bit of sie (and hie) set, for each stvec.MODE and
+    sstatus.SIE.
     """
+    _trigger_s_file(test_data, test_chunks, suite, priv, "", [*supervisor_ints, *reg_ints, *sstc_ints])
+
+
+def _generate_cp_trigger_s_vs(
+    test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str
+) -> None:
+    """Raise each VS-level interrupt in ``priv`` mode with every bit of sie and hie set, for each stvec.MODE and
+    sstatus.SIE, then again with hideleg delegating it to VS-mode, for each vstvec.MODE and vsstatus.SIE.
+    """
+    _trigger_s_file(test_data, test_chunks, suite, priv, "_vs", [*vs_ints])
+
+
+def _trigger_s_file(
+    test_data: TestData,
+    test_chunks: list[TestChunk],
+    suite: InterruptSuite,
+    priv: str,
+    suffix: str,
+    int_types: list[str],
+) -> None:
+    """One cp_trigger test file, trigger_<priv><suffix>, raising each of ``int_types``."""
 
     ######################################
     banner = "cp_trigger / cp_trigger_reg / cp_trigger_sti_sstc"
@@ -71,13 +90,10 @@ def _generate_cp_trigger_s(test_data: TestData, test_chunks: list[TestChunk], su
         f"Trigger each interrupt in {priv} mode with sie=1s (and hie=1s with H) x stvec.MODE=DIRECT/VECTORED"
         " x sstatus.SIE=0/1 (x hideleg=0/1 for the VS-level interrupts)"
     )
-    # The VS-level interrupts are in their own test file
-    groups = {"": [*supervisor_ints, *reg_ints, *sstc_ints], "_vs": [*vs_ints]}
-    for suffix, int_types in groups.items():
-        tc = test_data.new_test_chunk(test_chunks, f"trigger_{priv}{suffix}")
-        tc.section_header = comment_banner(banner, title)
-        for int_type in int_types:
-            _trigger_s_cases(test_data, tc, suite, priv, int_type)
+    tc = test_data.new_test_chunk(test_chunks, f"trigger_{priv}{suffix}")
+    tc.section_header = comment_banner(banner, title)
+    for int_type in int_types:
+        _trigger_s_cases(test_data, tc, suite, priv, int_type)
 
 
 def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, priv: str, int_type: str) -> None:
@@ -145,11 +161,13 @@ _COMMON_GENERATORS = [
     generate_cp_priority_pending,
     generate_cp_priority_enable,
 ]
+# VS-mode and VU-mode require H, so their tests also raise the VS-level interrupts
+_H_GENERATORS = [_generate_cp_trigger_s, _generate_cp_trigger_s_vs, *_COMMON_GENERATORS[1:]]
 
 
 # One generator per test mode and section, each requiring the extensions its section needs, so no test file is
-# compiled away entirely on a target without them.  cp_wfi waits for the Sstc timer, and cp_trigger_vsti_sstc
-# needs H and Sstc.
+# compiled away entirely on a target without them.  cp_wfi waits for the Sstc timer, the VS-level interrupts
+# need H, and cp_trigger_vsti_sstc needs H and Sstc.
 @add_priv_test_generator("Interrupts", required_extensions=["S"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_s(test_data: TestData) -> list[TestChunk]:
     """Interrupts tests that run in S-mode."""
@@ -169,6 +187,12 @@ def make_interrupts_s_vsti_sstc(test_data: TestData) -> list[TestChunk]:
     return emit_interrupts(test_data, SUITE, "S", [generate_cp_trigger_vsti_sstc])
 
 
+@add_priv_test_generator("Interrupts", required_extensions=["H"], extra_defines=["#define BOOT_TO_SMODE"])
+def make_interrupts_s_vs(test_data: TestData) -> list[TestChunk]:
+    """Interrupts VS-level interrupt test that runs in S-mode."""
+    return emit_interrupts(test_data, SUITE, "S", [_generate_cp_trigger_s_vs])
+
+
 @add_priv_test_generator("Interrupts", required_extensions=["S"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_u(test_data: TestData) -> list[TestChunk]:
     """Interrupts tests that run in U-mode."""
@@ -184,9 +208,15 @@ def make_interrupts_u_vsti_sstc(test_data: TestData) -> list[TestChunk]:
 
 
 @add_priv_test_generator("Interrupts", required_extensions=["H"], extra_defines=["#define BOOT_TO_SMODE"])
+def make_interrupts_u_vs(test_data: TestData) -> list[TestChunk]:
+    """Interrupts VS-level interrupt test that runs in U-mode."""
+    return emit_interrupts(test_data, SUITE, "U", [_generate_cp_trigger_s_vs])
+
+
+@add_priv_test_generator("Interrupts", required_extensions=["H"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_vs(test_data: TestData) -> list[TestChunk]:
     """Interrupts tests that run in VS-mode."""
-    generators = _COMMON_GENERATORS + [generate_cp_wfi_timeout]
+    generators = _H_GENERATORS + [generate_cp_wfi_timeout]
     return emit_interrupts(test_data, SUITE, "VS", generators)
 
 
@@ -200,7 +230,7 @@ def make_interrupts_vs_sstc(test_data: TestData) -> list[TestChunk]:
 def make_interrupts_vu(test_data: TestData) -> list[TestChunk]:
     """Interrupts tests that run in VU-mode."""
     # VU-mode WFI never waits: it raises virtual instruction with TW = 0, so only test the timeout.
-    generators = _COMMON_GENERATORS + [generate_cp_wfi_timeout]
+    generators = _H_GENERATORS + [generate_cp_wfi_timeout]
     return emit_interrupts(test_data, SUITE, "VU", generators)
 
 

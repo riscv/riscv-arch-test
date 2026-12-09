@@ -294,7 +294,7 @@ def generate_cp_priority(
     priv: str,
     vary: str,
     *,
-    split_vs: bool = False,
+    vs_pairs: bool | None = None,
 ) -> None:
     """Raise pairs of interrupts so the higher priority one is taken first.
 
@@ -304,7 +304,8 @@ def generate_cp_priority(
     VS-mode, with vsstatus.SIE = 1. HS-mode takes an undelegated member first. A delegated member is taken only
     when the test runs in VS-mode or VU-mode.
 
-    With ``split_vs``, the pairs that include a VS-level interrupt go in their own test file.
+    With ``vs_pairs`` False, only the pairs without a VS-level interrupt are raised. With True, only the pairs
+    with one, in their own test file, so a generator that requires H can raise them.
     """
     ie = suite.ie
     status = suite.status
@@ -312,7 +313,7 @@ def generate_cp_priority(
     ######################################
     coverpoint = f"cp_priority_{csr}"
     ######################################
-    split_name = f"priority_{csr}_{priv}"
+    split_name = f"priority_{csr}_{priv}{'_vs' if vs_pairs else ''}"
     title = (
         f"Priority of pairs of interrupts distinguished by {csr} in {priv} mode that are otherwise enabled and pending"
     )
@@ -333,12 +334,9 @@ def generate_cp_priority(
         if int_bit[int_type] in supervisor_bits:
             delegatable.append(int_type)
     pairs = list(combinations(types, 2))
-    if split_vs:
-        pairs.sort(key=lambda pair: any(int_type in vs_ints for int_type in pair))
+    if vs_pairs is not None:
+        pairs = [pair for pair in pairs if any(int_type in vs_ints for int_type in pair) == vs_pairs]
     for first, second in pairs:
-        if split_vs and tc.split_name == split_name and (first in vs_ints or second in vs_ints):
-            tc = test_data.new_test_chunk(test_chunks, f"{split_name}_vs")
-            tc.section_header = comment_banner(coverpoint, title)
         pair = [first, second]
         # ie: everything is pending and only the pair is enabled; otherwise only the pair is pending
         raised = types if vary == "ie" else pair

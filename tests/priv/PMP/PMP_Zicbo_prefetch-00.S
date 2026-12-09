@@ -65,9 +65,6 @@ RVTEST_BEGIN
 
   RVTEST_PMP_SET_BACKGROUND x4
 
-  LI(t0, MENVCFG_CBZE | MENVCFG_CBCFE | MENVCFG_CBIE_ENABLE)
-  csrrs zero, menvcfg, t0
-
 // PMP configuration 1: L = 1, No permissions, entry 5
   LA(x5, REGIONSTART)
   srl x5, x5, PMP_SHIFT

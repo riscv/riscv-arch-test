@@ -31,7 +31,7 @@ repos:
 
   # Format pyproject.toml files
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: 02ef6d1c28994054a843e58604e1a343faa42987 # frozen: v2.31.2
+    rev: 57a6a0179af6096bc1f791cf92d4b0c3aaa84c41 # frozen: v2.31.3
     hooks:
       - id: pyproject-fmt
         # pyproject-fmt requires Python 3.11+. The CI job for the oldest supported Python pins 3.10.
@@ -65,7 +65,7 @@ repos:
 
   # Ensure uv lock file is up to date
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 81f5f4cd875cc74ecfdfae601ae47d3fd200ad8d # frozen: 0.13.10
+    rev: 0948b7db0bf782a0cf57e1f3ddf12a9a05ef6d40 # frozen: 0.13.12
     hooks:
       - id: uv-lock
 
@@ -121,7 +121,7 @@ repos:
 
   # Validate Renovate configuration
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 3dcc01282f02204ea9423b668e0c3ec439e846b3 # frozen: 44.258.1
+    rev: bc82da43af5a4bdb81e92d717339ea3c34658e30 # frozen: 45.5.1
     hooks:
       - id: renovate-config-validator
 

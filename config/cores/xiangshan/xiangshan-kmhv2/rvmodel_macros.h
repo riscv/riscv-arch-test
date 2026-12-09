@@ -16,10 +16,10 @@
 # 0x4007_0000, the CLINT-style timer at 0x3800_0000 and the PLIC at 0x3C00_0000.
 #   https://github.com/OpenXiangShan/XiangShan/blob/e7bab53e66dfb3c4a1d11cf9519b0396f8576cae/src/test/scala/top/SimMMIO.scala#L44
 #   https://github.com/OpenXiangShan/XiangShan/blob/e7bab53e66dfb3c4a1d11cf9519b0396f8576cae/src/main/scala/system/SoC.scala#L77
-.EQU XS_UART_TX, 0x40600004
-.EQU XS_INTRGEN, 0x40070000
-.EQU XS_CLINT, 0x38000000
-.EQU XS_PLIC, 0x3C000000
+#define XS_UART_TX 0x40600004
+#define XS_INTRGEN 0x40070000
+#define XS_CLINT 0x38000000
+#define XS_PLIC 0x3C000000
 
 ##### STARTUP #####
 

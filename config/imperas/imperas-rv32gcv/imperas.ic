@@ -55,6 +55,8 @@
 --override cpu*/Zcmop=T
 --override cpu*/Smstateen=T
 --override cpu*/Ssstateen=T
+--override cpu*/Smcsrind=T # also gives Sscsrind, since S is implemented
+--override cpu*/Smcdeleg=T
 --override cpu*/Zawrs=T
 --override cpu*/Sscofpmf=T
 

@@ -40,18 +40,12 @@
 # Clear mie so the test starts with every interrupt disabled, as it does on the reference model.
 # The PLIC enable registers have no reset value, so disable the UART source in both hart 0
 # contexts; otherwise a supervisor external interrupt can also raise mip.MEIP.
-# vxrm and vxsat "can have arbitrary values at reset" (V spec) and reset to vcsr = 4 here, while
-# the framework initializes only fcsr, so clear vcsr (with mstatus.VS briefly enabled).
 #define RVMODEL_BOOT \
   csrw mie, zero;                          \
   li t0, PLIC_ENABLE_ADDRESS;              \
   sw zero, 0(t0);                          \
   li t0, PLIC_SENABLE_ADDRESS;             \
-  sw zero, 0(t0);                          \
-  li t0, 0x600;                            \
-  csrs mstatus, t0;                        \
-  csrw 0x00F, zero;         /* vcsr */   \
-  csrc mstatus, t0;
+  sw zero, 0(t0);
 
 ##### TERMINATION #####
 

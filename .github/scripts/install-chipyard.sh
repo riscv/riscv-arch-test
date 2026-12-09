@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026, Harvey Mudd College
-# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# SPDX-License-Identifier: Apache-2.0
 # Build the Chipyard Verilator simulator of one ACT configuration for CI:
 #   rocket  Rocket + Saturn + H (ACTRocketSaturnHConfig)
 #   boom    BOOM v3, 2-wide (ACTMediumBoomV3Config)

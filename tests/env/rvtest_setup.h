@@ -1310,6 +1310,9 @@
       csrw mepc, zero
       csrw mtval, zero
       csrw mcause, zero
+      #ifdef SMCSRIND_SUPPORTED
+        csrw miselect, zero
+      #endif
       #ifdef S_SUPPORTED
         csrw sepc, zero
         csrw stval, zero
@@ -1322,6 +1325,12 @@
           csrw vsepc, zero
           csrw vstval, zero
           csrw vscause, zero
+        #endif
+        #ifdef SSCSRIND_SUPPORTED
+          csrw siselect, zero
+          #ifdef H_SUPPORTED
+            csrw vsiselect, zero
+          #endif
         #endif
       #endif
 
@@ -1811,19 +1820,17 @@
       csrs mstatus, t0 // Set FS to dirty to enable floating-point
       csrw fcsr, zero // Initialize fcsr
     #endif
-    #ifdef ZVL32B_SUPPORTED  // this should be defined if there is any vector support whatsoever
+    #ifdef ZVE32X_SUPPORTED  // every vector extension (Zve*, V) implies Zve32x
       li t0, MSTATUS_VS
       csrs mstatus, t0 // Set VS to dirty to enable vector
       csrr t0, vlenb   // Read VLENB so coverage trace records VLEN/8 (used by vlmax computation)
       csrw vstart, x0  // vstart = 0
       csrw vcsr, x0    // vxrm = 0 (rnu), vxsat = 0: both have arbitrary values at reset
-      #ifdef ZVE32X_SUPPORTED // this should be defined if EEW of 32 is supported
-        .option push
-        .option arch, RVTEST_VEC_INIT_ARCH
-        vsetivli t0, 1, e32, m1, tu, mu // predictable initial state with 1 element, 32-bit EEW, LMUL=1, tail and masked elements undistrubed
-        .option pop
-      #endif // ZVE32X_SUPPORTED
-    #endif // ZVL32B_SUPPORTED
+      .option push
+      .option arch, RVTEST_VEC_INIT_ARCH
+      vsetivli t0, 1, e32, m1, tu, mu // predictable initial state with 1 element, 32-bit EEW, LMUL=1, tail and masked elements undistrubed
+      .option pop
+    #endif // ZVE32X_SUPPORTED
 .endm
 
 /*****************************************************************/

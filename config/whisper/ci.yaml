@@ -16,11 +16,8 @@ exclude_extensions:
   - SdtrigSm_csr_access_global
   - SdtrigSm_tcontrol
   - SdtrigS_csr_access_global
-  # Sail lacks Smaia and Smrnmi, whose CSRs Whisper implements
-  - Ssstrict_Sm_CSR
-  # Sail traps on siselect/stopi accesses that Whisper permits with mstateen0 enabled.
-  # In VS-mode, Whisper raises virtual instruction on the AIA and Sscsrind CSRs (siselect/sireg, stopi,
-  # vsiselect, vstopi, vstopei, hvien), where Sail raises illegal instruction because it lacks them.
+  # Sail lacks the AIA CSRs, so it traps on accesses that Whisper permits with mstateen0 enabled:
+  # siselect/stopi from S-mode, and stopi (vstopi) and, on RV32, sieh and siph from VS-mode.
   - Ssstrict_S_CSR
   - Ssstrict_H_vs_CSR
 install_script: ".github/scripts/install-whisper.sh"

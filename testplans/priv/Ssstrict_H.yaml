@@ -4,12 +4,15 @@ description: |
   The Ssstrict_S CSR and instruction sweeps are exercised in VS-mode and the Ssstrict_U sweeps in VU-mode.  The suite boots
   to HS-mode, enters VS-mode or VU-mode at the start of each block of tests and returns to HS-mode at its end.  Boot
   delegates illegal-instruction and virtual-instruction exceptions to HS-mode and leaves hedeleg = 0, so the HS-mode
-  fast trap handler records cause, epc and tval for every trap.  vsatp and hgatp stay Bare.
+  fast trap handler records cause, epc and tval for every trap.  vsatp and hgatp stay Bare.  The handler records a
+  virtual-instruction trap as illegal instruction, so either cause passes: an encoding or CSR the hart does not implement
+  raises illegal instruction, one it implements but forbids when V=1 raises virtual instruction, and the test does not
+  know which the hart implements.  The H suite checks which of the two the standard encodings raise.
 coverpoints:
   - name: cp_csrr
     goal: CSR Accesses
     description: Read the Ssstrict_S CSRs from VS-mode and the Ssstrict_U CSRs from VU-mode (CSRR with rd≠x0), with the same skips.
-    expectation: S CSR numbers reach the VS replicas from VS-mode.  Hypervisor and VS CSRs raise virtual-instruction from VS-mode.  CSRs that do not exist raise illegal-instruction.  From VU-mode, user CSRs behave as from U-mode.
+    expectation: S CSR numbers reach the VS replicas from VS-mode.  Hypervisor and VS CSRs, and CSRs that do not exist, raise illegal-instruction or virtual-instruction from VS-mode.  From VU-mode, user CSRs behave as from U-mode.
     bins: One bin per swept CSR in Ssstrict_H_vscsr_cg (VS-mode) and Ssstrict_H_vucsr_cg (VU-mode)
     notes: satp is skipped because a write to vsatp could turn on VS-stage translation.
   - name: cp_csrw_edges
@@ -25,10 +28,10 @@ coverpoints:
   - name: cp_illegal_instruction
     goal: Illegal Uncompressed Instructions
     description: Same encoding sweep as Ssstrict_S, including the upper-register and vector encodings, from VS-mode and from VU-mode.
-    expectation: Reserved encodings raise illegal-instruction.  HS-qualified instructions that V=1 prevents, such as hfence.vvma and hfence.gvma, raise virtual-instruction.
+    expectation: Reserved encodings, and HS-qualified instructions that V=1 prevents, such as hfence.vvma and hfence.gvma, raise illegal-instruction or virtual-instruction.
     bins: Same as Ssstrict_S cp_illegal_instruction, crossed with VS-mode and VU-mode (Ssstrict_H_instr_cg)
   - name: cp_illegal_compressed_instruction
     goal: Illegal Compressed Instructions
     description: Same compressed quadrant sweep (00/01/10) as Ssstrict_S, including the separately swept reserved code points, from VS-mode and from VU-mode.
-    expectation: Each reserved encoding raises illegal-instruction.
+    expectation: Each reserved encoding raises illegal-instruction or virtual-instruction.
     bins: Same as Ssstrict_S cp_illegal_compressed_instruction, crossed with VS-mode and VU-mode (Ssstrict_H_comp_instr_cg)

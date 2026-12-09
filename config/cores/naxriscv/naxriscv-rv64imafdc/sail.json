@@ -2,10 +2,14 @@
 // SpinalHDL/NaxRiscv commit 9f452d50560d02fb391bc8039f5453c54e0911af. Must agree with
 // naxriscv-rv64imafdc.yaml.
 {
-  "$schema": "https://github.com/riscv/sail-riscv/releases/download/0.16/sail_riscv_config_schema.json",
+  "$schema": "https://github.com/riscv/sail-riscv/releases/download/0.17.1/sail_riscv_config_schema.json",
   "base": {
     "xlen": 64,
     "E": false,
+    "misa": {
+      "implemented": true,
+      "has_non_standard_extensions": false
+    },
     "writable_fiom": true,
     "writable_hpm_counters": {
       "len": 32,
@@ -71,7 +75,8 @@
       "delegatable_bits": {
         "len": "xlen",
         "value": "0x222"
-      }
+      },
+      "read_only_one_bits": { "len": "xlen", "value": "0x0" }
     },
     "xtval_nonzero": {
       "illegal_instruction": true,
@@ -100,7 +105,15 @@
       "pmpcfg_write_only": "PMP_ClearPermissions",
       "xenvcfg_cbie": "Xenvcfg_ClearPermissions",
       "xtvec_mode": "Xtvec_Ignore",
+      // An mstatus.MPP write of 2 keeps the previous value (misc/PrivilegedPlugin.scala, the MPP switch has no case for 2).
+      "illegal_privilege": "IllegalPriv_Ignore",
       "rv32zdinx_odd_register": "Zdinx_Illegal"
+    },
+    // No Zicbom: CBIE is read-only zero, and these encodings are not used.
+    "envcfg": {
+      "menvcfg_legal_cbie": "CBIE_AllowFlushAndInval",
+      "senvcfg_legal_cbie": "CBIE_AllowFlushAndInval",
+      "henvcfg_legal_cbie": "CBIE_AllowFlushAndInval"
     },
     "mstatus": {
       "fs_legal_states": "ExtContext_FourState",
@@ -236,7 +249,8 @@
     "reservation": {
       "reservation_set_size_exp": 3,
       "require_exact_reservation_addr": true,
-      "invalidate_on_same_hart_store": false
+      "invalidate_on_same_hart_store": false,
+      "invalidate_on_xret": false
     },
     "interrupts": {
       "machine": {
@@ -335,6 +349,7 @@
       "supported": false,
       "mutable_misa": false,
       "geilen": 63,
+      "hedeleg_zero_writable": true,
       "implicit_vs_pte_access_sets_gstage_d": false,
       "transformed_instruction": {
         "load_address_misaligned": true,
@@ -583,53 +598,89 @@
     "Ssccptr": {
       "supported": false
     },
+    "Shlcofideleg": { "supported": false },
+    "Smcdeleg": { "supported": false },
+    "Ssccfg": { "supported": false },
+    "Sscsrind": {
+      "supported": false,
+      // Number of writable siselect and vsiselect bits, at least 12, maximum XLEN.
+      "siselectlen": 12
+    },
+    "Smcsrind": {
+      "supported": false,
+      // Number of writable miselect bits, maximum XLEN.
+      "miselectlen": 12
+    },
     "Sdtrig": {
       "supported": false,
-      "num_triggers": 16,
-      "breakpoint_reentrancy": "Use_interrupt_enables",
-      "mcontext": {
-        "supported": false
-      },
+      // The number of supported triggers.  This has to be
+      // non-negative, and greater than 0 if Sdtrig is supported.  The
+      // model does not support more than 128 triggers.
+      // Each index in the `"tselects"` field in each trigger in `"triggers"`
+      // needs to range from 0 to `num_triggers - 1` inclusive.
+      "num_triggers": 0,
+      // `breakpoint_reentrancy` must be one of the below strings:
+      // . `Use_tcontrol`: use the `mte` and `mpte` bits in the `tcontrol` CSR (requires tcontrol.supported to be set to true.)
+      // . `Use_interrupt_enables`: use `mstatus.MIE` and the `SIE` bits in `sstatus` and `vsstatus`
+      // . `No_reentrancy_support`: no specific support for reentrancy
+      "breakpoint_reentrancy": "No_reentrancy_support",
+      // CSRs
+      "tcontrol": { "supported": false },
+      "mcontext": { "supported": false },
       "hcontext": {
-        "supported": false
+        "supported": false,
+        // The implemented width in bits, upto a max of 14. A valid
+        // value must be provided in this range even if `hcontext` is
+        // not supported.
+        "width": 14
       },
       "scontext": {
-        "supported": false
-      },
-      "icount": {
         "supported": false,
-        "count_hardwired_one": false,
-        "self_write_sets_pending": true
+        // The implemented width in bits, upto a max of 32. A valid
+        // value must be provided in this range even if `scontext` is
+        // not supported.
+        "width": 32
       },
-      "etrigger": {
-        "supported": false,
-        "supported_exceptions": {
-          "len": "xlen",
-          "value": "0x0000_0000_00fd_bfff"
-        }
-      },
-      "itrigger": {
-        "supported": false,
-        "supported_interrupts": {
-          "len": "xlen",
-          "value": "0x0000_0000_0000_3eee"
-        }
-      },
+      // Triggers: This is specified as a list of trigger objects
+      // (i.e. JSON dicts), with each object describing an implemented
+      // trigger variant.  There can be multiple objects per trigger type
+      // (e.g. there could be two `"mcontrol6"` objects, if one
+      // implemented variant uses `textra` and the other does not:
+      // these would use different values for their `"textra_cfg"`
+      // field, with the first using a `"Some"` object and the other
+      // using a `"None"`).  These trigger objects are named by the
+      // trigger type, e.g. `icount` triggers are defined with
+      // `"icount"` objects.  The `"tselects"` field of each trigger
+      // object specifies the `tselect` indices at which its
+      // implemented trigger variant can be accessed.
+      //
+      // These trigger objects need to have the following properties:
+      // - The indices in each `"tselects"` should not have
+      //   duplicates, and should be within range (see `"num_triggers"`
+      //   above).
+      //
+      // - No `tselect` index should have more than one trigger object
+      //  of the same base trigger type (e.g. there cannot be two or
+      //  more `"icount"` objects specifying the index 2 in their
+      //  `"tselects"`).
+      //
+      // - Each index from 0 to `num_triggers - 1` should appear in
+      //   at least one a trigger object.
+      "triggers": [],
       "mcontrol6": {
-        "supported": false,
-        "maskmax6": 63,
-        "address_select_matches_all_addresses": true,
+        // Maximum length of a chain. This cannot exceed the number of
+        // triggers.  A value of 0 implies chains are not supported.
+        // This is ignored if no `mcontrol6` triggers are specified.
         "max_chain_length": 4
       },
       "textra": {
-        "mhselect": {
-          "mcontext_match": true,
-          "vmid_match": true
-        },
-        "sselect": {
-          "scontext_match": true,
-          "asid_match": true
-        },
+        // This must be true if any of the triggers has a "Some"
+        // object for its `"textra_cfg"`.  Otherwise, the other
+        // settings are ignored.
+        "supported": false,
+        // The number of implemented `mhvalue` and `svalue` bits. Bits
+        // above these are read only zero. At most 6 and 16 on RV32,
+        // 13 and 32 on RV64.
         "mhvalue_len": 13,
         "svalue_len": 32
       }
@@ -744,6 +795,7 @@
         "CONTEXT": "CSRBit_Writable",
         "P1P13": "CSRBit_ReadOnlyZero",
         "SRMCFG": "CSRBit_Writable",
+        "CSRIND": "CSRBit_ReadOnlyZero",
         "FCSR": "CSRBit_ReadOnlyZero",
         "C": "CSRBit_ReadOnlyZero"
       },
@@ -758,6 +810,7 @@
       },
       "hstateen0": {
         "ENVCFG": "CSRBit_Writable",
+        "CSRIND": "CSRBit_ReadOnlyZero",
         "CONTEXT": "CSRBit_Writable",
         "FCSR": "CSRBit_ReadOnlyZero",
         "C": "CSRBit_ReadOnlyZero"
@@ -773,7 +826,9 @@
       "mcid_length": 12
     },
     "Svpbmt": {
-      "supported": false
+      "supported": false,
+      "nc_overrides": { "None": null },
+      "io_overrides": { "None": null }
     },
     "Svvptc": {
       "supported": false

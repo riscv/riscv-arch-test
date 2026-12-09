@@ -250,8 +250,8 @@ exclude_extensions:
   - Svnapot_H_sv39x4_napot
   # A VS-level interrupt delegated to VS-mode by hideleg is taken in HS-mode (SIE = 1) and U-mode while V = 0
   # (https://github.com/bsc-loca/sargantana/issues/122)
-  - Interrupts_trigger_S
-  - Interrupts_trigger_U
+  - Interrupts_trigger_S_vs
+  - Interrupts_trigger_U_vs
   - Interrupts_trigger_vsti_sstc_U
   # An interrupt taken from VS or VU sets hstatus.GVA or mstatus.GVA = 1 (https://github.com/bsc-loca/sargantana/issues/119)
   - Interrupts_trigger_vsti_sstc_VS

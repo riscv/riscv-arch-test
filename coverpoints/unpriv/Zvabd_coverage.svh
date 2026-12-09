@@ -4573,30 +4573,26 @@ function void zvabd_sample(int hart, int issue, ins_t ins);
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
+`ifdef ZVE64X_SUPPORTED
         "vabd.vv"     : begin
-            Zvabd_vabd_vv_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvabdZve64x_vabd_vv_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vabd.vx"     : begin
-            Zvabd_vabd_vx_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvabdZve64x_vabd_vx_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vabdu.vv"     : begin
-            Zvabd_vabdu_vv_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvabdZve64x_vabdu_vv_sew64_cg.sample(ins);
-`endif
         end
-        "vabdu.vx"     : begin
-            Zvabd_vabdu_vx_sew64_cg.sample(ins);
+`endif
 `ifdef ZVE64X_SUPPORTED
+        "vabdu.vx"     : begin
             ZvabdZve64x_vabdu_vx_sew64_cg.sample(ins);
-`endif
         end
+`endif
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end

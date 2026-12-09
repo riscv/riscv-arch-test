@@ -17,7 +17,7 @@ inputs:
   sail-version:
     description: Sail RISC-V version
     required: false
-    default: "0.16"
+    default: "0.17.1"
   riscv-toolchain-version:
     description: RISC-V GCC toolchain version
     required: false
@@ -25,7 +25,7 @@ inputs:
   llvm-version:
     description: LLVM version
     required: false
-    default: "23.1.5"
+    default: "23.1.7"
 
 runs:
   using: composite

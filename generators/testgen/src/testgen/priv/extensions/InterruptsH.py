@@ -13,16 +13,13 @@ Delegation of the VS-level interrupts to VS-mode is covered by the trigger and p
 InterruptsCommon.py).  The tests here check the hip, hie, vsip and vsie aliases and what VS-mode sees in sip.
 """
 
+from itertools import product
+
 from testgen.asm.helpers import comment_banner, write_sigupd
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.Interrupts import COVERGROUP as _CG
 from testgen.priv.registry import add_priv_test_generator
-
-
-def _vs(combo: int) -> int:
-    """VS-level interrupt bits selected by a 3-bit combination: bit 0 VSSI, bit 1 VSTI, bit 2 VSEI."""
-    return sum(1 << (4 * i + 2) for i in range(3) if combo >> i & 1)
 
 
 def _hcsr_tests(test_data: TestData) -> list[str]:
@@ -75,8 +72,8 @@ def _hcsr_tests(test_data: TestData) -> list[str]:
             "#endif",
         ]
     )
-    for combo in range(8):
-        deleg = _vs(combo)
+    # Every subset of the VS-level interrupts VSEI, VSTI and VSSI
+    for deleg in (sum(bits) for bits in product((0, 0x400), (0, 0x40), (0, 0x4))):
         lines.extend(
             [
                 f"LI(x{tmp_reg}, {deleg:#x})",
@@ -128,7 +125,7 @@ def _sip_vs_tests(test_data: TestData) -> list[str]:
             "cp_sip_vs",
             "With sie = 0, sip.SSIP = 1 (pending in HS-mode, not enabled), hideleg = hie = 0x444 and hvip.VSSIP = 0/1,\n"
             "enter VS-mode with vsstatus.SIE = 0 and read sip.  sip.SSIP reads hvip.VSSIP, never the HS-level SSIP.\n"
-            "With vsstatus.SIE = 1, VS-mode would take VSSI and clear it first (cp_trigger_tsbi)",
+            "With vsstatus.SIE = 1, VS-mode would take VSSI and clear it first (cp_trigger_tsbi_vs)",
         ),
         "#ifdef UDB_SSI_INTR_IMPL",
         "csrw sie, zero",
@@ -165,11 +162,7 @@ def _sip_vs_tests(test_data: TestData) -> list[str]:
     return lines
 
 
-@add_priv_test_generator(
-    "Interrupts",
-    required_extensions=["H"],
-    extra_defines=["#define BOOT_TO_SMODE"],
-)
+@add_priv_test_generator("Interrupts", required_extensions=["H"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_h(test_data: TestData) -> list[TestChunk]:
     """Interrupts tests of the hypervisor interrupt CSR aliases and of sip in VS-mode."""
     test_chunks: list[TestChunk] = []

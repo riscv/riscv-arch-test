@@ -62,15 +62,14 @@ def _mcsr_tests(test_data: TestData) -> list[str]:
 
 
 def _priority_level_tests(test_data: TestData, mode: str) -> list[str]:
-    """Enter VS or VU mode with interrupts pending for two or three of M-mode (MSI), HS-mode (SSI, delegated by
+    """Enter VS-mode or VU-mode with interrupts pending for two or three of M-mode (MSI), HS-mode (SSI, delegated by
     mideleg) and VS-mode (VSSI, delegated by hideleg).  They are taken in the order M, HS, VS."""
     coverpoint = "cp_priority_levels"
     tmp_reg = test_data.int_regs.get_register()
-    levels = {
-        "m": ("MSI", "MSW", "UDB_MSI_INTR_IMPL"),
-        "hs": ("SSI", "SSW", "UDB_SSI_INTR_IMPL"),
-        "vs": ("VSSI", "VSSW", None),
-    }
+    # The software interrupt for each level, as named in RVTEST_SET/CLR_<macro>_INT_M
+    macros = {"m": "MSW", "hs": "SSW", "vs": "VSSW"}
+    # VSSI is always implemented with H
+    impl_guards = {"m": "UDB_MSI_INTR_IMPL", "hs": "UDB_SSI_INTR_IMPL"}
     lines = [
         comment_banner(
             coverpoint,
@@ -87,33 +86,36 @@ def _priority_level_tests(test_data: TestData, mode: str) -> list[str]:
         f"csrs vsstatus, x{tmp_reg}",
     ]
     for combo in (("m", "hs"), ("m", "vs"), ("hs", "vs"), ("m", "hs", "vs")):
-        guards = [levels[level][2] for level in combo if levels[level][2]]
+        guards = [impl_guards[level] for level in combo if level in impl_guards]
         lines.extend(
             [
                 *[f"#ifdef {guard}" for guard in guards],
                 f"LI(x{tmp_reg}, MIP_MSIP | MIP_SSIP | MIP_VSSIP)",
                 f"csrw mie, x{tmp_reg}",
-                *[f"RVTEST_SET_{levels[level][1]}_INT_M" for level in combo],
+                *[f"RVTEST_SET_{macros[level]}_INT_M" for level in combo],
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg})",
                 test_data.add_testcase("_".join([mode.lower(), *combo]), coverpoint, _CG),
                 f"RVTEST_TSBI_GOTO_{mode}MODE",
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg})",
                 "RVTEST_TSBI_GOTO_MMODE",
-                *[f"RVTEST_CLR_{levels[level][1]}_INT_M" for level in combo],
+                *[f"RVTEST_CLR_{macros[level]}_INT_M" for level in combo],
                 "csrw mie, zero",
                 *[f"#endif // {guard}" for guard in reversed(guards)],
             ]
         )
-    lines.extend(["csrw mideleg, zero", "csrw hideleg, zero"])
+    lines.extend(
+        [
+            "csrw mideleg, zero",
+            "csrw hideleg, zero",
+            f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
+            f"csrc vsstatus, x{tmp_reg}",
+        ]
+    )
     test_data.int_regs.return_register(tmp_reg)
     return lines
 
 
-@add_priv_test_generator(
-    "Interrupts",
-    required_extensions=["Sm", "H"],
-    extra_defines=["#define BOOT_TO_MMODE"],
-)
+@add_priv_test_generator("Interrupts", required_extensions=["Sm", "H"], extra_defines=["#define BOOT_TO_MMODE"])
 def make_interrupts_sm_h(test_data: TestData) -> list[TestChunk]:
     """Interrupts_Sm tests of the hypervisor interrupt CSRs from M-mode and of interrupt levels in VS and VU modes."""
     test_chunks: list[TestChunk] = []

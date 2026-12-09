@@ -26,11 +26,6 @@ from testgen.priv.registry import add_priv_test_generator
 _HIDELEG = (("none", 0), ("vs", 0x444))
 
 
-def _vs(combo: int) -> int:
-    """VS-level interrupt bits selected by a 3-bit combination: bit 0 VSSI, bit 1 VSTI, bit 2 VSEI."""
-    return sum(1 << (4 * i + 2) for i in range(3) if combo >> i & 1)
-
-
 def _hcsr_tests(test_data: TestData) -> list[str]:
     """hip, hie, vsip and vsie as views of mip, mie, hvip and each other."""
     tmp_reg = test_data.int_regs.get_register()
@@ -70,8 +65,8 @@ def _hcsr_tests(test_data: TestData) -> list[str]:
             "#endif",
         ]
     )
-    for combo in range(8):
-        deleg = _vs(combo)
+    # Every subset of the VS-level interrupts VSEI, VSTI and VSSI
+    for deleg in (sum(bits) for bits in product((0, 0x400), (0, 0x40), (0, 0x4))):
         lines.extend(
             [
                 f"LI(x{tmp_reg}, {deleg:#x})",
@@ -205,11 +200,7 @@ def _alias_vs_tests(test_data: TestData) -> list[str]:
     ]
 
 
-@add_priv_test_generator(
-    "Interrupts",
-    required_extensions=["H"],
-    extra_defines=["#define BOOT_TO_SMODE"],
-)
+@add_priv_test_generator("Interrupts", required_extensions=["H"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_h(test_data: TestData) -> list[TestChunk]:
     """Interrupts tests of the hypervisor interrupt CSR aliases and of sip in VS-mode."""
     test_chunks: list[TestChunk] = []

@@ -8,16 +8,17 @@
 
 """Interrupts guest external interrupt test generator.
 
-hgeip is read-only, so only the platform can raise a guest external interrupt, through the RVMODEL_SET/CLR_GUEST_EXT_INT
-hooks that a DUT with H and GEILEN > 0 (RVTEST_SGEI_INTR_IMPL) must define; the tests call them through
-RVTEST_SET/CLR_GUEST_EXT_INT_M/_S.  Every test here uses those hooks, so they are kept in their own groups and
-produce no testcases when GEILEN = 0.
+hgeip is read-only, so only the platform can raise a guest external interrupt.  A DUT with H and GEILEN > 0
+(RVTEST_SGEI_INTR_IMPL) must define the RVMODEL_SET/CLR_GUEST_EXT_INT hooks for this.  Every test here uses these
+hooks, so the tests are in their own groups, which have no testcases when GEILEN = 0.
 
 Interrupts_Sgei boots to HS-mode.  Its trigger file takes SGEI from HS, U, VS and VU modes; its hs file covers hgeip
 and hgeie, hip.SGEIP, hstatus.VGEIN and the SGEI priority.  Interrupts_SgeiSm boots to M-mode with mideleg = 0 and
 takes SGEI from every mode: SGEI still goes to HS-mode because mideleg[12] is read-only one.  The hooks may reach
 IMSIC state below M-mode (vstopei, vsiselect and vsireg); boot sets mstateen0.IMSIC, AIA and CSRIND for them.
 """
+
+from itertools import product
 
 from testgen.asm.helpers import comment_banner, write_sigupd
 from testgen.data.state import TestData
@@ -28,13 +29,13 @@ from testgen.priv.registry import add_priv_test_generator
 _CG = "Interrupts_Sgei_cg"
 _CG_SM = "Interrupts_SgeiSm_cg"
 
-# S-level interrupts that preempt SGEI, raised by RVTEST_SET_<macro>_INT_S
-S_INTS = ["SEI", "STI", "SSI"]
+# S-level interrupts that have priority over SGEI
+_S_INTS = ["SEI", "STI", "SSI"]
 
 
 def _gei(op: str, gei: int, tmp_reg: int, mode: str = "S") -> list[str]:
-    """Raise (SET) or clear (CLR) guest external interrupt gei through the platform from mode M or S, and wait for
-    hgeip."""
+    """Raise (op = SET) or clear (op = CLR) guest external interrupt gei from M-mode or S-mode, and wait for hgeip
+    to change."""
     return [f"RVTEST_{op}_GUEST_EXT_INT_{mode}({gei})", f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg})"]
 
 
@@ -54,47 +55,45 @@ def _trigger_tests(test_data: TestData) -> list[str]:
         f"LI(x{tmp_reg}, 2)",
         f"csrw hgeie, x{tmp_reg}",
     ]
-    for sie in (0, 1):
-        for ie in (0, 1):
-            lines.extend(
-                [
-                    f"csr{'s' if sie else 'c'}i sstatus, SSTATUS_SIE",
-                    *_gei("SET", 1, tmp_reg),
-                    f"LI(x{tmp_reg}, {'MIP_SGEIP' if ie else 0})",
-                    test_data.add_testcase(f"sie{sie}_sgeie{ie}", "cp_trigger_sgei", _CG),
-                    f"csrw hie, x{tmp_reg}",
-                    f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg})",
-                    "csrci sstatus, SSTATUS_SIE",
-                    f"csrr x{tmp_reg}, hip",
-                    write_sigupd(tmp_reg, test_data),
-                    *_gei("CLR", 1, tmp_reg),
-                    "csrw hie, zero",
-                ]
-            )
+    for sie, ie in product((0, 1), (0, 1)):
+        lines.extend(
+            [
+                f"csr{'s' if sie else 'c'}i sstatus, SSTATUS_SIE",
+                *_gei("SET", 1, tmp_reg),
+                f"LI(x{tmp_reg}, {'MIP_SGEIP' if ie else 0})",
+                test_data.add_testcase(f"sie{sie}_sgeie{ie}", "cp_trigger_sgei", _CG),
+                f"csrw hie, x{tmp_reg}",
+                f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg})",
+                "csrci sstatus, SSTATUS_SIE",
+                f"csrr x{tmp_reg}, hip",
+                write_sigupd(tmp_reg, test_data),
+                *_gei("CLR", 1, tmp_reg),
+                "csrw hie, zero",
+            ]
+        )
     lines.append(
         comment_banner(
             "cp_trigger_sgei_lower",
             "With guest external interrupt 1 pending and enabled in hgeie, sstatus.SIE = 0 and hie.SGEIE = 0/1,\n"
-            "enter U, VS or VU mode.  HS-mode takes cause 12 on the mret into the mode when SGEIE = 1",
+            "enter U-mode, VS-mode or VU-mode.  HS-mode takes cause 12 on the mret into the mode when SGEIE = 1",
         )
     )
-    for mode in lower_modes[1:]:
-        for ie in (0, 1):
-            lines.extend(
-                [
-                    f"LI(x{tmp_reg}, {'MIP_SGEIP' if ie else 0})",
-                    f"csrw hie, x{tmp_reg}",
-                    *_gei("SET", 1, tmp_reg),
-                    test_data.add_testcase(f"{mode.lower()}_sgeie{ie}", "cp_trigger_sgei_lower", _CG),
-                    f"RVTEST_TSBI_GOTO_{mode}MODE",
-                    f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg})",
-                    "RVTEST_TSBI_GOTO_SMODE",
-                    f"csrr x{tmp_reg}, hip",
-                    write_sigupd(tmp_reg, test_data),
-                    *_gei("CLR", 1, tmp_reg),
-                    "csrw hie, zero",
-                ]
-            )
+    for mode, ie in product(lower_modes[1:], (0, 1)):
+        lines.extend(
+            [
+                f"LI(x{tmp_reg}, {'MIP_SGEIP' if ie else 0})",
+                f"csrw hie, x{tmp_reg}",
+                *_gei("SET", 1, tmp_reg),
+                test_data.add_testcase(f"{mode.lower()}_sgeie{ie}", "cp_trigger_sgei_lower", _CG),
+                f"RVTEST_TSBI_GOTO_{mode}MODE",
+                f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg})",
+                "RVTEST_TSBI_GOTO_SMODE",
+                f"csrr x{tmp_reg}, hip",
+                write_sigupd(tmp_reg, test_data),
+                *_gei("CLR", 1, tmp_reg),
+                "csrw hie, zero",
+            ]
+        )
     lines.extend(["csrw hgeie, zero", "#endif // RVTEST_SGEI_INTR_IMPL"])
     test_data.int_regs.return_register(tmp_reg)
     return lines
@@ -109,7 +108,8 @@ def _trigger_sm_tests(test_data: TestData) -> list[str]:
         comment_banner(
             "cp_trigger_sgei",
             "With mideleg = 0 and guest external interrupt 1 pending and enabled in hgeie, set mstatus.SIE = 0/1 and\n"
-            "hie.SGEIE = 0/1, then read mip in M-mode with mstatus.MIE = 0/1 or enter HS, U, VS or VU mode",
+            "hie.SGEIE = 0/1, then read mip in M-mode with mstatus.MIE = 0/1 or enter HS-mode, U-mode, VS-mode or\n"
+            "VU-mode",
         ),
         "csrw mideleg, zero",
         "csrw hideleg, zero",
@@ -117,43 +117,41 @@ def _trigger_sm_tests(test_data: TestData) -> list[str]:
         f"LI(x{tmp_reg}, 2)",
         f"csrw hgeie, x{tmp_reg}",
     ]
-    for mode in ("M", *lower_modes):
-        # mstatus.MIE matters only in M-mode; the mret into another mode replaces it with MPIE
-        for mie in (0, 1) if mode == "M" else (0,):
-            for sie in (0, 1):
-                for ie in (0, 1):
-                    mie_name = f"_mie{mie}" if mode == "M" else ""
-                    bin_name = f"{mode.lower()}{mie_name}_sie{sie}_sgeie{ie}"
-                    if mode == "M":
-                        body = [
-                            f"LI(x{tmp_reg}, MIP_HS_MASK)",
-                            test_data.add_testcase(bin_name, "cp_trigger_sgei", _CG_SM),
-                            f"csrr x{check_reg}, mip",
-                            f"and x{check_reg}, x{check_reg}, x{tmp_reg}",
-                            write_sigupd(check_reg, test_data),
-                        ]
-                    else:
-                        body = [
-                            test_data.add_testcase(bin_name, "cp_trigger_sgei", _CG_SM),
-                            f"RVTEST_TSBI_GOTO_{mode}MODE",
-                            f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg})",
-                            "RVTEST_TSBI_GOTO_MMODE",
-                            f"csrr x{check_reg}, hip",
-                            write_sigupd(check_reg, test_data),
-                        ]
-                    lines.extend(
-                        [
-                            f"LI(x{tmp_reg}, {'MIP_SGEIP' if ie else 0})",
-                            f"csrw hie, x{tmp_reg}",
-                            f"csr{'s' if sie else 'c'}i mstatus, MSTATUS_SIE",
-                            *_gei("SET", 1, tmp_reg, "M"),
-                            f"csr{'s' if mie else 'c'}i mstatus, MSTATUS_MIE",
-                            *body,
-                            "csrci mstatus, MSTATUS_MIE",
-                            *_gei("CLR", 1, tmp_reg, "M"),
-                            "csrw hie, zero",
-                        ]
-                    )
+    # mstatus.MIE matters only in M-mode. The mret into another mode replaces it with MPIE.
+    mode_mies = [("M", 0), ("M", 1), *[(mode, 0) for mode in lower_modes]]
+    for (mode, mie), sie, ie in product(mode_mies, (0, 1), (0, 1)):
+        mie_name = f"_mie{mie}" if mode == "M" else ""
+        bin_name = f"{mode.lower()}{mie_name}_sie{sie}_sgeie{ie}"
+        if mode == "M":
+            body = [
+                f"LI(x{tmp_reg}, MIP_HS_MASK)",
+                test_data.add_testcase(bin_name, "cp_trigger_sgei", _CG_SM),
+                f"csrr x{check_reg}, mip",
+                f"and x{check_reg}, x{check_reg}, x{tmp_reg}",
+                write_sigupd(check_reg, test_data),
+            ]
+        else:
+            body = [
+                test_data.add_testcase(bin_name, "cp_trigger_sgei", _CG_SM),
+                f"RVTEST_TSBI_GOTO_{mode}MODE",
+                f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg})",
+                "RVTEST_TSBI_GOTO_MMODE",
+                f"csrr x{check_reg}, hip",
+                write_sigupd(check_reg, test_data),
+            ]
+        lines.extend(
+            [
+                f"LI(x{tmp_reg}, {'MIP_SGEIP' if ie else 0})",
+                f"csrw hie, x{tmp_reg}",
+                f"csr{'s' if sie else 'c'}i mstatus, MSTATUS_SIE",
+                *_gei("SET", 1, tmp_reg, "M"),
+                f"csr{'s' if mie else 'c'}i mstatus, MSTATUS_MIE",
+                *body,
+                "csrci mstatus, MSTATUS_MIE",
+                *_gei("CLR", 1, tmp_reg, "M"),
+                "csrw hie, zero",
+            ]
+        )
     lines.extend(["csrci mstatus, MSTATUS_SIE", "csrw hgeie, zero", "#endif // RVTEST_SGEI_INTR_IMPL"])
     test_data.int_regs.return_registers([tmp_reg, check_reg])
     return lines
@@ -165,15 +163,12 @@ def _sgei_tests(test_data: TestData) -> list[str]:
     geis = range(1, 64)
 
     def each_gei(body: list[str], gei: int) -> list[str]:
-        """body for one guest external interrupt, assembled only when GEILEN is at least gei."""
+        """Assemble body only when GEILEN >= gei."""
         return [f"#if {gei} <= UDB_NUM_EXTERNAL_GUEST_INTERRUPTS", *body, "#endif"]
 
     def all_gei(op: str) -> list[str]:
         """Raise or clear every implemented guest external interrupt."""
-        lines = []
-        for gei in geis:
-            lines.extend(each_gei(_gei(op, gei, tmp_reg), gei))
-        return lines
+        return [line for gei in geis for line in each_gei(_gei(op, gei, tmp_reg), gei)]
 
     def check(bin_name: str, coverpoint: str, hgeie: int | str) -> list[str]:
         """Write hgeie, then record hgeip and hip."""
@@ -187,19 +182,20 @@ def _sgei_tests(test_data: TestData) -> list[str]:
             write_sigupd(tmp_reg, test_data),
         ]
 
-    lines = ["#ifdef RVTEST_SGEI_INTR_IMPL"]
-    lines.append(
+    lines = [
+        "#ifdef RVTEST_SGEI_INTR_IMPL",
         comment_banner(
             "cp_priority_sgei",
             "With guest external interrupt 1 and hvip = 0x444 pending, hideleg = 0, hie = 0x1444, sie = 1s and\n"
             "SEI, STI, SSI or no S-level interrupt pending, set sstatus.SIE.  The S-level interrupt is taken\n"
             "first, then SGEI, VSEI, VSSI and VSTI",
-        )
-    )
-    # Guest external interrupt 1 is enabled in hgeie, so raising it makes SGEI pending
-    lines.extend(["csrw hideleg, zero", f"LI(x{tmp_reg}, 2)", f"csrw hgeie, x{tmp_reg}"])
-    for s_int in [None, *S_INTS]:
-        coverpoint = "cp_priority_sgei"
+        ),
+        # Enable guest external interrupt 1 in hgeie, so raising it makes SGEI pending
+        "csrw hideleg, zero",
+        f"LI(x{tmp_reg}, 2)",
+        f"csrw hgeie, x{tmp_reg}",
+    ]
+    for s_int in [None, *_S_INTS]:
         lines.extend(
             [
                 f"LI(x{tmp_reg}, MIP_VS_MASK)",
@@ -210,7 +206,7 @@ def _sgei_tests(test_data: TestData) -> list[str]:
                 f"csrw sie, x{tmp_reg}",
                 *([f"RVTEST_SET_{int_macro[s_int]}_INT_S"] if s_int else []),
                 *_gei("SET", 1, tmp_reg),
-                test_data.add_testcase(s_int.lower() if s_int else "sgei", coverpoint, _CG),
+                test_data.add_testcase(s_int.lower() if s_int else "sgei", "cp_priority_sgei", _CG),
                 f"csrr x{tmp_reg}, sip",
                 write_sigupd(tmp_reg, test_data),
                 "csrsi sstatus, SSTATUS_SIE",
@@ -230,7 +226,7 @@ def _sgei_tests(test_data: TestData) -> list[str]:
             "bit i and every implemented bit.  hip.SGEIP = 1 when hgeip & hgeie != 0",
         )
     )
-    # With GEILEN = 1, "all" is the same case as "i", and "others" below is the same case as "none"
+    # "all" needs GEILEN >= 2. With GEILEN = 1, it is the same case as "i".
     for pending in ("none", "i", "all"):
         if pending == "all":
             lines.extend(["#if UDB_NUM_EXTERNAL_GUEST_INTERRUPTS >= 2", *all_gei("SET")])
@@ -250,7 +246,7 @@ def _sgei_tests(test_data: TestData) -> list[str]:
             "hgeip = 0, bit i and every implemented bit but i, and hgeie bit i = 0/1.  hip.VSEIP = hgeip[i]",
         )
     )
-    # "others" raises every guest external interrupt once and clears bit i around each case
+    # "others" needs GEILEN >= 2. It raises every guest external interrupt once, then clears bit i for each case.
     for pending in ("none", "i", "others"):
         if pending == "others":
             lines.extend(["#if UDB_NUM_EXTERNAL_GUEST_INTERRUPTS >= 2", *all_gei("SET")])
@@ -363,11 +359,7 @@ def _vgein_switch_tests(test_data: TestData) -> list[str]:
     return lines
 
 
-@add_priv_test_generator(
-    "Interrupts",
-    required_extensions=["H"],
-    extra_defines=["#define BOOT_TO_SMODE"],
-)
+@add_priv_test_generator("Interrupts", required_extensions=["H"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_sgei(test_data: TestData) -> list[TestChunk]:
     """Interrupts_Sgei tests of guest external interrupts."""
     test_chunks: list[TestChunk] = []
@@ -382,11 +374,7 @@ def make_interrupts_sgei(test_data: TestData) -> list[TestChunk]:
     return test_chunks
 
 
-@add_priv_test_generator(
-    "Interrupts",
-    required_extensions=["Sm", "H"],
-    extra_defines=["#define BOOT_TO_MMODE"],
-)
+@add_priv_test_generator("Interrupts", required_extensions=["Sm", "H"], extra_defines=["#define BOOT_TO_MMODE"])
 def make_interrupts_sgeism(test_data: TestData) -> list[TestChunk]:
     """Interrupts_SgeiSm tests of guest external interrupts from every mode with mideleg = 0."""
     test_chunks: list[TestChunk] = []

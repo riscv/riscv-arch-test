@@ -16,6 +16,8 @@ Interrupts_SmShlcofideleg boots to M-mode with mideleg[13] = 0, which makes hide
 goes to M-mode from every mode.
 """
 
+from itertools import product
+
 from testgen.asm.helpers import comment_banner, write_sigupd
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
@@ -32,33 +34,32 @@ def _trigger_tests(test_data: TestData) -> list[str]:
     lines = [
         comment_banner(
             "cp_trigger_lcofi_vs",
-            "With hideleg[13] = 1, sie.LCOFIE = 1 and vsstatus.SIE = 0/1, raise LCOFI in HS, U, VS or VU mode.\n"
-            "HS-mode (with sstatus.SIE = 1) and U-mode never take it; VS-mode takes cause 13 when vsstatus.SIE = 1\n"
-            "and VU-mode always does",
+            "With hideleg[13] = 1, sie.LCOFIE = 1 and vsstatus.SIE = 0/1, raise LCOFI in HS-mode, U-mode, VS-mode or\n"
+            "VU-mode.  HS-mode (with sstatus.SIE = 1) and U-mode never take it; VS-mode takes cause 13 when\n"
+            "vsstatus.SIE = 1 and VU-mode always does",
         ),
         "csrci sstatus, SSTATUS_SIE",
     ]
-    for mode in lower_modes:
-        for sie in (0, 1):
-            lines.extend(
-                [
-                    f"LI(x{tmp_reg}, MIP_LCOFIP)",
-                    f"csrw hideleg, x{tmp_reg} # hideleg delegates LCOFI to VS-mode",
-                    f"csrw sie, x{tmp_reg} # sie.LCOFIE = 1",
-                    f"LI(x{tmp_reg}, SSTATUS_SIE)",
-                    f"csr{'s' if sie else 'c'} vsstatus, x{tmp_reg} # vsstatus.SIE = {sie}",
-                    # HS-mode would take an undelegated LCOFI only with sstatus.SIE = 1
-                    *(["csrsi sstatus, SSTATUS_SIE # sstatus.SIE = 1"] if mode == "S" else []),
-                    test_data.add_testcase(f"{mode.lower()}_vsstatus_sie{sie}", "cp_trigger_lcofi_vs", _CG),
-                    *([] if mode == "S" else [f"RVTEST_TSBI_GOTO_{mode}MODE"]),
-                    f"RVTEST_SET_LCOFI_INT_{flavor(mode)}",
-                    f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg})",
-                    f"RVTEST_CLR_LCOFI_INT_{flavor(mode)}",
-                    *(["csrci sstatus, SSTATUS_SIE # sstatus.SIE = 0"] if mode == "S" else ["RVTEST_TSBI_GOTO_SMODE"]),
-                    f"csrr x{tmp_reg}, sie # LCOFIE is cleared only if VS-mode took LCOFI",
-                    write_sigupd(tmp_reg, test_data),
-                ]
-            )
+    for mode, sie in product(lower_modes, (0, 1)):
+        lines.extend(
+            [
+                f"LI(x{tmp_reg}, MIP_LCOFIP)",
+                f"csrw hideleg, x{tmp_reg} # hideleg delegates LCOFI to VS-mode",
+                f"csrw sie, x{tmp_reg} # sie.LCOFIE = 1",
+                f"LI(x{tmp_reg}, SSTATUS_SIE)",
+                f"csr{'s' if sie else 'c'} vsstatus, x{tmp_reg} # vsstatus.SIE = {sie}",
+                # sstatus.SIE = 1, so HS-mode would take LCOFI if hideleg did not delegate it
+                *(["csrsi sstatus, SSTATUS_SIE # sstatus.SIE = 1"] if mode == "S" else []),
+                test_data.add_testcase(f"{mode.lower()}_vsstatus_sie{sie}", "cp_trigger_lcofi_vs", _CG),
+                *([] if mode == "S" else [f"RVTEST_TSBI_GOTO_{mode}MODE"]),
+                f"RVTEST_SET_LCOFI_INT_{flavor(mode)}",
+                f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg})",
+                f"RVTEST_CLR_LCOFI_INT_{flavor(mode)}",
+                *(["csrci sstatus, SSTATUS_SIE # sstatus.SIE = 0"] if mode == "S" else ["RVTEST_TSBI_GOTO_SMODE"]),
+                f"csrr x{tmp_reg}, sie # LCOFIE is cleared only if VS-mode took LCOFI",
+                write_sigupd(tmp_reg, test_data),
+            ]
+        )
     lines.extend(
         [
             "csrw sie, zero",
@@ -121,9 +122,9 @@ def _trigger_sm_tests(test_data: TestData) -> list[str]:
         comment_banner(
             "cp_trigger_lcofi_m",
             "With mideleg = 0, write hideleg[13] = 1 (it reads 0) and set mie.LCOFIE = 1 and vsstatus.SIE = 1.\n"
-            "Raise LCOFI in M-mode with mstatus.MIE = 0/1, or with MIE = 0 and then enter HS, U, VS or VU mode.\n"
-            "M-mode takes it when MIE = 1 and on the mret into every other mode.  Before VS-mode is entered, with\n"
-            "LCOFI pending and enabled, vsip.LCOFIP and vsie.LCOFIE read 0",
+            "Raise LCOFI in M-mode with mstatus.MIE = 0/1, or with MIE = 0 and then enter HS-mode, U-mode, VS-mode\n"
+            "or VU-mode.  M-mode takes it when MIE = 1 and on the mret into every other mode.  Before VS-mode is\n"
+            "entered, with LCOFI pending and enabled, vsip.LCOFIP and vsie.LCOFIE read 0",
         ),
         "csrw mideleg, zero",
     ]
@@ -133,7 +134,7 @@ def _trigger_sm_tests(test_data: TestData) -> list[str]:
         if mode == "M":
             enter = []
         else:
-            # M-mode clears LCOFIP when it takes LCOFI on entry, so read the VS-level view while it is still pending
+            # The trap handler clears LCOFIP when M-mode takes LCOFI, so read vsip and vsie before entering VS-mode
             vs_view = [
                 f"csrr x{check_reg}, vsip # vsip.LCOFIP reads 0 because hideleg[13] = 0",
                 write_sigupd(check_reg, test_data),

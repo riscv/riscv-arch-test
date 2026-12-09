@@ -372,7 +372,11 @@ def generate_cp_priority(
                     f"LI(x{tmp_reg}, SSTATUS_SIE)",
                     f"csrs vsstatus, x{tmp_reg} # vsstatus.SIE = 1",
                 ]
-                hideleg_clear = ["csrw hideleg, zero # hideleg = 0", f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = 0"]
+                hideleg_clear = [
+                    "csrw hideleg, zero # hideleg = 0",
+                    f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
+                    f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = SPIE = 0",
+                ]
                 bin_name += f"_hideleg_{hideleg:03x}"
             tc.code += [
                 f"#ifdef {guard_symbol(first)}",
@@ -406,7 +410,7 @@ def generate_cp_priority(
                 *_enable_pair(suite, tmp_reg, ie_after, pair, priv),
                 *_raise(raised, pair, "CLR", priv),
                 *mode_exit(suite, priv),
-                *([f"LI(x{tmp_reg}, SSTATUS_SIE)", *hideleg_clear] if hideleg else []),
+                *hideleg_clear,
                 f"#endif // {guard_symbol(second)}",
                 f"#endif // {guard_symbol(first)}",
                 "",

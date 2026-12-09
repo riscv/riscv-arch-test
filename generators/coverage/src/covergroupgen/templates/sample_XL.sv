@@ -4,5 +4,5 @@
             ins.add_rs2(1);
             ins.add_rs1(2);
             ins.current.inst_category = INST_CAT_LOAD;
-            ins.add_zilx_mem_address();
+            ins.add_zilx_eff_address();
         end

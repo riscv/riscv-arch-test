@@ -506,7 +506,7 @@ class RISCV_instruction
     current.eff_addr = current.rs1_val + current.imm;
   endfunction
 
-  virtual function void add_zilx_mem_address();
+  virtual function void add_zilx_eff_address();
     bit [(XLEN-1):0] index;
 
     index = current.rs1_val;

@@ -46,11 +46,10 @@ covergroup Interrupts_cg with function sample(ins_t ins);
 
     // building blocks for the main coverpoints
 
-    // Uses ins.prev instead of ins.current because RVVI updates CSRs after instruction retirement,
-    // so ins.current shows post-trap state while ins.prev shows pre-trap state.
-    // mip is the exception: the instruction that raises an interrupt records the new pending bit and
-    // the trap's CSR updates together, so mip is read from ins.current to line up with ins.prev sstatus.
-    // sstatus fields are read from sstatus. mstatus is read only for TW and MPP, which sstatus does not have.
+    // Status fields use SAMPLE_BEFORE: the CSR values after an instruction include the updates of a
+    // trap taken on it. mip uses SAMPLE_AFTER: the instruction that raises an interrupt shows the new
+    // pending bit only in its after values. mstatus is read only for TW and
+    // MPP, which sstatus does not have.
     sstatus_sie: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "sie")[0] {
         // autofill 0/1
     }
@@ -58,7 +57,7 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         bins one = {1};
     }
     mstatus_tw_zero: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "tw")[0] {
-        bins zero = {0}; // WFI is permitted in S mode
+        bins zero = {0}; // WFI is permitted in S-mode
     }
     mstatus_tw_one: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "tw")[0] {
         bins one = {1}; // WFI in S/U traps after the implementation-defined timeout
@@ -79,25 +78,13 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         }
     `endif
 
-    // Privilege modes below M this config implements
-    priv_mode_interrupts: coverpoint {ins.prev.mode_virt, ins.prev.mode} {
-        bins S_mode = {3'b001};
-        bins U_mode = {3'b000};
-        `ifdef H_SUPPORTED
-            bins VS_mode = {3'b101};
-            bins VU_mode = {3'b100};
-        `endif
-    }
-
     // mideleg delegates every S-level interrupt, as it does from boot. Bits outside INTR_S_LEVEL are
     // don't care: the tests never delegate M-level interrupts, and H hardwires the VS bits to 1.
     mideleg_s_ones: coverpoint ((get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG)[15:0] & `INTR_S_LEVEL) == `INTR_S_LEVEL) {
         bins ones = {1'b1};
     }
 
-    // sie written all 1s: every S-level enable is set. The VS enables live in hie, which a write to
-    // sie cannot reach, so they are left out; requiring them would make every cross below that
-    // uses sie_ones unreachable on a config with H.
+    // sie written all 1s: every S-level enable is set.
     sie_ones: coverpoint ((get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIE)[15:0] & `INTR_S_LEVEL) == `INTR_S_LEVEL) {
         bins ones = {1'b1};
     }
@@ -136,9 +123,7 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         `endif
     }
 
-    // Every interrupt in INTR_BELOW_M enabled except one: the complement of mie, masked to INTR_BELOW_M,
-    // is one-hot. The bin names the single interrupt left disabled. The tests write the same value to
-    // sie and hie, so with H the VS enables are set too unless one of them is the one left out.
+    // Every interrupt in INTR_BELOW_M enabled except one
     walking_sie_zero: coverpoint ((~get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIE)[15:0]) & `INTR_BELOW_M) {
         `ifdef UDB_SEI_INTR_IMPL
             bins seie = {16'h0200};
@@ -172,14 +157,14 @@ covergroup Interrupts_cg with function sample(ins_t ins);
     // Exactly two interrupts in INTR_BELOW_M enabled. One bin per pair: 3 for S, 6 for S+Sscofpmf,
     // 15 for S+H, and 21 for S+H+Sscofpmf.
     sie_pairs: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIE)[15:0] & `INTR_BELOW_M) {
-        // The second term drops pairs naming a bit this config does not implement, which would
-        // otherwise be declared as bins that can never be hit.
+        // The second term keeps only pairs of implemented interrupts
         bins pairs[] = {[0:$]} with ($countones(item) == 2 && (item & ~`INTR_BELOW_M) == 0);
     }
 
-    // With H a pair can be split between sie (S-level and LCOFI) and hie (VS-level). Only a T-SBI
-    // write of mie enables both at once, so S-mode tests take split pairs on the mret, and S-mode's
-    // direct crosses below cover the pairs held in one CSR. Without H every pair is in one CSR.
+    // With H, the S-level enables are in sie and the VS-level enables are in hie. ONE_CSR_PAIR is true
+    // when both enables of a pair are in the same CSR. For a split pair, S-mode cannot enable both with
+    // one write, so a T-SBI call writes mie and the interrupt is taken on the mret. Without H, every
+    // pair is in sie.
     `define ONE_CSR_PAIR(item) ((item & `INTR_S_LEVEL) == 0 || (item & 16'h0444) == 0)
     sie_pairs_one_csr: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIE)[15:0] & `INTR_BELOW_M) {
         bins pairs[] = {[0:$]} with ($countones(item) == 2 && (item & ~`INTR_BELOW_M) == 0 && `ONE_CSR_PAIR(item));
@@ -190,8 +175,7 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         }
     `endif
 
-    // One interrupt in INTR_BELOW_M pending at a time. M-level bits are masked off: the tests neither
-    // raise nor depend on them.
+    // One interrupt in INTR_BELOW_M pending at a time.
     sip_walking: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP)[15:0] & `INTR_BELOW_M) {
         `ifdef UDB_SEI_INTR_IMPL
             bins seip = {16'h0200};
@@ -212,11 +196,12 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         `endif
     }
 
-    // Exactly two interrupts in INTR_BELOW_M pending at once. With H, each VS-level member of the pair
-    // that hideleg delegates to VS-mode is also marked one bit up, in the M-level position next to it
-    // (VSEI 10 -> 11, VSTI 6 -> 7, VSSI 2 -> 3), which INTR_BELOW_M never uses. So each pair has one
-    // bin per subset of its VS-level members that is delegated: 3 for S, 6 for S+Sscofpmf, 36 for S+H
-    // and 42 for S+H+Sscofpmf.
+    // Two interrupts in INTR_BELOW_M pending at once. With H, a pending VS-level interrupt traps to
+    // VS-mode if hideleg delegates it and to HS-mode if not, so the value also records delegation:
+    // for each delegated VS-level member, S_PAIR sets the bit one above it (VSEI 10 -> 11,
+    // VSTI 6 -> 7, VSSI 2 -> 3). Those are M-level bits, never in INTR_BELOW_M. A pair with k
+    // VS-level members has 2^k bins: 3 bins for S, 6 for S+Sscofpmf, 33 for S+H, and 42 for
+    // S+H+Sscofpmf.
     `ifdef H_SUPPORTED
         `define S_PAIR(mip, hideleg) ((mip & `INTR_BELOW_M) | ((mip & hideleg & 16'h0444) << 1))
         `define S_PAIR_OK(item) ($countones(item & `INTR_BELOW_M) == 2 && (item & ~(`INTR_BELOW_M | 16'h0888)) == 0 && \
@@ -239,8 +224,7 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         }
     `endif
 
-    // Every S-level interrupt pending at once. The VS pending bits are raised through hvip, which is
-    // out of reach of the S-level macros, so they are masked off as in sie_ones.
+    // Every S-level interrupt pending at once.
     sip_all_ones: coverpoint ((get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP)[15:0] & `INTR_S_LEVEL) == `INTR_S_LEVEL) {
         bins ones = {1'b1};
     }
@@ -254,10 +238,11 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         `endif
     }
 
-    // The trigger crosses follow the interrupt to the level that takes it. With H, a pending VS-level
-    // interrupt that hideleg delegates goes to VS-mode, so cp_trigger_vs and cp_trigger_tsbi_vs cross it with
-    // vsstatus.SIE and vstvec.MODE in place of sstatus.SIE and stvec.MODE. HS-mode and U-mode never take it;
-    // VS-mode takes it when vsstatus.SIE = 1 and VU-mode always does. {delegated to VS-mode, pending interrupt}
+    // sip_walking split by the mode that takes the interrupt. The value is {INT_TO_VS, pending bits}.
+    // sip_walking_hs has the interrupts that go to HS-mode. With H, sip_walking_vs has the VS-level
+    // interrupts that hideleg delegates to VS-mode. cp_trigger_vs and cp_trigger_tsbi_vs cross them with
+    // vsstatus.SIE and vstvec.MODE. HS-mode and U-mode do not take them. VS-mode takes them when
+    // vsstatus.SIE = 1, and VU-mode always takes them.
     sip_walking_hs: coverpoint {`INT_TO_VS, get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP)[15:0] & `INTR_BELOW_M} {
         `ifdef UDB_SEI_INTR_IMPL
             bins seip = {17'h00200};
@@ -318,11 +303,11 @@ covergroup Interrupts_cg with function sample(ins_t ins);
             bins VU_mode = {3'b110}; // sret, SPV = 1, SPP = U
         `endif
     }
-    // The sret flavors alone: U, VS, and VU write sie through T-SBI, while S writes it directly
-    // The mret flavor alone: an S-mode test's T-SBI call returning to it
+    // The mret at the end of a T-SBI call from an S-mode test
     tsbi_return_mret: coverpoint ((ins.current.insn == MRET) && (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0] == 2'b01)) {
         bins S_mode = {1'b1};
     }
+    // The sret at the end of a T-SBI call from a U, VS, or VU-mode test
     tsbi_return_sret: coverpoint `S_SRET_TO {
         bins U_mode = {3'b100};
         `ifdef H_SUPPORTED
@@ -332,11 +317,11 @@ covergroup Interrupts_cg with function sample(ins_t ins);
     }
     // sstatus.SIE the test runs with after the xret: mret leaves SIE alone, sret restores it from SPIE
     sstatus_sie_on_return: coverpoint ((ins.current.insn == SRET) ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "spie")[0] :
-                                                                     get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "sie")[0]) {
+                                                                    get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "sie")[0]) {
         // autofill 0/1
     }
     sstatus_sie_on_return_one: coverpoint ((ins.current.insn == SRET) ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "spie")[0] :
-                                                                         get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "sie")[0]) {
+                                                                        get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "sie")[0]) {
         bins one = {1};
     }
 
@@ -403,14 +388,14 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         // cp_trigger_vsti_sstc: vstimecmp written to its minimum, as stimecmp_min, with henvcfg.STCE = 1,
         // hie.VSTIE = 1 and hideleg.VSTI = 0/1
         `ifdef H_SUPPORTED
-            // VS-mode writes its own timer through stimecmp, which is vstimecmp there.  The trace records an
-            // interrupt taken right after an instruction with that instruction, so the write is matched by
-            // encoding rather than by the vstimecmp value.
+            // In VS-mode, a write of stimecmp writes vstimecmp. The interrupt is taken right after the write,
+            // and the trace records the trap with the write, so this matches the csrw instruction and not
+            // the vstimecmp value.
             csrw_stimecmp_zero: coverpoint ins.current.insn {
                 wildcard bins zero = {CSRRW} iff (ins.current.insn[31:20] == CSR_STIMECMP && ins.current.rs1_val == 0);
             }
-            // U-mode and VU-mode cannot write vstimecmp, so HS-mode sets it and enters them with the T-SBI mret
-            // from M-mode.  MPV is mstatus bit 39, which lands in mstatush when MXLEN is 32.
+            // U-mode and VU-mode cannot write vstimecmp. HS-mode writes it, then a T-SBI call enters U or VU
+            // with an mret. MPV is mstatus bit 39, which is in mstatush when MXLEN is 32.
             `ifdef UDB_MXLEN_64
                 mret_to_u_vu: coverpoint {ins.current.insn == MRET, get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpv")[0],
                                           get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0]} {
@@ -457,51 +442,50 @@ covergroup Interrupts_cg with function sample(ins_t ins);
 
     // main coverpoints
 
-    cp_trigger:                 cross priv_mode_interrupts, sip_walking_hs, sstatus_sie, mideleg_s_ones, sie_ones, stvec_both {
-        // A delegated interrupt that the test mode cannot raise itself is raised through T-SBI and
-        // taken on the xret back to the test, before any test instruction retires. cp_trigger_tsbi
-        // records those. What S can raise itself: SSI and LCOFI through sip, STI through stimecmp
-        // when Sstc is implemented, and SSI and SEI through the platform interrupt controller.
-        // U has no sip or stimecmp access, so it reaches only the interrupt controller.
-        // U cannot reach stimecmp or mip.STIP, so U-mode STI is raised through T-SBI (cp_trigger_tsbi)
+    cp_trigger:                 cross priv_mode_s_maybevs_u_maybevu, sip_walking_hs, sstatus_sie, mideleg_s_ones, sie_ones, stvec_both {
+        // An interrupt that the test mode cannot raise itself is raised through T-SBI. It is taken on
+        // the xret back to the test, before a test instruction retires, so cp_trigger_tsbi covers it.
+        // S-mode can raise SSI and LCOFI through sip, STI through stimecmp (with Sstc), and SSI and SEI
+        // through the platform interrupt controller. U-mode can use only the interrupt controller.
         `ifdef UDB_STI_INTR_IMPL
-            ignore_bins u_sti_tsbi = binsof(priv_mode_interrupts) intersect {3'b000, 3'b101, 3'b100} && binsof(sip_walking_hs.stip);
+            ignore_bins u_sti_tsbi = binsof(priv_mode_s_maybevs_u_maybevu) intersect {3'b000, 3'b101, 3'b100} && binsof(sip_walking_hs.stip);
         `endif
         `ifdef SSCOFPMF_SUPPORTED
-            // U has no sip, so U-mode LCOFI is raised through T-SBI and recorded by cp_trigger_tsbi
-            ignore_bins u_lcofi_tsbi = binsof(priv_mode_interrupts) intersect {3'b000, 3'b101, 3'b100} && binsof(sip_walking_hs.lcofip);
+            // U-mode has no sip, so U-mode LCOFI is raised through T-SBI (cp_trigger_tsbi)
+            ignore_bins u_lcofi_tsbi = binsof(priv_mode_s_maybevs_u_maybevu) intersect {3'b000, 3'b101, 3'b100} && binsof(sip_walking_hs.lcofip);
         `endif
         `ifdef H_SUPPORTED
-            // VS and VU are like U: in VS, sip and stimecmp are vsip and vstimecmp. The VS-level
-            // interrupts are raised through hvip, which only HS writes, so below HS they are raised
-            // through T-SBI and taken on the sret.
-            ignore_bins vs_ints_tsbi = binsof(priv_mode_interrupts) intersect {3'b000, 3'b101, 3'b100} &&
+            // VS-mode and VU-mode are like U-mode: in VS-mode, sip and stimecmp are vsip and vstimecmp.
+            // Only HS-mode writes hvip, so below HS-mode the VS-level interrupts are raised through T-SBI
+            // and taken on the sret.
+            ignore_bins vs_ints_tsbi = binsof(priv_mode_s_maybevs_u_maybevu) intersect {3'b000, 3'b101, 3'b100} &&
                                        (binsof(sip_walking_hs.vseip) || binsof(sip_walking_hs.vstip) || binsof(sip_walking_hs.vssip));
         `endif
         `ifndef SSTC_SUPPORTED
             `ifdef UDB_STI_INTR_IMPL
                 // Without Sstc, STI is raised only by an M-mode write to mip.STIP. With SIE = 0 it stays
                 // pending in S and is recorded here; with SIE = 1 it is taken on the mret.
-                ignore_bins s_sti_tsbi = binsof(priv_mode_interrupts.S_mode) && binsof(sip_walking_hs.stip) &&
+                ignore_bins s_sti_tsbi = binsof(priv_mode_s_maybevs_u_maybevu.S_mode) && binsof(sip_walking_hs.stip) &&
                                          binsof(sstatus_sie) intersect {1};
             `endif
         `endif
     }
-    // A VS-level interrupt delegated to VS-mode, pending in HS-mode, which never takes it. Below HS it is raised
-    // through T-SBI and recorded by cp_trigger_tsbi_vs.
+    // HS-mode with a pending VS-level interrupt that hideleg delegates. HS-mode does not take it. Below
+    // HS-mode, the interrupt is raised through T-SBI (cp_trigger_tsbi_vs).
     `ifdef H_SUPPORTED
         cp_trigger_vs:          cross priv_mode_s, sip_walking_vs, vsstatus_sie, mideleg_s_ones, sie_ones, vstvec_both;
     `endif
-    // Every S-level interrupt has a T-SBI path: mip.STIP, mip.SSIP, mip.SEIP, and mip.LCOFIP are
-    // written in M, and sip.SSIP in the S handler on behalf of U. The VS-level interrupts have one
-    // only below HS: HS writes hvip itself.
+    // T-SBI can raise every S-level interrupt: M-mode writes mip.STIP, mip.SSIP, mip.SEIP, or
+    // mip.LCOFIP, and the S-mode handler writes sip.SSIP for U-mode. HS-mode writes hvip itself, so
+    // T-SBI raises VS-level interrupts only for tests below HS-mode.
     cp_trigger_tsbi:            cross tsbi_return, sip_walking_hs, sstatus_sie_on_return, mideleg_s_ones, sie_ones, stvec_both {
         `ifdef H_SUPPORTED
             ignore_bins s_writes_hvip = binsof(tsbi_return.S_mode) &&
                                         (binsof(sip_walking_hs.vseip) || binsof(sip_walking_hs.vstip) || binsof(sip_walking_hs.vssip));
         `endif
     }
-    // The xret leaves vsstatus.SIE alone. S writes hvip itself, so only the sret flavors raise a delegated one.
+    // The xret does not change vsstatus.SIE. S-mode writes hvip itself, so only the sret at the end of a
+    // T-SBI call raises a delegated VS-level interrupt.
     `ifdef H_SUPPORTED
         cp_trigger_tsbi_vs:     cross tsbi_return_sret, sip_walking_vs, vsstatus_sie, mideleg_s_ones, sie_ones, vstvec_both;
     `endif
@@ -522,37 +506,37 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         }
     `endif
 
-    // mip is an M CSR, so S and U write it through T-SBI and the write is recorded in M.
-    // S writes sip.SSIP directly; U writes it through T-SBI, which the S handler services itself.
-    // Whether the write fires the interrupt in each mode is cp_trigger/cp_trigger_tsbi.
+    // mip is an M-mode CSR, so S-mode and U-mode write it through T-SBI, and the write occurs in M-mode.
+    // S-mode writes sip.SSIP directly. For U-mode, the S-mode T-SBI handler writes it.
+    // cp_trigger and cp_trigger_tsbi check that the write raises the interrupt.
     `ifdef UDB_SSI_INTR_IMPL
-        cp_trigger_reg_mip_ssip: cross csrrs, csr_mip, rs1_ssip, sstatus_sie, mideleg_s_ones, sie_ones, stvec_both;
+        cp_trigger_reg_mip_ssip: cross csrrs,        csr_mip, rs1_ssip, sstatus_sie, mideleg_s_ones, sie_ones, stvec_both;
         cp_trigger_reg_sip_ssip: cross csrrs_csrrsi, csr_sip, rs1_ssip, sstatus_sie, mideleg_s_ones, sie_ones, stvec_both;
     `endif
     `ifdef UDB_SEI_INTR_IMPL
-        cp_trigger_reg_mip_seip: cross csrrs, csr_mip, rs1_seip, sstatus_sie, mideleg_s_ones, sie_ones, stvec_both;
+        cp_trigger_reg_mip_seip: cross csrrs,        csr_mip, rs1_seip, sstatus_sie, mideleg_s_ones, sie_ones, stvec_both;
     `endif
 
     `ifdef SSTC_SUPPORTED
-        cp_trigger_sti_sstc:    cross priv_mode_interrupts, menvcfg_stce, sstatus_sie, sie_ones, mideleg_s_ones, stvec_both, stimecmp_max_min {
+        cp_trigger_sti_sstc:    cross priv_mode_s_maybevs_u_maybevu, menvcfg_stce, sstatus_sie, sie_ones, mideleg_s_ones, stvec_both, stimecmp_max_min {
             // U-mode cannot write stimecmp. With STCE = 1 the S handler writes it on U's behalf and
             // STI is taken on the sret, so only cp_trigger_sti_sstc_tsbi records it.
             // With STCE = 0 the S handler cannot write stimecmp either (it is not accessible in S),
             // so the generator skips U-mode STCE = 0; Interrupts_Sm_cg covers it from M-mode.
-            ignore_bins u_min = binsof(priv_mode_interrupts) intersect {3'b000, 3'b101, 3'b100} && binsof(stimecmp_max_min.min);
+            ignore_bins u_min = binsof(priv_mode_s_maybevs_u_maybevu) intersect {3'b000, 3'b101, 3'b100} && binsof(stimecmp_max_min.min);
         }
         cp_trigger_sti_sstc_tsbi: cross tsbi_return_sret, menvcfg_stce_one, stimecmp_min, sstatus_sie_on_return, sie_ones, mideleg_s_ones, stvec_both;
         `ifdef H_SUPPORTED
             // vstimecmp = 0 raises VSTI in HS-mode or, delegated by hideleg, STI in VS-mode
             cp_trigger_vsti_sstc:      cross priv_mode_hs, vstimecmp_min, menvcfg_stce_one, henvcfg_stce_one, hie_vstie_one, hideleg_vstip;
             cp_trigger_vsti_sstc_vs:   cross priv_mode_vs, csrw_stimecmp_zero, menvcfg_stce_one, henvcfg_stce_one, hie_vstie_one, hideleg_vstip;
-            // The interrupt is taken on the mret into U-mode or VU-mode, except that U-mode never takes it delegated
+            // Taken on the mret into U-mode or VU-mode. U-mode does not take VSTI when hideleg delegates it.
             cp_trigger_vsti_sstc_tsbi: cross mret_to_u_vu, vstimecmp_min, menvcfg_stce_one, henvcfg_stce_one, hie_vstie_one, hideleg_vstip;
         `endif
     `endif
 
-    // can not check whether the conditions correspond to each other
-    cp_enable_one:              cross priv_mode_interrupts, mideleg_s_ones, sstatus_sie_one, walking_sie_one, sip_matches_sie_one {
+    // One interrupt enabled, and that interrupt pending
+    cp_enable_one:              cross priv_mode_s_maybevs_u_maybevu, mideleg_s_ones, sstatus_sie_one, walking_sie_one, sip_matches_sie_one {
         // STI and LCOFI are raised through T-SBI by RVTEST_SET_STIME_INT and RVTEST_SET_LCOFI_INT,
         // so with their enable set they are taken on the xret and covered by cp_enable_one_tsbi
         `ifdef UDB_STI_INTR_IMPL
@@ -563,7 +547,7 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         `endif
         `ifdef H_SUPPORTED
             // Below HS the VS-level interrupts are raised through T-SBI (hvip): cp_enable_one_tsbi
-            ignore_bins vs_ints_tsbi = binsof(priv_mode_interrupts) intersect {3'b000, 3'b101, 3'b100} &&
+            ignore_bins vs_ints_tsbi = binsof(priv_mode_s_maybevs_u_maybevu) intersect {3'b000, 3'b101, 3'b100} &&
                                        (binsof(walking_sie_one.vseie) || binsof(walking_sie_one.vstie) || binsof(walking_sie_one.vssie));
         `endif
     }
@@ -583,25 +567,24 @@ covergroup Interrupts_cg with function sample(ins_t ins);
                                         (binsof(walking_sie_one.vseie) || binsof(walking_sie_one.vstie) || binsof(walking_sie_one.vssie));
         `endif
     }
-    // No _tsbi twin: cp_enable_zero checks that the disabled interrupt does not fire, so the test
-    // instruction retires with it pending and is observed directly.
-    cp_enable_zero:             cross priv_mode_interrupts, mideleg_s_ones, sstatus_sie_one, walking_sie_zero, sip_matches_sie_zero;
+
+    cp_enable_zero:             cross priv_mode_s_maybevs_u_maybevu, mideleg_s_ones, sstatus_sie_one, walking_sie_zero, sip_matches_sie_zero;
 
     // The pair is raised with sie = 0, then sie is written. S writes sie directly, so the higher
     // priority interrupt is taken on that csrw. U writes sie through T-SBI, so it is taken on the
     // sret out of the S handler and recorded by the _tsbi crosses.
-    cp_priority_sip:            cross priv_mode_interrupts, sstatus_sie_one, mideleg_s_ones, sie_ones, sip_pairs_one_csr {
+    cp_priority_sip:            cross priv_mode_s_maybevs_u_maybevu, sstatus_sie_one, mideleg_s_ones, sie_ones, sip_pairs_one_csr {
         // U, VS, and VU write sie through T-SBI: cp_priority_sip_tsbi
-        ignore_bins tsbi = binsof(priv_mode_interrupts) intersect {3'b000, 3'b101, 3'b100};
+        ignore_bins tsbi = binsof(priv_mode_s_maybevs_u_maybevu) intersect {3'b000, 3'b101, 3'b100};
     }
-    cp_priority_sie:            cross priv_mode_interrupts, sstatus_sie_one, mideleg_s_ones, sip_all_ones, sie_pairs_one_csr {
+    cp_priority_sie:            cross priv_mode_s_maybevs_u_maybevu, sstatus_sie_one, mideleg_s_ones, sip_all_ones, sie_pairs_one_csr {
         // U, VS, and VU write sie through T-SBI: cp_priority_sie_tsbi
-        ignore_bins tsbi = binsof(priv_mode_interrupts) intersect {3'b000, 3'b101, 3'b100};
+        ignore_bins tsbi = binsof(priv_mode_s_maybevs_u_maybevu) intersect {3'b000, 3'b101, 3'b100};
     }
     cp_priority_sip_tsbi:       cross tsbi_return_sret, mideleg_s_ones, sie_ones, sip_pairs;
     cp_priority_sie_tsbi:       cross tsbi_return_sret, mideleg_s_ones, sip_all_ones, sie_pairs;
-    // S enables a split pair by a T-SBI write of mie, so it is taken on the mret. SIE = 1 keeps out
-    // the mret back into the S handler on the U, VS, and VU paths, which runs with SIE = 0.
+    // S-mode enables a split pair with a T-SBI write of mie, so the interrupt is taken on the mret.
+    // SIE = 1 excludes the mret into the S-mode handler for U, VS, and VU tests, which has SIE = 0.
     `ifdef H_SUPPORTED
         cp_priority_sip_split_tsbi: cross tsbi_return_mret, sstatus_sie_on_return_one, mideleg_s_ones, sie_ones, sip_pairs_split;
         cp_priority_sie_split_tsbi: cross tsbi_return_mret, sstatus_sie_on_return_one, mideleg_s_ones, sip_all_ones, sie_pairs_split;
@@ -676,8 +659,8 @@ covergroup Interrupts_cg with function sample(ins_t ins);
                 bins sgei_vs = {13'h1444};
             `endif
         }
-        // With vsstatus.SIE = 1 a pending VSSI is taken on entry, and the VS handler clears vsip.SSIP before
-        // the read; cp_trigger_tsbi covers vsstatus.SIE = 0/1 for the delegated VS-level interrupts
+        // cp_sip_vs reads sip with vsstatus.SIE = 0. With SIE = 1, the pending VSSI is taken when VS-mode is
+        // entered, and the handler clears vsip.SSIP before the read. cp_trigger_tsbi_vs covers both SIE values.
         vsstatus_sie_zero: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS)[1] {
             bins zero = {0};
         }
@@ -727,10 +710,9 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
 
     // building blocks for the main coverpoints
 
-    // Uses ins.prev instead of ins.current because RVVI updates CSRs after instruction retirement,
-    // so ins.current shows post-trap state while ins.prev shows pre-trap state.
-    // mip is the exception: the instruction that raises an interrupt records the new pending bit and
-    // the trap's CSR updates together, so mip is read from ins.current to line up with ins.prev mstatus.
+    // Status fields use SAMPLE_BEFORE: the CSR values after an instruction include the updates of a
+    // trap taken on it. mip uses SAMPLE_AFTER: the instruction that raises an interrupt shows the new
+    // pending bit only in its after values.
     mstatus_mie: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mie")[0] {
         // autofill 0/1
     }
@@ -750,11 +732,11 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         `endif
     }
     mstatus_tw_zero: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "tw")[0] {
-        bins zero = {0}; // WFI is permitted outside M mode
+        bins zero = {0}; // WFI is permitted outside M-mode
     }
     `ifdef U_SUPPORTED
         mstatus_tw_one: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "tw")[0] {
-            bins one = {1}; // WFI outside M mode traps after the implementation-defined timeout
+            bins one = {1}; // WFI outside M-mode traps after the implementation-defined timeout
         }
     `endif
     `ifdef H_SUPPORTED
@@ -770,24 +752,9 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         }
     `endif
 
-    // Privilege modes this config implements.
-    priv_mode_interrupts: coverpoint {ins.prev.mode_virt, ins.prev.mode} {
-        bins M_mode = {3'b011};
-        `ifdef S_SUPPORTED
-            bins HS_mode = {3'b001};
-        `endif
-        `ifdef H_SUPPORTED
-            bins VS_mode = {3'b101};
-            bins VU_mode = {3'b100};
-        `endif
-        `ifdef U_SUPPORTED
-            bins U_mode = {3'b000};
-        `endif
-    }
-
     // mideleg written all 0s or all 1s in every delegable field.
-    // mideleg does not exist without S, so it becomes a trivial always-hit bin that leaves the
-    // crosses below intact.
+    // Without S, mideleg does not exist. The coverpoint then has one bin that is always hit, so the
+    // crosses below do not change.
     `ifdef S_SUPPORTED
         // Sail does not let M-level interrupts be delegated (mideleg MEI, MTI, and MSI stay 0),
         // so bits 11, 7, and 3 are don't care in ones.
@@ -802,8 +769,8 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     `endif
 
     // mideleg written all 0s. Bits 12, 10, 6, and 2 are don't care because H hardwires them to 1.
-    // mideleg does not exist without S, so it becomes a trivial always-hit bin that leaves the
-    // crosses below intact.
+    // Without S, mideleg does not exist. The coverpoint then has one bin that is always hit, so the
+    // crosses below do not change.
     `ifdef S_SUPPORTED
         mideleg_zeros: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG)[15:0] {
             wildcard bins zeros = {16'b??0?0?0?0?0?0?0?};
@@ -925,8 +892,7 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     // bits set. One bin per pair of supported interrupt bits: 3 for M only, 15 for M+S,
     // 21 for M+S+Sscofpmf, 36 for M+S+H, and 45 for M+S+H+Sscofpmf.
     mie_pairs: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIE)[15:0] & `INTR_ALL) {
-        // The second term drops pairs naming a bit this config does not implement, which would
-        // otherwise be declared as bins that can never be hit.
+        // The second term keeps only pairs of implemented interrupts
         bins pairs[] = {[0:$]} with ($countones(item) == 2 && (item & ~`INTR_ALL) == 0);
     }
 
@@ -963,10 +929,10 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         `endif
     }
 
-    // mip_walking for the trigger crosses, split by the level that takes the interrupt. With H, a VS-level
-    // interrupt that hideleg delegates goes to VS-mode, so cp_trigger_vs and cp_trigger_tsbi_vs cross it with
-    // vsstatus.SIE and vstvec.MODE in place of mstatus.SIE and mtvec.MODE. Only VS-mode (with vsstatus.SIE = 1)
-    // and VU-mode take it. {delegated to VS-mode, mip}
+    // mip_walking split by the mode that takes the interrupt. The value is {INT_TO_VS, mip}.
+    // mip_walking_hs has the interrupts that do not go to VS-mode. With H, mip_walking_vs has the VS-level
+    // interrupts that hideleg delegates to VS-mode. cp_trigger_vs and cp_trigger_tsbi_vs cross them with
+    // vsstatus.SIE and vstvec.MODE. Only VS-mode (with vsstatus.SIE = 1) and VU-mode take them.
     mip_walking_hs: coverpoint {`INT_TO_VS, get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP)[15:0]} {
         `ifdef UDB_MEI_INTR_IMPL
             wildcard bins meip = {17'b0_??0?100?000?000?};
@@ -1020,12 +986,11 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     // bits set. One bin per pair of supported interrupt bits: 3 for M only, 15 for M+S,
     // 21 for M+S+Sscofpmf, 36 for M+S+H, and 45 for M+S+H+Sscofpmf.
     mip_pairs: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP)[15:0] & `INTR_ALL) {
-        // The second term drops pairs naming a bit this config does not implement, which would
-        // otherwise be declared as bins that can never be hit.
+        // The second term keeps only pairs of implemented interrupts
         bins pairs[] = {[0:$]} with ($countones(item) == 2 && (item & ~`INTR_ALL) == 0);
     }
 
-    // Exactly two S-level interrupts pending (no M-level or H interrupts)
+    // Exactly two S-level interrupts pending, and no M-level or VS-level interrupts
     `ifdef S_SUPPORTED
         mip_pairs_noh: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP)[15:0] & `INTR_S_LEVEL) {
             bins pairs[] = {[0:$]} with ($countones(item) == 2 && (item & ~`INTR_S_LEVEL) == 0);
@@ -1180,46 +1145,41 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
 
     // main coverpoints
 
-    cp_trigger:                 cross priv_mode_interrupts, mip_walking_hs, mstatus_mie, mstatus_sie, mideleg_both, mie_ones, mtvec_both {
-        // MSI and MTI are the only interrupts with no pending bit reachable below M: they cannot be
-        // delegated, so once pending they are enabled regardless of mstatus.MIE and are taken on the
-        // mret out of the T-SBI handler that set them, before any S/U instruction retires.
-        // cp_trigger_tsbi records them there. Everything else is reachable in S/U: sip.SSIP and
-        // sip.LCOFIP are read-write, stimecmp is S-accessible when menvcfg.STCE is 1, and MEI/SEI
-        // come from the interrupt controller. VS and VU are like U (3'b101, 3'b100).
-        ignore_bins tsbi = binsof(priv_mode_interrupts) intersect {3'b001, 3'b000, 3'b101, 3'b100} &&
+    cp_trigger:                 cross priv_mode_m_maybes_maybevs_maybeu_maybevu, mip_walking_hs, mstatus_mie, mstatus_sie, mideleg_both, mie_ones, mtvec_both {
+        // Below M-mode, an interrupt that the mode cannot raise itself is raised through T-SBI. It is
+        // taken on the mret at the end of the T-SBI call, before a test instruction retires, so
+        // cp_trigger_tsbi covers it. No mode below M can raise MSI or MTI. They go to M-mode, which is
+        // always enabled below M. S-mode can raise SSI and LCOFI through sip, STI through stimecmp
+        // when menvcfg.STCE = 1, and MEI and SEI through the interrupt controller. VS-mode and VU-mode
+        // are like U-mode.
+        ignore_bins tsbi = binsof(priv_mode_m_maybes_maybevs_maybeu_maybevu) intersect {3'b001, 3'b000, 3'b101, 3'b100} &&
                            binsof(mip_walking_hs) intersect {17'h00008, 17'h00080};
-        // The same argument applies wherever the mode cannot reach the pending bit either.
-        // sip.LCOFIP only aliases mip.LCOFIP when mideleg.LCOFI is set, and U-mode has no sip at
-        // all, so an undelegated LCOFI cannot be raised from S or U.
-        // mideleg_both, mstatus_sie.one and mip_walking.stip/.lcofip all need S, and the bins below
-        // only describe delegation, so the whole group is gated on S_SUPPORTED.
+        // The bins below name S-level interrupts, so they need S.
         `ifdef S_SUPPORTED
             `ifdef SSCOFPMF_SUPPORTED
-                // In U-mode the pending bit is out of reach whatever mideleg says, because U has no sip
-                // at all, so the T-SBI call that sets it takes the interrupt on its own mret.
-                // VS and VU are the same: in VS, sip is vsip.
-                ignore_bins lcofi_u_has_no_sip = binsof(priv_mode_interrupts) intersect {3'b000, 3'b101, 3'b100} &&
+                // U-mode has no sip, and in VS-mode sip is vsip, so U, VS, and VU raise LCOFI through T-SBI.
+                // sip.LCOFIP is an alias of mip.LCOFIP only when mideleg.LCOFI = 1, so S-mode cannot raise
+                // an LCOFI that is not delegated.
+                ignore_bins lcofi_u_has_no_sip = binsof(priv_mode_m_maybes_maybevs_maybeu_maybevu) intersect {3'b000, 3'b101, 3'b100} &&
                                                  binsof(mip_walking_hs.lcofip);
-                ignore_bins lcofi_needs_mideleg = binsof(priv_mode_interrupts) intersect {3'b001} &&
+                ignore_bins lcofi_needs_mideleg = binsof(priv_mode_m_maybes_maybevs_maybeu_maybevu) intersect {3'b001} &&
                                                   binsof(mip_walking_hs.lcofip) && binsof(mideleg_both.zeros);
             `endif
-            // Same for STI: sip.STIP is read-only and U cannot reach stimecmp, so every U-mode STI
-            // is raised from M and taken on the mret, whatever mideleg says. VS and VU likewise.
+            // sip.STIP is read-only and U-mode cannot write stimecmp, so U, VS, and VU raise STI through T-SBI
             `ifdef UDB_STI_INTR_IMPL
-                ignore_bins u_cannot_raise_sti = binsof(priv_mode_interrupts) intersect {3'b000, 3'b101, 3'b100} &&
+                ignore_bins u_cannot_raise_sti = binsof(priv_mode_m_maybes_maybevs_maybeu_maybevu) intersect {3'b000, 3'b101, 3'b100} &&
                                                  binsof(mip_walking_hs.stip);
             `endif
         `endif
         `ifdef H_SUPPORTED
-            // The VS-level interrupts are raised through hvip, which only M and HS can write. Below HS
-            // the T-SBI call that writes it returns with the interrupt enabled, so it is taken on the mret.
-            ignore_bins vs_ints_tsbi = binsof(priv_mode_interrupts) intersect {3'b000, 3'b101, 3'b100} &&
+            // Only M-mode and HS-mode can write hvip. Below HS-mode, the VS-level interrupts are raised
+            // through T-SBI and taken on the mret.
+            ignore_bins vs_ints_tsbi = binsof(priv_mode_m_maybes_maybevs_maybeu_maybevu) intersect {3'b000, 3'b101, 3'b100} &&
                                        (binsof(mip_walking_hs.vseip) || binsof(mip_walking_hs.vstip) || binsof(mip_walking_hs.vssip));
         `endif
     }
-    // A VS-level interrupt delegated to VS-mode, pending in M-mode or HS-mode, which never take it. Below HS it is
-    // raised through T-SBI and recorded by cp_trigger_tsbi_vs.
+    // M-mode or HS-mode with a pending VS-level interrupt that hideleg delegates. Neither mode takes it.
+    // Below HS-mode, the interrupt is raised through T-SBI (cp_trigger_tsbi_vs).
     `ifdef H_SUPPORTED
         cp_trigger_vs:          cross priv_mode_m_s, mip_walking_vs, mstatus_mie, vsstatus_sie, mideleg_both, mie_ones, vstvec_both;
     `endif
@@ -1235,19 +1195,18 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     `ifdef U_SUPPORTED
         cp_trigger_tsbi:        cross priv_mode_m, mret_insn, mstatus_mpv_mpp, mip_walking_hs, mstatus_mpie, mstatus_sie, mideleg_both, mie_ones, mtvec_both {
             `ifdef H_SUPPORTED
-                // HS writes hvip itself, so its VS-level interrupts never sit pending across an mret
+                // HS-mode writes hvip itself, so its VS-level interrupts are never pending at an mret
                 ignore_bins hs_writes_hvip = binsof(mstatus_mpv_mpp.S_mode) &&
                                              (binsof(mip_walking_hs.vseip) || binsof(mip_walking_hs.vstip) || binsof(mip_walking_hs.vssip));
             `endif
-            // MEI is the only interrupt with no mip write path: it is raised by a store to the
-            // interrupt controller from whatever mode the test runs in, so it never sits pending
-            // across an mret. Every other interrupt can be written to mip through T-SBI for either
-            // mideleg value (MIP_SEIP, MIP_SSIP, LCOFI, and the SSI fallback when the DUT defines no
-            // RVMODEL_SET_SSW_INT). cp_trigger also records SSI and LCOFI when S writes sip itself
-            // or the DUT raises SSI through its interrupt controller.
+            // T-SBI cannot raise MEI. The test raises it through the interrupt controller in its own
+            // mode, so MEI is never pending at an mret. T-SBI can raise every other interrupt for both
+            // mideleg values. It writes mip for SEI, LCOFI, and SSI when the DUT does not define
+            // RVMODEL_SET_SSW_INT. cp_trigger covers SSI and LCOFI that S-mode raises itself.
             ignore_bins mei_has_no_mip_write = binsof(mip_walking_hs) intersect {17'h00800};
         }
-        // The mret leaves vsstatus.SIE alone. HS writes hvip itself, so only U, VS and VU raise a delegated one.
+        // The mret does not change vsstatus.SIE. HS-mode writes hvip itself, so only U, VS, and VU tests
+        // raise a delegated VS-level interrupt through T-SBI.
         `ifdef H_SUPPORTED
             mstatus_mpv_mpp_below_hs: coverpoint {`INT_MPV, get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0]} {
                 bins U_mode = {3'b000};
@@ -1258,10 +1217,9 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         `endif
     `endif
 
-    // These are all S-level interrupts, hence the S_SUPPORTED gate. mip is an M CSR, so the mip
-    // flavours are written from M directly and from S/U through T-SBI. sip is not: sip.SSIP is
-    // read-write, so cp_trigger_reg_sip_ssip is an ordinary S-mode csrrs with no T-SBI involved,
-    // which is why it drops the mstatus.MIE dimension and requires mideleg.SSI.
+    // Writes of S-level pending bits, so they need S. M-mode writes mip directly, and lower modes write
+    // it through T-SBI. cp_trigger_reg_sip_ssip is an S-mode write of sip.SSIP, which is writable only
+    // when mideleg.SSI = 1. mstatus.MIE has no effect in S-mode, so it is not crossed.
     `ifdef S_SUPPORTED
         `ifdef UDB_SSI_INTR_IMPL
             cp_trigger_reg_mip_ssip: cross csrrs_csrrsi, csr_mip, rs1_ssip, mstatus_mie, mstatus_sie, mideleg_both, mie_ones, mtvec_both;
@@ -1272,36 +1230,35 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         `endif
     `endif
     `ifdef SSTC_SUPPORTED
-        cp_trigger_sti_sstc:    cross priv_mode_interrupts, menvcfg_stce, mstatus_mie, mstatus_sie, mie_ones, mideleg_both, mtvec_both, stimecmp_max_min {
+        cp_trigger_sti_sstc:    cross priv_mode_m_maybes_maybevs_maybeu_maybevu, menvcfg_stce, mstatus_mie, mstatus_sie, mie_ones, mideleg_both, mtvec_both, stimecmp_max_min {
             // U-mode cannot write stimecmp, so its STCE = 1 STI fires on the T-SBI mret and only
             // cp_trigger_sti_sstc_tsbi records it.
-            ignore_bins tsbi = binsof(priv_mode_interrupts) intersect {3'b000, 3'b101, 3'b100} && binsof(menvcfg_stce) intersect {1} &&
+            ignore_bins tsbi = binsof(priv_mode_m_maybes_maybevs_maybeu_maybevu) intersect {3'b000, 3'b101, 3'b100} && binsof(menvcfg_stce) intersect {1} &&
                                binsof(stimecmp_max_min.min);
         }
         `ifdef U_SUPPORTED
             // Overlaps cp_trigger_sti_sstc except for U-mode with STCE = 1 and stimecmp = 0.
             cp_trigger_sti_sstc_tsbi: cross priv_mode_m, mret_insn, mstatus_mpv_mpp, menvcfg_stce, mstatus_mpie, mstatus_sie, mie_ones, mideleg_both, mtvec_both, stimecmp_max_min {
                 `ifdef S_SUPPORTED
-                    // With STCE = 1, S-mode arms stimecmp itself, so no T-SBI mret returns to S
-                    // with the timer armed.
+                    // With STCE = 1, S-mode writes stimecmp itself, so T-SBI does not raise STI for S-mode
                     ignore_bins s_writes_stimecmp = binsof(mstatus_mpv_mpp.S_mode) && binsof(menvcfg_stce) intersect {1} &&
                                                     binsof(stimecmp_max_min.min);
                 `endif
             }
         `endif
         `ifdef H_SUPPORTED
-            // vstimecmp armed from M-mode raises VSTI in HS-mode or, delegated by hideleg, STI in VS-mode
+            // M-mode writes vstimecmp = 0. This raises VSTI in HS-mode, or in VS-mode when hideleg delegates it.
             cp_trigger_vsti_sstc: cross priv_mode_m, vstimecmp_min, menvcfg_stce_one, henvcfg_stce_one, hie_vstie_one, hideleg_vstip;
         `endif
     `endif
-        // can not check whether the conditions correspond to each other
-    cp_enable_one:              cross priv_mode_interrupts, mideleg_zeros, mstatus_mie_one, walking_mie_one, mip_matches_mie_one {
+    // One interrupt enabled, and that interrupt pending
+    cp_enable_one:              cross priv_mode_m_maybes_maybevs_maybeu_maybevu, mideleg_zeros, mstatus_mie_one, walking_mie_one, mip_matches_mie_one {
         // MSI, MTI, STI, and LCOFI are raised through T-SBI in S/U/VS/VU and covered by cp_enable_one_tsbi
-        ignore_bins tsbi = binsof(priv_mode_interrupts) intersect {3'b001, 3'b000, 3'b101, 3'b100} &&
+        ignore_bins tsbi = binsof(priv_mode_m_maybes_maybevs_maybeu_maybevu) intersect {3'b001, 3'b000, 3'b101, 3'b100} &&
                            binsof(walking_mie_one) intersect {16'h0008, 16'h0080, 16'h0020, 16'h2000};
         `ifdef H_SUPPORTED
             // so are the VS-level interrupts below HS (hvip)
-            ignore_bins vs_ints_tsbi = binsof(priv_mode_interrupts) intersect {3'b000, 3'b101, 3'b100} &&
+            ignore_bins vs_ints_tsbi = binsof(priv_mode_m_maybes_maybevs_maybeu_maybevu) intersect {3'b000, 3'b101, 3'b100} &&
                                        binsof(walking_mie_one) intersect {16'h0400, 16'h0040, 16'h0004};
         `endif
     }
@@ -1313,22 +1270,22 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     `endif
     // No _tsbi twin: cp_enable_zero checks that the disabled interrupt does not fire, so the S/U
     // instruction retires with it pending and is observed directly.
-    cp_enable_zero:             cross priv_mode_interrupts, mideleg_zeros, mstatus_mie_one, walking_mie_zero, mip_matches_mie_zero;
+    cp_enable_zero:             cross priv_mode_m_maybes_maybevs_maybeu_maybevu, mideleg_zeros, mstatus_mie_one, walking_mie_zero, mip_matches_mie_zero;
     // In S/U/VS/VU, mie and mideleg are written through T-SBI, so the priority interrupts fire right after
     // the mret and are covered by the _tsbi crosses
-    cp_priority_mip:            cross priv_mode_interrupts, mideleg_zeros, mstatus_mie_one, mie_ones, mip_pairs {
-        ignore_bins tsbi = binsof(priv_mode_interrupts) intersect {3'b001, 3'b000, 3'b101, 3'b100};
+    cp_priority_mip:            cross priv_mode_m_maybes_maybevs_maybeu_maybevu, mideleg_zeros, mstatus_mie_one, mie_ones, mip_pairs {
+        ignore_bins tsbi = binsof(priv_mode_m_maybes_maybevs_maybeu_maybevu) intersect {3'b001, 3'b000, 3'b101, 3'b100};
     }
-    cp_priority_mie:            cross priv_mode_interrupts, mideleg_zeros, mstatus_mie_one, mip_all_ones, mie_pairs {
-        ignore_bins tsbi = binsof(priv_mode_interrupts) intersect {3'b001, 3'b000, 3'b101, 3'b100};
+    cp_priority_mie:            cross priv_mode_m_maybes_maybevs_maybeu_maybevu, mideleg_zeros, mstatus_mie_one, mip_all_ones, mie_pairs {
+        ignore_bins tsbi = binsof(priv_mode_m_maybes_maybevs_maybeu_maybevu) intersect {3'b001, 3'b000, 3'b101, 3'b100};
     }
     `ifdef U_SUPPORTED
         cp_priority_mip_tsbi:   cross priv_mode_m, mret_insn, mstatus_mpv_mpp, mideleg_zeros, mie_ones, mip_pairs;
         cp_priority_mie_tsbi:   cross priv_mode_m, mret_insn, mstatus_mpv_mpp, mideleg_zeros, mip_all_ones, mie_pairs;
     `endif
     `ifdef S_SUPPORTED
-        cp_priority_mideleg:        cross priv_mode_interrupts, mstatus_mie_one, mie_ones, mip_pairs_noh, mideleg_one_of_mip_pair {
-            ignore_bins tsbi = binsof(priv_mode_interrupts) intersect {3'b001, 3'b000, 3'b101, 3'b100};
+        cp_priority_mideleg:        cross priv_mode_m_maybes_maybevs_maybeu_maybevu, mstatus_mie_one, mie_ones, mip_pairs_noh, mideleg_one_of_mip_pair {
+            ignore_bins tsbi = binsof(priv_mode_m_maybes_maybevs_maybeu_maybevu) intersect {3'b001, 3'b000, 3'b101, 3'b100};
         }
         cp_priority_mideleg_tsbi:   cross priv_mode_m, mret_insn, mstatus_mpv_mpp, mie_ones, mip_pairs_noh, mideleg_one_of_mip_pair;
     `endif
@@ -1337,12 +1294,9 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         cp_wfi_m:               cross priv_mode_m, mstatus_mie, mstatus_tw, wfi, mideleg_zeros;
     `endif
 
-    // WFI with TW = 0 is exercised in the most privileged mode below M that this config implements.
-    // The mode is selected with a macro rather than an `ifdef inside the cross argument list: on a hart
-    // with neither S nor U (cv32e20 implements Sm and no lower mode) the inline form leaves a cross with
-    // no privilege axis at all, which still elaborates and fills from M-mode WFIs -- a silent duplicate
-    // of cp_wfi_m reporting coverage for a mode the hart does not have. Dropping the coverpoint is right.
-    // Without S, U-mode WFI only waits when WFI_U_MODE allows it; otherwise it traps at once.
+    // cp_wfi: WFI with TW = 0 in the highest mode below M. SM_WFI_PRIV names that mode. When no mode
+    // applies, SM_WFI_PRIV is not defined and cp_wfi is left out. Without S, U-mode WFI waits only when
+    // WFI_U_MODE allows it. Otherwise it traps at once.
     `ifdef UDB_MTI_INTR_IMPL
         `ifdef S_SUPPORTED
             `define SM_WFI_PRIV priv_mode_s
@@ -1363,10 +1317,8 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         `endif
     `endif
 
-    // mstatus.TW = 1 traps WFI in every mode below M, so the timeout applies whenever any lower mode
-    // exists, not only when S does. S-mode implies U-mode, so S_SUPPORTED means both bins of
-    // priv_mode_s_u are reachable and U without S needs priv_mode_u alone. cp_wfi_timeout_tw_zero stays
-    // under S_SUPPORTED: U-mode WFI only times out with TW = 0 when S is implemented.
+    // mstatus.TW = 1 traps WFI in every mode below M. With S, cp_wfi_timeout covers S and U. With U and
+    // no S, it covers U. U-mode WFI with TW = 0 also traps after a timeout, but only when S is implemented.
     `ifdef S_SUPPORTED
         cp_wfi_timeout:                     cross priv_mode_s_u, mstatus_mie, mie_mtie, mstatus_tw_one, wfi;
         cp_wfi_timeout_tw_zero:             cross priv_mode_u, mstatus_mie, mie_mtie, mstatus_tw_zero, wfi;
@@ -1392,20 +1344,18 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     // software bit. Tested only when the platform has a supervisor external interrupt controller.
     `ifdef RVMODEL_SEXT_INT_EXTERNAL
         `ifdef UDB_SEI_INTR_IMPL
-            `ifdef UDB_SSI_INTR_IMPL
-                csrrs_csrrc: coverpoint ins.current.insn {
-                    wildcard bins csrrs = {CSRRS};
-                    wildcard bins csrrc = {CSRRC};
-                }
-                rs1_zero_ssip: coverpoint ins.current.rs1_val {
-                    bins zero = {0};
-                    bins ssip = {'h2};
-                }
-                mip_seip_one: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIP)[9] {
-                    bins one = {1};
-                }
-                cp_mip_seip:    cross priv_mode_m, csrrs_csrrc, csr_mip, rs1_zero_ssip, mip_seip_one, mideleg_zeros, mie_zeros;
-            `endif
+            csrrs_csrrc: coverpoint ins.current.insn {
+                wildcard bins csrrs = {CSRRS};
+                wildcard bins csrrc = {CSRRC};
+            }
+            rs1_zero_ssip: coverpoint ins.current.rs1_val {
+                bins zero = {0};
+                bins ssip = {'h2};
+            }
+            mip_seip_one: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIP)[9] {
+                bins one = {1};
+            }
+            cp_mip_seip:    cross priv_mode_m, csrrs_csrrc, csr_mip, rs1_zero_ssip, mip_seip_one, mideleg_zeros, mie_zeros;
         `endif
     `endif
 
@@ -1431,7 +1381,7 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         // mie.VS*IE and mie.SGEIE are aliases of hie, and mip.VS*IP reflect hvip
         cp_mie_mip:     cross priv_mode_m, csrr, csr_mie_mip, alias_setup;
 
-        // Enter VS or VU mode with two or three of MSI (M-level), SSI (delegated to HS-mode by mideleg) and VSSI
+        // Enter VS-mode or VU-mode with two or three of MSI (M-level), SSI (delegated to HS-mode by mideleg) and VSSI
         // (delegated to VS-mode by hideleg) pending and enabled, sampled at the T-SBI call: an ecall with
         // a0 = TSBI_GOTO_VSMODE (4) or TSBI_GOTO_VUMODE (5) (CTP abstraction.adoc)
         ecall: coverpoint ins.current.insn {
@@ -1547,7 +1497,7 @@ covergroup Interrupts_Sgei_cg with function sample(ins_t ins);
         bins VS_mode = {3'b101};
         bins VU_mode = {3'b100};
     }
-    // SGEI goes to HS-mode. Sampled at the csrw hie in HS-mode, or at the mret into U, VS or VU mode.
+    // SGEI goes to HS-mode. Sampled at the csrw hie in HS-mode, or at the mret into U-mode, VS-mode or VU-mode.
     cp_trigger_sgei:       cross priv_mode_hs, csrrw, hie, hie_write_sgeie, sstatus_sie, sgei_pending;
     mret_insn : coverpoint ins.current.insn {
         bins mret = {MRET};
@@ -1634,7 +1584,7 @@ endgroup
 
 `ifndef EXCLUDE_SM
 // With mideleg = 0, SGEI still goes to HS-mode because mideleg[12] is read-only one. Sampled at an M-mode
-// instruction, with mstatus.MIE = 0/1, or at the mret into HS, U, VS or VU mode.
+// instruction, with mstatus.MIE = 0/1, or at the mret into HS-mode, U-mode, VS-mode or VU-mode.
 covergroup Interrupts_SgeiSm_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
@@ -1669,9 +1619,9 @@ endgroup
 `ifdef SHLCOFIDELEG_SUPPORTED
 
 // hideleg[13] = 1 delegates LCOFI to VS-mode. LCOFI is raised through T-SBI, so it is sampled on the xret
-// back to the test: the mret to an HS-mode test, or the sret to a U, VS or VU mode test. The HS-mode test runs
-// with sstatus.SIE = 1; a T-SBI call from U, VS or VU mode also does an mret to HS-mode, but in the HS-mode
-// handler, where SIE = 0.
+// back to the test: the mret to an HS-mode test, or the sret to a U-mode, VS-mode or VU-mode test. The HS-mode
+// test runs with sstatus.SIE = 1; a T-SBI call from U-mode, VS-mode or VU-mode also does an mret to HS-mode, but
+// in the HS-mode handler, where SIE = 0.
 covergroup Interrupts_Shlcofideleg_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
@@ -1717,7 +1667,7 @@ endgroup
 
 `ifndef EXCLUDE_SM
 // With mideleg[13] = 0, hideleg[13] is read-only zero and LCOFI goes to M-mode from every mode. Sampled at the
-// M-mode instruction that raises it, or at the mret into HS, U, VS or VU mode.
+// M-mode instruction that raises it, or at the mret into HS-mode, U-mode, VS-mode or VU-mode.
 covergroup Interrupts_SmShlcofideleg_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"

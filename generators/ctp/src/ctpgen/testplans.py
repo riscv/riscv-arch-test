@@ -62,17 +62,23 @@ FIELDS = {
 
 _COVERGROUP_RE = re.compile(r"^\s*covergroup\s+(\w+)\b(.*?)^\s*endgroup\b", re.MULTILINE | re.DOTALL)
 _COVERPOINT_RE = re.compile(r"^\s*(\w+)\s*:\s*(?:coverpoint|cross)\b", re.MULTILINE)
+_INCLUDE_RE = re.compile(r'^\s*`include\s+"([^"]+)"', re.MULTILINE)
 
 
 def load_coverage(coverage_dir: Path) -> tuple[dict[str, str], dict[str, set[str]]]:
-    """From coverpoints/priv/<suite>_coverage.svh: covergroup -> suite, and suite or covergroup -> coverpoints."""
+    """From coverpoints/priv/<suite>_coverage.svh: covergroup -> suite, and suite or covergroup -> coverpoints.
+    A covergroup's coverpoints include those of the files it includes, relative to coverpoints/."""
     owner: dict[str, str] = {}
     coverpoints: dict[str, set[str]] = defaultdict(set)
     for path in sorted(coverage_dir.glob("*_coverage.svh")):
         suite = path.name.removesuffix("_coverage.svh")
         for group, body in _COVERGROUP_RE.findall(path.read_text(encoding="utf-8")):
             owner[group] = suite
-            coverpoints[group] = set(_COVERPOINT_RE.findall(body))
+            texts = [
+                body,
+                *((coverage_dir.parent / inc).read_text(encoding="utf-8") for inc in _INCLUDE_RE.findall(body)),
+            ]
+            coverpoints[group] = {name for text in texts for name in _COVERPOINT_RE.findall(text)}
             coverpoints[suite] |= coverpoints[group]
     return owner, dict(coverpoints)
 

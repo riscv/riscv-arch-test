@@ -9,6 +9,8 @@
 
 """Interrupts test generator for interrupts not relying on M-mode (covergroup Interrupts_cg)."""
 
+from itertools import product
+
 from testgen.asm.helpers import comment_banner, gated, unless_required
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
@@ -65,76 +67,74 @@ def _generate_cp_trigger_s(test_data: TestData, test_chunks: list[TestChunk], su
     ######################################
     banner = "cp_trigger / cp_trigger_reg / cp_trigger_sti_sstc"
     ######################################
-    tc = test_data.new_test_chunk(test_chunks, f"trigger_{priv}")
-    tc.section_header = comment_banner(
-        banner,
+    title = (
         f"Trigger each interrupt in {priv} mode with sie=1s (and hie=1s with H) x stvec.MODE=DIRECT/VECTORED"
-        " x sstatus.SIE=0/1 (x hideleg=0/1 for the VS-level interrupts)",
+        " x sstatus.SIE=0/1 (x hideleg=0/1 for the VS-level interrupts)"
     )
-    tmp_reg = test_data.int_regs.get_register()
+    # The VS-level interrupts are in their own test file
+    groups = {"": [*supervisor_ints, *reg_ints, *sstc_ints], "_vs": [*vs_ints]}
+    for suffix, int_types in groups.items():
+        tc = test_data.new_test_chunk(test_chunks, f"trigger_{priv}{suffix}")
+        tc.section_header = comment_banner(banner, title)
+        for int_type in int_types:
+            _trigger_s_cases(test_data, tc, suite, priv, int_type)
 
-    for int_type in [*supervisor_ints, *reg_ints, *sstc_ints, *vs_ints]:
-        if priv in ("U", "VS", "VU") and int_type == "SSTC_STCE0":
-            # Arming Sstc from U mode (or VS or VU mode) goes through T-SBI.  This suite boots to S mode with
-            # medeleg delegating U-mode ecalls, so the S-mode handler services the request and
-            # executes the stimecmp write at S privilege.  That access is illegal while
-            # menvcfg.STCE = 0, and the trap fires inside the handler after it has swapped
-            # sscratch, so re-entry overwrites the saved context instead of recording a test
-            # trap.  Interrupts_Sm covers priv U with STCE = 0: it boots to M mode, leaving
-            # medeleg = 0, so the same request reaches M mode where stimecmp is accessible.
-            continue
-        macro = int_macro[int_type]
-        cp = label_coverpoint(suite, int_coverpoint.get(int_type, "cp_trigger"), priv, int_type)
-        for hideleg, mode, enable in [
-            (hideleg, mode, enable)
-            for hideleg in ([0, 1] if int_type in vs_ints else [0])
-            for mode in [0, 1]
-            for enable in [0, 1]
-        ]:
-            # stvec.MODE, or vstvec.MODE (set and gated by hideleg_vs_target) for a case delegated to VS-mode
-            modecmd = "csrs" if mode == 1 else "csrc"
-            enablecmd = "csrs" if enable == 1 else "csrc"
-            vs_open, vs_close = hideleg_vs_target(hideleg, int_type, mode, enable, tmp_reg)
-            stvec_open = [] if hideleg else [f"#ifdef UDB_STVEC_MODES_{mode}"]
-            stvec_close = [] if hideleg else [f"#endif // UDB_STVEC_MODES_{mode}"]
-            stvec_write = (
-                [] if hideleg else [f"LI(x{tmp_reg}, 1)", f"{modecmd} stvec, x{tmp_reg} # stvec.mode = {mode}"]
-            )
-            case = [
-                *stvec_open,
-                *vs_open,
-                f"LI(x{tmp_reg}, -1)",
-                *write_ie(test_data, suite, tmp_reg, "1s"),
-                *stvec_write,
-                f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
-                f"{enablecmd} sstatus, x{tmp_reg} # sstatus.SIE = {enable}",
-                # Leave a nonzero stval so the trap handler's stval == 0 check sees the interrupt write it
-                f"auipc x{tmp_reg}, 0 # nonzero valid address",
-                f"csrw stval, x{tmp_reg} # stval = nonzero",
-                # Likewise htval and htinst, which an interrupt taken into HS-mode must also zero.
-                # htinst gets a transformed load, lw x1, 0(x0).
-                *gated(
-                    [
-                        f"csrw htval, x{tmp_reg} # htval = nonzero",
-                        f"LI(x{tmp_reg}, 0x2083) # transformed lw x1, 0(x0)",
-                        f"csrw htinst, x{tmp_reg} # htinst = nonzero",
-                    ],
-                    unless_required(test_data, "H_SUPPORTED"),
-                ),
-                test_data.add_testcase(
-                    f"priv_{priv}_{int_type}_mode_{mode}_enable_{enable}{'_hideleg' if hideleg else ''}",
-                    cp,
-                    COVERGROUP,
-                ),
-                *mode_enter(suite, priv),
-                f"RVTEST_SET_{macro}_INT_{flavor(priv)} # Set the interrupt",
-                f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait for interrupt to fire",
-                f"RVTEST_CLR_{macro}_INT_{flavor(priv)} # Clear the interrupt if the handler hasn't done so",
-                *mode_exit(suite, priv),
-                *vs_close,
-                *stvec_close,
-            ]
-            tc.code += [*gated(case, unless_required(test_data, guard_symbol(int_type))), ""]
+
+def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, priv: str, int_type: str) -> None:
+    """The _generate_cp_trigger_s cases for one interrupt."""
+    if priv in ("U", "VS", "VU") and int_type == "SSTC_STCE0":
+        # In U, VS, and VU-mode, the stimecmp write goes through T-SBI to the S-mode handler. With
+        # menvcfg.STCE = 0, the write traps in the handler after it has swapped sscratch, so the nested
+        # trap overwrites the saved context. Interrupts_Sm covers this case: it boots to M-mode, so the
+        # T-SBI call goes to M-mode, which can write stimecmp.
+        return
+    tmp_reg = test_data.int_regs.get_register()
+    macro = int_macro[int_type]
+    cp = label_coverpoint(suite, int_coverpoint.get(int_type, "cp_trigger"), priv, int_type)
+    hidelegs = [0, 1] if int_type in vs_ints else [0]
+    for hideleg, mode, enable in product(hidelegs, [0, 1], [0, 1]):
+        # stvec.MODE, or vstvec.MODE (set and gated by hideleg_vs_target) for a case delegated to VS-mode
+        modecmd = "csrs" if mode == 1 else "csrc"
+        enablecmd = "csrs" if enable == 1 else "csrc"
+        vs_open, vs_close = hideleg_vs_target(hideleg, int_type, mode, enable, tmp_reg)
+        stvec_open = [] if hideleg else [f"#ifdef UDB_STVEC_MODES_{mode}"]
+        stvec_close = [] if hideleg else [f"#endif // UDB_STVEC_MODES_{mode}"]
+        stvec_write = [] if hideleg else [f"LI(x{tmp_reg}, 1)", f"{modecmd} stvec, x{tmp_reg} # stvec.mode = {mode}"]
+        case = [
+            *stvec_open,
+            *vs_open,
+            f"LI(x{tmp_reg}, -1)",
+            *write_ie(test_data, suite, tmp_reg, "1s"),
+            *stvec_write,
+            f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
+            f"{enablecmd} sstatus, x{tmp_reg} # sstatus.SIE = {enable}",
+            # Leave a nonzero stval so the trap handler's stval == 0 check sees the interrupt write it
+            f"auipc x{tmp_reg}, 0 # nonzero valid address",
+            f"csrw stval, x{tmp_reg} # stval = nonzero",
+            # Likewise htval and htinst, which an interrupt taken into HS-mode must also zero.
+            # htinst gets a transformed load, lw x1, 0(x0).
+            *gated(
+                [
+                    f"csrw htval, x{tmp_reg} # htval = nonzero",
+                    f"LI(x{tmp_reg}, 0x2083) # transformed lw x1, 0(x0)",
+                    f"csrw htinst, x{tmp_reg} # htinst = nonzero",
+                ],
+                unless_required(test_data, "H_SUPPORTED"),
+            ),
+            test_data.add_testcase(
+                f"priv_{priv}_{int_type}_mode_{mode}_enable_{enable}{'_hideleg' if hideleg else ''}",
+                f"{cp}_vs" if hideleg else cp,
+                COVERGROUP,
+            ),
+            *mode_enter(suite, priv),
+            f"RVTEST_SET_{macro}_INT_{flavor(priv)} # Set the interrupt",
+            f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait for interrupt to fire",
+            f"RVTEST_CLR_{macro}_INT_{flavor(priv)} # Clear the interrupt if the handler hasn't done so",
+            *mode_exit(suite, priv),
+            *vs_close,
+            *stvec_close,
+        ]
+        tc.code += [*gated(case, unless_required(test_data, guard_symbol(int_type))), ""]
 
     test_data.int_regs.return_register(tmp_reg)
 

@@ -26,11 +26,11 @@ CG = "Smstateen_cg"
 MSTATEEN_REGS = [f"mstateen{n}" for n in range(4)]
 MSTATEENH_REGS = [f"{csr}h" for csr in MSTATEEN_REGS]
 MODES = ["M", "U", "S", "VS", "VU"]
-# TODO: Enable the skipped features once Sail models Smaia/Ssaia, Sscsrind, Zcmt and Smctr
+# TODO: Enable the skipped features once Sail models Smaia/Ssaia, Zcmt and Smctr.
 # (feature, coverpoint)
 FEATURE_COVERPOINTS = [
     ("envcfg", "cp_envcfg"),
-    # ("csrind", "cp_csrind"),
+    ("csrind", "cp_csrind"),
     # ("imsic", "cp_imsic"),
     # ("aia", "cp_aia"),
     # ("jvt", "cp_jvt_access"),
@@ -44,18 +44,23 @@ FEATURE_COVERPOINTS = [
 
 
 def _mstateen_states(feat: StateenFeature, gate: str = "mstateen0") -> list[list[GateWrite]]:
-    """Clear the bit in `gate`, then set it and the bit in each lower-level CSR.
+    """Clear the bit in `gate`; then set it and the bit in each lower-level CSR; then clear the lower-level bits.
 
     Clearing the bit in `gate` makes it read-only zero in the lower-level CSRs, so they must be set again.
+    The last state checks that the lower-level bits restrict only the modes below their own level, never M-mode.
     """
-    return [[(gate, 0)], [(gate, 1), *((csr, 1) for csr in feat.lower_csrs)]]
+    states = [[(gate, 0)], [(gate, 1), *((csr, 1) for csr in feat.lower_csrs)]]
+    if feat.lower_csrs:
+        states.append([(gate, 1), *((csr, 0) for csr in feat.lower_csrs)])
+    return states
 
 
 def _se_tests(test_data: TestData, n: int, csr: str) -> list[str]:
-    """Access `csr` with mstateen<n>.SE<n> set and clear: sstateen<n> from S and VS-mode, hstateen<n> from HS-mode."""
+    """Access `csr` with mstateen<n>.SE<n> set and clear: sstateen<n> from M, S and VS-mode, hstateen<n> from M and
+    HS-mode.  SE<n> restricts only the modes below M, so M-mode access always succeeds."""
     if csr == "sstateen":
         feat = replace(FEATURES["se"], csrs=(f"sstateen{n}",), lower_csrs=(f"hstateen{n}",))
-        cp, modes = "cp_mstateen_se_controls_sstateen", ["S", "VS"]
+        cp, modes = "cp_mstateen_se_controls_sstateen", ["M", "S", "VS"]
     else:
         # hstateen<n>.SE<n> reads as zero while mstateen<n>.SE<n> = 0, and whether it keeps its value is unspecified,
         # so set it again after mstateen<n>.SE<n> is set again.
@@ -65,7 +70,7 @@ def _se_tests(test_data: TestData, n: int, csr: str) -> list[str]:
             guard="defined(H_SUPPORTED)",
             lower_csrs=(f"hstateen{n}",),
         )
-        cp, modes = "cp_mstateen_se_controls_hstateen", ["S"]
+        cp, modes = "cp_mstateen_se_controls_hstateen", ["M", "S"]
     return feature_tests(test_data, CG, cp, feat, states=_mstateen_states(feat, f"mstateen{n}"), modes=modes, base="M")
 
 

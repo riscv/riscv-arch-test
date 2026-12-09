@@ -61,7 +61,7 @@ coverpoints:
     expectation: |-
       in S mode, supported interrupt will fire if SIE = 1
       SIE should not affect result in lower modes
-      A VS-level interrupt delegated to VS-mode is never taken in HS or U mode.  VS-mode takes it, as the S-level interrupt one below (cause 9, 5 or 1), when vsstatus.SIE = 1, and VU-mode always takes it.
+      A VS-level interrupt delegated to VS-mode is never taken in HS-mode or U-mode.  VS-mode takes it, as the S-level interrupt one below (cause 9, 5 or 1), when vsstatus.SIE = 1, and VU-mode always takes it.
     bins: 4 priv * (7 int + 3 delegated) * 2 SIE * 2 vecMODE
     rules:
       - mstatus_xie_intr_en_dis

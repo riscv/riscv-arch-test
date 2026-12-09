@@ -11,7 +11,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from itertools import combinations
+from itertools import combinations, product
 
 from testgen.asm.csr import write_stce
 from testgen.asm.helpers import comment_banner, gated, unless_required, write_sigupd
@@ -55,13 +55,13 @@ int_coverpoint |= {name: "cp_trigger_sti_sstc" for name in sstc_ints}
 def label_coverpoint(
     suite: "InterruptSuite", coverpoint: str, priv: str, int_type: str = "", delegated: bool = False
 ) -> str:
-    """Coverpoint a testcase label names: ``coverpoint``, or its ``_tsbi`` twin when the coverage model
-    records the case on the T-SBI xret back to the test (the interrupt is raised through T-SBI because
-    ``priv`` cannot reach its pending bit). Mirrors the tsbi ignore_bins of Interrupts_coverage.svh.
+    """Coverpoint for a testcase: ``coverpoint``, or ``<coverpoint>_tsbi`` when ``priv`` cannot raise the
+    interrupt itself. T-SBI then raises it, and it is taken on the xret back to the test. Keep this in sync
+    with the tsbi ignore_bins in Interrupts_coverage.svh.
     """
     lower = priv != suite.boot
-    # Below HS, VS-mode and VU-mode reach the interrupt sources as U-mode does, and the VS-level
-    # interrupts are raised through T-SBI because only M-mode and HS-mode write hvip.
+    # U-mode, VS-mode, and VU-mode can raise the same interrupts. Only M-mode and HS-mode write hvip, so
+    # in these modes T-SBI raises the VS-level interrupts.
     below_s = priv in ("U", "VS", "VU")
     if suite.boot == "M":  # Interrupts_Sm
         tsbi = {
@@ -91,9 +91,8 @@ def guard_symbol(int_type: str) -> str:
     return int_guard.get(int_type, f"UDB_{int_type}_INTR_IMPL")
 
 
-# RVTEST_SET/CLR_<name>_INT_<priv> macro name (tests/env/utils.h) for each interrupt type.
-# M-mode cases emit RVTEST_SET_*_INT_M alongside RVTEST_CLR_*_INT_M so the platform
-# _M hooks (raw csrw, no T-SBI) are used for both raise and claim.
+# <name> in the RVTEST_SET/CLR_<name>_INT_<priv> macros (tests/env/utils.h) for each interrupt type.
+# M-mode cases use the _M macros to set and to clear. These call the platform hooks directly, without T-SBI.
 int_macro = {"MEI": "MEXT", "MTI": "MTIME", "MSI": "MSW", "SEI": "SEXT", "STI": "STIME", "SSI": "SSW"}
 int_macro |= {name: name for name in ["LCOFI", *reg_ints, *sstc_ints]}
 int_macro |= {"VSEI": "VSEXT", "VSTI": "VSTIME", "VSSI": "VSSW"}
@@ -103,10 +102,10 @@ lower_modes = ["S", "U", "VS", "VU"]
 
 
 def flavor(priv: str) -> str:
-    """Mode whose RVTEST_SET/CLR_<name>_INT_<mode> macros and CSR accesses a test running in ``priv`` uses.
+    """Mode suffix of the RVTEST_SET/CLR_<name>_INT_<mode> macros and CSR accesses for a test in ``priv``.
 
-    VS-mode and VU-mode act as U-mode: the S-level CSR names reach the VS CSRs there, so the HS-mode
-    and M-mode interrupt CSRs are reached through T-SBI.
+    VS-mode and VU-mode use the U-mode form. In VS-mode, the S-level CSR names access the VS CSRs, so
+    the HS-mode and M-mode interrupt CSRs need T-SBI.
     """
     return "U" if priv in ("VS", "VU") else priv
 
@@ -148,8 +147,8 @@ def write_ie(test_data: TestData, suite: InterruptSuite, reg: int, comment: str)
 def mode_enter(suite: InterruptSuite, priv: str) -> list[str]:
     """Switch from the suite's boot mode into ``priv``.
 
-    Emitted at the start of every chunk because chunks may be split into separate files,
-    each of which boots afresh. Clobbers a0 only.
+    Cases can go in different test files, and each file starts in the boot mode, so every case enters
+    ``priv`` itself. Clobbers a0 only.
     """
     if priv == suite.boot:
         return []
@@ -284,10 +283,9 @@ def generate_cp_enable(test_data: TestData, test_chunks: list[TestChunk], suite:
 def _raise(test_data: TestData, raised: list[str], pair: list[str], op: str, priv: str) -> list[str]:
     """RVTEST_<op>_<int>_INT_<priv> lines (op = SET or CLR) for every interrupt in ``raised``.
 
-    The case that calls this is already wrapped in the guard symbols of both members of ``pair``,
-    so their lines need no guard. In the ie flavor ``raised`` also includes every other interrupt,
-    and each of those is wrapped in its own guard so a target that lacks it (for example S-level
-    interrupts without S-mode) does not reference a macro or trap-handler routine it does not have.
+    The caller already guards both members of ``pair``. For vary = "ie", ``raised`` also has every other
+    interrupt. Each of those gets its own guard, so a target without that interrupt (for example an
+    S-level interrupt without S-mode) does not use a macro or handler routine that it does not have.
     """
     lines = []
     for int_type in raised:
@@ -304,9 +302,9 @@ def _enable_pair(
 ) -> list[str]:
     """Write x``reg`` to the enable CSR from ``priv`` and, with H in the S suite, to hie.
 
-    Both members of the pair must be enabled by one write so that they are arbitrated together. When
-    they share a CSR, the other CSR is written first and theirs last. When one is in sie and the other
-    in hie, a single T-SBI set of mie (which holds both) enables them; sie and hie are 0 beforehand.
+    One write must enable both members of the pair, so the higher-priority one is taken first. When both
+    are in the same CSR, the other CSR is written first. When one is in sie and the other in hie, one
+    T-SBI csrs of mie enables both. sie and hie are 0 before the write.
     """
     ie_line = tsbi_call_or_direct(f"csrw {suite.ie}, x{reg} # {suite.ie} = {value:#x}", flavor(priv))
     if not suite.hie:
@@ -332,8 +330,8 @@ def _split_pair(suite: InterruptSuite, pair: list[str]) -> bool:
 
 
 def _priority_label(suite: InterruptSuite, coverpoint: str, priv: str, pair: list[str]) -> str:
-    """Coverpoint a priority testcase label names. An S-mode test enables a split pair through T-SBI
-    (_enable_pair), so the coverage model records it on the mret in <coverpoint>_split_tsbi.
+    """Coverpoint for a priority testcase. An S-mode test enables a split pair through T-SBI
+    (_enable_pair), so coverage records it on the mret in <coverpoint>_split_tsbi.
     """
     if priv == suite.boot and _split_pair(suite, pair):
         return f"{coverpoint}_split_tsbi"
@@ -354,8 +352,8 @@ def generate_cp_priority(
     ``vary`` is the CSR that distinguishes the pair: "ip" (pair pending, all enabled), "ie" (all pending,
     pair enabled), or "mideleg" (pair pending and enabled, one of the pair delegated). With H, the "ip" cases of
     the S-mode suite are repeated with hideleg delegating each nonempty subset of the pair's VS-level members to
-    VS-mode, where vsstatus.SIE = 1.  HS-mode takes the undelegated member first, and VS-mode takes the delegated
-    ones only in VS-mode and VU-mode.
+    VS-mode, with vsstatus.SIE = 1. HS-mode takes an undelegated member first. A delegated member is taken only
+    when the test runs in VS-mode or VU-mode.
 
     With ``split_vs``, the pairs that include a VS-level interrupt go in their own test file.
     """
@@ -377,7 +375,7 @@ def generate_cp_priority(
     if vary == "mideleg":
         # H makes the VS-level bits of mideleg read-only one, so only pairs of other interrupts vary it
         types = [int_type for int_type in types if int_type not in vs_ints]
-    # delegated interrupts are only taken in S-mode with sstatus.SIE set
+    # Also set sstatus.SIE, so an S-mode test takes the delegated member
     status_mask = status["mask"] | 0x22 if vary == "mideleg" else status["mask"]
     # Only S-level interrupts can be delegated; the register-triggered ones share their bit positions
     supervisor_bits = supervisor_ints.values()
@@ -400,18 +398,13 @@ def generate_cp_priority(
         raised_mask = sum({1 << int_bit[int_type] for int_type in raised})
         # mideleg: one case per delegatable member of the pair, delegating that member;
         # otherwise a single case with nothing delegated
-        delegations: list[str | None] = [None]
-        if vary == "mideleg":
-            delegations = []
-            for member in pair:
-                if member in delegatable:
-                    delegations.append(member)
+        delegations: list[str | None] = [m for m in pair if m in delegatable] if vary == "mideleg" else [None]
         # hideleg: 0, then each nonempty subset of the VS-level members (the case is already guarded by H_SUPPORTED)
         hidelegs = [0]
         if vary == "ip" and suite.hie:
             vs_bits = [1 << int_bit[int_type] for int_type in pair if int_type in vs_ints]
             hidelegs += [sum(bits) for r in range(1, len(vs_bits) + 1) for bits in combinations(vs_bits, r)]
-        for deleg, hideleg in [(deleg, hideleg) for deleg in delegations for hideleg in hidelegs]:
+        for deleg, hideleg in product(delegations, hidelegs):
             deleg_lines = suite.deleg
             bin_name = f"priv_{priv}_{first}_{second}"
             if deleg is not None:
@@ -428,7 +421,11 @@ def generate_cp_priority(
                     f"LI(x{tmp_reg}, SSTATUS_SIE)",
                     f"csrs vsstatus, x{tmp_reg} # vsstatus.SIE = 1",
                 ]
-                hideleg_clear = ["csrw hideleg, zero # hideleg = 0", f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = 0"]
+                hideleg_clear = [
+                    "csrw hideleg, zero # hideleg = 0",
+                    f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
+                    f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = SPIE = 0",
+                ]
                 bin_name += f"_hideleg_{hideleg:03x}"
             # The instruction that enables the pending pair is last, so they are arbitrated together and
             # taken in priority order, before the next instruction. It is the write to the enable CSR
@@ -484,7 +481,7 @@ def generate_cp_priority(
                     *int_xepc_checked(test_data, tmp_reg, enable),
                     *_raise(test_data, raised, pair, "CLR", priv),
                     *mode_exit(suite, priv),
-                    *([f"LI(x{tmp_reg}, SSTATUS_SIE)", *hideleg_clear] if hideleg else []),
+                    *hideleg_clear,
                 ]
                 case = gated(case, unless_required(test_data, guard_symbol(second)))
                 tc.code += [*gated(case, unless_required(test_data, guard_symbol(first))), ""]
@@ -672,9 +669,8 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
                 *mode_enter(suite, priv),
                 *wait_loop_arm(test_data, addr_reg, tmp_reg),
                 f"RVTEST_SET_{wfi['timer']}_INT_SOON_{flavor(priv)} # timer interrupt after RVMODEL_TIMER_INT_SOON_DELAY",
-                # WFI may return before the timer fires (it may even be a no-op), so repeat it until the
-                # interrupt has arrived. Masked here, the interrupt is never taken, but WFI still wakes once
-                # it is pending, which is the only observable sign that it fired.
+                # WFI can return before the timer fires (it can be a no-op), so repeat it until the interrupt
+                # arrives. A masked interrupt is not taken, so then the loop checks the pending bit.
                 *wait_loop(test_data, tmp_reg, ["wfi"], None if taken else (ip_csr, ip_mask)),
                 f"RVTEST_CLR_{wfi['timer']}_INT_{flavor(priv)} # Clear the timer interrupt",
                 *mode_exit(suite, priv),
@@ -687,13 +683,13 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
 def generate_cp_trigger_vsti_sstc(
     test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str
 ) -> None:
-    """VSTI through vstimecmp, armed like STI in cp_trigger_sti_sstc: vstimecmp = 0 fires at once.
+    """VSTI through vstimecmp. As for STI in cp_trigger_sti_sstc, vstimecmp = 0 raises the interrupt at once.
 
-    With hie.VSTIE = 1, VS-mode takes STI when hideleg.VSTI = 1, and HS-mode takes VSTI otherwise.  The boot mode
-    (HS or M) writes vstimecmp, and VS-mode writes its own timer through stimecmp, which is vstimecmp there.  For
-    U-mode and VU-mode, HS-mode writes vstimecmp and then enters them.  HS-mode takes an undelegated VSTI in place
-    with sstatus.SIE = 1; M-mode never takes VSTI, so Interrupts_Sm enters VS-mode.  U-mode never takes a delegated
-    VSTI, since V = 0.
+    With hie.VSTIE = 1, VS-mode takes it as STI when hideleg.VSTI = 1, and HS-mode takes it as VSTI otherwise. The
+    boot mode (HS or M) writes vstimecmp. VS-mode writes stimecmp, which is vstimecmp in VS-mode. For U-mode and
+    VU-mode, HS-mode writes vstimecmp and then enters the mode. HS-mode takes an undelegated VSTI with
+    sstatus.SIE = 1. M-mode does not take VSTI, so Interrupts_Sm enters VS-mode. U-mode does not take a delegated
+    VSTI, because V = 0.
     """
 
     ######################################
@@ -714,7 +710,7 @@ def generate_cp_trigger_vsti_sstc(
         *write_stce(test_data, True, boot, henvcfg=True),
         f"LI(x{tmp_reg}, SSTATUS_SIE)",
         f"csrs vsstatus, x{tmp_reg} # vsstatus.SIE = 1",
-        # vstimecmp has no reset value; all 1s keeps VSTIP clear until a case arms it
+        # vstimecmp has no reset value. All 1s keeps VSTIP clear until a case writes 0.
         f"RVTEST_CLR_VSSTC_INT_{boot}",
     ]
     for deleg in (0, 1):
@@ -726,7 +722,7 @@ def generate_cp_trigger_vsti_sstc(
             f"csrw hideleg, x{tmp_reg} # hideleg.VSTI = {deleg}",
         ]
         if in_vs:
-            # vstimecmp is all 1s here, so enabling before VS-mode arms it cannot fire
+            # vstimecmp is all 1s here, so VSTI cannot fire before VS-mode writes stimecmp
             tc.code += [
                 *enable,
                 *mode_enter(suite, "VS"),

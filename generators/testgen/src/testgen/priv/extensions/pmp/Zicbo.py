@@ -164,9 +164,7 @@ def make_pmpzicbo_cboz(test_data: TestData) -> list[TestChunk]:
 @add_priv_test_generator(
     "PMP",
     extra_defines=["#define BOOT_TO_MMODE"],
-    # prefetch.i/r/w are HINTs (ORI with rd = x0), so the test runs with or without Zicbop
-    required_extensions=["Sm"],
-    march_extensions=["Zicbop"],
+    required_extensions=["Sm", "Zicbop"],
     params=["NUM_PMP_ENTRIES: '>0'"],
 )
 def make_pmpzicbo_prefetch(test_data: TestData) -> list[TestChunk]:

@@ -18,7 +18,15 @@
     Sv_Sm_satp_cg = new(); Sv_Sm_satp_cg.set_inst_name("obj_Sv_Sm_satp");
     Sv_Sm_mstatus_mprv_cg = new(); Sv_Sm_mstatus_mprv_cg.set_inst_name("obj_Sv_Sm_mstatus_mprv");
 `endif // EXCLUDE_SM
-    Sv_Zicbo_cg = new(); Sv_Zicbo_cg.set_inst_name("obj_Sv_Zicbo");
+`ifdef ZICBOM_SUPPORTED
+    Sv_Zicbom_cg = new(); Sv_Zicbom_cg.set_inst_name("obj_Sv_Zicbom");
+`endif
+`ifdef ZICBOZ_SUPPORTED
+    Sv_Zicboz_cg = new(); Sv_Zicboz_cg.set_inst_name("obj_Sv_Zicboz");
+`endif
+`ifdef ZICBOP_SUPPORTED
+    Sv_Zicbop_cg = new(); Sv_Zicbop_cg.set_inst_name("obj_Sv_Zicbop");
+`endif
     Sv_Exceptions_cg = new(); Sv_Exceptions_cg.set_inst_name("obj_Sv_Exceptions");
 `ifndef EXCLUDE_SM
     Sv_ExceptionsSm_cg = new(); Sv_ExceptionsSm_cg.set_inst_name("obj_Sv_ExceptionsSm");

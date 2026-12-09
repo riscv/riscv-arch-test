@@ -18,6 +18,8 @@ from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.FCommon import gen_fcsr_tests
 from testgen.priv.extensions.HCommon import (
+    CDE_OFF,
+    CDE_ON,
     H_HS_CSRS,
     H_VS_CSRS,
     HSTATUS_MASK,
@@ -245,7 +247,6 @@ def _vs_csr_tests(test_data: TestData, test_chunks: list[TestChunk]) -> None:
         ]
     )
 
-    # TODO: also access scountinhibit with menvcfg.CDE = 1 (virtual instruction) once Sail implements menvcfg.CDE
     tc = test_data.new_test_chunk(test_chunks)
     tc.section_header = comment_banner(
         "cp_scountinhibit_vs", "In VS-mode, access scountinhibit with menvcfg.CDE = 0 (illegal instruction)"
@@ -256,6 +257,24 @@ def _vs_csr_tests(test_data: TestData, test_chunks: list[TestChunk]) -> None:
             *_csr_trap_test(test_data, SCOUNTINHIBIT, VS_CG, "cp_scountinhibit_vs"),
             "RVTEST_TSBI_GOTO_SMODE",
         ]
+    )
+
+    tc = test_data.new_test_chunk(test_chunks)
+    tc.section_header = comment_banner(
+        "cp_scountinhibit_vs", "In VS-mode, access scountinhibit with menvcfg.CDE = 1 (virtual instruction)"
+    )
+    access = csr_access_test(test_data, (SCOUNTINHIBIT.operand, None), VS_CG, "cp_scountinhibit_vs", bin_prefix="cde1_")
+    tc.code.extend(
+        gated(
+            [
+                *CDE_ON,
+                "RVTEST_TSBI_GOTO_VSMODE",
+                *access,
+                "RVTEST_TSBI_GOTO_SMODE",
+                *CDE_OFF,
+            ],
+            "defined(SSCCFG_SUPPORTED)",
+        )
     )
 
 
@@ -532,33 +551,14 @@ def make_h_zicntr(test_data: TestData) -> list[TestChunk]:
     required_extensions=["H", "F"],
     march_extensions=["F", "D", "Zfa"],
     extra_defines=["#define BOOT_TO_SMODE"],
+    testcases_per_file=256,
 )
 def make_h_f(test_data: TestData) -> list[TestChunk]:
     """Generate H_F tests: the floating-point CSRs and instructions in VS and VU modes against vsstatus.FS and sstatus.FS."""
-
-    test_chunks: list[TestChunk] = []
-
-    tc = test_data.begin_test_chunk("F_vs")
-    tc.code.extend(
-        [
-            "RVTEST_TSBI_GOTO_VSMODE",
-            *gen_fcsr_tests(test_data, "VS", "H_F_cg"),
-            "RVTEST_TSBI_GOTO_SMODE",
-        ]
-    )
-    test_chunks.append(test_data.end_test_chunk())
-
-    tc = test_data.begin_test_chunk("F_vu")
-    tc.code.extend(
-        [
-            "RVTEST_TSBI_GOTO_VUMODE",
-            *gen_fcsr_tests(test_data, "VU", "H_F_cg"),
-            "RVTEST_TSBI_GOTO_SMODE",
-        ]
-    )
-    test_chunks.append(test_data.end_test_chunk())
-
-    return test_chunks
+    return [
+        *gen_fcsr_tests(test_data, "VS", "H_F_cg", "F_vs", ("RVTEST_TSBI_GOTO_VSMODE",), ("RVTEST_TSBI_GOTO_SMODE",)),
+        *gen_fcsr_tests(test_data, "VU", "H_F_cg", "F_vu", ("RVTEST_TSBI_GOTO_VUMODE",), ("RVTEST_TSBI_GOTO_SMODE",)),
+    ]
 
 
 @add_priv_test_generator(

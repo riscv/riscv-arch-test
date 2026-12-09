@@ -347,7 +347,7 @@ exclude_extensions:
   - Sm_mcause
   # ecall and ebreak increment instret: they are taken in the CSR file, so wb_xcpt is 0 and
   # csr.io.retire = wb_valid counts them (RC rocket/RocketCore.scala:823,861). The spec says they do
-  # not retire. Sm_Zicntr fails at cp_instret_ecall; S_Zicntr and U_Zicntr at cp_mcounter_inc_inaccessible,
+  # not retire; chipsalliance/rocket-chip#2672 reports it for ebreak, as a WONTFIX erratum. Sm_Zicntr fails at cp_instret_ecall; S_Zicntr and U_Zicntr at cp_mcounter_inc_inaccessible,
   # whose instret delta spans T-SBI ecalls. The trailing - keeps Sm_Zicntr_H and Sm_Zicntr_mtime.
   - Sm_Zicntr-
   - S_Zicntr-

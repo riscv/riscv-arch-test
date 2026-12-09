@@ -18,7 +18,11 @@ normative_rule_definitions:
   # when occurring in S-mode or U-mode, to the S-mode trap handler.
   - name: medeleg_mideleg_delegate_op
     coverpoint:
-      ["Interrupts_cg/cp_trigger", "Interrupts_Sm_cg/cp_priority_mideleg"]
+      [
+        "Interrupts_cg/cp_trigger",
+        "Interrupts_Sm_cg/cp_priority_mideleg",
+        "Exceptions_Sm_cg/cp_medeleg_msu_softwarecheck",
+      ]
 
   - name: mideleg_enc_img
     coverpoint:
@@ -838,3 +842,8 @@ normative_rule_definitions:
       [
         "Interrupts_SmShlcofideleg_cg/cp_trigger_lcofi_m (hideleg bit 13 reads zero while mideleg bit 13 is zero)",
       ]
+
+  # On an interrupt, the trap instruction register is written with zero.  The trap record checks htinst or mtinst on
+  # every interrupt taken into HS-mode or M-mode, including these from VS-mode.
+  - name: H_trap_xtinst_interrupt
+    coverpoint: ["Interrupts_cg/cp_wfi_vs", "Interrupts_Sm_cg/cp_wfi_vs"]

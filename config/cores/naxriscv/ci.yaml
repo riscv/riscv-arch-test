@@ -40,6 +40,10 @@ exclude_extensions:
   # With mstatus.MPRV = 1 and MPP = S, SUM and the U-page check use the current privilege (M)
   # instead of MPP (misc/MmuPlugin.scala#L322).
   - Sv_Sm_sv39_upage_mprv_set_sum_unset
+  # mret to S or U clears mstatus.MPRV (misc/MmuPlugin.scala#L196), which privileged spec 1.12
+  # requires. This config claims 1.11, which leaves MPRV alone on xRET, and so does Sail since
+  # riscv/sail-riscv#2096.
+  - Sm_xret
   # Sv39 does not check that VA bits 63:39 equal bit 38, so a non-canonical address is translated:
   # a TLB entry matches on VA bits 38:12 only (misc/MmuPlugin.scala#L179), and PAGE_FAULT has no
   # term for the upper bits (misc/MmuPlugin.scala#L322).

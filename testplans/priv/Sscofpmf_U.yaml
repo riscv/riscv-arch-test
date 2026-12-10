@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Sscofpmf_U
-source: https://docs.google.com/spreadsheets/d/13ibIsAhJpQBXcL1Y5F7sddysLPFpaCr8_oDyQV_Boqw/edit?gid=0#gid=0
 coverpoints:
   - heading: The U-mode tests reach the M-level CSRs, and sip and sie, through T-SBI. Where S-mode is not implemented, mip and mie take the place of sip and sie.
   - name: cp_uinh_inhibits_umode

@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Exceptions_H
-source: https://docs.google.com/spreadsheets/d/1DWBEoprndjQzLTXQTzPI8jW1HydtkYRR3tg58q59fdk/edit?gid=1980169189#gid=1980169189
 notes: |
   The group boots to HS-mode.  medeleg delegates to HS-mode every exception but the ecalls from HS-mode and M-mode (bits 9 and 11 are 0, so T-SBI calls from HS-mode reach M-mode).  hedeleg is 0 except where a test delegates to VS-mode.  Traps that must be taken in M-mode are in Exceptions_HSm.
   The trap handlers record every trap.  An HS-mode record holds scause, sepc, stval, htval, htinst, sstatus.SPP/SPIE and hstatus.SPVP/SPV/GVA.  An M-mode record holds mcause, mepc, mtval, mtval2, mtinst, mstatus.MPP/MPIE and mstatus.MPV/GVA.  A VS-mode record holds vscause, vsepc, vstval and vsstatus.SPP/SPIE/SIE.

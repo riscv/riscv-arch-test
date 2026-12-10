@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Svinval
-source: https://docs.google.com/spreadsheets/d/1LGwD2e01j4SN9tg85nt6gPwpp7nXyXMF7hqbw3jvXko/edit?gid=1207540560#gid=1207540560
 coverpoints:
   - heading: "General Test Environment (Svinval):\n- T-SBI suite: boots to S-mode; the U-mode case uses RVTEST_TSBI_GOTO_UMODE / _SMODE. mstatus.TVM=0."
   - name: cp_svinval

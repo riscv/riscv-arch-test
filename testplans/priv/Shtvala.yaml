@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Shtvala
-source: https://docs.google.com/spreadsheets/d/1DWBEoprndjQzLTXQTzPI8jW1HydtkYRR3tg58q59fdk/edit?gid=1365004927#gid=1365004927
 notes: |-
   Shtvala boots to HS-mode.  The tests take guest-page faults from VS-mode and VU-mode, and from HLV and HSV in HS-mode and U-mode, into HS-mode, which records htval and htinst.  htval is set to a random value before each trap, so a hart that does not write it fails.
   Each fault is taken twice: through a VS-stage superpage leaf whose guest physical address the G-stage leaves unmapped, where the final access faults and htval holds its guest physical address >> 2 (whose page offset matches the virtual address), and through a VS-stage pointer to a page table at such an address, where the implicit VS-stage PTE read faults, htval holds the PTE's guest physical address >> 2 and htinst holds a pseudoinstruction.  The coverpoints tell the two apart by htinst and by comparing the page offset of htval << 2 with that of the virtual address, so they need no fixed address.

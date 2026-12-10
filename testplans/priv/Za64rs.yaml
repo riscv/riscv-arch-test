@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Za64rs
-source: https://docs.google.com/spreadsheets/d/10NX0T4MgueqA4p7JNg4whCq2k3YZ9R73UCV88MtcIUA/edit?gid=910803819#gid=910803819
 coverpoints:
   - name: cp_za64rs
     goal: An SC outside the naturally aligned 64-byte block containing the LR fails

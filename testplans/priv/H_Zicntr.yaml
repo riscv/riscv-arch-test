@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: H_Zicntr
-source: https://docs.google.com/spreadsheets/d/1DWBEoprndjQzLTXQTzPI8jW1HydtkYRR3tg58q59fdk/edit?gid=2079344243#gid=2079344243
 notes: |-
   H_Zicntr boots to HS-mode and delegates nothing (hedeleg = 0), so the HS-mode handler takes the illegal- and virtual-instruction traps from U, VS and VU.  The M-mode reads are in Sm_Zicntr_H.
   Each counter-enable walk writes a walking 1 and then a walking 0 to one counter-enable register, with the others preset to all 1s or all 0s.  After each write it reads the counter whose bit is set or clear (and its high half on RV32) and attempts to write it.  The counters are cycle, time, instret and each hpmcounter that HPM_COUNTER_EN implements.  A write to a counter raises illegal instruction in every mode, because the counters are read-only CSRs, so the write is not HS-qualified.

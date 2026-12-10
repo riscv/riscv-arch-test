@@ -24,7 +24,7 @@
 - UDB Ruby dependencies are in `framework/src/act/data/Gemfile*`. The first ACT/UDB run can install them.
 - Python must pass Ruff and Pyright. Ruff uses a 120-character line length. Pyright uses standard mode.
 - `.editorconfig` uses two spaces by default, four spaces for Python, and tabs for Make recipes.
-- Use `mise run prek-install` to install hooks and `mise run prek` to run all hooks.
+- Use `mise run prek-install` to install hooks and `mise exec -- prek run` to run them on staged files.
 - Add an SPDX license header to new source files.
 
 ## Common Commands
@@ -79,7 +79,7 @@
 
 ## Before Committing
 
-- Run `mise run prek` and fix all failures. Some hooks modify files, so inspect the result.
+- Stage your changes, run `mise exec -- prek run`, and fix all failures. Some hooks modify files, so inspect the result.
 - Run the narrowest relevant regression. For test or generator changes, build and run the affected suite with `EXTENSIONS=<suite> make <config-target>`. For coverage changes, use `make coverage EXTENSIONS=<suite>`.
 - Use `make regression` for broad framework or configuration changes when the required simulators are available.
 - After generator or testplan changes, run `make tests` and inspect the tracked generated diff.

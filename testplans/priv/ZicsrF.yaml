@@ -1,5 +1,8 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: ZicsrF
+description: |-
+  These are unprivileged tests that should never trap.  Suitable for RVI20 and other systems with no machine mode.
+  Tests run in M mode with mstatus.FS = 11 if Sm is supported, or else mode is not set.
 coverpoints:
   - name: cp_fcsr_access
     goal: |-
@@ -57,12 +60,8 @@ coverpoints:
       If Zfh supported:
       fma.h.rne 0BC7 x 03FF + 8400 = 8400
       fmul.h.rup 0401 x 3BF8 = 0400
-      fcvt.h.s.rne 387FF000 = ***
-
-      Notes:
+      fcvt.h.s.rne 387FF000 = 0400
+    notes: |-
       sqrt, add, sub cannot cause underflow so are not tested
-      TODO: Adding division underflow tests would be good
+      TODO: Adding division underflow tests would be good, e.g. fdiv.h.rne 07FF / 4000 = 0400
       No Zfa tests cause underflow
-  - heading: These are unprivileged tests that should never trap.  Suitable for RVI20 and other systems with no machine mode.
-  - heading: Tests run in M mode with mstatus.FS = 11 if Sm is supported, or else mode is not set
-  - heading: fdiv.h.rne 07FF 4000 = 03FF

@@ -101,6 +101,15 @@ repos:
     hooks:
       - id: prettier
 
+  # Validate the privileged test plans against their schema
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 5cd68003238a7d47422b94d96a5fa492667cc92c # frozen: 0.40.0
+    hooks:
+      - id: check-jsonschema
+        name: check test plans against testplan.schema.json
+        files: ^testplans/priv/.*\.yaml$
+        args: [--schemafile, testplans/priv/testplan.schema.json]
+
   # Avoid common misspellings
   - repo: https://github.com/codespell-project/codespell
     rev: 57b21406f092110c18776e39b0bda50d37c945c8 # frozen: v2.4.3

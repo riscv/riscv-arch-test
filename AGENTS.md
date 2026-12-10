@@ -20,7 +20,7 @@ These rules apply to every change prepared with an AI agent, except changes by m
 - Test changes must come with evidence that they work. Generator, testplan or coverpoint changes must regenerate `tests/` and `coverpoints/`, build, and pass on Sail and at least one other model (for example `EXTENSIONS=<suite> make sail spike`), and must hit the intended coverage bins (`make coverage EXTENSIONS=<suite>`). State in one line what you ran. A test that was never run is not ready for review.
 - Framework changes need a test or a reproducible example that fails before the change and passes after it.
 - Documentation changes must come from real use of ACT. Do not open documentation PRs that only restate code or existing text.
-- Say in the PR description that an AI agent was used, and name it. The human who opens the PR must understand every line, answer review questions without relaying them to the agent, and be accountable for the change. The `Signed-off-by` line certifies this.
+- Say in the PR description that an AI agent was used, and name it. The human who opens the PR must understand every line, answer review questions without relaying them to the agent, and be accountable for the change. This is separate from the DCO: your `Signed-off-by` still certifies that you have the right to submit the change, including any AI-generated content, under the project's license.
 - Do not open PRs or issues autonomously. An agent may draft them; a human decides whether to submit.
 
 ## Repository

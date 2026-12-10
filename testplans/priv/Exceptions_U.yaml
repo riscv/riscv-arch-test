@@ -47,7 +47,7 @@ coverpoints:
       csrrci x*, seed, 0
     expectation: illegal instruction exception
     bins: 4 csr ops
-    notes: "*** move to Zkr"
+    notes: Zkr_Sm, Zkr_S and Zkr_U test these accesses in every privilege mode (cp_zkr_seed_illegal_csr_op).
   - name: cp_breakpoint
     goal: Breakpoint
     description: |-

@@ -3095,8 +3095,9 @@ excpt_\__MODE__\()hndlr_tbl:
 //  S-mode handler (stvec, S_SUPPORTED only): handles illegal-instruction
 //  traps delegated to S-mode via medeleg[2] (set by RVTEST_BOOT_TO_SMODE).
 //  With H, it also handles the virtual-instruction traps from VS and VU
-//  delegated to HS-mode via medeleg[22] (hedeleg = 0). It records any trap
-//  from V=1 (hstatus.SPV) with cause 2, and sret returns to the virtual mode. Any other S-mode trap is
+//  delegated to HS-mode via medeleg[22] (hedeleg = 0). It records an illegal-
+//  or virtual-instruction trap from V=1 (hstatus.SPV) with cause 2, and sret
+//  returns to the virtual mode. Any other S-mode trap is
 //  forwarded to Strampoline.
 //
 //  Assumptions:

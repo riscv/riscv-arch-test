@@ -23,6 +23,9 @@ from testgen.formatters import get_instruction_type_config
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig
 from testgen.instructions.vector import VectorInstructionInfo, parse_vector_instruction_info
 
+# Base-suite loads and stores start up to this many elements past vector_ls_random_base
+LS_BASE_OFFSET_ELEMENTS = 512
+
 
 def get_register_emul(
     register_name: str, lmul: float, sew: int, vector_type_config: VectorTypeConfig, info: VectorInstructionInfo
@@ -381,6 +384,13 @@ def has_invalid_overlap(
     return register_overlap
 
 
+def vlmax_label_length(instr_type: str, register: str, lmul: float, sew: int) -> int | None:
+    """Return the elements a data label for register must hold if the instruction type loads it at VLMAX, else None."""
+    vector_data = get_instruction_type_config(instr_type).vector_data
+    assert vector_data is not None, f"Vector Data must be provided for vector instruction type {instr_type}"
+    return math.ceil(VLEN_MAX * lmul / sew) if register in vector_data.vlmax_regs else None
+
+
 def generate_random_vector_params(
     test_data: TestData,
     instruction: str,
@@ -422,6 +432,11 @@ def generate_random_vector_params(
     assert instr_type_config.vector_data is not None, (
         f"Vector Data must be provided for vector instruction type {instr_type}"
     )
+    # Any gather index or slide offset is legal, so one the caller fixes (an edge value) stays exact. Load and store
+    # indexes (vs2) keep their safety, which keeps the addresses in range.
+    preset_index = {"vs1": preset_params.vs1_val_pointer, "rs1": preset_params.rs1val}
+    if preset_index.get(instr_type_config.vector_data.index_register or "") is not None:
+        preset_params.ignore_vector_safety = True
     if masked and not instr_type_config.vector_data.maskable:
         raise ValueError(f"vector instruction type {instr_type} is not maskable")
     info = parse_vector_instruction_info(instruction, instr_type)
@@ -502,19 +517,37 @@ def generate_random_vector_params(
             width = math.ceil(get_register_emul(register, lmul, sew, instr_type_config.vector_data, info)) * segments
             test_data.vec_regs.allocate_operand(register, params_dict[register], width, suppress_overlap=True)
 
-        if register.startswith("v") and params_dict[f"{register}_val_pointer"] is None:
-            # Set the label
-            label = f"{register}_random_{suite}_{test_count:03d}"
-            setattr(params, f"{register}_val_pointer", label)  # params.register_val_pointer = label
+        if not register.startswith("v"):
+            continue
 
-            # Register the label
-            eew = int(sew * info.get_size_multiplier(register, sew, instr_type_config.vector_data))
-            element_count = 1 if suite == "base" else math.ceil(VLEN_MAX * lmul / sew)
-            if instr_type_config.vector_data.random_element_generator:
-                elements = instr_type_config.vector_data.random_element_generator(element_count, eew, register)
-                test_data.register_vector_data(label, eew, elements=elements)
-            else:
-                test_data.register_vector_data(label, eew, random_elements=element_count)
+        # A source loaded at VLMAX reads a whole register group in every suite, so its label holds one, as in the
+        # length suite.  Other base-suite labels hold the elements below vl (at least one element group).
+        vlmax_count = vlmax_label_length(instr_type, register, lmul, sew)
+        preset_label = params_dict[f"{register}_val_pointer"]
+
+        if preset_label is not None:
+            preset_elements, preset_eew = test_data.vector_labels[preset_label]
+            if vlmax_count is not None and len(preset_elements) * preset_eew < vlmax_count * sew:
+                raise ValueError(
+                    f"{instruction} loads {register} at VLMAX, so label {preset_label} must hold "
+                    f"{vlmax_count} {sew}-bit elements"
+                )
+            continue
+
+        eew = int(sew * info.get_size_multiplier(register, sew, instr_type_config.vector_data))
+        label = f"{register}_random_{suite}_{test_count:03d}"
+        setattr(params, f"{register}_val_pointer", label)  # params.register_val_pointer = label
+
+        egs = instr_type_config.vector_data.egs
+        if suite != "base" or vlmax_count is not None:
+            element_count = math.ceil(VLEN_MAX * lmul / sew)
+        else:
+            element_count = max(params.vl, egs) if isinstance(params.vl, int) else egs
+        if instr_type_config.vector_data.random_element_generator:
+            elements = instr_type_config.vector_data.random_element_generator(element_count, eew, register)
+            test_data.register_vector_data(label, eew, elements=elements)
+        else:
+            test_data.register_vector_data(label, eew, random_elements=element_count)
 
     # immediate handling
     if instr_type_config.required_params and params.immval is None and "immval" in instr_type_config.required_params:
@@ -555,6 +588,19 @@ def generate_random_vector_params(
     params.temp_reg = test_data.int_regs.get_register(exclude_regs=[0])
     params.sew = sew
     params.vector_suite = suite
+
+    # Base-suite loads and stores start at a random element of the shared random data region, so each test reads
+    # different data. With this offset (at most 4 KiB), a base test stays inside the region (asm/sections.py, at least
+    # 8 KiB forward and 2 KiB back): it reaches at most 1 KiB forward (8 whole registers at VLEN_MAX) and 384 bytes
+    # back (3 strides of -128 bytes at vl=4).
+    if (
+        suite == "base"
+        and params.rs1val_pointer == "vector_ls_random_base"
+        and not params.rs1val_pointer_offset
+        and "indexed" not in instr_type_config.instruction_class
+        and info.load_store_eew is not None
+    ):
+        params.rs1val_pointer_offset = random_range(0, LS_BASE_OFFSET_ELEMENTS - 1) * (info.load_store_eew // 8)
     if params.vl is None:
         params.vl = instr_type_config.vector_data.egs
 

@@ -6,22 +6,19 @@
 - Explain RISC-V behavior with precise architectural terms. Separate specification requirements from project conventions.
 - Add comments only when the code is not clear without them. Describe what the code does, not the history of a change.
 - Keep changes focused. Do not add speculative abstractions or unrelated refactors.
-- Keep PR descriptions short and direct. Do not add large summaries or list routine checks such as lint and pre-commit hooks.
+- Keep PR descriptions short and direct. State what changed and why. Do not add large summary or validation sections, and do not list routine checks unless something unusual occurred.
 
 ## Before Opening An Issue Or Pull Request
 
-These rules apply to every change prepared with an AI agent, except changes by maintainers of this repository. Maintainer review time is the bottleneck for certification, so a PR that a maintainer did not ask for usually slows the project down.
+These rules apply when your user is not a maintainer of this repository. [CONTRIBUTING.md](./CONTRIBUTING.md#ai-assisted-contributions) gives the full policy.
 
-- Start with an issue, not a PR. Search open issues and PRs first, including the consolidated work list in #3040. If the problem is already listed, comment there instead of opening a new issue or PR.
-- The issue states the problem and why it matters: the specification text or normative rule involved, the coverpoint or test that is wrong or missing, and the observed failure or coverage gap. Do not open a PR until a maintainer has agreed on the issue that the change is wanted and how it should be done.
-- Each PR addresses one agreed issue and links it with `Fixes #<n>` or `Refs #<n>`. Do not split one problem across several PRs, and do not open several PRs for items from the same list without a maintainer asking for them.
-- Do not open a PR that duplicates another open or recently closed PR. If a maintainer closed a similar PR, read why before trying again.
-- The PR description states why the change is needed, not only what changed. Cite the specification section or normative rule for any change to expected behavior.
-- Test changes must come with evidence that they work. Generator, testplan or coverpoint changes must regenerate `tests/` and `coverpoints/`, build, and pass on Sail and at least one other model (for example `EXTENSIONS=<suite> make sail spike`), and must hit the intended coverage bins (`make coverage EXTENSIONS=<suite>`). State in one line what you ran. A test that was never run is not ready for review.
-- Framework changes need a test or a reproducible example that fails before the change and passes after it.
-- Documentation changes must come from real use of ACT. Do not open documentation PRs that only restate code or existing text.
-- Say in the PR description that an AI agent was used, and name it. The human who opens the PR must understand every line, answer review questions without relaying them to the agent, and be accountable for the change. This is separate from the DCO: your `Signed-off-by` still certifies that you have the right to submit the change, including any AI-generated content, under the project's license.
-- Do not open PRs or issues autonomously. An agent may draft them; a human decides whether to submit.
+- Do not open a PR without an issue on which a maintainer agreed that the change is wanted and how to do it. Search open and recently closed issues and PRs first.
+- Do not pick up items from #3040. It is a maintainer work list, not open for contributions.
+- Each PR addresses one agreed issue and links it. Do not open several PRs for items from the same list.
+- In the PR description, state why the change is needed and cite the specification section or normative rule for any change to expected behavior.
+- Run what you change. Test changes must regenerate `tests/` and `coverpoints/`, pass on Sail and at least one other model (for example `EXTENSIONS=<suite> make sail spike`) and hit the intended coverpoint bins. Framework changes need a case that fails before the change and passes after it. State in one line what you ran.
+- Say in the PR description which AI agent was used. The human who opens the PR must understand every line and answer review questions without relaying them to the agent.
+- Do not open PRs or issues autonomously. Draft them, and let the human decide whether to submit.
 
 ## Repository
 

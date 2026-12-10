@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Smnpm_SSm
 title: Smnpm Coverpoints (S mode, M-mode with MPRV)
-source: https://docs.google.com/spreadsheets/d/15yJhyhBB5X9cq4SDQ-YCPzo2oPQnDBh5wEIZhi0-9Ps/edit?gid=645084995#gid=645084995
 notes: |
   Smnpm provides pointer masking for S-mode (if implemented) via menvcfg.PMM.
   In this sheet , test plan is for the M-mode part of SmnpmS: M-mode accesses memory as S-mode via MPRV.

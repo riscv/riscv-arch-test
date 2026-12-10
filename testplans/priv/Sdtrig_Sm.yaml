@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Sdtrig_Sm
-source: https://docs.google.com/spreadsheets/d/1jvJCSf9vdZ23PEaaYETLxfwZoyq_PzpyJzIB1OhdhcQ/edit?gid=1209377334#gid=1209377334
 notes: |
   Assumptions: tests run in M-mode unless otherwise specified, udb configuration file describes supported triggers and features
 

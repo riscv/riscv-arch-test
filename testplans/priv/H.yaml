@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: H
-source: https://docs.google.com/spreadsheets/d/1DWBEoprndjQzLTXQTzPI8jW1HydtkYRR3tg58q59fdk/edit?gid=262865576#gid=262865576
 notes: |
   Definitions:
   Machine H-Extension CSRs: mtval2, mtinst

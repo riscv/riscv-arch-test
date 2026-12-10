@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Sstvala
-source: https://docs.google.com/spreadsheets/d/10NX0T4MgueqA4p7JNg4whCq2k3YZ9R73UCV88MtcIUA/edit?gid=691634508#gid=691634508
 notes: |-
   Sstvala boots to S-mode, and the boot code delegates the exceptions to S-mode.  Each exception is raised in S-mode and in U-mode after stval is set to a random value through T-SBI, so a hart that does not write stval fails, and the S-mode trap handler records stval.  The page-fault tests run in S-mode under Sv39 (RV64) or Sv32 (RV32).  Shvstvala tests vstval the same way in VS-mode and VU-mode.
   Each access-fault test needs RVMODEL_ACCESS_FAULT_ADDRESS_{FETCH/LOAD/STORE} for its access type.  The misaligned load and store tests are compiled only without MISALIGNED_LDST, and the misaligned fetch test only without Zca.

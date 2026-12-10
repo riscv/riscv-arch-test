@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Svukte
-source: https://docs.google.com/spreadsheets/d/1LGwD2e01j4SN9tg85nt6gPwpp7nXyXMF7hqbw3jvXko/edit?gid=1059053450#gid=1059053450
 coverpoints:
   - heading: "General Test Environment (Svukte):\n- Planned coverpoints; no Svukte generator or coverage file exists yet.\n- The ISA manual normative-rule snapshot used by coverpoints/norm has no Svukte rules, so ID and Normative Rule are empty."
   - name: cp_svukte_qualified_exec_fault

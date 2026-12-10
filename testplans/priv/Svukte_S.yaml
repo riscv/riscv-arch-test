@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
 # yaml-language-server: $schema=testplan.schema.json
-suite: SvukteS
+suite: Svukte_S
 description: |-
   The suite boots to S-mode and delegates page faults to S-mode. It tests U-mode and S-mode loads, stores, and instruction fetches in each supported paging mode.
   A high address has virtual address bit 63 set; a low address has it clear. The mapped cases use a leaf PTE that permits the access from the mode under test.

@@ -38,7 +38,7 @@ from testgen.priv.extensions.SvukteCommon import (
 )
 from testgen.priv.registry import add_priv_test_generator
 
-covergroup = "SvukteS_cg"
+covergroup = "Svukte_S_cg"
 
 _ACCESS_KINDS = (
     "store",
@@ -285,15 +285,15 @@ def _mode_block(
 
 
 @add_priv_test_generator(
-    "SvukteS",
+    "Svukte",
     required_extensions=["Svukte", "S", "Sm"],
     march_extensions=[],
     params=["MXLEN: 64"],
     extra_defines=["#define BOOT_TO_SMODE"],
 )
 def make_svuktes(test_data: TestData) -> list[TestChunk]:
-    """Generate SvukteS U-mode and S-mode tests for every supported RV64 paging mode."""
-    tc = test_data.begin_test_chunk()
+    """Generate the Svukte U-mode and S-mode tests for every supported RV64 paging mode."""
+    tc = test_data.begin_test_chunk("S")
     regs = allocate_regs(test_data)
 
     body = [
@@ -316,7 +316,7 @@ def make_svuktes(test_data: TestData) -> list[TestChunk]:
 
     tc.code.append(
         comment_banner(
-            "SvukteS",
+            "Svukte_S",
             make_svuktes.__doc__,
         )
     )

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
 # yaml-language-server: $schema=testplan.schema.json
-suite: SvukteH
+suite: Svukte_H
 description: |-
   Only VS-stage translation is active: satp.MODE and hgatp.MODE are Bare. High and low guest virtual addresses have bit 63 set and clear, respectively.
   The tests use permissive VS-stage leaf mappings for the effective privilege. HLVX checks execute permission but raises a load page fault on a qualified access.

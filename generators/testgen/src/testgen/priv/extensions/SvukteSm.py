@@ -36,7 +36,7 @@ from testgen.priv.extensions.SvukteCommon import (
 )
 from testgen.priv.registry import add_priv_test_generator
 
-covergroup = "SvukteSm_cg"
+covergroup = "Svukte_Sm_cg"
 
 # mstatus.MPRV makes M-mode loads and stores translate and check permissions as though
 # the current privilege mode were mstatus.MPP, so MPP=U gives them effective privilege U.
@@ -119,22 +119,22 @@ def _mode_block(test_data: TestData, mode: SvMode, regs: SvukteRegs) -> list[str
 
 
 @add_priv_test_generator(
-    "SvukteSm",
+    "Svukte",
     required_extensions=["Svukte", "Sm", "S"],
     march_extensions=[],
     params=["MXLEN: 64"],
     extra_defines=["#define BOOT_TO_MMODE"],
 )
 def make_svuktesm(test_data: TestData) -> list[TestChunk]:
-    """Generate the SvukteSm machine-mode tests for every supported RV64 translation mode."""
-    tc = test_data.begin_test_chunk()
+    """Generate the Svukte machine-mode tests for every supported RV64 translation mode."""
+    tc = test_data.begin_test_chunk("Sm")
     regs = allocate_regs(test_data)
 
     body = ["main:", *data_payload(regs), *init_store_value(regs)]
     for mode in SV_MODES:
         body.extend(["", *_mode_block(test_data, mode, regs)])
 
-    tc.code.append(comment_banner("SvukteSm", make_svuktesm.__doc__))
+    tc.code.append(comment_banner("Svukte_Sm", make_svuktesm.__doc__))
     tc.code.extend(body)
     tc.trap_sigupd_count = 32
 

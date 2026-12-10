@@ -180,14 +180,16 @@ The pinned ISA manual snapshot has no Svukte normative rule tags.
 The Sail-to-RVVI converter does not emit the access flags used by these covergroups or report fetch faults as separate trap samples.
 As a result, passing the execution tests does not imply that those bins were hit.
 
-===== SvukteS User-Mode and Supervisor-Mode Accesses
+The Svukte suite has three groups, each with its own covergroup.
 
-include::{testplansdir}/priv/SvukteS.adoc[]
+===== Svukte_S User-Mode and Supervisor-Mode Accesses
 
-===== SvukteSm Machine-Mode Accesses with MPRV
+include::{testplansdir}/priv/Svukte_S.adoc[]
 
-include::{testplansdir}/priv/SvukteSm.adoc[]
+===== Svukte_Sm Machine-Mode Accesses with MPRV
 
-===== SvukteH Hypervisor Guest Accesses
+include::{testplansdir}/priv/Svukte_Sm.adoc[]
 
-include::{testplansdir}/priv/SvukteH.adoc[]
+===== Svukte_H Hypervisor Guest Accesses
+
+include::{testplansdir}/priv/Svukte_H.adoc[]

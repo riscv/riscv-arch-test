@@ -40,7 +40,7 @@ from testgen.priv.extensions.SvukteCommon import (
 )
 from testgen.priv.registry import add_priv_test_generator
 
-covergroup = "SvukteH_cg"
+covergroup = "Svukte_H_cg"
 
 # hlv/hlvx/hsv, in the order every explicit-guest-access case emits them. hlvx is a read
 # that checks execute permission rather than read permission, so it faults as a load.
@@ -290,22 +290,22 @@ def _mode_block(test_data: TestData, mode: SvMode, regs: SvukteRegs) -> list[str
 
 
 @add_priv_test_generator(
-    "SvukteH",
+    "Svukte",
     required_extensions=["Svukte", "H", "Sm"],
     march_extensions=["H"],
     params=["MXLEN: 64"],
     extra_defines=["#define BOOT_TO_SMODE"],
 )
 def make_svukteh(test_data: TestData) -> list[TestChunk]:
-    """Generate the SvukteH hypervisor tests for every supported RV64 translation mode."""
-    tc = test_data.begin_test_chunk()
+    """Generate the Svukte hypervisor tests for every supported RV64 translation mode."""
+    tc = test_data.begin_test_chunk("H")
     regs = allocate_regs(test_data)
 
     body = ["main:", *data_payload(regs), *init_store_value(regs)]
     for mode in SV_MODES:
         body.extend(["", *_mode_block(test_data, mode, regs)])
 
-    tc.code.append(comment_banner("SvukteH", make_svukteh.__doc__))
+    tc.code.append(comment_banner("Svukte_H", make_svukteh.__doc__))
     tc.code.extend(body)
     tc.trap_sigupd_count = 256
 

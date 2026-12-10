@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
 # yaml-language-server: $schema=testplan.schema.json
-suite: SvukteSm
+suite: Svukte_Sm
 description: |-
   The suite runs in M-mode and sets mstatus.MPRV=1 and mstatus.MPP=U for data accesses. The target is a permissive U-mode mapping with virtual address bit 63 set.
 coverpoints:

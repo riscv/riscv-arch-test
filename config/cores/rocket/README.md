@@ -2,9 +2,8 @@
 
 [Rocket](https://github.com/chipsalliance/rocket-chip) is the in-order RV64 core of rocket-chip. This
 configuration runs it with the [Saturn](https://github.com/ucb-bar/saturn-vectors) vector unit and
-the hypervisor extension, built through [Chipyard](https://github.com/ucb-bar/chipyard) 1.14.0
-(`0acc1e1`) with rocket-chip and Saturn at upstream master commits (`052ab7b`, `390ee77`), without
-changes, and simulated with Verilator 5.036.
+the hypervisor extension. It is built with [Chipyard](https://github.com/ucb-bar/chipyard) and
+simulated with Verilator. `.github/scripts/install-chipyard.sh` pins all versions.
 
 | Config                   | ISA                                                                | Modes               |
 | ------------------------ | ------------------------------------------------------------------ | ------------------- |
@@ -40,30 +39,18 @@ without it Chisel falls back to its QMC minimizer, which runs out of memory on S
 
 ## rocket-chip and Saturn versions
 
-The script checks out rocket-chip and Saturn at upstream master commits instead of Chipyard 1.14.0's
-pins (rocket-chip `55bcad0`, Saturn `dfe75de`), and changes nothing in either:
+The script uses upstream master commits of rocket-chip and Saturn instead of Chipyard's pins, and
+changes nothing in either. These commits have fixes that ACT needs:
 
-- rocket-chip master `052ab7b5bfc43d21022399bdb3561874286a3eaa` has the TLB superpage refill fix
-  ([chipsalliance/rocket-chip#3837](https://github.com/chipsalliance/rocket-chip/pull/3837)). Without
+- [chipsalliance/rocket-chip#3837](https://github.com/chipsalliance/rocket-chip/pull/3837): without
   it, a VS/VU load or store whose VS-stage leaf is a 2 MiB or 1 GiB page and whose G-stage
   translation faults neither retires nor traps.
-- Saturn master `390ee77540e86c74616bacc8af6e974e2d8af921` has the permute/reduction sequencer fix
-  ([ucb-bar/saturn-vectors#112](https://github.com/ucb-bar/saturn-vectors/pull/112), related to
-  [#74](https://github.com/ucb-bar/saturn-vectors/issues/74)), without which 115 integer vector and vector load/store tests
-  hang, and the vector FP flag fixes of
-  [#113](https://github.com/ucb-bar/saturn-vectors/pull/113).
+- [ucb-bar/saturn-vectors#112](https://github.com/ucb-bar/saturn-vectors/pull/112): without it,
+  the permute and reduction sequencers can deadlock, and many vector tests hang.
+- [ucb-bar/saturn-vectors#113](https://github.com/ucb-bar/saturn-vectors/pull/113): vector FP flag
+  fixes.
 
-Rocket implements neither `time` nor `htimedelta`. The hypervisor extension requires `htimedelta`
-only when `time` is implemented (norm:time_htimedelta_req), so ACT accesses it outside U-mode only
-when the config declares a `time` CSR (`TIME_CSR_IMPLEMENTED`); Sail implements it whenever H is
-enabled.
-
-Saturn master checks that single and half `.vf` scalars are NaN-boxed (Saturn PR #88), but
-rocket-chip still hands them over with the low bits replicated until
-[chipsalliance/rocket-chip#3820](https://github.com/chipsalliance/rocket-chip/pull/3820) merges, so
-such a scalar becomes the canonical NaN (item C21 of
-[chipsalliance/rocket-chip#3840](https://github.com/chipsalliance/rocket-chip/issues/3840)).
-`ci.yaml` excludes the tests this affects.
+`ci.yaml` excludes the test groups that still fail and gives the cause of each.
 
 ## Building and running
 

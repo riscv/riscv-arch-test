@@ -1,8 +1,6 @@
 # rvmodel_macros.h
 # RVMODEL macro definitions for Rocket + Saturn + H in the Chipyard Verilator test harness
 # (Chipyard ACTRocketSaturnHConfig).
-# Written against Chipyard    @ 0acc1e1de2d3284bcd4d876956932a013ffe1949 (1.14.0)
-#                 rocket-chip @ 55bcad0f59436de98ea510334121de8546b9e9d7
 # SPDX-License-Identifier: Apache-2.0
 
 #ifndef _RVMODEL_MACROS_H
@@ -101,9 +99,8 @@
 
 # 8 ticks (8000 cycles) covers the four T-SBI round trips that arm the timer from U-mode.
 #define RVMODEL_TIMER_INT_SOON_DELAY 8
-# An interrupt raised through the CLINT or the PLIC reaches mip within a few tens of cycles; every
-# interrupt test still passes with 10. Each RVTEST_IDLE_FOR_INTERRUPT spins the full count, so
-# 1000 made Interrupts_Sm_trigger_* spend most of their time idling and run past CI's 300 s limit.
+# An interrupt raised through the CLINT or the PLIC reaches mip within a few tens of cycles.
+# RVTEST_IDLE_FOR_INTERRUPT spins the full count, so a larger value slows the interrupt tests.
 #define RVMODEL_INTERRUPT_LATENCY 100
 
 ##### External Interrupts #####

@@ -228,7 +228,7 @@ params:
   TRAP_ON_UNIMPLEMENTED_INSTRUCTION: true
   # Saturn executes reserved vector encodings instead of trapping: a misaligned register group
   # (vmv.v.i v1 at LMUL=2) and a widening op whose destination overlaps the low half of a
-  # narrower source both retire normally (measured).
+  # narrower source both retire normally.
   TRAP_ON_RESERVED_INSTRUCTION: false
   TRAP_ON_UNIMPLEMENTED_CSR: true
   TRAP_ON_ILLEGAL_WLRL: false

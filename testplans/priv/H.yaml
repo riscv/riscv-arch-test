@@ -307,9 +307,6 @@ coverpoints:
       Writing to the CSR field
       (WARL)
     description: Each different type of floating-point instruction crossed with four values of FS. Includes integer-result instructions that raise a flag after fflags is cleared (feq.s with a signaling NaN, fcvt.w.s of an inexact value, fcvt.wu.s of an out-of-range value, fcvtmod.w.d of a NaN).
-    rules:
-      - check FS becomes dirty where appropriate
-      - instructions that set fflags must set FS to dirty even if they write no floating-point register
   - name: cp_vsstatus_FS_transition_nondeterministic
     goal: |-
       Writing to the CSR field

@@ -10,15 +10,16 @@ coverpoints:
     bins: "{R,W,X} × {allow/deny}"
     id: pmp_hs_access_v0
     rules:
-      - norm:pmp_check_priv_modes
-      - norm:pmp_with_paging
+      - pmp_check_priv_modes
+      - pmp_with_paging
   - name: cp_pmp_vs_mode_access
     goal: Verify PMP applies in VS-mode
     expectation: Access allowed iff PMP permits on final PA
     bins: "{R,W,X} × {allow/deny}"
     id: pmp_vs_access_v0
     rules:
-      - norm:pmp_check_priv_modes, norm:pmp_with_paging
+      - pmp_check_priv_modes
+      - pmp_with_paging
   - name: cp_pmp_vu_mode_access
     goal: Verify PMP applies in VU-mode
     description: VS-mode access via VS-stage or 2-stage translation
@@ -26,8 +27,8 @@ coverpoints:
     bins: "{R,W,X} × {allow/deny}"
     id: pmp_vu_access_v0
     rules:
-      - norm:pmp_check_priv_modes
-      - norm:pmp_with_paging
+      - pmp_check_priv_modes
+      - pmp_with_paging
   - name: cp_pmp_hlv_read
     goal: Verify HLV obeys PMP.R
     description: HS-mode executes HLV* into PMP.R=0 region
@@ -35,7 +36,8 @@ coverpoints:
     bins: "{HLVB,HLVH,HLVW,HLVD}"
     id: pmp_hlv_r_v0
     rules:
-      - norm:pmp_load_fault, norm:pmp_rwx_check
+      - pmp_load_fault
+      - pmp_rwx_check
   - name: cp_pmp_hsv_write
     goal: Verify HSV obeys PMP.W
     description: HS-mode executes HSV into PMP.W=0 region
@@ -43,7 +45,7 @@ coverpoints:
     bins: "{HSV}"
     id: pmp_hsv_w_v0
     rules:
-      - norm:pmp_store_fault
+      - pmp_store_fault
   - name: cp_pmp_hlvx_x_only
     goal: Ensure HLVX does not bypass X-only PMP
     description: PMP region X=1, R=W=0; HS executes HLVX
@@ -51,7 +53,8 @@ coverpoints:
     bins: "{X-only}"
     id: pmp_hlvx_xonly_v0
     rules:
-      - norm:pmp_load_fault, norm:pmp_rwx_check
+      - pmp_load_fault
+      - pmp_rwx_check
   - name: cp_pmp_hlvx_r_allowed
     goal: Verify HLVX works when PMP.R=1
     description: PMP region R=1; HS executes HLVX
@@ -59,7 +62,7 @@ coverpoints:
     bins: "{R=1}"
     id: pmp_hlvx_r_v0
     rules:
-      - norm:pmp_rwx_check
+      - pmp_rwx_check
   - name: cp_pmp_after_gstage
     goal: Verify PMP checked after G-stage
     description: G-stage translation succeeds, PMP denies
@@ -67,7 +70,7 @@ coverpoints:
     bins: "{allow/deny}"
     id: pmp_gstage_order_v0
     rules:
-      - norm:pmp_with_paging
+      - pmp_with_paging
   - name: cp_pmp_after_vsstage
     goal: Verify PMP checked after VS-stage
     description: VS-stage translation succeeds, PMP denies
@@ -75,7 +78,7 @@ coverpoints:
     bins: "{deny}"
     id: pmp_vsstage_order_v0
     rules:
-      - norm:pmp_with_paging
+      - pmp_with_paging
   - name: cp_pmp_pf_priority
     goal: Verify page fault precedes PMP
     description: VS or G-stage translation fault
@@ -83,7 +86,7 @@ coverpoints:
     bins: "{VS,G}"
     id: pmp_pf_prio_v0
     rules:
-      - norm:pmp_with_paging
+      - pmp_with_paging
   - name: cp_pmp_exec_fault_h
     goal: PMP exec violation in virtualized mode
     description: VS/HS instruction fetch denied by PMP
@@ -91,7 +94,7 @@ coverpoints:
     bins: "{HS,VS}"
     id: pmp_exec_fault_h_v0
     rules:
-      - norm:pmp_exec_fault
+      - pmp_exec_fault
   - name: cp_pmp_precise_trap_h
     goal: PMP faults are precise
     description: Faulting instruction does not retire
@@ -99,7 +102,7 @@ coverpoints:
     bins: "{all types}"
     id: pmp_precise_v0
     rules:
-      - norm:pmp_violation_precise_trap
+      - pmp_violation_precise_trap
   - name: cp_pmp_hfence_translation
     goal: HFENCE required only for G-stage
     description: Change hgatp/PT + PMP
@@ -107,7 +110,7 @@ coverpoints:
     bins: "{before/after}"
     id: pmp_hfence_v0
     rules:
-      - norm:pmp_with_paging
+      - pmp_with_paging
   - name: cp_pmp_block
     goal: Check PMP and PMPH enforcement
     description: Execute {hlv*, hsv*, hlvx*} targeting addresses disallowed by PMP/PMPH config

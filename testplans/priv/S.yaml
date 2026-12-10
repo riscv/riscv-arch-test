@@ -4,17 +4,14 @@ source: https://docs.google.com/spreadsheets/d/10NX0T4MgueqA4p7JNg4whCq2k3YZ9R73
 coverpoints:
   - name: cp_scsr_access
     description: csr read, write all 1s, write all 0s, set all 1s, clear all 1s, write back initial value of each register below
-    rules:
-      - csrrs and csrrc to each bit
+    notes: csrrs and csrrc to each bit
   - name: cp_scsrwalk
     goal: Walking 1s of legal supervisor CSRs
     description: "Set and clear each bit of each writable S-mode CSR to exercise bitfields: sstatus, scause, sie, stvec, scounteren, senvcfg, sscratch, sip.  Iterations that write a reserved senvcfg.CBIE (0b10) or senvcfg.PMM (0b01) value check the other bits exactly and only check that the field reads back a legal value.  sepc and stval are not tested because it is hard to express what values are legal."
-    rules:
-      - Illegal Instruction
+    notes: Illegal Instruction
   - name: cp_csr_ro
     description: Write read-only CSRs (C00-EFF)
-    rules:
-      - Turning on satp.mode without having page tables will hang the system
+    notes: Turning on satp.mode without having page tables will hang the system
   - name: cp_satp
     goal: Read satp
     description: Read satp
@@ -36,20 +33,17 @@ coverpoints:
       Writing to the CSR field
       (WARL)
     description: Write 1 and 0 to SD with FS/VS/XS all 0.  Write cross-product of all bits of SD/ FS/ VS/XS.  128 bins of writes.
-    rules:
-      - Illegal instruction exception
+    notes: Illegal instruction exception
   - name: cp_sprivinst
     description: Execute ecall and ebreak and mret and and sfence.vma in supervisor mode
     bins: |-
       Changes affecting coverpoints:
       moved scsr accesses from M to Sm
       duplicated cp_sret_s to Sm and stripped TSR out of the S version.
-    rules:
-      - sepc should be pointing two instructions ahead.
+    notes: sepc should be pointing two instructions ahead.
   - name: cp_sret_s
     description: Execute sret in supervisor mode with cross-product of all values of sstatus.SPP/SPIE/SIE.  Return to supervisor mode after each sret.
-    rules:
-      - sepc should be pointing two instructions ahead.
+    notes: sepc should be pointing two instructions ahead.
   - heading: SXL tested with EndianS
   - heading: "*** if other supervisor extensions are supported, ifdef them in to run in M-mode, such as sstc to test access to stimecmp."
   # The S_F, S_V and S_VF rows mirror the Sm_F, Sm_V and Sm_VF rows in Sm.yaml; keep them in step.
@@ -64,9 +58,6 @@ coverpoints:
       Writing to the CSR field
       (WARL)
     description: Each different type of floating-point instruction crossed with four values of FS. Includes integer-result instructions that raise a flag after fflags is cleared (feq.s with a signaling NaN, fcvt.w.s of an inexact value, fcvt.wu.s of an out-of-range value, fcvtmod.w.d of a NaN).
-    rules:
-      - check FS becomes dirty where appropriate
-      - instructions that set fflags must set FS to dirty even if they write no floating-point register
   - name: cp_sstatus_FS_transition_nondeterministic
     goal: |-
       Writing to the CSR field

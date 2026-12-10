@@ -67,13 +67,7 @@ coverpoints:
       VS-level interrupts are never taken in M-mode.  Delegated to VS-mode, they are taken only in VS-mode (when vsstatus.SIE = 1) and VU-mode.
     bins: (10 int + 3 delegated) * 5 priv * 2 MIE * 2 SIE * 2 vecMODE * 2 mideleg
     rules:
-      - mstatus_mie_op
-      - mstatus_sie_op
       - mstatus_xie_intr_en_dis
-      - mstatus_xpie_op
-      - mstatus_xpp_op
-      - mstatus_xpie_trap_op
-      - mstatus_xie_trap_op
   - name: cp_trigger_reg
     description: Same as cp_trigger, but use mip.SEIP, mip.SSIP, and sip.SSIP rather than macros.
     expectation: same as above
@@ -178,8 +172,7 @@ coverpoints:
     rules:
       - mstatus_tw_op
       - mstatus_tw_umode_op
-      - MSTATUS_TW_TIME_LIMIT
-      - MSTATUS_TW_ALWAYS_ILLEGAL
+      - mstatus_tw_always_illegal
   - name: cp_wfi_vs
     goal: WFI waits in VS-mode until timer interrupt
     description: |-

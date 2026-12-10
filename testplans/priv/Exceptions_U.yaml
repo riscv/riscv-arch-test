@@ -47,8 +47,7 @@ coverpoints:
       csrrci x*, seed, 0
     expectation: illegal instruction exception
     bins: 4 csr ops
-    rules:
-      - "*** move to Zkr"
+    notes: "*** move to Zkr"
   - name: cp_breakpoint
     goal: Breakpoint
     description: |-

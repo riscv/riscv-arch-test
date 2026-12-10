@@ -7,8 +7,7 @@ coverpoints:
     description: csr read, write all 1s, write all 0s, set all 1s, clear all 1s, write back initial value of each register below plus read-only mvendorid, marchid, mimpid, mhartid, mconfigptr
     expectation: Traps on writes to read-only registers.  Otherwise writable bits match reference model.
     bins: (14+5) regs * 6 ops
-    rules:
-      - mcause (WLRL), mstatus/h (WPRI), menvcfg/h (WPRI), mseccfg/h (WPRI) could be weird/hard to model
+    notes: mcause (WLRL), mstatus/h (WPRI), menvcfg/h (WPRI), mseccfg/h (WPRI) could be weird/hard to model
   - name: cp_mcsrwalk
     goal: Walking 1s and 0s in each writeable M-mode CSR
     description: "Set and clear each bit of each writable M-mode CSR to exercise bitfields: mstatus, medeleg, mideleg, mie, mtvec, mcounteren, mscratch, mepc, mcause, mtval, mip, menvcfg, mseccfg.  For RV32 also mstatush, medelegh, menvcfgh, mseccfgh, mcountinhibit, mhpmevent31:3..  misa is fussy to model and is tested in cp_misa* instead.  Iterations that write a reserved mstatus.MPP, menvcfg.CBIE, or menvcfg/mseccfg.PMM value check the other bits exactly and only check that the field reads back a legal value."
@@ -19,8 +18,7 @@ coverpoints:
     description: Attempt to write all four values to misa.MXL, clear, set..  Read back
     expectation: matches MXLEN and does not change
     bins: "7"
-    rules:
-      - Other MISA bits are unpredictable and thus not tested.
+    notes: Other MISA bits are unpredictable and thus not tested.
   - name: cp_misa_dependencies
     description: |-
       Attempt to write I, E = 1.  E should read 0 if I reads 1
@@ -100,8 +98,7 @@ coverpoints:
     description: |-
       If S_SUPPORTED:
       Execute sret in supervisor mode with cross-product of all values of sstatus.SPP/SPIE/SIE, mstatus.TSR.  Return to supervisor mode after each sret. This differs from cp_sret_s in S that doesn't turn on mstatus.TSR (which would require illegal instructions not to be delegated in S mode to avoid a sret trap loop).
-    rules:
-      - sepc should be pointing two instructions ahead.
+    notes: sepc should be pointing two instructions ahead.
   - name: cp_scsr_from_m
     description: "If S supported, read/write/set/clear each S-mode CSR: sstatus, sie, stvec, scounteren, senvcfg, sscratch, sepc, stval, sip.  stvec is WARL with complex legal values, so only MODE[1], which must read 0, is checked.  scause is tested in cp_scause_from_m."
   - name: cp_scause_from_m
@@ -138,9 +135,6 @@ coverpoints:
       Writing to the CSR field
       (WARL)
     description: Each different type of floating-point instruction crossed with four values of FS. Includes integer-result instructions that raise a flag after fflags is cleared (feq.s with a signaling NaN, fcvt.w.s of an inexact value, fcvt.wu.s of an out-of-range value, fcvtmod.w.d of a NaN).
-    rules:
-      - check FS becomes dirty where appropriate
-      - instructions that set fflags must set FS to dirty even if they write no floating-point register
   - name: cp_mstatus_FS_transition_nondeterministic
     goal: |-
       Writing to the CSR field

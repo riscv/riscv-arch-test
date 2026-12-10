@@ -12,7 +12,7 @@ coverpoints:
       = 1 bin per translation mode; a prefetch need not translate, so the PTE and page type are not crossed
     id: cbp_unperm_translate
     rules:
-      - "[norm:cbp_unperm_translate]"
+      - cbp_unperm_translate
   - name: cp_zicbop_no_fault_u
     goal: Verify prefetch.i/r/w through a valid mapping execute without exception from U-mode
     description: "U-mode: RWX leaf PTE with PTE.U=1, at every page-table level (4 KiB page and each superpage size of the Sv mode). Execute prefetch.i, prefetch.r and prefetch.w on va_data."
@@ -22,4 +22,4 @@ coverpoints:
       = 1 bin per translation mode; a prefetch need not translate, so the PTE and page type are not crossed
     id: cbp_unperm_translate
     rules:
-      - "[norm:cbp_unperm_translate]"
+      - cbp_unperm_translate

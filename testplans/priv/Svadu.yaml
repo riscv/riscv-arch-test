@@ -12,7 +12,9 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
     id: Svadu_hw_update_a_d_bits menvcfg_adue_op menvcfg_adue_fence
     rules:
-      - "[norm:Svadu_hw_update_a_d_bits] [norm:menvcfg_adue_op] [norm:menvcfg_adue_fence]"
+      - Svadu_hw_update_a_d_bits
+      - menvcfg_adue_op
+      - menvcfg_adue_fence
   - name: Abit_unset_exec_u
     goal: Verify hardware sets PTE.A on an instruction fetch from U-mode (Svadu)
     description: "U-mode: menvcfg.ADUE=1 (set through T-SBI). Leaf PTE with A=0 and PTE.U=1, at every page-table level (4 KiB page and each superpage size of the Sv mode) (separate PTEs for store, load and fetch). Jump (jalr) into the page, then read the PTE back."
@@ -22,7 +24,9 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
     id: Svadu_hw_update_a_d_bits menvcfg_adue_op menvcfg_adue_fence
     rules:
-      - "[norm:Svadu_hw_update_a_d_bits] [norm:menvcfg_adue_op] [norm:menvcfg_adue_fence]"
+      - Svadu_hw_update_a_d_bits
+      - menvcfg_adue_op
+      - menvcfg_adue_fence
   - name: Abit_unset_read_s
     goal: Verify hardware sets PTE.A on a load from S-mode (Svadu)
     description: "S-mode: menvcfg.ADUE=1 (set through T-SBI). Leaf PTE with A=0 and PTE.U=0, at every page-table level (4 KiB page and each superpage size of the Sv mode) (separate PTEs for store, load and fetch). Load (lw) from the page, then read the PTE back."
@@ -32,7 +36,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
     id: Svadu_hw_update_a_d_bits menvcfg_adue_op menvcfg_adue_fence
     rules:
-      - "[norm:Svadu_hw_update_a_d_bits] [norm:menvcfg_adue_op] [norm:menvcfg_adue_fence]"
+      - menvcfg_adue_fence
   - name: Abit_unset_read_u
     goal: Verify hardware sets PTE.A on a load from U-mode (Svadu)
     description: "U-mode: menvcfg.ADUE=1 (set through T-SBI). Leaf PTE with A=0 and PTE.U=1, at every page-table level (4 KiB page and each superpage size of the Sv mode) (separate PTEs for store, load and fetch). Load (lw) from the page, then read the PTE back."
@@ -42,7 +46,9 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
     id: Svadu_hw_update_a_d_bits menvcfg_adue_op menvcfg_adue_fence
     rules:
-      - "[norm:Svadu_hw_update_a_d_bits] [norm:menvcfg_adue_op] [norm:menvcfg_adue_fence]"
+      - Svadu_hw_update_a_d_bits
+      - menvcfg_adue_op
+      - menvcfg_adue_fence
   - name: Abit_unset_write_s
     goal: Verify hardware sets PTE.A on a store from S-mode (Svadu)
     description: "S-mode: menvcfg.ADUE=1 (set through T-SBI). Leaf PTE with A=0 and PTE.U=0, at every page-table level (4 KiB page and each superpage size of the Sv mode) (separate PTEs for store, load and fetch). Store (sw) to the page, then read the PTE back."
@@ -52,7 +58,9 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
     id: Svadu_hw_update_a_d_bits menvcfg_adue_op menvcfg_adue_fence
     rules:
-      - "[norm:Svadu_hw_update_a_d_bits] [norm:menvcfg_adue_op] [norm:menvcfg_adue_fence]"
+      - Svadu_hw_update_a_d_bits
+      - menvcfg_adue_op
+      - menvcfg_adue_fence
   - name: Abit_unset_write_u
     goal: Verify hardware sets PTE.A on a store from U-mode (Svadu)
     description: "U-mode: menvcfg.ADUE=1 (set through T-SBI). Leaf PTE with A=0 and PTE.U=1, at every page-table level (4 KiB page and each superpage size of the Sv mode) (separate PTEs for store, load and fetch). Store (sw) to the page, then read the PTE back."
@@ -62,7 +70,9 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
     id: Svadu_hw_update_a_d_bits menvcfg_adue_op menvcfg_adue_fence
     rules:
-      - "[norm:Svadu_hw_update_a_d_bits] [norm:menvcfg_adue_op] [norm:menvcfg_adue_fence]"
+      - Svadu_hw_update_a_d_bits
+      - menvcfg_adue_op
+      - menvcfg_adue_fence
   - name: Dbit_unset_write_s
     goal: Verify hardware sets PTE.D on a store from S-mode (Svadu)
     description: "S-mode: menvcfg.ADUE=1. Leaf PTE with A=1, D=0 and PTE.U=0, at every page-table level (4 KiB page and each superpage size of the Sv mode). Store (sw) to the page, then read the PTE back."
@@ -72,7 +82,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
     id: Svadu_hw_update_a_d_bits menvcfg_adue_op menvcfg_adue_fence
     rules:
-      - "[norm:Svadu_hw_update_a_d_bits] [norm:menvcfg_adue_op] [norm:menvcfg_adue_fence]"
+      - menvcfg_adue_fence
   - name: Dbit_unset_write_u
     goal: Verify hardware sets PTE.D on a store from U-mode (Svadu)
     description: "U-mode: menvcfg.ADUE=1. Leaf PTE with A=1, D=0 and PTE.U=1, at every page-table level (4 KiB page and each superpage size of the Sv mode). Store (sw) to the page, then read the PTE back."
@@ -82,7 +92,9 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
     id: Svadu_hw_update_a_d_bits menvcfg_adue_op menvcfg_adue_fence
     rules:
-      - "[norm:Svadu_hw_update_a_d_bits] [norm:menvcfg_adue_op] [norm:menvcfg_adue_fence]"
+      - Svadu_hw_update_a_d_bits
+      - menvcfg_adue_op
+      - menvcfg_adue_fence
   - name: |-
       fault_no_update_exec_s
       fault_no_update_read_s

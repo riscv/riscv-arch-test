@@ -15,6 +15,10 @@ normative_rule_definitions:
       [
         "Sstvala_cg/{cp_load_access_fault, cp_load_address_misaligned}",
         "Sstvala_cg/{cp_load_page_fault, cp_instr_page_fault}",
+        "Sstvala_cg/cp_store_access_fault",
+        "Sstvala_cg/cp_instr_access_fault",
+        "Sstvala_cg/cp_store_address_misaligned",
+        "Sstvala_cg/cp_instr_adr_misaligned_jalr",
       ]
 
   # For virtual-instruction and illegal-instruction exceptions, stval must be

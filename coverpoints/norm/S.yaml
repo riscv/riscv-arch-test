@@ -161,6 +161,7 @@ normative_rule_definitions:
       [
         "Interrupts_cg/cp_priority_sip_tsbi (pairs with one VS-level member delegated by hideleg)",
         "Interrupts_Sm_cg/cp_priority_levels",
+        "Interrupts_cg/cp_priority_sip",
       ]
 
   # Each individual bit in register sip may be writable or may be read-only.
@@ -504,12 +505,23 @@ normative_rule_definitions:
         "Sm_V_cg/cp_vcsrrswc",
         "S_V_cg/cp_vcsrrswc",
         "H_V_cg/cp_vcsrrswc",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
 
   # The top two bits (csr[11:10]) indicate whether the register is read/write
   # (00,01, or 10) or read-only (11).
   - name: Zicsr_rw
-    coverpoint: ["S_scsr_cg/cp_csr_ro"]
+    coverpoint:
+      [
+        "S_scsr_cg/cp_csr_ro",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
+      ]
 
   # The next two bits (csr[9:8]) encode the lowest privilege level that can access
   # the CSR.
@@ -520,7 +532,12 @@ normative_rule_definitions:
   # illegal-instruction exceptions or, as described in &lt;&lt;sec:hcauses&gt;&gt;,
   # virtual-instruction exceptions.
   - name: Zicsr_illegal_mode
-    coverpoint: ["S_scsr_cg/cp_csr_insufficient_priv"]
+    coverpoint:
+      [
+        "S_scsr_cg/cp_csr_insufficient_priv",
+        "H_vscsr_cg/cp_csr_insufficient_priv",
+        "H_vucsr_cg/cp_csr_insufficient_priv",
+      ]
 
   # Attempts to write a read-only register raise illegal-instruction exceptions.
   - name: Zicsr_illegal_acc

@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Zicfiss_Sm
-source: https://docs.google.com/spreadsheets/d/1ED9ontJZP-Dg2MAF-4mkhqKFgpjf6Fp6yeXKuW61FOY/edit?gid=568706494#gid=568706494
 coverpoints:
   - heading: "General Test Environment (M-mode control plane):\n- Same base environment as Zicfiss_U. These coverpoints execute in M-mode or manipulate M-mode state (menvcfg) before dropping to a lower mode.\n- Use of Zicfiss in M-mode is not supported; M-mode coverpoints here test the *gating* and the M-mode SSAMOSWAP fault."
   - name: cp_ssamoswap_mmode_fault

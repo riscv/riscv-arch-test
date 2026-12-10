@@ -8,6 +8,18 @@
 - Keep changes focused. Do not add speculative abstractions or unrelated refactors.
 - Keep PR descriptions short and direct. State what changed and why. Do not add large summary or validation sections, and do not list routine checks unless something unusual occurred.
 
+## Before Opening An Issue Or Pull Request
+
+These rules apply when your user is not a maintainer of this repository. [CONTRIBUTING.md](./CONTRIBUTING.md#ai-assisted-contributions) gives the full policy.
+
+- Do not open a PR without an issue on which a maintainer agreed that the change is wanted and how to do it. Search open and recently closed issues and PRs first.
+- Do not pick up items from #3040. It is a maintainer work list, not open for contributions.
+- Each PR addresses one agreed issue and links it. Do not open several PRs for items from the same list.
+- In the PR description, state why the change is needed and cite the specification section or normative rule for any change to expected behavior.
+- Run what you change. Test changes must regenerate `tests/` and `coverpoints/`, pass on Sail and at least one other model (for example `EXTENSIONS=<suite> make sail spike`) and hit the intended coverpoint bins. Framework changes need a case that fails before the change and passes after it. State in one line what you ran.
+- Say in the PR description which AI agent was used. The human who opens the PR must understand every line and answer review questions without relaying them to the agent.
+- Do not open PRs or issues autonomously. Draft them, and let the human decide whether to submit.
+
 ## Repository
 
 - This repository implements ACT4. It generates RISC-V architectural certification tests and builds self-checking ELFs with expected signatures from a reference model.

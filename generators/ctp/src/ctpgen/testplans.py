@@ -67,12 +67,21 @@ _INCLUDE_RE = re.compile(r'^\s*`include\s+"([^"]+)"', re.MULTILINE)
 
 def load_coverage(coverage_dir: Path) -> tuple[dict[str, str], dict[str, set[str]]]:
     """From coverpoints/priv/<suite>_coverage.svh: covergroup -> suite, and suite or covergroup -> coverpoints.
-    A covergroup's coverpoints include those of the files it includes, relative to coverpoints/."""
+    A covergroup's coverpoints include those of the files it includes, relative to coverpoints/. A suite's
+    covergroups include those of the files in coverpoints/priv that it includes outside a covergroup, such as
+    <suite>_coverage_handwritten.svh."""
     owner: dict[str, str] = {}
     coverpoints: dict[str, set[str]] = defaultdict(set)
     for path in sorted(coverage_dir.glob("*_coverage.svh")):
         suite = path.name.removesuffix("_coverage.svh")
-        for group, body in _COVERGROUP_RE.findall(path.read_text(encoding="utf-8")):
+        text = path.read_text(encoding="utf-8")
+        outside = _COVERGROUP_RE.sub("", text)
+        text += "".join(
+            (coverage_dir / inc).read_text(encoding="utf-8")
+            for inc in _INCLUDE_RE.findall(outside)
+            if (coverage_dir / inc).is_file()
+        )
+        for group, body in _COVERGROUP_RE.findall(text):
             owner[group] = suite
             texts = [
                 body,

@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Zicfiss_U
-source: https://docs.google.com/spreadsheets/d/1ED9ontJZP-Dg2MAF-4mkhqKFgpjf6Fp6yeXKuW61FOY/edit?gid=542351736#gid=542351736
 description: |
   General Test Environment (applies to every coverpoint on this sheet -- do not repeat per row):
   - Zicfiss, Zicsr, Zimop, Zaamo implemented.

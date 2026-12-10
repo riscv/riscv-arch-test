@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: S
-source: https://docs.google.com/spreadsheets/d/10NX0T4MgueqA4p7JNg4whCq2k3YZ9R73UCV88MtcIUA/edit?gid=335048477#gid=335048477
 coverpoints:
   - name: cp_scsr_access
     description: csr read, write all 1s, write all 0s, set all 1s, clear all 1s, write back initial value of each register below

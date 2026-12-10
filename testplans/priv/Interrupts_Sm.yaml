@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Interrupts_Sm
-source: https://docs.google.com/spreadsheets/d/1gBymMadMSRy4SW_nYUmglFAe1-LtjaqOA6aXcrxCAsk/edit?gid=0#gid=0
 description: |
   Tests if Sm exists (not run for RVA23 certification)
   Boot to MMODE, run tests in each supported priv mode of <M,S,U,VS,VU>

@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Sv_ExceptionsZalrsc
-source: https://docs.google.com/spreadsheets/d/1W95I4jPbuQBnXzDdIZtOG4kae8vi7djpKtJXWCXPxMU/edit?gid=287426144#gid=287426144
 description: |
   This testplan is for systems supporting supervisor mode and virtual memory.
   Also requires Zalrsc

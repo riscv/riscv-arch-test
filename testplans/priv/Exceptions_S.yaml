@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Exceptions_S
-source: https://docs.google.com/spreadsheets/d/1W95I4jPbuQBnXzDdIZtOG4kae8vi7djpKtJXWCXPxMU/edit?gid=2127390256#gid=2127390256
 description: |
   The following exceptions should be exercised in supervisor mode unless otherwise noted.  All inherently require Zicsr.
 coverpoints:

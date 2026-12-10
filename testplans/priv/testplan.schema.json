@@ -15,10 +15,6 @@
       "type": "string",
       "description": "Table caption; defaults to '<suite> Coverpoints'."
     },
-    "source": {
-      "type": "string",
-      "description": "Where this plan came from (URL of the spreadsheet tab it was converted from)."
-    },
     "description": {
       "type": "string",
       "description": "AsciiDoc prose placed before the tables."

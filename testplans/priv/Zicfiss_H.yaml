@@ -106,7 +106,7 @@ coverpoints:
     bins: g_stage_pte.xwr {010} x access {SS instr, ordinary load, ordinary store, ifetch} x mode {VS, VU} x {menvcfg.SSE, henvcfg.SSE} {00, 11} x cause {23}
     id: active_g_stage_pte ss_fault_exception_code H_vm_gstagetrans H_guest_page_fault
     rules:
-      - "[norm:active_g_stage_pte] [norm:ss_fault_exception_code] [norm:H_vm_gstagetrans] [norm:H_guest_page_fault]"
+      - "[norm:active_g_stage_pte] [norm:ss_fault_exception_code] [norm:H_vm_gstagetrans] [norm:H_guest_page_fault_xtval]"
   - name: cp_ss_hlv_hsv_zicfiss
     goal: "Verify hypervisor load/store access to a VS-stage shadow stack page: HLV succeeds, HSV faults"
     description: |-

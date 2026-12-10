@@ -6,7 +6,22 @@
 - Explain RISC-V behavior with precise architectural terms. Separate specification requirements from project conventions.
 - Add comments only when the code is not clear without them. Describe what the code does, not the history of a change.
 - Keep changes focused. Do not add speculative abstractions or unrelated refactors.
-- Keep PR descriptions short and direct. State what changed and why. Do not add large summary or validation sections, and do not list routine checks unless something unusual occurred.
+- Keep PR descriptions short and direct. Do not add large summaries or list routine checks such as lint and pre-commit hooks.
+
+## Before Opening An Issue Or Pull Request
+
+These rules apply to every change prepared with an AI agent, except changes by maintainers of this repository. Maintainer review time is the bottleneck for certification, so a PR that a maintainer did not ask for usually slows the project down.
+
+- Start with an issue, not a PR. Search open issues and PRs first, including the consolidated work list in #3040. If the problem is already listed, comment there instead of opening a new issue or PR.
+- The issue states the problem and why it matters: the specification text or normative rule involved, the coverpoint or test that is wrong or missing, and the observed failure or coverage gap. Do not open a PR until a maintainer has agreed on the issue that the change is wanted and how it should be done.
+- Each PR addresses one agreed issue and links it with `Fixes #<n>` or `Refs #<n>`. Do not split one problem across several PRs, and do not open several PRs for items from the same list without a maintainer asking for them.
+- Do not open a PR that duplicates another open or recently closed PR. If a maintainer closed a similar PR, read why before trying again.
+- The PR description states why the change is needed, not only what changed. Cite the specification section or normative rule for any change to expected behavior.
+- Test changes must come with evidence that they work. Generator, testplan or coverpoint changes must regenerate `tests/` and `coverpoints/`, build, and pass on Sail and at least one other model (for example `EXTENSIONS=<suite> make sail spike`), and must hit the intended coverage bins (`make coverage EXTENSIONS=<suite>`). State in one line what you ran. A test that was never run is not ready for review.
+- Framework changes need a test or a reproducible example that fails before the change and passes after it.
+- Documentation changes must come from real use of ACT. Do not open documentation PRs that only restate code or existing text.
+- Say in the PR description that an AI agent was used, and name it. The human who opens the PR must understand every line, answer review questions without relaying them to the agent, and be accountable for the change. The `Signed-off-by` line certifies this.
+- Do not open PRs or issues autonomously. An agent may draft them; a human decides whether to submit.
 
 ## Repository
 

@@ -1,3 +1,3 @@
-`Edit `AGENTS.md` only.
+Edit `AGENTS.md` only.
 
 @AGENTS.md

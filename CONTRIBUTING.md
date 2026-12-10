@@ -56,20 +56,25 @@ All Python code should include type hints. Configuration for Ruff and Pyright is
 
 Pull requests are the best way to propose changes to the codebase. We actively welcome your pull requests:
 
-1. Fork the repo and create your branch from `act4`.
-2. Set up prek hooks and ensure all checks pass (see [Development Setup](#development-setup)).
-3. If you have added or modified tests, ensure they compile and pass by running `make` with an appropriate [DUT configuration](./README.md#configuration). A good choice for testing is `make spike`. To also verify coverage, run `make coverage`.
-4. If you have added or modified coverpoints or test generators, refer to the [Developer's Guide](./docs/DeveloperGuide.md) for the expected workflow.
-5. If you have updated the docs, ensure that they render correctly in the respective format.
-6. Include a comment with the SPDX license identifier in all source files, for example:
+1. Open an issue first (or comment on an existing one, including the work list in #3040) and wait for a maintainer to agree the change is wanted. PRs without an agreed issue may be closed without review.
+2. Fork the repo and create your branch from `act4`.
+3. Set up prek hooks and ensure all checks pass (see [Development Setup](#development-setup)).
+4. If you have added or modified tests, ensure they compile and pass by running `make` with an appropriate [DUT configuration](./README.md#configuration). A good choice for testing is `make spike`. To also verify coverage, run `make coverage`.
+5. If you have added or modified coverpoints or test generators, refer to the [Developer's Guide](./docs/DeveloperGuide.md) for the expected workflow.
+6. If you have updated the docs, ensure that they render correctly in the respective format.
+7. Include a comment with the SPDX license identifier in all source files, for example:
 
 ```
 // SPDX-License-Identifier: Apache-2.0
 ```
 
-7. Sign off every commit (see [Developer Certificate of Origin (DCO)](#developer-certificate-of-origin-dco))
-8. Cryptographically sign every commit (see [Commit signing](#commit-signing))
-9. Issue the pull request with a clear description of the changes and the motivation behind them.
+8. Sign off every commit (see [Developer Certificate of Origin (DCO)](#developer-certificate-of-origin-dco))
+9. Cryptographically sign every commit (see [Commit signing](#commit-signing))
+10. Issue the pull request with a clear description of why the change is needed, how you tested it, and whether you used AI tools (see [AI-assisted contributions](#ai-assisted-contributions)).
+
+## AI-assisted contributions
+
+AI tools are welcome, but the human who opens a PR is responsible for it. [AGENTS.md](./AGENTS.md) sets the rules: an agreed issue before any PR, one PR per issue, a stated reason with the specification reference, tests that were actually run on Sail and another model, disclosure of the AI tool used, and a contributor who can answer review questions without relaying them to the tool. Maintainer review time is limited, so PRs that do not follow these rules may be closed without review.
 
 ## Licensing
 

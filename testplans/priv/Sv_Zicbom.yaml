@@ -64,8 +64,6 @@ coverpoints:
     status: Not tested
     notes: |-
       Not tested because the outcome is UNSPECIFIED. When a page permits instruction fetch but neither loads nor stores, cmo.adoc (the paragraph after cbm_access) lets the implementation either perform cbo.clean/flush/inval or raise a store page fault, so a test has no single expected result.
-    rules:
-      - cbm_access
   - name: cp_spage_rwx_cbo_u
     goal: Verify a U-mode CBO to a supervisor page (U=0) raises a store/AMO page fault
     description: "U-mode: supervisor RWX leaf PTE (U=0), at every page-table level (4 KiB page and each superpage size of the Sv mode). Execute cbo.clean, cbo.flush and cbo.inval on va_data."

@@ -91,14 +91,6 @@
               "id": {
                 "type": "string"
               },
-              "rules": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9_-]+$"
-                },
-                "description": "Names of normative rules in norm-rules.json not already mapped to this coverpoint in coverpoints/norm/<suite>.yaml. Put other remarks in notes."
-              },
               "check": {
                 "type": "string"
               },

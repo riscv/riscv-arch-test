@@ -42,8 +42,6 @@ coverpoints:
     expectation: Trap is delivered to M-mode. Previous ELP value (LP_EXPECTED) is saved in mstatus.MPELP. After executing MRET, ELP is restored to LP_EXPECTED in the returning privilege mode
     bins: Origin mode (U/S) × Trap target (M-mode) × ELP states
     id: cfi_mstatus_mpelp_op
-    rules:
-      - cfi_mstatus_mpelp_op
   - name: cp_pelp_trap_entry_zicfilp
     goal: Verify xPELP and ELP on trap entry to M-mode
     description: |-
@@ -53,8 +51,6 @@ coverpoints:
     expectation: "On trap entry: mstatus.MPELP (mstatush.MPELP on RV32) = NO_LP_EXPECTED and ELP = NO_LP_EXPECTED. MRET therefore leaves ELP clear, so the non-LPAD instruction after the ECALL does not trap."
     bins: 1 (ECALL in M-mode with ELP=NO_LP_EXPECTED)
     id: Zicfilp_pelp_trap
-    rules:
-      - Zicfilp_pelp_trap
   - name: |-
       cp_pelp_trap_entry_guarded_zicfilp
       cp_pelp_trap_entry_guarded_zicfilp_c
@@ -66,8 +62,6 @@ coverpoints:
     expectation: "On trap entry: mstatus.MPELP = NO_LP_EXPECTED and ELP remains NO_LP_EXPECTED."
     bins: 3 rs1 registers {x1,x5,x7} x 3 Indirect_CT types (JALR, plus C.JR and C.JALR when Zca is implemented) = 3 + 6
     id: Zicfilp_pelp_trap
-    rules:
-      - Zicfilp_pelp_trap
   - name: cp_pelp_trap_return_zicfilp
     goal: Verify behavior of return from trap via MRET
     description: |-
@@ -78,8 +72,6 @@ coverpoints:
     expectation: On MRET, ELP is set to MPELP if the xLPE of the mode being returned to is 1, otherwise NO_LP_EXPECTED. MPELP is set to NO_LP_EXPECTED. A software-check exception occurs only when MPELP=1 and the new mode's xLPE=1. MPELP read back after an MRET to M-mode is 0.
     bins: "3 target modes (M/S/U) x 8 (mseccfg.MLPE x menvcfg.LPE x senvcfg.LPE) x 2 MPELP = 48. Without S-mode: 2 target modes (M/U) x 4 (mseccfg.MLPE x menvcfg.LPE) x 2 = 16. M-mode only: 1 x 2 x 2 = 4."
     id: Zicfilp_pelp_trap_return
-    rules:
-      - Zicfilp_pelp_trap_return
   - name: cp_elp_async_interrupt_zicfilp
     goal: Verify that an interrupt taken before the target of an MRET that set ELP saves MPELP
     description: |-
@@ -90,8 +82,6 @@ coverpoints:
     expectation: The interrupt saves MPELP=LP_EXPECTED. The handler clears SSIP and returns with MRET, which restores ELP=LP_EXPECTED, so the non-LPAD target then raises a software-check exception (two traps in total).
     bins: 1 (MRET to S-mode with MPELP=1 and an undelegated SSI pending)
     id: Zicfilp_forward_trap_async_interrupt
-    rules:
-      - Zicfilp_forward_trap_async_interrupt
   - name: |-
       cp_zicfilp_indirect_elp_state_update
       cp_zicfilp_indirect_elp_state_update_c

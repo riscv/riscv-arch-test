@@ -11,11 +11,6 @@ coverpoints:
     description: "Entry 0 over the region: L=1, XWR = 000, 001, 011. cbo.zero at the start of the region."
     expectation: Store/AMO access fault (mcause = 7, mtval = rs1) when W=0. Otherwise the block is zeroed.
     bins: 3 XWR
-    rules:
-      - cbz_access
-      - cbz_unperm_fault
-      - pmp_store_fault
-      - fault_excep_csr
   - name: |-
       cp_cbo_clean
       cp_cbo_flush
@@ -24,11 +19,6 @@ coverpoints:
     description: Same setup. cbo.clean, cbo.flush and cbo.inval at the start of the region.
     expectation: "XWR=000: store/AMO access fault (mtval = rs1). XWR = 001 or 011: no exception."
     bins: 3 XWR each
-    rules:
-      - cbm_access
-      - cbm_unperm_fault
-      - pmp_cbm_fault
-      - fault_excep_csr
   - name: |-
       cp_prefetch_i
       cp_prefetch_r
@@ -37,5 +27,3 @@ coverpoints:
     description: Six legal XWR with L=1, one entry each. prefetch.i, prefetch.r and prefetch.w at the start of the region.
     expectation: No exception for any XWR.
     bins: 6 XWR each
-    rules:
-      - cbp_unperm_noexcep

@@ -216,11 +216,6 @@ coverpoints:
     description: Load and store in VS-mode, and walk VS-stage page tables, with hstatus.VSBE = 0 and 1.
     status: Not tested
     notes: The reference model is little-endian only, every H configuration declares VS-mode and VU-mode little-endian, and the trap handler has no big-endian support.
-    rules:
-      - hstatus_vsbe_op
-      - hstatus_vsbe_implicit
   - goal: VS-stage A bits are not set by speculative execution unless the effective privilege is VS or VU
     status: Not tested
     notes: Not architecturally observable; a signature test cannot distinguish a speculative A-bit update from one made by an access the program performs.
-    rules:
-      - vs_stage_speculative_a_bit

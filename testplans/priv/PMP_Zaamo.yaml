@@ -12,10 +12,3 @@ coverpoints:
     description: Six legal XWR with L=1, one entry each. Every AMO with rs1 at the start of the region.
     expectation: "XWR = 011 or 111: the AMO completes. Otherwise: store/AMO access fault (mcause = 7); rd and memory are unchanged."
     bins: 6 XWR × 9 AMOs = 54 (108 on RV64)
-    rules:
-      - pmp_store_fault
-      - mcause_exccode_st_sc_amo
-      - pmp_violation_precise_trap
-      - pmp_cfg_permissions
-      - pmp_rwx_check
-      - pmp_l_bit_m_mode_enforcement

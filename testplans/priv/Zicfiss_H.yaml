@@ -15,11 +15,6 @@ coverpoints:
       All required bits set for the mode: access allowed.
     bins: mode {VS, VU} x henvcfg.SSE {0,1} x senvcfg.SSE {0,1} x csr_op {read, write} x result {ok, virtual_instruction}
     id: Zicfiss_vs_henvcfg_sse Zicfiss_vu_senvcfg_sse Zicfiss_ssp_csr Zicfiss_sse_access
-    rules:
-      - Zicfiss_vs_henvcfg_sse
-      - Zicfiss_vu_senvcfg_sse
-      - Zicfiss_ssp_csr
-      - Zicfiss_sse_access
   - name: cp_ss_page_enc_virt_zicfiss
     goal: Verify the pte.xwr=010 encoding is reserved at VS/VU level when henvcfg.SSE=0
     description: With menvcfg.SSE=1 and henvcfg.SSE=0, and V=1, build a VS-stage PTE with R=0, W=1, X=0 and access it from VS-mode and VU-mode. Repeat with henvcfg.SSE=1 as the positive control.
@@ -28,8 +23,6 @@ coverpoints:
       henvcfg.SSE=1: recognised as a valid SS page.
     bins: henvcfg.SSE {0,1} x mode {VS, VU} x access {ss_store, ordinary_load} x result {ok, page_fault}
     id: ssmp_henvcfg_sse
-    rules:
-      - ssmp_henvcfg_sse
   - name: cp_ss_g_stage_zicfiss
     goal: Verify G-stage translation requirements and the guest-page-fault code for SS instructions
     description: |-
@@ -43,10 +36,6 @@ coverpoints:
       ssp unchanged in all faulting cases.
     bins: instr {SSPUSH x1, SSPUSH x5, C.SSPUSH x1, SSPOPCHK x1, SSPOPCHK x5, C.SSPOPCHK x5, SSAMOSWAP.W, SSAMOSWAP.D} x mode {VS, VU} x g_stage {no_rw, unmapped, ok} x vsatp.MODE {Bare, Sv} x cause {none, 7, 23}
     id: active_g_stage_pte ss_fault_exception_code satp_mode_bare
-    rules:
-      - active_g_stage_pte
-      - ss_fault_exception_code
-      - satp_mode_bare
   - name: cp_ssamoswap_sse_gating_virt_zicfiss
     goal: Verify SSAMOSWAP.W/D raises a VIRTUAL-instruction exception when the SSE chain is off and V=1
     description: |-
@@ -61,10 +50,6 @@ coverpoints:
       Memory, rd and ssp unchanged.
     bins: instr {SSAMOSWAP.W, SSAMOSWAP.D} x mode {VS, VU} x gate {henvcfg.SSE=0, (henvcfg.SSE=1 & senvcfg.SSE=0)} x result {virtual_instruction}
     id: henvcfg_sse_op senvcfg_sse_Zicfiss menvcfg_sse_op_list
-    rules:
-      - henvcfg_sse_op
-      - senvcfg_sse_Zicfiss
-      - menvcfg_sse_op_list
   - name: cp_envcfg_sse_rdonly0_virt_zicfiss
     goal: Verify the SSE read-only-zero chain through henvcfg and, at V=1, through senvcfg
     description: |-
@@ -78,9 +63,6 @@ coverpoints:
       Together with cp_senvcfg_sse_rdonly0_s_zicfiss (Zicfiss_S) and cp_envcfg_sse_rdonly0_zicfiss (Zicfiss_Sm) this closes the whole menvcfg -> henvcfg -> senvcfg chain.
     bins: link {menvcfg->henvcfg, henvcfg->senvcfg@V=1} x parent {0,1} x csr_op {csrw, csrs, csrrw} x written {0,1} x readback {0 when parent=0, written when parent=1}
     id: menvcfg_sse_rdonly0 henvcfg_sse_op
-    rules:
-      - menvcfg_sse_rdonly0
-      - henvcfg_sse_op
   - name: cp_ss_enable_chain_cross_zicfiss
     goal: Cross all eight menvcfg/senvcfg/henvcfg SSE combinations against every SS instruction in every mode
     description: |-
@@ -98,15 +80,6 @@ coverpoints:
       Exception flavour follows the gating field, not merely V: menvcfg.SSE=0 gives ILLEGAL-instruction even at V=1, while henvcfg/senvcfg gating at V=1 gives VIRTUAL-instruction.
     bins: "{menvcfg.SSE, senvcfg.SSE, henvcfg.SSE} {000..111} x mode {HS, VS, VU} x instr {SSPUSH x1, SSPUSH x5, C.SSPUSH x1, SSPOPCHK x1, SSPOPCHK x5, C.SSPOPCHK x5, SSRDP, SSAMOSWAP.W, SSAMOSWAP.D} x result {executes, no-op, illegal_instruction, virtual_instruction}"
     id: Zicfiss_ssp_csr Zicfiss_m_menvcfg_sse Zicfiss_vs_henvcfg_sse Zicfiss_vu_senvcfg_sse Zicfiss_sse_access henvcfg_sse_op menvcfg_sse_op_list senvcfg_sse_Zicfiss
-    rules:
-      - Zicfiss_ssp_csr
-      - Zicfiss_m_menvcfg_sse
-      - Zicfiss_vs_henvcfg_sse
-      - Zicfiss_vu_senvcfg_sse
-      - Zicfiss_sse_access
-      - henvcfg_sse_op
-      - menvcfg_sse_op_list
-      - senvcfg_sse_Zicfiss
   - name: cp_ss_g_stage_page_enc_zicfiss
     goal: Verify pte.xwr=010 remains a reserved encoding in G-stage page tables
     description: |-
@@ -119,11 +92,6 @@ coverpoints:
       Contrast with cp_ss_page_enc_virt_zicfiss, which covers the VS-stage encoding where henvcfg.SSE=0 is what makes xwr=010 reserved.
     bins: g_stage_pte.xwr {010} x access {SS instr, ordinary load, ordinary store, ifetch} x mode {VS, VU} x {menvcfg.SSE, henvcfg.SSE} {00, 11} x cause {23}
     id: active_g_stage_pte ss_fault_exception_code H_vm_gstagetrans H_guest_page_fault
-    rules:
-      - active_g_stage_pte
-      - ss_fault_exception_code
-      - H_vm_gstagetrans
-      - H_guest_page_fault_xtval
   - name: cp_ss_hlv_hsv_zicfiss
     goal: "Verify hypervisor load/store access to a VS-stage shadow stack page: HLV succeeds, HSV faults"
     description: |-
@@ -137,12 +105,6 @@ coverpoints:
       With hstatus.HU=0, HLV/HSV from U-mode raise a virtual-instruction exception before any shadow stack rule is consulted.
     bins: instr {HLV.B, HLV.H, HLV.W, HLV.D, HLVU variants, HSV.B, HSV.H, HSV.W, HSV.D} x hstatus.HU {0,1} x mode {HS, U} x result {ok for HLV, store/AMO access-fault for HSV, virtual_instruction when HU=0 from U}
     id: hlsv_op hlsv_u_op ssmp_ss_load ssmp_ss_page_access_fault ss_fault_exception_code
-    rules:
-      - hlsv_op
-      - hlsv_u_op
-      - ssmp_ss_load
-      - ssmp_ss_page_access_fault
-      - ss_fault_exception_code
   - name: cp_ss_swcheck_delegation_zicfiss
     goal: Verify the shadow stack software-check exception is delegated correctly through medeleg and hedeleg
     description: |-
@@ -159,12 +121,6 @@ coverpoints:
       hedeleg[18] must be writable if the software-check exception is delegatable at all; if the bit is read-only zero the VS case collapses into the HS case and that is what is checked.
     bins: medeleg[18] {0,1} x hedeleg[18] {0,1} x origin_mode {HS, VS, VU} x trap_lands {M, HS, VS} x {xcause==18, xtval==3}
     id: sspop_exception mtval_swchk_lead_in mtval_swchk_list hedeleg_op medeleg_mideleg_delegate_op
-    rules:
-      - sspop_exception
-      - mtval_swchk_lead_in
-      - mtval_swchk_list
-      - hedeleg_op
-      - medeleg_mideleg_delegate_op
   - name: cp_ss_non_idempotent_virt_zicfiss
     goal: Verify VS/VU-mode SS instructions fault on non-idempotent memory under two-stage Svpbmt (VS-stage and G-stage PBMT)
     description: |-
@@ -182,10 +138,6 @@ coverpoints:
       ssp, rd and memory are unchanged by every fault.
     bins: mode {VS, VU} x instr {SSPUSH x1, SSPUSH x5, C.SSPUSH x1, SSPOPCHK x1, SSPOPCHK x5, C.SSPOPCHK x5, SSAMOSWAP.W, SSAMOSWAP.D} x vs_pte.PBMT {PMA, NC, IO} x g_pte.PBMT {PMA, NC, IO} x {menvcfg.PBMTE, henvcfg.PBMTE} {11, 10, 00}
     id: ssmp_ss_idempotent_memory Svpbmt_hgatp_stage_override_rule Svpbmt_vsatp_stage_override_rule
-    rules:
-      - ssmp_ss_idempotent_memory
-      - Svpbmt_hgatp_stage_override_rule
-      - Svpbmt_vsatp_stage_override_rule
   - name: (reused) Zicfiss_U instruction coverpoints, re-run from VS-mode and VU-mode
     goal: Re-run the Zicfiss_U coverpoints with the hart in VS/VU instead of U
     description: |-

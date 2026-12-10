@@ -10,9 +10,6 @@ coverpoints:
       cp_ins x Mcause x tvm_mstatus x mode {M-mode}
       = 6 bins on RV64, 6 on RV32
     id: satp_sz satp_acc satp_op satp_mode
-    rules:
-      - satp_op_active
-      - satp_mode
   - name: cp_tvm_exception_s
     goal: Verify mstatus.TVM=1 makes satp accesses and SFENCE.VMA illegal in S-mode
     description: "M-mode: set mstatus.TVM, read mstatus back, then csrw, csrs and csrc satp with 0. Switch to S-mode with RVTEST_TSBI_GOTO_SMODE, execute csrw, csrs and csrc on satp and sfence.vma, then return with RVTEST_TSBI_GOTO_MMODE."
@@ -37,8 +34,6 @@ coverpoints:
       mprv_mstatus x mpp_mstatus x write_acc x satp_mode x mode {M-mode}
       = 6 bins on RV64, 2 on RV32
     id: satp_op_active mstatus_mprv_ldst_op
-    rules:
-      - satp_op_active
   - name: cp_mprv_ins
     goal: Verify MPRV=1 does not translate M-mode instruction fetches
     description: "M-mode with mstatus.MPRV=1 and MPP=S, then MPP=U: jump (jalr) to the physical address of the test page."
@@ -62,8 +57,6 @@ coverpoints:
       mprv_mstatus x mpp_mstatus x read_acc x PTE_upage_d x PageType_d x load_page_fault x sum_sstatus x mode {M-mode}
       = 7 bins on RV64, 2 on RV32
     id: mstatus_sum_op mstatus_sum_op_mprv_mpp mtval_vaddr_wr1
-    rules:
-      - mtval_vaddr_wr_faulting_addr
   - name: cp_mprv_upage_smode_sumunset_nowrite
     goal: Verify an M-mode store with MPRV=1, MPP=S to a user page faults when mstatus.SUM=0
     description: "M-mode with MPRV=1, MPP=S and mstatus.SUM=0: user leaf PTE (U=1) at every page-table level (4 KiB page and each superpage size of the Sv mode). Store (sw) to the page through va_data."
@@ -72,8 +65,6 @@ coverpoints:
       mprv_mstatus x mpp_mstatus x write_acc x PTE_upage_d x PageType_d x store_page_fault x sum_sstatus x mode {M-mode}
       = 7 bins on RV64, 2 on RV32
     id: mstatus_sum_op mstatus_sum_op_mprv_mpp mtval_vaddr_wr1
-    rules:
-      - mtval_vaddr_wr_faulting_addr
   - name: cp_mprv_upage_smode_sumunset_noexec
     goal: Verify MPRV=1, MPP=S with mstatus.SUM=0 does not affect M-mode instruction fetch
     description: "M-mode with MPRV=1, MPP=S and SUM=0, user page (U=1) mapped at va_data: jump (jalr) to the physical address of the page."
@@ -82,9 +73,6 @@ coverpoints:
       mprv_mstatus x mpp_mstatus x exec_acc x PageType_i x sum_sstatus x mode {M-mode}
       = 7 bins on RV64, 2 on RV32
     id: mstatus_sum_op mstatus_sum_op_mprv_mpp
-    rules:
-      - mstatus_sum_op
-      - mstatus_sum_op_mprv_mpp
   - name: cp_mprv_upage_smode_sumset_exec
     goal: Verify MPRV=1, MPP=S with mstatus.SUM=1 does not affect M-mode instruction fetch
     description: "M-mode with MPRV=1, MPP=S and SUM=1, user page (U=1) mapped at va_data: jump (jalr) to the physical address of the page."
@@ -93,9 +81,6 @@ coverpoints:
       mprv_mstatus x mpp_mstatus x exec_acc x PageType_i x sum_sstatus x mode {M-mode}
       = 7 bins on RV64, 2 on RV32
     id: mstatus_sum_op mstatus_sum_op_mprv_mpp
-    rules:
-      - mstatus_sum_op
-      - mstatus_sum_op_mprv_mpp
   - name: cp_mprv_upage_smode_sumset_read
     goal: Verify an M-mode load with MPRV=1, MPP=S to a user page succeeds when mstatus.SUM=1
     description: "M-mode with MPRV=1, MPP=S and mstatus.SUM=1: user leaf PTE (U=1) at every page-table level (4 KiB page and each superpage size of the Sv mode). Load (lw) from the page through va_data."
@@ -120,8 +105,6 @@ coverpoints:
       read_acc x PTE_sbe_d x PageType_d x sbe_mstatus
       = 28 bins on RV64, 8 on RV32
     id: MSTATUS_SBE_WARL MSTATUSH_SBE_WARL mstatus_sbe_implicit
-    rules:
-      - mstatus_sbe_op
   - name: cp_mstatus_sbe_write
     goal: Verify page-table walks use big-endian PTEs when mstatus.SBE=1 (store)
     description: NORUN until a big-endian configuration exists. M-mode sets mstatus.SBE (mstatush.SBE on RV32) and writes the walk, leaf and identity-map PTEs big-endian, at every page-table level (4 KiB page and each superpage size of the Sv mode). S-mode then does the store through va_data (also with SUM=1 on a user page).
@@ -130,5 +113,3 @@ coverpoints:
       write_acc x PTE_sbe_d x PageType_d x sbe_mstatus
       = 28 bins on RV64, 8 on RV32
     id: MSTATUS_SBE_WARL MSTATUSH_SBE_WARL mstatus_sbe_implicit
-    rules:
-      - mstatus_sbe_op

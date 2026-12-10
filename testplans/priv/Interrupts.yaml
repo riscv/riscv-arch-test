@@ -66,6 +66,17 @@ coverpoints:
     rules:
       - mstatus_xie_intr_en_dis
       - mstatus_xpie_op
+  - name: |-
+      cp_trigger_tsbi_other_sie
+      cp_trigger_tsbi_vs_other_sie
+    goal: The other level's SIE does not gate a VS-level interrupt
+    description: |-
+      As cp_trigger for VSEI, VSTI and VSSI in {VS, VU} mode with hideleg = {0, 1 in type}, with the SIE of the level that does not take the interrupt also = {0/1}: sstatus.SIE when hideleg delegates it to VS-mode, vsstatus.SIE when it does not
+    expectation: As cp_trigger.  vsstatus.SIE does not affect a VS-level interrupt taken in HS-mode (cp_trigger_tsbi_other_sie), and sstatus.SIE does not affect one delegated to VS-mode (cp_trigger_tsbi_vs_other_sie).
+    bins: 2 priv * 3 int * 2 sstatus.SIE * 2 vsstatus.SIE in each cross
+    rules:
+      - hideleg_hs
+      - hideleg_op
   - name: cp_trigger_reg
     description: Same as cp_trigger, but use mip.SEIP, mip.SSIP, and sip.SSIP rather than macros.
     expectation: same as above
@@ -103,6 +114,13 @@ coverpoints:
       With menvcfg.STCE = henvcfg.STCE = 1, hie.VSTIE = 1, vsstatus.SIE = 1 and hideleg.VSTI = {0/1}, in HS-mode write vstimecmp = 0 and change to {U, VU} mode through the T-SBI mret
     expectation: HS-mode takes VSTI (cause 6) on entry when hideleg.VSTI = 0.  When hideleg.VSTI = 1, VS-mode takes STI (cause 5) on entry to VU-mode, and U-mode does not take it
     bins: 2 modes (U, VU) * 2 hideleg
+  - name: cp_trigger_vsti_htimedelta
+    goal: VSTI from vstimecmp with htimedelta nonzero
+    description: |-
+      if H_SUPPORTED and SSTC_SUPPORTED:
+      In HS-mode with menvcfg.STCE = henvcfg.STCE = 1 and vsstatus.SIE = 1, set htimedelta = 2^60 and vstimecmp = 2^60 with hideleg.VSTI = 0, or htimedelta = -2^60 and vstimecmp = 2^63 with hideleg.VSTI = 1, then set hie.VSTIE; with hideleg.VSTI = 0, set sstatus.SIE, else change to VS-mode
+    expectation: (time + htimedelta) mod 2^64 >= vstimecmp only because htimedelta is nonzero (time < 2^60).  HS-mode takes VSTI (cause 6) when hideleg.VSTI = 0; VS-mode takes STI (cause 5) when hideleg.VSTI = 1
+    bins: 2 (htimedelta, vstimecmp) pairs
   - name: cp_enable
     goal: Enables control interrupts
     description: |-
@@ -114,6 +132,18 @@ coverpoints:
       RVTEST_CLR_<type>_INT
     expectation: Interrupt if sie and sip match.  With H, sie and hie are written together, so hie also enables or disables the VS-level interrupts.
     bins: 4 priv * 2 sie * 7 int
+  - name: cp_enable_zero_vs
+    goal: A delegated VS-level interrupt is not taken while its vsie bit is clear
+    description: |-
+      In {VS, VU} mode, for <type> in VSEI, VSTI, VSSI:
+      hideleg = 1 in type, vsstatus.SIE = 1, sstatus.SIE = 1
+      sie = hie = 1s everywhere except type
+      RVTEST_SET_<type>_INT
+      RVTEST_IDLE_FOR_INT
+      read vsip in HS-mode
+      RVTEST_CLR_<type>_INT
+    expectation: No interrupt.  The interrupt is pending in vsip.
+    bins: 2 priv * 3 int
   - name: cp_priority_sip
     goal: Priority of pending interrupts
     description: |-
@@ -169,6 +199,24 @@ coverpoints:
     bins: 2 SIE
     rules:
       - hstatus_vtw_op
+  - name: |-
+      cp_wfi_vsti
+      cp_wfi_vsti_vs
+    goal: WFI wakes for a VS-level interrupt, whether or not hideleg delegates it
+    description: |-
+      If SSTC_SUPPORTED: menvcfg.STCE = henvcfg.STCE = 1, mstatus.TW = 0, hstatus.VTW = 0, sie = 0, hie.VSTIE = 1, hideleg.VSTI = {0/1}
+      In HS-mode with sstatus.SIE = {0/1}, or in VS-mode with vsstatus.SIE = {0/1}:
+      RVTEST_SET_VSSTC_INT_SOON_S
+      do {
+        WFI instruction
+      } until VSTI has been taken, or is pending where it is not taken
+      RVTEST_CLR_VSSTC_INT_S
+    expectation: |-
+      WFI wakes in every case.  In HS-mode, VSTI is taken (cause 6) only when hideleg.VSTI = 0 and sstatus.SIE = 1.
+      In VS-mode, VSTI is taken by HS-mode (cause 6) when hideleg.VSTI = 0, and by VS-mode (cause 5) when hideleg.VSTI = 1 and vsstatus.SIE = 1.
+    bins: 2 priv * 2 hideleg * 2 SIE
+    rules:
+      - wfi_unaffected_conditions
   - name: |-
       cp_wfi_timeout_vs
       cp_wfi_timeout_vs_vtw_one

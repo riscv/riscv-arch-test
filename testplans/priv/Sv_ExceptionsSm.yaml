@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Sv_ExceptionsSm
-source: https://docs.google.com/spreadsheets/d/1W95I4jPbuQBnXzDdIZtOG4kae8vi7djpKtJXWCXPxMU/edit?gid=136053911#gid=136053911
 coverpoints:
   - heading: "The following coverpoints should be exercised in machine mode."
   - name: cp_instr_page_fault_m

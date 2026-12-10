@@ -62,17 +62,23 @@ FIELDS = {
 
 _COVERGROUP_RE = re.compile(r"^\s*covergroup\s+(\w+)\b(.*?)^\s*endgroup\b", re.MULTILINE | re.DOTALL)
 _COVERPOINT_RE = re.compile(r"^\s*(\w+)\s*:\s*(?:coverpoint|cross)\b", re.MULTILINE)
+_INCLUDE_RE = re.compile(r'^\s*`include\s+"([^"]+)"', re.MULTILINE)
 
 
 def load_coverage(coverage_dir: Path) -> tuple[dict[str, str], dict[str, set[str]]]:
-    """From coverpoints/priv/<suite>_coverage.svh: covergroup -> suite, and suite or covergroup -> coverpoints."""
+    """From coverpoints/priv/<suite>_coverage.svh: covergroup -> suite, and suite or covergroup -> coverpoints.
+    A covergroup's coverpoints include those of the files it includes, relative to coverpoints/."""
     owner: dict[str, str] = {}
     coverpoints: dict[str, set[str]] = defaultdict(set)
     for path in sorted(coverage_dir.glob("*_coverage.svh")):
         suite = path.name.removesuffix("_coverage.svh")
         for group, body in _COVERGROUP_RE.findall(path.read_text(encoding="utf-8")):
             owner[group] = suite
-            coverpoints[group] = set(_COVERPOINT_RE.findall(body))
+            texts = [
+                body,
+                *((coverage_dir.parent / inc).read_text(encoding="utf-8") for inc in _INCLUDE_RE.findall(body)),
+            ]
+            coverpoints[group] = {name for text in texts for name in _COVERPOINT_RE.findall(text)}
             coverpoints[suite] |= coverpoints[group]
     return owner, dict(coverpoints)
 
@@ -185,6 +191,27 @@ def plan_tables(
     return "\n".join(lines)
 
 
+def plan_of(group: str, plans: set[str]) -> str | None:
+    """The plan with the longest name p for which the covergroup is p_<group>_cg."""
+    return max((p for p in plans if group.startswith(f"{p}_")), key=len, default=None)
+
+
+def plan_coverpoints(suite: str, coverpoints: dict[str, set[str]], plans: set[str]) -> set[str] | None:
+    """The coverpoints declared in the suite's coverage file.
+
+    For a plan named after one covergroup <suite>_<group>_cg of a merged suite, the coverpoints of that
+    covergroup and of the group's other covergroups <suite>_<group>_<x>_cg that no plan with a longer name
+    claims. None if neither exists.
+    """
+    if suite in coverpoints:
+        return coverpoints[suite]
+    if f"{suite}_cg" not in coverpoints:
+        return None
+    return set().union(
+        *(cps for group, cps in coverpoints.items() if group.endswith("_cg") and plan_of(group, plans) == suite)
+    )
+
+
 def write_tables(root: Path, rules: dict[str, Rule], norm_files: list[NormFile], out_dir: Path) -> None:
     """Write <suite>.adoc for each CSV test plan and privileged YAML test plan.
 
@@ -203,10 +230,11 @@ def write_tables(root: Path, rules: dict[str, Rule], norm_files: list[NormFile],
     yaml = YAML()
     plans = {path: yaml.load(path) for path in sorted(priv_dir.glob("*.yaml"))}
     owner, coverpoints = load_coverage(root / "coverpoints/priv")
-    plan_rules = rule_map(norm_files, owner, {p["suite"] for p in plans.values()})
+    plan_names = {p["suite"] for p in plans.values()}
+    plan_rules = rule_map(norm_files, owner, plan_names)
     known = rules.keys() | {n for nf in norm_files if nf.untagged_upstream for n in nf.names}
     for path, plan in plans.items():
         suite = plan["suite"]
-        cov = coverpoints.get(suite, coverpoints.get(f"{suite}_cg"))
+        cov = plan_coverpoints(suite, coverpoints, plan_names)
         text = plan_tables(plan, plan_rules.get(suite, {}), known, cov, path.relative_to(root))
         (out_dir / f"priv/{suite}.adoc").write_text(text, encoding="utf-8")

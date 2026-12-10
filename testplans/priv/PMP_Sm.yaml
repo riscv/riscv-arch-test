@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: PMP_Sm
-source: https://docs.google.com/spreadsheets/d/1VuBt-H9VVWh8k-USAJEplrgEJETjQ-iNjD4Iq_ZOnN0/edit?gid=1474055416#gid=1474055416
 notes: |
   General Test Environment (PMP_Sm):
   - Runs when Sm is implemented and NUM_PMP_ENTRIES > 0. Boots to M-mode; every access on this sheet is made from M-mode.

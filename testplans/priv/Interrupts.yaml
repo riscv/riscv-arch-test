@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Interrupts
 title: Interrupts Coverpoints (Interrupts_cg)
-source: https://docs.google.com/spreadsheets/d/1gBymMadMSRy4SW_nYUmglFAe1-LtjaqOA6aXcrxCAsk/edit?gid=1560685057#gid=1560685057
 description: |
   The Interrupts suite has one covergroup per group of tests.  Interrupts_cg, below, boots to S-mode; Interrupts_Sm boots to M-mode.
   Interrupts_Sgei and Interrupts_SgeiSm cover guest external interrupts, and Interrupts_Shlcofideleg and Interrupts_SmShlcofideleg cover Shlcofideleg.

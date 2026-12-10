@@ -23,8 +23,6 @@ exclude_extensions:
   # (https://gitlab.com/qemu-project/qemu/-/issues/4611).
   - S_scsr-
   # qemu#4200, qemu#4201
-  - Ssstrict_Sm_CSR
-  - Ssstrict_Sm_IllegalInstr
   - Ssstrict_S_CSR
   - Ssstrict_S_IllegalInstr
   - Ssstrict_U_IllegalInstr
@@ -92,12 +90,12 @@ exclude_extensions:
   - Exceptions_ZicboU
   - Exceptions_ZicboS
   - Exceptions_ZicboSm
-  - Sv_Zicbo_sv32_zicbom
-  - Sv_Zicbo_sv32_zicbop_Umode
-  - Sv_Zicbo_sv32_zicboz_exceptions_Umode
-  - Sv_Zicbo_sv39_zicbom
-  - Sv_Zicbo_sv48_zicbom
-  - Sv_Zicbo_sv57_zicbom
+  - Sv_Zicbom_sv32
+  - Sv_Zicbop_sv32_Umode
+  - Sv_Zicboz_sv32_Umode
+  - Sv_Zicbom_sv39
+  - Sv_Zicbom_sv48
+  - Sv_Zicbom_sv57
   # QEMU zama16b handling is incomplete: misaligned Zabha/Zacas AMOs fault,
   # but cross-granule word/doubleword AMOs execute instead of trapping
   # (https://gitlab.com/qemu-project/qemu/-/work_items/4101).
@@ -115,9 +113,7 @@ exclude_extensions:
   - Zawrs_U
   # QEMU's trigger implementation has too many problems (tdata1 writes of 0 ignored, reserved types abort, icount
   # hangs: https://gitlab.com/qemu-project/qemu/-/work_items/4665); revisit when QEMU's Sdtrig matures.
-  - SdtrigSm
-  - SdtrigS
-  - SdtrigU
+  - Sdtrig
   # mstatus.MPV and mstatus.GVA are read-only zero, so mret never enters VS/VU: a guest's
   # ecall is reported as cause 9/8 instead of 10, and a hypervisor CSR access from VS raises
   # an illegal instruction instead of a virtual instruction exception
@@ -163,7 +159,7 @@ exclude_extensions:
   # Runs in VS-mode and VU-mode, which QEMU never enters (see H above).
   - Ssnpm_H
   # QEMU CBOs do not fault on inaccessible addresses in bare mode, shifting trap signatures;
-  # same issue as Exceptions_ZicboU/Exceptions_ZicboS and Sv_Zicbo (https://gitlab.com/qemu-project/qemu/-/work_items/3501).
+  # same issue as Exceptions_ZicboU/Exceptions_ZicboS and Sv_Zicbom/Sv_Zicboz (https://gitlab.com/qemu-project/qemu/-/work_items/3501).
   - Ssnpm_bare_pmm00_sweep
   - Ssnpm_bare_pmm10_sweep
   - Smmpm_pmm00_sweep

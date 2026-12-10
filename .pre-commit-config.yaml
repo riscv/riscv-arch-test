@@ -65,7 +65,7 @@ repos:
 
   # Ensure uv lock file is up to date
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: ff1cab3c9239da1d9baa5c733e6567ec3d86d536 # frozen: 0.13.11
+    rev: 0948b7db0bf782a0cf57e1f3ddf12a9a05ef6d40 # frozen: 0.13.12
     hooks:
       - id: uv-lock
 
@@ -100,6 +100,15 @@ repos:
     rev: c035d5c3fc2ce295b961030061d09de67d9203dc # frozen: v3.10.1
     hooks:
       - id: prettier
+
+  # Validate the privileged test plans against their schema
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 5cd68003238a7d47422b94d96a5fa492667cc92c # frozen: 0.40.0
+    hooks:
+      - id: check-jsonschema
+        name: check test plans against testplan.schema.json
+        files: ^testplans/priv/.*\.yaml$
+        args: [--schemafile, testplans/priv/testplan.schema.json]
 
   # Avoid common misspellings
   - repo: https://github.com/codespell-project/codespell

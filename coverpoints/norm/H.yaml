@@ -402,7 +402,8 @@ normative_rule_definitions:
 
   # H and S CSRs are inaccessible from U-mode
   - names: [H_vscsrs_acc_u]
-    coverpoint: ["U_ucsr_cg/cp_csr_insufficient_priv"]
+    coverpoint:
+      ["U_ucsr_cg/cp_csr_insufficient_priv", "H_inst_cg/cp_csr_write_denied"]
 
   # in VS-mode or VU-mode, attempts to access an implemented non-high-half hypervisor CSR
   # or VS CSR when the same access (read/write) would be allowed in HS-mode, assuming
@@ -412,6 +413,7 @@ normative_rule_definitions:
       [
         "H_vscsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vucsr_cg/cp_csr_insufficient_priv",
+        "H_vucsr_cg/cp_csr_write_denied",
       ]
   # in VU-mode, attempts to access an implemented non-high-half supervisor CSR when the
   # same access (read/write) would be allowed in HS-mode, assuming mstatus.TVM=0;
@@ -473,14 +475,12 @@ normative_rule_definitions:
   - names: [sret_v1, hstatus_vtsr_op, H_virtinst_vs_sret_vtsr1]
     coverpoint: ["H_inst_cg/cp_sret_vs"]
 
-  # Guest-page-fault traps may be delegated from M-mode to HS-mode under the control of
-  # CSR csr:medeleg[], but cannot be delegated to other privilege modes. On a guest-page
-  # fault, CSR csr:mtval[] or csr:stval[] is written with the faulting guest virtual
-  # address as usual, and csr:mtval2[] or csr:htval[] is written either with zero or with
-  # the faulting guest physical address, shifted right by qty:2[bits]. CSR csr:mtinst[] or
-  # csr:htinst[] may also be written with information about the faulting instruction or
+  # On a guest-page fault, CSR csr:mtval[] or csr:stval[] is written with the faulting guest
+  # virtual address as usual, and csr:mtval2[] or csr:htval[] is written either with zero or
+  # with the faulting guest physical address, shifted right by qty:2[bits]. CSR csr:mtinst[]
+  # or csr:htinst[] may also be written with information about the faulting instruction or
   # other reason for the access, as explained in .
-  - name: H_guest_page_fault
+  - name: H_guest_page_fault_xtval
     coverpoint: ["H_inst_cg/cp_guest_page_fault"]
   # On any trap into M-mode or HS-mode, one of these values is written automatically into
   # the appropriate trap instruction CSR, mtinst or htinst:
@@ -527,6 +527,7 @@ normative_rule_definitions:
       [
         "H_vscsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vucsr_cg/cp_csr_insufficient_priv",
+        "H_vucsr_cg/cp_csr_write_denied_high",
         "H_Zicntr_cg/cp_hcounteren_access_vs",
         "H_Zicntr_cg/cp_hcounteren_access_vu",
       ]

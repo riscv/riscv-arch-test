@@ -58,6 +58,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "EndianS_cg/{cp_mstatus_sbe_endianness_sw, cp_mstatus_sbe_endianness_lw, cp_mstatus_sbe_endianness_sh, cp_mstatus_sbe_endianness_lbu}",
+        "Sv_Sm_mstatus_mprv_cg/cp_mstatus_sbe_read",
+        "Sv_Sm_mstatus_mprv_cg/cp_mstatus_sbe_write",
       ]
 
   # For implicit accesses to supervisor-level memory management data structures, such as

@@ -10,5 +10,3 @@ coverpoints:
       cp_instr x cp_priv x cp_tvm
       = 24 bins on RV64, 24 on RV32
     id: mstatus_tvm_op MSTATUS_TVM_WARL Svinval_sfence_w_inval_inval_s_vs_mode Svinval_illegal_instruction_tvm
-    rules:
-      - "[norm:mstatus_tvm_op] [norm:MSTATUS_TVM_WARL] [norm:Svinval_sfence_w_inval_inval_s_vs_mode] [norm:Svinval_illegal_instruction_tvm]"

@@ -26,31 +26,6 @@ coverpoints:
       hedeleg bits 1-8, 12, 13 and 15 must be writable and 9-11, 16 and 20-23 read-only zero; bits 14 and 17 are not checked.  With Priv 1.13, writing all 1s also checks that bits 18 and 19 are writable; without Zca (IALIGN = 32), that bit 0 is writable.  hie and hip are walked across bits 15:0, so the reference model checks hie.SGEIE (writable only if GEILEN > 0) and the read-only zero bits; Interrupts_cg also reads hie.SGEIE (cp_hie).
     expectation: All registers are accessible, and checked fields read back as written. Writes to hgeip raise illegal instruction.
     bins: 5 * (14-17 + 9-11)
-    rules:
-      - hstatus_sz_acc_op
-      - hedeleg_sz_acc
-      - hideleg_sz_acc
-      - hip_hie_sz_acc
-      - htimedelta_sz_acc_op
-      - hcounteren_sz
-      - hgeie_sz_acc_op
-      - henvcfg_sz_acc_op
-      - htval_sz_acc_op
-      - hvip_sz_op
-      - htinst_sz_acc_op
-      - hgatp_sz_acc_op
-      - hgeip_sz_acc_op
-      - hedelegh_sz_acc_op
-      - htimedeltah_sz_acc_op
-      - henvcfgh_sz_acc_op
-      - vsstatus_sz_acc_op
-      - vsip_vsie_sz_acc_op
-      - vstval_sz_acc_op
-      - vstvec_sz_acc_op
-      - vsscratch_sz_acc_op
-      - vsepc_sz_acc_op
-      - vscause_sz_acc_op
-      - vsatp_sz_acc_op
   - name: |-
       cp_hcsr_imm
       cp_hcsr_imm_zero
@@ -84,20 +59,6 @@ coverpoints:
     description: Set and clear each bit of each {HS/VS} H-Extension CSR that holds more than zero. hstatus is walked over GVA, SPV, SPVP, HU, VTVM, VTW and VTSR, and henvcfg over FIOM, LPE, SSE, CBIE, CBCFE, CBZE, PMM, ADUE, PBMTE and STCE (cp_hcsrwalk_masked); hstatus.VGEIN is in cp_hstatus_vgein, and VSXL and UXL are out of scope. vsstatus is walked with the sstatus fields that S checks. The CSRs of cp_hcsr_access_zero are not walked, and hgatp and vsatp are walked by cp_atpwalk1/0. vsepc and vstval are not walked, because an invalid address may legally be converted; cp_vsepc_vaddr_* and cp_vstval_vaddr_* write them with valid addresses.
     expectation: All registers are accessible.  Some fields are WARL and will not change.
     bins: 64 * 2 * (13-16 + 8-10)
-    rules:
-      - hedeleg_sz_acc
-      - hideleg_sz_acc
-      - hip_hie_sz_acc
-      - htimedelta_sz_acc_op
-      - hcounteren_sz
-      - hgeie_sz_acc_op
-      - henvcfg_sz_acc_op
-      - hvip_sz_op
-      - htimedeltah_sz_acc_op
-      - henvcfgh_sz_acc_op
-      - vsip_vsie_sz_acc_op
-      - vstvec_sz_acc_op
-      - vsscratch_sz_acc_op
   - name: |-
       cp_atpwalk1
       cp_atpwalk0
@@ -133,15 +94,11 @@ coverpoints:
     description: In HS-mode, write different random values into S-mode CSRs and their VS-mode replicas (satp and vsatp only when vsatp supports Sv39 (RV64) or Sv32 (RV32); satp always does), read both, write new random values, and read both back.
     expectation: Each CSR should have value written.
     bins: "9"
-    rules:
-      - H_vscsrs_v0
   - name: cp_hstatus_vgein
     goal: VGEIN can hold values between 0 and GEILEN
     description: Write {0, 1, GEILEN-1, GEILEN} to hstatus.VGEIN; only 0 when GEILEN = 0.  Larger values are WLRL, so they are not written.
     expectation: Each value reads back as written
     bins: 4 (1 with GEILEN = 0)
-    rules:
-      - hstatus_vgein_wlrl
   - heading: Tests executed in HS-mode (H_vscause_cg)
   - name: |-
       cp_vscause_write_exception
@@ -158,8 +115,6 @@ coverpoints:
     description: In VS-mode, attempt to read each CSR number in the M-mode ranges (0x300-0x3FF, 0x700-0x7FF except 0x7AA mscontext, 0xB00-0xBFF, 0xF00-0xFFF) with a nonzero rd, as S_scsr_cg/cp_csr_insufficient_priv in S-mode
     expectation: Illegal instruction fault, and rd is unchanged
     bins: 1023 CSRs
-    rules:
-      - Zicsr_illegal_mode
   - name: cp_csr_ro
     goal: Read-only CSRs cannot be written from VS-mode
     description: In VS-mode, attempt to write all 1s to each CSR number from 0xC00 to 0xEFF, as S_scsr_cg/cp_csr_ro in S-mode
@@ -170,9 +125,6 @@ coverpoints:
     description: csrrw, csrrc, csrrs, csrr each {HS/VS} H-Extension CSR
     expectation: Virtual instruction fault, or illegal instruction for an access that HS-mode could not perform (a write to hgeip)
     bins: 5 * (14-17 + 9-11)
-    rules:
-      - H_csrs_hs_not_vs
-      - H_vscsrs_acc_vs
   - name: cp_illegalupper
     goal: In RV64, h half of CSRs are illegal.
     description: "RV64 ONLY: csrrw, csrrs, csrrc, csrr  each h H-extension CSR"
@@ -186,16 +138,11 @@ coverpoints:
     description: In HS-mode, write different random values into S-mode CSRs and their VS-mode replicas.  Switch to VS-mode and write and readback S CSRs. Switch back to HS-mode and read back both the S-mode CSRs and VS replicas.  The return to HS-mode is a trap, which needs stvec and sscratch and rewrites sepc, scause and stval, so those S CSRs are left alone and only their replicas are checked.  satp and vsatp stay Bare, because the test code is not mapped.
     expectation: VS replica should have changed but S CSR does not change.
     bins: "9"
-    rules:
-      - H_vscsrs_v0
-      - H_vscsrs_sub
   - name: cp_nonreplica
     goal: In VS, accessing nonreplicated S-mode CSRs behaves normally
     description: csrrw, csrrc, csrrs, csrr each S CSR without VS replica (scounteren, senvcfg).  scountinhibit is in cp_scountinhibit_vs.
     expectation: Normal access
     bins: 5 * 2
-    rules:
-      - H_scsrs_nomatch
   - name: cp_scountinhibit_vs
     goal: In VS, scountinhibit access depends on menvcfg.CDE
     description: "If Ssccfg is supported: csrrw, csrrc, csrrs, csrr scountinhibit in VS-mode with menvcfg.CDE = {0/1}.  The test currently runs only CDE = 0 (the boot value), because Sail does not implement menvcfg.CDE."
@@ -213,9 +160,6 @@ coverpoints:
     description: In VU-mode, attempt to read each CSR number that is not a user CSR (0x100-0x3FF, 0x500-0x7FF except 0x7AA mscontext, which may be accessible from S-mode, 0x900-0xBFF, 0xD00-0xFFF) with a nonzero rd, as U_ucsr_cg/cp_csr_insufficient_priv in U-mode.  The custom supervisor and hypervisor CSRs (0x5C0-0x5FF, 0x6C0-0x6FF, 0x9C0-0x9FF, 0xAC0-0xAFF, 0xDC0-0xDFF, 0xEC0-0xEFF) are left out, because an implemented one raises virtual instruction.  U-mode accesses are covered by the U suite.
     expectation: Virtual instruction fault for an implemented supervisor, hypervisor or VS CSR whose access HS-mode could perform; otherwise illegal instruction fault.  rd is unchanged
     bins: 2687 CSRs
-    rules:
-      - H_vscsrs_acc_vs
-      - Zicsr_illegal_mode
   - name: cp_csr_ro
     goal: User read-only CSRs cannot be written from VU-mode
     description: In VU-mode, attempt to write all 1s to each CSR number from 0xC00 to 0xCFF, as U_ucsr_cg/cp_csr_ro in U-mode
@@ -231,8 +175,6 @@ coverpoints:
     description: Use CSRRW with nonzero rd, rs1 and source value. The corresponding low-half write must be HS-qualified.
     expectation: Virtual instruction; rd retains its sentinel value.
     bins: 1 mandatory RV32 bin (henvcfgh) plus up to 3 optional bins (hedelegh, htimedeltah, vstimecmph)
-    rules:
-      - H_cause_virtual_instruction_high
   - heading: Instructions (H_inst_cg)
   - name: cp_csr_write_denied
     goal: Writes to H and VS CSRs are denied in U-mode
@@ -306,9 +248,6 @@ coverpoints:
       Writing to the CSR field
       (WARL)
     description: Each different type of floating-point instruction crossed with four values of FS. Includes integer-result instructions that raise a flag after fflags is cleared (feq.s with a signaling NaN, fcvt.w.s of an inexact value, fcvt.wu.s of an out-of-range value, fcvtmod.w.d of a NaN).
-    rules:
-      - check FS becomes dirty where appropriate
-      - instructions that set fflags must set FS to dirty even if they write no floating-point register
   - name: cp_vsstatus_FS_transition_nondeterministic
     goal: |-
       Writing to the CSR field
@@ -450,13 +389,12 @@ coverpoints:
       sew must be supported and rs2[XLEN-2:8] zero to verify the configuration is illegal due to the vill bit being set
     expectation: vill bit should be set
     notes: "spec: A vtype value with vill set is treated as an unsupported configuration."
-  - name: cp_vset_vill
-    goal: Confirm that writing 1 to vill clears other bits of vtype
+  - goal: Confirm that writing 1 to vill clears other bits of vtype
     description: Set rs1 nonzero, rs1 = 1 in XLEN-1, 11 in 7:6 (vma/vta). vsetvl rd, rs1, rs2 and vtype.vill = {0}
     expectation: vtype.vill becomes 1 and other bits become 0
     bins: "1"
     notes: |-
-      feature (coverpoint written): covered by coverpoint above
+      Covered by cp_vsetvl_rs2_vill.
       spec: When the vill bit is set, the other XLEN-1 bits in vtype shall be zero.
   - name: cp_vtype_vill_set_vl_0
     goal: Confirm that if an unsupported configuration is set, that vl is set to zero
@@ -556,9 +494,9 @@ coverpoints:
     notes: |-
       test written: yes
       spec: The vstart CSR is defined to have only enough writable bits to hold the largest element index (one less than the maximum VLMAX). Try to write a number greater than what is legal
-  - name: cp_sew_illegal
-    description: Cannot set SEW < 8, all set SEW must be powers of 2 (can accomplish this by looping and setting sew of 2x until vill bit is set and then confirm that vill bit is set whenever setting a non power of 2 sew in that range)
-    notes: "feature (coverpoint written): can't be tested"
+  - description: Cannot set SEW < 8, all set SEW must be powers of 2 (can accomplish this by looping and setting sew of 2x until vill bit is set and then confirm that vill bit is set whenever setting a non power of 2 sew in that range)
+    status: Not tested
+    notes: Cannot be tested.
   - name: cp_vl_walking1s_sew_lmul
     goal: Confirm that all vl CSR bit fields are correctly set for all combinations of sew and lmul (thus all VLMAX)
     description: |-
@@ -567,12 +505,11 @@ coverpoints:
       This is done by conducting a vsetivli every time followed by a walking one csr write to ensure the target sew and lmul were attempted to be written
     expectation: vl register will be set in accordance with vlmax
     bins: 4sew * 7 lmul * XLEN 1-hot values
-  - name: cp_vlen_illegal
-    description: Cannot set VLEN greater than 2^16, can check vl with eew = 8
+  - description: Cannot set VLEN greater than 2^16, can check vl with eew = 8
     expectation: |-
       vsetvli rs1={0, 1, 2, 3, 4, 7, 8, 9, 16, 32, 64... 2^16}
       corners: (rs1 - 1)
-    notes: "feature (coverpoint written): covered by csr writing tests"
+    notes: Covered by the vector CSR write tests.
   - description: The vector extension must have a consistent state at reset. In particular, vtype and vl must have values that can be read and then restored with a single vsetvl instruction. (make sure reset is called)
     notes: "feature (coverpoint written): untestable"
   - heading: "H_VF tests (H_VF-NN.S): vector floating-point instructions and vsstatus.FS from VS-mode and VU-mode, run when Zve32f is also supported."
@@ -604,34 +541,17 @@ coverpoints:
   - heading: Not tested
   - goal: hstatus.VSBE sets the endianness of VS-mode accesses
     status: Not tested
-    rules:
-      - hstatus_vsbe_warl
-      - hstatus_vsbe_op
-      - hstatus_vsbe_implicit
-      - hstatus_vsbe_acc
-      - vsstatus_ube
     notes: |-
       Sail is little-endian only, every H config declares little-endian VS-mode and VU-mode, and the trap handler would need big-endian support.
   - goal: henvcfg.FIOM orders main memory with device I/O for V = 1
     status: Not tested
-    rules:
-      - henvcfg_fiom_op
-      - henvcfg_fiom_order
     notes: |-
       Ordering is not observable in single-hart signature tests.  cp_hcsrwalk_masked checks that FIOM is writable.
   - goal: Implementation choices that a test cannot distinguish
     status: Not tested
-    rules:
-      - hgatp_ppn_acc
-      - hstatus_vgein_acc
     notes: |-
       hgatp.PPN[1:0] may be read-only zero or writable, and no UDB parameter records the choice.  With GEILEN = 0 the only legal VGEIN value is 0, so a read-only-zero VGEIN cannot be distinguished from a writable one.
   - goal: henvcfg.SSE and henvcfg.DTE control Zicfiss and Ssdbltrp in VS-mode
     status: Not tested
-    rules:
-      - henvcfg_sse_op
-      - henvcfg_dte_op
-      - vsstatus_sdt_op
-      - sret_dt
     notes: |-
       These belong to ZicfissH and SsdbltrpH, which have no tests yet.

@@ -15,6 +15,11 @@
       "type": "string",
       "description": "Table caption; defaults to '<suite> Coverpoints'."
     },
+    "covergroups": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[\\w*]+_cg$" },
+      "description": "Covergroups of other suites whose coverpoints this plan's rows describe, for a plan shared by several suites; * matches any characters. Norm rules that name them also map to this plan."
+    },
     "description": {
       "type": "string",
       "description": "AsciiDoc prose placed before the tables."
@@ -90,13 +95,6 @@
               },
               "id": {
                 "type": "string"
-              },
-              "rules": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Normative rules not already mapped to this coverpoint in coverpoints/norm/<suite>.yaml."
               },
               "check": {
                 "type": "string"

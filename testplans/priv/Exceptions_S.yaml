@@ -3,14 +3,18 @@ suite: Exceptions_S
 description: |
   The following exceptions should be exercised in supervisor mode unless otherwise noted.  All inherently require Zicsr.
 coverpoints:
-  - name: cp_instr_adr_misaligned_branch
+  - name: |-
+      cp_instr_adr_misaligned_branch
+      cp_instr_adr_misaligned_zibi_branch
     goal: Instruction Address Misaligned
     description: |-
       Each type of branch taken to an address that is an odd multiple of 2
       PC[1] = 0 and imm[1]=1
     expectation: Only throws an exception if C is not supported.
     bins: 6 branches
-  - name: cp_instr_adr_misaligned_branch_nottaken
+  - name: |-
+      cp_instr_adr_misaligned_branch_nottaken
+      cp_instr_adr_misaligned_zibi_branch_nottaken
     goal: Instruction Address Misaligned
     description: Each type of branch not taken to an address that is an odd multiple of 2
     expectation: No exception
@@ -56,6 +60,11 @@ coverpoints:
       ebreak throws breakpoint exception
       also test when straddling 64B boundary
     expectation: throws breakpoint exception (trap and mcause)
+    bins: "1"
+  - name: cp_ebreak_straddle64
+    goal: xtval on a breakpoint from an ebreak whose fetch straddles a 64-byte boundary
+    description: With Zca, execute a 32-bit ebreak in S-mode at an address that is 62 mod 64 (pc[5:1] = 11111)
+    expectation: Breakpoint exception; xtval is zero or the address of the ebreak, never the address of its second half
     bins: "1"
   - name: cp_load_address_misaligned
     goal: Load Misaligned

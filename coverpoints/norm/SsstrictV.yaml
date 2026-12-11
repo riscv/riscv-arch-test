@@ -3,7 +3,7 @@
 normative_rule_definitions:
   # V reserved rules
   - name: emul_nfields_rsv
-    coverpoint: ["SsstrictV_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
+    coverpoint: ["SsstrictZve32x_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
   - name: emul_offgroup_rsv
     coverpoint:
       [
@@ -42,59 +42,63 @@ normative_rule_definitions:
   # For insn:vadc[] and insn:vsbc[], the instruction encoding is reserved if the
   # destination vector register is v0.
   - name: vadc_vsbc_vd_v0_rsv
-    coverpoint: ["SsstrictV_vadc_vim_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint: ["SsstrictZve32x_vadc_vim_cg/cp_ssstrictv_masking_vd_eq_v0"]
   - name: vcompress_masked_rsv
     coverpoint:
-      ["SsstrictV_vcompress_vm_cg/cp_ssstrictv_vcompress_vm0_reserved"]
+      ["SsstrictZve32x_vcompress_vm_cg/cp_ssstrictv_vcompress_vm0_reserved"]
   - name: vector_ls_eew_rsv
     coverpoint: ["ExceptionsVls_vloxei16_v_cg/cp_exceptionsv_index_eew16"]
   - name: vector_ls_emul_offgroup_rsv
-    coverpoint: ["SsstrictV_vl8re8_v_cg/cp_ssstrictv_ls_wr_nreg8_vd_unaligned"]
+    coverpoint:
+      ["SsstrictZve32x_vl8re8_v_cg/cp_ssstrictv_ls_wr_nreg8_vd_unaligned"]
   - name: vector_ls_emul_rsv
     coverpoint: ["ExceptionsVls_vloxei16_v_cg/cp_exceptionsv_index_eew16"]
   - name: vector_ls_ins_rsv
-    coverpoint: ["SsstrictV_vle8_v_cg/cp_ssstrictv_ls_eew_lt_sewmin"]
+    coverpoint: ["SsstrictZve32x_vle8_v_cg/cp_ssstrictv_ls_eew_lt_sewmin"]
   - name: vector_ls_mew_rsv
-    coverpoint: ["SsstrictV_vle8_v_cg/cp_ssstrictv_ls_mew_reserved"]
+    coverpoint: ["SsstrictZve32x_vle8_v_cg/cp_ssstrictv_ls_mew_reserved"]
   - name: vector_ls_seg_indexed_vreg_rsv
     coverpoint:
-      ["SsstrictV_vloxseg2ei8_v_cg/cp_ssstrictv_ls_seg_idx_vd_vs2_overlap"]
+      ["SsstrictZve32x_vloxseg2ei8_v_cg/cp_ssstrictv_ls_seg_idx_vd_vs2_overlap"]
   - name: vector_ls_seg_rsv
-    coverpoint: ["SsstrictV_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
+    coverpoint: ["SsstrictZve32x_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
   - name: vector_ls_seg_wholereg_nf_rsv
     coverpoint:
       [
-        "SsstrictV_vl1re8_v_cg/cp_ssstrictv_ls_wr_nf_not_pow2",
-        "SsstrictV_vs1r_v_cg/cp_ssstrictv_ls_wr_nf_not_pow2",
+        "SsstrictZve32x_vl1re8_v_cg/cp_ssstrictv_ls_wr_nf_not_pow2",
+        "SsstrictZve32x_vs1r_v_cg/cp_ssstrictv_ls_wr_nf_not_pow2",
       ]
   - name: vfmv-s-f_masked_rsv
-    coverpoint: ["SsstrictV_vfmv_s_f_cg/cp_ssstrictv_vfmv_fs_sf_vm0_reserved"]
+    coverpoint:
+      ["SsstrictZve32f_vfmv_s_f_cg/cp_ssstrictv_vfmv_fs_sf_vm0_reserved"]
   - name: vfmv_vs2_nv0_rsv
-    coverpoint: ["SsstrictV_vfmv_v_f_cg/cp_ssstrictv_vfmv_vs2_not_v0_reserved"]
+    coverpoint:
+      ["SsstrictZve32f_vfmv_v_f_cg/cp_ssstrictv_vfmv_vs2_not_v0_reserved"]
   - name: vid_vs2_nv0_rsv
-    coverpoint: ["SsstrictV_vid_v_cg/cp_ssstrictv_vid_vs2_not_v0_reserved"]
+    coverpoint: ["SsstrictZve32x_vid_v_cg/cp_ssstrictv_vid_vs2_not_v0_reserved"]
   - name: vmasklogical_masked_rsv
     coverpoint:
       [
-        "SsstrictV_vmand_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
-        "SsstrictV_vmnand_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
-        "SsstrictV_vmor_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
-        "SsstrictV_vmxor_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
+        "SsstrictZve32x_vmand_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
+        "SsstrictZve32x_vmnand_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
+        "SsstrictZve32x_vmor_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
+        "SsstrictZve32x_vmxor_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
       ]
   - name: vmv-nr-r_nreg_rsv
-    coverpoint: ["SsstrictV_vmv1r_v_cg/cp_ssstrictv_vmvnr_simm_reserved"]
+    coverpoint: ["SsstrictZve32x_vmv1r_v_cg/cp_ssstrictv_vmvnr_simm_reserved"]
   - name: vmv-nr-r_unaligned_rsv
-    coverpoint: ["SsstrictV_vmv4r_v_cg/cp_ssstrictv_vmv4r_both_unaligned"]
+    coverpoint: ["SsstrictZve32x_vmv4r_v_cg/cp_ssstrictv_vmv4r_both_unaligned"]
   # The encodings corresponding to the masked versions (vm=0) of insn:vmv.x.s[] and
   # insn:vmv.s.x[] are reserved.
   - name: vmv-s-x_vmv-x-s_masked_rsv
-    coverpoint: ["SsstrictV_vmv_s_x_cg/cp_ssstrictv_vmv_xs_sx_vm0_reserved"]
+    coverpoint:
+      ["SsstrictZve32x_vmv_s_x_cg/cp_ssstrictv_vmv_xs_sx_vm0_reserved"]
   - name: vmv_vs2_nv0_rsv
     coverpoint:
       [
-        "SsstrictV_vmv_v_v_cg/cp_ssstrictv_vmv_vs2_not_v0_reserved",
-        "SsstrictV_vmv_v_x_cg/cp_ssstrictv_vmv_vs2_not_v0_reserved",
-        "SsstrictV_vmv_v_i_cg/cp_ssstrictv_vmv_vs2_not_v0_reserved",
+        "SsstrictZve32x_vmv_v_v_cg/cp_ssstrictv_vmv_vs2_not_v0_reserved",
+        "SsstrictZve32x_vmv_v_x_cg/cp_ssstrictv_vmv_vs2_not_v0_reserved",
+        "SsstrictZve32x_vmv_v_i_cg/cp_ssstrictv_vmv_vs2_not_v0_reserved",
       ]
   - name: vreg_offgroup_lmul2_rsv
     coverpoint:
@@ -112,11 +116,30 @@ normative_rule_definitions:
         "No independent assertion: reserved because of CSR state, which Ssstrict does not cover.",
       ]
   - name: vreg_overlap_rsv
-    coverpoint: ["SsstrictV_vwadd_wv_cg/cp_ssstrictv_widening_source_overlap"]
+    coverpoint:
+      [
+        "SsstrictZve32x_vwadd_wv_cg/cp_ssstrictv_widening_source_overlap",
+        "SsstrictZve32x_vsext_vf2_cg/cp_ssstrictv_vext2_overlapping_vd_vs2",
+        "SsstrictZve32x_vsext_vf4_cg/cp_ssstrictv_vext4_overlapping_vd_vs2",
+        "SsstrictZve64x_vsext_vf8_cg/cp_ssstrictv_vext8_overlapping_vd_vs2",
+        "SsstrictZve32x_vwadd_vv_cg/cp_ssstrictv_vwiden_overlapping_vd_vs1_lmul1",
+        "SsstrictZve32x_vwadd_vv_cg/cp_ssstrictv_vwiden_overlapping_vd_vs2_lmul1",
+        "SsstrictZve32x_vnclip_wv_cg/cp_ssstrictv_vwidenw_overlapping_vd_vs1_lmul1",
+        "SsstrictZve32f_vfncvt_x_f_w_cg/cp_ssstrictv_vnarrow_overlapping_vd_vs2",
+        "SsstrictZve32x_vrgather_vv_cg/cp_ssstrictv_vrgather_vd_vs1_eq",
+        "SsstrictZve32x_vrgather_vi_cg/cp_ssstrictv_vrgather_vd_vs2_eq",
+        "SsstrictZve32x_vrgather_vi_cg/cp_ssstrictv_vrgather_vd_vs2_overlap",
+        "SsstrictZve32f_vmfeq_vv_cg/cp_ssstrictv_masking_vd_eq_v0",
+        "SsstrictZve32x_vloxseg2ei8_v_cg/cp_ssstrictv_ls_seg_idx_vd_vs2_overlap",
+        "SsstrictZve32x_vcompress_vm_cg/cp_ssstrictv_vcompress_vd_vs2_overlap",
+        "SsstrictZve32x_vslide1up_vx_cg/cp_ssstrictv_vslide1up_vd_vs2_overlap",
+        "SsstrictZve32x_viota_m_cg/cp_exceptionsv_vd_vs2_overlap",
+      ]
   - name: vreg_source_eew_rsv
-    coverpoint: ["SsstrictV_vwadd_wv_cg/cp_ssstrictv_widening_source_overlap"]
+    coverpoint:
+      ["SsstrictZve32x_vwadd_wv_cg/cp_ssstrictv_widening_source_overlap"]
   - name: vreg_vmask_rsv
-    coverpoint: ["SsstrictV_vadd_vv_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint: ["SsstrictZve32x_vadd_vv_cg/cp_ssstrictv_masking_vd_eq_v0"]
   # If the source EEW is not a supported width, or source EMUL would be below the minimum
   # legal LMUL, the instruction encoding is reserved.
   - name: vsext_vzext_ill_eew_emul_rsv

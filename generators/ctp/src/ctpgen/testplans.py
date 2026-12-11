@@ -6,15 +6,15 @@
 import csv
 import itertools
 import re
-import sys
 from collections import defaultdict
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
 from ruamel.yaml import YAML
 
 from ctpgen import adoc
-from ctpgen.norm import NormFile, Rule, coverpoint_refs
+from ctpgen.norm import NormFile, coverpoint_refs
 
 # Instruction columns per table
 INSTRUCTIONS_PER_TABLE = 12
@@ -67,12 +67,21 @@ _INCLUDE_RE = re.compile(r'^\s*`include\s+"([^"]+)"', re.MULTILINE)
 
 def load_coverage(coverage_dir: Path) -> tuple[dict[str, str], dict[str, set[str]]]:
     """From coverpoints/priv/<suite>_coverage.svh: covergroup -> suite, and suite or covergroup -> coverpoints.
-    A covergroup's coverpoints include those of the files it includes, relative to coverpoints/."""
+    A covergroup's coverpoints include those of the files it includes, relative to coverpoints/. A suite's
+    covergroups include those of the files in coverpoints/priv that it includes outside a covergroup, such as
+    <suite>_coverage_handwritten.svh."""
     owner: dict[str, str] = {}
     coverpoints: dict[str, set[str]] = defaultdict(set)
     for path in sorted(coverage_dir.glob("*_coverage.svh")):
         suite = path.name.removesuffix("_coverage.svh")
-        for group, body in _COVERGROUP_RE.findall(path.read_text(encoding="utf-8")):
+        text = path.read_text(encoding="utf-8")
+        outside = _COVERGROUP_RE.sub("", text)
+        text += "".join(
+            (coverage_dir / inc).read_text(encoding="utf-8")
+            for inc in _INCLUDE_RE.findall(outside)
+            if (coverage_dir / inc).is_file()
+        )
+        for group, body in _COVERGROUP_RE.findall(text):
             owner[group] = suite
             texts = [
                 body,
@@ -83,26 +92,41 @@ def load_coverage(coverage_dir: Path) -> tuple[dict[str, str], dict[str, set[str
     return owner, dict(coverpoints)
 
 
-def rule_map(norm_files: list[NormFile], owner: dict[str, str], plans: set[str]) -> dict[str, dict[str, list[str]]]:
+def _matches(patterns: set[str], groups: set[str]) -> bool:
+    """Whether a covergroup pattern, in which * matches any characters, matches one of the groups."""
+    return any(fnmatch(group, pattern) for group in groups for pattern in patterns)
+
+
+def group_plans(group: str, owner: dict[str, str], plans: set[str], shared: dict[str, set[str]]) -> set[str]:
+    """The plans that describe a covergroup.
+
+    A covergroup belongs to the plan of the suite whose coverage file declares it. A covergroup that no
+    coverage file declares belongs to the suite its name starts with. A declared covergroup
+    <suite>_<group>_cg belongs to the plan <suite>_<group> and to the plan with the longest name that
+    prefixes the covergroup (Sv_H for Sv_H_vsstage_cg), instead of <suite>'s own plan. It also belongs to
+    every plan whose covergroups list it or a pattern that matches it.
+    """
+    suite = owner.get(group, group.split("_")[0])
+    targets = {suite}
+    if group in owner and group != f"{suite}_cg":
+        longest = max((p for p in plans if group.startswith(f"{p}_")), key=len, default=suite)
+        targets = {group.removesuffix("_cg"), longest}
+    return targets | {p for p, patterns in shared.items() if _matches(patterns, {group})}
+
+
+def rule_map(
+    norm_files: list[NormFile], owner: dict[str, str], plans: set[str], shared: dict[str, set[str]]
+) -> dict[str, dict[str, list[str]]]:
     """plan -> coverpoint -> rule names, inverted from the coverpoints/norm files.
 
-    A rule belongs to the plan of the suite whose coverage file declares the covergroup it names.
-    A covergroup that no coverage file declares belongs to the suite its name starts with.
-    A rule that names a declared covergroup <suite>_<group>_cg belongs to the plan <suite>_<group> and to
-    the plan with the longest name that prefixes the covergroup (Sv_H for Sv_H_vsstage_cg), instead of
-    <suite>'s own plan.
+    A rule belongs to every plan that describes the covergroup it names (group_plans).
     """
     out: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
     for norm in norm_files:
         for entry in norm.entries:
             for mapping in entry.coverpoints:
                 for group, coverpoint in coverpoint_refs(mapping):
-                    suite = owner.get(group, group.split("_")[0])
-                    targets = {suite}
-                    if group in owner and group != f"{suite}_cg":
-                        longest = max((p for p in plans if group.startswith(f"{p}_")), key=len, default=suite)
-                        targets = {group.removesuffix("_cg"), longest}
-                    for plan in targets:
+                    for plan in group_plans(group, owner, plans, shared):
                         rules = out[plan][coverpoint]
                         rules += [n for n in entry.names if n not in rules]
     return out
@@ -120,24 +144,48 @@ def _cell(text: object) -> str:
     return adoc.cell(str(text).replace("<<", "&#60;&#60;"))
 
 
-def _warn(suite: str, items: set[str], what: str) -> None:
-    if items:
-        print(f"warning: {suite}: {len(items)} {what}: {', '.join(sorted(items))}", file=sys.stderr)
+def _problem(suite: str, items: set[str], what: str) -> list[str]:
+    return [f"{suite}: {len(items)} {what}: {', '.join(sorted(items))}"] if items else []
+
+
+def _row_coverpoints(entry: dict[str, Any], declared: set[str]) -> list[str]:
+    """The coverpoints a plan row lists.
+
+    A row may list several coverpoints, one per line; other lines are notes. A name may stand for a family of
+    coverpoints, e.g. cp_hedeleg for cp_hedeleg_*.
+    """
+    listed = [ln.strip() for ln in entry.get("name", "").splitlines() if re.fullmatch(r"\w+", ln.strip())]
+    return [
+        c
+        for cp in listed
+        for c in ([cp] if cp in declared else [cp, *sorted(d for d in declared if d.startswith(f"{cp}_"))])
+    ]
+
+
+def _not_tested(entry: dict[str, Any]) -> bool:
+    """A row for a coverpoint that is planned but not written yet."""
+    return str(entry.get("status", "")).startswith("Not tested")
 
 
 def plan_tables(
-    plan: dict[str, Any], rules: dict[str, list[str]], known_rules: set[str], cov: set[str] | None, source: Path
-) -> str:
-    """A privileged test plan as its prose, setup table and coverpoint table.
+    plan: dict[str, Any],
+    rules: dict[str, list[str]],
+    cov: set[str] | None,
+    source: Path,
+    listed_elsewhere: set[str],
+) -> tuple[str, list[str]]:
+    """A privileged test plan as its prose, setup table and coverpoint table, and its problems.
 
-    The Normative Rule column lists the rules mapped to each row's coverpoints and the row's own rules.
-    Warn about listed coverpoints that cov does not declare, unknown rules, and mapped rules that no row lists.
+    The Normative Rule column lists the rules that coverpoints/norm maps to each row's coverpoints.
+    The problems are listed coverpoints that cov does not declare, except in rows that are not tested yet,
+    and mapped rules that no row lists, here or for a coverpoint in listed_elsewhere.
     """
     suite = plan["suite"]
     title = plan.get("title", f"{suite} Coverpoints")
     entries = plan["coverpoints"]
     rows = [e for e in entries if "heading" not in e]
-    unplaced = {r for names in rules.values() for r in names}
+    unplaced = {r for cp, names in rules.items() if cp not in listed_elsewhere for r in names}
+    problems: list[str] = []
     lines = adoc.header(source)
 
     if not rows:
@@ -158,7 +206,6 @@ def plan_tables(
         fields = [k for k in FIELDS if any(e.get(k) for e in rows) or (k == "rules" and rules)]
         declared = (cov or set()) | rules.keys()
         undeclared: set[str] = set()
-        unknown: set[str] = set()
         cells: list[list[str]] = []
         body = []
         for e in entries:
@@ -166,18 +213,10 @@ def plan_tables(
                 body.append(f"{len(fields) + 1}+|{_cell(e['heading'])}")
                 continue
             name = e.get("name", "")
-            # A row may list several coverpoints, one per line; other lines are notes. A name may stand for
-            # a family of coverpoints, e.g. cp_hedeleg for cp_hedeleg_*.
-            listed = [ln.strip() for ln in name.splitlines() if re.fullmatch(r"\w+", ln.strip())]
-            cps = [
-                c
-                for cp in listed
-                for c in ([cp] if cp in declared else [cp, *sorted(d for d in declared if d.startswith(f"{cp}_"))])
-            ]
-            if cov is not None:
+            cps = _row_coverpoints(e, declared)
+            if cov is not None and not _not_tested(e):
                 undeclared |= {cp for cp in cps if cp not in cov and not any(c.startswith(f"{cp}_") for c in cov)}
-            names = list(dict.fromkeys([r for cp in cps for r in rules.get(cp, [])] + e.get("rules", [])))
-            unknown |= set(names) - known_rules
+            names = list(dict.fromkeys(r for cp in cps for r in rules.get(cp, [])))
             unplaced -= set(names)
             row = {**e, "rules": "\n".join(names)}
             cells.append([_cell(name), *(_cell(row.get(k, "")) for k in fields)])
@@ -185,10 +224,9 @@ def plan_tables(
         header_cells = ["Coverpoint", *(FIELDS[k] for k in fields)]
         widths = _widths([list(c) for c in zip(header_cells, *cells)])
         lines += adoc.table(header_cells, body, widths, title, f"t-{suite}-coverpoints")
-        _warn(suite, undeclared, "coverpoints not declared in its coverage")
-        _warn(suite, unknown, "rules not in norm-rules.json")
-    _warn(suite, unplaced, f"rules mapped to {suite} coverpoints that no row lists")
-    return "\n".join(lines)
+        problems += _problem(suite, undeclared, "coverpoints not declared in its coverage")
+    problems += _problem(suite, unplaced, f"rules mapped to {suite} coverpoints that no row lists")
+    return "\n".join(lines), problems
 
 
 def plan_of(group: str, plans: set[str]) -> str | None:
@@ -196,23 +234,22 @@ def plan_of(group: str, plans: set[str]) -> str | None:
     return max((p for p in plans if group.startswith(f"{p}_")), key=len, default=None)
 
 
-def plan_coverpoints(suite: str, coverpoints: dict[str, set[str]], plans: set[str]) -> set[str] | None:
-    """The coverpoints declared in the suite's coverage file.
+def plan_coverpoints(
+    suite: str, coverpoints: dict[str, set[str]], plans: set[str], shared: set[str]
+) -> set[str] | None:
+    """The coverpoints declared in the suite's coverage file, and in the shared covergroups the plan lists.
 
-    For a plan named after one covergroup <suite>_<group>_cg of a merged suite, the coverpoints of that
-    covergroup and of the group's other covergroups <suite>_<group>_<x>_cg that no plan with a longer name
-    claims. None if neither exists.
+    For a plan named after a group of a merged suite, the coverpoints of its covergroups <suite>_<group>_cg
+    and <suite>_<group>_<x>_cg that no plan with a longer name claims. None if none of these exists.
     """
+    extra = [cps for group, cps in coverpoints.items() if group.endswith("_cg") and _matches(shared, {group})]
     if suite in coverpoints:
-        return coverpoints[suite]
-    if f"{suite}_cg" not in coverpoints:
-        return None
-    return set().union(
-        *(cps for group, cps in coverpoints.items() if group.endswith("_cg") and plan_of(group, plans) == suite)
-    )
+        extra.append(coverpoints[suite])
+    extra += [cps for group, cps in coverpoints.items() if group.endswith("_cg") and plan_of(group, plans) == suite]
+    return set().union(*extra) if extra else None
 
 
-def write_tables(root: Path, rules: dict[str, Rule], norm_files: list[NormFile], out_dir: Path) -> None:
+def write_tables(root: Path, norm_files: list[NormFile], out_dir: Path) -> None:
     """Write <suite>.adoc for each CSV test plan and privileged YAML test plan.
 
     A privileged suite with a YAML plan gets its tables from the YAML. Its CSV only drives covergroup generation.
@@ -231,10 +268,29 @@ def write_tables(root: Path, rules: dict[str, Rule], norm_files: list[NormFile],
     plans = {path: yaml.load(path) for path in sorted(priv_dir.glob("*.yaml"))}
     owner, coverpoints = load_coverage(root / "coverpoints/priv")
     plan_names = {p["suite"] for p in plans.values()}
-    plan_rules = rule_map(norm_files, owner, plan_names)
-    known = rules.keys() | {n for nf in norm_files if nf.untagged_upstream for n in nf.names}
+    shared = {p["suite"]: set(p.get("covergroups", [])) for p in plans.values()}
+    plan_rules = rule_map(norm_files, owner, plan_names, shared)
+    covs = {s: plan_coverpoints(s, coverpoints, plan_names, shared[s]) for s in plan_names}
+    # A coverpoint of a shared covergroup may be listed by the plan that shares it instead.
+    listed = {
+        p["suite"]: {
+            cp
+            for e in p["coverpoints"]
+            if "heading" not in e
+            for cp in _row_coverpoints(e, (covs[p["suite"]] or set()) | plan_rules.get(p["suite"], {}).keys())
+        }
+        for p in plans.values()
+    }
+    own = {s: {g for g in owner if s in group_plans(g, owner, plan_names, {})} for s in plan_names}
+    errors = []
     for path, plan in plans.items():
         suite = plan["suite"]
-        cov = plan_coverpoints(suite, coverpoints, plan_names)
-        text = plan_tables(plan, plan_rules.get(suite, {}), known, cov, path.relative_to(root))
+        sharing = {
+            s for s in plan_names - {suite} if _matches(shared[s], own[suite]) or _matches(shared[suite], own[s])
+        }
+        elsewhere = {cp for s in sharing for cp in listed[s]}
+        text, problems = plan_tables(plan, plan_rules.get(suite, {}), covs[suite], path.relative_to(root), elsewhere)
         (out_dir / f"priv/{suite}.adoc").write_text(text, encoding="utf-8")
+        errors += [f"{path.relative_to(root)}: {problem}" for problem in problems]
+    if errors:
+        raise ValueError("\n".join(errors))

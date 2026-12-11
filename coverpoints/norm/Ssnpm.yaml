@@ -12,6 +12,8 @@ normative_rule_definitions:
         "S_scsr_cg/cp_scsrwalk/senvcfg",
         "Ssnpm_H_cg/{cp_vu_pmm, cp_vu_pmlen_masking, cp_hlv_hs_spvp0_pmm}",
         "Ssnpm_H_cg/{cp_vu_pmm_upper, cp_hlv_hs_spvp0_pmm_upper}",
+        "Ssnpm_H_cg/cp_vu_pmlen_zicfiss_amo",
+        "Ssnpm_H_cg/cp_vu_pmlen_zicfiss_ssp",
       ]
 
   # Changing senvcfg.PMM takes effect immediately, without the need to execute an
@@ -31,6 +33,9 @@ normative_rule_definitions:
         "Ssnpm_cg/cp_pmlen_masking",
         "Ssnpm_H_cg/cp_vu_pmlen_masking",
         "S_scsr_cg/cp_scsrwalk/senvcfg (the walk writes the reserved PMM=0b01)",
+        "Ssnpm_H_cg/cp_vu_pmm",
+        "Ssnpm_H_cg/cp_vu_pmlen_zicfiss_amo",
+        "Ssnpm_H_cg/cp_vu_pmlen_zicfiss_ssp",
       ]
 
   # If the Ssnpm extension is implemented, the PMM field enables or disables pointer masking for VS-mode.

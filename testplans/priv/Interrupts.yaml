@@ -62,9 +62,6 @@ coverpoints:
       SIE should not affect result in lower modes
       A VS-level interrupt delegated to VS-mode is never taken in HS-mode or U-mode.  VS-mode takes it, as the S-level interrupt one below (cause 9, 5 or 1), when vsstatus.SIE = 1, and VU-mode always takes it.
     bins: 4 priv * (7 int + 3 delegated) * 2 SIE * 2 vecMODE
-    rules:
-      - mstatus_xie_intr_en_dis
-      - mstatus_xpie_op
   - name: cp_trigger_reg
     description: Same as cp_trigger, but use mip.SEIP, mip.SSIP, and sip.SSIP rather than macros.
     expectation: same as above
@@ -125,8 +122,6 @@ coverpoints:
       With H, repeat each pair with hideleg delegating each nonempty subset of its VS-level members to VS-mode, with vsstatus.SIE = 1
     expectation: highest priority pending interrupt will fire.  An interrupt delegated to VS-mode is taken only in VS and VU modes, after the interrupts that go to HS-mode.
     bins: (21 pairs + 21 delegated) * 4 priv
-    rules:
-      - s_interrupt_priority
   - name: cp_priority_sie
     goal: Priority of enabled interrupts
     description: |-
@@ -166,8 +161,6 @@ coverpoints:
       As cp_wfi, in VS-mode, with mstatus.TW = 0 and hstatus.VTW = 0
     expectation: Wait for timer interrupt.  sstatus.SIE does not affect results.
     bins: 2 SIE
-    rules:
-      - hstatus_vtw_op
   - name: |-
       cp_wfi_timeout_vs
       cp_wfi_timeout_vs_vtw_one
@@ -176,27 +169,18 @@ coverpoints:
       As cp_wfi_timeout, in VS-mode, with (mstatus.TW, hstatus.VTW) = (1, 0), (1, 1), (0, 1)
     expectation: TW = 1 raises illegal instruction.  TW = 0, VTW = 1 raises virtual instruction.  Either may instead complete within a bounded time.
     bins: 3 TW/VTW * 2 SIE * 2 sie.STIE
-    rules:
-      - hstatus_vtw_op
-      - H_virtinst_wfi_vtw1_tw0
-      - vtw_virtinstr
   - name: cp_wfi_vs_tw_vtw
     goal: WFI in VS-mode with every mstatus.TW and hstatus.VTW
     description: |-
       The full cross of mstatus.TW and hstatus.VTW for VS-mode WFI with SIE = {0/1}: the waiting WFI of cp_wfi_vs (TW = VTW = 0) and the trapping WFIs of cp_wfi_timeout_vs and cp_wfi_timeout_vs_vtw_one.  Needs Sstc, as cp_wfi_vs does.
     expectation: As cp_wfi_vs, cp_wfi_timeout_vs and cp_wfi_timeout_vs_vtw_one
     bins: 2 TW * 2 VTW * 2 SIE
-    rules:
-      - mstatus_tw_op
-      - hstatus_vtw_op
   - name: cp_wfi_timeout_vu
     goal: WFI in VU-mode follows mstatus.TW, not hstatus.VTW
     description: |-
       As cp_wfi_timeout, in VU-mode, with mstatus.TW = {0/1} and hstatus.VTW = {0/1}
     expectation: TW = 1 raises illegal instruction (or completes within a bounded time).  TW = 0 raises virtual instruction whatever VTW is.
     bins: 2 TW * 2 VTW * 2 SIE * 2 sie.STIE
-    rules:
-      - H_virtinst_vu_wfi_tw0
   - heading: Hypervisor interrupt CSRs (H implemented), done in HS-mode unless noted
   - name: cp_trigger_htinst
     goal: htinst = 0 on an interrupt

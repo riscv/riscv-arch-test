@@ -79,8 +79,5 @@ coverpoints:
       execute WRS.NTO and WRS.STO in S mode
     expectation: WRS does not stop when interrupt pending, WRS.NTO causes illegal instruction
     bins: 2 bins
-  - name: "Can not be tested with single core:"
-    description: "Untested things:"
-  - name: norm
-    description: Since the timeout limit can be different across platforms, cannot test WRS.STO with a timer interrupt soon
-    status: Zawrs_wrs-nto_stall_exec
+  - heading: "Can not be tested with single core: Zawrs_wrs-nto_stall_exec"
+  - heading: "Not tested: WRS.STO with a timer interrupt soon, because the timeout limit differs across platforms"

@@ -240,21 +240,25 @@ coverpoints:
     description: RV64 only. csrr and csrw each of pmpcfg1, pmpcfg3, …, pmpcfg15 from M-mode.
     expectation: Illegal-instruction exception (mcause = 2) on every access.
     bins: 8 CSRs × 2 operations = 16
+    status: Not tested
   - name: cp_na4_boundary
     goal: Verify that an aligned doubleword that only half matches an NA4 entry fails.
     description: "RV64, PMP_NA4_SUPPORTED only. Entry i: L=1, A=NA4, XWR=111 over the lower or the upper word of an aligned doubleword. ld and sd on the doubleword."
     expectation: "Load or store/AMO access fault: the entry matches only some bytes of one memory operation."
     bins: 2 halves × 2 accesses = 4
+    status: Not tested
   - name: cp_tor_boundary
     goal: Verify that an aligned doubleword that only half matches a TOR entry fails.
     description: "RV64, G = 0, PMP_TOR_SUPPORTED only. Entry i: L=1, A=TOR, XWR=111, a 4-byte region over the lower or upper word of an aligned doubleword (entry i-1: OFF, pmpaddr(i-1) = pmpaddr(i) - 4). ld and sd on the doubleword."
     expectation: Load or store/AMO access fault. (The original plan also allowed success for a split access; an aligned doubleword is one memory operation.)
     bins: 2 halves × 2 accesses = 4
+    status: Not tested
   - name: cp_tor_doubleregionfail
     goal: Verify that an aligned doubleword split across two TOR entries fails.
     description: "RV64, G = 0, PMP_TOR_SUPPORTED only. Entries i and i+1: XWR=111, TOR, each covering one word of an aligned doubleword (entry i-1: OFF, pmpaddr at the doubleword). ld and sd on the doubleword."
     expectation: "Load or store/AMO access fault: no single entry matches all bytes."
     bins: 2 accesses
+    status: Not tested
   - name: |-
       cp_misaligned_napot
       cp_misaligned_na4
@@ -263,11 +267,13 @@ coverpoints:
     description: Standard NAPOT region, NA4 region (G = 0) or one-grain TOR region with L={0,1}, XWR=111. Misaligned lh, lhu, lw, sh, sw (+ lwu, ld, sd on RV64) at each offset straddling the start and the end of the region.
     expectation: Address-misaligned exception, access fault, or success if the hart splits the access into operations that each match fully. Depends on MISALIGNED_LDST, MISALIGNED_LDST_EXCEPTION_PRIORITY and MISALIGNED_SPLIT_STRATEGY.
     bins: ~(3 lw + 3 sw + 1 lh + 1 lhu + 1 sh) offsets × 2 ends × 2 L, per mode
+    status: Not tested
   - name: cp_misaligned_off
     goal: Verify that a misaligned access across an OFF entry's region only sees the background entry.
     description: Standard region with A=OFF, L={0,1}, XWR=111. The same misaligned accesses as cp_misaligned_napot.
     expectation: Address-misaligned exception or success; never an access fault.
     bins: ~(3 lw + 3 sw + 1 lh + 1 lhu + 1 sh) offsets × 2 ends × 2 L
+    status: Not tested
   - name: |-
       cp_misaligned_na4_wrap
       cp_misaligned_tor_wrap
@@ -275,6 +281,7 @@ coverpoints:
     description: RV64, G = 0. A 4-byte NA4 or TOR region with L={0,1}, XWR=111. ld and sd that start 2 bytes before the region and end 2 bytes after it.
     expectation: Address-misaligned exception or access fault (the entry matches only the middle bytes). Depends on MISALIGNED_LDST and MISALIGNED_LDST_EXCEPTION_PRIORITY.
     bins: 2 accesses × 2 L, per mode
+    status: Not tested
   - goal: "Open item from the original plan: add mstatus.MXR to cp_cfg_R and cp_cfg_W."
   - goal: "Open item from the original plan: add a check of the default (background) region."
   - goal: "Open item from the original plan: add a check of different region types in combination."

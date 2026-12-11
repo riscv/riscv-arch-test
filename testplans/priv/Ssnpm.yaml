@@ -1,5 +1,7 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Ssnpm
+# Smmpm and Smnpm run the same coverpoints, apart from the differences their plans list.
+covergroups: [Smmpm_cg, Smnpm_S_cg, Smnpm_U_cg]
 coverpoints:
   - description: |-
       A supervisor-level extension that provides pointer masking for the next lower privilege

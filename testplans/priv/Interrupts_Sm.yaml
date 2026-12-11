@@ -65,7 +65,10 @@ coverpoints:
       - enabled by MIE if running in M mode and not delegated
       VS-level interrupts are never taken in M-mode.  Delegated to VS-mode, they are taken only in VS-mode (when vsstatus.SIE = 1) and VU-mode.
     bins: (10 int + 3 delegated) * 5 priv * 2 MIE * 2 SIE * 2 vecMODE * 2 mideleg
-  - name: cp_trigger_reg
+  - name: |-
+      cp_trigger_reg_mip_seip
+      cp_trigger_reg_mip_ssip
+      cp_trigger_reg_sip_ssip
     description: Same as cp_trigger, but use mip.SEIP, mip.SSIP, and sip.SSIP rather than macros.
     expectation: same as above
     bins: 3 int * 5 priv * 2 MIE * 2 SIE * 2 vecMODE * 2 mideleg
@@ -138,7 +141,9 @@ coverpoints:
       RVTEST_CLR_<type>_INT for both
     expectation: if supported - undelegated interrupt takes priority
     bins: 21 int * 2 mideleg * 5 priv
-  - name: cp_wfi
+  - name: |-
+      cp_wfi
+      cp_wfi_m
     goal: WFI waits until timer interrupt
     description: |-
       Only test if machine timer interrupts are supported

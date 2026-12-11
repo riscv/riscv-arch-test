@@ -232,6 +232,7 @@ coverpoints:
       Not sampled: the guest physical address that the VS stage produces cannot be sampled, and the VS-mode ld and sd of cp_vs_pmm already fill any bin made from the paged pair and PMM.  The signature checks it.
       Cases the test runs: priv_mode VS x {ld, sd} x henvcfg.PMM {11} x (vsatp, hgatp) {(Sv48, Sv48x4) (bit 49), (Sv57, Sv57x4) (bit 55)}
       PMM 11 only when PMLEN 16 is supported; each vsatp and hgatp mode only when supported
+    status: Not tested
     notes: PMLEN 7 masks only bits 63:57, which no VS-stage PTE can produce, so PMM = 11 is the only case.
   - name: cp_hlv_hs_spvp1_pmm
     goal: HLV and HSV in HS-mode with hstatus.SPVP = 1 (access as VS) take henvcfg.PMM

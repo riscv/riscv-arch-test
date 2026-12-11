@@ -82,3 +82,4 @@ coverpoints:
     description: No background entry. Program one entry that covers only the code the probes run from, then jalr, lw and sw from U-mode to an address that no entry matches. (The original plan cleared every entry, which faults on the first U-mode fetch and ends the test.)
     expectation: Instruction, load or store/AMO access fault.
     bins: 3 types of access
+    status: Not tested

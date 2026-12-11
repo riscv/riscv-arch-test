@@ -6,6 +6,7 @@ coverpoints:
     description: As first test after reset, read mstateen0-3.  For RV32, also read msstateen0-3h
     expectation: "0"
     bins: 4-8 CSRs
+    status: Not tested
   - name: cp_walking_ones
     goal: Bits are accessible
     description: |-

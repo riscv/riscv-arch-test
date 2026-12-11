@@ -389,13 +389,12 @@ coverpoints:
       sew must be supported and rs2[XLEN-2:8] zero to verify the configuration is illegal due to the vill bit being set
     expectation: vill bit should be set
     notes: "spec: A vtype value with vill set is treated as an unsupported configuration."
-  - name: cp_vset_vill
-    goal: Confirm that writing 1 to vill clears other bits of vtype
+  - goal: Confirm that writing 1 to vill clears other bits of vtype
     description: Set rs1 nonzero, rs1 = 1 in XLEN-1, 11 in 7:6 (vma/vta). vsetvl rd, rs1, rs2 and vtype.vill = {0}
     expectation: vtype.vill becomes 1 and other bits become 0
     bins: "1"
     notes: |-
-      feature (coverpoint written): covered by coverpoint above
+      Covered by cp_vsetvl_rs2_vill.
       spec: When the vill bit is set, the other XLEN-1 bits in vtype shall be zero.
   - name: cp_vtype_vill_set_vl_0
     goal: Confirm that if an unsupported configuration is set, that vl is set to zero
@@ -495,9 +494,9 @@ coverpoints:
     notes: |-
       test written: yes
       spec: The vstart CSR is defined to have only enough writable bits to hold the largest element index (one less than the maximum VLMAX). Try to write a number greater than what is legal
-  - name: cp_sew_illegal
-    description: Cannot set SEW < 8, all set SEW must be powers of 2 (can accomplish this by looping and setting sew of 2x until vill bit is set and then confirm that vill bit is set whenever setting a non power of 2 sew in that range)
-    notes: "feature (coverpoint written): can't be tested"
+  - description: Cannot set SEW < 8, all set SEW must be powers of 2 (can accomplish this by looping and setting sew of 2x until vill bit is set and then confirm that vill bit is set whenever setting a non power of 2 sew in that range)
+    status: Not tested
+    notes: Cannot be tested.
   - name: cp_vl_walking1s_sew_lmul
     goal: Confirm that all vl CSR bit fields are correctly set for all combinations of sew and lmul (thus all VLMAX)
     description: |-
@@ -506,12 +505,11 @@ coverpoints:
       This is done by conducting a vsetivli every time followed by a walking one csr write to ensure the target sew and lmul were attempted to be written
     expectation: vl register will be set in accordance with vlmax
     bins: 4sew * 7 lmul * XLEN 1-hot values
-  - name: cp_vlen_illegal
-    description: Cannot set VLEN greater than 2^16, can check vl with eew = 8
+  - description: Cannot set VLEN greater than 2^16, can check vl with eew = 8
     expectation: |-
       vsetvli rs1={0, 1, 2, 3, 4, 7, 8, 9, 16, 32, 64... 2^16}
       corners: (rs1 - 1)
-    notes: "feature (coverpoint written): covered by csr writing tests"
+    notes: Covered by the vector CSR write tests.
   - description: The vector extension must have a consistent state at reset. In particular, vtype and vl must have values that can be read and then restored with a single vsetvl instruction. (make sure reset is called)
     notes: "feature (coverpoint written): untestable"
   - heading: "H_VF tests (H_VF-NN.S): vector floating-point instructions and vsstatus.FS from VS-mode and VU-mode, run when Zve32f is also supported."

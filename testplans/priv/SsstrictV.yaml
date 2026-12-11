@@ -13,7 +13,6 @@ coverpoints:
     bins: 4 lmul bins
     notes: |-
       spec: An encoding that would result in the same vector register being read with two or more different EEWs, including when the vector register appears at different positions within two or more vector register groups, is reserved.
-      EMUL_SEW_LMUL_dep; vreg_source_EEW_rsv; vtype-lmul_val; vwop_vd_eew_emul
   - name: cp_ssstrictv_all_widening_source_overlap
     goal: Confirm for a single instruction with the .w* suffix (and widening reduction operations), every combination of vs1 and vs2 across lmul = {1/2/4/8} is reserved
     description: |-
@@ -25,7 +24,6 @@ coverpoints:
     notes: |-
       does not depend on csr state: ? Don't know if we need a cross across lmul
       spec: An encoding that would result in the same vector register being read with two or more different EEWs, including when the vector register appears at different positions within two or more vector register groups, is reserved.
-      EEW; EEW_SEW_LMUL_dep; EMUL; EMUL_SEW_LMUL_dep; EMUL_rsv; vreg_overlap_rsv; vreg_source_EEW_rsv; vwop_vd_eew_emul
     status: Not tested
   - heading: All vzext and vsext instructions ending in f2
   - name: cp_ssstrictv_vext2_overlapping_vd_vs2
@@ -41,7 +39,6 @@ coverpoints:
       spec: A destination vector register group can overlap a source vector register group only if one of the following holds:
 
       The destination EEW is greater than the source EEW, the source EMUL is at least 1, and the overlap is in the highest-numbered part of the destination register group (e.g., when LMUL=8, vzext.vf4 v0, v6 is legal, but a source of v0, v2, or v4 is not).
-      EEW; EMUL; EMUL_SEW_LMUL_dep; vreg_lmulge2_op; vreg_overlap_legal; vreg_overlap_rsv; vsext_op; vsext_vd_eew_emul; vsext_vs_eew_emul; vzext_op; vzext_vd_eew_emul; vzext_vs_eew_emul
   - heading: All vzext and vsext instructions ending in f4
   - name: cp_ssstrictv_vext4_overlapping_vd_vs2
     goal: Confirm that with zero and sign extending instructions ending in "f4," when the vs2 overlaps the bottom 3/4 of the vd register group the operation is illegal
@@ -56,7 +53,6 @@ coverpoints:
       spec: A destination vector register group can overlap a source vector register group only if one of the following holds:
 
       The destination EEW is greater than the source EEW, the source EMUL is at least 1, and the overlap is in the highest-numbered part of the destination register group (e.g., when LMUL=8, vzext.vf4 v0, v6 is legal, but a source of v0, v2, or v4 is not).
-      EEW; EMUL; EMUL_SEW_LMUL_dep; vreg_overlap_legal; vreg_overlap_rsv; vsext_op; vsext_vd_eew_emul; vsext_vs_eew_emul; vzext_op; vzext_vd_eew_emul; vzext_vs_eew_emul
   - heading: All vzext and vsext instructions ending in f8
   - name: cp_ssstrictv_vext8_overlapping_vd_vs2
     goal: Confirm that with zero and sign extending instructions ending in "f8," when the vs2 overlaps the bottom 7/8 of the vd register group the operation is illegal
@@ -71,7 +67,6 @@ coverpoints:
       spec: A destination vector register group can overlap a source vector register group only if one of the following holds:
 
       The destination EEW is greater than the source EEW, the source EMUL is at least 1, and the overlap is in the highest-numbered part of the destination register group (e.g., when LMUL=8, vzext.vf4 v0, v6 is legal, but a source of v0, v2, or v4 is not).
-      EEW; EMUL; EMUL_rsv; vreg_overlap_legal; vreg_overlap_rsv; vsext_op; vsext_vd_eew_emul; vsext_vs_eew_emul; vzext_op; vzext_vd_eew_emul; vzext_vs_eew_emul
   - heading: All widening instructions except reduction
   - name: cp_ssstrictv_vwiden_overlapping_vd_vs1_lmul1
     goal: Confirm that with widening instructions (must end in .v*) vs1 = vd is illegal
@@ -85,7 +80,6 @@ coverpoints:
       spec: A destination vector register group can overlap a source vector register group only if one of the following holds:
 
       The destination EEW is greater than the source EEW, the source EMUL is at least 1, and the overlap is in the highest-numbered part of the destination register group (e.g., when LMUL=8, vzext.vf4 v0, v6 is legal, but a source of v0, v2, or v4 is not).
-      vreg_overlap_legal; vreg_overlap_rsv; vwop_vd_eew_emul
   - name: cp_ssstrictv_vwiden_overlapping_vd_vs2_lmul1
     goal: Confirm that with widening instructions (must end in .v*) vs2 = vd is illegal
     description: |-
@@ -98,7 +92,6 @@ coverpoints:
       spec: A destination vector register group can overlap a source vector register group only if one of the following holds:
 
       The destination EEW is greater than the source EEW, the source EMUL is at least 1, and the overlap is in the highest-numbered part of the destination register group (e.g., when LMUL=8, vzext.vf4 v0, v6 is legal, but a source of v0, v2, or v4 is not).
-      EEW; EMUL; vreg_overlap_legal; vreg_overlap_rsv; vwop_vd_eew_emul
   - name: cp_ssstrictv_vwidenw_overlapping_vd_vs1_lmul1
     goal: Confirm that with widening instructions (must end in .w*) vs1 = vd is illegal
     description: |-
@@ -111,7 +104,6 @@ coverpoints:
       spec: A destination vector register group can overlap a source vector register group only if one of the following holds:
 
       The destination EEW is greater than the source EEW, the source EMUL is at least 1, and the overlap is in the highest-numbered part of the destination register group (e.g., when LMUL=8, vzext.vf4 v0, v6 is legal, but a source of v0, v2, or v4 is not).
-      vreg_overlap_legal; vreg_overlap_rsv; vwop_vd_eew_emul
   - heading: All narrowing instructions
   - name: cp_ssstrictv_vnarrow_overlapping_vd_vs2
     goal: Confirm that with narrowing instructions, vs2 = vd is illegal
@@ -123,7 +115,6 @@ coverpoints:
     bins: "1"
     notes: |-
       spec: The destination EEW is smaller than the source EEW and the overlap is in the lowest-numbered part of the source register group (e.g., when LMUL=1, vnsrl.wi v0, v0, 3 is legal, but a destination of v1 is not).
-      vnarrowing_EEW; vnarrowing_EMUL; vreg_overlap_legal; vreg_overlap_rsv
   - name: cp_ssstrictv_widening_vd_emul_16
     goal: Confirm that with all widening instructions (ending in .v* and .w* excluding the widening reduction instructions) that EMUL>=16 traps
     description: |-
@@ -134,7 +125,6 @@ coverpoints:
     bins: "1"
     notes: |-
       spec: The largest vector register group used by an instruction can not be greater than 8 vector registers (i.e., EMUL≤8), and if a vector instruction would require greater than 8 vector registers in a group, the instruction encoding is reserved. For example, a widening operation that produces a widened vector register group result when LMUL=8 is reserved as this would imply a result EMUL=16.
-      EMUL_SEW_LMUL_dep; EMUL_rsv; vwop_vd_eew_emul
     status: Not tested
   - name: cp_ssstrictv_narrowing_vs2_emul_16
     goal: Confirm that with all narrowing instructions that EMUL>=16 traps
@@ -146,7 +136,6 @@ coverpoints:
     bins: "1"
     notes: |-
       spec: The largest vector register group used by an instruction can not be greater than 8 vector registers (i.e., EMUL≤8), and if a vector instruction would require greater than 8 vector registers in a group, the instruction encoding is reserved. For example, a widening operation that produces a widened vector register group result when LMUL=8 is reserved as this would imply a result EMUL=16.
-      EMUL_rsv; vnarrowing_EEW; vnarrowing_EMUL
     status: Not tested
   - name: cp_ssstrictv_widening_vd_sew_eq_elen
     goal: Confirm for all widening instructions (.v*, .w* and reduction) that if SEW=ELEN the instruction traps
@@ -156,7 +145,6 @@ coverpoints:
       Attempt to set all sew as this is simpler than figuring out SEW_MAX, the instruction should only trap for the highest SEW. Registers were chosen to ensure the instruction does not trap due to register overlap
     expectation: trap
     bins: 4 sew bins
-    notes: "spec: EEW; ELEN; EMUL_SEW_LMUL_dep; RESERVED_VILL_SET; V_supported_eew; vnarrowing_EEW; vnarrowing_EMUL; vreduction_trap; vwop_vd_eew_emul"
     status: Not tested
   - name: cp_ssstrictv_narrowing_vs2_sew_eq_elen
     goal: Confirm for all narrowing instructions that if SEW=ELEN the instruction traps
@@ -166,7 +154,6 @@ coverpoints:
       Attempt to set all sew as this is simpler than figuring out SEW_MAX, the instruction should only trap for the highest SEW. Registers were chosen to ensure the instruction does not trap due to register overlap
     expectation: trap
     bins: 4 sew bins
-    notes: "spec: ELEN; V_supported_eew; Zve_eew; vnarrowing_EEW; vnarrowing_EMUL; vnclip_op; vnclipu_op; vnop_vs2_eew_emul; vnsra_op; vnsrl_op; vtype-sew_val"
     status: Not tested
   - name: cp_ssstrictv_vrgather_vd_vs1_eq
     goal: Confirm for vrgather instructions that if vs1 and vd overlap that the encoding is reserved
@@ -178,7 +165,6 @@ coverpoints:
     bins: 8 register bins
     notes: |-
       spec: For any vrgather instruction, the destination vector register group cannot overlap with the source vector register groups, otherwise the instruction encoding is reserved.
-      vreg_overlap_rsv; vrgather_vreg_constr; vrgatherei16_vreg_constr
   - name: cp_ssstrictv_vrgather_vd_vs2_eq
     goal: Confirm for vrgather.v* instructions that if vs2 and vd overlap that the encoding is reserved
     description: |-
@@ -189,7 +175,6 @@ coverpoints:
     bins: 8 register bins
     notes: |-
       spec: For any vrgather instruction, the destination vector register group cannot overlap with the source vector register groups, otherwise the instruction encoding is reserved.
-      vreg_overlap_rsv; vrgather_vreg_constr; vrgatherei16_vreg_constr
   - name: cp_ssstrictv_vrgatherei16_emul_16
     goal: Confirm if vrgatherei16 implies an emul of 16 the encoding is reserved
     description: |-
@@ -200,7 +185,6 @@ coverpoints:
     bins: "1"
     notes: |-
       spec: The vrgather.vv form uses SEW/LMUL for both the data and indices. The vrgatherei16.vv form uses SEW/LMUL for the data in vs2 but EEW=16 and EMUL = (16/SEW)*LMUL for the indices in vs1
-      EMUL_rsv; vrgatherei16-vv_sew_lmul
     status: Not tested
   - name: cp_ssstrictv_vrgatherei16_emul_f16
     goal: Confirm if vrgatherei16 implies an emul of 1/16 the encoding is reserved
@@ -212,7 +196,6 @@ coverpoints:
     bins: 2 lmul&sew combined bins
     notes: |-
       spec: The vrgather.vv form uses SEW/LMUL for both the data and indices. The vrgatherei16.vv form uses SEW/LMUL for the data in vs2 but EEW=16 and EMUL = (16/SEW)*LMUL for the indices in vs1
-      EMUL_SEW_LMUL_dep; EMUL_rsv; vrgatherei16-vv_sew_lmul
     status: Not tested
   - name: cp_ssstrictv_masking_vd_eq_v0
     goal: Confirm for a "masked vector instruction" that vd = v0 is reserved
@@ -225,7 +208,6 @@ coverpoints:
     notes: |-
       does not depend on csr state: (I think, github issue says its wrong, but vm is part of the instruction)
       spec: The destination vector register group for a masked vector instruction cannot overlap the source mask register (v0), unless the destination vector register is being written with a mask value (e.g., compares) or the scalar result of a reduction. These instruction encodings are reserved.
-      V_masked; vreg_overlap_rsv; vreg_vmask; vreg_vmask_rsv
   - name: |-
       cp_ssstrictv_masking_vs1_eq_v0
       cp_ssstrictv_masking_vs2_eq_v0
@@ -240,7 +222,6 @@ coverpoints:
     expectation: trap
     notes: |-
       spec: The EMUL setting must be such that EMUL * NFIELDS ≤ 8, otherwise the instruction encoding is reserved.
-      EMUL_NFIELDS_rsv; NFIELDS; vector_ls_EEW; vector_ls_EMUL; vector_ls_seg_indexed_EMUL_NFIELDS_val
     status: Not tested
   - name: cp_ssstrictv_masking_vd_eq_v0_lmulgt1
     goal: Confirm for a masked vector instruction that vd = v0 with LMUL > 1 is reserved
@@ -252,7 +233,6 @@ coverpoints:
     bins: 3 lmul bins
     notes: |-
       does not depend on csr state: ? Isn't this masking_vd_eq_v0
-      spec: LMUL; V_masked; vreg_overlap_rsv; vreg_vmask; vreg_vmask_rsv; vtype-lmul_val
     status: Not tested
   - name: cp_ssstrictv_ls_seg_vd_overflow
     goal: Confirm segment load/store traps when register numbers increment past 31
@@ -264,7 +244,6 @@ coverpoints:
     description: Run an indexed segment load with LMUL=1 and vd=8, with vs2 set to each destination register in the segment range (vs2=vd through vs2=vd+NFIELDS-1) across NFIELDS=2..8
     expectation: trap
     bins: 8 nf/vd/vs2 overlap bins
-    notes: "spec: vector_ls_seg_indexed_vreg_rsv; vreg_overlap_rsv"
   - name: |-
       cp_ssstrictv_ls_wr_nf_not_pow2
       cp_ssstrictv_ls_wr_nreg2_vd_unaligned
@@ -274,34 +253,29 @@ coverpoints:
     description: Run a whole register load/store with nf encoding non-power-of-2 register counts (NREG=3,5,6,7). Also run with valid NREG (2,4,8) but vd not aligned to NREG
     expectation: trap
     bins: 4 non-pow2 nf bins + 16 vd off-group (NREG=2) + 24 vd off-group (NREG=4) + 28 vd off-group (NREG=8)
-    notes: "spec: vector_ls_seg_wholereg_nf_rsv; vector_wholels_nf_op; vmv-nr-r_nreg_rsv; vmv-nr-r_unaligned_rsv"
   - name: cp_ssstrictv_vfp_frm_reserved
     goal: Confirm vector FP instructions trap when frm contains reserved rounding mode
     description: Run a vector floating-point instruction with frm set to each invalid rounding mode (5, 6, 7). Also run with vl=0 and with vstart >= vl to confirm the reservation applies regardless of element activity
     expectation: trap
     bins: 3 frm bins x 3 conditions (normal / vl=0 / vstart>=vl)
-    notes: "spec: V_fp_frm; V_inv_frm_rsv"
     status: Not tested
   - name: cp_ssstrictv_vfp_eew_unsupported
     goal: Confirm vector FP instructions trap when operand EEW is not a supported FP type width
     description: Run a vector FP instruction with SEW=8 (never a valid FP width). Also run with SEW=64 when FLEN=32 (no D extension). Test under normal conditions, with vl=0, and with vstart >= vl
     expectation: trap
     bins: 1-2 sew bins x 3 conditions (normal / vl=0 / vstart>=vl)
-    notes: "spec: V_fp_EEW_IEEE_nsupported_rsv; V_fp_eew_rsv; vstart_vl_dep; vtype-vill_op; vtype-vill_set"
     status: Not tested
   - name: cp_ssstrictv_vzext_src_reserved
     goal: Confirm vzext instructions trap when source EEW is unsupported or source EMUL is below minimum
     description: "Run vzext.vf2/vf4/vf8 with SEW/LMUL combinations where source EEW (SEW/N) < 8 or source EMUL (LMUL/N) < 1/8. For vf2: SEW=8 or LMUL=mf8. For vf4: SEW<=16 or LMUL<=mf4. For vf8: SEW<=32 or LMUL<=mf2"
     expectation: trap
     bins: 3 src_eew crosses (1+2+3 sew bins) + 3 src_emul crosses (1+2+3 lmul bins)
-    notes: "spec: RESERVED_VILL_SET; V_supported_eew; vzext_ill_eew_emul_rsv; vzext_vs_eew_emul"
     status: Not tested
   - name: cp_ssstrictv_vadc_vsbc_vm1_reserved
     goal: Confirm vadc/vsbc trap when encoded with vm=1 (unmasked)
     description: Run a vadc or vsbc instruction with vm=1 (the reserved unmasked encoding)
     expectation: trap
     bins: 2 funct6 bins (vadc and vsbc) x vm=1
-    notes: "spec: vadc_unmasked_rsv; vsbc_unmasked_rsv"
   - name: cp_ssstrictv_vadc_vsbc_vd_v0_reserved
     goal: Confirm vadc/vsbc trap when vd is v0
     description: Run a vadc or vsbc instruction with the destination register set to v0
@@ -309,51 +283,43 @@ coverpoints:
     bins: 2 funct6 bins (vadc and vsbc) x vd=v0
     notes: |-
       does not depend on csr state: ? Isn't this covered by the general masking case?
-      spec: vadc_vd_v0_rsv; vsbc_vd_v0_rsv
     status: Not tested
   - name: cp_ssstrictv_vmv_vs2_not_v0_reserved
     goal: Confirm vmv.v.v traps when vs2 is not v0
     description: Run a vmv.v.v instruction with vs2 set to any register other than v0
     expectation: trap
     bins: 31 vs2 bins (v1-v31)
-    notes: "spec: vmv_vs2_nv0_rsv"
   - name: cp_ssstrictv_vfp_widen_eew_unsupported
     goal: Confirm widening/narrowing FP instructions trap when wider operand EEW is not a supported FP type
     description: Run a widening or narrowing vector FP instruction with SEW=32 when FLEN=32 (no D extension), so the wider operand EEW=64 is unsupported. Test under normal conditions, with vl=0, and with vstart >= vl
     expectation: trap
     bins: 1 sew bin x 3 conditions (normal / vl=0 / vstart>=vl)
-    notes: "spec: V_dependent_F_D; V_fp_EEW_IEEE_nsupported_rsv; V_fp_eew_rsv; Vf_requrires_Vx; Zve32f_dependent_F; vstart_vl_dep; vwop_vd_eew_emul"
     status: Not tested
   - name: cp_ssstrictv_vfmv_vs2_not_v0_reserved
     goal: Confirm vfmv.v.f traps when vs2 is not v0
     description: Run a vfmv.v.f instruction with vs2 set to any register other than v0
     expectation: trap
     bins: 31 vs2 bins (v1-v31)
-    notes: "spec: epc_op_V_trap; vfmv_vs2_nv0_rsv; vstart_op_V_trap"
   - name: cp_ssstrictv_mask_logical_vm0_reserved
     goal: Confirm mask logical instructions trap when vm=0
     description: Run a vector mask logical instruction (vmand/vmnand/vmandn/vmxor/vmor/vmnor/vmorn/vmxnor) with vm=0 (masked encoding)
     expectation: trap
     bins: 8 funct6 bins x vm=0
-    notes: "spec: vmasklogical_masked_rsv; vmasklogical_unmasked"
   - name: cp_ssstrictv_vid_vs2_not_v0_reserved
     goal: Confirm vid.v traps when vs2 is not v0
     description: Run a vid.v instruction with vs2 set to any register other than v0
     expectation: trap
     bins: 31 vs2 bins (v1-v31)
-    notes: "spec: vid_vs2_nv0_rsv"
   - name: cp_ssstrictv_vmv_xs_sx_vm0_reserved
     goal: Confirm vmv.x.s and vmv.s.x trap when vm=0
     description: Run a vmv.x.s or vmv.s.x instruction with vm=0 (masked encoding)
     expectation: trap
     bins: 2 funct3 bins x vm=0
-    notes: "spec: vmv-s-x_masked_rsv; vmv-x-s_masked_rsv"
   - name: cp_ssstrictv_vfmv_fs_sf_vm0_reserved
     goal: Confirm vfmv.f.s and vfmv.s.f trap when vm=0
     description: Run a vfmv.f.s or vfmv.s.f instruction with vm=0 (masked encoding)
     expectation: trap
     bins: 2 funct3 bins x vm=0
-    notes: "spec: vfmv-s-f_masked_rsv"
   - name: cp_ssstrictv_vslideup_vd_vs2_overlap
     goal: Confirm vslideup traps when destination register group overlaps source register group
     description: Run a vslideup instruction where the vd register group overlaps the vs2 register group, at each LMUL={1,2,4,8}
@@ -367,7 +333,6 @@ coverpoints:
     bins: 4 LMUL bins (1 overlap per LMUL)
     notes: |-
       does not depend on csr state: Only vd = vs1, nothing to do with lmul overlaps
-      spec: LMUL; vreg_overlap_rsv; vrgather_vreg_constr
   - name: cp_ssstrictv_vrgather_vd_vs1_overlap
     goal: Confirm vrgather.vv traps when destination register group overlaps vs1 register group
     description: Run a vrgather.vv instruction where the vd register group overlaps the vs1 register group, at each LMUL={1,2,4,8}
@@ -381,7 +346,6 @@ coverpoints:
     bins: 4 LMUL bins (1 overlap per LMUL)
     notes: |-
       does not depend on csr state: Only vd = vs1, nothing to do with lmul overlaps
-      spec: LMUL; vcompress_vreg_constr; vreg_lmulge2_op; vreg_overlap_rsv
   - name: cp_ssstrictv_vcompress_vd_v0_overlap
     goal: Confirm vcompress traps when destination register group overlaps source mask register (v0)
     description: Run a vcompress instruction where the vd register group overlaps v0 (the source mask register), at each LMUL={1,2,4,8}
@@ -393,7 +357,6 @@ coverpoints:
     description: Run a vmv<nr>r.v instruction with simm[4:0] set to a value other than 0/1/3/7 (the reserved encodings)
     expectation: trap
     bins: 28 reserved simm bins (all simm values except 0/1/3/7)
-    notes: "spec: epc_op_V_trap; vmv-nr-r_nreg_rsv; vstart_op_V_trap"
   - name: |-
       cp_ssstrictv_vmv2r_both_unaligned
       cp_ssstrictv_vmv4r_both_unaligned
@@ -401,7 +364,6 @@ coverpoints:
     description: Run vmv2r.v and vmv4r.v with both vd and vs2 unaligned for the NREG group size (not divisible by NREG)
     expectation: trap
     bins: 2 NREG variants x all unaligned vd x all unaligned vs2
-    notes: "spec: vmv-nr-r_unaligned_rsv; vmv-nr-r_vreg_constr; vreg_offgroup_LMUL2_rsv; vreg_offgroup_LMUL4_rsv; vreg_offgroup_LMUL8_rsv"
   - name: cp_ssstrictv_vcsr_reserved_bits
     goal: Confirm vcsr top XLEN-3 bits are reserved and read as zero
     description: Write vcsr via CSRRx with non-zero values in bits [XLEN-1:3], confirm they read back as zero
@@ -409,7 +371,6 @@ coverpoints:
     bins: 1 bin (upper bits zero after write with non-zero source)
     notes: |-
       does not depend on csr state: ? is this Ssstrict, should we be testing WARL?
-      spec: vcsr-vxrm_acc; vcsr-vxsat_acc
     status: Not tested
   - name: cp_ssstrictv_masking_vd_v0_overlap
     goal: Confirm masked vector instruction traps when vd=v0 at any LMUL
@@ -423,7 +384,6 @@ coverpoints:
     description: Run a vector instruction with LMUL={2,4,8} where vd, vs1, or vs2 is not aligned to the register group size (e.g., odd register for LMUL=2)
     expectation: trap
     bins: "9 crosses: 3 LMUL values x 3 register operands (vd, vs1, vs2), each with all unaligned registers"
-    notes: "spec: EMUL_offgroup_rsv; vreg_offgroup_LMUL2_rsv; vreg_offgroup_LMUL4_rsv; vreg_offgroup_LMUL8_rsv"
     status: Not tested
   - name: cp_ssstrictv_ls_eew_2x_elen
     goal: Confirm that all load/store trap when violating EEW = 2 * ELEN
@@ -431,7 +391,6 @@ coverpoints:
     expectation: trap
     notes: |-
       spec: Vector loads and stores have an EEW encoded directly in the instruction. If the EEW is not a supported width, the instruction encoding is reserved.
-      vector_ls_EEW; vector_ls_ins_rsv; vector_ls_mew_rsv
     status: Not tested
   - name: cp_ssstrictv_ls_emul_16
     goal: Confirm that all load/store trap when EMUL = 16
@@ -439,7 +398,6 @@ coverpoints:
     expectation: trap
     notes: |-
       spec: If the EMUL would be out of range (EMUL>8 or EMUL<1/8), the instruction encoding is reserved
-      EEW_SEW_LMUL_dep; EMUL_SEW_LMUL_dep; EMUL_rsv; vector_ls_EMUL; vector_ls_EMUL_rsv
     status: Not tested
   - name: cp_ssstrictv_ls_emul_f16
     goal: Confirm that all load/store trap when EMUL = 1/16
@@ -448,7 +406,6 @@ coverpoints:
     bins: 3 SEW/LMUL bins
     notes: |-
       spec: If the EMUL would be out of range (EMUL>8 or EMUL<1/8), the instruction encoding is reserved
-      EEW_SEW_LMUL_dep; EMUL_SEW_LMUL_dep; vector_ls_EMUL; vector_ls_EMUL_rsv
     status: Not tested
   - name: cp_ssstrictv_ls_emul_nfields_16
     goal: Confirm that using 16 registers with strided instructions is reserved
@@ -456,7 +413,6 @@ coverpoints:
     expectation: trap
     notes: |-
       spec: The EMUL setting must be such that EMUL * NFIELDS ≤ 8, otherwise the instruction encoding is reserved.
-      EMUL_NFIELDS_rsv
     status: Not tested
   - name: cp_ssstrictv_vslide1up_vd_vs2_overlap
     goal: Confirm vslide1up traps when destination register group overlaps source register group
@@ -465,7 +421,6 @@ coverpoints:
     bins: "4 crosses: LMUL=1 (vd==vs2), LMUL=2 (group overlap), LMUL=4 (group overlap), LMUL=8 (group overlap)"
     notes: |-
       spec: The vslide1up instruction requires that the destination vector register group does not overlap the source vector register group. Otherwise the instruction encoding is reserved.
-      LMUL; epc_op_V_trap; vreg_overlap_rsv; vslide1up-vx_vreg_constr; vstart_op_V_trap
   - name: cp_ssstrictv_vcompress_vstart_nonzero
     goal: Confirm that vcompress with non-zero vstart raises an illegal instruction exception
     description: Run a vcompress instruction with vstart != 0
@@ -473,7 +428,6 @@ coverpoints:
     bins: "1 cross: vstart nonzero × trap × vcompress encoding"
     notes: |-
       spec: Executing a vcompress instruction with a non-zero vstart raises an illegal instruction exception.
-      vcompress_trap; vcompress_vstart_n0_ill
     status: Not tested
   - name: cp_ssstrictv_vcompress_vstart_report_zero
     goal: Confirm that a trap on vcompress is always reported with vstart of 0
@@ -483,7 +437,6 @@ coverpoints:
     notes: |-
       does not depend on csr state: Put this in ExcpetionsVx
       spec: A trap on a vcompress instruction is always reported with a vstart of 0.
-      vcompress_trap; vstart_op_V_trap
     status: Not tested
   - name: cp_ssstrictv_vmvnr_off_group
     goal: Confirm that vmv<nr>r.v instructions trap with off-group base registers
@@ -496,7 +449,6 @@ coverpoints:
     bins: 16 vd off-group + 24 vs2 off-group
     notes: |-
       spec: Whole register move: The source and destination vector register numbers must be aligned appropriately for the vector register group size, and encodings with other vector register numbers are reserved.
-      RESERVED_VILL_SET; vmv-nr-r_unaligned_rsv; vmv-nr-r_vreg_constr; vreg_offgroup_LMUL2_rsv; vreg_offgroup_LMUL4_rsv; vreg_offgroup_LMUL8_rsv
     status: Not tested
   - name: cp_ssstrictv_ls_seg_idx_vd_vs2_grp_overlap
     goal: Confirm that indexed segment loads with EMUL>1 trap when any destination register group overlaps the vs2 index register group
@@ -505,7 +457,6 @@ coverpoints:
     bins: 8 overlap scenarios across nf=2/3/4
     notes: |-
       spec: For vector indexed segment loads, the destination vector register groups cannot overlap the source vector register group (specified by vs2), else the instruction encoding is reserved.
-      vector_ls_seg_indexed_vreg_rsv; vreg_overlap_rsv
     status: Not tested
   - name: cp_ssstrictv_reserved_vcsrs
     goal: Confirm CSR addresses 0x00B-0x00E raise illegal instruction exceptions
@@ -520,7 +471,6 @@ coverpoints:
     bins: 4 vsew bins
     notes: |-
       does not depend on csr state: This is not part of Ssstrict
-      spec: vset_op; vtype-vill_set; vtype-vsew_rsv; vtype_acc
     status: Not tested
   - name: cp_ssstrictv_vsetvli_lmul_sew_ratio
     goal: Confirm vsetvli with unsupported LMUL/SEW ratio sets vill
@@ -529,7 +479,6 @@ coverpoints:
     bins: Cross of all LMUL x SEW combinations
     notes: |-
       does not depend on csr state: This is not part of Ssstrict
-      spec: vset_op; vtype-lmul_fval_rsv; vtype-sew_val; vtype-vill_set
     status: Not tested
   - name: |-
       cp_ssstrictv_ls_eew_lt_sewmin
@@ -542,40 +491,34 @@ coverpoints:
     notes: |-
       does not depend on csr state: Specifically, we can test things like vle8, where the width is part of the instruction
       spec: Vector loads and stores have an EEW encoded directly in the instruction. If the EEW is not a supported width, the instruction encoding is reserved.
-      Zve_eew; vector_ls_EEW; vector_ls_EEW_rsv; vector_ls_ins_req; vector_ls_ins_rsv
   - name: cp_ssstrictv_ls_mew_reserved
     goal: Confirm vector load/store instructions trap when mew bit is set
     description: Run a vector load or store instruction with mew=1 (bit 28 of instruction) and confirm the encoding is reserved
     expectation: trap
     bins: 1 bin
-    notes: "spec: vector_ls_mew_rsv"
   - name: cp_ssstrictv_vzext_vf2_reserved
     goal: Confirm vzext.vf2 traps when source EEW < 8 or source EMUL < 1/8
     description: Run vzext.vf2 with SEW=8 (source EEW=4, unsupported). Also run with LMUL=mf8 (source EMUL=1/16, below minimum)
     expectation: trap
     bins: 1 sew bin + 1 lmul bin
-    notes: "spec: RESERVED_VILL_SET; V_supported_eew; vtype-lmul_fval; vzext_ill_eew_emul_rsv; vzext_vs_eew_emul"
     status: Not tested
   - name: cp_ssstrictv_vzext_vf4_reserved
     goal: Confirm vzext.vf4 traps when source EEW < 8 or source EMUL < 1/8
     description: Run vzext.vf4 with SEW=8 (EEW=2) or SEW=16 (EEW=4). Also run with LMUL=mf8 (EMUL=1/32) or LMUL=mf4 (EMUL=1/16)
     expectation: trap
     bins: 2 sew bins + 2 lmul bins
-    notes: "spec: EMUL_rsv; RESERVED_VILL_SET; Zve_eew; vzext_ill_eew_emul_rsv; vzext_vs_eew_emul"
     status: Not tested
   - name: cp_ssstrictv_vzext_vf8_reserved
     goal: Confirm vzext.vf8 traps when source EEW < 8 or source EMUL < 1/8
     description: Run vzext.vf8 with SEW=8 (EEW=1) or SEW=16 (EEW=2) or SEW=32 (EEW=4). Also run with LMUL=mf8 (EMUL=1/64) or LMUL=mf4 (EMUL=1/32) or LMUL=mf2 (EMUL=1/16)
     expectation: trap
     bins: 3 sew bins + 3 lmul bins
-    notes: "spec: EMUL_rsv; RESERVED_VILL_SET; epc_op_V_trap; vtype-vill_op; vzext_ill_eew_emul_rsv; vzext_vs_eew_emul"
     status: Not tested
   - name: cp_ssstrictv_vcompress_vm0_reserved
     goal: Confirm vcompress traps when vm=0
     description: Run a vcompress instruction with vm=0 (masked encoding)
     expectation: trap
     bins: 1 funct6 x funct3 x vm=0
-    notes: "spec: vcompress_enc; vcompress_masked_rsv"
   - name: cp_ssstrictv_vsext_src_reserved
     goal: Confirm vsext.vfN instructions trap when source EEW or source EMUL is out of range
     description: Run vsext.vf2/vf4/vf8 with SEW values where source EEW = SEW/N < 8, or with fractional LMUL values where source EMUL = LMUL/N < 1/8
@@ -583,14 +526,12 @@ coverpoints:
     bins: "6 crosses: 3 variants x 2 conditions (bad EEW, bad EMUL)"
     notes: |-
       spec: The source EEW is smaller than SEW and the source EMUL is correspondingly smaller than LMUL. If the source EEW is not a supported SEW or the source EMUL would be below the minimum legal LMUL the instruction encoding is reserved.
-      RESERVED_VILL_SET; V_supported_eew; vsext_ill_eew_emul_rsv; vsext_vs_eew_emul
     status: Not tested
   - name: cp_ssstrictv_ext_emul_lt1_overlap
     goal: Confirm vzext/vsext instructions trap when source EMUL < 1 and vs2 overlaps vd group
     description: Run vzext/vsext.vf2 with LMUL=1, vf4 with LMUL={1,2}, vf8 with LMUL={1,2,4} where source EMUL < 1 and vs2 overlaps the destination register group
     expectation: trap
     bins: "6 crosses: vf2 at LMUL=1, vf4 at LMUL={1,2}, vf8 at LMUL={1,2,4} each with overlap"
-    notes: "spec: EMUL; EMUL_SEW_LMUL_dep; vreg_overlap_rsv; vsext_ill_eew_emul_rsv; vsext_op; vsext_vs_eew_emul; vzext_ill_eew_emul_rsv; vzext_op; vzext_vs_eew_emul"
     status: Not tested
   - name: cp_ssstrictv_widen_max_sew
     goal: Confirm all widening instructions trap when SEW equals ELEN so destination EEW = 2*SEW exceeds ELEN
@@ -599,7 +540,6 @@ coverpoints:
     bins: all supported SEW x 3 LMUL bins
     notes: |-
       spec: The destination EEW must be a supported element width. For widening operations destination EEW = 2*SEW; when SEW = ELEN this exceeds the maximum supported element width and the instruction encoding is reserved.
-      ELEN; V_fp_EEW_IEEE_nsupported_rsv; V_supported_eew; epc_op_V_trap; vfwredosum_op; vfwredusum_op; vstart_op_V_trap; vwop_vd_eew_emul; vwredsum_op; vwredsumu_op
     status: Not tested
   - name: cp_ssstrictv_vsetvli_x0_x0_reserved
     goal: Confirm vsetvl{i} with rs1=x0 rd=x0 traps when VLMAX would change or vill was set
@@ -608,7 +548,6 @@ coverpoints:
     bins: "3 crosses: vill=1 case, new SEW differs case, new LMUL differs case"
     notes: |-
       When rs1=x0 and rd=x0, the instruction operates as if the current vector length in vl is used as the AVL, and the resulting value is written to vl, but not to a destination register. This form can only be used when VLMAX and hence vl is not actually changed by the new SEW/LMUL ratio. Use of the instruction with a new SEW/LMUL ratio that would result in a change of VLMAX is reserved. Use of the instruction is also reserved if vill was 1 beforehand. Implementations may set vill in either case.
-      spec: VLMAX; vset_op; vsetvl_op; vtype-vill_op; vtype_vset_rsv
     status: Not tested
   - name: cp_ssstrictv_vsetvl_x0_x0_reserved
     goal: Confirm vsetvl with rs1=x0 rd=x0 traps when VLMAX would change or vill was set
@@ -617,7 +556,6 @@ coverpoints:
     bins: "3 crosses: vill=1 case, new SEW differs case, new LMUL differs case"
     notes: |-
       When rs1=x0 and rd=x0, the instruction operates as if the current vector length in vl is used as the AVL, and the resulting value is written to vl, but not to a destination register. This form can only be used when VLMAX and hence vl is not actually changed by the new SEW/LMUL ratio. Use of the instruction with a new SEW/LMUL ratio that would result in a change of VLMAX is reserved. Use of the instruction is also reserved if vill was 1 beforehand.
-      spec: vsetvl_op; vtype-vill_op; vtype_vset_rsv
     status: Not tested
   - name: cp_ssstrictv_ls_seg_vd_overflow_emulgt1
     goal: Confirm segment load/store traps when register groups increment past v31 with LMUL > 1
@@ -626,7 +564,6 @@ coverpoints:
     bins: 7 (lmul, nf, vd) overflow bins
     notes: |-
       spec: If the vector register numbers accessed by the segment load or store would increment past 31, then the instruction encoding is reserved.
-      EMUL; LMUL; NFIELDS; vector_ls_seg_rsv; vreg_count
     status: Not tested
   - name: cp_ssstrictv_vlmul_100_reserved
     goal: Confirm vsetvli/vsetivli with reserved vlmul=100 encoding sets vill
@@ -635,7 +572,6 @@ coverpoints:
     bins: "1 cross: vlmul_100_requested × vill_set_after"
     notes: |-
       does not depend on csr state: Is this Ssstrict?
-      spec: LMUL; RESERVED_VILL_SET; vset_op; vtype-lmul_fval_rsv; vtype-vill_set
     status: Not tested
   - name: cp_ssstrictv_ls_idx_emul_gt8
     goal: Confirm indexed load/store traps when index EMUL > 8
@@ -644,7 +580,6 @@ coverpoints:
     bins: 10 (vlmul, vsew, width) reserved tuples
     notes: |-
       spec: If the EMUL would be out of range (EMUL>8 or EMUL<1/8), the instruction encoding is reserved.
-      EEW_SEW_LMUL_dep; EMUL_SEW_LMUL_dep; EMUL_rsv; vector_ls_EMUL; vector_ls_EMUL_rsv; vector_ls_indexed_EMUL; vector_ls_indexed_op
     status: Not tested
   - name: cp_ssstrictv_ls_idx_emul_lt_f8
     goal: Confirm indexed load/store traps when index EMUL < 1/8
@@ -653,7 +588,6 @@ coverpoints:
     bins: 12 (vlmul, vsew, width) reserved tuples (ifdef-guarded for fractional LMUL and SEW support)
     notes: |-
       spec: If the EMUL would be out of range (EMUL>8 or EMUL<1/8), the instruction encoding is reserved.
-      EEW_SEW_LMUL_dep; EMUL_SEW_LMUL_dep; EMUL_rsv; vector_ls_EMUL; vector_ls_EMUL_rsv; vector_ls_indexed_EMUL; vector_ls_indexed_op
     status: Not tested
   - name: cp_vtype_walking1s
     description: Confirm all XLEN bits of rs2 are checked when running vsetvl instruction
@@ -666,7 +600,6 @@ coverpoints:
     notes: |-
       feature: yes
       does not depend on csr state: Is this Ssstrict?
-      spec: RESERVED_VILL_SET; vsetvl_op; vtype-vill_set; vtype-vill_sz; vtype-vlmul_sz; vtype-vma_sz; vtype-vsew_rsv; vtype-vsew_sz; vtype-vta_sz; vtype_acc; vtype_sz
     status: Not tested
   - heading: vmsof.m, vmsif.m, vmsbf.m, viota
   - name: cp_exceptionsv_vd_vs2_overlap
@@ -680,7 +613,6 @@ coverpoints:
     notes: |-
       spec: vmsof.m, vmsif.m, vmsbf.m: The destination register cannot overlap the source register and, if masked, cannot overlap the mask register ('v0').
       Any instruction encoding that violates the overlap constraints is reserved.
-      vmsbf_vreg_constr; vmsif_vreg_constr; vmsof_vreg_constr; vreg_overlap_rsv
   - name: cp_exceptionsv_vd_vs1_overlap
     goal: Confirm that vd vs1 overlap is reserved
     description: |-
@@ -692,7 +624,6 @@ coverpoints:
     notes: |-
       spec: vmsof.m, vmsif.m, vmsbf.m: The destination register cannot overlap the source register and, if masked, cannot overlap the mask register ('v0').
       Any instruction encoding that violates the overlap constraints is reserved.
-      vmsbf_vreg_constr; vmsif_vreg_constr; vmsof_vreg_constr; vreg_overlap_rsv
     status: Not tested
   - name: cp_exceptionsv_vd_v0_overlap_mask_active
     goal: Confirm that vd v0 overlap is reserved when the mask is active
@@ -703,7 +634,6 @@ coverpoints:
       does not depend on csr state: Again?
       spec: vmsof.m, vmsif.m, vmsbf.m: The destination register cannot overlap the source register and, if masked, cannot overlap the mask register ('v0').
       Any instruction encoding that violates the overlap constraints is reserved.
-      vmsbf_vreg_constr; vmsif_vreg_constr; vmsof_vreg_constr; vreg_overlap_rsv; vreg_vmask_rsv
     status: Not tested
   - name: cp_ssstrictv_vstart_ge_vlmax
     goal: Confirm vstart >= VLMAX traps on any vector instruction with valid vtype
@@ -712,5 +642,4 @@ coverpoints:
     bins: 1 cross bin (vstart >= VLMAX & vill=0 & trap)
     notes: |-
       does not depend on csr state: Exceptions Suite
-      spec: vstart_val_rsv; vstart_vtype_dep
     status: Not tested

@@ -621,6 +621,13 @@ normative_rule_definitions:
         "Vf16_vfadd_vv_cg/cmp_vs1_vs2",
         "Vf16_vfadd_vv_cg/cmp_vd_vs1_vs2",
         "Vls16_vsoxei16_v_cg/cmp_vs3_vs2_eew_eq_sew",
+        "SsstrictZve32x_vsext_vf2_cg/cp_ssstrictv_vext2_overlapping_vd_vs2",
+        "SsstrictZve32x_vsext_vf4_cg/cp_ssstrictv_vext4_overlapping_vd_vs2",
+        "SsstrictZve64x_vsext_vf8_cg/cp_ssstrictv_vext8_overlapping_vd_vs2",
+        "SsstrictZve32x_vwadd_vv_cg/cp_ssstrictv_vwiden_overlapping_vd_vs1_lmul1",
+        "SsstrictZve32x_vwadd_vv_cg/cp_ssstrictv_vwiden_overlapping_vd_vs2_lmul1",
+        "SsstrictZve32x_vnclip_wv_cg/cp_ssstrictv_vwidenw_overlapping_vd_vs1_lmul1",
+        "SsstrictZve32f_vfncvt_x_f_w_cg/cp_ssstrictv_vnarrow_overlapping_vd_vs2",
       ]
 
   # For the purpose of determining register group overlap constraints, mask elements
@@ -2399,7 +2406,11 @@ normative_rule_definitions:
 
   # Vector mask logical instructions are always unmasked,
   - name: vmasklogical_unmasked
-    coverpoint: ["Vx16_vmand_mm_cg/cr_vtype_agnostic_nomask"]
+    coverpoint:
+      [
+        "Vx16_vmand_mm_cg/cr_vtype_agnostic_nomask",
+        "SsstrictZve32x_vmand_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
+      ]
 
   # so there are no inactive elements, and the encodings with vm=0 are reserved.
   - name: vmasklogical_masked_rsv
@@ -2522,7 +2533,10 @@ normative_rule_definitions:
   # The destination register cannot overlap the source register and, if masked,
   # cannot overlap the mask register ('v0').
   - name: vmsbf_vreg_constr
-    coverpoint: ["SsstrictZve32x_vmsbf_m_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint:
+      [
+        "SsstrictZve32x_vmsbf_m_cg/{cp_ssstrictv_masking_vd_eq_v0, cp_exceptionsv_vd_vs2_overlap}",
+      ]
 
   # The vector mask set-including-first instruction is similar to set-before-first,
   # except it also includes the element with a set bit.
@@ -2550,7 +2564,10 @@ normative_rule_definitions:
   # The destination register cannot overlap the source register and, if masked,
   # cannot overlap the mask register ('v0').
   - name: vmsif_vreg_constr
-    coverpoint: ["SsstrictZve32x_vmsif_m_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint:
+      [
+        "SsstrictZve32x_vmsif_m_cg/{cp_ssstrictv_masking_vd_eq_v0, cp_exceptionsv_vd_vs2_overlap}",
+      ]
 
   # The vector mask set-only-first instruction is similar to set-before-first,
   # except it only sets the first element with a bit set, if any.
@@ -2578,7 +2595,10 @@ normative_rule_definitions:
   # The destination register cannot overlap the source register and, if masked,
   # cannot overlap the mask register ('v0').
   - name: vmsof_vreg_constr
-    coverpoint: ["SsstrictZve32x_vmsof_m_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint:
+      [
+        "SsstrictZve32x_vmsof_m_cg/{cp_ssstrictv_masking_vd_eq_v0, cp_exceptionsv_vd_vs2_overlap}",
+      ]
 
   # The insn:viota.m[] instruction reads a source vector mask register and writes to each
   # element of the destination vector register group the sum of all the bits of elements
@@ -2929,6 +2949,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "{SsstrictV_vrgather_vv_cg,SsstrictV_vrgatherei16_vv_cg}/cp_ssstrictv_vrgather_vd_vs2_overlap",
+        "SsstrictZve32x_vrgather_vv_cg/cp_ssstrictv_vrgather_vd_vs1_eq",
+        "SsstrictZve32x_vrgather_vi_cg/cp_ssstrictv_vrgather_vd_vs2_eq",
       ]
 
   # The vector mask register specified by vs1 indicates which of the first vl

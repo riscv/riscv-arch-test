@@ -117,7 +117,24 @@ normative_rule_definitions:
       ]
   - name: vreg_overlap_rsv
     coverpoint:
-      ["SsstrictZve32x_vwadd_wv_cg/cp_ssstrictv_widening_source_overlap"]
+      [
+        "SsstrictZve32x_vwadd_wv_cg/cp_ssstrictv_widening_source_overlap",
+        "SsstrictZve32x_vsext_vf2_cg/cp_ssstrictv_vext2_overlapping_vd_vs2",
+        "SsstrictZve32x_vsext_vf4_cg/cp_ssstrictv_vext4_overlapping_vd_vs2",
+        "SsstrictZve64x_vsext_vf8_cg/cp_ssstrictv_vext8_overlapping_vd_vs2",
+        "SsstrictZve32x_vwadd_vv_cg/cp_ssstrictv_vwiden_overlapping_vd_vs1_lmul1",
+        "SsstrictZve32x_vwadd_vv_cg/cp_ssstrictv_vwiden_overlapping_vd_vs2_lmul1",
+        "SsstrictZve32x_vnclip_wv_cg/cp_ssstrictv_vwidenw_overlapping_vd_vs1_lmul1",
+        "SsstrictZve32f_vfncvt_x_f_w_cg/cp_ssstrictv_vnarrow_overlapping_vd_vs2",
+        "SsstrictZve32x_vrgather_vv_cg/cp_ssstrictv_vrgather_vd_vs1_eq",
+        "SsstrictZve32x_vrgather_vi_cg/cp_ssstrictv_vrgather_vd_vs2_eq",
+        "SsstrictZve32x_vrgather_vi_cg/cp_ssstrictv_vrgather_vd_vs2_overlap",
+        "SsstrictZve32f_vmfeq_vv_cg/cp_ssstrictv_masking_vd_eq_v0",
+        "SsstrictZve32x_vloxseg2ei8_v_cg/cp_ssstrictv_ls_seg_idx_vd_vs2_overlap",
+        "SsstrictZve32x_vcompress_vm_cg/cp_ssstrictv_vcompress_vd_vs2_overlap",
+        "SsstrictZve32x_vslide1up_vx_cg/cp_ssstrictv_vslide1up_vd_vs2_overlap",
+        "SsstrictZve32x_viota_m_cg/cp_exceptionsv_vd_vs2_overlap",
+      ]
   - name: vreg_source_eew_rsv
     coverpoint:
       ["SsstrictZve32x_vwadd_wv_cg/cp_ssstrictv_widening_source_overlap"]

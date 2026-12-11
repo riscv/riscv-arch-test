@@ -1,0 +1,400 @@
+# Copyright (c) 2026, Harvey Mudd College
+# SPDX-License-Identifier: Apache-2.0
+# CI configuration for the Rocket family (Rocket + Saturn + H, Chipyard 1.14.0).
+#
+# Measured on act4 049ab8580 with the simulator from .github/scripts/install-chipyard.sh, unpatched:
+# RC = chipsalliance/rocket-chip@052ab7b5, SAT = ucb-bar/saturn-vectors@390ee775. Of the tests that
+# `make tests` generates for this config, none hangs and every one not excluded below passes; every
+# entry names a test group that fails, except H_F, which passes but exceeds the CI time limit.
+# Cn names item n of https://github.com/chipsalliance/rocket-chip/issues/3840.
+
+ci_enabled: true
+
+exclude_extensions:
+  # Every saturating instruction (vsadd, vsaddu, vssub, vssubu, vsmul, vnclip, vnclipu):
+  # csrr vxsat is not ordered after in-flight vector instructions (C2, RC rocket/RocketCore.scala:1066),
+  # so vxsat can read back as 0. Whether a test sees it depends on timing, so all are excluded.
+  - Zve32x-vnclip.wi
+  - Zve32x-vnclip.wv
+  - Zve32x-vnclip.wx
+  - Zve32x-vnclipu.wi
+  - Zve32x-vnclipu.wv
+  - Zve32x-vnclipu.wx
+  - Zve32x-vsadd.vi
+  - Zve32x-vsadd.vv
+  - Zve32x-vsadd.vx
+  - Zve32x-vsaddu.vi
+  - Zve32x-vsaddu.vv
+  - Zve32x-vsaddu.vx
+  - Zve32x-vsmul.vv
+  - Zve32x-vsmul.vx
+  - Zve32x-vssub.vv
+  - Zve32x-vssub.vx
+  - Zve32x-vssubu.vv
+  - Zve32x-vssubu.vx
+  - Zve64x-vnclip.wi
+  - Zve64x-vnclip.wv
+  - Zve64x-vnclip.wx
+  - Zve64x-vnclipu.wi
+  - Zve64x-vnclipu.wv
+  - Zve64x-vnclipu.wx
+  - Zve64x-vsadd.vi
+  - Zve64x-vsadd.vv
+  - Zve64x-vsadd.vx
+  - Zve64x-vsaddu.vi
+  - Zve64x-vsaddu.vv
+  - Zve64x-vsaddu.vx
+  - Zve64x-vssub.vv
+  - Zve64x-vssub.vx
+  - Zve64x-vssubu.vv
+  - Zve64x-vssubu.vx
+  - V-vsmul.vv
+  - V-vsmul.vx
+  # vfncvt.x.f.w, vfncvt.xu.f.w and their rtz forms with an 8-bit destination raise an
+  # illegal-instruction exception, and vfwcvt.f.x.v from 8-bit integers zero-extends the signed
+  # source (-99 converts to +157).
+  - Zvfh-vfncvt.rtz.x.f.w
+  - Zvfh-vfncvt.rtz.xu.f.w
+  - Zvfh-vfncvt.x.f.w
+  - Zvfh-vfncvt.xu.f.w
+  - Zvfh-vfwcvt.f.x.v
+  # Instructions with a scalar FP operand at SEW 16 and 32: the scalar becomes the canonical NaN
+  # (C21). Saturn checks that it is NaN-boxed, but rocket-chip hands it over with the low bits
+  # replicated until chipsalliance/rocket-chip#3820 merges.
+  - Zve32f-vfmax.vf
+  - Zve32f-vfmerge.vfm
+  - Zve32f-vfmin.vf
+  - Zve32f-vfmv.s.f
+  - Zve32f-vfmv.v.f
+  - Zve32f-vfsgnj.vf
+  - Zve32f-vfsgnjn.vf
+  - Zve32f-vfsgnjx.vf
+  - Zve32f-vfslide1down.vf
+  - Zve32f-vfslide1up.vf
+  - Zve32f-vmfge.vf
+  - Zve32f-vmfgt.vf
+  - Zve32f-vmfle.vf
+  - Zve32f-vmflt.vf
+  - Zve64d-vfwmul.vf
+  - Zvfh-vfmax.vf
+  - Zvfh-vfmerge.vfm
+  - Zvfh-vfmin.vf
+  - Zvfh-vfmv.s.f
+  - Zvfh-vfmv.v.f
+  - Zvfh-vfrsub.vf
+  - Zvfh-vfsgnj.vf
+  - Zvfh-vfsgnjn.vf
+  - Zvfh-vfsgnjx.vf
+  - Zvfh-vfslide1down.vf
+  - Zvfh-vfslide1up.vf
+  - Zvfh-vfwadd.vf
+  - Zvfh-vfwmul.vf
+  - Zvfh-vfwsub.vf
+  - Zvfh-vmfge.vf
+  - Zvfh-vmfgt.vf
+  - Zvfh-vmfle.vf
+  - Zvfh-vmflt.vf
+  # csrr/csrw fflags/fcsr are not ordered after in-flight vector FP instructions (C2,
+  # RC rocket/RocketCore.scala:1065); each test's first mismatch is fflags. C2 can hide FP sum
+  # reductions starting at +0 (C18, SAT insns/Instructions.scala:177-180) and conversions rounding
+  # RMM as RNE (C17, SAT exu/fp/FPConv.scala:33).
+  - Zve32f-vfadd.vf
+  - Zve32f-vfadd.vv
+  - Zve32f-vfcvt.f.x.v
+  - Zve32f-vfcvt.f.xu.v
+  - Zve32f-vfcvt.rtz.x.f.v
+  - Zve32f-vfcvt.rtz.xu.f.v
+  - Zve32f-vfcvt.x.f.v
+  - Zve32f-vfcvt.xu.f.v
+  - Zve32f-vfdiv.vf
+  - Zve32f-vfdiv.vv
+  - Zve32f-vfmacc.vf
+  - Zve32f-vfmacc.vv
+  - Zve32f-vfmadd.vf
+  - Zve32f-vfmadd.vv
+  - Zve32f-vfmax.vv
+  - Zve32f-vfmin.vv
+  - Zve32f-vfmsac.vf
+  - Zve32f-vfmsac.vv
+  - Zve32f-vfmsub.vf
+  - Zve32f-vfmsub.vv
+  - Zve32f-vfmul.vf
+  - Zve32f-vfmul.vv
+  - Zve32f-vfncvt.rtz.x.f.w
+  - Zve32f-vfncvt.rtz.xu.f.w
+  - Zve32f-vfncvt.x.f.w
+  - Zve32f-vfncvt.xu.f.w
+  - Zve32f-vfnmacc.vf
+  - Zve32f-vfnmacc.vv
+  - Zve32f-vfnmadd.vf
+  - Zve32f-vfnmadd.vv
+  - Zve32f-vfnmsac.vf
+  - Zve32f-vfnmsac.vv
+  - Zve32f-vfnmsub.vf
+  - Zve32f-vfnmsub.vv
+  - Zve32f-vfrdiv.vf
+  - Zve32f-vfrec7.v
+  - Zve32f-vfredmax.vs
+  - Zve32f-vfredmin.vs
+  - Zve32f-vfredosum.vs
+  - Zve32f-vfredusum.vs
+  - Zve32f-vfrsqrt7.v
+  - Zve32f-vfrsub.vf
+  - Zve32f-vfsqrt.v
+  - Zve32f-vfsub.vf
+  - Zve32f-vfsub.vv
+  - Zve32f-vmfeq.vf
+  - Zve32f-vmfeq.vv
+  - Zve32f-vmfle.vv
+  - Zve32f-vmflt.vv
+  - Zve32f-vmfne.vf
+  - Zve32f-vmfne.vv
+  - Zve64f-vfncvt.f.x.w
+  - Zve64f-vfncvt.f.xu.w
+  - Zve64f-vfwcvt.rtz.x.f.v
+  - Zve64f-vfwcvt.rtz.xu.f.v
+  - Zve64f-vfwcvt.x.f.v
+  - Zve64f-vfwcvt.xu.f.v
+  - Zve64d-vfadd.vf
+  - Zve64d-vfadd.vv
+  - Zve64d-vfcvt.f.x.v
+  - Zve64d-vfcvt.f.xu.v
+  - Zve64d-vfcvt.rtz.x.f.v
+  - Zve64d-vfcvt.rtz.xu.f.v
+  - Zve64d-vfcvt.x.f.v
+  - Zve64d-vfcvt.xu.f.v
+  - Zve64d-vfdiv.vf
+  - Zve64d-vfdiv.vv
+  - Zve64d-vfmacc.vf
+  - Zve64d-vfmacc.vv
+  - Zve64d-vfmadd.vf
+  - Zve64d-vfmadd.vv
+  - Zve64d-vfmax.vf
+  - Zve64d-vfmax.vv
+  - Zve64d-vfmin.vf
+  - Zve64d-vfmin.vv
+  - Zve64d-vfmsac.vf
+  - Zve64d-vfmsac.vv
+  - Zve64d-vfmsub.vf
+  - Zve64d-vfmsub.vv
+  - Zve64d-vfmul.vf
+  - Zve64d-vfmul.vv
+  - Zve64d-vfncvt.f.f.w
+  - Zve64d-vfncvt.rod.f.f.w
+  - Zve64d-vfncvt.rtz.x.f.w
+  - Zve64d-vfncvt.rtz.xu.f.w
+  - Zve64d-vfncvt.x.f.w
+  - Zve64d-vfncvt.xu.f.w
+  - Zve64d-vfnmacc.vf
+  - Zve64d-vfnmacc.vv
+  - Zve64d-vfnmadd.vf
+  - Zve64d-vfnmadd.vv
+  - Zve64d-vfnmsac.vf
+  - Zve64d-vfnmsac.vv
+  - Zve64d-vfnmsub.vf
+  - Zve64d-vfnmsub.vv
+  - Zve64d-vfrdiv.vf
+  - Zve64d-vfrec7.v
+  - Zve64d-vfredmax.vs
+  - Zve64d-vfredmin.vs
+  - Zve64d-vfredosum.vs
+  - Zve64d-vfredusum.vs
+  - Zve64d-vfrsqrt7.v
+  - Zve64d-vfrsub.vf
+  - Zve64d-vfsqrt.v
+  - Zve64d-vfsub.vf
+  - Zve64d-vfsub.vv
+  - Zve64d-vfwadd.vf
+  - Zve64d-vfwadd.vv
+  - Zve64d-vfwadd.wf
+  - Zve64d-vfwadd.wv
+  - Zve64d-vfwcvt.f.f.v
+  - Zve64d-vfwmacc.vf
+  - Zve64d-vfwmacc.vv
+  - Zve64d-vfwmsac.vf
+  - Zve64d-vfwmsac.vv
+  - Zve64d-vfwmul.vv
+  - Zve64d-vfwnmacc.vf
+  - Zve64d-vfwnmacc.vv
+  - Zve64d-vfwnmsac.vf
+  - Zve64d-vfwnmsac.vv
+  - Zve64d-vfwredosum.vs
+  - Zve64d-vfwredusum.vs
+  - Zve64d-vfwsub.vf
+  - Zve64d-vfwsub.vv
+  - Zve64d-vfwsub.wf
+  - Zve64d-vfwsub.wv
+  - Zve64d-vmfeq.vf
+  - Zve64d-vmfeq.vv
+  - Zve64d-vmfge.vf
+  - Zve64d-vmfgt.vf
+  - Zve64d-vmfle.vf
+  - Zve64d-vmfle.vv
+  - Zve64d-vmflt.vf
+  - Zve64d-vmflt.vv
+  - Zve64d-vmfne.vf
+  - Zve64d-vmfne.vv
+  - Zvfh-vfadd.vf
+  - Zvfh-vfadd.vv
+  - Zvfh-vfcvt.f.x.v
+  - Zvfh-vfcvt.f.xu.v
+  - Zvfh-vfcvt.rtz.x.f.v
+  - Zvfh-vfcvt.rtz.xu.f.v
+  - Zvfh-vfcvt.x.f.v
+  - Zvfh-vfcvt.xu.f.v
+  - Zvfh-vfdiv.vf
+  - Zvfh-vfdiv.vv
+  - Zvfh-vfmacc.vf
+  - Zvfh-vfmacc.vv
+  - Zvfh-vfmadd.vf
+  - Zvfh-vfmadd.vv
+  - Zvfh-vfmax.vv
+  - Zvfh-vfmin.vv
+  - Zvfh-vfmsac.vf
+  - Zvfh-vfmsac.vv
+  - Zvfh-vfmsub.vf
+  - Zvfh-vfmsub.vv
+  - Zvfh-vfmul.vf
+  - Zvfh-vfmul.vv
+  - Zvfh-vfncvt.f.x.w
+  - Zvfh-vfncvt.f.xu.w
+  - Zvfh-vfncvt.rod.f.f.w
+  - Zvfh-vfnmacc.vf
+  - Zvfh-vfnmacc.vv
+  - Zvfh-vfnmadd.vf
+  - Zvfh-vfnmadd.vv
+  - Zvfh-vfnmsac.vf
+  - Zvfh-vfnmsac.vv
+  - Zvfh-vfnmsub.vf
+  - Zvfh-vfnmsub.vv
+  - Zvfh-vfrdiv.vf
+  - Zvfh-vfrec7.v
+  - Zvfh-vfredmax.vs
+  - Zvfh-vfredmin.vs
+  - Zvfh-vfredosum.vs
+  - Zvfh-vfredusum.vs
+  - Zvfh-vfrsqrt7.v
+  - Zvfh-vfsqrt.v
+  - Zvfh-vfsub.vf
+  - Zvfh-vfsub.vv
+  - Zvfh-vfwadd.vv
+  - Zvfh-vfwadd.wf
+  - Zvfh-vfwadd.wv
+  - Zvfh-vfwcvt.rtz.x.f.v
+  - Zvfh-vfwcvt.rtz.xu.f.v
+  - Zvfh-vfwcvt.x.f.v
+  - Zvfh-vfwcvt.xu.f.v
+  - Zvfh-vfwmacc.vf
+  - Zvfh-vfwmacc.vv
+  - Zvfh-vfwmsac.vf
+  - Zvfh-vfwmsac.vv
+  - Zvfh-vfwmul.vv
+  - Zvfh-vfwnmacc.vf
+  - Zvfh-vfwnmacc.vv
+  - Zvfh-vfwnmsac.vf
+  - Zvfh-vfwnmsac.vv
+  - Zvfh-vfwredosum.vs
+  - Zvfh-vfwredusum.vs
+  - Zvfh-vfwsub.vv
+  - Zvfh-vfwsub.wf
+  - Zvfh-vfwsub.wv
+  - Zvfh-vmfeq.vf
+  - Zvfh-vmfeq.vv
+  - Zvfh-vmfle.vv
+  - Zvfh-vmflt.vv
+  - Zvfh-vmfne.vf
+  - Zvfh-vmfne.vv
+  - Zvfhmin-vfncvt.f.f.w
+  - Zvfhmin-vfwcvt.f.f.v
+  # Whole-register stores (vs1r.v-vs8r.v): the test generator places the stored data with
+  # 1-byte alignment but loads it with vle<SEW>.v, which Sail traps as misaligned
+  # (VECTOR_LS_MISALIGNED_LEGAL = false); the trap signature overflows and the ELF does not build.
+  - Zve32x-vs1r.v
+  - Zve32x-vs2r.v
+  - Zve32x-vs4r.v
+  - Zve32x-vs8r.v
+  - Zve64x-vs1r.v
+  - Zve64x-vs2r.v
+  - Zve64x-vs4r.v
+  - Zve64x-vs8r.v
+  # Vector FP instructions in the Exceptions suite: most tests' first mismatch is fflags (C2, above); the
+  # rest mismatch a vector register and are not triaged. Of 274 tests, 37 pass (2 Zve32f, 30 Zve64d, 5 Zvfh).
+  - ExceptionsZve32f_rv64
+  - ExceptionsZve64f_rv64
+  - ExceptionsZve64d_rv64
+  - ExceptionsZvfh_rv64
+  - ExceptionsZvfhmin_rv64
+  # Sm_V_vset_M, S_V_vset_S, U_V_vset_U, H_V_vset_VU: vsetvli x0, x0 right after another vset uses the
+  # stale vl; the rd = rs1 = x0 form reads the CSR in EX before the earlier vset writes it in WB
+  # (C22, RC rocket/RocketCore.scala:498-504,1032-1035).
+  - Sm_V_vset
+  - S_V_vset
+  - U_V_vset
+  - H_V_vset_VU
+  # Sm_VF_M, S_VF_S, U_VF_U, H_VF_VS, H_VF_VU: fflags is not ordered after vector FP instructions
+  # (C2, above).
+  - Sm_VF
+  - S_VF
+  - U_VF
+  - H_VF
+  # H_F_vs, H_F_vu: pass, but are too slow for CI. They make about 2500 and 4900 T-SBI calls (each a
+  # trap to M-mode and back) from VS and VU and simulate 1.4 ms and 2.2 ms. GitHub runners simulate
+  # this model at 4.0-6.3 us/s, so they take 220-350 s and 350-550 s, against run_tests.py's 300 s
+  # per-test limit.
+  - H_F
+  # mcause bit 4 is not writable, so exception code 20 reads back as 4. mcause is WLRL, but with H
+  # the guest-page-fault codes 20-23 are supported values, so they must read back.
+  - Sm_mcause
+  # ecall and ebreak increment instret: they are taken in the CSR file, so wb_xcpt is 0 and
+  # csr.io.retire = wb_valid counts them (RC rocket/RocketCore.scala:823,861). The spec says they do
+  # not retire; chipsalliance/rocket-chip#2672 reports it for ebreak, as a WONTFIX erratum. Sm_Zicntr fails at cp_instret_ecall; S_Zicntr and U_Zicntr at cp_mcounter_inc_inaccessible,
+  # whose instret delta spans T-SBI ecalls. The trailing - keeps Sm_Zicntr_H and Sm_Zicntr_mtime.
+  - Sm_Zicntr-
+  - S_Zicntr-
+  - U_Zicntr-
+  # ebreak from VS/VU writes the guest PC to mtval/stval but leaves mstatus.GVA/hstatus.GVA 0 (C6): CSR.scala
+  # takes tval = epc for ebreak (RC rocket/CSR.scala:1035) but GVA from io.gva, which RocketCore sets
+  # only for pipeline exceptions, not for ebreak (RC rocket/RocketCore.scala:880).
+  - Exceptions_HSm_ecall
+  - Exceptions_HSm_hedeleg_vs
+  - Exceptions_HSm_hedeleg_vu
+  - Exceptions_HSm_xtinst
+  - Exceptions_H_hedeleg_vs
+  - Exceptions_H_hedeleg_vu
+  - Exceptions_H_xtinst
+  # wfi in VU-mode with mstatus.TW = 1 raises a virtual-instruction exception instead of an
+  # illegal-instruction exception (C19, RC rocket/CSR.scala:954 ignores TW when V = 1 and the mode is U).
+  - Interrupts_wfi_timeout_VU
+  - Interrupts_Sm_wfi_timeout_VU
+  # A vectored VS-level interrupt enters at the untranslated cause: VSEI enters vector 10 while
+  # vscause reads 9 (C7, RC rocket/CSR.scala:978-983).
+  - Interrupts_trigger_VS_vs
+  - Interrupts_trigger_VU_vs
+  - Interrupts_Sm_trigger_VS_vs
+  - Interrupts_Sm_trigger_VU_vs
+  # A misaligned load whose second page has a guest-page fault raises load address misaligned:
+  # Rocket translates only the first page and then raises misaligned, which the spec permits for a
+  # hart that never performs misaligned accesses. Sail (priority low) splits the access at the page
+  # boundary into aligned pieces and reports the second page's guest-page fault
+  # (https://github.com/riscv/riscv-arch-test/issues/3124).
+  - Shtvala_straddle
+  # Hypervisor address translation:
+  #  - Sv_H_*_gpa_wide (C20): htval on a guest-page fault during the VS-stage walk is not the guest physical
+  #    address of the PTE >> 2 (Sv39x4: 0x...800 where the model has 0x...802; Sv48x4: bit 48 dropped).
+  #  - Sv_H_sv39x4_gpa_width (C11): with vsatp = Bare, htval for a guest physical address with bits above 40
+  #    set has a spurious bit 50.
+  #  - Sv_H_sv48x4_gpa_width: with vsatp = Bare, stval on the guest-page fault is the address
+  #    sign-extended from bit 51 (0xfff8... for 0x0008...).
+  #  - Sv_H_*_hlv (C8): hlvx.wu with SPVP = 1 and vsstatus.SUM = 1 raises a load page fault on a U page;
+  #    HLVX checks execute permission in place of read permission but is otherwise the same as HLV,
+  #    so SUM applies.
+  - Sv_H_sv39x4_gpa_wide
+  - Sv_H_sv48x4_gpa_wide
+  - Sv_H_sv39x4_gpa_width
+  - Sv_H_sv48x4_gpa_width
+  - Sv_H_sv39x4_hlv
+  - Sv_H_sv48x4_hlv
+
+apt_packages: "autoconf flex bison help2man libfl-dev ccache device-tree-compiler"
+install_script: ".github/scripts/install-chipyard.sh"
+shards: 4

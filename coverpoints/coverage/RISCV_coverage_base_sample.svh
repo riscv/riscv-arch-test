@@ -34,134 +34,50 @@
     `ifdef COVER_ENDIANZALRSC
         endianzalrsc_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_EXCEPTIONSF
-        exceptionsf_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSH
-        exceptionsh_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSHV
-        exceptionshv_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSS
-        exceptionss_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSSM
-        exceptionssm_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSSV
-        exceptionssv_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSSVSM
-        exceptionssvsm_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSSVZAAMO
-        exceptionssvzaamo_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSSVZAAMOSM
-        exceptionssvzaamosm_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSSVZALRSC
-        exceptionssvzalrsc_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSSVZALRSCSM
-        exceptionssvzalrscsm_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSU
-        exceptionsu_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSVF16
-        exceptionsvf16_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSVF32
-        exceptionsvf32_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSVF64
-        exceptionsvf64_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSVFMIN
-        exceptionsvfmin_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSVLS
-        exceptionsvls_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSVX
-        exceptionsvx_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSZAAMO
-        exceptionszaamo_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSZALRSC
-        exceptionszalrsc_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSZC
-        exceptionszc_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSZICBOS
-        exceptionszicbos_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSZICBOSM
-        exceptionszicbosm_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_EXCEPTIONSZICBOU
-        exceptionszicbou_sample(hart, issue, ins);
+    `ifdef COVER_EXCEPTIONS
+        exceptions_sample(hart, issue, ins);
     `endif
     `ifdef COVER_F
         f_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_HV
-        hv_sample(hart, issue, ins);
+    `ifdef COVER_H
+        h_sample(hart, issue, ins);
     `endif
     `ifdef COVER_I
         i_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_INTERRUPTSS
-        interruptss_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_INTERRUPTSSM
-        interruptssm_sample(hart, issue, ins);
+    `ifdef COVER_INTERRUPTS
+        interrupts_sample(hart, issue, ins);
     `endif
     `ifdef COVER_M
         m_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_MISALIGNV
-        misalignv_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_PMPF
-        pmpf_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_PMPS
-        pmps_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_PMPSM
-        pmpsm_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_PMPU
-        pmpu_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_PMPZAAMO
-        pmpzaamo_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_PMPZALRSC
-        pmpzalrsc_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_PMPZCA
-        pmpzca_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_PMPZICBO
-        pmpzicbo_sample(hart, issue, ins);
+    `ifdef COVER_PMP
+        pmp_sample(hart, issue, ins);
     `endif
     `ifdef COVER_S
         s_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_SDTRIGS
-        sdtrigs_sample(hart, issue, ins);
+    `ifdef COVER_SDTRIG
+        sdtrig_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_SDTRIGSM
-        sdtrigsm_sample(hart, issue, ins);
+    `ifdef COVER_SHCOUNTERENW
+        shcounterenw_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_SDTRIGU
-        sdtrigu_sample(hart, issue, ins);
+    `ifdef COVER_SHGATPA
+        shgatpa_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_SHTVALA
+        shtvala_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_SHVSATPA
+        shvsatpa_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_SHVSTVALA
+        shvstvala_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_SHVSTVECD
+        shvstvecd_sample(hart, issue, ins);
     `endif
     `ifdef COVER_SM
         sm_sample(hart, issue, ins);
@@ -169,17 +85,8 @@
     `ifdef COVER_SMMPM
         smmpm_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_SMNPMS
-        smnpms_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SMNPMSSM
-        smnpmssm_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SMNPMU
-        smnpmu_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SMNPMUSM
-        smnpmusm_sample(hart, issue, ins);
+    `ifdef COVER_SMNPM
+        smnpm_sample(hart, issue, ins);
     `endif
     `ifdef COVER_SMSTATEEN
         smstateen_sample(hart, issue, ins);
@@ -196,29 +103,38 @@
     `ifdef COVER_SSNPM
         ssnpm_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_SSNPMSM
-        ssnpmsm_sample(hart, issue, ins);
-    `endif
     `ifdef COVER_SSSTATEEN
         ssstateen_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_SSSTRICTS
-        ssstricts_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SSSTRICTSM
-        ssstrictsm_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SSSTRICTU
-        ssstrictu_sample(hart, issue, ins);
+    `ifdef COVER_SSSTRICT
+        ssstrict_sample(hart, issue, ins);
     `endif
     `ifdef COVER_SSSTRICTV
         ssstrictv_sample(hart, issue, ins);
     `endif
+    `ifdef COVER_SSSTRICTZVE32F
+        ssstrictzve32f_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_SSSTRICTZVE32X
+        ssstrictzve32x_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_SSSTRICTZVE64D
+        ssstrictzve64d_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_SSSTRICTZVE64F
+        ssstrictzve64f_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_SSSTRICTZVE64X
+        ssstrictzve64x_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_SSSTRICTZVFH
+        ssstrictzvfh_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_SSSTRICTZVFHMIN
+        ssstrictzvfhmin_sample(hart, issue, ins);
+    `endif
     `ifdef COVER_SSTC
         sstc_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SSTCSM
-        sstcsm_sample(hart, issue, ins);
     `endif
     `ifdef COVER_SSTVALA
         sstvala_sample(hart, issue, ins);
@@ -232,44 +148,17 @@
     `ifdef COVER_SV
         sv_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_SVH
-        svh_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SVPMP
-        svpmp_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SVPMPZICBO
-        svpmpzicbo_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SVSM
-        svsm_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SVZICBO
-        svzicbo_sample(hart, issue, ins);
-    `endif
     `ifdef COVER_SVADE
         svade_sample(hart, issue, ins);
     `endif
     `ifdef COVER_SVADU
         svadu_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_SVADUPMP
-        svadupmp_sample(hart, issue, ins);
-    `endif
     `ifdef COVER_SVBARE
         svbare_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_SVBARESM
-        svbaresm_sample(hart, issue, ins);
-    `endif
     `ifdef COVER_SVINVAL
         svinval_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SVINVALH
-        svinvalh_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SVINVALSM
-        svinvalsm_sample(hart, issue, ins);
     `endif
     `ifdef COVER_SVNAPOT
         svnapot_sample(hart, issue, ins);
@@ -277,44 +166,14 @@
     `ifdef COVER_SVPBMT
         svpbmt_sample(hart, issue, ins);
     `endif
+    `ifdef COVER_SVVPTC
+        svvptc_sample(hart, issue, ins);
+    `endif
     `ifdef COVER_U
         u_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_VF16
-        vf16_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_VF32
-        vf32_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_VF64
-        vf64_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_VF8
-        vf8_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_VLS16
-        vls16_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_VLS32
-        vls32_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_VLS64
-        vls64_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_VLS8
-        vls8_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_VX16
-        vx16_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_VX32
-        vx32_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_VX64
-        vx64_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_VX8
-        vx8_sample(hart, issue, ins);
+    `ifdef COVER_V
+        v_sample(hart, issue, ins);
     `endif
     `ifdef COVER_ZA64RS
         za64rs_sample(hart, issue, ins);
@@ -334,14 +193,8 @@
     `ifdef COVER_ZAMA16B
         zama16b_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZAWRSS
-        zawrss_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_ZAWRSSM
-        zawrssm_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_ZAWRSU
-        zawrsu_sample(hart, issue, ins);
+    `ifdef COVER_ZAWRS
+        zawrs_sample(hart, issue, ins);
     `endif
     `ifdef COVER_ZBA
         zba_sample(hart, issue, ins);
@@ -394,8 +247,8 @@
     `ifdef COVER_ZIBI
         zibi_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZIC64BZICBOZ
-        zic64bzicboz_sample(hart, issue, ins);
+    `ifdef COVER_ZIC64B
+        zic64b_sample(hart, issue, ins);
     `endif
     `ifdef COVER_ZICBOM
         zicbom_sample(hart, issue, ins);
@@ -406,32 +259,29 @@
     `ifdef COVER_ZICBOZ
         zicboz_sample(hart, issue, ins);
     `endif
+    `ifdef COVER_ZICCAMOA
+        ziccamoa_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_ZICCAMOC
+        ziccamoc_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_ZICCIF
+        ziccif_sample(hart, issue, ins);
+    `endif
     `ifdef COVER_ZICCLSM
         zicclsm_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZICFILPS
-        zicfilps_sample(hart, issue, ins);
+    `ifdef COVER_ZICCRSE
+        ziccrse_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZICFILPSM
-        zicfilpsm_sample(hart, issue, ins);
+    `ifdef COVER_ZICFILP
+        zicfilp_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZICFILPU
-        zicfilpu_sample(hart, issue, ins);
+    `ifdef COVER_ZICFISS
+        zicfiss_sample(hart, issue, ins);
     `endif
     `ifdef COVER_ZICNTR
         zicntr_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_ZICNTRH
-        zicntrh_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_ZICNTRS
-        zicntrs_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_ZICNTRSM
-        zicntrsm_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_ZICNTRU
-        zicntru_sample(hart, issue, ins);
     `endif
     `ifdef COVER_ZICOND
         zicond_sample(hart, issue, ins);
@@ -466,14 +316,8 @@
     `ifdef COVER_ZKNH
         zknh_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZKRS
-        zkrs_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_ZKRSM
-        zkrsm_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_ZKRU
-        zkru_sample(hart, issue, ins);
+    `ifdef COVER_ZKR
+        zkr_sample(hart, issue, ins);
     `endif
     `ifdef COVER_ZKSED
         zksed_sample(hart, issue, ins);
@@ -481,26 +325,32 @@
     `ifdef COVER_ZKSH
         zksh_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZKT
-        zkt_sample(hart, issue, ins);
-    `endif
     `ifdef COVER_ZMMUL
         zmmul_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZVBB16
-        zvbb16_sample(hart, issue, ins);
+    `ifdef COVER_ZVABD
+        zvabd_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZVBB32
-        zvbb32_sample(hart, issue, ins);
+    `ifdef COVER_ZVBB
+        zvbb_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZVBB64
-        zvbb64_sample(hart, issue, ins);
+    `ifdef COVER_ZVBC
+        zvbc_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZVBB8
-        zvbb8_sample(hart, issue, ins);
+    `ifdef COVER_ZVE32F
+        zve32f_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZVBC64
-        zvbc64_sample(hart, issue, ins);
+    `ifdef COVER_ZVE32X
+        zve32x_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_ZVE64D
+        zve64d_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_ZVE64F
+        zve64f_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_ZVE64X
+        zve64x_sample(hart, issue, ins);
     `endif
     `ifdef COVER_ZVFBFMIN
         zvfbfmin_sample(hart, issue, ins);
@@ -508,20 +358,14 @@
     `ifdef COVER_ZVFBFWMA
         zvfbfwma_sample(hart, issue, ins);
     `endif
+    `ifdef COVER_ZVFH
+        zvfh_sample(hart, issue, ins);
+    `endif
     `ifdef COVER_ZVFHMIN
         zvfhmin_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZVKB16
-        zvkb16_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_ZVKB32
-        zvkb32_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_ZVKB64
-        zvkb64_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_ZVKB8
-        zvkb8_sample(hart, issue, ins);
+    `ifdef COVER_ZVKB
+        zvkb_sample(hart, issue, ins);
     `endif
     `ifdef COVER_ZVKG
         zvkg_sample(hart, issue, ins);
@@ -532,11 +376,8 @@
     `ifdef COVER_ZVKNHA
         zvknha_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_ZVKNHB32
-        zvknhb32_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_ZVKNHB64
-        zvknhb64_sample(hart, issue, ins);
+    `ifdef COVER_ZVKNHB
+        zvknhb_sample(hart, issue, ins);
     `endif
     `ifdef COVER_ZVKSED
         zvksed_sample(hart, issue, ins);

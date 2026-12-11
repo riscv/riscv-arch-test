@@ -18,19 +18,17 @@ EXCLUDE_EXTENSIONS ?=
 CERTIFICATE ?=
 ENABLE_EXPERIMENTAL_EXTENSIONS ?=
 
-# DEBUG, FAST, VERBOSE, and CLEAN_INTERMEDIATES are runtime options for controlling build output. DEBUG is mutually exclusive with FAST and CLEAN_INTERMEDIATES.
+# DEBUG, VERBOSE, and CLEAN_INTERMEDIATES are runtime options for controlling build output. DEBUG is mutually exclusive with CLEAN_INTERMEDIATES.
 # Set to True to enable, or leave blank to disable.
-# DEBUG enables debug output (signature objdump, trace files, and trap report). This will slow down ELF generation significantly.
-# FAST disables objdump generation for faster builds. This speeds up ELF generation significantly, but makes debugging mismatches harder.
+# DEBUG enables debug output (ELF objdumps, trace files, and trap report). This will slow down ELF generation significantly.
 # VERBOSE implies DEBUG, serializes all commands (JOBS=1), and prints each command as it is issued.
-# CLEAN_INTERMEDIATES deletes each config's intermediate build/ dir after a successful build to save disk space (only final ELFs/objdumps are kept).
+# CLEAN_INTERMEDIATES deletes each config's intermediate build/ dir after a successful build to save disk space (only final ELFs are kept).
 DEBUG       ?=
-FAST        ?=
 VERBOSE     ?=
 CLEAN_INTERMEDIATES ?=
 
 # COVERAGE_SIMULATOR is only used when collecting coverage (make coverage)
-COVERAGE_SIMULATOR ?= questa # Coverage simulator backend: questa or vcs
+COVERAGE_SIMULATOR ?= questa # Coverage simulator backend: questa, vcs, or verilator
 
 # WORKDIR is where all of the generated files are created
 WORKDIR     ?= work
@@ -79,6 +77,9 @@ TESTPLANS_DIR := testplans
 TESTPLANS := $(wildcard $(TESTPLANS_DIR)/*.csv $(TESTPLANS_DIR)/**/*.csv)
 
 STAMP_DIR := $(WORKDIR)/stamps
+# Generator stamps are per extension filter, so a change to the filter reruns the generators.
+# A digest keeps the name short for long filter lists.
+FILTER_STAMP_SUFFIX := $(if $(EXTENSIONS)$(EXCLUDE_EXTENSIONS),-$(shell printf '$(EXTENSIONS)|$(EXCLUDE_EXTENSIONS)' | cksum | tr ' ' '-'))
 $(STAMP_DIR):
 	@mkdir -p $@
 
@@ -87,8 +88,13 @@ $(STAMP_DIR):
 ########## Installation Check ##########
 # Tool management — prefer mise, then uv, then an activated venv with the
 # CLIs already installed. uv/mise always wins over VIRTUAL_ENV.
-MISE := $(shell command -v mise 2> /dev/null)
-UV   := $(shell command -v uv 2> /dev/null)
+# Set MISE or UV (an empty value disables that tool) in the environment or on the command line to override detection.
+ifeq ($(origin MISE),undefined)
+  MISE := $(shell command -v mise 2> /dev/null)
+endif
+ifeq ($(origin UV),undefined)
+  UV := $(shell command -v uv 2> /dev/null)
+endif
 
 ifneq ($(MISE),)
   UV_RUN := $(MISE) exec -- uv run
@@ -153,15 +159,14 @@ help:
 	  'ENABLE_EXPERIMENTAL_EXTENSIONS' 'Enable tests for unratified extensions' \
 	  'JOBS'                'Parallel build jobs (0 = auto, also honors -j)' \
 	  'DEBUG'               'Emit objdump/trace/trap reports (slower)' \
-	  'FAST'                'Skip objdump for faster ELF builds' \
 	  'CLEAN_INTERMEDIATES' 'Delete intermediate build/ dirs after build (saves disk)' \
 	  'VERBOSE'             'Implies DEBUG, JOBS=1, prints each command' \
-	  'COVERAGE_SIMULATOR'  'questa or vcs (used with make coverage)'
+	  'COVERAGE_SIMULATOR'  'questa, vcs, or verilator (used with make coverage)'
 	@printf '\n\033[1mExamples:\033[0m\n'
 	@printf '  make CONFIG_FILES=config/spike/spike-rv64-max/test_config.yaml  # build ELFs for one config\n'
 	@printf '  make spike-rv64-max                  # build & run a single config\n'
 	@printf '  make tests EXTENSIONS=I,M            # generate just I and M tests\n'
-	@printf '  make EXCLUDE_EXTENSIONS=ExceptionsSm # skip an extension\n'
+	@printf '  make EXCLUDE_EXTENSIONS=Exceptions_Sm # skip an extension\n'
 	@printf '  make CERTIFICATE=RVA23               # build RVA23 tests only\n'
 	@printf '  make coverage                        # coverage build\n'
 
@@ -187,7 +192,6 @@ elfs: check-config-files tests
 		$(if $(EXCLUDE_EXTENSIONS),--exclude $(EXCLUDE_EXTENSIONS)) \
 		$(if $(ENABLE_EXPERIMENTAL_EXTENSIONS),--enable-experimental-extensions) \
 		$(if $(DEBUG),--debug) \
-		$(if $(FAST),--fast) \
 		$(if $(CLEAN_INTERMEDIATES),--clean-intermediates) \
 		$(if $(VERBOSE),--verbose) \
 		$(if $(COVERAGE),--coverage) \
@@ -204,14 +208,14 @@ clean:
 
 ########## Test generation ##########
 .PHONY: covergroupgen
-covergroupgen: $(STAMP_DIR)/covergroupgen.stamp
-$(STAMP_DIR)/covergroupgen.stamp: $(COVERGROUPGEN_DEPS) $(TESTPLANS) Makefile | $(STAMP_DIR)
+covergroupgen: $(STAMP_DIR)/covergroupgen$(FILTER_STAMP_SUFFIX).stamp
+$(STAMP_DIR)/covergroupgen$(FILTER_STAMP_SUFFIX).stamp: $(COVERGROUPGEN_DEPS) $(TESTPLANS) Makefile | $(STAMP_DIR)
 	@$(UV_RUN) covergroupgen testplans $(if $(EXTENSIONS),--extensions $(EXTENSIONS)) $(if $(EXCLUDE_EXTENSIONS),--exclude $(EXCLUDE_EXTENSIONS))
 	@touch $@
 
 .PHONY: testgen
-testgen: $(STAMP_DIR)/testgen.stamp
-$(STAMP_DIR)/testgen.stamp: $(TESTGEN_DEPS) $(TESTPLANS) Makefile | $(STAMP_DIR)
+testgen: $(STAMP_DIR)/testgen$(FILTER_STAMP_SUFFIX).stamp
+$(STAMP_DIR)/testgen$(FILTER_STAMP_SUFFIX).stamp: $(TESTGEN_DEPS) $(TESTPLANS) Makefile | $(STAMP_DIR)
 	@$(UV_RUN) testgen testplans -o tests --jobs $(JOBS) $(if $(EXTENSIONS),--extensions $(EXTENSIONS)) $(if $(EXCLUDE_EXTENSIONS),--exclude $(EXCLUDE_EXTENSIONS))
 	@touch $@
 
@@ -251,7 +255,7 @@ regression: clean
 	CONFIG_FILES="$(patsubst %/run_cmd.txt,%/test_config.yaml,$(RUN_CMD_FILES))" \
 	$(MAKE) elfs || exit_code=1; \
 	$(foreach f,$(RUN_CMD_FILES),\
-	  ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$$(cat $(f))" $(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(f)))/elfs || exit_code=1; ) \
+	  $(UV_RUN) ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$$(cat $(f))" $(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(f)))/elfs || exit_code=1; ) \
 	exit $$exit_code
 
 
@@ -275,13 +279,6 @@ $(foreach f,$(RUN_CMD_FILES),\
   $(foreach d,$(filter-out config,$(subst /, ,$(patsubst %/run_cmd.txt,%,$(f)))),\
     $(eval _TARGETS_$(d) += $(f))))
 
-# Keep spike-reference comparison configs available as explicit targets, but
-# exclude them from the aggregate `make whisper` target.
-WHISPER_RUN_TARGET_EXCLUDES := \
-  config/whisper/whisper-rv32-max-spike-ref/run_cmd.txt \
-  config/whisper/whisper-rv64-max-spike-ref/run_cmd.txt
-_TARGETS_whisper := $(filter-out $(WHISPER_RUN_TARGET_EXCLUDES),$(_TARGETS_whisper))
-
 # Collect all unique target names
 ALL_RUN_TARGETS := $(sort $(foreach f,$(RUN_CMD_FILES),\
   $(filter-out config,$(subst /, ,$(patsubst %/run_cmd.txt,%,$(f))))))
@@ -295,7 +292,7 @@ $(1): tests
 	$$(MAKE) elfs
 	@exit_code=0; \
 	$(foreach f,$(_TARGETS_$(1)),\
-	  ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$$$$(cat $(f))" $$(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(f)))/elfs || exit_code=1; ) \
+	  $(UV_RUN) ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$$$$(cat $(f))" $$(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(f)))/elfs || exit_code=1; ) \
 	exit $$$$exit_code
 endef
 

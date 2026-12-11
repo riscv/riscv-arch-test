@@ -31,15 +31,15 @@ out-of-order application-class core. The configuration runs the `smart_run/` SoC
 .github/scripts/install-c910.sh ~/c910-install
 export PATH=~/c910-install/bin:$PATH
 export C910_SNAPSHOT=~/c910-install/openc910/smart_run/work
-EXCLUDE_EXTENSIONS=Sv make c910-openc910
+EXCLUDE_EXTENSIONS=Sv_sv39_VA_all_zeros make c910-openc910
 ```
 
-The install script checks out the pinned commit and installs `run-c910.sh`. `Sv` is excluded
+The install script checks out the pinned commit and installs `run-c910.sh`. `Sv_sv39_VA_all_zeros` is excluded
 because the reference model cannot run `Sv_sv39_VA_all_zeros_Smode`, which maps VA 0 over the
 test image; `ci.yaml` lists the other suites that fail.
 
 The model runs at 1,000 to 2,000 cycles per second. The CSR tests in `S`, `U` and
-`ExceptionsZaamo` take about 280,000 cycles, so on a busy host they can exceed the 300 s limit
+`Exceptions_Zaamo` take about 280,000 cycles, so on a busy host they can exceed the 300 s limit
 that `run_tests.py` sets for each test.
 
 ## Platform
@@ -47,7 +47,7 @@ that `run_tests.py` sets for each test.
 - RAM is a 32 MB AXI SRAM at `0x0000_0000`, and hart 0 resets to address 0, so tests link there.
 - The testbench prints stores to `0x01FF_FFF0` and ends the simulation on a store to
   `0x01FF_FFE0` (pass) or `0x01FF_FFD0` (fail).
-- The CLINT at `0xB400_0000` has no `mtime` register and is beyond the reach of `la`, so
-  `RVMODEL_MTIME_ADDRESS`, `RVMODEL_MTIMECMP_ADDRESS` and `RVMODEL_MSIP_ADDRESS` are undefined.
+- The CLINT at `0xB400_0000` has no `mtime` register, so `RVMODEL_MTIME_ADDRESS` and
+  `RVMODEL_MTIMECMP_ADDRESS` are undefined. `RVMODEL_MSIP_ADDRESS` is the CLINT's `msip`.
 - `RVMODEL_BOOT` clears `mxstatus.THEADISAEE` and `mxstatus.MAEE`, which reset to 1, and enables
   the caches and branch prediction.

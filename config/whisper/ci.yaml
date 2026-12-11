@@ -2,16 +2,24 @@
 # Jordan Carlin jcarlin@hmc.edu April 2026
 # CI configuration for Whisper simulator
 
-# SsstrictSm_CSR: Sail 0.16 lacks Smaia and Smrnmi, whose CSRs Whisper implements
-# Smstateen: the -mu configs pass. On the max configs Whisper implements Sscsrind and Ssaia, so
-#   mstateen0.CSRIND, AIA and IMSIC are writable, but Sail does not model those extensions
-#   (https://github.com/riscv/sail-riscv/issues/1134, https://github.com/riscv/sail-riscv/pull/1874).
-# SsstrictS_CSR: Sail traps on siselect/stopi accesses that Whisper permits with mstateen0 enabled.
 ci_enabled: true
-exclude_extensions: "SsstrictSm_CSR,SsstrictS_CSR,Smstateen"
-exclude_configs:
-  - whisper-rv32-max-spike-ref
-  - whisper-rv64-max-spike-ref
+exclude_extensions:
+  # Sail lacks Ssaia, so expects illegal instead of virtual instruction for its CSRs from VU-mode.
+  - H_vucsr
+  # RV32: Whisper does not enable scountinhibit when menvcfgh.CDE is set, so VS-mode accesses raise
+  # illegal instead of virtual instruction (https://github.com/tenstorrent/whisper/issues/242).
+  - H_vscsr_ro
+  # Max configs: Whisper implements tcontrol while using mstatus.MIE/SIE for breakpoint
+  # reentrancy, which Sail cannot model (it has tcontrol only with Use_tcontrol,
+  # https://github.com/riscv/sail-riscv/issues/2039), so the reference traps on the tcontrol accesses.
+  - Sdtrig_Sm_csr_access_common
+  - Sdtrig_Sm_csr_access_global
+  - Sdtrig_Sm_tcontrol
+  - Sdtrig_S_csr_access_global
+  # Sail lacks the AIA CSRs, so it traps on accesses that Whisper permits with mstateen0 enabled:
+  # siselect/stopi from S-mode, and stopi (vstopi) and, on RV32, sieh and siph from VS-mode.
+  - Ssstrict_S_CSR
+  - Ssstrict_H_vs_CSR
 install_script: ".github/scripts/install-whisper.sh"
 apt_packages: "libboost-program-options-dev"
 shards: 2

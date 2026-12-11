@@ -4,10 +4,10 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 // This header is included AFTER rvmodel_macros.h for signature ELF builds
-// (non-selfcheck). It overrides DUT-specific macros with Sail-compatible
-// implementations for IO, termination, and interrupts. Macros that should
-// always come from the DUT (e.g. RVMODEL_ACCESS_FAULT_ADDRESS) are NOT
-// redefined here.
+// and coverage ELF builds (RVTEST_SAIL_MACROS). It overrides DUT-specific
+// macros with Sail-compatible implementations for IO, termination, and interrupts.
+// Macros that should always come from the DUT (e.g. RVMODEL_ACCESS_FAULT_ADDRESS_*)
+// are NOT redefined here.
 
 #ifndef _SAIL_MACROS_H
 #define _SAIL_MACROS_H
@@ -20,10 +20,16 @@
   #error "SAIL_SIMPLE_INTERRUPT_GENERATOR_BASE_ADDRESS is not defined, should have been passed by the ACT compilation framework."
 #endif
 
-#define SAIL_MSIP_ADDRESS (SAIL_CLINT_BASE_ADDRESS + 0x0)
-#define SAIL_MTIMECMP_ADDRESS (SAIL_CLINT_BASE_ADDRESS + 0x4000)
+#ifndef SAIL_HARTID
+  #error "SAIL_HARTID is not defined, should have been passed by the ACT compilation framework."
+#endif
+
+// Sail's CLINT has one msip (4 bytes) and one mtimecmp (8 bytes) per hart, indexed by mhartid.
+#define SAIL_MSIP_ADDRESS (SAIL_CLINT_BASE_ADDRESS + 4 * (SAIL_HARTID))
+#define SAIL_MTIMECMP_ADDRESS (SAIL_CLINT_BASE_ADDRESS + 0x4000 + 8 * (SAIL_HARTID))
 #define SAIL_MTIME_ADDRESS (SAIL_CLINT_BASE_ADDRESS + 0xBFF8)
 #define SAIL_SIG_ADDRESS (SAIL_SIMPLE_INTERRUPT_GENERATOR_BASE_ADDRESS + 0x4)
+#define SAIL_SIG_GUEST_ADDRESS (SAIL_SIMPLE_INTERRUPT_GENERATOR_BASE_ADDRESS + 0x8)
 
 // Don't use invisible trap emulation for expected result generation
 #undef RVTEST_EMULATE_TIME_CSR
@@ -164,19 +170,25 @@
 
 
 ##### Supervisor Interrupts #####
-#undef RVMODEL_SET_SEXT_INT
-#undef RVMODEL_SET_SEXT_INT_M
-#define RVMODEL_SET_SEXT_INT(_R1, _R2)        \
-  li _R1, (1 << 31) | (1 << 9);               \
-  li _R2, SAIL_SIG_ADDRESS;    \
-  sw _R1, 0(_R2)            ; /* Set SEXT interrupt */ \
+// Replaced only when the DUT defines them. A DUT without a supervisor external interrupt
+// controller raises SEI through mip.SEIP, and the reference build must do the same: software
+// SEIP and an external SEI differ in what csrrs and csrrc of mip write back.
+#if defined(RVMODEL_SET_SEXT_INT) || defined(RVMODEL_SET_SEXT_INT_M)
+  #undef RVMODEL_SET_SEXT_INT
+  #undef RVMODEL_SET_SEXT_INT_M
+  #define RVMODEL_SET_SEXT_INT(_R1, _R2)        \
+    li _R1, (1 << 31) | (1 << 9);               \
+    li _R2, SAIL_SIG_ADDRESS;    \
+    sw _R1, 0(_R2)            ; /* Set SEXT interrupt */ \
 
-#undef RVMODEL_CLR_SEXT_INT
-#undef RVMODEL_CLR_SEXT_INT_M
-#define RVMODEL_CLR_SEXT_INT(_R1, _R2)        \
-  li _R1, (1 << 9);               \
-  li _R2, SAIL_SIG_ADDRESS;    \
-  sw _R1, 0(_R2)            ; /* Clear SEXT interrupt */ \
+  #undef RVMODEL_CLR_SEXT_INT
+  #undef RVMODEL_CLR_SEXT_INT_M
+  #define RVMODEL_CLR_SEXT_INT(_R1, _R2)        \
+    li _R1, (1 << 9);               \
+    li _R2, SAIL_SIG_ADDRESS;    \
+    sw _R1, 0(_R2)            ; /* Clear SEXT interrupt */ \
+
+#endif
 
 #undef RVMODEL_SET_SSW_INT
 #undef RVMODEL_SET_SSW_INT_M
@@ -192,13 +204,35 @@
   li _R2, SAIL_SIG_ADDRESS;    \
   sw _R1, 0(_R2)            ; /* Clear SSW interrupt */ \
 
+##### Guest External Interrupts #####
+// Replaced only when the DUT defines them, so that check_defines.h still reports a DUT that has
+// GEILEN > 0 without them. The Sail config's extensions.H.geilen must match the DUT's GEILEN.
+#ifdef RVMODEL_SET_GUEST_EXT_INT
+  #undef RVMODEL_SET_GUEST_EXT_INT
+  #undef RVMODEL_SET_GUEST_EXT_INT_M
+  #define RVMODEL_SET_GUEST_EXT_INT(_GEI, _R1, _R2)        \
+    li _R1, (1 << 31);               \
+    or _R1, _R1, _GEI;               \
+    li _R2, SAIL_SIG_GUEST_ADDRESS;    \
+    sw _R1, 0(_R2)            ; /* Set hgeip bit _GEI */ \
+
+  #undef RVMODEL_CLR_GUEST_EXT_INT
+  #undef RVMODEL_CLR_GUEST_EXT_INT_M
+  #define RVMODEL_CLR_GUEST_EXT_INT(_GEI, _R1, _R2)        \
+    li _R2, SAIL_SIG_GUEST_ADDRESS;    \
+    sw _GEI, 0(_R2)            ; /* Clear hgeip bit _GEI */ \
+
+#endif
 
 
 ##### Sscofpmf #####
 # The reference build triggers Sail's own event counter instead of the DUT's.
 # The Sail model is configured to count fences.
-#undef RVMODEL_MHPMEVENT_CODE
-#define RVMODEL_MHPMEVENT_CODE(_R1, _R2) \
-  fence
+# Replaced only when the DUT defines it, so that check_defines.h still checks the Sscofpmf macros.
+#ifdef RVMODEL_MHPMEVENT_CODE
+  #undef RVMODEL_MHPMEVENT_CODE
+  #define RVMODEL_MHPMEVENT_CODE(_R1, _R2) \
+    fence
+#endif
 
 #endif // _SAIL_MACROS_H

@@ -45,33 +45,39 @@ named by the tag without the `norm:` prefix (e.g. `norm:mstatus_mie_op` is the r
 list of rule names and the coverpoints that exercise them. There should be one
 YAML for each test suite.
 
-Instead of typing this YAML from scratch, it is easier to make an outline
-from the normative rules already in the `riscv-isa-manual` repo. Make sure
-you have a current copy of `riscv-isa-manual` and have run `make` successfully in that repo
-to build `build/norm-rules.json`.
-Then invoke `generators/ctp/generate_norm_rule_coverpoint_templates.py` to
-create one yaml file per ISA manual chapter in `coverpoints/norm/yaml/chapters`.
-(You may need to edit `riscv_isa_manual_dir` in the Python file to point to
-its location in your tree). Then copy the yaml from the chapter related to the
-test suite up two levels (e.g. `cp coverpoints/norm/yaml/chapters/machine-level-isa-version-1-13.yaml coverpoints/norm/Sm.yaml`) and edit it.
+Instead of typing this YAML from scratch, start from a template made from the
+ISA manual's normative rules. Run `make -C docs/ctp norm-rules` to download the
+pinned `norm-rules.json`. Then make a template with one of these commands from
+the repository root and edit it:
 
-When you run `make` in the `ctp` directory, the YAML file is parsed to build an
-ASCIIDoc file (in `ctp/norm`) with a table of normative rule names, definitions, and associated coverpoints. Include this file in the CTP with
-`include::norm/Sm_norm_rules.adoc[]`
+```bash
+# Every rule of one ISA manual chapter, with empty coverpoint lists
+uv run ctpgen chapter-template "Atomic Instructions" coverpoints/norm/A.yaml
+# The <instr>_op rule of each instruction in a CSV test plan, mapped to its coverpoints
+uv run ctpgen testplan-template testplans/Zbb.csv coverpoints/norm/Zbb.yaml
+```
 
-Every rule name must be a tag in the ISA manual snapshot's `norm-rules.json`, or
-the CTP build fails. A suite whose rules are not yet tagged in the ISA manual
-says where the tags are pending with a top-level key, such as
+When you run `make` in the `docs/ctp` directory, each YAML file becomes an
+AsciiDoc table of normative rule names, rule text, and coverpoints. Include it
+in the CTP with `include::norm/Sm_norm_rules.adoc[]`.
+
+The CTP uses the `norm-rules.json` of one ISA manual release, set by
+`NORM_RULES_RELEASE` in `docs/ctp/Makefile`.
+
+Every rule name must be in `norm-rules.json`, or the CTP build fails. A suite
+whose rules are not yet tagged in the ISA manual says where the tags are
+pending with a top-level key, such as
 `untagged_upstream: riscv/riscv-isa-manual#3416`. Its unknown names are then
-warnings instead of errors. Remove the key once the tags reach the snapshot.
+warnings instead of errors. The build fails when all of the suite's rules are
+in `norm-rules.json` and the key is still there, so remove the key then.
 
 ### Parameter Lists
 
 Similar YAML files in coverpoints/param are used to make a list of the UDB parameters that apply to a test suite. Each parameter has a name (corresponding to the UDB), coverpoint (one or more coverpoints that it affects), and effect (string summarizing what it does, such as coverpoint only applying to certain parameter values, or result depending on the parameter value).
 
-The `generate_param_table.py` script turns these into .adoc files in ctp/src/param listing the parameter name, description (from UDB), coverpoints it applies to, and effect on the coverpoints. If there is a yaml for normative rules but not for parameters, the parameter adoc just indicates no parameters. The script also makes a summary.adoc table listing all of the UDB parameters used anywhere in the test plan, and UDB parameters not yet mentioned in the test plan.
+`ctpgen docs` turns these into .adoc files listing the parameter name, description (from UDB), coverpoints it applies to, and effect on the coverpoints. If there is a yaml for normative rules but not for parameters, the parameter adoc just indicates no parameters. It also makes a summary.adoc table listing all of the UDB parameters used anywhere in the test plan, and UDB parameters not yet mentioned in the test plan.
 
-This script is also run automatically when making the CTP. Hence, all the developer must do is create YAML files in `coverpoints/param` for test suites with parameters.
+`make` in `docs/ctp` runs it. Hence, all the developer must do is create YAML files in `coverpoints/param` for test suites with parameters.
 
 ## Test Hierarchy
 
@@ -596,7 +602,7 @@ Each tab should have the following columns:
 
 ### Adding New Privileged Coverpoints
 
-There should be one coverage file for each tab of a testplan spreadsheet. Create `coverpoints/priv/<suite>_coverage.svh` and `coverpoints/priv/<suite>_coverage_init.svh`. Look at `ExceptionsZc_coverage.svh` and `ExceptionsZc_coverage_init.svh` for reference. Use the same idioms; don't get creative. Names should exactly match, subject to capitalization restrictions.
+There should be one coverage file for each tab of a testplan spreadsheet. Create `coverpoints/priv/<suite>_coverage.svh` and `coverpoints/priv/<suite>_coverage_init.svh`. Look at `Exceptions_coverage.svh` and `Exceptions_coverage_init.svh` for reference. Use the same idioms; don't get creative. Names should exactly match, subject to capitalization restrictions.
 
 Write SystemVerilog coverpoints. Complex coverpoints are normally a cross-product of simpler coverpoints.
 
@@ -649,24 +655,16 @@ An alternate idiom is to specify bitfields directly. For example, this is necess
 
 #### CSR Values
 
-The preferred idiom to check the value of a CSR bitfield is to use the `get_csr_val` function, specifying the CSR name and bitfield (`mstatus` and `tsr`). `` `SAMPLE_BEFORE `` means to get the value before the instruction retires, while `` `SAMPLE_AFTER `` means to get the value after the instruction retires. The CSR names and fields match the ISA manual, and are listed in `framework/src/act/fcov/coverage/RISCV_coverage_csr.svh`.
+The preferred idiom to check the value of a CSR bitfield is to use the `get_csr_field` function, specifying the CSR address and bitfield (`CSR_MSTATUS` and `tsr`). The `CSR_*` addresses come from the generated decode package. `` `SAMPLE_BEFORE `` means to get the value before the instruction retires, while `` `SAMPLE_AFTER `` means to get the value after the instruction retires. The field names match the ISA manual, and are listed in `framework/src/act/fcov/coverage/RISCV_coverage_csr.svh`.
 
 ```SystemVerilog
-    old_mstatus_tsr: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "mstatus", "tsr")[0] {
+    old_mstatus_tsr: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "tsr")[0] {
     }
 ```
 
-`get_csr_val` returns an XLEN bit vector with the relevant value in the least significant bits. If you are planning to use implicit bins, make sure to extract the relevant bits so that it doesn't try to fill in bins for all XLEN bits.
+`get_csr_field` returns an XLEN bit vector with the relevant value in the least significant bits. If you are planning to use implicit bins, make sure to extract the relevant bits so that it doesn't try to fill in bins for all XLEN bits.
 
-CSRs with no bitfields can be accessed by passing the CSR name again as the field name.
-
-An alternate idiom is to refer to the RVVI structure, which holds the value of the CSR before (`ins.prev`) or after (`ins.current`) the instruction.
-
-```SystemVerilog
-    mtvec_stvec_ne: coverpoint {ins.current.csr[CSR_MTVEC] != ins.current.csr[CSR_STVEC]} {
-        bins notequal = {1};
-    }
-```
+Use `get_csr_val` with only the CSR address to read the whole CSR, such as `get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MEPC)`.
 
 #### Cross-Products
 
@@ -677,13 +675,17 @@ The coverpoints given in the spreadsheet are usually cross-products of simpler c
     adr_LSBs: coverpoint {ins.current.rs1_val + ins.current.imm}[2:0]  {
         // auto fills 000 through 111
     }
-    illegal_address: coverpoint ins.current.imm + ins.current.rs1_val {
-        bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS};
-    }
-
     cp_store_address_misaligned:             cross storeops, adr_LSBs;
-    cp_store_access_fault:                   cross storeops, illegal_address;
+
+    `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
+        illegal_address: coverpoint ins.current.imm + ins.current.rs1_val {
+            bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_STORE};
+        }
+        cp_store_access_fault:               cross storeops, illegal_address;
+    `endif
 ```
+
+Access-fault tests and coverpoints use the `RVMODEL_ACCESS_FAULT_ADDRESS_<TYPE>` macro for their type of access: `LOAD`, `STORE`, `FETCH`, `AMO` or `LRSC`. Do not use `RVMODEL_ACCESS_FAULT_ADDRESS` directly. Put each access type in its own `#ifdef` or `` `ifdef `` block, so a DUT that does not define one type still runs the others. A cross must not combine two access types; split it into one cross for each type. A DUT can give precise access faults for some access types and not for others. The privileged specification permits imprecise bus-error reporting instead of precise access faults (`norm:pma_imprecise_ok`). A DUT defines only the macros for types with precise access faults. See the `RVMODEL_ACCESS_FAULT_ADDRESS` notes in the CTP abstraction chapter.
 
 #### Extending RVVI
 
@@ -719,8 +721,8 @@ def make_sm(test_data: TestData) -> list[TestChunk]:
     """Generate tests for Sm machine-mode testsuite."""
     test_chunks: list[TestChunk] = []
     tc = test_data.begin_test_chunk()
-    tc.code.extend(_generate_mcause_tests(test_data))
-    tc.code.extend(_generate_mstatus_sd_tests(test_data))
+    tc.code.extend(xcause_write_tests(test_data, "mcause", "Sm_mcause_cg"))
+    tc.code.extend(xstatus_sd_tests(test_data, "mstatus", "Sm_mstatus_cg", "cp_mstatus_sd_write"))
     tc.code.extend(_generate_priv_inst_tests(test_data))
     tc.code.extend(_generate_mret_tests(test_data))
     tc.code.extend(_generate_sret_tests(test_data))
@@ -736,7 +738,7 @@ There are a few important gotchas to keep in mind when writing privileged tests:
 
 - There should be no loops in the assembly code. Loops make debugging difficult and prevent testcases from being uniquely associated with debug strings. Instead, use loops in the Python generator to emit repetitive assembly.
 
-For examples of how to write the individual coverpoint helper functions for privileged test generators, review [`Sm.py`](../generators/testgen/src/testgen/priv/extensions/Sm.py) and [`ExceptionsZc.py`](../generators/testgen/src/testgen/priv/extensions/ExceptionsZc.py). Here are a few additional notes that apply to all privileged test helper functions:
+For examples of how to write the individual coverpoint helper functions for privileged test generators, review [`Sm.py`](../generators/testgen/src/testgen/priv/extensions/Sm.py) and [`ExceptionsZc.py`](../generators/testgen/src/testgen/priv/extensions/exceptions/ExceptionsZc.py). Here are a few additional notes that apply to all privileged test helper functions:
 
 - Do not hardcode register numbers. Instead use the register allocator described above for unprivileged coverpoints (`test_data.int_regs.get_registers(3)`, etc.).
 - Begin each coverpoint with a call to `comment_banner(coverpoint, "comments")` to add a descriptive marker to the generated test.
@@ -764,17 +766,19 @@ A suite can also hold tests that need an extension beyond the suite's own, such 
 
 ## Debugging Coverage
 
-After writing initial drafts of coverpoints and tests, run them with `make coverage EXTENSIONS=ExceptionsZc`. Omit the `--jobs` flag so they run in order and it is easier to localize which one failed. By giving the name of the test suite (e.g. ExceptionsZc), you only run the new suite of interest, saving runtime.
+After writing initial drafts of coverpoints and tests, run them with `make coverage EXTENSIONS=Exceptions`. Set `JOBS=1` so they run in order and it is easier to localize which one failed. By giving the name of the test suite (e.g. Exceptions), you only run the new suite of interest, saving runtime.
+
+Set `COVERAGE_SIMULATOR` to `questa` (the default), `vcs`, or `verilator` to choose the coverage simulator, for example `COVERAGE_SIMULATOR=verilator make coverage EXTENSIONS=Exceptions`.
 
 You can expect syntax errors in the tests that are easy to locate based on the compiler messages.
 
-Once those are resolved, you may have bugs that cause an infinite loop. If the test is taking a long time to run, halt it. Look at the log file in (e.g.) `work/sail-rv64-max/build/priv/ExceptionsZc/ExceptionsZc.sig.trace`. Scroll through until you find the misbehavior that put the system into an infinite loop.
+Once those are resolved, you may have bugs that cause an infinite loop. If the test is taking a long time to run, halt it. Look at the log file in (e.g.) `work/sail-rv64-max/build/priv/Exceptions/Exceptions_Zc-00.sig.trace`. Scroll through until you find the misbehavior that put the system into an infinite loop.
 
-You can expect syntax errors in the coverpoints that are easy to locate based on the filename and line number reported by the HDL simulator. Look in `work/sail-rv64-max/coverage/priv/ExceptionsZc/ExceptionsZc.ucdb.log` for messages.
+You can expect syntax errors in the coverpoints that are easy to locate based on the filename and line number reported by the HDL simulator. Look in `work/sail-rv64-max/coverage/priv/Exceptions/Exceptions.ucdb.log` for messages.
 
 Once these are resolved, look in a coverage report directory such as `work/sail-rv64-max/reports/_overall_summary.txt`. Expect to have less than 100% coverage on the new coverpoints on the first try. Look in the same directory at `<suite>_report.txt` and `<suite>_uncovered.txt` for details about the coverpoint bins being hit and missed.
 
-Diagnosing missing coverage can be difficult. The bug could be in the coverpoint or the tests. It is helpful to add a statement to display RVVI signals relevant to the coverpoint after each instruction executes, so you can compare them against expectation and localize the problem. In (e.g.) the `exceptionszc_sample` function of `coverpoints/priv/ExceptionsZc_coverage.svh`, add a statement like:
+Diagnosing missing coverage can be difficult. The bug could be in the coverpoint or the tests. It is helpful to add a statement to display RVVI signals relevant to the coverpoint after each instruction executes, so you can compare them against expectation and localize the problem. In (e.g.) the `exceptions_sample` function of `coverpoints/priv/Exceptions_coverage.svh`, add a statement like:
 
 ```SystemVerilog
 $display("mode: %b, medel: %b, funct3: %b, rs1_1_0: %b, pc_1: %b, offset: %b ",
@@ -786,7 +790,7 @@ $display("mode: %b, medel: %b, funct3: %b, rs1_1_0: %b, pc_1: %b, offset: %b ",
      ins.current.imm[1:0]);
 ```
 
-Then look in the `work/sail-rv64-max/coverage/priv/ExceptionsZc/ExceptionsZc.ucdb.log` file to see how these RVVI signals change after each instruction. Find the instruction that should have hit a bin, and see which coverpoint input(s) aren't taking on the necessary values. It is often useful to compare the `*.ucdb.log` file with the `*.trace` file in `work/sail-rv64-max/coverage/priv/ExceptionsZc`.
+Then look in the `work/sail-rv64-max/coverage/priv/Exceptions/Exceptions.ucdb.log` file to see how these RVVI signals change after each instruction. Find the instruction that should have hit a bin, and see which coverpoint input(s) aren't taking on the necessary values. It is often useful to compare the `*.ucdb.log` file with the `*.trace` file in `work/sail-rv64-max/coverage/priv/Exceptions`.
 
 ## Adding a New Simulator or DUT Config
 
@@ -837,7 +841,10 @@ To run a simulator's configs in GitHub Actions CI, create a `ci.yaml` file in th
 
 ```yaml
 ci_enabled: true # Set false to skip in CI
-exclude_extensions: "Ext1,Ext2" # Extensions to skip (optional)
+exclude_extensions: # Extensions to skip (optional), one per line
+  # Why Ext1 fails, with a link to the bug report
+  - Ext1
+  - Ext2
 apt_packages: "libfoo libbar" # apt packages needed at runtime (optional)
 install_script: ".github/scripts/install-<sim>.sh" # Build script, skipped on cache hit (optional)
 setup_script: ".github/scripts/setup-<sim>.sh" # Setup script, always run before running tests
@@ -846,7 +853,7 @@ setup_script: ".github/scripts/setup-<sim>.sh" # Setup script, always run before
 Field details:
 
 - **`ci_enabled`**: Controls whether configs under this group appear in the CI matrix. Defaults to `true` if omitted.
-- **`exclude_extensions`**: Comma-separated list of extensions to exclude when running this simulator's tests in CI. Use for known failures with the simulator so CI passes until bugs are resolved upstream. An entry can also name a group of tests within a suite: it excludes every test whose file name starts with the entry followed by `_` or `-`, so `Sm_mcsr_walk` excludes `Sm_mcsr_walk-00.S` through `Sm_mcsr_walk-11.S` and `I-add` excludes `I-add-00.S`. An entry ending in `-` matches only that group, not longer groups that extend its name: `S_scsr-` excludes `S_scsr-00.S` but not `S_scsr_addr-00.S`, and `S-` excludes the unnamed group `S-00.S` but not `S_F-00.S`. Exclude only the groups that fail, so the rest of the suite still runs.
+- **`exclude_extensions`**: YAML list of extensions to exclude when running this simulator's tests in CI, one per line, with a comment just above each entry (or group of entries) saying why it fails and linking the bug report. Use for known failures with the simulator so CI passes until bugs are resolved upstream. One entry per line keeps PRs that add or remove different exclusions from conflicting. `.github/scripts/ci_config.py --exclusions config/<sim>/ci.yaml` prints the list as the comma-separated string that `EXCLUDE_EXTENSIONS` takes, e.g. `make EXCLUDE_EXTENSIONS="$(.github/scripts/ci_config.py --exclusions config/qemu/ci.yaml)" qemu`. An entry can also name a group of tests within a suite: it excludes every test whose file name starts with the entry followed by `_` or `-`, so `Sm_mcsr_walk` excludes `Sm_mcsr_walk-00.S` through `Sm_mcsr_walk-11.S` and `I-add` excludes `I-add-00.S`. An entry ending in `-` matches only that group, not longer groups that extend its name: `S_scsr-` excludes `S_scsr-00.S` but not `S_scsr_addr-00.S`, and `S-` excludes the unnamed group `S-00.S` but not `S_F-00.S`. Exclude only the groups that fail, so the rest of the suite still runs.
 - **`apt_packages`**: Space-separated list of apt packages required to run the simulator. These are installed unconditionally (even on cache hit).
 - **`install_script`**: Path to a shell script that builds and installs the simulator. Receives the install directory as its first argument. The built simulator is cached — the script only runs on cache miss. The cache key is derived from the script's content hash, so updating the script (e.g., bumping a version) automatically invalidates the cache.
 - **`setup_script`**: Path to a shell script that sets up the simulator environment. This script is always run before running tests.

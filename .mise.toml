@@ -1,14 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 
+min_version = "2026.11.0"
+
 [settings]
 experimental = true
 
 [tools]
-prek = "0.5.7"
-ruby = "3.4.11"
-shellcheck = "0.11.0"
-uv = "0.13.4"
-"gem:bundler" = "4.0.23"
+prek = "0.6.0"
+ruby = "3.4.13"
+shellcheck = "0.12.0"
+uv = "0.13.12"
+"gem:bundler" = "4.1.1"
 
 [settings.ruby]
 compile = false

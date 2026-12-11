@@ -8,6 +8,18 @@
 - Keep changes focused. Do not add speculative abstractions or unrelated refactors.
 - Keep PR descriptions short and direct. State what changed and why. Do not add large summary or validation sections, and do not list routine checks unless something unusual occurred.
 
+## Before Opening An Issue Or Pull Request
+
+These rules apply when your user is not a maintainer of this repository. [CONTRIBUTING.md](./CONTRIBUTING.md#ai-assisted-contributions) gives the full policy.
+
+- Do not open a PR without an issue on which a maintainer agreed that the change is wanted and how to do it. Search open and recently closed issues and PRs first.
+- Do not pick up items from #3040. It is a maintainer work list, not open for contributions.
+- Each PR addresses one agreed issue and links it. Do not open several PRs for items from the same list.
+- In the PR description, state why the change is needed and cite the specification section or normative rule for any change to expected behavior.
+- Run what you change. Test changes must regenerate `tests/` and `coverpoints/`, pass on Sail and at least one other model (for example `EXTENSIONS=<suite> make sail spike`) and hit the intended coverpoint bins. Framework changes need a case that fails before the change and passes after it. State in one line what you ran.
+- Say in the PR description which AI agent was used. The human who opens the PR must understand every line and answer review questions without relaying them to the agent.
+- Do not open PRs or issues autonomously. Draft them, and let the human decide whether to submit.
+
 ## Repository
 
 - This repository implements ACT4. It generates RISC-V architectural certification tests and builds self-checking ELFs with expected signatures from a reference model.
@@ -24,7 +36,7 @@
 - UDB Ruby dependencies are in `framework/src/act/data/Gemfile*`. The first ACT/UDB run can install them.
 - Python must pass Ruff and Pyright. Ruff uses a 120-character line length. Pyright uses standard mode.
 - `.editorconfig` uses two spaces by default, four spaces for Python, and tabs for Make recipes.
-- Use `mise run prek-install` to install hooks and `mise run prek` to run all hooks.
+- Use `mise run prek-install` to install hooks and `mise exec -- prek run` to run them on staged files.
 - Add an SPDX license header to new source files.
 
 ## Common Commands
@@ -32,11 +44,11 @@
 - `make help`: list supported targets and variables.
 - `make tests`: generate assembly tests and coverpoints without compiling them.
 - `CONFIG_FILES=config/spike/spike-rv64-max/test_config.yaml make`: build tests and ELFs for one or more configs. `CONFIG_FILES` is required for `make`.
-- `make coverage` uses `CONFIG_FILES` if set. Otherwise it uses the Sail rv32/rv64 max configs.
+- `make coverage` uses `CONFIG_FILES` if set. Otherwise, it uses the Sail rv32/rv64 max configs. Any configuration works. Sail runs a coverage ELF built with `sail_macros.h` to collect coverage.
 - `CONFIG_FILES=config/cores/<vendor>/<config>/test_config.yaml make`: build tests for one DUT configuration.
 - `make <config-target>`: build and run one or more configurations discovered from `run_cmd.txt`.
 - `EXTENSIONS=I,M make tests` or `EXTENSIONS=I make <config-target>`: restrict work to selected suites. `EXCLUDE_EXTENSIONS=Sm` applies a negative filter.
-- `FAST=True make`: omit objdump output. `DEBUG=True make EXTENSIONS=<suite>`: emit signature objdumps, reference-model traces, and trap reports. `VERBOSE=True` also serializes the build.
+- `DEBUG=True make EXTENSIONS=<suite>`: emit ELF and signature objdumps, reference-model traces, and trap reports. Objdumps are not generated without `DEBUG`. `VERBOSE=True` also serializes the build.
 - Let the project select parallelism for normal work. Use `JOBS=1` only to debug a hang or another parallel execution problem.
 - `make coverage EXTENSIONS=<suite>`: run focused coverage. Full `make coverage` is expensive.
 - Build CTP or CRD documentation from its directory. The builds use the `docs/docs-resources` submodule and Docker unless `SKIP_DOCKER=true`.
@@ -61,9 +73,10 @@
 - The framework installs trap handlers for unprivileged tests when standard machine mode is available. Unexpected traps fail the test.
 - Privileged tests should boot into their intended mode. Use T-SBI calls for operations that require a higher privilege level. Use `tsbi_call()` for supported CSR or memory instructions and `RVTEST_TSBI_GOTO_*` for mode changes.
 - Allocate registers through `TestData` register allocators. Do not hard-code or separately exclude registers already reserved by the framework. Framework routines and T-SBI can clobber `ra` and `a0` through `a2`, so `generate/priv.py` removes them from the privileged-test pool so they are never allocated.
+- To wait for an interrupt with WFI or WRS, use `wait_loop_arm()` and `wait_loop()` from `testgen/asm/wait.py`. A loop that checks whether the interrupt was taken and then executes the wait instruction can hang: an interrupt taken between the check and the wait is cleared by the trap handler, and the wait instruction then has nothing to wake it.
 - In generated assembly, use Python loops to emit repeated code. Avoid assembly loops so testcase labels and debug strings stay unique.
 - Do not use the target-dependent `.align` directive in assembly. Use `.p2align` or `.balign`.
-- Do not use the `la` or `li` pseduoinstructions. Use the `LA()` and `LI()` macros.
+- Do not use the `la` or `li` pseudoinstructions. Use `LA()` for labels and `LI()` for constants. Use `LI_FIXED_LEN()` for values that come from `RVMODEL_*` macros, so code size does not depend on the DUT. In generators, `load_constant()` selects `LI()` or `LI_FIXED_LEN()`.
 - Do not hand-edit `framework/src/act/fcov/coverage/RISCV_imported_decode_pkg.svh`; it is generated from `riscv-opcodes`.
 
 ## Configurations And CI
@@ -78,7 +91,7 @@
 
 ## Before Committing
 
-- Run `mise run prek` and fix all failures. Some hooks modify files, so inspect the result.
+- Stage your changes, run `mise exec -- prek run`, and fix all failures. Some hooks modify files, so inspect the result.
 - Run the narrowest relevant regression. For test or generator changes, build and run the affected suite with `EXTENSIONS=<suite> make <config-target>`. For coverage changes, use `make coverage EXTENSIONS=<suite>`.
 - Use `make regression` for broad framework or configuration changes when the required simulators are available.
 - After generator or testplan changes, run `make tests` and inspect the tracked generated diff.
@@ -88,7 +101,7 @@
 
 - Run summaries are in `work/<config>/summary.log`. Simulator logs are in `work/<config>/logs/`.
 - Passing tests print `RVCP-SUMMARY: TEST PASSED - Test File "<test_name>"`. Failures print `TEST FAILED`. `SIGRUN` means the ELF is not self-checking.
-- `DEBUG=True` adds `.sig.elf.objdump`, `.sig.log`, and `.sig.trap_report` files under `work/<config>/build/`.
+- `DEBUG=True` adds `.elf.objdump` files under `work/<config>/elfs/` and `.sig.elf.objdump`, `.sig.log`, and `.sig.trap_report` files under `work/<config>/build/`.
 - Triage failures in this order: UDB and DUT configuration, reference-model configuration, generated objdump and trace, then DUT behavior.
 - By default, ACT stops after the first failed build task and cancels active tasks. The `succeeded` value counts DAG tasks, not tests. Use `-k` to continue independent tasks.
 - To test one suite across simulators, use `EXTENSIONS=<suite> DEBUG=True make -k sail spike whisper qemu imperas cvw`. Each failing simulator log names the first divergent testcase on its `bin:` line.

@@ -7,37 +7,24 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Description:
-//   Cache-operation building blocks of the SdtrigSm/S/U cache_operations covergroups
+//   Cache-operation building blocks of the Sdtrig_Sm/S/U cache_operations covergroups
 //   Weight 0: only the crosses count.
 //
 ///////////////////////////////////////////
-cbo_xsl: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata1", "execute")[0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata1", "store")[0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata1", "load")[0]} {
+cbo_select: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA1, "select")[0] {
     type_option.weight = 0;
-    bins execute = {3'b100};
-    bins store   = {3'b010};
-    bins load    = {3'b001};
-}
-prefetch_xsl: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata1", "execute")[0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata1", "store")[0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata1", "load")[0]} {
-    type_option.weight = 0;
-    bins load_store = {3'b011};
-}
-cbo_select: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata1", "select")[0] {
-    type_option.weight = 0;
-    bins address = {1'b0};
-    bins data    = {1'b1};
+    bins adr = {1'b0};
+    `ifdef UDB_SDTRIG_MCONTROL6_SELECT_WRITABLE
+        bins data = {1'b1};
+    `endif
 }
 // tdata2 relative to the cache block address in rs1
-cbo_tdata2: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata2", "tdata2") {
+cbo_tdata2: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA2) {
     type_option.weight = 0;
-    wildcard bins block      = {'x} iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata2", "tdata2") == ins.current.rs1_val);
-    wildcard bins below      = {'x} iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata2", "tdata2") == ins.current.rs1_val - 1);
-    wildcard bins next_block = {'x} iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata2", "tdata2") == ins.current.rs1_val + XLEN'(`UDB_CACHE_BLOCK_SIZE));
+    wildcard bins block      = {'x} iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA2) == ins.current.rs1_val);
+    wildcard bins below      = {'x} iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA2) == ins.current.rs1_val - 1);
+    wildcard bins next_block = {'x} iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA2) == ins.current.rs1_val + XLEN'(`UDB_CACHE_BLOCK_SIZE));
     bins zero                = {'0};
-}
-prefetch_tdata2: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata2", "tdata2") {
-    type_option.weight = 0;
-    wildcard bins address = {'x} iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata2", "tdata2") == ins.current.rs1_val);
-    bins zero             = {'0};
 }
 // fired (into M, mcause = 3) iff the operation matches as a store
 cbo_outcome: coverpoint sdtrig_cbo_as_expected(ins) {

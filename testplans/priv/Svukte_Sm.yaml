@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# yaml-language-server: $schema=testplan.schema.json
+suite: Svukte_Sm
+description: |-
+  The suite runs in M-mode and sets mstatus.MPRV=1 and mstatus.MPP=U for data accesses. The target is a permissive U-mode mapping with virtual address bit 63 set.
+coverpoints:
+  - name: |-
+      cp_svukte_qualified_mprv_read_fault
+      cp_svukte_qualified_mprv_write_fault
+    goal: Reject qualified M-mode data accesses with effective U-mode privilege
+    description: Set senvcfg.UKTE and load from or store to the mapped address with MPRV enabled and MPP=U.
+    expectation: A load raises a load page fault and a store raises a store/AMO page fault. The traps are handled in M-mode.
+    bins: Load and store crosses for each supported satp.MODE {Sv39, Sv48, Sv57}
+  - name: |-
+      cp_not_svukte_qualified_mprv_read
+      cp_not_svukte_qualified_mprv_write
+    goal: Allow ordinary MPRV data accesses when UKTE is clear
+    description: Clear senvcfg.UKTE and repeat the data accesses with MPRV enabled and MPP=U.
+    expectation: The load and store succeed.
+    bins: Load and store crosses for each supported satp.MODE {Sv39, Sv48, Sv57}

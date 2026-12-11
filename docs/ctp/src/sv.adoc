@@ -176,6 +176,28 @@ include::{testplansdir}/priv/Svvptc.adoc[]
 
 include::norm/Svvptc_norm_rules.adoc[]
 
+[[t-Svukte-coverpoints]]
 ==== Svukte User Kernel Translation Enable
 
-include::{testplansdir}/priv/Svukte.adoc[]
+Svukte requires Sv39. An instruction fetch or explicit memory access is Svukte-qualified when its effective privilege is U or VU, the active `satp` or `vsatp` is not Bare, and the applicable UKTE control is set.
+The control is `senvcfg.UKTE`, except that `HLV`, `HLVX`, and `HSV` executed in U-mode use `hstatus.HUKTE` instead.
+A qualified access to a virtual address at or above 2^SXLEN−1^ raises the page fault for its access type, even if the mapping permits the access.
+The tests check the fault behavior, not the requirement that fault latency be independent of the virtual address.
+The pinned ISA manual snapshot has no Svukte normative rule tags.
+
+The Sail-to-RVVI converter does not emit the access flags used by these covergroups or report fetch faults as separate trap samples.
+As a result, passing the execution tests does not imply that those bins were hit.
+
+The Svukte suite has three groups, each with its own covergroup.
+
+===== Svukte_S User-Mode and Supervisor-Mode Accesses
+
+include::{testplansdir}/priv/Svukte_S.adoc[]
+
+===== Svukte_Sm Machine-Mode Accesses with MPRV
+
+include::{testplansdir}/priv/Svukte_Sm.adoc[]
+
+===== Svukte_H Hypervisor Guest Accesses
+
+include::{testplansdir}/priv/Svukte_H.adoc[]

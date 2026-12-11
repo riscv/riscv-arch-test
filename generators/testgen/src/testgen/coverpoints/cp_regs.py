@@ -14,7 +14,7 @@ from testgen.coverpoints.vector.helpers import extract_coverpoint_sews
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase
-from testgen.instructions.params import generate_random_params
+from testgen.instructions.params import generate_random_test_params
 from testgen.instructions.vector import get_base_lmul
 from testgen.instructions.vector_params import generate_random_vector_params
 
@@ -53,7 +53,7 @@ def make_rd(instr_name: str, instr_type: str, coverpoint: str, test_data: TestDa
             lmul = get_base_lmul(instr_name, instr_type, sew)
             params = generate_random_vector_params(test_data, instr_name, instr_type, lmul, sew, rd=rd)
         else:
-            params = generate_random_params(test_data, instr_type, rd=rd)
+            params = generate_random_test_params(test_data, instr_type, rd=rd)
 
         sew_desc = f", sew={sew}" if sew is not None else ""
         sew_bin = f"_sew{sew}" if sew is not None else ""
@@ -101,7 +101,7 @@ def make_rs1(instr_name: str, instr_type: str, coverpoint: str, test_data: TestD
             lmul = get_base_lmul(instr_name, instr_type, sew)
             params = generate_random_vector_params(test_data, instr_name, instr_type, lmul, sew, rs1=rs1)
         else:
-            params = generate_random_params(test_data, instr_type, rs1=rs1)
+            params = generate_random_test_params(test_data, instr_type, rs1=rs1)
         sew_desc = f", sew={sew}" if sew is not None else ""
         sew_bin = f"_sew{sew}" if sew is not None else ""
         desc = f"{coverpoint} (Test source rs1 = x{rs1}{sew_desc})"
@@ -151,7 +151,7 @@ def make_rs2(instr_name: str, instr_type: str, coverpoint: str, test_data: TestD
             lmul = get_base_lmul(instr_name, instr_type, sew)
             params = generate_random_vector_params(test_data, instr_name, instr_type, lmul, sew, rs2=rs2)
         else:
-            params = generate_random_params(test_data, instr_type, rs2=rs2)
+            params = generate_random_test_params(test_data, instr_type, rs2=rs2)
         sew_desc = f", sew={sew}" if sew is not None else ""
         sew_bin = f"_sew{sew}" if sew is not None else ""
         desc = f"{coverpoint} (Test source rs2 = x{rs2}{sew_desc})"

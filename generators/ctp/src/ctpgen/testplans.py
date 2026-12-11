@@ -131,7 +131,8 @@ def plan_tables(
     """A privileged test plan as its prose, setup table and coverpoint table.
 
     The Normative Rule column lists the rules mapped to each row's coverpoints and the row's own rules.
-    Warn about listed coverpoints that cov does not declare, unknown rules, and mapped rules that no row lists.
+    Raise ValueError for rules that are not in known_rules. Warn about listed coverpoints that cov does not
+    declare and mapped rules that no row lists.
     """
     suite = plan["suite"]
     title = plan.get("title", f"{suite} Coverpoints")
@@ -186,7 +187,8 @@ def plan_tables(
         widths = _widths([list(c) for c in zip(header_cells, *cells)])
         lines += adoc.table(header_cells, body, widths, title, f"t-{suite}-coverpoints")
         _warn(suite, undeclared, "coverpoints not declared in its coverage")
-        _warn(suite, unknown, "rules not in norm-rules.json")
+        if unknown:
+            raise ValueError(f"{source}: {len(unknown)} rules not in norm-rules.json: {', '.join(sorted(unknown))}")
     _warn(suite, unplaced, f"rules mapped to {suite} coverpoints that no row lists")
     return "\n".join(lines)
 

@@ -64,7 +64,6 @@ coverpoints:
     bins: 4 priv * (7 int + 3 delegated) * 2 SIE * 2 vecMODE
     rules:
       - mstatus_xie_intr_en_dis
-      - mstatus_xpie_op
   - name: cp_trigger_reg
     description: Same as cp_trigger, but use mip.SEIP, mip.SSIP, and sip.SSIP rather than macros.
     expectation: same as above

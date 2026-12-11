@@ -10,8 +10,6 @@ coverpoints:
       PTE_d_inv x PageType_d x store_page_fault x cbo_ins x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
     id: fault_excep_csr
-    rules:
-      - "[norm:fault_excep_csr]"
   - name: cp_PTE_inv_cbo_u
     goal: Verify a CBO through an invalid PTE (V=0) raises a store/AMO page fault from U-mode
     description: "U-mode: leaf PTE with V=0 and PTE.U=1, at every page-table level (4 KiB page and each superpage size of the Sv mode). Execute cbo.clean, cbo.flush and cbo.inval on va_data."
@@ -20,8 +18,6 @@ coverpoints:
       PTE_d_inv x PageType_d x store_page_fault x cbo_ins x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
     id: fault_excep_csr
-    rules:
-      - "[norm:fault_excep_csr]"
   - name: cp_PTE_res_rwx_cbo_s
     goal: Verify a CBO through the reserved encoding W=1, R=0 raises a store/AMO page fault from S-mode
     description: "S-mode: leaf PTE with W=1, R=0 (with X=1 and with X=0) and PTE.U=0, at every page-table level (4 KiB page and each superpage size of the Sv mode). Execute cbo.clean, cbo.flush and cbo.inval on va_data."
@@ -78,8 +74,6 @@ coverpoints:
       PTE_spage_d x PageType_d x store_page_fault x cbo_ins x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
     id: cbm_unperm_fault
-    rules:
-      - "[norm:cbm_unperm_fault]"
   - name: cp_upage_sumunset_cbo_s
     goal: Verify an S-mode CBO to a user page (U=1) raises a store/AMO page fault when sstatus.SUM=0
     description: "S-mode with sstatus.SUM=0: user RWX leaf PTE (U=1), at every page-table level (4 KiB page and each superpage size of the Sv mode). Execute cbo.clean, cbo.flush and cbo.inval on va_data."
@@ -88,8 +82,6 @@ coverpoints:
       PTE_upage_d x PageType_d x store_page_fault x cbo_ins x sum_sstatus x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
     id: cbm_unperm_fault
-    rules:
-      - "[norm:cbm_unperm_fault]"
   - name: cp_Abit_unset_cbo_s
     goal: Verify a CBO through a PTE with A=0 raises a store/AMO page fault from S-mode (no hardware A update)
     description: "S-mode: leaf PTE with A=0 and PTE.U=0, at every page-table level (4 KiB page and each superpage size of the Sv mode); menvcfg.ADUE=0. Execute cbo.clean, cbo.flush and cbo.inval on va_data."
@@ -98,8 +90,6 @@ coverpoints:
       PTE_Abit_unset_d x PageType_d x store_page_fault x cbo_ins x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
     id: cbm_unperm_translate
-    rules:
-      - "[norm:cbm_unperm_translate]"
   - name: cp_Abit_unset_cbo_u
     goal: Verify a CBO through a PTE with A=0 raises a store/AMO page fault from U-mode (no hardware A update)
     description: "U-mode: leaf PTE with A=0 and PTE.U=1, at every page-table level (4 KiB page and each superpage size of the Sv mode); menvcfg.ADUE=0. Execute cbo.clean, cbo.flush and cbo.inval on va_data."
@@ -108,8 +98,6 @@ coverpoints:
       PTE_Abit_unset_d x PageType_d x store_page_fault x cbo_ins x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
     id: cbm_unperm_translate
-    rules:
-      - "[norm:cbm_unperm_translate]"
   - name: cp_Dbit_unset_zicbom_s
     goal: Verify Zicbom CBOs do not check PTE.D from S-mode
     description: "S-mode: leaf PTE with A=1, D=0 and PTE.U=0, at every page-table level (4 KiB page and each superpage size of the Sv mode). Execute cbo.clean, cbo.flush and cbo.inval on va_data."
@@ -153,8 +141,6 @@ coverpoints:
       PTE_RWX_d x d_phys_address_nonexistent x PageType_d x store_acc_fault x cbo_ins x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
     id: pma_chk_paddr
-    rules:
-      - "[norm:pma_chk_paddr]"
   - name: cp_leaf_PTE_to_nonexistent_pa_cbo_u
     goal: Verify a CBO to a non-existent physical address raises a store/AMO access fault from U-mode
     description: "U-mode: valid leaf PTE with PTE.U=1 pointing at RVMODEL_ACCESS_FAULT_ADDRESS_STORE, at every page-table level (4 KiB page and each superpage size of the Sv mode). Execute cbo.clean, cbo.flush and cbo.inval on va_data."
@@ -163,8 +149,6 @@ coverpoints:
       PTE_RWX_d x d_phys_address_nonexistent x PageType_d x store_acc_fault x cbo_ins x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
     id: pma_chk_paddr
-    rules:
-      - "[norm:pma_chk_paddr]"
   - name: cp_nonleaf_PTE_to_nonexistent_pa_cbo
     goal: Verify a CBO whose page-table walk reads a non-existent physical address raises a store/AMO access fault
     description: "S-mode and U-mode: non-leaf PTE pointing at RVMODEL_ACCESS_FAULT_ADDRESS_LOAD instead of the next page table. The page-table read is an implicit load, so the table uses the load access-fault region. Only when RVMODEL_ACCESS_FAULT_ADDRESS_STORE and RVMODEL_ACCESS_FAULT_ADDRESS_LOAD are defined. Execute cbo.clean, cbo.flush and cbo.inval on va_data."

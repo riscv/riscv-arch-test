@@ -227,6 +227,34 @@ def _any_xlen_exclusion(
     return any(rv_marker not in tp[key] for key in instr_keys if key in tp)
 
 
+# On a hart with U-mode and Zicntr but no F, Zve32x or S, the Zicsr tests run in U-mode and test the read-only
+# instret (RVTEST_READ_ONLY_TEST_CSR in tests/env/utils.h, defined the same way in RISCV_coverage_common.svh).
+# Writing it traps, so the tests make no CSR writes: they never run csrrw or csrrwi, and they run the set and clear
+# instructions only with rs1 = x0 or uimm = 0.  None (rather than a set of coverpoints) gates the whole covergroup.
+_READ_ONLY_TEST_CSR_UNTESTED: dict[str, set[str] | None] = {
+    "csrrw": None,
+    "csrrwi": None,
+    "csrrs": {"cp_rs1", "cp_rs1_edges", "cmp_rd_rs1"},
+    "csrrc": {"cp_rs1", "cp_rs1_edges", "cmp_rd_rs1"},
+    "csrrsi": {"cp_uimm_5"},
+    "csrrci": {"cp_uimm_5"},
+}
+_READ_ONLY_TEST_CSR_GATE = "`ifndef RVTEST_READ_ONLY_TEST_CSR\n"
+
+
+def _covergroup_gate(arch: str, instr: str) -> str | None:
+    """Return the `ifndef line that guards a covergroup and its sample call, or None."""
+    if arch == "Zicsr" and instr in _READ_ONLY_TEST_CSR_UNTESTED and _READ_ONLY_TEST_CSR_UNTESTED[instr] is None:
+        return _READ_ONLY_TEST_CSR_GATE
+    return None
+
+
+def _coverpoint_gated(arch: str, instr: str, cp: str) -> bool:
+    """Whether a coverpoint the read-only test CSR leaves untested is guarded on its own."""
+    untested = _READ_ONLY_TEST_CSR_UNTESTED.get(instr) if arch == "Zicsr" else None
+    return untested is not None and cp in untested
+
+
 def _ffLS_feasible(instr: str, sew: int) -> bool:
     """Check if cp_custom_ffLS (which requires LMUL=2) is feasible for this instruction at the given SEW.
 
@@ -340,6 +368,11 @@ def _gen_instrs(
         is_vector = "VECTOR" in cps
         sews = [None] if not is_vector else _get_test_sews(cps)
 
+        gate = _covergroup_gate(arch, instr)
+        if gate:
+            covergroup_lines.append(gate)
+            init_lines.append(gate)
+
         for sew in sews:
             # Instruction header
             if is_vector:
@@ -366,10 +399,17 @@ def _gen_instrs(
                 resolved = _resolve_coverpoint(cp, instr, sew, templates)
                 if resolved is None:
                     continue
-                covergroup_lines.append(customize_template(templates, resolved, arch, instr) + "\n")
+                rendered = customize_template(templates, resolved, arch, instr) + "\n"
+                if _coverpoint_gated(arch, instr, cp):
+                    rendered = f"{_READ_ONLY_TEST_CSR_GATE}{rendered}`endif\n"
+                covergroup_lines.append(rendered)
 
             # Instruction footer
             covergroup_lines.append(customize_template(templates, "endgroup", name, instr))
+
+        if gate:
+            covergroup_lines.append("`endif\n")
+            init_lines.append("`endif\n")
 
     return "".join(covergroup_lines), "".join(init_lines)
 
@@ -425,10 +465,14 @@ def _gen_covergroup_samples(
         }
         if not base_calls and len(extra_calls) == 1:
             ((ext, call),) = extra_calls.items()
-            lines.append(_guard(ext, _gen_sample_arm(templates, instr, [call])))
+            arm = _guard(ext, _gen_sample_arm(templates, instr, [call]))
         elif len(base_calls) + len(extra_calls) > 0:
             guarded_calls = [_guard(ext, call) for ext, call in extra_calls.items()]
-            lines.append(_gen_sample_arm(templates, instr, base_calls + guarded_calls))
+            arm = _gen_sample_arm(templates, instr, base_calls + guarded_calls)
+        else:
+            continue
+        gate = _covergroup_gate(arch, instr)
+        lines.append(f"{gate}{arm}`endif\n" if gate else arm)
 
     return "".join(lines)
 

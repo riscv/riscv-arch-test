@@ -2,70 +2,139 @@
 suite: Ssstrict_S
 description: |
   The following CSR accesses and instructions should be exercised in supervisor mode.  All inherently require Zicsr.
+  Each instruction sweep runs every encoding of a template whose swept fields take all their values.  An encoding
+  that is reserved or belongs to an extension the hart does not implement raises an illegal-instruction exception;
+  one the hart implements executes.  The fast trap handler records cause, epc and tval for every trap.
 coverpoints:
   - name: cp_csrr
     goal: CSR Accesses
-    description: "Read all 4096 CSRs from S-mode (CSRR with rd≠x0). Skips: satp (0x180, would enable virtual memory), custom S/H CSRs (0x5C0-0x5FF, 0x6C0-0x6FF, 0x9C0-0x9FF, 0xAC0-0xAFF, 0xDC0-0xDFF, 0xEC0-0xEFF)."
-    expectation: S-mode CSRs return values; M-mode/H-mode/debug CSRs raise illegal-instruction from S-mode.
-    bins: One bin per CSR 0x000–0xFFF (excluding skips), executed from S-mode
-    notes: |-
-      Switch to S-mode (ecall with a0=1) before CSR sweep.
-      Fast trap handler must be installed from M-mode first.
-      Excludes satp to avoid activating virtual memory.
-  - name: cp_csrw_corners
+    description: "Read every CSR from S-mode (CSRR with rd≠x0). Skips: M-level CSRs, custom CSRs, satp (would turn on translation), stvec (holds the trap handler) and sscratch (holds the framework save area)."
+    expectation: Implemented S-mode and user CSRs return values; CSRs that do not exist raise illegal-instruction.
+    bins: One bin per swept CSR (Ssstrict_S_scsr_cg)
+    notes: satp is tested by the Sv suites.
+  - name: cp_csrw_edges
     goal: CSR Accesses
-    description: Write all-zeros and all-ones to every CSR from S-mode. Skips satp and same custom CSRs as cp_csrr.
-    expectation: S-mode writable CSRs accept writes; read-only or higher-privilege CSRs trap.
+    description: Write all-zeros and all-ones to the same CSRs as cp_csrr from S-mode, and restore each CSR.
+    expectation: Writable CSRs accept the writes; read-only CSRs and CSRs that do not exist raise illegal-instruction.
     bins: "Two bins per CSR: write 0 and write all-ones"
-    notes: Same as SsstrictSm but with mode switch to S-mode first.
   - name: cp_csrcs
     goal: CSR Accesses
-    description: Set and clear all bits of every CSR from S-mode using CSRRS/CSRRC with rs1=all-ones.
-    expectation: Same as cp_csrw_corners.
-    bins: "Two bins per CSR: CSRRS all-ones and CSRRC all-ones from S-mode"
-    notes: CSRRS/CSRRC with x=−1 from S-mode.
+    description: Set and clear all bits of the same CSRs as cp_csrr from S-mode using CSRRS/CSRRC with rs1 = all-ones.
+    expectation: Same as cp_csrw_edges.
+    bins: "Two bins per CSR: CSRRS all-ones and CSRRC all-ones"
+  - heading: Illegal uncompressed instructions (Ssstrict_S_instr_cg)
+  - name: |-
+      cp_illegal
+      cp_reserved
+    goal: Reserved opcodes and fields
+    description: Reserved major opcodes 7, 15, 23, 26 and 31 with random other fields; every rounding mode of the fused multiply-add instructions; the reserved fm, rs1 and rd fields of FENCE.
+    expectation: Reserved encodings raise illegal-instruction.
+    bins: One bin per swept encoding
+  - name: |-
+      cp_load
+      cp_fload
+      cp_store
+      cp_fstore
+    goal: Load and store widths
+    description: Every width (funct3) of LOAD, LOAD-FP, STORE and STORE-FP, with the address in a scratch region.
+    expectation: Reserved widths and widths of unimplemented extensions raise illegal-instruction.
+    bins: One bin per funct3
+  - name: |-
+      cp_fence_cbo
+      cp_cbo
+    goal: MISC-MEM encodings
+    description: Every funct3 of MISC-MEM, and every immediate and every rd of the CBO encoding (funct3 = 010).
+    expectation: Reserved encodings and CBO instructions of unimplemented extensions raise illegal-instruction.
+    bins: One bin per funct3, immediate and rd
+  - name: |-
+      cp_Itype
+      cp_Itypef3
+      cp_aes64ks1i
+      cp_IWtype
+      cp_IWshift
+      cp_Rtype
+      cp_RWtype
+    goal: Integer encodings
+    description: Every funct7 and funct3 of OP and OP-32, every funct3 of OP-IMM and OP-IMM-32, the upper immediate bits of the shift and bit-manipulation immediates, and the rnum field of aes64ks1i.
+    expectation: Reserved encodings, including shift amounts of 32 or more in the W shifts and on RV32, raise illegal-instruction.
+    bins: One bin per swept encoding
+  - name: |-
+      cp_atomic
+      cp_lrsc
+      cp_amocas_odd
+    goal: Atomic encodings
+    description: Every funct3 and funct5 of AMO, LR with rs2≠x0, and amocas.d (RV32) and amocas.q (RV64) with an odd rd or rs2.
+    expectation: Reserved encodings and encodings of unimplemented extensions raise illegal-instruction.
+    bins: One bin per swept encoding
+  - name: |-
+      cp_Ftype
+      cp_fsqrt
+      cp_fclass
+      cp_fcvtif
+      cp_fcvtif_fmt
+      cp_fcvtfi
+      cp_fcvtfi_fmt
+      cp_fcvtff
+      cp_fcvtff_fmt
+      cp_fmvif
+      cp_fmvfi
+      cp_fmvh
+      cp_fmvp
+      cp_fli
+      cp_cvtmodwd
+      cp_cvtmodwdfrm
+    goal: Floating-point encodings
+    description: Every funct5, fmt and rm of OP-FP, and the rs2, fmt and rm fields of the single-operand instructions (fsqrt, fclass, conversions, moves, fli and fcvtmod.w.d).
+    expectation: Reserved rounding modes, formats of unimplemented extensions and other reserved encodings raise illegal-instruction.
+    bins: One bin per swept encoding
+    notes: A dynamic rounding mode with a reserved frm is tested by ZicsrF.
+  - name: |-
+      cp_branch
+      cp_jalr
+    goal: Control-transfer encodings
+    description: The reserved funct3 values of BRANCH (010 and 011) and JALR (all but 000).
+    expectation: Each encoding raises illegal-instruction.
+    bins: One bin per funct3
+  - name: cp_privileged
+    goal: SYSTEM encodings
+    description: Every funct3 of SYSTEM with zero operands, every funct12 with funct3 = 000, and every rd and rs2 of the privileged instructions.
+    expectation: Reserved encodings, M-mode instructions such as MRET, and instructions of unimplemented extensions raise illegal-instruction.
+    bins: One bin per swept encoding
+  - name: cp_upperreg
+    goal: Instructions using x16-x31
+    description: add, mul, fadd.s, addi and fmv with x16-x31 in rs1, rs2 or rd.
+    expectation: On RV32E and RV64E, an instruction naming x16-x31 raises illegal-instruction; otherwise it executes. f16-f31 are legal whenever F is implemented.
+    bins: One bin per register and operand
+  - name: |-
+      cp_v
+      cp_vl
+      cp_vs
+      cp_vopve
+    goal: Vector encodings
+    description: The reserved bits of vsetvl, vsetvli and vsetivli; every mew, width and lumop or sumop of the vector loads and stores; every funct6 of each OP-V category at each supported SEW; the vs1 and rs2 fields of the unary groups (VWXUNARY0, VRXUNARY0, VXUNARY0, VMUNARY0 and the FP unary groups); the vector crypto (OP-VE) encodings.
+    expectation: Reserved encodings and encodings of unimplemented vector extensions raise illegal-instruction.
+    bins: One bin per swept encoding and SEW
+  - heading: Illegal compressed instructions (Ssstrict_S_comp_instr_cg)
+  - name: |-
+      cp_compressed00
+      cp_compressed01
+      cp_compressed10
+    goal: Illegal Compressed Instructions
+    description: Every encoding of quadrants 00, 01 and 10, including the separately swept reserved code points (c.jr with rs1 = x0, c.lwsp and c.ldsp with rd = x0, c.addi16sp with nzimm = 0, and c.addiw with rd = x0 on RV64).
+    expectation: Each reserved encoding raises illegal-instruction.
+    bins: One bin per encoding
+  - heading: Planned
+  - name: cp_misa_ext_disable
+    goal: Extension bits
+    description: "Clear a writable misa bit from M-mode, execute an instruction of that extension from S-mode, then return to M-mode and set the bit again. Extensions: A, B, C, D, F, H, I, M, Q, U, V. Entering U-mode with misa.U = 0 should also fail."
+    expectation: Each instruction executed in S-mode with its misa bit cleared raises illegal-instruction.
+    bins: One bin per extension
+    status: Not tested
   - name: cp_shadow_m
-    goal: Shadow CSR verification (M-mode write)
-    description: Write all-ones and all-zeros to mstatus, mie, mip from M-mode, verifying the S-mode shadow registers (sstatus, sie, sip) reflect the correct subset of bits. Also write all-ones/zeros to sstatus, sie, sip from S-mode and verify the M-mode shadows reflect the changes.
-    expectation: "mstatus↔sstatus, mie↔sie, mip↔sip are consistent: bits shared between the views have the same value; sstatus-only bits do not appear in mstatus and vice versa."
+    goal: Shadow CSR verification
+    description: Write all-ones and all-zeros to mstatus, mie and mip from M-mode and check that sstatus, sie and sip show the shared bits, and the reverse from S-mode.
+    expectation: Bits shared between the M-mode and S-mode views have the same value; bits of one view do not appear in the other.
     bins: |-
       6 bins: {mstatus, mie, mip} × {write 0, write 1s} from M-mode
       6 bins: {sstatus, sie, sip} × {write 0, write 1s} from S-mode
-    notes: |-
-      From M-mode: csrrw x0, mstatus, x2 (x2=-1) then csrrw x0, mstatus, x0.
-      Implemented as inline code after S-mode CSR sweep.
-  - name: cp_illegal_instruction
-    goal: Illegal Uncompressed Instructions
-    description: Same encoding sweep as SsstrictSm but executed from S-mode. All reserved/illegal encodings must trap; M-mode-only instructions (MRET, debug CSR access) also trap from S-mode.
-    expectation: Identical to M-mode case — illegal-instruction exception per reserved encoding.
-    bins: Same as SsstrictSm cp_illegal_instruction but with S-mode priv_mode context
-    notes: |-
-      Switch to S-mode before #include of SsstrictInstr-Tests.h.
-      mstatus.FS/VS must be enabled from M-mode before switching.
-  - name: cp_illegal_compressed_instruction
-    goal: Illegal Compressed Instructions
-    description: Same compressed quadrant sweep (00/01/10) as SsstrictSm, including the separately swept reserved code points (c.jr with rs1 = x0, c.lwsp and c.ldsp with rd = x0, c.addi16sp with nzimm = 0, and c.addiw with rd = x0 on RV64), but from S-mode.
-    expectation: Same as SsstrictSm — each reserved encoding traps.
-    bins: Same as SsstrictSm cp_illegal_compressed_instruction but S-mode context
-    notes: "Switch to S-mode before #include of SsstrictInstrCompressed-Tests.h."
-  - name: cp_upperreg
-    goal: Instructions using x16-x31 from S-mode
-    description: Same upper-register sweep as SsstrictSm but executed in S-mode. Tests that E-extension illegal-instruction behavior is consistent across privilege modes.
-    expectation: "If RV32E/RV64E: trap on x16-x31 access. If standard I: succeed. F regs always succeed."
-    bins: Same bins as SsstrictSm cp_upperreg, S-mode context
-    notes: Switch to S-mode first. Raw .word encodings for upper register positions.
-  - name: cp_misa_ext_disable
-    goal: Extension bits
-    description: "Same extension disable sweep as SsstrictSm but: disable misa bit from M-mode, switch to S-mode, execute instruction, switch back, re-enable. Extensions: A, B, C, D, F, H, I, M, Q, U, V (S-mode cannot disable S itself). U-mode entry with U=0 should trap."
-    expectation: Each instruction executed in S-mode with misa bit cleared raises illegal-instruction. Entering U-mode with misa.U=0 should fail.
-    bins: One bin per extension per {M-mode-disable → S-mode-execute}
-    notes: |-
-      M-mode: clear misa bit / ecall to S-mode / execute instruction / ecall back to M-mode / restore misa.
-      U-mode entry: ecall(0) with misa.U=0 should trap.
-  - name: cp_reserved_frm
-    goal: Reserved FP rounding modes from S-mode
-    description: Same as SsstrictSm cp_reserved_frm but executed from S-mode. Verify reserved FRM behavior is consistent across privilege levels.
-    expectation: Same as SsstrictSm — FRM 5/6 reserved, mode 7 with DYN FRM=5/6/7 raises FP exception.
-    bins: "8 bins: FRM ∈ {0..7} with FADD.S in S-mode"
-    notes: Switch to S-mode, then csrwi frm,N / fadd.s f0,f1,f2 for N=0..7.
-  - heading: Note that satp is already tested in VM, so it is safe to exclude here
+    status: Not tested

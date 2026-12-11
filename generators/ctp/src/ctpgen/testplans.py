@@ -6,8 +6,8 @@
 import csv
 import itertools
 import re
-import sys
 from collections import defaultdict
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
@@ -92,6 +92,11 @@ def load_coverage(coverage_dir: Path) -> tuple[dict[str, str], dict[str, set[str
     return owner, dict(coverpoints)
 
 
+def _matches(patterns: set[str], groups: set[str]) -> bool:
+    """Whether a covergroup pattern, in which * matches any characters, matches one of the groups."""
+    return any(fnmatch(group, pattern) for group in groups for pattern in patterns)
+
+
 def group_plans(group: str, owner: dict[str, str], plans: set[str], shared: dict[str, set[str]]) -> set[str]:
     """The plans that describe a covergroup.
 
@@ -99,14 +104,14 @@ def group_plans(group: str, owner: dict[str, str], plans: set[str], shared: dict
     coverage file declares belongs to the suite its name starts with. A declared covergroup
     <suite>_<group>_cg belongs to the plan <suite>_<group> and to the plan with the longest name that
     prefixes the covergroup (Sv_H for Sv_H_vsstage_cg), instead of <suite>'s own plan. It also belongs to
-    every plan that lists it in its covergroups.
+    every plan whose covergroups list it or a pattern that matches it.
     """
     suite = owner.get(group, group.split("_")[0])
     targets = {suite}
     if group in owner and group != f"{suite}_cg":
         longest = max((p for p in plans if group.startswith(f"{p}_")), key=len, default=suite)
         targets = {group.removesuffix("_cg"), longest}
-    return targets | {p for p, groups in shared.items() if group in groups}
+    return targets | {p for p, patterns in shared.items() if _matches(patterns, {group})}
 
 
 def rule_map(
@@ -137,10 +142,6 @@ def _widths(columns: list[list[str]]) -> str:
 def _cell(text: object) -> str:
     # Plan text is not AsciiDoc, so << is a shift, not a cross-reference.
     return adoc.cell(str(text).replace("<<", "&#60;&#60;"))
-
-
-# Plans being rewritten, whose problems are reported as warnings instead of errors until then.
-WARN_ONLY = {"Ssstrict_S", "Ssstrict_U", "SsstrictV"}
 
 
 def _problem(suite: str, items: set[str], what: str) -> list[str]:
@@ -238,19 +239,14 @@ def plan_coverpoints(
 ) -> set[str] | None:
     """The coverpoints declared in the suite's coverage file, and in the shared covergroups the plan lists.
 
-    For a plan named after one covergroup <suite>_<group>_cg of a merged suite, the coverpoints of that
-    covergroup and of the group's other covergroups <suite>_<group>_<x>_cg that no plan with a longer name
-    claims. None if none of these exists.
+    For a plan named after a group of a merged suite, the coverpoints of its covergroups <suite>_<group>_cg
+    and <suite>_<group>_<x>_cg that no plan with a longer name claims. None if none of these exists.
     """
-    extra = [coverpoints[g] for g in shared if g in coverpoints]
+    extra = [cps for group, cps in coverpoints.items() if group.endswith("_cg") and _matches(shared, {group})]
     if suite in coverpoints:
-        return coverpoints[suite].union(*extra)
-    if f"{suite}_cg" not in coverpoints:
-        return set().union(*extra) if extra else None
-    return set().union(
-        *extra,
-        *(cps for group, cps in coverpoints.items() if group.endswith("_cg") and plan_of(group, plans) == suite),
-    )
+        extra.append(coverpoints[suite])
+    extra += [cps for group, cps in coverpoints.items() if group.endswith("_cg") and plan_of(group, plans) == suite]
+    return set().union(*extra) if extra else None
 
 
 def write_tables(root: Path, norm_files: list[NormFile], out_dir: Path) -> None:
@@ -289,14 +285,12 @@ def write_tables(root: Path, norm_files: list[NormFile], out_dir: Path) -> None:
     errors = []
     for path, plan in plans.items():
         suite = plan["suite"]
-        sharing = {s for s in plan_names if shared[s] & own[suite] or shared[suite] & own[s]} - {suite}
+        sharing = {
+            s for s in plan_names - {suite} if _matches(shared[s], own[suite]) or _matches(shared[suite], own[s])
+        }
         elsewhere = {cp for s in sharing for cp in listed[s]}
         text, problems = plan_tables(plan, plan_rules.get(suite, {}), covs[suite], path.relative_to(root), elsewhere)
         (out_dir / f"priv/{suite}.adoc").write_text(text, encoding="utf-8")
-        for problem in problems:
-            if suite in WARN_ONLY:
-                print(f"warning: {problem}", file=sys.stderr)
-            else:
-                errors.append(f"{path.relative_to(root)}: {problem}")
+        errors += [f"{path.relative_to(root)}: {problem}" for problem in problems]
     if errors:
         raise ValueError("\n".join(errors))

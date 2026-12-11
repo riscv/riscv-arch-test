@@ -42,13 +42,6 @@ coverpoints:
       mprv_mstatus x mpp_mstatus x exec_acc x satp_mode x mode {M-mode}
       = 6 bins on RV64, 2 on RV32
     id: mstatus_mprv_inst_xlat_op
-  - name: PTE_upage_i
-    goal: Verify a user leaf PTE is observed on the instruction side during the MPRV tests
-    description: Sampled when an instruction fetch walks a user leaf PTE (U=1) during the MPRV/SUM tests.
-    expectation: A valid user leaf PTE (U=1) is seen by the fetch.
-    bins: |-
-      PTE_upage_i {leaflvl_u}
-      = 1 bins on RV64, 1 on RV32
   - name: cp_mprv_upage_smode_sumunset_noread
     goal: Verify an M-mode load with MPRV=1, MPP=S to a user page faults when mstatus.SUM=0
     description: "M-mode with MPRV=1, MPP=S and mstatus.SUM=0: user leaf PTE (U=1) at every page-table level (4 KiB page and each superpage size of the Sv mode). Load (lw) from the page through va_data."

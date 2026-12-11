@@ -383,6 +383,47 @@ covergroup Svukte_H_cg with function sample(ins_t ins);
     cp_not_svukte_qualified_vu_disabled_i: cross ukte_not_set, priv_mode_vu, vsatp_not_bare, va_high_bit_i,    pte_permissive_i, exec_acc, no_trap;
     cp_not_svukte_qualified_vu_addr_i:     cross ukte_set,     priv_mode_vu, vsatp_not_bare, no_va_high_bit_i, pte_permissive_i, exec_acc, no_trap;
 
+    vsatp_bare: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode") {
+        bins bare = {0};
+    }
+    hgatp_paged: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGATP, "mode") {
+        `ifdef UDB_SV39X4_TRANSLATION
+            bins sv39x4 = {4'b1000};
+        `endif
+        `ifdef UDB_SV48X4_TRANSLATION
+            bins sv48x4 = {4'b1001};
+        `endif
+        `ifdef UDB_SV57X4_TRANSLATION
+            bins sv57x4 = {4'b1010};
+        `endif
+    }
+
+    load_store_insn: coverpoint ins.current.insn {
+        wildcard bins load_word = {LW};
+        wildcard bins store_word = {SW};
+    }
+
+    // A trace can report a fetch fault with the preceding retired instruction, without setting trap.
+    ins_guest_page_fault: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code")
+                          iff (ins.current.csr_wb[CSR_SCAUSE]) {
+        bins ins_guest_page_fault = {INSTRUCTION_GUEST_PAGE_FAULT};
+    }
+    load_guest_page_fault: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code")
+                           iff (ins.current.trap && ins.current.csr_wb[CSR_SCAUSE]) {
+        bins load_guest_page_fault = {LOAD_GUEST_PAGE_FAULT};
+    }
+    store_guest_page_fault: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code")
+                            iff (ins.current.trap && ins.current.csr_wb[CSR_SCAUSE]) {
+        bins store_amo_guest_page_fault = {STORE_AMO_GUEST_PAGE_FAULT};
+    }
+
+    // G-stage translation does not qualify an access when vsatp.MODE is Bare.
+    cp_not_svukte_qualified_vu_vs_bare:             cross ukte_set, priv_mode_vu, vsatp_bare, hgatp_paged, no_va_high_bit_d,   load_store_insn, no_trap;
+    cp_not_svukte_qualified_vu_vs_bare_i:           cross ukte_set, priv_mode_vu, vsatp_bare, hgatp_paged, no_va_high_bit_i,   no_trap;
+    cp_not_svukte_qualified_vu_vs_bare_exec_fault:  cross ukte_set, priv_mode_vu, vsatp_bare, hgatp_paged, fault_va_high_bit_i, ins_guest_page_fault;
+    cp_not_svukte_qualified_vu_vs_bare_load_fault:  cross ukte_set, priv_mode_vu, vsatp_bare, hgatp_paged, va_high_bit_d,      load_guest_page_fault;
+    cp_not_svukte_qualified_vu_vs_bare_store_fault: cross ukte_set, priv_mode_vu, vsatp_bare, hgatp_paged, va_high_bit_d,      store_guest_page_fault;
+
 endgroup
 `endif
 

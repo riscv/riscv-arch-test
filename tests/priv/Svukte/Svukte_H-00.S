@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 100
+#define SIGUPD_COUNT 118
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 #define BOOT_TO_SMODE
@@ -1508,6 +1508,303 @@ Svukte_H_cg_cp_not_svukte_qualified_vu_addr_i_sv57_vu_ukte_set_low_exec:
   sfence.vma
 #endif // SV57_SUPPORTED
 
+#ifdef UDB_SV39X4_TRANSLATION
+
+# VU-mode with UKTE set, VS-stage Bare, and G-stage translation enabled.
+  LA(x8, rvtest_code_begin)
+  srli x8, x8, 30
+  slli x8, x8, 53
+  srli x8, x8, 50
+  LA(x9, rvtest_Hroot_pg_tbl)
+  add x8, x8, x9
+  LA(x13, rvtest_code_begin)
+  srli x13, x13, 30
+  slli x13, x13, 28
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x9
+  SREG x13, 0(x8)
+  LA(x8, rvtest_data_begin)
+  srli x8, x8, 30
+  slli x8, x8, 53
+  srli x8, x8, 50
+  LA(x9, rvtest_Hroot_pg_tbl)
+  add x8, x8, x9
+  LA(x13, rvtest_data_begin)
+  srli x13, x13, 30
+  slli x13, x13, 28
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x9
+  SREG x13, 0(x8)
+  LA(x8, rvtest_sig_end)
+  srli x8, x8, 30
+  slli x8, x8, 53
+  srli x8, x8, 50
+  LA(x9, rvtest_Hroot_pg_tbl)
+  add x8, x8, x9
+  LA(x13, rvtest_sig_end)
+  srli x13, x13, 30
+  slli x13, x13, 28
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x9
+  SREG x13, 0(x8)
+  LI(x13, 0x8000000000000000)
+  LA(x8, rvtest_Hroot_pg_tbl)
+  srli x8, x8, 12
+  or x8, x8, x13
+  csrw hgatp, x8
+  hfence.gvma
+  RVTEST_FENCEI
+  LI(x9, (SENVCFG_UKTE))
+  csrs senvcfg, x9
+  LA(x14, rvtest_data_1)
+  LI(x13, 0xdeadbeef)
+  LI(x8, 0xdeadbeef)
+  addi x6, x6, 16
+  RVTEST_TSBI_GOTO_VUMODE
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv39x4_vu_vs_bare_low_store:
+  sw x6, 20(x14)
+  nop
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv39x4_vu_vs_bare_low_load:
+  lw x13, 20(x14)
+  nop
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_i_sv39x4_vu_vs_bare_low_exec:
+  jalr ra, x14, 0
+  nop
+  RVTEST_TSBI_GOTO_SMODE
+# Check each access after returning to the driver mode.
+  # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x6, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv39x4_vu_vs_bare_low_store, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv39x4_vu_vs_bare_low_store_str)
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv39x4_vu_vs_bare_low_load, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv39x4_vu_vs_bare_low_load_str)
+  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x8, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_i_sv39x4_vu_vs_bare_low_exec, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_i_sv39x4_vu_vs_bare_low_exec_str)
+  LA(x14, rvtest_data_1)
+# Bit 63 exceeds the unsigned GPA width of every paged G-stage mode.
+  LI(x9, 0x8000000000000000)
+  or x14, x14, x9
+  LI(x13, 0xdeadbeef)
+  LI(x8, 0xdeadbeef)
+  addi x6, x6, 16
+  RVTEST_TSBI_GOTO_VUMODE
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_store_fault_sv39x4_vu_vs_bare_high_store:
+  sw x6, 20(x14)
+  nop
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_load_fault_sv39x4_vu_vs_bare_high_load:
+  lw x13, 20(x14)
+  nop
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_exec_fault_sv39x4_vu_vs_bare_high_exec:
+  jalr ra, x14, 0
+  nop
+  RVTEST_TSBI_GOTO_SMODE
+# Check each access after returning to the driver mode.
+  # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x6, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_store_fault_sv39x4_vu_vs_bare_high_store, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_store_fault_sv39x4_vu_vs_bare_high_store_str)
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_load_fault_sv39x4_vu_vs_bare_high_load, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_load_fault_sv39x4_vu_vs_bare_high_load_str)
+  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x8, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_exec_fault_sv39x4_vu_vs_bare_high_exec, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_exec_fault_sv39x4_vu_vs_bare_high_exec_str)
+  csrw hgatp, zero
+  hfence.gvma
+#endif // UDB_SV39X4_TRANSLATION
+
+#ifdef UDB_SV48X4_TRANSLATION
+
+# VU-mode with UKTE set, VS-stage Bare, and G-stage translation enabled.
+  LA(x8, rvtest_code_begin)
+  srli x8, x8, 39
+  slli x8, x8, 53
+  srli x8, x8, 50
+  LA(x9, rvtest_Hroot_pg_tbl)
+  add x8, x8, x9
+  LA(x13, rvtest_code_begin)
+  srli x13, x13, 39
+  slli x13, x13, 37
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x9
+  SREG x13, 0(x8)
+  LA(x8, rvtest_data_begin)
+  srli x8, x8, 39
+  slli x8, x8, 53
+  srli x8, x8, 50
+  LA(x9, rvtest_Hroot_pg_tbl)
+  add x8, x8, x9
+  LA(x13, rvtest_data_begin)
+  srli x13, x13, 39
+  slli x13, x13, 37
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x9
+  SREG x13, 0(x8)
+  LA(x8, rvtest_sig_end)
+  srli x8, x8, 39
+  slli x8, x8, 53
+  srli x8, x8, 50
+  LA(x9, rvtest_Hroot_pg_tbl)
+  add x8, x8, x9
+  LA(x13, rvtest_sig_end)
+  srli x13, x13, 39
+  slli x13, x13, 37
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x9
+  SREG x13, 0(x8)
+  LI(x13, 0x9000000000000000)
+  LA(x8, rvtest_Hroot_pg_tbl)
+  srli x8, x8, 12
+  or x8, x8, x13
+  csrw hgatp, x8
+  hfence.gvma
+  RVTEST_FENCEI
+  LI(x9, (SENVCFG_UKTE))
+  csrs senvcfg, x9
+  LA(x14, rvtest_data_1)
+  LI(x13, 0xdeadbeef)
+  LI(x8, 0xdeadbeef)
+  addi x6, x6, 16
+  RVTEST_TSBI_GOTO_VUMODE
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv48x4_vu_vs_bare_low_store:
+  sw x6, 20(x14)
+  nop
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv48x4_vu_vs_bare_low_load:
+  lw x13, 20(x14)
+  nop
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_i_sv48x4_vu_vs_bare_low_exec:
+  jalr ra, x14, 0
+  nop
+  RVTEST_TSBI_GOTO_SMODE
+# Check each access after returning to the driver mode.
+  # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x6, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv48x4_vu_vs_bare_low_store, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv48x4_vu_vs_bare_low_store_str)
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv48x4_vu_vs_bare_low_load, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv48x4_vu_vs_bare_low_load_str)
+  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x8, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_i_sv48x4_vu_vs_bare_low_exec, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_i_sv48x4_vu_vs_bare_low_exec_str)
+  LA(x14, rvtest_data_1)
+# Bit 63 exceeds the unsigned GPA width of every paged G-stage mode.
+  LI(x9, 0x8000000000000000)
+  or x14, x14, x9
+  LI(x13, 0xdeadbeef)
+  LI(x8, 0xdeadbeef)
+  addi x6, x6, 16
+  RVTEST_TSBI_GOTO_VUMODE
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_store_fault_sv48x4_vu_vs_bare_high_store:
+  sw x6, 20(x14)
+  nop
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_load_fault_sv48x4_vu_vs_bare_high_load:
+  lw x13, 20(x14)
+  nop
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_exec_fault_sv48x4_vu_vs_bare_high_exec:
+  jalr ra, x14, 0
+  nop
+  RVTEST_TSBI_GOTO_SMODE
+# Check each access after returning to the driver mode.
+  # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x6, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_store_fault_sv48x4_vu_vs_bare_high_store, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_store_fault_sv48x4_vu_vs_bare_high_store_str)
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_load_fault_sv48x4_vu_vs_bare_high_load, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_load_fault_sv48x4_vu_vs_bare_high_load_str)
+  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x8, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_exec_fault_sv48x4_vu_vs_bare_high_exec, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_exec_fault_sv48x4_vu_vs_bare_high_exec_str)
+  csrw hgatp, zero
+  hfence.gvma
+#endif // UDB_SV48X4_TRANSLATION
+
+#ifdef UDB_SV57X4_TRANSLATION
+
+# VU-mode with UKTE set, VS-stage Bare, and G-stage translation enabled.
+  LA(x8, rvtest_code_begin)
+  srli x8, x8, 48
+  slli x8, x8, 53
+  srli x8, x8, 50
+  LA(x9, rvtest_Hroot_pg_tbl)
+  add x8, x8, x9
+  LA(x13, rvtest_code_begin)
+  srli x13, x13, 48
+  slli x13, x13, 46
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x9
+  SREG x13, 0(x8)
+  LA(x8, rvtest_data_begin)
+  srli x8, x8, 48
+  slli x8, x8, 53
+  srli x8, x8, 50
+  LA(x9, rvtest_Hroot_pg_tbl)
+  add x8, x8, x9
+  LA(x13, rvtest_data_begin)
+  srli x13, x13, 48
+  slli x13, x13, 46
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x9
+  SREG x13, 0(x8)
+  LA(x8, rvtest_sig_end)
+  srli x8, x8, 48
+  slli x8, x8, 53
+  srli x8, x8, 50
+  LA(x9, rvtest_Hroot_pg_tbl)
+  add x8, x8, x9
+  LA(x13, rvtest_sig_end)
+  srli x13, x13, 48
+  slli x13, x13, 46
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x9
+  SREG x13, 0(x8)
+  LI(x13, 0xa000000000000000)
+  LA(x8, rvtest_Hroot_pg_tbl)
+  srli x8, x8, 12
+  or x8, x8, x13
+  csrw hgatp, x8
+  hfence.gvma
+  RVTEST_FENCEI
+  LI(x9, (SENVCFG_UKTE))
+  csrs senvcfg, x9
+  LA(x14, rvtest_data_1)
+  LI(x13, 0xdeadbeef)
+  LI(x8, 0xdeadbeef)
+  addi x6, x6, 16
+  RVTEST_TSBI_GOTO_VUMODE
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv57x4_vu_vs_bare_low_store:
+  sw x6, 20(x14)
+  nop
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv57x4_vu_vs_bare_low_load:
+  lw x13, 20(x14)
+  nop
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_i_sv57x4_vu_vs_bare_low_exec:
+  jalr ra, x14, 0
+  nop
+  RVTEST_TSBI_GOTO_SMODE
+# Check each access after returning to the driver mode.
+  # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x6, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv57x4_vu_vs_bare_low_store, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv57x4_vu_vs_bare_low_store_str)
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv57x4_vu_vs_bare_low_load, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv57x4_vu_vs_bare_low_load_str)
+  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x8, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_i_sv57x4_vu_vs_bare_low_exec, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_i_sv57x4_vu_vs_bare_low_exec_str)
+  LA(x14, rvtest_data_1)
+# Bit 63 exceeds the unsigned GPA width of every paged G-stage mode.
+  LI(x9, 0x8000000000000000)
+  or x14, x14, x9
+  LI(x13, 0xdeadbeef)
+  LI(x8, 0xdeadbeef)
+  addi x6, x6, 16
+  RVTEST_TSBI_GOTO_VUMODE
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_store_fault_sv57x4_vu_vs_bare_high_store:
+  sw x6, 20(x14)
+  nop
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_load_fault_sv57x4_vu_vs_bare_high_load:
+  lw x13, 20(x14)
+  nop
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_exec_fault_sv57x4_vu_vs_bare_high_exec:
+  jalr ra, x14, 0
+  nop
+  RVTEST_TSBI_GOTO_SMODE
+# Check each access after returning to the driver mode.
+  # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x6, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_store_fault_sv57x4_vu_vs_bare_high_store, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_store_fault_sv57x4_vu_vs_bare_high_store_str)
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_load_fault_sv57x4_vu_vs_bare_high_load, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_load_fault_sv57x4_vu_vs_bare_high_load_str)
+  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x8, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_exec_fault_sv57x4_vu_vs_bare_high_exec, Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_exec_fault_sv57x4_vu_vs_bare_high_exec_str)
+  csrw hgatp, zero
+  hfence.gvma
+#endif // UDB_SV57X4_TRANSLATION
+
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
 RVTEST_CODE_END
 
@@ -1608,6 +1905,24 @@ Svukte_H_cg_cp_svukte_qualified_vu_exec_fault_sv57_vu_ukte_set_high_exec_str: .s
 Svukte_H_cg_cp_not_svukte_qualified_vu_addr_sv57_vu_ukte_set_low_store_str: .string "\"test: 88; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_addr; bin: sv57_vu_ukte_set_low_store\""
 Svukte_H_cg_cp_not_svukte_qualified_vu_addr_sv57_vu_ukte_set_low_load_str: .string "\"test: 89; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_addr; bin: sv57_vu_ukte_set_low_load\""
 Svukte_H_cg_cp_not_svukte_qualified_vu_addr_i_sv57_vu_ukte_set_low_exec_str: .string "\"test: 90; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_addr_i; bin: sv57_vu_ukte_set_low_exec\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv39x4_vu_vs_bare_low_store_str: .string "\"test: 91; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare; bin: sv39x4_vu_vs_bare_low_store\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv39x4_vu_vs_bare_low_load_str: .string "\"test: 92; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare; bin: sv39x4_vu_vs_bare_low_load\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_i_sv39x4_vu_vs_bare_low_exec_str: .string "\"test: 93; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare_i; bin: sv39x4_vu_vs_bare_low_exec\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_store_fault_sv39x4_vu_vs_bare_high_store_str: .string "\"test: 94; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare_store_fault; bin: sv39x4_vu_vs_bare_high_store\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_load_fault_sv39x4_vu_vs_bare_high_load_str: .string "\"test: 95; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare_load_fault; bin: sv39x4_vu_vs_bare_high_load\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_exec_fault_sv39x4_vu_vs_bare_high_exec_str: .string "\"test: 96; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare_exec_fault; bin: sv39x4_vu_vs_bare_high_exec\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv48x4_vu_vs_bare_low_store_str: .string "\"test: 97; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare; bin: sv48x4_vu_vs_bare_low_store\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv48x4_vu_vs_bare_low_load_str: .string "\"test: 98; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare; bin: sv48x4_vu_vs_bare_low_load\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_i_sv48x4_vu_vs_bare_low_exec_str: .string "\"test: 99; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare_i; bin: sv48x4_vu_vs_bare_low_exec\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_store_fault_sv48x4_vu_vs_bare_high_store_str: .string "\"test: 100; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare_store_fault; bin: sv48x4_vu_vs_bare_high_store\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_load_fault_sv48x4_vu_vs_bare_high_load_str: .string "\"test: 101; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare_load_fault; bin: sv48x4_vu_vs_bare_high_load\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_exec_fault_sv48x4_vu_vs_bare_high_exec_str: .string "\"test: 102; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare_exec_fault; bin: sv48x4_vu_vs_bare_high_exec\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv57x4_vu_vs_bare_low_store_str: .string "\"test: 103; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare; bin: sv57x4_vu_vs_bare_low_store\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_sv57x4_vu_vs_bare_low_load_str: .string "\"test: 104; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare; bin: sv57x4_vu_vs_bare_low_load\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_i_sv57x4_vu_vs_bare_low_exec_str: .string "\"test: 105; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare_i; bin: sv57x4_vu_vs_bare_low_exec\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_store_fault_sv57x4_vu_vs_bare_high_store_str: .string "\"test: 106; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare_store_fault; bin: sv57x4_vu_vs_bare_high_store\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_load_fault_sv57x4_vu_vs_bare_high_load_str: .string "\"test: 107; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare_load_fault; bin: sv57x4_vu_vs_bare_high_load\""
+Svukte_H_cg_cp_not_svukte_qualified_vu_vs_bare_exec_fault_sv57x4_vu_vs_bare_high_exec_str: .string "\"test: 108; cg: Svukte_H_cg; cp: cp_not_svukte_qualified_vu_vs_bare_exec_fault; bin: sv57x4_vu_vs_bare_high_exec\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

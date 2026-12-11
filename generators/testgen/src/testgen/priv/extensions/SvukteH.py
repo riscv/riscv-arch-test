@@ -15,12 +15,14 @@ from dataclasses import dataclass
 from testgen.asm.helpers import comment_banner
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
-from testgen.priv.extensions.sv.generate import set_atp
-from testgen.priv.extensions.sv.page_tables import VS_SV39, VS_SV48, VS_SV57
+from testgen.priv.extensions.sv.generate import identity_map_image, set_atp
+from testgen.priv.extensions.sv.page_tables import SV39X4, SV48X4, SV57X4, VS_SV39, VS_SV48, VS_SV57, PteFlags
+from testgen.priv.extensions.sv.page_tables import SvMode as TranslationMode
 from testgen.priv.extensions.SvukteCommon import (
     PTE_SUPERVISOR_RWX,
     PTE_USER_RWX,
     PTE_USER_RX,
+    SENTINEL,
     SV_MODES,
     SvMode,
     SvukteRegs,
@@ -244,18 +246,24 @@ def _vu_case(test_data: TestData, mode: SvMode, regs: SvukteRegs, case: _VuCase)
         "# them so the state sampled for these VU-mode accesses is unambiguous.",
         *set_csr_bits("hstatus", "HSTATUS_HUKTE | HSTATUS_HU", regs.scratch, set_bits=False),
         *target_va(mode, getattr(mode, case.va_attr), regs),
-        *bump_store_value(regs),
-        "RVTEST_TSBI_GOTO_VUMODE",
+        *_vu_accesses(test_data, regs, f"{mode.name}_{case.bin_name}", case.coverpoints),
     ]
+    return lines
 
+
+def _vu_accesses(
+    test_data: TestData, regs: SvukteRegs, bin_prefix: str, coverpoints: tuple[str, str, str]
+) -> list[str]:
+    """Run the store, load, and fetch in VU-mode and sign the results in HS-mode."""
+    lines = [*bump_store_value(regs), "RVTEST_TSBI_GOTO_VUMODE"]
     results: list[tuple[str, int]] = []
-    for kind, coverpoint in zip(_ORDINARY_KINDS, case.coverpoints):
+    for kind, coverpoint in zip(_ORDINARY_KINDS, coverpoints):
         asm, label, check_reg = access_test(
             test_data,
             regs,
             covergroup=covergroup,
             coverpoint=coverpoint,
-            bin_name=f"{mode.name}_{case.bin_name}_{kind}",
+            bin_name=f"{bin_prefix}_{kind}",
             kind=kind,
         )
         lines.extend(asm)
@@ -263,6 +271,49 @@ def _vu_case(test_data: TestData, mode: SvMode, regs: SvukteRegs, case: _VuCase)
 
     lines.append("RVTEST_TSBI_GOTO_SMODE")
     lines.extend(deferred_sigupds(test_data, results))
+    return lines
+
+
+def _vu_g_stage_only(test_data: TestData, g: TranslationMode, regs: SvukteRegs) -> list[str]:
+    """Check that VU accesses are not qualified when only G-stage translation is active."""
+    lines = [
+        "",
+        "# VU-mode with UKTE set, VS-stage Bare, and G-stage translation enabled.",
+        *identity_map_image(((g, PteFlags(user=True)),), (regs.load_dst, regs.exec_dst, regs.scratch)),
+        *set_atp(g, regs.load_dst, regs.exec_dst),
+        "hfence.gvma",
+        "RVTEST_FENCEI",
+        *set_ukte(regs, qualified=True),
+    ]
+    for high, address, coverpoints in (
+        (False, "low", _data_and_instr("cp_not_svukte_qualified_vu_vs_bare")),
+        (
+            True,
+            "high",
+            (
+                "cp_not_svukte_qualified_vu_vs_bare_store_fault",
+                "cp_not_svukte_qualified_vu_vs_bare_load_fault",
+                "cp_not_svukte_qualified_vu_vs_bare_exec_fault",
+            ),
+        ),
+    ):
+        lines.append(f"LA(x{regs.va}, rvtest_data_1)")
+        if high:
+            lines.extend(
+                [
+                    "# Bit 63 exceeds the unsigned GPA width of every paged G-stage mode.",
+                    f"LI(x{regs.scratch}, 0x8000000000000000)",
+                    f"or x{regs.va}, x{regs.va}, x{regs.scratch}",
+                ]
+            )
+        lines.extend(
+            [
+                f"LI(x{regs.load_dst}, {hex(SENTINEL)})",
+                f"LI(x{regs.exec_dst}, {hex(SENTINEL)})",
+                *_vu_accesses(test_data, regs, f"{g.name}_vu_vs_bare_{address}", coverpoints),
+            ]
+        )
+    lines.extend(["csrw hgatp, zero", "hfence.gvma"])
     return lines
 
 
@@ -304,6 +355,9 @@ def make_svukteh(test_data: TestData) -> list[TestChunk]:
     body = ["main:", *data_payload(regs), *init_store_value(regs)]
     for mode in SV_MODES:
         body.extend(["", *_mode_block(test_data, mode, regs)])
+    for g in (SV39X4, SV48X4, SV57X4):
+        guard = f"UDB_{g.name.upper()}_TRANSLATION"
+        body.extend(["", f"#ifdef {guard}", *_vu_g_stage_only(test_data, g, regs), f"#endif // {guard}"])
 
     tc.code.append(comment_banner("Svukte_H", make_svukteh.__doc__))
     tc.code.extend(body)

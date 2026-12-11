@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Svukte_H
 description: |-
-  Only VS-stage translation is active: satp.MODE and hgatp.MODE are Bare. High and low guest virtual addresses have bit 63 set and clear, respectively.
+  Unless otherwise noted, only VS-stage translation is active: satp.MODE and hgatp.MODE are Bare. High and low guest virtual addresses have bit 63 set and clear, respectively.
   The tests use permissive VS-stage leaf mappings for the effective privilege. HLVX checks execute permission but raises a load page fault on a qualified access.
   The success crosses require trap-free accesses. The explicit guest-access success crosses also require a matching opcode.
 coverpoints:
@@ -52,3 +52,18 @@ coverpoints:
     description: Access a mapped high address with senvcfg.UKTE clear, then a mapped low address with it set.
     expectation: The load, store, and fetch succeed in both cases.
     bins: Trap-free data access and fetch crosses for each condition and each supported vsatp.MODE
+  - name: |-
+      cp_not_svukte_qualified_vu_vs_bare
+      cp_not_svukte_qualified_vu_vs_bare_i
+    goal: Allow mapped low-address VU-mode accesses with only G-stage translation active
+    description: Set senvcfg.UKTE, leave vsatp.MODE Bare, and enable hgatp translation. Load, store, and fetch at a mapped low address.
+    expectation: All accesses succeed.
+    bins: One trap-free bin each for LW, SW, and instruction fetch per supported hgatp.MODE {Sv39x4, Sv48x4, Sv57x4}
+  - name: |-
+      cp_not_svukte_qualified_vu_vs_bare_exec_fault
+      cp_not_svukte_qualified_vu_vs_bare_load_fault
+      cp_not_svukte_qualified_vu_vs_bare_store_fault
+    goal: Distinguish G-stage address-width faults from ordinary Svukte page faults
+    description: With the same setup, set bit 63 of the target address and repeat the accesses from VU-mode. Bare VS-stage translation passes the address unchanged to G-stage.
+    expectation: The accesses are not Svukte-qualified. G-stage raises instruction, load, and store/AMO guest-page faults, respectively, because bit 63 exceeds the guest physical address width.
+    bins: Each guest-page fault type x supported hgatp.MODE {Sv39x4, Sv48x4, Sv57x4}

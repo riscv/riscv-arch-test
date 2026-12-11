@@ -9,7 +9,7 @@ experimental = true
 prek = "0.6.0"
 ruby = "3.4.13"
 shellcheck = "0.12.0"
-uv = "0.13.12"
+uv = "0.13.13"
 "gem:bundler" = "4.1.1"
 
 [settings.ruby]

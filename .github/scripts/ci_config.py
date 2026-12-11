@@ -1,16 +1,6 @@
 #!/usr/bin/env -S uv run
 # SPDX-License-Identifier: Apache-2.0
 # Jordan Carlin jcarlin@hmc.edu April 2026
-#
-# /// script
-# requires-python = ">=3.11"
-# dependencies = [
-#     "pydantic>=2.12.5",
-#     "rich>=14.3.4",
-#     "riscv-udb>=0.1.0a0",
-#     "ruamel-yaml>=0.18.16",
-# ]
-# ///
 """Discover CI configurations from config directory and output JSON matrix for GitHub Actions.
 
 Reads config/<simulator>/ci.yaml for simulator-level settings and
@@ -41,12 +31,11 @@ from collections.abc import Mapping, Sequence
 from functools import cache
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "framework" / "src"))
-
 from act.parse_test_constraints import TestMetadata, generate_test_dict
 from act.select_tests import prepare_configs_and_select_tests
 from ruamel.yaml import YAML
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 _DEFAULT_SUITE_WEIGHT = 1  # fallback when a selected test file is missing on disk (run `make tests` first)
 

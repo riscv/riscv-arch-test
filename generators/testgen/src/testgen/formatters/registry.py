@@ -46,6 +46,8 @@ class VectorTypeConfig:
 
     Attributes:
         overlap_constraints: Set of pairs of vector registers that cannot overlap
+        random_overlap_constraints: Set of pairs of vector registers that randomly chosen registers must not
+            overlap, though a coverpoint may set them to the same register
         masked_constraints: Set of pairs of vector register that cannot overlap only when masked
         mask_regs: Set of registers used as mask registers
         scalar_regs: Set of registers used as scalar registers
@@ -59,6 +61,7 @@ class VectorTypeConfig:
     """
 
     overlap_constraints: set[tuple[str, str]] = field(default_factory=set)
+    random_overlap_constraints: set[tuple[str, str]] = field(default_factory=set)
     masked_constraints: set[tuple[str, str]] | None = None
     mask_regs: set[str] = field(default_factory=set)
     scalar_regs: set[str] = field(default_factory=set)

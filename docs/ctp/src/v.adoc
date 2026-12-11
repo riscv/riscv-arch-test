@@ -52,11 +52,11 @@ Running long vectors is computationally expensive, so only a subset of vector te
 |cp_csr_frm|5*10|Floating-point rounding mode={rdn, rmm, rne, rtz, rup} with 10 random inputs per mode
 |cp_csr_fflags|5*2|Floating-point sets and clears all applicable flags
 3+^|Coverpoints acting on multiple elements vl ≠ 1
-|cp_masking_edges|5|Mask edge cases v0=all 1s, all 0s, random, first VLMAX-1 ones, first VLMAX/2+1 ones; vl=VLMAX, vm=0 to mask, vma = random, vta = random
+|cp_masking_edges|5|Mask edge cases v0=all 1s, all 0s, random, first VLMAX-1 ones, first VLMAX/2+1 ones; vl=VLMAX, vm=0 to mask, vma = random, vta = random. All but all 1s and all 0s use the largest legal LMUL, so VLMAX is as large as possible
 |cr_vl_lmul|7*3|Cross legal combinations of LMUL={1/2/4/8/f2/f4/f8} and vl={1, random, VLMAX}, while randomizing v0 mask value, vm, vta, vma.
-|cr_vtype_agnostic|4|Cross vta={0/1} and vma={0/1}. Random legal LMUL and vl; where masking is supported, vm=0 and v0 has its lowest VLMAX-1 bits set, others clear.
+|cr_vtype_agnostic|4|Cross vta={0/1} and vma={0/1}. Random legal LMUL >= 1 (fractional only when no LMUL >= 1 is legal) and vl; where masking is supported, vm=0 and v0 has its lowest VLMAX-1 bits set, others clear.
 |cp_vxsat|2|vxsat={0, 1}.  Hit by cr_vs2_vs1_edges so no tests needed.
-|cp_vl_0|1|vl=0.  LMUL=1, no mask, vma=0, vta=1
+|cp_vl_0|1|vl=0.  LMUL=1 (LMUL=EGS for element-group instructions), no mask, vma=0, vta=1
 |===
 
 As with other unprivileged testplans, an x in the spreadsheet indicates to use the coverpoint.  Other values in the spreadsheet indicate a variant of the coverpoint:
@@ -73,6 +73,7 @@ As with other unprivileged testplans, an x in the spreadsheet indicates to use t
 * wi/wiu: vs2 is double-width and uses emul2 for its edge values.  immediate is 5 bit signed or unsigned.
 * lmul4max/emul4max: maximum LMUL/EMUL is 4 instead of 8.  vwadd.vv uses lmul4max because it cannot accept LMUL=8 widened to 16.  vlseg2e8.v uses emul4max because the number of segments * EMUL cannot exceed 8.
 * lmul2max/lmul1max/emul2max/emul1max: see lmul4max
+* ei8/16/32/64_lmul4max/2max/1max: indexed segment load/store with index EEW 8, ..., 64.  The data has EMUL = LMUL, so the number of segments * LMUL cannot exceed 8, and the index has EMUL = EEW/SEW * LMUL, which cannot exceed 8.  vluxseg2ei64.v at SEW = 8 therefore has a maximum LMUL of 1.
 * lte30/.../lte24: Register number is less than or equal to 30, ..., 24.  Used for segmented load/store so segments won't overflow the register file.
 * ls_e{8/16/32/64}: load/store edges with EEW=8,...,64.  Used to convert strided loads from elements to bytes.
 * ls: load/store edges instead of integer edges: vs2={0, random < 2*VLMAX}.  rs2= {1, 2, -1, -2, 0}

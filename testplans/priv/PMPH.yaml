@@ -7,7 +7,6 @@ coverpoints:
     description: HS-mode executes {lw, sw, jalr} to PMP-protected region
     expectation: Access allowed iff PMP permits on final PA
     bins: "{R,W,X} × {allow/deny}"
-    id: pmp_hs_access_v0
     rules:
       - norm:pmp_check_priv_modes
       - norm:pmp_with_paging
@@ -15,7 +14,6 @@ coverpoints:
     goal: Verify PMP applies in VS-mode
     expectation: Access allowed iff PMP permits on final PA
     bins: "{R,W,X} × {allow/deny}"
-    id: pmp_vs_access_v0
     rules:
       - norm:pmp_check_priv_modes, norm:pmp_with_paging
   - name: cp_pmp_vu_mode_access
@@ -23,7 +21,6 @@ coverpoints:
     description: VS-mode access via VS-stage or 2-stage translation
     expectation: Access allowed iff PMP permits on final PA
     bins: "{R,W,X} × {allow/deny}"
-    id: pmp_vu_access_v0
     rules:
       - norm:pmp_check_priv_modes
       - norm:pmp_with_paging
@@ -32,7 +29,6 @@ coverpoints:
     description: HS-mode executes HLV* into PMP.R=0 region
     expectation: Load access fault
     bins: "{HLVB,HLVH,HLVW,HLVD}"
-    id: pmp_hlv_r_v0
     rules:
       - norm:pmp_load_fault, norm:pmp_rwx_check
   - name: cp_pmp_hsv_write
@@ -40,7 +36,6 @@ coverpoints:
     description: HS-mode executes HSV into PMP.W=0 region
     expectation: Store access fault
     bins: "{HSV}"
-    id: pmp_hsv_w_v0
     rules:
       - norm:pmp_store_fault
   - name: cp_pmp_hlvx_x_only
@@ -48,7 +43,6 @@ coverpoints:
     description: PMP region X=1, R=W=0; HS executes HLVX
     expectation: Load access fault
     bins: "{X-only}"
-    id: pmp_hlvx_xonly_v0
     rules:
       - norm:pmp_load_fault, norm:pmp_rwx_check
   - name: cp_pmp_hlvx_r_allowed
@@ -56,7 +50,6 @@ coverpoints:
     description: PMP region R=1; HS executes HLVX
     expectation: Load succeeds
     bins: "{R=1}"
-    id: pmp_hlvx_r_v0
     rules:
       - norm:pmp_rwx_check
   - name: cp_pmp_after_gstage
@@ -64,7 +57,6 @@ coverpoints:
     description: G-stage translation succeeds, PMP denies
     expectation: Access fault (not page fault)
     bins: "{allow/deny}"
-    id: pmp_gstage_order_v0
     rules:
       - norm:pmp_with_paging
   - name: cp_pmp_after_vsstage
@@ -72,7 +64,6 @@ coverpoints:
     description: VS-stage translation succeeds, PMP denies
     expectation: Access fault
     bins: "{deny}"
-    id: pmp_vsstage_order_v0
     rules:
       - norm:pmp_with_paging
   - name: cp_pmp_pf_priority
@@ -80,7 +71,6 @@ coverpoints:
     description: VS or G-stage translation fault
     expectation: Page fault raised
     bins: "{VS,G}"
-    id: pmp_pf_prio_v0
     rules:
       - norm:pmp_with_paging
   - name: cp_pmp_exec_fault_h
@@ -88,7 +78,6 @@ coverpoints:
     description: VS/HS instruction fetch denied by PMP
     expectation: Instruction access fault
     bins: "{HS,VS}"
-    id: pmp_exec_fault_h_v0
     rules:
       - norm:pmp_exec_fault
   - name: cp_pmp_precise_trap_h
@@ -96,7 +85,6 @@ coverpoints:
     description: Faulting instruction does not retire
     expectation: PC points to faulting insn
     bins: "{all types}"
-    id: pmp_precise_v0
     rules:
       - norm:pmp_violation_precise_trap
   - name: cp_pmp_hfence_translation
@@ -104,7 +92,6 @@ coverpoints:
     description: Change hgatp/PT + PMP
     expectation: Translation changes visible only after HFENCE
     bins: "{before/after}"
-    id: pmp_hfence_v0
     rules:
       - norm:pmp_with_paging
   - name: cp_pmp_block

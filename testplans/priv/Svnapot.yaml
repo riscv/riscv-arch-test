@@ -9,7 +9,6 @@ coverpoints:
     bins: |-
       PTE_RWX_s_i x PTE_Svnapot_i x PTE_N_i x kilopage_i x mode x exec_acc x mode {S-mode}
       = 3 bins on RV64 (RV64 only)
-    id: Svnapot_depends_Sv39 Svnapot_pte_n Svnapot_range_napot Svnapot_valid_encoding_ppn_subst
     rules:
       - Svnapot_depends_Sv39
       - Svnapot_pte_n
@@ -22,7 +21,6 @@ coverpoints:
     bins: |-
       PTE_RWX_u_i x PTE_Svnapot_i x PTE_N_i x kilopage_i x mode x exec_acc x mode {U-mode}
       = 3 bins on RV64 (RV64 only)
-    id: Svnapot_depends_Sv39 Svnapot_pte_n Svnapot_range_napot Svnapot_valid_encoding_ppn_subst
     rules:
       - Svnapot_depends_Sv39
       - Svnapot_pte_n
@@ -63,7 +61,6 @@ coverpoints:
     bins: |-
       PTE_RWX_s_i x PTE_Svnapot_reserved_enc_i x PTE_N_i x kilopage_i x mode x exec_acc x ins_page_fault x mode {S-mode}
       = 12 bins on RV64 (RV64 only)
-    id: Svnapot_reserved_encoding_fault
     rules:
       - Svnapot_reserved_encoding_fault
   - name: Svnapot_reserved_enc_exec_u
@@ -73,7 +70,6 @@ coverpoints:
     bins: |-
       PTE_RWX_u_i x PTE_Svnapot_reserved_enc_i x PTE_N_i x kilopage_i x mode x exec_acc x ins_page_fault x mode {U-mode}
       = 12 bins on RV64 (RV64 only)
-    id: Svnapot_reserved_encoding_fault
     rules:
       - Svnapot_reserved_encoding_fault
   - name: Svnapot_reserved_enc_read_s

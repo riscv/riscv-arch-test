@@ -9,7 +9,6 @@ coverpoints:
     bins: |-
       satp_bare x read_acc x mode {S/U-mode}
       = 2 bins on RV64, 2 on RV32
-    id: satp_mode svbare_satp_mode_bare
     rules:
       - satp_mode
       - svbare_satp_mode_bare
@@ -20,7 +19,6 @@ coverpoints:
     bins: |-
       satp_bare x write_acc x mode {S/U-mode}
       = 2 bins on RV64, 2 on RV32
-    id: satp_mode svbare_satp_mode_bare
     rules:
       - satp_mode
       - svbare_satp_mode_bare
@@ -31,7 +29,6 @@ coverpoints:
     bins: |-
       satp_bare x exec_acc x mode {S/U-mode}
       = 2 bins on RV64, 2 on RV32
-    id: satp_mode svbare_satp_mode_bare
     rules:
       - satp_mode
       - svbare_satp_mode_bare

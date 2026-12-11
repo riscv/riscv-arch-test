@@ -9,7 +9,6 @@ coverpoints:
     bins: |-
       cp_ins x Mcause x tvm_mstatus x mode {M-mode}
       = 6 bins on RV64, 6 on RV32
-    id: satp_sz satp_acc satp_op satp_mode
     rules:
       - "[norm:satp_sz] [norm:satp_acc] [norm:satp_op] [norm:satp_mode]"
   - name: cp_tvm_exception_s
@@ -19,7 +18,6 @@ coverpoints:
     bins: |-
       tvm_mstatus x Mcause x cp_ins x mode {S-mode}
       = 4 bins on RV64, 4 on RV32
-    id: mstatus_tvm_op MSTATUS_TVM_WARL
     rules:
       - "[norm:mstatus_tvm_op] [norm:MSTATUS_TVM_WARL]"
   - name: cp_mprv_load
@@ -29,7 +27,6 @@ coverpoints:
     bins: |-
       mprv_mstatus x mpp_mstatus x read_acc x satp_mode x mode {M-mode}
       = 6 bins on RV64, 2 on RV32
-    id: satp_op_active mstatus_mprv_ldst_op
     rules:
       - "[norm:satp_op_active] [norm:mstatus_mprv_ldst_op]"
   - name: cp_mprv_store
@@ -39,7 +36,6 @@ coverpoints:
     bins: |-
       mprv_mstatus x mpp_mstatus x write_acc x satp_mode x mode {M-mode}
       = 6 bins on RV64, 2 on RV32
-    id: satp_op_active mstatus_mprv_ldst_op
     rules:
       - "[norm:satp_op_active] [norm:mstatus_mprv_ldst_op]"
   - name: cp_mprv_ins
@@ -49,7 +45,6 @@ coverpoints:
     bins: |-
       mprv_mstatus x mpp_mstatus x exec_acc x satp_mode x mode {M-mode}
       = 6 bins on RV64, 2 on RV32
-    id: mstatus_mprv_inst_xlat_op
     rules:
       - "[norm:mstatus_mprv_inst_xlat_op]"
   - name: PTE_upage_i
@@ -66,7 +61,6 @@ coverpoints:
     bins: |-
       mprv_mstatus x mpp_mstatus x read_acc x PTE_upage_d x PageType_d x load_page_fault x sum_sstatus x mode {M-mode}
       = 7 bins on RV64, 2 on RV32
-    id: mstatus_sum_op mstatus_sum_op_mprv_mpp mtval_vaddr_wr1
     rules:
       - "[norm:mstatus_sum_op] [norm:mstatus_sum_op_mprv_mpp] [norm:mtval_vaddr_wr1]"
   - name: cp_mprv_upage_smode_sumunset_nowrite
@@ -76,7 +70,6 @@ coverpoints:
     bins: |-
       mprv_mstatus x mpp_mstatus x write_acc x PTE_upage_d x PageType_d x store_page_fault x sum_sstatus x mode {M-mode}
       = 7 bins on RV64, 2 on RV32
-    id: mstatus_sum_op mstatus_sum_op_mprv_mpp mtval_vaddr_wr1
     rules:
       - "[norm:mstatus_sum_op] [norm:mstatus_sum_op_mprv_mpp] [norm:mtval_vaddr_wr1]"
   - name: cp_mprv_upage_smode_sumunset_noexec
@@ -86,7 +79,6 @@ coverpoints:
     bins: |-
       mprv_mstatus x mpp_mstatus x exec_acc x PageType_i x sum_sstatus x mode {M-mode}
       = 7 bins on RV64, 2 on RV32
-    id: mstatus_sum_op mstatus_sum_op_mprv_mpp
     rules:
       - "[norm:mstatus_sum_op] [norm:mstatus_sum_op_mprv_mpp]"
   - name: cp_mprv_upage_smode_sumset_exec
@@ -96,7 +88,6 @@ coverpoints:
     bins: |-
       mprv_mstatus x mpp_mstatus x exec_acc x PageType_i x sum_sstatus x mode {M-mode}
       = 7 bins on RV64, 2 on RV32
-    id: mstatus_sum_op mstatus_sum_op_mprv_mpp
     rules:
       - "[norm:mstatus_sum_op] [norm:mstatus_sum_op_mprv_mpp]"
   - name: cp_mprv_upage_smode_sumset_read
@@ -106,7 +97,6 @@ coverpoints:
     bins: |-
       mprv_mstatus x mpp_mstatus x read_acc x PTE_upage_d x PageType_d x sum_sstatus x mode {M-mode}
       = 7 bins on RV64, 2 on RV32
-    id: mstatus_sum_op mstatus_sum_op_mprv_mpp
     rules:
       - "[norm:mstatus_sum_op] [norm:mstatus_sum_op_mprv_mpp]"
   - name: cp_mprv_upage_smode_sumset_write
@@ -116,7 +106,6 @@ coverpoints:
     bins: |-
       mprv_mstatus x mpp_mstatus x write_acc x PTE_upage_d x PageType_d x sum_sstatus x mode {M-mode}
       = 7 bins on RV64, 2 on RV32
-    id: mstatus_sum_op mstatus_sum_op_mprv_mpp
     rules:
       - "[norm:mstatus_sum_op] [norm:mstatus_sum_op_mprv_mpp]"
   - name: cp_mstatus_sbe_read
@@ -126,7 +115,6 @@ coverpoints:
     bins: |-
       read_acc x PTE_sbe_d x PageType_d x sbe_mstatus
       = 28 bins on RV64, 8 on RV32
-    id: MSTATUS_SBE_WARL MSTATUSH_SBE_WARL mstatus_sbe_implicit
     rules:
       - "[norm:MSTATUS_SBE_WARL] [norm:MSTATUSH_SBE_WARL] [norm:mstatus_sbe_implicit]"
   - name: cp_mstatus_sbe_write
@@ -136,6 +124,5 @@ coverpoints:
     bins: |-
       write_acc x PTE_sbe_d x PageType_d x sbe_mstatus
       = 28 bins on RV64, 8 on RV32
-    id: MSTATUS_SBE_WARL MSTATUSH_SBE_WARL mstatus_sbe_implicit
     rules:
       - "[norm:MSTATUS_SBE_WARL] [norm:MSTATUSH_SBE_WARL] [norm:mstatus_sbe_implicit]"

@@ -9,7 +9,6 @@ coverpoints:
     bins: |-
       zicbop_ins x mode (each supported translation mode) x {S-mode}
       = 1 bin per translation mode; a prefetch need not translate, so the PTE and page type are not crossed
-    id: cbp_unperm_translate
     rules:
       - "[norm:cbp_unperm_translate]"
   - name: cp_zicbop_no_fault_u
@@ -19,6 +18,5 @@ coverpoints:
     bins: |-
       zicbop_ins x mode (each supported translation mode) x {U-mode}
       = 1 bin per translation mode; a prefetch need not translate, so the PTE and page type are not crossed
-    id: cbp_unperm_translate
     rules:
       - "[norm:cbp_unperm_translate]"

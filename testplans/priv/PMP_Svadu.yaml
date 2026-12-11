@@ -9,7 +9,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_s_i x PageType_i x Svadu_enabled x PMP_pagetable x jalr x ins_acc_fault x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svadu_hw_update_a_d_bits pmp_check_pagetable_access
     rules:
       - Svadu_hw_update_a_d_bits
       - pmp_check_pagetable_access
@@ -20,7 +19,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_u_i x PageType_i x Svadu_enabled x PMP_pagetable x jalr x ins_acc_fault x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svadu_hw_update_a_d_bits pmp_check_pagetable_access
     rules:
       - Svadu_hw_update_a_d_bits
       - pmp_check_pagetable_access
@@ -31,7 +29,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_s_d x PageType_d x Svadu_enabled x PMP_pagetable x lw x load_acc_fault x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svadu_hw_update_a_d_bits pmp_check_pagetable_access
     rules:
       - Svadu_hw_update_a_d_bits
       - pmp_check_pagetable_access
@@ -42,7 +39,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_u_d x PageType_d x Svadu_enabled x PMP_pagetable x lw x load_acc_fault x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svadu_hw_update_a_d_bits pmp_check_pagetable_access
     rules:
       - Svadu_hw_update_a_d_bits
       - pmp_check_pagetable_access
@@ -53,7 +49,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_s_d x PageType_d x Svadu_enabled x PMP_pagetable x sw x store_acc_fault x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svadu_hw_update_a_d_bits pmp_check_pagetable_access
     rules:
       - Svadu_hw_update_a_d_bits
       - pmp_check_pagetable_access
@@ -64,7 +59,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_u_d x PageType_d x Svadu_enabled x PMP_pagetable x sw x store_acc_fault x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svadu_hw_update_a_d_bits pmp_check_pagetable_access
     rules:
       - Svadu_hw_update_a_d_bits
       - pmp_check_pagetable_access
@@ -75,7 +69,6 @@ coverpoints:
     bins: |-
       PTE_Dbit_unset_s_d x PageType_d x Svadu_enabled x PMP_pagetable x sw x store_acc_fault x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svadu_hw_update_a_d_bits pmp_check_pagetable_access
     rules:
       - Svadu_hw_update_a_d_bits
       - pmp_check_pagetable_access
@@ -86,7 +79,6 @@ coverpoints:
     bins: |-
       PTE_Dbit_unset_u_d x PageType_d x Svadu_enabled x PMP_pagetable x sw x store_acc_fault x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svadu_hw_update_a_d_bits pmp_check_pagetable_access
     rules:
       - Svadu_hw_update_a_d_bits
       - pmp_check_pagetable_access

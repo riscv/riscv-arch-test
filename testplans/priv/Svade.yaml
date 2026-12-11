@@ -9,7 +9,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_s_i x PageType_i x Svade_enabled x ins_page_fault x exec_acc x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svade_access_ad_bit_clear Svadu_disabled_hw_update_falls_back_to_Svade menvcfg_adue_op
     rules:
       - Svade_access_ad_bit_clear
       - Svadu_disabled_hw_update_falls_back_to_Svade
@@ -21,7 +20,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_u_i x PageType_i x Svade_enabled x ins_page_fault x exec_acc x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svade_access_ad_bit_clear Svadu_disabled_hw_update_falls_back_to_Svade menvcfg_adue_op
     rules:
       - Svade_access_ad_bit_clear
       - Svadu_disabled_hw_update_falls_back_to_Svade
@@ -33,7 +31,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_s_d x PageType_d x Svade_enabled x load_page_fault x read_acc x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svade_access_ad_bit_clear Svadu_disabled_hw_update_falls_back_to_Svade menvcfg_adue_op
     rules:
       - Svade_access_ad_bit_clear
       - Svadu_disabled_hw_update_falls_back_to_Svade
@@ -45,7 +42,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_u_d x PageType_d x Svade_enabled x load_page_fault x read_acc x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svade_access_ad_bit_clear Svadu_disabled_hw_update_falls_back_to_Svade menvcfg_adue_op
     rules:
       - Svade_access_ad_bit_clear
       - Svadu_disabled_hw_update_falls_back_to_Svade
@@ -57,7 +53,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_s_d x PageType_d x Svade_enabled x store_page_fault x write_acc x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svade_access_ad_bit_clear Svadu_disabled_hw_update_falls_back_to_Svade menvcfg_adue_op
     rules:
       - Svade_access_ad_bit_clear
       - Svadu_disabled_hw_update_falls_back_to_Svade
@@ -69,7 +64,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_u_d x PageType_d x Svade_enabled x store_page_fault x write_acc x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svade_access_ad_bit_clear Svadu_disabled_hw_update_falls_back_to_Svade menvcfg_adue_op
     rules:
       - Svade_access_ad_bit_clear
       - Svadu_disabled_hw_update_falls_back_to_Svade
@@ -81,7 +75,6 @@ coverpoints:
     bins: |-
       PTE_Dbit_unset_s_d x PageType_d x Svade_enabled x store_page_fault x write_acc x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svade_access_ad_bit_clear Svadu_disabled_hw_update_falls_back_to_Svade menvcfg_adue_op
     rules:
       - Svade_access_ad_bit_clear
       - Svadu_disabled_hw_update_falls_back_to_Svade
@@ -93,7 +86,6 @@ coverpoints:
     bins: |-
       PTE_Dbit_unset_u_d x PageType_d x Svade_enabled x store_page_fault x write_acc x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: Svade_access_ad_bit_clear Svadu_disabled_hw_update_falls_back_to_Svade menvcfg_adue_op
     rules:
       - Svade_access_ad_bit_clear
       - Svadu_disabled_hw_update_falls_back_to_Svade

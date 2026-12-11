@@ -9,7 +9,6 @@ coverpoints:
     bins: |-
       satp_bare x mprv_mstatus x mpp_mstatus x read_acc x mode {M-mode}
       = 2 bins on RV64, 2 on RV32
-    id: mstatus_mprv_ldst_op
     rules:
       - mstatus_mprv_ldst_op
   - name: cp_satp_bare_mprv_store
@@ -19,7 +18,6 @@ coverpoints:
     bins: |-
       satp_bare x mprv_mstatus x mpp_mstatus x write_acc x mode {M-mode}
       = 2 bins on RV64, 2 on RV32
-    id: mstatus_mprv_ldst_op
     rules:
       - mstatus_mprv_ldst_op
   - name: cp_satp_bare_mprv_exec
@@ -29,6 +27,5 @@ coverpoints:
     bins: |-
       satp_bare x mprv_mstatus x mpp_mstatus x exec_acc x mode {M-mode}
       = 2 bins on RV64, 2 on RV32
-    id: mstatus_mprv_inst_xlat_op
     rules:
       - mstatus_mprv_inst_xlat_op

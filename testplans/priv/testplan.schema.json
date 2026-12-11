@@ -88,9 +88,6 @@
               "bins": {
                 "type": "string"
               },
-              "id": {
-                "type": "string"
-              },
               "rules": {
                 "type": "array",
                 "items": {

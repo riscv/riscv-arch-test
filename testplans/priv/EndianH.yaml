@@ -2,32 +2,29 @@
 suite: EndianH
 coverpoints:
   - name: cp_hstatus_vbe_endianness
-    goal: endianvs
-    description: VSBE
-    expectation: Read from memory in an endian fashion in supervisor mode.
-    bins: Run test in VS mode. For each endianness given by hstatus.VSBE, sd 0x0102030405060708 to scratch, and also write all subwords with sw, sh, sb. For each endianness (independent), ld, lw, lwu, lh, lhu, lb, lbu it back. In RV32, don't need the doubles.
-    id: restore endianness to normal afterward
+    goal: Read from memory in an endian fashion in VS-mode.
+    description: Run test in VS mode. For each endianness given by hstatus.VSBE, sd 0x0102030405060708 to scratch, and also write all subwords with sw, sh, sb. For each endianness (independent), ld, lw, lwu, lh, lhu, lb, lbu it back. In RV32, don't need the doubles.
     notes: |-
+      restore endianness to normal afterward
+      VSBE
       Check against RM
       To be Done
       Uncovered
   - name: cp_mstatus_mprv_vsbe_endianness
-    goal: endianvs
-    description: MPRV, MBE, VSBE
-    expectation: Read from memory in an endian fashion based on MBE and VSBE depending on MPRV.
-    bins: Run test in machine mode. Each endianness is a cross-product of MPRV = 0/1, MPP = 01/11, MPV=0/1, MBE = 0/1, VSBE = 0/1 (32 bins).  For each endianness, sd 0x0102030405060708 to scratch, and also write all subwords with sw, sh, sb. For each endianness (independent), ld, lw, lwu, lh, lhu, lb, lbu it back. In RV32, don't need the doubles.
-    id: restore endianness to normal afterward
+    goal: Read from memory in an endian fashion based on MBE and VSBE depending on MPRV.
+    description: Run test in machine mode. Each endianness is a cross-product of MPRV = 0/1, MPP = 01/11, MPV=0/1, MBE = 0/1, VSBE = 0/1 (32 bins).  For each endianness, sd 0x0102030405060708 to scratch, and also write all subwords with sw, sh, sb. For each endianness (independent), ld, lw, lwu, lh, lhu, lb, lbu it back. In RV32, don't need the doubles.
     notes: |-
+      restore endianness to normal afterward
+      MPRV, MBE, VSBE
       Check against RM
       To be Done
       Uncovered
   - name: cp_vsstatus_ube_endianness
-    goal: endianvs
-    description: UBE
-    expectation: Read from memory in an endian fashion
-    bins: Run test in VU mode. For each endianness given in vsstatus.UBE, sd 0x0102030405060708 to scratch, and also write all subwords with sw, sh, sb. For each endianness (independent), ld, lw, lwu, lh, lhu, lb, lbu it back.  In RV32, don't need the doubles.
-    id: restore endianness to normal afterward
+    goal: Read from memory in an endian fashion
+    description: Run test in VU mode. For each endianness given in vsstatus.UBE, sd 0x0102030405060708 to scratch, and also write all subwords with sw, sh, sb. For each endianness (independent), ld, lw, lwu, lh, lhu, lb, lbu it back.  In RV32, don't need the doubles.
     notes: |-
+      restore endianness to normal afterward
+      UBE
       Check against RM
       To be Done
       Uncovered

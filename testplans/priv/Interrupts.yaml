@@ -67,7 +67,7 @@ coverpoints:
       - mstatus_xpie_op
   - name: cp_trigger_reg
     description: Same as cp_trigger, but use mip.SEIP, mip.SSIP, and sip.SSIP rather than macros.
-    expectation: same as above
+    expectation: Same as cp_trigger.
     bins: 4 priv * 3 int * 2 SIE * 2 vecMODE
   - name: cp_trigger_sti_sstc
     goal: STI with SSTC

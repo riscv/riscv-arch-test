@@ -1,7 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Zawrs_S
-notes: |
-  covergroup Zawrs_S
 coverpoints:
   - heading: tests for single core
   - name: cp_wrs_sto_timeout
@@ -89,7 +87,7 @@ coverpoints:
   - name: cp_wrs_nto_timeout_h
     goal: WRS.NTO timeout causing virtual instruction exception in H mode
     description: |-
-      #ifdef H_SUPPORTED
+      If H is supported:
       cross lr instruction to set up reservation
       mstatus.MIE = 0
       mstatus.SIE = 0
@@ -116,8 +114,5 @@ coverpoints:
     bins: 2 bins
     rules:
       - same as above
-  - name: "Can not be tested with single core:"
-    description: "Untested things:"
-  - name: norm
-    description: Since the timeout limit can be different across platforms, cannot test WRS.STO with a timer interrupt soon
-    status: Zawrs_wrs-nto_stall_exec
+  - heading: "Can not be tested with single core: Zawrs_wrs-nto_stall_exec"
+  - heading: "Not tested: WRS.STO with a timer interrupt soon, because the timeout limit differs across platforms"

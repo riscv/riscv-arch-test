@@ -9,7 +9,6 @@ coverpoints:
     bins: |-
       cp_instr x cp_priv x cp_tvm
       = 8 bins on RV64, 8 on RV32
-    id: Svinval_illegal_instruction_u_mode Svinval_sfence_w_inval_inval_u_mode Svinval_sfence_w_inval_inval_s_vs_mode
     rules:
       - "[norm:Svinval_illegal_instruction_u_mode] [norm:Svinval_sfence_w_inval_inval_u_mode] [norm:Svinval_sfence_w_inval_inval_s_vs_mode]"
   - name: cp_sinval_vma

@@ -9,7 +9,6 @@ coverpoints:
     bins: |-
       PTE_s x PageType_d x PMP_perm x cbo_ins x store_acc_fault x mode {S-mode}
       = 14 bins on RV64, 4 on RV32
-    id: cbm_unperm_fault cbz_unperm_fault
     rules:
       - cbm_unperm_fault
       - cbz_unperm_fault
@@ -20,7 +19,6 @@ coverpoints:
     bins: |-
       PTE_u x PageType_d x PMP_perm x cbo_ins x store_acc_fault x mode {U-mode}
       = 14 bins on RV64, 4 on RV32
-    id: cbm_unperm_fault cbz_unperm_fault
     rules:
       - cbm_unperm_fault
       - cbz_unperm_fault
@@ -31,7 +29,6 @@ coverpoints:
     bins: |-
       PTE_s x PageType_d x PMP_perm x cbo_ins x store_acc_fault x mode {S-mode}
       = 14 bins on RV64, 4 on RV32
-    id: cbp_unperm_translate pmp_check_pagetable_access
     rules:
       - cbp_unperm_translate
       - pmp_check_pagetable_access
@@ -42,7 +39,6 @@ coverpoints:
     bins: |-
       PTE_u x PageType_d x PMP_perm x cbo_ins x store_acc_fault x mode {U-mode}
       = 14 bins on RV64, 4 on RV32
-    id: cbp_unperm_translate pmp_check_pagetable_access
     rules:
       - cbp_unperm_translate
       - pmp_check_pagetable_access

@@ -9,7 +9,6 @@ coverpoints:
     bins: |-
       PTE_d_inv x PageType_d x store_page_fault x cbo_ins x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: fault_excep_csr
     rules:
       - "[norm:fault_excep_csr]"
   - name: cp_PTE_inv_cbo_u
@@ -19,7 +18,6 @@ coverpoints:
     bins: |-
       PTE_d_inv x PageType_d x store_page_fault x cbo_ins x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: fault_excep_csr
     rules:
       - "[norm:fault_excep_csr]"
   - name: cp_PTE_res_rwx_cbo_s
@@ -77,7 +75,6 @@ coverpoints:
     bins: |-
       PTE_spage_d x PageType_d x store_page_fault x cbo_ins x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: cbm_unperm_fault
     rules:
       - "[norm:cbm_unperm_fault]"
   - name: cp_upage_sumunset_cbo_s
@@ -87,7 +84,6 @@ coverpoints:
     bins: |-
       PTE_upage_d x PageType_d x store_page_fault x cbo_ins x sum_sstatus x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: cbm_unperm_fault
     rules:
       - "[norm:cbm_unperm_fault]"
   - name: cp_Abit_unset_cbo_s
@@ -97,7 +93,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_d x PageType_d x store_page_fault x cbo_ins x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: cbm_unperm_translate
     rules:
       - "[norm:cbm_unperm_translate]"
   - name: cp_Abit_unset_cbo_u
@@ -107,7 +102,6 @@ coverpoints:
     bins: |-
       PTE_Abit_unset_d x PageType_d x store_page_fault x cbo_ins x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: cbm_unperm_translate
     rules:
       - "[norm:cbm_unperm_translate]"
   - name: cp_Dbit_unset_zicbom_s
@@ -152,7 +146,6 @@ coverpoints:
     bins: |-
       PTE_RWX_d x d_phys_address_nonexistent x PageType_d x store_acc_fault x cbo_ins x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: pma_chk_paddr
     rules:
       - "[norm:pma_chk_paddr]"
   - name: cp_leaf_PTE_to_nonexistent_pa_cbo_u
@@ -162,7 +155,6 @@ coverpoints:
     bins: |-
       PTE_RWX_d x d_phys_address_nonexistent x PageType_d x store_acc_fault x cbo_ins x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: pma_chk_paddr
     rules:
       - "[norm:pma_chk_paddr]"
   - name: cp_nonleaf_PTE_to_nonexistent_pa_cbo

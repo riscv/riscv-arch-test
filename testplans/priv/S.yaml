@@ -50,7 +50,6 @@ coverpoints:
     rules:
       - sepc should be pointing two instructions ahead.
   - heading: SXL tested with EndianS
-  - heading: "*** if other supervisor extensions are supported, ifdef them in to run in M-mode, such as sstc to test access to stimecmp."
   # The S_F, S_V and S_VF rows mirror the Sm_F, Sm_V and Sm_VF rows in Sm.yaml; keep them in step.
   - heading: "S_F tests (S_F-NN.S): the floating-point CSRs and sstatus.FS from S-mode, run when F is also supported."
   - name: cp_fcsr_access

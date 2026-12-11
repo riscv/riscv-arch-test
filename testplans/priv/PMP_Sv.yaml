@@ -16,7 +16,6 @@ coverpoints:
     bins: |-
       PageType_d x PMP0_PTE x load_acc_fault x lw x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: pmp_check_pagetable_access pmp_with_paging pmp_sfence_required
     rules:
       - pmp_check_pagetable_access
       - pmp_with_paging
@@ -28,7 +27,6 @@ coverpoints:
     bins: |-
       PageType_d x PMP0_PTE x load_acc_fault x lw x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: pmp_check_pagetable_access pmp_with_paging pmp_sfence_required
     rules:
       - pmp_check_pagetable_access
       - pmp_with_paging
@@ -40,7 +38,6 @@ coverpoints:
     bins: |-
       PageType_d x PMP0_PTE x store_acc_fault x sw x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: pmp_check_pagetable_access pmp_with_paging pmp_sfence_required
     rules:
       - pmp_check_pagetable_access
       - pmp_with_paging
@@ -52,7 +49,6 @@ coverpoints:
     bins: |-
       PageType_d x PMP0_PTE x store_acc_fault x sw x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: pmp_check_pagetable_access pmp_with_paging pmp_sfence_required
     rules:
       - pmp_check_pagetable_access
       - pmp_with_paging
@@ -64,7 +60,6 @@ coverpoints:
     bins: |-
       PageType_i x PMP0_PTE x ins_acc_fault x jalr x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: pmp_check_pagetable_access pmp_with_paging pmp_sfence_required
     rules:
       - pmp_check_pagetable_access
       - pmp_with_paging
@@ -76,7 +71,6 @@ coverpoints:
     bins: |-
       PageType_i x PMP0_PTE x ins_acc_fault x jalr x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: pmp_check_pagetable_access pmp_with_paging pmp_sfence_required
     rules:
       - pmp_check_pagetable_access
       - pmp_with_paging
@@ -88,7 +82,6 @@ coverpoints:
     bins: |-
       PTE_d x PageType_d x PMP0_PA x load_acc_fault x read_acc x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: mtval_vaddr_not_paddr
     rules:
       - mtval_vaddr_not_paddr
   - name: pmp0_PA_noread_u
@@ -98,7 +91,6 @@ coverpoints:
     bins: |-
       PTE_d x PageType_d x PMP0_PA x load_acc_fault x read_acc x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: mtval_vaddr_not_paddr
     rules:
       - mtval_vaddr_not_paddr
   - name: pmp0_PA_nowrite_s
@@ -108,7 +100,6 @@ coverpoints:
     bins: |-
       PTE_d x PageType_d x PMP0_PA x store_acc_fault x write_acc x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: mtval_vaddr_not_paddr
     rules:
       - mtval_vaddr_not_paddr
   - name: pmp0_PA_nowrite_u
@@ -118,7 +109,6 @@ coverpoints:
     bins: |-
       PTE_d x PageType_d x PMP0_PA x store_acc_fault x write_acc x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: mtval_vaddr_not_paddr
     rules:
       - mtval_vaddr_not_paddr
   - name: pmp0_PA_noexec_s
@@ -128,7 +118,6 @@ coverpoints:
     bins: |-
       PTE_i x PageType_i x PMP0_PA x ins_acc_fault x exec_acc x mode {S-mode}
       = 7 bins on RV64, 2 on RV32
-    id: mtval_vaddr_not_paddr
     rules:
       - mtval_vaddr_not_paddr
   - name: pmp0_PA_noexec_u
@@ -138,6 +127,5 @@ coverpoints:
     bins: |-
       PTE_i x PageType_i x PMP0_PA x ins_acc_fault x exec_acc x mode {U-mode}
       = 7 bins on RV64, 2 on RV32
-    id: mtval_vaddr_not_paddr
     rules:
       - mtval_vaddr_not_paddr

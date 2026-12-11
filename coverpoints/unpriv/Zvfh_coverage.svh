@@ -174,27 +174,27 @@ covergroup Zvfh_vfadd_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -433,27 +433,27 @@ covergroup Zvfh_vfadd_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -613,27 +613,27 @@ covergroup Zvfh_vfclass_v_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -767,27 +767,27 @@ covergroup Zvfh_vfcvt_f_x_v_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -921,27 +921,27 @@ covergroup Zvfh_vfcvt_f_xu_v_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1089,27 +1089,27 @@ covergroup Zvfh_vfcvt_rtz_x_f_v_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1257,27 +1257,27 @@ covergroup Zvfh_vfcvt_rtz_xu_f_v_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1434,27 +1434,27 @@ covergroup Zvfh_vfcvt_x_f_v_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1611,27 +1611,27 @@ covergroup Zvfh_vfcvt_xu_f_v_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1834,27 +1834,27 @@ covergroup Zvfh_vfdiv_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2103,27 +2103,27 @@ covergroup Zvfh_vfdiv_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2328,27 +2328,27 @@ covergroup Zvfh_vfmacc_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2589,27 +2589,27 @@ covergroup Zvfh_vfmacc_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2814,27 +2814,27 @@ covergroup Zvfh_vfmadd_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3075,27 +3075,27 @@ covergroup Zvfh_vfmadd_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3285,27 +3285,27 @@ covergroup Zvfh_vfmax_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3531,27 +3531,27 @@ covergroup Zvfh_vfmax_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3735,27 +3735,27 @@ covergroup Zvfh_vfmerge_vfm_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3945,27 +3945,27 @@ covergroup Zvfh_vfmin_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4191,27 +4191,27 @@ covergroup Zvfh_vfmin_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4416,27 +4416,27 @@ covergroup Zvfh_vfmsac_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4677,27 +4677,27 @@ covergroup Zvfh_vfmsac_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4902,27 +4902,27 @@ covergroup Zvfh_vfmsub_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5163,27 +5163,27 @@ covergroup Zvfh_vfmsub_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5388,27 +5388,27 @@ covergroup Zvfh_vfmul_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5649,27 +5649,27 @@ covergroup Zvfh_vfmul_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5854,27 +5854,27 @@ covergroup Zvfh_vfmv_f_s_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6010,27 +6010,27 @@ covergroup Zvfh_vfmv_s_f_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6130,27 +6130,27 @@ covergroup Zvfh_vfmv_v_f_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6360,29 +6360,29 @@ covergroup Zvfh_vfncvt_f_x_w_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_emul2////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6591,29 +6591,29 @@ covergroup Zvfh_vfncvt_f_xu_w_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_emul2////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6859,29 +6859,29 @@ covergroup Zvfh_vfncvt_rod_f_f_w_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_emul2////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7086,30 +7086,30 @@ covergroup Zvfh_vfncvt_rtz_x_f_w_sew8_cg with function sample(ins_t ins);
     //// end cp_vs2_emul2////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew8_lmul4max
+    // cr_vl_lmul_lmul4max_sew8
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew8_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 8, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
+        // LMUL = 1/8, 1/4, 1/2, 1, 2, 4 at SEW = 8
         `ifdef UDB_ELEN_64
-            bins eighth  = {5};
+            bins eighth = {5};
         `endif
         bins fourth = {6};
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew8 : cross cp_csr_vtype_lmul_all_lmul4max_sew8_lmul_le_4,cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 8 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew8 : cross cp_csr_vtype_lmul_lmul4max_sew8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7314,30 +7314,30 @@ covergroup Zvfh_vfncvt_rtz_xu_f_w_sew8_cg with function sample(ins_t ins);
     //// end cp_vs2_emul2////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew8_lmul4max
+    // cr_vl_lmul_lmul4max_sew8
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew8_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 8, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
+        // LMUL = 1/8, 1/4, 1/2, 1, 2, 4 at SEW = 8
         `ifdef UDB_ELEN_64
-            bins eighth  = {5};
+            bins eighth = {5};
         `endif
         bins fourth = {6};
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew8 : cross cp_csr_vtype_lmul_all_lmul4max_sew8_lmul_le_4,cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 8 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew8 : cross cp_csr_vtype_lmul_lmul4max_sew8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7551,30 +7551,30 @@ covergroup Zvfh_vfncvt_x_f_w_sew8_cg with function sample(ins_t ins);
     //// end cp_vs2_emul2////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew8_lmul4max
+    // cr_vl_lmul_lmul4max_sew8
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew8_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 8, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
+        // LMUL = 1/8, 1/4, 1/2, 1, 2, 4 at SEW = 8
         `ifdef UDB_ELEN_64
-            bins eighth  = {5};
+            bins eighth = {5};
         `endif
         bins fourth = {6};
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew8 : cross cp_csr_vtype_lmul_all_lmul4max_sew8_lmul_le_4,cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 8 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew8 : cross cp_csr_vtype_lmul_lmul4max_sew8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7788,30 +7788,30 @@ covergroup Zvfh_vfncvt_xu_f_w_sew8_cg with function sample(ins_t ins);
     //// end cp_vs2_emul2////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew8_lmul4max
+    // cr_vl_lmul_lmul4max_sew8
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew8_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 8, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
+        // LMUL = 1/8, 1/4, 1/2, 1, 2, 4 at SEW = 8
         `ifdef UDB_ELEN_64
-            bins eighth  = {5};
+            bins eighth = {5};
         `endif
         bins fourth = {6};
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew8 : cross cp_csr_vtype_lmul_all_lmul4max_sew8_lmul_le_4,cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 8 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew8 : cross cp_csr_vtype_lmul_lmul4max_sew8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8006,27 +8006,27 @@ covergroup Zvfh_vfnmacc_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8267,27 +8267,27 @@ covergroup Zvfh_vfnmacc_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8492,27 +8492,27 @@ covergroup Zvfh_vfnmadd_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8753,27 +8753,27 @@ covergroup Zvfh_vfnmadd_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8978,27 +8978,27 @@ covergroup Zvfh_vfnmsac_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9239,27 +9239,27 @@ covergroup Zvfh_vfnmsac_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9464,27 +9464,27 @@ covergroup Zvfh_vfnmsub_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9725,27 +9725,27 @@ covergroup Zvfh_vfnmsub_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9958,27 +9958,27 @@ covergroup Zvfh_vfrdiv_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10204,27 +10204,27 @@ covergroup Zvfh_vfrec7_v_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10440,27 +10440,27 @@ covergroup Zvfh_vfredmax_vs_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10686,27 +10686,27 @@ covergroup Zvfh_vfredmin_vs_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11005,27 +11005,27 @@ covergroup Zvfh_vfredosum_vs_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11264,27 +11264,27 @@ covergroup Zvfh_vfredusum_vs_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11538,27 +11538,27 @@ covergroup Zvfh_vfrsqrt7_v_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11751,27 +11751,27 @@ covergroup Zvfh_vfrsub_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11952,27 +11952,27 @@ covergroup Zvfh_vfsgnj_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12189,27 +12189,27 @@ covergroup Zvfh_vfsgnj_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12390,27 +12390,27 @@ covergroup Zvfh_vfsgnjn_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12627,27 +12627,27 @@ covergroup Zvfh_vfsgnjn_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12828,27 +12828,27 @@ covergroup Zvfh_vfsgnjx_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13065,27 +13065,27 @@ covergroup Zvfh_vfsgnjx_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13266,27 +13266,27 @@ covergroup Zvfh_vfslide1down_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13457,27 +13457,27 @@ covergroup Zvfh_vfslide1up_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13644,27 +13644,27 @@ covergroup Zvfh_vfsqrt_v_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13857,27 +13857,27 @@ covergroup Zvfh_vfsub_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14116,27 +14116,27 @@ covergroup Zvfh_vfsub_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14410,29 +14410,29 @@ covergroup Zvfh_vfwadd_vf_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14774,29 +14774,29 @@ covergroup Zvfh_vfwadd_vv_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15042,29 +15042,29 @@ covergroup Zvfh_vfwadd_wf_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_emul2////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15398,29 +15398,29 @@ covergroup Zvfh_vfwadd_wv_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_emul2////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15549,30 +15549,30 @@ covergroup Zvfh_vfwcvt_f_x_v_sew8_cg with function sample(ins_t ins);
     //// end cp_vs2_edges////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew8_lmul4max
+    // cr_vl_lmul_lmul4max_sew8
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew8_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 8, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
+        // LMUL = 1/8, 1/4, 1/2, 1, 2, 4 at SEW = 8
         `ifdef UDB_ELEN_64
-            bins eighth  = {5};
+            bins eighth = {5};
         `endif
         bins fourth = {6};
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew8 : cross cp_csr_vtype_lmul_all_lmul4max_sew8_lmul_le_4,cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 8 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew8 : cross cp_csr_vtype_lmul_lmul4max_sew8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15691,30 +15691,30 @@ covergroup Zvfh_vfwcvt_f_xu_v_sew8_cg with function sample(ins_t ins);
     //// end cp_vs2_edges////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew8_lmul4max
+    // cr_vl_lmul_lmul4max_sew8
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew8_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 8, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
+        // LMUL = 1/8, 1/4, 1/2, 1, 2, 4 at SEW = 8
         `ifdef UDB_ELEN_64
-            bins eighth  = {5};
+            bins eighth = {5};
         `endif
         bins fourth = {6};
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew8 : cross cp_csr_vtype_lmul_all_lmul4max_sew8_lmul_le_4,cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 8 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew8 : cross cp_csr_vtype_lmul_lmul4max_sew8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15865,29 +15865,29 @@ covergroup Zvfh_vfwcvt_rtz_x_f_v_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -16038,29 +16038,29 @@ covergroup Zvfh_vfwcvt_rtz_xu_f_v_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -16220,29 +16220,29 @@ covergroup Zvfh_vfwcvt_x_f_v_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -16402,29 +16402,29 @@ covergroup Zvfh_vfwcvt_xu_f_v_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -16618,29 +16618,29 @@ covergroup Zvfh_vfwmacc_vf_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -16860,29 +16860,29 @@ covergroup Zvfh_vfwmacc_vv_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -17086,29 +17086,29 @@ covergroup Zvfh_vfwmsac_vf_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -17328,29 +17328,29 @@ covergroup Zvfh_vfwmsac_vv_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -17622,29 +17622,29 @@ covergroup Zvfh_vfwmul_vf_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -17984,29 +17984,29 @@ covergroup Zvfh_vfwmul_vv_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -18210,29 +18210,29 @@ covergroup Zvfh_vfwnmacc_vf_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -18452,29 +18452,29 @@ covergroup Zvfh_vfwnmacc_vv_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -18678,29 +18678,29 @@ covergroup Zvfh_vfwnmsac_vf_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -18920,29 +18920,29 @@ covergroup Zvfh_vfwnmsac_vv_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -19327,29 +19327,29 @@ covergroup Zvfh_vfwredosum_vs_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -19699,29 +19699,29 @@ covergroup Zvfh_vfwredusum_vs_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -19995,29 +19995,29 @@ covergroup Zvfh_vfwsub_vf_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -20359,29 +20359,29 @@ covergroup Zvfh_vfwsub_vv_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_edges_f_sew16////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -20627,29 +20627,29 @@ covergroup Zvfh_vfwsub_wf_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_emul2////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -20983,29 +20983,29 @@ covergroup Zvfh_vfwsub_wv_sew16_cg with function sample(ins_t ins);
     //// end cp_vs2_emul2////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cr_vl_lmul_sew16_lmul4max
+    // cr_vl_lmul_lmul4max_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16, excluding LMUL = 8
+    cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_all_lmul4max_sew16_lmul_le_4, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs (excluding LMUL = 8) for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_lmul4max_sew16 : cross cp_csr_vtype_lmul_lmul4max_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -21185,27 +21185,27 @@ covergroup Zvfh_vmfeq_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -21401,27 +21401,27 @@ covergroup Zvfh_vmfeq_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -21601,27 +21601,27 @@ covergroup Zvfh_vmfge_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -21801,27 +21801,27 @@ covergroup Zvfh_vmfgt_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -22001,27 +22001,27 @@ covergroup Zvfh_vmfle_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -22217,27 +22217,27 @@ covergroup Zvfh_vmfle_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -22417,27 +22417,27 @@ covergroup Zvfh_vmflt_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -22633,27 +22633,27 @@ covergroup Zvfh_vmflt_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -22833,27 +22833,27 @@ covergroup Zvfh_vmfne_vf_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -23049,27 +23049,27 @@ covergroup Zvfh_vmfne_vv_sew16_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew16
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew16_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 16
+    cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
+        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
-        bins half   = {7};
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
+        bins half = {7};
+        bins one = {0};
+        bins two = {1};
+        bins four = {2};
+        bins eight = {3};
     }
 
     cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
+        // vl = 1, VLMAX and a value in between
+        bins one   = {vl_one};
+        bins vlmax = {vl_vlmax};
+        bins legal = {vl_legal};
     }
 
-    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_all_sew16_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
-        // Cross coverage all legal LMULs for SEW = 16 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew16 : cross cp_csr_vtype_lmul_sew16, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1)  {
+        // Each LMUL crossed with vl = 1, VLMAX and a value in between
     }
 
     //////////////////////////////////////////////////////////////////////////////////

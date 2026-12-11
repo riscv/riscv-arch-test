@@ -138,15 +138,6 @@
       "depNameTemplate": "riscv/riscv-isa-manual",
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "regex:^riscv-isa-release-[0-9a-f]+-(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})$"
-    },
-    {
-      "description": "Bundler version recorded in Gemfile.lock (kept in sync with .mise.toml gem:bundler)",
-      "customType": "regex",
-      "managerFilePatterns": ["/^framework/src/act/data/Gemfile\\.lock$/"],
-      "matchStrings": ["BUNDLED WITH\\s+(?<currentValue>[\\d.]+)"],
-      "depNameTemplate": "gem:bundler",
-      "packageNameTemplate": "bundler",
-      "datasourceTemplate": "rubygems"
     }
   ],
   "packageRules": [
@@ -176,17 +167,9 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "Do not update Ruby major versions",
-      "matchDepNames": ["ruby"],
-      "matchUpdateTypes": ["major"],
-      "enabled": false
-    },
-    {
-      "description": "Always use the latest version of UDB Ruby gems and keep in one update PR",
-      "matchDepNames": ["udb", "udb-gen", "idlc", "udb_helpers"],
-      "minimumReleaseAge": null,
-      "groupName": "udb ruby gems",
-      "groupSlug": "udb-ruby-gems"
+      "description": "Always use the latest version of UDB",
+      "matchDepNames": ["riscv-udb"],
+      "minimumReleaseAge": null
     },
     {
       "description": "Keep ruff in sync across pyproject.toml dev deps and the pre-commit hook",

@@ -612,6 +612,14 @@ params:
   HSTATEEN_AIA_TYPE: rw
   HSTATEEN_IMSIC_TYPE: rw
   HSTATEEN_CONTEXT_TYPE: rw
+  HEDELEG_IAM_WRITABLE: true
+  HSTATEEN0_C_TYPE: rw
+  MSTATEEN0_C_TYPE: rw
+  MSTATEEN0_SE0_TYPE: rw
+  MSTATEEN1_SE1_TYPE: rw
+  MSTATEEN2_SE2_TYPE: rw
+  MSTATEEN3_SE3_TYPE: rw
+  SSTATEEN0_C_TYPE: rw
   MCONTEXT_IMPLEMENTED: true
   DBG_HCONTEXT_WIDTH: 14
   HCONTEXT_IMPLEMENTED: true
@@ -697,11 +705,6 @@ params:
   HPM_COUNTER30_WIDTH: 64
   HPM_COUNTER31_WIDTH: 64
   HPM_EVENTS: [0]
-  # Sdtrig debug-mode fields (not reachable from ACT).
-  DCSR_MPRVEN_TYPE: rw
-  DCSR_STEPIE_TYPE: rw
-  DCSR_STOPCOUNT_TYPE: rw
-  DCSR_STOPTIME_TYPE: rw
   # Sdtrig: only mcontrol6 triggers are implemented (sail.json, NewCSR/DebugLevel.scala).
   SDTRIG_NUM_TRIGGERS: 4
   SDTRIG_BREAKPOINT_REENTRANCY: Use_interrupt_enables

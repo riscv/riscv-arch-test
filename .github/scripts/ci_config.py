@@ -3,10 +3,11 @@
 # Jordan Carlin jcarlin@hmc.edu April 2026
 #
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.11"
 # dependencies = [
 #     "pydantic>=2.12.5",
 #     "rich>=14.3.4",
+#     "riscv-udb>=0.1.0a0",
 #     "ruamel-yaml>=0.18.16",
 # ]
 # ///
@@ -290,7 +291,7 @@ def main() -> int:
     matrix = json.dumps({"include": entries}, separators=(",", ":"))
 
     # In GitHub Actions, write the matrix straight to GITHUB_OUTPUT so stdout
-    # stays free for logs (UDB progress, bundle install, etc.). Locally,
+    # stays free for logs (UDB progress, etc.). Locally,
     # print it (after any progress output).
     github_output = os.environ.get("GITHUB_OUTPUT")
     if github_output:

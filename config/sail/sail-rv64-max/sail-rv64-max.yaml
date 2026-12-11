@@ -54,7 +54,6 @@ implemented_extensions:
   - { name: Sstc, version: "= 1.0.0" }
   - { name: Sstvala, version: "= 1.0.0" }
   - { name: Sstvecd, version: "= 1.0.0" }
-  - { name: Sstvecv, version: "= 1.0.0" }
   - { name: Ssu64xl, version: "= 1.0.0" }
   - { name: Supm, version: "= 1.0.0" }
   - { name: Sv39, version: "= 1.0.0" }
@@ -690,6 +689,8 @@ params:
       true,
       true,
     ]
+  HEDELEG_IAM_WRITABLE: true
+  HSTATEEN0_C_TYPE: read-only-0
   # Zicfilp params
   REPORT_CAUSE_IN_MTVAL_ON_LANDING_PAD_SOFTWARE_CHECK: true
   REPORT_CAUSE_IN_STVAL_ON_LANDING_PAD_SOFTWARE_CHECK: true
@@ -718,6 +719,13 @@ params:
   # Smstateen params
   MSTATEEN_ENVCFG_TYPE: rw
   MSTATEEN_CONTEXT_TYPE: rw
+  MSTATEEN0_C_TYPE: read-only-0
+  MSTATEEN0_SE0_TYPE: rw
+  MSTATEEN0_SRMCFG_TYPE: rw
+  MSTATEEN1_SE1_TYPE: rw
+  MSTATEEN2_SE2_TYPE: rw
+  MSTATEEN3_SE3_TYPE: rw
+  SSTATEEN0_C_TYPE: read-only-0
   # Csrind params
   HSTATEEN_CSRIND_TYPE: rw
   MSTATEEN_CSRIND_TYPE: rw

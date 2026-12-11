@@ -7,20 +7,11 @@ experimental = true
 
 [tools]
 prek = "0.6.0"
-ruby = "3.4.13"
 shellcheck = "0.12.0"
 uv = "0.13.13"
-"gem:bundler" = "4.1.1"
-
-[settings.ruby]
-compile = false
 
 [deps.uv]
 auto = true
-
-[deps.bundler]
-auto = true
-dir = "framework/src/act/data"
 
 [deps.prek]
 depends = ["uv"]

@@ -7,7 +7,7 @@
 
 """cp_cntr coverpoint generator."""
 
-from testgen.asm.helpers import write_sigupd
+from testgen.asm.helpers import load_constant, write_sigupd
 from testgen.coverpoints.registry import add_coverpoint_generator
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
@@ -87,7 +87,7 @@ def gen_cntr_test(instr_name: str, cntr: str, r1: int, r2: int, r3: int, coverpo
             [
                 "# Loop until time increments, or fail if it does not",
                 f"{instr_name} x{r1}, {cntr}, x0 # read {cntr} initial value",
-                f"LI(x{r3}, 2000) # timeout counter to prevent infinite loop if counter doesn't increment",
+                load_constant(f"x{r3}", "RVMODEL_TIME_MAX_POLLS"),
                 test_data.add_testcase(cntr, coverpoint),
                 f"1: {instr_name} x{r2}, {cntr}, x0 # read {cntr} new value",
                 f"addi x{r3}, x{r3}, -1 # decrement timeout counter",

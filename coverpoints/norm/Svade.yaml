@@ -8,13 +8,26 @@ normative_rule_definitions:
     coverpoint:
       [
         "Svade_cg/{Abit_unset_exec_s, Abit_unset_read_s, Abit_unset_write_s, Dbit_unset_write_s}",
+        "Svade_cg/Abit_unset_exec_u",
+        "Svade_cg/Abit_unset_read_u",
+        "Svade_cg/Abit_unset_write_u",
+        "Svade_cg/Dbit_unset_write_u",
       ]
 
   # When hardware updating of A/D bits is disabled, the Svade extension, which mandates
   # exceptions when A/D bits need be set, instead takes effect.
   - name: Svadu_disabled_hw_update_falls_back_to_Svade
     # Representative coverpoints; also the other Svade_cg/{Abit,Dbit}_unset crosses
-    coverpoint: ["Svade_cg/{Abit_unset_read_s, Dbit_unset_write_s}"]
+    coverpoint:
+      [
+        "Svade_cg/{Abit_unset_read_s, Dbit_unset_write_s}",
+        "Svade_cg/Abit_unset_exec_s",
+        "Svade_cg/Abit_unset_exec_u",
+        "Svade_cg/Abit_unset_read_u",
+        "Svade_cg/Abit_unset_write_s",
+        "Svade_cg/Abit_unset_write_u",
+        "Svade_cg/Dbit_unset_write_u",
+      ]
 
   # If the Svadu extension is implemented, the ADUE bit controls whether hardware
   # updating of PTE A/D bits is enabled for S-mode and G-stage address translations.
@@ -29,4 +42,13 @@ normative_rule_definitions:
   # ADUE=0 here; Svadu.yaml maps the ADUE=1 half.
   - name: menvcfg_adue_op
     # Representative coverpoints; also the other Svade_cg/{Abit,Dbit}_unset crosses
-    coverpoint: ["Svade_cg/{Abit_unset_read_s, Dbit_unset_write_s}"]
+    coverpoint:
+      [
+        "Svade_cg/{Abit_unset_read_s, Dbit_unset_write_s}",
+        "Svade_cg/Abit_unset_exec_s",
+        "Svade_cg/Abit_unset_exec_u",
+        "Svade_cg/Abit_unset_read_u",
+        "Svade_cg/Abit_unset_write_s",
+        "Svade_cg/Abit_unset_write_u",
+        "Svade_cg/Dbit_unset_write_u",
+      ]

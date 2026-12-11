@@ -15,8 +15,6 @@ coverpoints:
       Execute WRS.STO in S mode
     expectation: no exception, next instruction executes normally after WRS.STO finish execution
     bins: 2 bins
-    rules:
-      - Zawrs_wrs-sto_stall_duration
   - name: cp_wrs_no_res
     goal: WRS behaves as nop when no reservation is established
     description: |-
@@ -41,19 +39,6 @@ coverpoints:
       execute {WRS.NTO/WRS.STO} in S mode
     expectation: WRS resumes when interrupt is pending, MIE should not affect result, trap in all cases other than in S mode with SIE = 0 (still resumes)
     bins: 2 x 2 x 2  bins
-    rules:
-      - Zawrs_exec_resume_rules
-      - LA(t0, zawrs_resume_trap_handler)
-      - "csrrw t0, stvec, t0 # save old trap vector"
-      - "1: wrs.nto  # keep doing nto until timeout"
-      - if in S mode version of test with SIE=0 and sip.STIP, exit with success
-      - j 1b
-      - "zawrs_resume_trap_handler:"
-      - csrr t1, scause
-      - SIGUPD t1
-      - "csrw stvec, t0 # restore trap handler"
-      - "done:"
-      - "*** need to use mtvec and mcause if S not supported"
     notes: |-
       Not generated without a timer interrupt (needs Sstc or MTI_INTR_IMPL).
   - name: cp_wrs_nto_timeout
@@ -67,25 +52,7 @@ coverpoints:
       execute WRS.NTO in S mode
     expectation: WRS causes illegal instruction exception when timed out if TW = 1
     bins: "1"
-    rules:
-      - Zawrs_priv_illegal_instr_excp
-      - will retire or timeout with illegal instruction
-      - "*** need to use mtvec and mcause if S not supported"
-      - "*** make sure of delegation if S is supported (part of boot code)"
-      - "#ifdef UDB_ZAWRS_NTO_IS_NOP"
-      - wrs.nto
-      - "#else"
-      - LA(t0, zawrs_trap_handler)
-      - "csrrw t0, stvec, t0 # save old trap vector"
-      - "1: wrs.nto  # keep doing nto until timeout"
-      - j 1b
-      - "zawrs_trap_handler:"
-      - csrr t1, scause
-      - SIGUPD t1
-      - "csrw stvec, t0 # restore trap handler"
-      - "done:"
-      - "#endif"
-      - "Sail: Zawrs.nto.is_nop, Zawrs.sto.is_nop"
+    notes: "Sail: Zawrs.nto.is_nop, Zawrs.sto.is_nop"
   - name: cp_wrs_nto_timeout_h
     goal: WRS.NTO timeout causing virtual instruction exception in H mode
     description: |-
@@ -100,9 +67,7 @@ coverpoints:
       hedeleg = 0s - do not delegate exception to VS mode
     expectation: WRS causes virtual instruction exception when timed out if mstatus.tw = 0
     bins: 2 x 2 bins
-    rules:
-      - Zawrs_virtual_instr_excp
-      - same as above, expect illegal instruction if TW=1 and virtual instruction if TW=0 and not NOP.
+    notes: same as above, expect illegal instruction if TW=1 and virtual instruction if TW=0 and not NOP.
   - name: cp_wrs_no_mie
     description: |-
       cross lr instruction to set up reservation
@@ -114,8 +79,6 @@ coverpoints:
       execute WRS.NTO and WRS.STO in S mode
     expectation: WRS does not stop when interrupt pending, WRS.NTO causes illegal instruction
     bins: 2 bins
-    rules:
-      - same as above
   - name: "Can not be tested with single core:"
     description: "Untested things:"
   - name: norm

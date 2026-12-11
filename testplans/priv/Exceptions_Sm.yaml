@@ -10,15 +10,11 @@ coverpoints:
       PC[1] = 0 and imm[1]=1
     expectation: Instruction Misaligned Exception if C is not supported
     bins: 6 branches
-    rules:
-      - taken_cti_misaligned_exc
   - name: cp_instr_adr_misaligned_branch_nottaken
     goal: Instruction Address Misaligned
     description: Each type of branch not taken to an address that is an odd multiple of 2
     expectation: No exception
     bins: 6 branches
-    rules:
-      - cond_br_no_ia_misaligned_exc_not_taken
   - name: cp_instr_adr_misaligned_jal
     goal: Instruction Address Misaligned
     description: |-

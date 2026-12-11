@@ -63,8 +63,6 @@ coverpoints:
   - goal: henvcfg.STCE is read-only zero when Sstc is not implemented
     description: On an H implementation without Sstc, write henvcfg.STCE = 1 and read it
     expectation: henvcfg.STCE reads 0
-    rules:
-      - henvcfg_stce_rdonly0
     status: Not tested
     notes: |-
       Sstc_H requires Sstc, and every configuration with H also implements Sstc.

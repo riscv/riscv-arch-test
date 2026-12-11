@@ -147,20 +147,6 @@ coverpoints:
     bins: |-
       priv_mode VS x {ld, sd} x henvcfg.PMM {00, 10, 11} x tag {5 patterns} x (vsatp, hgatp) {(Bare, Bare), (Bare, Sv39x4), (Bare, Sv48x4), (Bare, Sv57x4), (Sv39, Sv39x4), (Sv48, Sv48x4), (Sv57, Sv57x4)}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported; with (Bare, Bare), tag 0x0002 with PMM 00 or 10 only with a PA width of at most 49 bits (see the notes)
-    rules:
-      - henvcfg_pmm_op
-      - ssnpm_definition
-      - pm_ignore_upper_bits
-      - pm_ignore_pa
-      - pm_ignore_va
-      - pm_apply_explicit
-      - pm_per_mode_control
-      - pm_config_next_higher
-      - pm_mode_only_dependency
-      - pm_deterministic_effect
-      - pmlen_mode_depend
-      - pmlen_supported_values
-      - pm_csr_hw_apply
   - name: cp_vu_pmm
     goal: senvcfg.PMM masks loads and stores in VU-mode, for guest physical (vsatp = Bare) and guest virtual (vsatp paged) addresses
     description: |-
@@ -190,14 +176,6 @@ coverpoints:
       priv_mode VU x writer HS-mode x {ld, sd} x senvcfg.PMM {00, 10, 11} x tag {5 patterns} x (vsatp, hgatp) {(Bare, Bare), (Bare, Sv39x4), (Bare, Sv48x4), (Bare, Sv57x4), (Sv39, Sv39x4), (Sv48, Sv48x4), (Sv57, Sv57x4)}
       cp_vu_pmm_writer_vs, the writer VS-mode: priv_mode VS x csrw x senvcfg x senvcfg.PMM after the write {00, 10, 11}.  The VU accesses that follow are the writer HS-mode bins of cp_vu_pmm.  The test runs it on BARE_PAIR and on PAGED_PAIR.
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported; with (Bare, Bare), tag 0x0002 with PMM 00 or 10 only with a PA width of at most 49 bits (see the notes)
-    rules:
-      - senvcfg_pmm_ssnpm
-      - senvcfg_pmm_enc
-      - ssnpm_definition
-      - pm_ignore_pa
-      - pm_ignore_va
-      - pm_per_mode_control
-      - pmlen_mode_depend
   - name: cp_vs_pmm_upper
     goal: henvcfg.PMM sign-extends a guest virtual address (vsatp paged) and zero-extends a guest physical address (vsatp = Bare) in VS-mode
     description: |-
@@ -216,10 +194,6 @@ coverpoints:
     bins: |-
       priv_mode VS x {ld, sd} x extension {sign (vsatp paged), zero (vsatp = Bare)} x henvcfg.PMM {10, 11} x masked bits {all clear, all set}, with bit XLEN-PMLEN-1 set, on an access that does not trap
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; sign extension only with a paged pair; zero extension only when vsatp = Bare is supported, with Sv48x4 or Sv57x4 for PMM 11 and Sv57x4 for PMM 10
-    rules:
-      - henvcfg_pmm_op
-      - pm_ignore_va
-      - pm_ignore_pa
   - name: cp_vu_pmm_upper
     goal: senvcfg.PMM sign-extends a guest virtual address (vsatp paged) and zero-extends a guest physical address (vsatp = Bare) in VU-mode
     description: |-
@@ -232,10 +206,6 @@ coverpoints:
     bins: |-
       priv_mode VU x {ld, sd} x extension {sign (vsatp paged), zero (vsatp = Bare)} x senvcfg.PMM {10, 11} x masked bits {all clear, all set}, with bit XLEN-PMLEN-1 set, on an access that does not trap
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; sign extension only with a paged pair; zero extension only when vsatp = Bare is supported, with Sv48x4 or Sv57x4 for PMM 11 and Sv57x4 for PMM 10
-    rules:
-      - senvcfg_pmm_ssnpm
-      - pm_ignore_va
-      - pm_ignore_pa
   - name: cp_vs_gstage_no_pmm
     goal: henvcfg.PMM masks the address of a VS-mode access, never the guest physical address that the VS stage produces
     description: |-
@@ -262,9 +232,6 @@ coverpoints:
       Not sampled: the guest physical address that the VS stage produces cannot be sampled, and the VS-mode ld and sd of cp_vs_pmm already fill any bin made from the paged pair and PMM.  The signature checks it.
       Cases the test runs: priv_mode VS x {ld, sd} x henvcfg.PMM {11} x (vsatp, hgatp) {(Sv48, Sv48x4) (bit 49), (Sv57, Sv57x4) (bit 55)}
       PMM 11 only when PMLEN 16 is supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_not_apply_implicit
-      - henvcfg_pmm_op
     notes: PMLEN 7 masks only bits 63:57, which no VS-stage PTE can produce, so PMM = 11 is the only case.
   - name: cp_hlv_hs_spvp1_pmm
     goal: HLV and HSV in HS-mode with hstatus.SPVP = 1 (access as VS) take henvcfg.PMM
@@ -290,12 +257,6 @@ coverpoints:
     bins: |-
       priv_mode HS x {hlv.d, hsv.d} x hstatus.SPVP = 1 x henvcfg.PMM {00, 10, 11} x tag {5 patterns} x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_mprv_spvp
-      - henvcfg_pmm_op
-      - pm_ignore_pa
-      - pm_ignore_va
-      - pm_apply_explicit
   - name: cp_hlv_hs_spvp1_mxr_pmm
     goal: vsstatus.MXR = 1 or sstatus.MXR = 1 turns henvcfg.PMM pointer masking off for HLV and HSV in HS-mode with hstatus.SPVP = 1 (access as VS)
     description: |-
@@ -309,9 +270,6 @@ coverpoints:
     bins: |-
       priv_mode HS x {hlv.d, hsv.d} x hstatus.SPVP = 1 x (vsstatus.MXR, sstatus.MXR) {(0,1), (1,0), (1,1)} x henvcfg.PMM {10, 11} x tag (PMM 10 {0x0000, 0x0400}, PMM 11 {0x0000, 0xFFFF}) x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_mxr_exception
-      - pm_mprv_spvp
     notes: vsstatus.MXR = 0 and sstatus.MXR = 0 is cp_hlv_hs_spvp1_pmm.
   - name: cp_hlv_hs_spvp0_pmm
     goal: HLV and HSV in HS-mode with hstatus.SPVP = 0 (access as VU) take senvcfg.PMM
@@ -324,12 +282,6 @@ coverpoints:
     bins: |-
       priv_mode HS x {hlv.d, hsv.d} x hstatus.SPVP = 0 x senvcfg.PMM {00, 10, 11} x tag {5 patterns} x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_mprv_spvp
-      - senvcfg_pmm_ssnpm
-      - pm_ignore_pa
-      - pm_ignore_va
-      - pm_apply_explicit
   - name: cp_hlv_hs_spvp0_mxr_pmm
     goal: vsstatus.MXR = 1 or sstatus.MXR = 1 turns senvcfg.PMM pointer masking off for HLV and HSV in HS-mode with hstatus.SPVP = 0 (access as VU)
     description: |-
@@ -343,9 +295,6 @@ coverpoints:
     bins: |-
       priv_mode HS x {hlv.d, hsv.d} x hstatus.SPVP = 0 x (vsstatus.MXR, sstatus.MXR) {(0,1), (1,0), (1,1)} x senvcfg.PMM {10, 11} x tag (PMM 10 {0x0000, 0x0400}, PMM 11 {0x0000, 0xFFFF}) x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_mxr_exception
-      - pm_mprv_spvp
     notes: vsstatus.MXR = 0 and sstatus.MXR = 0 is cp_hlv_hs_spvp0_pmm.
   - name: cp_hlv_u_spvp1_pmm
     goal: HLV and HSV in U-mode with hstatus.SPVP = 1 (access as VS) take henvcfg.PMM
@@ -356,10 +305,6 @@ coverpoints:
     bins: |-
       priv_mode U x hstatus.HU = 1 x {hlv.d, hsv.d} x hstatus.SPVP = 1 x henvcfg.PMM {00, 10, 11} x tag {5 patterns} x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_mprv_spvp
-      - henvcfg_pmm_op
-      - hstatus_hu_op
   - name: cp_hlv_u_spvp0_pmm
     goal: HLV and HSV in U-mode with hstatus.SPVP = 0 (access as VU) take hstatus.HUPMM
     description: |-
@@ -371,9 +316,6 @@ coverpoints:
     bins: |-
       priv_mode U x hstatus.HU = 1 x {hlv.d, hsv.d} x hstatus.SPVP = 0 x hstatus.HUPMM {00, 10, 11} x tag {5 patterns} x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_mprv_spvp
-      - hstatus_hu_op
     notes: |-
       This is the one VU access that does not use senvcfg.PMM: in U-mode senvcfg.PMM holds the host's own U-mode
       setting, so the guest's VU setting is copied into hstatus.HUPMM.  The HUPMM paragraph has no normative tag.
@@ -388,11 +330,6 @@ coverpoints:
     bins: |-
       priv_mode HS x {hlv.d, hsv.d} x hstatus.SPVP = 1 x extension {sign (vsatp paged), zero (vsatp = Bare)} x henvcfg.PMM {10, 11} x masked bits {all clear, all set}, with bit XLEN-PMLEN-1 set, on an access that does not trap
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; sign extension only with a paged pair; zero extension only when vsatp = Bare is supported, with Sv48x4 or Sv57x4 for PMM 11 and Sv57x4 for PMM 10
-    rules:
-      - pm_mprv_spvp
-      - henvcfg_pmm_op
-      - pm_ignore_va
-      - pm_ignore_pa
   - name: cp_hlv_hs_spvp0_pmm_upper
     goal: HLV and HSV in HS-mode with hstatus.SPVP = 0 (access as VU) sign-extend a guest virtual address and zero-extend a guest physical address with senvcfg.PMM
     description: |-
@@ -404,11 +341,6 @@ coverpoints:
     bins: |-
       priv_mode HS x {hlv.d, hsv.d} x hstatus.SPVP = 0 x extension {sign (vsatp paged), zero (vsatp = Bare)} x senvcfg.PMM {10, 11} x masked bits {all clear, all set}, with bit XLEN-PMLEN-1 set, on an access that does not trap
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; sign extension only with a paged pair; zero extension only when vsatp = Bare is supported, with Sv48x4 or Sv57x4 for PMM 11 and Sv57x4 for PMM 10
-    rules:
-      - pm_mprv_spvp
-      - senvcfg_pmm_ssnpm
-      - pm_ignore_va
-      - pm_ignore_pa
   - name: cp_hlv_u_spvp1_pmm_upper
     goal: HLV and HSV in U-mode with hstatus.SPVP = 1 (access as VS) sign-extend a guest virtual address and zero-extend a guest physical address with henvcfg.PMM
     description: |-
@@ -420,12 +352,6 @@ coverpoints:
     bins: |-
       priv_mode U x hstatus.HU = 1 x {hlv.d, hsv.d} x hstatus.SPVP = 1 x extension {sign (vsatp paged), zero (vsatp = Bare)} x henvcfg.PMM {10, 11} x masked bits {all clear, all set}, with bit XLEN-PMLEN-1 set, on an access that does not trap
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; sign extension only with a paged pair; zero extension only when vsatp = Bare is supported, with Sv48x4 or Sv57x4 for PMM 11 and Sv57x4 for PMM 10
-    rules:
-      - pm_mprv_spvp
-      - henvcfg_pmm_op
-      - hstatus_hu_op
-      - pm_ignore_va
-      - pm_ignore_pa
   - name: cp_hlv_u_spvp0_pmm_upper
     goal: HLV and HSV in U-mode with hstatus.SPVP = 0 (access as VU) sign-extend a guest virtual address and zero-extend a guest physical address with hstatus.HUPMM
     description: |-
@@ -437,11 +363,6 @@ coverpoints:
     bins: |-
       priv_mode U x hstatus.HU = 1 x {hlv.d, hsv.d} x hstatus.SPVP = 0 x extension {sign (vsatp paged), zero (vsatp = Bare)} x hstatus.HUPMM {10, 11} x masked bits {all clear, all set}, with bit XLEN-PMLEN-1 set, on an access that does not trap
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; sign extension only with a paged pair; zero extension only when vsatp = Bare is supported, with Sv48x4 or Sv57x4 for PMM 11 and Sv57x4 for PMM 10
-    rules:
-      - pm_mprv_spvp
-      - hstatus_hu_op
-      - pm_ignore_va
-      - pm_ignore_pa
   - name: cp_hlvx_hs_pmm
     goal: HLVX in HS-mode is never masked
     description: |-
@@ -465,10 +386,6 @@ coverpoints:
     bins: |-
       priv_mode HS x hlvx.wu x hstatus.SPVP {0, 1} x henvcfg.PMM = senvcfg.PMM = hstatus.HUPMM {10, 11} x tag {5 patterns} x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - hlsv_mode
-      - hlsv_op
-      - hlvx-wu_valid32
     notes: The HLVX sentence in hypervisor.adoc ("not subject to pointer masking") has no normative tag.
   - name: cp_hlvx_u_pmm
     goal: HLVX in U-mode is never masked
@@ -479,8 +396,6 @@ coverpoints:
     bins: |-
       priv_mode U x hstatus.HU = 1 x hlvx.wu x hstatus.SPVP {0, 1} x henvcfg.PMM = senvcfg.PMM = hstatus.HUPMM {10, 11} x tag {5 patterns} x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - hstatus_hu_op
   - name: cp_vs_mxr_pmm
     goal: vsstatus.MXR = 1 or sstatus.MXR = 1 turns henvcfg.PMM pointer masking off in VS-mode
     description: |-
@@ -504,8 +419,6 @@ coverpoints:
     bins: |-
       priv_mode VS x {ld, sd} x (vsstatus.MXR, sstatus.MXR) {(0,1), (1,0), (1,1)} x henvcfg.PMM {10, 11} x tag (PMM 10 {0x0000, 0x0400}, PMM 11 {0x0000, 0xFFFF}) x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_mxr_exception
     notes: vsstatus.MXR = 0 and sstatus.MXR = 0 is cp_vs_pmm.
   - name: cp_vu_mxr_pmm
     goal: vsstatus.MXR = 1 or sstatus.MXR = 1 turns senvcfg.PMM pointer masking off in VU-mode
@@ -517,8 +430,6 @@ coverpoints:
     bins: |-
       priv_mode VU x {ld, sd} x (vsstatus.MXR, sstatus.MXR) {(0,1), (1,0), (1,1)} x senvcfg.PMM {10, 11} x tag (PMM 10 {0x0000, 0x0400}, PMM 11 {0x0000, 0xFFFF}) x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_mxr_exception
     notes: vsstatus.MXR = 0 and sstatus.MXR = 0 is cp_vu_pmm.
   - name: cp_vs_pmlen_masking
     goal: henvcfg.PMM ignores the upper PMLEN bits of the address for every kind of memory-accessing instruction in VS-mode
@@ -558,19 +469,6 @@ coverpoints:
     bins: |-
       priv_mode VS x {{amoadd.d (RV64A), amocas.d (Zacas), amoadd.h (Zabha)} + {fld, fsd (D)} + {c.ld, c.sd, c.ldsp, c.sdsp (Zca), c.fldsp, c.fsdsp (Zcd)} + {cbo.zero (Zicboz), cbo.clean (Zicbom), prefetch.w (coverage only)} + {vle64.v, vlse64.v, vluxei64.v, vloxei64.v, vlseg2e64.v, vl1re64.v, vle64ff.v, vse64.v, vsse64.v, vsuxei64.v, vsoxei64.v, vsseg2e64.v, vs1r.v (RVV)}} x henvcfg.PMM {00, 10, 11} x tag {0x0000, 0x0400, 0xFFFF} x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported; each instruction group only when its extension is implemented (prefetch.w always)
-    rules:
-      - henvcfg_pmm_op
-      - ssnpm_definition
-      - pm_ignore_upper_bits
-      - pm_deterministic_effect
-      - pm_per_mode_control
-      - pm_apply_explicit
-      - pm_cpu_only
-      - pm_mode_only_dependency
-      - pm_rv64_only
-      - pmlen_supported_values
-      - pm_ignore_va
-      - pm_ignore_pa
   - name: cp_vu_pmlen_masking
     goal: senvcfg.PMM ignores the upper PMLEN bits of the address for every kind of memory-accessing instruction in VU-mode
     description: |-
@@ -583,15 +481,6 @@ coverpoints:
     bins: |-
       priv_mode VU x {{amoadd.d (RV64A), amocas.d (Zacas), amoadd.h (Zabha)} + {fld, fsd (D)} + {c.ld, c.sd, c.ldsp, c.sdsp (Zca), c.fldsp, c.fsdsp (Zcd)} + {cbo.zero (Zicboz), cbo.clean (Zicbom), prefetch.w (coverage only)} + {vle64.v, vlse64.v, vluxei64.v, vloxei64.v, vlseg2e64.v, vl1re64.v, vle64ff.v, vse64.v, vsse64.v, vsuxei64.v, vsoxei64.v, vsseg2e64.v, vs1r.v (RVV)}} x senvcfg.PMM {00, 10, 11} x tag {0x0000, 0x0400, 0xFFFF} x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported; each instruction group only when its extension is implemented (prefetch.w always)
-    rules:
-      - senvcfg_pmm_ssnpm
-      - senvcfg_pmm_enc
-      - ssnpm_definition
-      - pm_ignore_upper_bits
-      - pm_ignore_pa
-      - pm_ignore_va
-      - pm_apply_explicit
-      - pm_per_mode_control
   - name: cp_vs_pmlen_zicfiss_amo
     goal: henvcfg.PMM ignores the upper PMLEN bits of the SSAMOSWAP address in VS-mode
     description: |-
@@ -620,11 +509,6 @@ coverpoints:
     bins: |-
       priv_mode VS x {ssamoswap.w, ssamoswap.d} (Zicfiss) x henvcfg.PMM {00, 10, 11} x tag {0x0000, 0x0400, 0xFFFF} x (vsatp, hgatp) {PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; only when a paged pair is supported
-    rules:
-      - henvcfg_pmm_op
-      - pm_ignore_upper_bits
-      - pm_apply_explicit
-      - pm_ignore_va
   - name: cp_vu_pmlen_zicfiss_amo
     goal: senvcfg.PMM ignores the upper PMLEN bits of the SSAMOSWAP address in VU-mode
     description: |-
@@ -637,12 +521,6 @@ coverpoints:
     bins: |-
       priv_mode VU x {ssamoswap.w, ssamoswap.d} (Zicfiss) x senvcfg.PMM {00, 10, 11} x tag {0x0000, 0x0400, 0xFFFF} x (vsatp, hgatp) {PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; only when a paged pair is supported
-    rules:
-      - senvcfg_pmm_ssnpm
-      - senvcfg_pmm_enc
-      - pm_ignore_upper_bits
-      - pm_apply_explicit
-      - pm_ignore_va
   - name: cp_vs_pmlen_zicfiss_ssp
     goal: henvcfg.PMM ignores the upper PMLEN bits of the ssp address of shadow stack pushes and pops in VS-mode
     description: |-
@@ -664,11 +542,6 @@ coverpoints:
     bins: |-
       priv_mode VS x {sspush x1, sspush x5, sspopchk x1, sspopchk x5} (Zicfiss) + {c.sspush x1, c.sspopchk x5} (Zcmop) x henvcfg.PMM {00, 10, 11} x tag {0x0000, 0x0400, 0xFFFF} x (vsatp, hgatp) {PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; only when a paged pair is supported
-    rules:
-      - henvcfg_pmm_op
-      - pm_ignore_upper_bits
-      - pm_apply_explicit
-      - pm_ignore_va
   - name: cp_vu_pmlen_zicfiss_ssp
     goal: senvcfg.PMM ignores the upper PMLEN bits of the ssp address of shadow stack pushes and pops in VU-mode
     description: |-
@@ -681,12 +554,6 @@ coverpoints:
     bins: |-
       priv_mode VU x {sspush x1, sspush x5, sspopchk x1, sspopchk x5} (Zicfiss) + {c.sspush x1, c.sspopchk x5} (Zcmop) x senvcfg.PMM {00, 10, 11} x tag {0x0000, 0x0400, 0xFFFF} x (vsatp, hgatp) {PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; only when a paged pair is supported
-    rules:
-      - senvcfg_pmm_ssnpm
-      - senvcfg_pmm_enc
-      - pm_ignore_upper_bits
-      - pm_apply_explicit
-      - pm_ignore_va
   - name: cp_vs_pmm_jalr
     goal: Pointer masking never applies to instruction fetch, so a JALR through a tagged pointer in VS-mode is not masked
     description: |-
@@ -709,8 +576,6 @@ coverpoints:
     bins: |-
       priv_mode VS x jalr x henvcfg.PMM {00, 10, 11} x tag {5 patterns} x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_not_apply_implicit
   - name: cp_vu_pmm_jalr
     goal: Pointer masking never applies to instruction fetch, so a JALR through a tagged pointer in VU-mode is not masked
     description: |-
@@ -722,8 +587,6 @@ coverpoints:
     bins: |-
       priv_mode VU x jalr x senvcfg.PMM {00, 10, 11} x tag {5 patterns} x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_not_apply_implicit
   - name: cp_vs_pmlen_misaligned_word
     goal: Pointer masking is applied to the address of a misaligned access in VS-mode
     description: |-
@@ -749,8 +612,6 @@ coverpoints:
     bins: |-
       priv_mode VS x {lw, sw} x misaligned (address + 1) x henvcfg.PMM {10, 11} x tag (PMM 10 {0x0000, 0x0400}, PMM 11 {0x0000, 0xFFFF}) x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_misaligned_equivalence
   - name: cp_vu_pmlen_misaligned_word
     goal: Pointer masking is applied to the address of a misaligned access in VU-mode
     description: |-
@@ -762,8 +623,6 @@ coverpoints:
     bins: |-
       priv_mode VU x {lw, sw} x misaligned (address + 1) x senvcfg.PMM {10, 11} x tag (PMM 10 {0x0000, 0x0400}, PMM 11 {0x0000, 0xFFFF}) x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_misaligned_equivalence
   - name: cp_vs_hardware_csr_writes_fault_load
     goal: Pointer masking is applied to the addresses that hardware writes to stval and htval on a faulting access in VS-mode
     description: |-
@@ -803,9 +662,6 @@ coverpoints:
     bins: |-
       priv_mode VS x lw x base {fault, guest-page-fault (hgatp paged only)} x henvcfg.PMM {10, 11} x tag (PMM 10 {0x0000, 0x0400}, PMM 11 {0x0000, 0xFFFF}) x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_csr_hw_apply
-      - pm_no_trap_vector_mask
   - name: cp_vs_hardware_csr_writes_fault_store
     goal: Pointer masking is applied to the addresses that hardware writes to stval and htval on a faulting store in VS-mode
     description: |-
@@ -815,9 +671,6 @@ coverpoints:
     bins: |-
       priv_mode VS x sw x base {fault, guest-page-fault (hgatp paged only)} x henvcfg.PMM {10, 11} x tag (PMM 10 {0x0000, 0x0400}, PMM 11 {0x0000, 0xFFFF}) x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_csr_hw_apply
-      - pm_no_trap_vector_mask
   - name: cp_vu_hardware_csr_writes_fault_load
     goal: Pointer masking is applied to the addresses that hardware writes to stval and htval on a faulting load in VU-mode
     description: |-
@@ -829,9 +682,6 @@ coverpoints:
     bins: |-
       priv_mode VU x lw x base {fault, guest-page-fault (hgatp paged only)} x senvcfg.PMM {10, 11} x tag (PMM 10 {0x0000, 0x0400}, PMM 11 {0x0000, 0xFFFF}) x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_csr_hw_apply
-      - pm_no_trap_vector_mask
   - name: cp_vu_hardware_csr_writes_fault_store
     goal: Pointer masking is applied to the addresses that hardware writes to stval and htval on a faulting store in VU-mode
     description: |-
@@ -841,9 +691,6 @@ coverpoints:
     bins: |-
       priv_mode VU x sw x base {fault, guest-page-fault (hgatp paged only)} x senvcfg.PMM {10, 11} x tag (PMM 10 {0x0000, 0x0400}, PMM 11 {0x0000, 0xFFFF}) x (vsatp, hgatp) {BARE_PAIR, PAGED_PAIR}
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each vsatp and hgatp mode only when supported
-    rules:
-      - pm_csr_hw_apply
-      - pm_no_trap_vector_mask
   - name: cp_henvcfg_pmm_change_hfence
     goal: After henvcfg.PMM changes to or from a PMLEN where (XLEN - PMLEN) < GPA width, HFENCE.GVMA x0 makes VS-mode accesses follow the new PMLEN
     description: |-
@@ -876,8 +723,6 @@ coverpoints:
       cp_henvcfg_pmm_change_hfence_sv48x4: the same cross with hgatp.MODE = Sv48x4 x henvcfg.PMM before and after the write {00 -> 11, 11 -> 00}
       The test writes henvcfg and executes HFENCE.GVMA x0, x0 immediately.  The stale-entry check is not sampled; the signature checks it.
       PMM 10 and 11 only when PMLEN 7 and 16 are supported.  Only when vsatp = Bare is supported, cp_henvcfg_pmm_change_hfence only when Sv57x4 is supported and cp_henvcfg_pmm_change_hfence_sv48x4 only when Sv48x4 and PMLEN 16 are supported
-    rules:
-      - henvcfg_pmm_op
     notes: The HFENCE.GVMA paragraph (hypervisor.adoc, Interaction with Pointer Masking) has no normative tag.
   - name: cp_hupmm_change_hfence
     goal: After hstatus.HUPMM changes to or from a PMLEN where (XLEN - PMLEN) < GPA width, HFENCE.GVMA x0 makes HLV/HSV in U-mode follow the new PMLEN
@@ -893,8 +738,6 @@ coverpoints:
       cp_hlv_u_spvp0_sv48x4_pmm, case 3 accesses: priv_mode U x hstatus.HU = 1 x hstatus.SPVP = 0 x {hlv.d, hsv.d} x hstatus.HUPMM {00, 11} x tag {0x0002} x (vsatp, hgatp) {(Bare, Sv48x4)}.  It is cp_hlv_u_spvp0_pmm at (Bare, Sv48x4); cp_hlv_u_spvp0_pmm samples only the widest bare pair, which is Sv57x4 when it is supported.
       The stale-entry check is not sampled; the signature checks it.
       PMM 10 and 11 only when PMLEN 7 and 16 are supported.  Only when vsatp = Bare is supported, cp_hupmm_change_hfence only when Sv57x4 is supported and cp_hupmm_change_hfence_sv48x4 and cp_hlv_u_spvp0_sv48x4_pmm only when Sv48x4 and PMLEN 16 are supported
-    rules:
-      - pm_mprv_spvp
     notes: The HUPMM paragraph and the HFENCE.GVMA paragraph have no normative tags.
   - name: cp_henvcfg_pmm_change_no_hfence
     goal: After henvcfg.PMM changes in a case the HFENCE.GVMA rule does not list, VS-mode accesses follow the new PMLEN without any HFENCE
@@ -931,8 +774,6 @@ coverpoints:
       priv_mode HS x the instruction right after a write to henvcfg is not HFENCE.GVMA x (vsatp, hgatp) x henvcfg.PMM before and after the write: (Bare, Sv39x4) {00 <-> 10, 00 <-> 11}, (Bare, Sv48x4) {00 <-> 10}, (Sv57, Sv57x4) {00 <-> 10, 00 <-> 11}
       That no fence came later is not sampled; the signature checks it.
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; each case only when its vsatp and hgatp modes are supported
-    rules:
-      - henvcfg_pmm_op
     notes: The HFENCE.GVMA paragraph (hypervisor.adoc, Interaction with Pointer Masking) lists only the cases of cp_henvcfg_pmm_change_hfence.
   - name: cp_pmm_vsxl_clear
     goal: Setting hstatus.VSXL = 01 (RV32 VS-mode) clears henvcfg.PMM
@@ -950,9 +791,6 @@ coverpoints:
       priv_mode HS x csrw hstatus x henvcfg.PMM before the write {10, 11} x hstatus.VSXL after the write = 01
       Sampled on the csrw that sets the field.  That henvcfg.PMM reads 00 afterwards is checked by the signature.
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; only when hstatus.VSXL = 01 is writable
-    rules:
-      - pm_uxl_clear
-      - pmlen_illegal_warl
   - name: cp_pmm_vsuxl_clear
     goal: Setting vsstatus.UXL = 01 (RV32 VU-mode) clears senvcfg.PMM
     description: |-
@@ -971,6 +809,3 @@ coverpoints:
       writer {csrw vsstatus in HS-mode, csrw sstatus in VS-mode} x senvcfg.PMM before the write {10, 11} x vsstatus.UXL after the write = 01
       Sampled on the csrw that sets the field.  That senvcfg.PMM reads 00 afterwards is checked by the signature.
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; only when vsstatus.UXL = 01 is writable
-    rules:
-      - pm_uxl_clear
-      - pmlen_illegal_warl

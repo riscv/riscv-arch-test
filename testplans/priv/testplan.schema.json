@@ -91,13 +91,6 @@
               "id": {
                 "type": "string"
               },
-              "rules": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Normative rules not already mapped to this coverpoint in coverpoints/norm/<suite>.yaml."
-              },
               "check": {
                 "type": "string"
               },

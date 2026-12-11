@@ -121,6 +121,7 @@ normative_rule_definitions:
       [
         "Interrupts_cg/cp_wfi_timeout",
         "Not tested: permission; no test executes WFI below M-mode with TW=1 while an interrupt is pending, so both behaviors pass",
+        "Interrupts_Sm_cg/cp_wfi_timeout",
       ]
 
   # Interrupt cause number i (as reported in CSR csr:mcause[], &lt;&lt;mcause&gt;&gt;)

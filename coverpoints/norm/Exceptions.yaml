@@ -864,8 +864,18 @@ normative_rule_definitions:
     coverpoint: ["Exceptions_H_cg/cp_ecall_to_hs"]
 
   # A trap into VS-mode writes vsstatus.SPP/SPIE/SIE and goes through vstvec
-  - names: [H_trap_vs_csrwrites, vstvec_sz_acc_op]
+  - names: [H_trap_vs_csrwrites]
     coverpoint: ["Exceptions_H_cg/cp_ecall_to_vs", "Exceptions_H_cg/cp_vstvec"]
+  - name: vstvec_sz_acc_op
+    coverpoint:
+      [
+        "Exceptions_H_cg/cp_ecall_to_vs",
+        "Exceptions_H_cg/cp_vstvec",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
+      ]
 
   # The hypervisor extension augments the trap cause encoding. lists the possible M-mode
   # and HS-mode trap cause codes when the hypervisor extension is implemented. Codes are
@@ -999,6 +1009,8 @@ normative_rule_definitions:
       [
         "Exceptions_H_cg/cp_loadstore_priv",
         "Exceptions_H_cg/cp_priority_{hlv, hsv}",
+        "Ssnpm_H_cg/cp_hlv_u_spvp1_pmm_upper",
+        "Ssnpm_H_cg/cp_hlv_u_spvp0_pmm_upper",
       ]
 
   # Attempts to execute one of these same instructions from U-mode when hstatus.HU=0 cause
@@ -1034,6 +1046,10 @@ normative_rule_definitions:
     coverpoint:
       [
         "Exceptions_H_cg/cp_xtinst_{breakpoint, ecall, illegalinstr, instr_access, instr_misaligned, load_access, load_misaligned, store_access, store_misaligned, virtinstr}",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
 
   # The htinst register is an HSXLEN-bit read/write register formatted as shown in . When
@@ -1045,6 +1061,10 @@ normative_rule_definitions:
     coverpoint:
       [
         "Exceptions_H_cg/cp_xtinst_{breakpoint, ecall, illegalinstr, instr_access, instr_misaligned, load_access, load_misaligned, store_access, store_misaligned, virtinstr}",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
 
   # On any trap into M-mode or HS-mode, one of these values is written automatically into

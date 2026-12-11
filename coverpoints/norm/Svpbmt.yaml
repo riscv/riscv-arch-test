@@ -34,6 +34,11 @@ normative_rule_definitions:
     coverpoint:
       [
         "Svpbmt_cg/{nonleaf_PTE_pbmt_exec_s, nonleaf_PTE_pbmt_read_s, nonleaf_PTE_pbmt_write_s, nonleaf_PTE_pbmt_read_u}",
+        "Sv_vm_permissions_cg/cp_PTE_rsv_nleaf_read_s",
+        "Sv_vm_permissions_cg/cp_PTE_rsv_nleaf_write_s",
+        "Sv_vm_permissions_cg/cp_PTE_rsv_nleaf_exec_s",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_exec_u",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_write_u",
       ]
 
   # Until this value is defined by a standard extension, using this reserved value in a
@@ -43,6 +48,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Svpbmt_cg/{leaf_PTE_pbmt_reserved_enc_exec_s, leaf_PTE_pbmt_reserved_enc_read_s, leaf_PTE_pbmt_reserved_enc_write_s, leaf_PTE_pbmt_reserved_enc_read_u}",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_exec_u",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_write_u",
       ]
 
   # The PBMTE bit controls whether the Svpbmt extension is available for use in S-mode
@@ -54,13 +61,52 @@ normative_rule_definitions:
       [
         "Svpbmt_cg/PBMTE_set",
         "Sv_add_feature_cg/cp_svpbmt_{read,write,exec}_fault",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_exec_s",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_exec_u",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_read_s",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_read_u",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_write_s",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_write_u",
+        "Svpbmt_cg/leaf_PTE_pbmt_exec_s",
+        "Svpbmt_cg/leaf_PTE_pbmt_exec_u",
+        "Svpbmt_cg/leaf_PTE_pbmt_read_s",
+        "Svpbmt_cg/leaf_PTE_pbmt_read_u",
+        "Svpbmt_cg/leaf_PTE_pbmt_write_s",
+        "Svpbmt_cg/leaf_PTE_pbmt_write_u",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_exec_s",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_exec_u",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_read_s",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_read_u",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_write_s",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_write_u",
       ]
 
   # After changing menvcfg.PBMTE, executing an SFENCE.VMA instruction with rs1=x0 and
   # rs2=x0 suffices to synchronize address-translation caches with respect to the
   # altered interpretation of page-table entries' PBMT fields.
   - name: menvcfg_pbmte_fence
-    coverpoint: ["Svpbmt_cg/PBMTE_set"]
+    coverpoint:
+      [
+        "Svpbmt_cg/PBMTE_set",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_exec_s",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_exec_u",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_read_s",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_read_u",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_write_s",
+        "Svpbmt_cg/nonleaf_PTE_pbmt_write_u",
+        "Svpbmt_cg/leaf_PTE_pbmt_exec_s",
+        "Svpbmt_cg/leaf_PTE_pbmt_exec_u",
+        "Svpbmt_cg/leaf_PTE_pbmt_read_s",
+        "Svpbmt_cg/leaf_PTE_pbmt_read_u",
+        "Svpbmt_cg/leaf_PTE_pbmt_write_s",
+        "Svpbmt_cg/leaf_PTE_pbmt_write_u",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_exec_s",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_exec_u",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_read_s",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_read_u",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_write_s",
+        "Svpbmt_cg/leaf_PTE_pbmt_reserved_enc_write_u",
+      ]
 
   # If Svpbmt is not implemented, PBMTE is read-only zero.
   # On a configuration without Svpbmt, the Sm menvcfg walk checks that bit 62 (menvcfgh bit 30 on RV32) reads 0.

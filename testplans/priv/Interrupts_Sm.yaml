@@ -65,14 +65,6 @@ coverpoints:
       - enabled by MIE if running in M mode and not delegated
       VS-level interrupts are never taken in M-mode.  Delegated to VS-mode, they are taken only in VS-mode (when vsstatus.SIE = 1) and VU-mode.
     bins: (10 int + 3 delegated) * 5 priv * 2 MIE * 2 SIE * 2 vecMODE * 2 mideleg
-    rules:
-      - mstatus_mie_op
-      - mstatus_sie_op
-      - mstatus_xie_intr_en_dis
-      - mstatus_xpie_op
-      - mstatus_xpp_op
-      - mstatus_xpie_trap_op
-      - mstatus_xie_trap_op
   - name: cp_trigger_reg
     description: Same as cp_trigger, but use mip.SEIP, mip.SSIP, and sip.SSIP rather than macros.
     expectation: same as above
@@ -162,8 +154,6 @@ coverpoints:
       RVTEST_CLR_MTI_INT
     expectation: Wait for timer interrupt.  MIE, SIE and TW should not affect results.
     bins: 4priv * 2 MIE + M mode * 2 MIE * 2 TW
-    rules:
-      - mstatus_tw_op
   - name: cp_wfi_timeout
     goal: WFI waits until timeout
     description: |-
@@ -174,19 +164,12 @@ coverpoints:
       WFI instruction
     expectation: "Note: may need sufficient Sail parameter to determine if we get illegal instruction or if WFI just retires.  Or may need to accept both behaviors."
     bins: 4 priv * 2 MIE * 2 MTIE
-    rules:
-      - mstatus_tw_op
-      - mstatus_tw_umode_op
-      - MSTATUS_TW_TIME_LIMIT
-      - MSTATUS_TW_ALWAYS_ILLEGAL
   - name: cp_wfi_vs
     goal: WFI waits in VS-mode until timer interrupt
     description: |-
       As cp_wfi, in VS-mode, with mstatus.TW = 0 and hstatus.VTW = 0
     expectation: Wait for timer interrupt.  mstatus.MIE does not affect results.
     bins: 2 MIE
-    rules:
-      - hstatus_vtw_op
   - name: |-
       cp_wfi_timeout_vs
       cp_wfi_timeout_vs_vtw_one
@@ -195,27 +178,18 @@ coverpoints:
       As cp_wfi_timeout, in VS-mode, with (mstatus.TW, hstatus.VTW) = (1, 0), (1, 1), (0, 1)
     expectation: TW = 1 raises illegal instruction.  TW = 0, VTW = 1 raises virtual instruction.  Either may instead complete within a bounded time.
     bins: 3 TW/VTW * 2 MIE * 2 mie.MTIE
-    rules:
-      - hstatus_vtw_op
-      - H_virtinst_wfi_vtw1_tw0
-      - vtw_virtinstr
   - name: cp_wfi_vs_tw_vtw
     goal: WFI in VS-mode with every mstatus.TW and hstatus.VTW
     description: |-
       The full cross of mstatus.TW and hstatus.VTW for VS-mode WFI with MIE = {0/1}: the waiting WFI of cp_wfi_vs (TW = VTW = 0) and the trapping WFIs of cp_wfi_timeout_vs and cp_wfi_timeout_vs_vtw_one.
     expectation: As cp_wfi_vs, cp_wfi_timeout_vs and cp_wfi_timeout_vs_vtw_one
     bins: 2 TW * 2 VTW * 2 MIE
-    rules:
-      - mstatus_tw_op
-      - hstatus_vtw_op
   - name: cp_wfi_timeout_vu
     goal: WFI in VU-mode follows mstatus.TW, not hstatus.VTW
     description: |-
       As cp_wfi_timeout, in VU-mode, with mstatus.TW = {0/1} and hstatus.VTW = {0/1}
     expectation: TW = 1 raises illegal instruction (or completes within a bounded time).  TW = 0 raises virtual instruction whatever VTW is.
     bins: 2 TW * 2 VTW * 2 MIE * 2 mie.MTIE
-    rules:
-      - H_virtinst_vu_wfi_tw0
   - name: cp_write_stip_sstc
     goal: test STIP writability when SSTC supported
     description: |-

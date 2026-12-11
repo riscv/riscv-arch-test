@@ -14,7 +14,7 @@ from typing import Any
 from ruamel.yaml import YAML
 
 from ctpgen import adoc
-from ctpgen.norm import NormFile, Rule, coverpoint_refs
+from ctpgen.norm import NormFile, coverpoint_refs
 
 # Instruction columns per table
 INSTRUCTIONS_PER_TABLE = 12
@@ -67,12 +67,21 @@ _INCLUDE_RE = re.compile(r'^\s*`include\s+"([^"]+)"', re.MULTILINE)
 
 def load_coverage(coverage_dir: Path) -> tuple[dict[str, str], dict[str, set[str]]]:
     """From coverpoints/priv/<suite>_coverage.svh: covergroup -> suite, and suite or covergroup -> coverpoints.
-    A covergroup's coverpoints include those of the files it includes, relative to coverpoints/."""
+    A covergroup's coverpoints include those of the files it includes, relative to coverpoints/. A suite's
+    covergroups include those of the files in coverpoints/priv that it includes outside a covergroup, such as
+    <suite>_coverage_handwritten.svh."""
     owner: dict[str, str] = {}
     coverpoints: dict[str, set[str]] = defaultdict(set)
     for path in sorted(coverage_dir.glob("*_coverage.svh")):
         suite = path.name.removesuffix("_coverage.svh")
-        for group, body in _COVERGROUP_RE.findall(path.read_text(encoding="utf-8")):
+        text = path.read_text(encoding="utf-8")
+        outside = _COVERGROUP_RE.sub("", text)
+        text += "".join(
+            (coverage_dir / inc).read_text(encoding="utf-8")
+            for inc in _INCLUDE_RE.findall(outside)
+            if (coverage_dir / inc).is_file()
+        )
+        for group, body in _COVERGROUP_RE.findall(text):
             owner[group] = suite
             texts = [
                 body,
@@ -125,13 +134,11 @@ def _warn(suite: str, items: set[str], what: str) -> None:
         print(f"warning: {suite}: {len(items)} {what}: {', '.join(sorted(items))}", file=sys.stderr)
 
 
-def plan_tables(
-    plan: dict[str, Any], rules: dict[str, list[str]], known_rules: set[str], cov: set[str] | None, source: Path
-) -> str:
+def plan_tables(plan: dict[str, Any], rules: dict[str, list[str]], cov: set[str] | None, source: Path) -> str:
     """A privileged test plan as its prose, setup table and coverpoint table.
 
-    The Normative Rule column lists the rules mapped to each row's coverpoints and the row's own rules.
-    Warn about listed coverpoints that cov does not declare, unknown rules, and mapped rules that no row lists.
+    The Normative Rule column lists the rules that coverpoints/norm maps to each row's coverpoints.
+    Warn about listed coverpoints that cov does not declare and mapped rules that no row lists.
     """
     suite = plan["suite"]
     title = plan.get("title", f"{suite} Coverpoints")
@@ -158,7 +165,6 @@ def plan_tables(
         fields = [k for k in FIELDS if any(e.get(k) for e in rows) or (k == "rules" and rules)]
         declared = (cov or set()) | rules.keys()
         undeclared: set[str] = set()
-        unknown: set[str] = set()
         cells: list[list[str]] = []
         body = []
         for e in entries:
@@ -176,8 +182,7 @@ def plan_tables(
             ]
             if cov is not None:
                 undeclared |= {cp for cp in cps if cp not in cov and not any(c.startswith(f"{cp}_") for c in cov)}
-            names = list(dict.fromkeys([r for cp in cps for r in rules.get(cp, [])] + e.get("rules", [])))
-            unknown |= set(names) - known_rules
+            names = list(dict.fromkeys(r for cp in cps for r in rules.get(cp, [])))
             unplaced -= set(names)
             row = {**e, "rules": "\n".join(names)}
             cells.append([_cell(name), *(_cell(row.get(k, "")) for k in fields)])
@@ -186,7 +191,6 @@ def plan_tables(
         widths = _widths([list(c) for c in zip(header_cells, *cells)])
         lines += adoc.table(header_cells, body, widths, title, f"t-{suite}-coverpoints")
         _warn(suite, undeclared, "coverpoints not declared in its coverage")
-        _warn(suite, unknown, "rules not in norm-rules.json")
     _warn(suite, unplaced, f"rules mapped to {suite} coverpoints that no row lists")
     return "\n".join(lines)
 
@@ -212,7 +216,7 @@ def plan_coverpoints(suite: str, coverpoints: dict[str, set[str]], plans: set[st
     )
 
 
-def write_tables(root: Path, rules: dict[str, Rule], norm_files: list[NormFile], out_dir: Path) -> None:
+def write_tables(root: Path, norm_files: list[NormFile], out_dir: Path) -> None:
     """Write <suite>.adoc for each CSV test plan and privileged YAML test plan.
 
     A privileged suite with a YAML plan gets its tables from the YAML. Its CSV only drives covergroup generation.
@@ -232,9 +236,8 @@ def write_tables(root: Path, rules: dict[str, Rule], norm_files: list[NormFile],
     owner, coverpoints = load_coverage(root / "coverpoints/priv")
     plan_names = {p["suite"] for p in plans.values()}
     plan_rules = rule_map(norm_files, owner, plan_names)
-    known = rules.keys() | {n for nf in norm_files if nf.untagged_upstream for n in nf.names}
     for path, plan in plans.items():
         suite = plan["suite"]
         cov = plan_coverpoints(suite, coverpoints, plan_names)
-        text = plan_tables(plan, plan_rules.get(suite, {}), known, cov, path.relative_to(root))
+        text = plan_tables(plan, plan_rules.get(suite, {}), cov, path.relative_to(root))
         (out_dir / f"priv/{suite}.adoc").write_text(text, encoding="utf-8")

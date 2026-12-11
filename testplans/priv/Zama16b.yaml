@@ -9,8 +9,6 @@ coverpoints:
       Issue instruction with offsets of [0, 16-size]
     expectation: No misaligned load fault
     bins: Up to 11 ops * 16 offsets
-    rules:
-      - Misaligned loads, stores, and AMOs to main memory regions that do not cross a naturally aligned 16-byte boundary are atomic.
   - name: cp_zama16b_store
     goal: Misaligned accesses are atomic
     description: |-
@@ -19,8 +17,6 @@ coverpoints:
       Issue instruction with offsets of [0, 16-size]
     expectation: No misaligned store fault
     bins: Up to 9 ops * 16 offsets
-    rules:
-      - Misaligned loads, stores, and AMOs to main memory regions that do not cross a naturally aligned 16-byte boundary are atomic.
   - name: cp_zama16b_amo
     goal: Misaligned accesses are atomic
     description: |-
@@ -29,8 +25,6 @@ coverpoints:
       Issue instruction
     expectation: No misaligned store/AMO fault
     bins: Up to 39 ops * 12 offsets
-    rules:
-      - Misaligned loads, stores, and AMOs to main memory regions that do not cross a naturally aligned 16-byte boundary are atomic.
   - heading: "Note:"
   - heading: This test only checks for no misaligned fault.  Multimaster testing will be required to verify atomicity.
   - heading: The misaligned atomicity granule applies only to F/D/Q loads and stores of at most XLEN bits, so flq/fsq (and fld/fsd on RV32) are not tested.

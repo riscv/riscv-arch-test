@@ -5,19 +5,11 @@ This section describes AIA extension test plans.
 
 ==== Smaia Machine-Mode Advanced Interrupt Architecture
 
-[[t-Smaia-coverpoints]]
-.Smaia Coverpoints
-//,===
-//include::{testplansdir}/Smaia.adoc[]
-//,===
+include::{testplansdir}/priv/Smaia.adoc[]
 
 ==== Ssaia Supervisor-Mode Advanced Interrupt Architecture
 
-[[t-Ssaia-coverpoints]]
-.Ssaia Coverpoints
-//,===
-//include::{testplansdir}/Ssaia.adoc[]
-//,===
+include::{testplansdir}/priv/Ssaia.adoc[]
 
 ==== IMSIC Incoming MSI Controller
 

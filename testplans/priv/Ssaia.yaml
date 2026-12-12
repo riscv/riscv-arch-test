@@ -1,0 +1,535 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# yaml-language-server: $schema=testplan.schema.json
+suite: Ssaia
+description: |
+  This plan covers AIA v1.0 behavior visible at S/HS and VS level. Section
+  numbers refer to the 2025-03-12 revision of the AIA specification. H cases
+  require the H extension. Some cases require an Sstc timer, configurable
+  interrupt sources, or a platform fixture to establish machine-level
+  routing or guest interrupt inputs.
+notes: |
+  Run applicable cases on RV32 and RV64. Read back WARL setup and optional
+  capabilities before selecting cases. Keep only intended sources active and
+  allow platform interrupt signals to settle. Use a valid guest interrupt
+  file where stated. Guest-file selection, access checks, and the hart's
+  response to supplied interrupt inputs are in scope. Controller register
+  behavior, MSI transport, and controller programming algorithms are outside
+  this plan.
+coverpoints:
+  - heading: Supervisor and guest CSR access
+  - name: cp_s_high_half
+    goal: Access upper halves of widened S, H, and VS CSRs
+    description: |
+      At XLEN=32, access sieh and siph and, with H, hidelegh, hvienh, hviph,
+      hviprio1h, hviprio2h, vsieh, and vsiph in the permitted modes. Verify
+      the guest sip/sie high-half views against the corresponding VS state.
+      Exercise implemented writable upper bits with the low halves held
+      unchanged. Repeat the address checks at XLEN=64 with access gates open.
+    expectation: |
+      The RV32 addresses access the designated upper halves, allowing
+      read-only-zero bits. A guest's legal accesses to siph and sieh use
+      the VS views. The high-half addresses are absent at XLEN=64. See
+      Sections 2.2, 2.3, and 2.5 and Tables 4 and 5.
+    bins: Applicable CSR by XLEN, privilege, and writable upper-bit capability
+  - name: cp_s_indirect_select
+    goal: Check supervisor and guest indirect selector semantics
+    description: |
+      Probe siselect and, with H, write and read vsiselect across 0x000–0x1ff
+      both directly from HS and through siselect in VS. Start the HS and VS
+      views with different legal selectors. Where mixed XLENs and a custom
+      top-bit selector are supported, exercise a change of current XLEN.
+      Without an IMSIC, access stopei and try sireg with a selectable
+      external-window value for which no register is implemented.
+      With Sscsrind, extend selector write/read checks through 0xfff for
+      siselect and, with H, both views of vsiselect. Include 0x200, 0x400,
+      0x800 and 0xfff without accessing the selected register. Exercise
+      sireg2–sireg6 in both AIA windows. Use S-mode when H is absent.
+    expectation: |
+      The windows select independently, and guest siselect is the vsiselect
+      view. With H, every value 0x000–0x1ff is representable in vsiselect.
+      AIA alone recommends a 9-bit siselect. With Sscsrind, siselect and
+      any vsiselect must retain every value from 0x000 to 0xfff (Indirect
+      CSR Access, Sections 5.3–5.4 of the Privileged Architecture). Each
+      selector and alias is current XLEN wide. An implemented custom selector
+      top bit moves with current XLEN. Without an IMSIC, stopei and an
+      unimplemented external register access raise illegal instruction in S/HS. The corresponding
+      guest aliases raise virtual instruction. The extra Sscsrind aliases
+      raise illegal instruction in S/HS for these windows. See Sections
+      2.2–2.5.
+    bins: Selector range, HS and VS views, and supported mixed-XLEN access
+  - name: cp_s_guest_csr_access
+    goal: Apply privilege and selector exceptions to the supervisor indirect windows
+    description: |
+      With H and state-enable gates open, access sireg and vsireg from
+      HS, VS and VU. Include a VS priority selector in 0x030–0x03f and an
+      implemented external selector in 0x070–0x0ff when available. Probe
+      direct guest accesses to implemented H/VS CSRs using instructions that
+      are valid from HS. With Sscsrind, test the guest sireg2–sireg6 and
+      the host vsireg2–vsireg6 using both VS AIA selector windows.
+      With a valid file and open gates at XLEN=64, read sireg from HS and VS for even and odd
+      EIP and EIE indices. Check the saved PC and synchronous cause for each odd index.
+    expectation: |
+      For the inaccessible VS priority selectors, direct HS vsireg accesses
+      raise illegal instruction and VS sireg accesses raise virtual
+      instruction. Direct guest vsireg and VU sireg accesses raise virtual
+      instruction. Other direct guest H/VS accesses follow the HS-qualified
+      rules of Section 2.4. With Sscsrind, vsireg2–vsireg6 raise illegal
+      instruction from HS for these windows, and the guest sireg2–sireg6
+      aliases raise virtual instruction from VS. See Sections 2.2–2.5
+      and 6.3.1.
+      Odd EIP and EIE indices raise illegal instruction in HS and virtual instruction in VS
+      (Sections 3.8.3–3.8.4).
+    bins: Privilege by accessible and inaccessible window, direct versus substituted CSR, and extra alias
+  - name: cp_s_guest_file_access
+    goal: Select or reject the VS external interrupt CSR path according to VGEIN
+    description: |
+      With H and open access gates, vary the effective VGEIN between zero
+      and each available guest file used by the test. If another
+      unimplemented value is representable, include it. Exercise
+      vsiselect/vsireg and vstopei in HS and siselect/sireg and stopei in VS.
+      For multiple files, distinguish the selected guest file by its supplied
+      input or initialized state. Include configurations without a guest
+      file or without an IMSIC.
+      In M as well as HS, use distinguishable M, S and selected guest file state to check
+      which file each CSR view addresses. Clear VGEIN and repeat the explicit vsireg
+      external-window and vstopei accesses from M.
+    expectation: |
+      A valid VGEIN selects that guest file through the HS and guest aliases.
+      Without a valid guest file, the external selector remains
+      programmable in vsiselect. HS access to vsireg with an external
+      selector, or to vstopei, raises illegal instruction. The corresponding
+      VS access via sireg or stopei raises virtual instruction. See
+      Sections 2.3–2.5 and 6.1.
+      With VGEIN zero the explicit guest-file accesses from M also raise illegal instruction.
+    bins: Effective VGEIN and file presence by direct or substituted access
+  - name: cp_s_aia_stateen
+    goal: Check guest AIA access and exception precedence under hstateen0
+    description: |
+      With H and Ssstateen, keep mstateen0.SE0 open for HS access to
+      hstateen0 (hstateen0h for the gate bits on RV32). Vary CSRIND, AIA
+      and IMSIC in hstateen0 with the machine gates open. With an M-mode
+      fixture also vary the machine gates. Read back the effective gates.
+      Probe VS siselect, sireg, stopi, stopei, siph and sieh, with VU and HS
+      controls. Set vsiselect to 0x30 or 0x80 before closing gates; include
+      0x80 with and without a guest file. Check cause, faulting PC and origin.
+      For each denied write, first select a valid guest file with one
+      enabled pending identity in 1–31 reported by vstopei. Try clearing its EIP
+      bit through guest sireg or claiming it through guest stopei. Read EIP
+      through vsireg from M, or restore the machine gates and read it from
+      HS. Keep VGEIN fixed. Reopen all applicable gates and repeat each write
+      from the same pending state as a positive control.
+    expectation: |
+      For guest siselect/sireg, mstateen0.CSRIND=0 gives illegal instruction
+      (cause 2). With machine CSRIND open, hstateen0.CSRIND=0 gives virtual
+      instruction (cause 22) regardless of selector or machine IMSIC.
+      With an IMSIC, VS stopei gives cause 2 if mstateen0.IMSIC=0, or cause
+      22 if mstateen0.IMSIC=1 and hstateen0.IMSIC=0, regardless of CSRIND.
+      With both CSRIND gates open, VS sireg at 0x80 for a valid guest file
+      follows the same IMSIC gate checks. Without an IMSIC, VS stopei and
+      VS sireg at 0x80 with CSRIND open give cause 22.
+      With machine AIA open, hstateen0.AIA=0 gives cause 22 for guest stopi
+      and RV32 siph/sieh. At XLEN=64, siph/sieh give cause 2. HS accesses
+      are unaffected by hstateen0. Open gates restore ordinary access rules.
+      Denied writes leave EIP set; each control write clears it. See
+      Sections 2.4–2.5, 3.8.3, and 3.9.
+    bins: H gate by access class, privilege, XLEN, and valid or inaccessible selector
+
+  - heading: Supervisor interrupt pending state and priority
+  - name: cp_s_local_pending
+    goal: Preserve a routed standard local interrupt until supervisor software clears it
+    description: |
+      For each implemented standard local interrupt that can be routed to
+      S/HS, set and clear its sip bit from S/HS, preserving unrelated state.
+      Include an upper-half source where supported. Separately, for each
+      controllable event routed to sip, trigger it and withdraw the stimulus
+      after sip becomes pending. Read sip before and after a software clear.
+    expectation: |
+      The bit in sip is writable and pending remains set after the event
+      is removed until software clears it. See Section 5.4.
+    bins: Supported local source by event, software set, and software clear
+  - name: cp_s_iprio
+    goal: Access the supervisor major interrupt priority array
+    description: |
+      Enumerate selectors 0x30–0x3f at both XLENs. Probe individual priority
+      bytes including SEI and bytes without any writable enable, with
+      neighbor checks. With H use a writable hie bit as an independent
+      eligibility check for software-configurable priority. For an original
+      PLIC configuration with an entry point before firmware initialization,
+      record the iprio array at reset. Where the byte for VS external
+      interrupt 10 is writable and VS external interrupts can trap to S,
+      compare that category against an SEI with a nonzero priority.
+    expectation: |
+      RV32 selectors 0x30+n address IDs 4n through 4n+3. RV64 even selectors
+      0x30+n address IDs 4n through 4n+7, and odd selectors raise illegal
+      instruction on sireg access. The SEI byte and bytes without a writable
+      bit in either sie or hie read zero. Eligible bytes can be read-only
+      zero or unsigned WARL values of exactly IPRIOLEN bits. The original
+      PLIC reset recommendation is all-zero iprio. A nonzero ID-10 byte
+      assigns the whole VS external interrupt category that priority when
+      the interrupt traps to S-mode. See Section 5.4.1.
+    bins: XLEN by selector and byte capability
+  - name: cp_s_topi
+    goal: Report the highest-priority eligible supervisor interrupt
+    description: |
+      Vary pending and individual enable with SIE clear in S/HS. With an
+      M-mode fixture, compare stopi for both SIE values while remaining in M.
+      With H, compare eligible sip/sie and hip/hie candidates and change hideleg for an
+      applicable source. Compete simultaneous sources at defaults and,
+      where supported, with numeric priorities and equal numeric priorities.
+      Read the full stopi CSR and try an explicit write.
+      From M with MIE clear, hold SEIP or SSIP pending while switching a writable mideleg bit.
+      Compare mtopi and stopi before and after delegation. With H, also hold VSSI pending and change hideleg[2],
+      comparing stopi and vstopi.
+    expectation: |
+      No pending-and-enabled, nondelegated interrupt gives zero. Eligible
+      interrupts come from sip/sie or, with H, hip/hie, excluding sources
+      delegated by hideleg. Selection follows Table 12 with applicable
+      default order on ties. IID is bits 27:16 and IPRIO bits 7:0. Other
+      bits read zero. Priorities 1–255 report directly, priorities above
+      255 report 255, and priority zero reports 0 above SEI or 255 below SEI
+      in default order. If every iprio byte is read-only zero, also allow
+      the simplified encoding that always reports 1 for a winner. Global
+      SIE does not affect stopi. If major interrupt 0 can trap to S-mode,
+      its default priority is lower than SEI. The write raises illegal
+      instruction. See Sections 5.1, 5.4.1, and 5.4.2.
+      For an isolated enabled candidate with filtering disabled, delegation moves SEI (IID 9)
+      or SSI (IID 1) from M to HS. Delegating VSSI moves the winner from HS IID 2 to VS IID 1.
+      The vacated top CSR reads zero.
+    bins: Eligibility, numeric and default order, reporting boundaries, and global enable
+  - name: cp_s_topi_virtual_sei
+    goal: Distinguish software-only SEI from SEI with a controller priority
+    description: |
+      With physical SEI deasserted, test each supported (mideleg[9],mvien[9])
+      route: (1,0) for delegation and (0,1) for injection. After selecting
+      the route, set mvip[9] and sie.SEIE. With SIE clear, read sip and
+      stopi. Where possible, add a competitor with a nonzero priority. Use
+      priority 255 and a lower default rank than SEI when supported. For
+      the delegated route, assert a physical SEI with a priority that makes
+      it win the comparison where possible.
+    expectation: |
+      Both routes set sip.SEIP and report IID 9 in isolation. The software-only
+      SEI has priority number 256 and loses to the nonzero priority in 1–255,
+      even to a priority-255 competitor with lower default rank. On the delegated
+      route the controller supplies the physical SEI priority. Table 12
+      determines the winner. See Sections 5.3 and 5.4.1–5.4.2.
+    bins: Delegated or injected software SEI, physical SEI on the delegated route, and priority arbitration
+  - name: cp_s_topi_trap
+    goal: Match supervisor top interrupt selection to the delivered trap
+    description: |
+      With a stable eligible S/HS interrupt, compare scause and the
+      pre-acknowledgment stopi readback across trap entry. Exercise both
+      current S/HS-mode with SIE set and execution below S/HS with SIE
+      clear. With H, compete an eligible VS interrupt against the S/HS
+      interrupt.
+    expectation: |
+      The S/HS trap reports stopi.IID when delivery is permitted. Trap entry
+      itself leaves stopi unchanged. S/HS delivery depends on SIE at the
+      same privilege level, and S/HS wins over VS when both traps are
+      eligible. See Sections 5.1, 5.4, and 5.4.2.
+    bins: Current privilege, global enable, and competing trap destination
+
+  - heading: Virtual interrupt controls and pending views
+  - name: cp_vs_guest_external_input
+    goal: Observe guest interrupt-file inputs at the hart
+    description: |
+      Supply asserted and deasserted guest-file interrupt outputs. When
+      there are two controllable files, assert one at a time and switch
+      VGEIN between them. Observe hgeip before and after the selection
+      changes. Use the selected file as an input for VS external-candidate
+      testing.
+      Keep other VS external inputs deasserted. Observe hip.VSEIP with
+      the selected guest output alone, hvip.VSEIP alone, both, and neither.
+      Assert host and selected guest inputs independently, then together. Withdraw the host
+      input first while the guest source remains eligible. Compare host and guest pending and
+      top interrupt views before withdrawing the guest input.
+    expectation: |
+      Each guest-file output is eventually reflected in its own hgeip bit.
+      The signals remain associated with their files when VGEIN changes.
+      VGEIN selects the guest file addressed by the VS CSRs. See
+      Sections 3.10 and 6.1.
+      With other VS external inputs deasserted, hip.VSEIP is the logical OR
+      of hvip.VSEIP and the hgeip bit selected by VGEIN. See the H extension's
+      Hypervisor Interrupt Registers section.
+      With host SEI and guest SEI separately enabled and routed to HS and VS respectively,
+      both top CSRs report IID 9. Withdrawing the host input clears its isolated candidate
+      while the guest candidate remains.
+    bins: Guest-file interrupt assertion and withdrawal by VGEIN selection
+  - name: cp_vs_iprio
+    goal: Check guest major interrupt priority field layout and capability
+    description: |
+      In HS with H, write and read individual bytes of hviprio1 and
+      hviprio2, including high halves on RV32. Check independence of
+      neighboring bytes while probing width. Exercise legal boundary
+      priority values for each writable field.
+    expectation: |
+      hviprio1 bytes in increasing order map to IDs 0, 1, 4, 5, 8, 13, 14,
+      and 15. Fields for IDs 0, 4, and 8 read zero. hviprio2 bytes map to
+      IDs 16–23. Each nonreserved field may be read-only zero or writable
+      with at least max(IPRIOLEN,6) bits. All writable fields share one
+      width. See Section 6.3.1.
+    bins: XLEN by priority byte, reserved or optional field, and width boundary
+  - name: cp_vs_virtual_capabilities
+    goal: Check hvien and hvip bit capabilities
+    description: |
+      Probe individual hvien and hvip bits at both XLENs. Compare the
+      reserved low hvien bits and separately toggle the three H software
+      pending inputs in hvip[10], hvip[6], and hvip[2]. Compare attempts
+      to write upper pending bits against the corresponding hvien
+      capabilities.
+    expectation: |
+      hvien[12:0] is read-only zero. hvip[10], hvip[6], and hvip[2] are
+      writable. At IDs 13–63 hvien bits may be writable or fixed at zero
+      or one. A corresponding hvip bit must be writable unless its hvien bit
+      is fixed zero, in which case it should be read-only zero. See Section 6.3.2.
+    bins: XLEN by reserved, H pending, and local or custom bit class
+  - name: cp_vs_virtual_route
+    goal: Select the correct VS pending and enable aliases
+    description: |
+      Exercise realizable hideleg/hvien combinations for IDs 13–63.
+      Establish delegated sip/sie state via a supported M-to-S path and
+      exercise both directions of each writable alias. In the independent
+      path, change hvip and vsie while holding sip and sie fixed. Enter
+      the independent enable path from both realizable predecessor routes
+      and explicitly initialize vsie after each transition.
+    expectation: |
+      With (hideleg,hvien)=(0,0), vsip and vsie are read-only zero.
+      With (0,1), vsip aliases hvip and vsie is writable independently of
+      sie. With hideleg=1, vsip and vsie alias sip and sie regardless of
+      hvien. The first vsie value after entering the independent route is
+      unspecified. See Section 6.3.2 and Table 13.
+    bins: Supported routes by interrupt bit and write direction, plus both transitions into independent enable
+  - name: cp_vs_local_pending
+    goal: Preserve a guest standard local interrupt until the guest clears vsip
+    description: |
+      With H, select an implemented standard local interrupt in IDs 13–23
+      or 32–47 and make its pending state visible in vsip through the
+      applicable route. Remove or stop the originating stimulus. Clear the
+      bit by writing directly from VS to the substituted sip, and repeat
+      with the high half on RV32 where applicable. Keep timer compare
+      inputs out of this case.
+    expectation: |
+      The standard local pending bit in vsip remains set after its
+      originating stimulus is gone until VS software writes directly to
+      sip (really vsip) to clear it. This sticky behavior applies to each
+      implemented standard local interrupt. See Section 6.3.2.
+    bins: Local identity by supported route, event removal, and direct guest clear
+  - name: cp_hvictl_fields
+    goal: Check the virtual interrupt control register layout and WARL behavior
+    description: |
+      In HS, clear hvictl and probe each field with individual and mixed
+      writes. Probe IID width with all ones and exercise each representable
+      IID, including 0 and 9, using the observed width. Walk IPRIO bits and
+      try writing reserved bits.
+    expectation: |
+      VTI is bit 30, IID occupies bits 27:16, DPR bit 9, IPRIOM bit 8, and
+      IPRIO bits 7:0. Reserved bits read zero. IID implements 6–12
+      contiguous low bits, with each representable unsigned value accepted
+      and higher written bits discarded. IPRIO retains all eight bits.
+      See Section 6.3.2.
+    bins: Control field by write pattern, observed IID width, and representable IID
+  - name: cp_hvictl_pending_isolation
+    goal: Keep underlying interrupt pending state independent of hvictl
+    description: |
+      With stable pending inputs, capture mip, sip, hip, and vsip using the
+      host views via a machine-capable fixture as needed. Vary VTI, IID,
+      DPR, IPRIOM and IPRIO with both clear and asserted pending inputs.
+      Include an hvictl-only case with vsie clear and a case with the
+      same underlying state but different vstopi.
+    expectation: |
+      The mip, sip, hip and vsip pending states are unchanged by the
+      hvictl writes. See Section 6.3.2.
+    bins: Pending clear or set by hvictl field transition
+  - name: cp_hvictl_vti_access
+    goal: Intercept guest CSR accesses when VTI is set
+    description: |
+      From VS, execute explicit reads and writes of sip and sie, and siph
+      and sieh on RV32. With Sstc and timer access otherwise enabled, read
+      and write stimecmp and, on RV32, stimecmph. Distinguish pure reads
+      from CSR instructions that write even when supplying a zero operand
+      in a non-x0 register. Repeat with VTI clear. With a guest file,
+      include a normally legal external-only pending-clear operation as a
+      control, using a guest interrupt that can only change vsip.SEIP.
+    expectation: |
+      VTI intercepts explicit accesses to the listed pending and enable
+      CSRs and any guest CSR write that can, in any state, clear a vsip
+      bit other than bit 9. Enumerate each such CSR implemented by the
+      target, including the required Sstc timer-compare path when present.
+      It raises virtual instruction independent of the written value and
+      actual pending state. It does not intercept a pure timer-compare read
+      or an operation solely because it can clear SEIP. With VTI clear the
+      ordinary access rules apply. See Section 6.3.2.
+    bins: VTI by CSR and instruction form, including RV32 and Sstc cases
+
+  - heading: Virtual interrupt selection and delivery
+  - name: cp_vstopi_external
+    goal: Select the VS external candidate and its priority source
+    description: |
+      Vary vsip[9] and vsie[9] independently with no other eligible
+      candidate. Exercise a valid guest file with nonzero vstopei, VGEIN=0
+      with IID=9 and nonzero IPRIO, and the fallback cases. Include
+      VGEIN=0 with IID=9 and zero IPRIO or with IID other than 9, and a
+      valid file with vstopei=0 and externally supplied VS pending input.
+      If an unimplemented nonzero VGEIN survives readback, cover it as
+      another fallback. Use IPRIOM=1 and vary VTI and DPR without creating
+      a competing candidate.
+      With a valid selected file supplying two successive eligible identities, compare vstopi
+      as the supplied external priority changes and again after the last candidate disappears.
+    expectation: |
+      An SEI candidate exists only when both VS bit 9 inputs are one.
+      Its IID is 9 and its priority number is the one indicated by nonzero
+      vstopei for a valid selected file. Otherwise with VGEIN=0, IID=9,
+      and IPRIO nonzero use hvictl.IPRIO. All other eligible SEI cases
+      use priority number 256, encoded as 255. VTI does not gate the
+      external candidate and DPR is ignored for IID=9. See Sections
+      5.4.2, 6.1, 6.2, and 6.3.3.
+    bins: SEI pending/enable by guest-file, explicit software, and fallback priority sources
+  - name: cp_vstopi_regular
+    goal: Select pending-and-enabled nonexternal VS interrupts with VTI clear
+    description: |
+      With VTI=0, vary pending and enables for supported standard
+      nonexternal sources. Compare pairs using applicable default order,
+      numeric order and numeric ties with hviprio1/2 where writable.
+      Hold VS external input absent for the isolated cases. Finally set
+      VTI with IID=9 and keep the regular pending-and-enabled state.
+    expectation: |
+      With VTI=0, only eligible nonexternal sources from vsip and vsie enter
+      the regular path, ordered using Table 12 and applicable default
+      rank. With VTI=1 these sources do not supply a candidate. With no
+      external or injected candidate vstopi reads zero. See Sections
+      5.1, 6.3.1, and 6.3.3.
+    bins: Eligibility by numeric/default order and VTI gating
+  - name: cp_vstopi_hvictl_injection
+    goal: Select an hvictl candidate independently of VS interrupt enables
+    description: |
+      Clear vsie and vsieh where applicable and verify readback. Exercise
+      VTI=1 with IIDs 0 and nonzero IIDs other than 9, including the largest
+      supported IID, using IPRIO=7. Repeat with both IPRIOM values. Compare
+      VTI=0 and IID=9 as no-candidate controls. Separately use a nonzero
+      IID with zero IPRIO and both DPR values.
+    expectation: |
+      With VTI=1 and IID other than 9, a candidate exists independently of
+      vsip and vsie. IPRIOM=0 reports IPRIO=1 and IPRIOM=1 reports 7 for
+      the nonzero priority case. With priority zero, IPRIOM=1 reports
+      IPRIO=0 for DPR=0 and IPRIO=255 for DPR=1. With no candidate all bits
+      read zero. See Sections 5.4.2 and 6.3.2–6.3.3.
+    bins: VTI and IID gating, IPRIOM reporting, and DPR with priority zero
+    notes: |
+      If the injected candidate wins with VTI=1, IID=0, IPRIO=0, DPR=0,
+      and IPRIOM=1, Sections 6.3.3 and 5.4.2 encode the winner as all-zero
+      vstopi. Section 6.3.4 uses a nonzero vstopi to determine VS pending
+      state. Obtain AIA expert resolution before assigning this case an
+      implementation bin. With IPRIOM=0 the winner reports IPRIO=1 and
+      vstopi is nonzero.
+  - name: cp_vstopi_arbitration
+    goal: Arbitrate between an external candidate and an ordinary or injected candidate
+    description: |
+      Set valid SEI pending and enable. With VTI=0 use a pending-and-enabled
+      nonexternal source with an available priority. With VTI=1 use
+      hvictl.IID other than 9. Exercise numerically better, worse, and
+      equal priorities, default priority above and below SEI, and an SEI
+      priority above 255 where feasible. Toggle DPR for equal numeric
+      injected priorities and compare both IPRIOM values.
+      Vary SEI eligibility with the guest file unbound and, when available,
+      with a valid file selected. For the selected file, compare an empty
+      file with one supplying an eligible external identity. Exercise
+      hvictl.IID=9 and a supported non-9 IID, with zero and nonzero IPRIO.
+      Use an implemented nonexternal source for regular candidates and
+      vary its priority only where a field is writable. Confirm the
+      resulting candidates and compare the full vstopi readback.
+    expectation: |
+      Table 12 selects the winner from the external and applicable regular
+      or injected candidates. On nominal priority ties use the applicable
+      default order for a regular candidate and DPR relative to SEI for
+      an injected candidate. IPRIOM affects only reporting. See Sections
+      5.1, 5.4.1, 6.3.2, and 6.3.3.
+    bins: Candidate source by priority relation, applicable tie rank, and IPRIOM
+  - name: cp_vstopi_encoding
+    goal: Check vstopi format and reporting boundaries
+    description: |
+      With vsstatus.SIE clear and stable inputs, compare the full HS vstopi
+      and guest stopi readbacks. Check no candidate and a winner with priority zero
+      (nonzero IID above or below SEI by default), 1, 255, and above 255.
+      From HS, vary IPRIOM and vsstatus.SIE and read vstopi without changing the candidate. Attempt
+      a write in a mode where the read is legal.
+    expectation: |
+      Both views return IID in bits 27:16 and IPRIO in bits 7:0, with other
+      bits zero. No candidate yields zero. A winner reports 1 in IPRIOM=0.
+      In IPRIOM=1, priorities 1–255 report directly, priorities above 255
+      report 255, and priority zero reports 0 above SEI or 255 below SEI
+      in default rank. vsstatus.SIE changes delivery eligibility and does
+      not affect the candidate readback. The CSR is read-only. See Sections
+      2.3, 5.4.2, 6.3.3, and 6.3.4.
+    bins: Access view, read-only access, and priority reporting boundary by IPRIOM
+  - name: cp_vs_topi_trap
+    goal: Deliver the vstopi winner to VS and represent its full cause
+    description: |
+      Create VS candidates from regular pending state, external input when
+      available, and hvictl injection without a corresponding vsip/vsie
+      pair. Check VS execution with vsstatus.SIE zero and one and VU
+      execution with SIE zero. Inject the largest supported hvictl IID
+      using a nonzero priority. Include a no-candidate control with
+      regular pending and enabled bits suppressed by VTI.
+      For a stable candidate, include execution outside guest context (M, HS or U) as a
+      delivery control. Record the actual entry mode, interrupt cause and interrupted PC in
+      delivery cases.
+    expectation: |
+      A VS interrupt is pending exactly when vstopi is nonzero. A pending
+      interrupt is delivered to VS when VS executes with SIE=1 or VU
+      executes, subject to higher-destination traps. vscause has the
+      interrupt bit and selected IID, including the maximum supported IID
+      without truncation. A VS interrupt is not taken in VS when SIE=0
+      or when vstopi is zero. See Section 6.3.4.
+      A VS handler is entered only from guest execution.
+    bins: Candidate source, current mode/global enable, and maximum reported IID
+  - name: cp_s_aia_wfi
+    goal: Resume a permitted supervisor WFI for a virtual candidate
+    description: |
+      In S/HS and, where applicable, VS, allow WFI under the ordinary
+      privilege controls. Supply a supervisor software-injected candidate
+      exposed only through stopi or a VS candidate exposed through
+      vstopi, including hvictl injection with the guest enables clear.
+      Include an input targeting a lower privilege mode than the current
+      mode.
+      With other candidates removed, leave a nonzero vstopi and clear vsstatus.SIE in VS.
+      Execute a permitted WFI and observe the next instruction. Recheck pending state and the
+      top candidate.
+    expectation: |
+      Execution resumes when an applicable top-interrupt CSR has a nonzero
+      value. WFI may also retire without stalling. See Section 5.5.
+      The masked candidate remains visible and execution advances without taking a VS
+      interrupt.
+    bins: Current mode by supervisor or VS injected candidate
+
+  - heading: Supervisor and hypervisor CSR encoding and delegation
+  - name: cp_s_csr_encoding
+    goal: Access S and H interrupt CSRs by their architectural encodings
+    description: |
+      From S/HS, open the applicable access gates and read sie, sip, and
+      stopi by their Table 4 CSR numbers. Where an S interrupt file exists,
+      also read stopei, select 0x70 with siselect, and write zero to its
+      eidelivery through sireg. With H, also read hideleg, hvien, hvictl,
+      hvip, hviprio1, hviprio2, vsie, vsip, and vstopi from HS using
+      Table 5. With a valid guest file selected, read vstopei and repeat
+      the eidelivery check through vsiselect and vsireg.
+    expectation: |
+      Each applicable direct read completes without a trap. The selector
+      reads back 0x70 and the data reads back zero for the file addressed
+      by that view. Other file state is preserved. See Sections 2.2, 2.3,
+      3.7, and 3.8.1.
+  - name: cp_h_delegation_capability
+    goal: Probe hideleg against upstream routing
+    description: |
+      For each implemented local or custom ID in 13–63, write zero and one to hideleg with
+      each realizable mideleg/mvien combination.
+    expectation: |
+      With both upstream bits clear hideleg reads zero. With either bit set it can be writable
+      or read-only zero. See Section 5.3.
+  - name: cp_vs_standard_delegation
+    goal: Check guest views of the three standard H interrupt sources
+    description: |
+      Exercise hideleg bits 2, 6 and 10. Change host pending and enable inputs and compare the
+      corresponding VS bits 1, 5 and 9. Check guest writes for each writable alias.
+    expectation: |
+      Undelegated VS bits read zero. Delegated VS bits reflect the corresponding H pending and
+      enable bits, including their write permissions. See the H extension, Virtual Supervisor
+      Interrupt Registers.

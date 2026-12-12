@@ -3,11 +3,11 @@
 
 """UDB parameter tables from the coverpoints/param mappings."""
 
-import json
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from riscv_udb import Database
 
 from ctpgen import adoc
 from ctpgen.norm import load_yaml, strings
@@ -21,18 +21,13 @@ class UdbParam:
 
 def udb_params() -> dict[str, UdbParam]:
     """Every parameter that UDB defines, except the mock parameters of its test extension."""
-    # TODO: use the UDB Python API when it is available.
-    from act.parse_udb_config import _bundle_exec, _ensure_udb_installed
-
-    _ensure_udb_installed()
-    result = _bundle_exec(["udb", "list", "parameters", "-f", "json"], check=True, capture_output=True)
-    params = {}
-    for p in json.loads(result.stdout):
-        # Extension names in a requirement such as "(Zicbom>=0 || Zicboz>=0)"
-        exts = re.findall(r"\b([A-Z][A-Za-z0-9]*)\s*(?:>=|<=|==|>|<)", p["exts"])
-        if not p["name"].startswith("MOCK"):
-            params[p["name"]] = UdbParam(p["description"].strip().replace("|", "\\|"), ", ".join(dict.fromkeys(exts)))
-    return params
+    return {
+        p.name: UdbParam(
+            (p.description or "").strip().replace("|", "\\|"), ", ".join(sorted(p.defined_by.extension_names))
+        )
+        for p in Database.bundled().parameters
+        if not p.name.startswith("MOCK")
+    }
 
 
 def load_param_files(param_dir: Path, params: dict[str, UdbParam]) -> dict[Path, list[dict[str, Any]]]:

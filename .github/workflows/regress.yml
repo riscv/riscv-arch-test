@@ -57,17 +57,16 @@ jobs:
 
       # The act build cache is content-hash based and self-validating, so a
       # stale restore is safe: only configs whose UDB yaml changed rebuild.
-      # Gemfile.lock stays in the primary prefix (not just restore-keys)
-      # because the build cache hashes commands, not tool binaries — a udb
-      # gem update must drop these caches entirely.
+      # uv.lock stays in the primary prefix (not just restore-keys) so that
+      # a riscv-udb update drops these caches entirely.
       - name: Restore UDB outputs
         id: udb-outputs
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: work/ci-config
-          key: ci-config-udb-${{ hashFiles('framework/src/act/data/Gemfile.lock') }}-${{ hashFiles('config/**/*.yaml') }}
+          key: ci-config-udb-${{ hashFiles('uv.lock') }}-${{ hashFiles('config/**/*.yaml') }}
           restore-keys: |
-            ci-config-udb-${{ hashFiles('framework/src/act/data/Gemfile.lock') }}-
+            ci-config-udb-${{ hashFiles('uv.lock') }}-
 
       # Generated tests (e.g. priv) are not checked in but count toward the
       # suite weights used for shard bin-packing, so generate them first.
@@ -84,7 +83,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: work/ci-config
-          key: ci-config-udb-${{ hashFiles('framework/src/act/data/Gemfile.lock') }}-${{ hashFiles('config/**/*.yaml') }}
+          key: ci-config-udb-${{ hashFiles('uv.lock') }}-${{ hashFiles('config/**/*.yaml') }}
 
   regress:
     name: ${{ matrix.simulator }} (${{ matrix.config }})${{ matrix.shard_suffix }}
@@ -349,7 +348,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10"]
+        python-version: ["3.11"]
 
     steps:
       - name: Checkout code

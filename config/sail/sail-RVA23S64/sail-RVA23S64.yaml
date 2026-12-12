@@ -541,6 +541,7 @@ params:
   VSSTAGE_MODE_BARE: true
   VSTVEC_MODES: [0, 1]
   HSTATEEN_ENVCFG_TYPE: rw
+  SSTATEEN0_C_TYPE: read-only-0
   IGNORE_INVALID_VSATP_MODE_WRITES_WHEN_V_EQ_ZERO: true
   NUM_EXTERNAL_GUEST_INTERRUPTS: 63
   REPORT_ENCODING_IN_VSTVAL_ON_ILLEGAL_INSTRUCTION: true
@@ -618,6 +619,8 @@ params:
       true,
       true,
     ]
+  HSTATEEN0_C_TYPE: read-only-0
+  HEDELEG_IAM_WRITABLE: true
   # Pointer masking params
   SUPPORTED_PMLEN_SSNPM: [0, 7]
   # Zawrs params

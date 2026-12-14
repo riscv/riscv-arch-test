@@ -52,7 +52,6 @@ FIELDS = {
     "description": "Feature Description",
     "expectation": "Expectation",
     "bins": "Bins",
-    "id": "ID",
     "rules": "Normative Rule",
     "check": "Pass/Fail Criteria",
     "status": "Status",

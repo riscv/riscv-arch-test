@@ -1,7 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Zawrs_U
-notes: |
-  covergroup Zawrs_U
 coverpoints:
   - heading: tests for single core
   - name: cp_wrs_sto_timeout

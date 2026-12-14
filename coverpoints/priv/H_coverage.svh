@@ -53,7 +53,7 @@ covergroup H_hscsr_cg with function sample(ins_t ins);
         bins hgeie      = {CSR_HGEIE};
         bins hip        = {CSR_HIP};
         bins hvip       = {CSR_HVIP};
-        `ifdef ZICNTR_SUPPORTED
+        `ifdef UDB_TIME_CSR_IMPLEMENTED
             bins htimedelta = {CSR_HTIMEDELTA};
         `endif
         bins vsstatus   = {CSR_VSSTATUS};
@@ -70,7 +70,7 @@ covergroup H_hscsr_cg with function sample(ins_t ins);
             `ifdef SM1P13P0_OR_LATER_SUPPORTED
                 bins hedelegh = {CSR_HEDELEGH}; // every bit is reserved, so the walk checks that each reads zero
             `endif
-            `ifdef ZICNTR_SUPPORTED
+            `ifdef UDB_TIME_CSR_IMPLEMENTED
                 bins htimedeltah = {CSR_HTIMEDELTAH};
             `endif
             `ifdef SSTC_SUPPORTED
@@ -99,6 +99,75 @@ covergroup H_hscsr_cg with function sample(ins_t ins);
     cp_hcsr_access_zero:    cross priv_mode_hs, hcsrname_zero, csraccesses;
     cp_hcsr_access_masked:  cross priv_mode_hs, hcsrname_masked, csraccesses_masked;
     cp_hcsr_access_ro:      cross priv_mode_hs, hgeip, csraccesses;
+
+    // CSR immediate forms: CSRRWI always writes, including zimm=0; CSRRSI/CSRRCI
+    // suppress writes only when zimm=0. Test generator checks rd and readback.
+    csrimmops : coverpoint ins.current.insn {
+        wildcard bins csrrwi = {CSRRWI};
+        wildcard bins csrrsi = {CSRRSI};
+        wildcard bins csrrci = {CSRRCI};
+    }
+    hcsr_zimm : coverpoint ins.current.insn[19:15] {
+        bins zero = {5'd0};
+        bins five = {5'd5};
+    }
+    // Zero-only CSRs have no portable result for a nonzero immediate
+    hcsr_zimm_zero : coverpoint ins.current.insn[19:15] {
+        type_option.weight = 0;
+        bins zero = {5'd0};
+    }
+    cp_hcsr_imm:        cross priv_mode_hs, hcsrname, csrimmops, hcsr_zimm;
+    cp_hcsr_imm_zero:   cross priv_mode_hs, hcsrname_zero, csrimmops, hcsr_zimm_zero;
+    cp_hcsr_imm_masked: cross priv_mode_hs, hcsrname_masked, csrimmops, hcsr_zimm;
+    cp_hcsr_imm_ro:     cross priv_mode_hs, hgeip, csrimmops, hcsr_zimm;
+
+    // With a non-x0 register containing zero, CSRRS/CSRRC still attempt a write.
+    // With rs1=x0 they read without writing, including on read-only hgeip.
+    hgeip_zero_regop : coverpoint ins.current.insn {
+        wildcard bins csrrs_x0   = {CSRRS} iff (ins.current.insn[19:15] == 5'd0);
+        wildcard bins csrrc_x0   = {CSRRC} iff (ins.current.insn[19:15] == 5'd0);
+        wildcard bins csrrs_reg0 = {CSRRS} iff (ins.current.insn[19:15] != 5'd0 && ins.current.rs1_val == 0);
+        wildcard bins csrrc_reg0 = {CSRRC} iff (ins.current.insn[19:15] != 5'd0 && ins.current.rs1_val == 0);
+    }
+    cp_hcsr_ro_reg0: cross priv_mode_hs, hgeip, hgeip_zero_regop;
+
+    // rd receives the old value. CSRRW with rs1=x0 writes zero;
+    // only CSRRS/CSRRC with rs1=x0 suppress the write.
+    hcsr_regops : coverpoint ins.current.insn {
+        wildcard bins csrrw      = {CSRRW} iff (ins.current.insn[19:15] != 5'd0);
+        wildcard bins csrrs_reg0 = {CSRRS} iff (ins.current.insn[19:15] != 5'd0 && ins.current.rs1_val == 0);
+        wildcard bins csrrc_reg0 = {CSRRC} iff (ins.current.insn[19:15] != 5'd0 && ins.current.rs1_val == 0);
+        wildcard bins csrrs_x0   = {CSRRS} iff (ins.current.insn[19:15] == 5'd0);
+        wildcard bins csrrc_x0   = {CSRRC} iff (ins.current.insn[19:15] == 5'd0);
+        wildcard bins csrrw_x0   = {CSRRW} iff (ins.current.insn[19:15] == 5'd0);
+    }
+    hcsr_nonzero_rd : coverpoint ins.current.insn[11:7] {
+        type_option.weight = 0;
+        bins nonzero = {[1:31]};
+    }
+    // Only the old-value tests classify the reserved RV32 hedelegh with the zero cases.
+    hcsrname_oldvalue_zero : coverpoint ins.current.insn[31:20] {
+        type_option.weight = 0;
+        bins htval  = {CSR_HTVAL};
+        bins htinst = {CSR_HTINST};
+        bins hgatp  = {CSR_HGATP};
+        bins vsatp  = {CSR_VSATP};
+        `ifdef UDB_MXLEN_32
+            `ifdef SM1P13P0_OR_LATER_SUPPORTED
+                bins hedelegh = {CSR_HEDELEGH};
+            `endif
+        `endif
+    }
+    cp_hcsr_oldvalue: cross priv_mode_hs, hcsrname, hcsr_regops, hcsr_nonzero_rd {
+        `ifdef UDB_MXLEN_32
+            `ifdef SM1P13P0_OR_LATER_SUPPORTED
+                ignore_bins hedelegh_reserved = binsof(hcsrname.hedelegh);
+            `endif
+        `endif
+    }
+    cp_hcsr_oldvalue_zero:   cross priv_mode_hs, hcsrname_oldvalue_zero, hcsr_regops, hcsr_nonzero_rd;
+    cp_hcsr_oldvalue_masked: cross priv_mode_hs, hcsrname_masked, hcsr_regops, hcsr_nonzero_rd;
+
     cp_hcsrwalk:            cross priv_mode_hs, hcsrname, csrop, walking_ones {
         // vsepc and vstval may legalize invalid addresses, so they are walked with valid addresses instead
         ignore_bins vaddr = binsof(hcsrname.vsepc) || binsof(hcsrname.vstval);
@@ -387,7 +456,7 @@ covergroup H_vscsr_cg with function sample(ins_t ins);
         bins vsepc      = {CSR_VSEPC};
         bins vscause    = {CSR_VSCAUSE};
         bins vsatp      = {CSR_VSATP};
-        `ifdef ZICNTR_SUPPORTED
+        `ifdef UDB_TIME_CSR_IMPLEMENTED
             bins htimedelta = {CSR_HTIMEDELTA};
         `endif
         `ifdef SSTC_SUPPORTED
@@ -397,7 +466,7 @@ covergroup H_vscsr_cg with function sample(ins_t ins);
             `ifdef SM1P13P0_OR_LATER_SUPPORTED
                 bins hedelegh = {CSR_HEDELEGH};
             `endif
-            `ifdef ZICNTR_SUPPORTED
+            `ifdef UDB_TIME_CSR_IMPLEMENTED
                 bins htimedeltah = {CSR_HTIMEDELTAH};
             `endif
             bins henvcfgh = {CSR_HENVCFGH};
@@ -511,7 +580,17 @@ covergroup H_vucsr_cg with function sample(ins_t ins);
         // ignore the custom supervisor and hypervisor CSRs (0x5C0-0x5FF, 0x6C0-0x6FF, 0x9C0-0x9FF, 0xAC0-0xAFF,
         // 0xDC0-0xDFF, 0xEC0-0xEFF), which raise virtual instruction if implemented
         bins nonuser_1a[] = {[12'h500:12'h5BF]};
-        bins nonuser_1b[] = {[12'h600:12'h6BF]};
+        // htimedelta and htimedeltah need exist only if the time CSR does (norm:time_htimedelta_req), so the walk
+        // leaves them out without it; htimedeltah never exists on RV64
+        bins nonuser_1b[] = {[12'h600:12'h604]};
+        bins nonuser_1e[] = {[12'h606:12'h614]};
+        bins nonuser_1f[] = {[12'h616:12'h6BF]};
+        `ifdef UDB_TIME_CSR_IMPLEMENTED
+            bins htimedelta  = {CSR_HTIMEDELTA};
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `elsif UDB_MXLEN_64
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `endif
         // ignore mscontext at 0x7aa, which may be accessible from S mode
         bins nonuser_1c[] = {[12'h700:12'h7A9]};
         bins nonuser_1d[] = {[12'h7AB:12'h7FF]};
@@ -551,6 +630,45 @@ covergroup H_vucsr_cg with function sample(ins_t ins);
     }
     cp_csr_ro_variants: cross priv_mode_vu, csr_ro_sample, csr_write_form, csr_access_rd;
 
+    // Separate write-denial cases from the broad numeric read-access sweeps.
+    denied_hcsr_op : coverpoint ins.current.insn {
+        wildcard bins csrrw = {CSRRW}
+            iff (ins.current.insn[11:7] != 0 && ins.current.insn[19:15] != 0 && ins.current.rs1_val != 0);
+    }
+    denied_hcsr_name : coverpoint ins.current.insn[31:20] {
+        bins base[] = {CSR_HSTATUS, CSR_HEDELEG, CSR_HIDELEG, CSR_HIE,
+                       CSR_HCOUNTEREN, CSR_HGEIE, CSR_HENVCFG, CSR_HTVAL,
+                       CSR_HIP, CSR_HVIP, CSR_HTINST, CSR_HGATP, CSR_HGEIP,
+                       CSR_VSSTATUS, CSR_VSIE, CSR_VSTVAL, CSR_VSIP,
+                       CSR_VSTVEC, CSR_VSSCRATCH, CSR_VSEPC, CSR_VSCAUSE, CSR_VSATP};
+        `ifdef ZICNTR_SUPPORTED
+            bins htimedelta = {CSR_HTIMEDELTA};
+        `endif
+        `ifdef SSTC_SUPPORTED
+            bins vstimecmp = {CSR_VSTIMECMP};
+        `endif
+    }
+    cp_csr_write_denied: cross priv_mode_vu, denied_hcsr_op, denied_hcsr_name {
+        // CSRRW to hgeip is illegal even in HS-mode. The generator still checks the trap and rd.
+        ignore_bins hs_denied = binsof(denied_hcsr_name) intersect {CSR_HGEIP};
+    }
+
+    // The RV32 high-half rule depends on the same access to the low-half partner.
+    `ifdef UDB_MXLEN_32
+        denied_hcsr_high_name : coverpoint ins.current.insn[31:20] {
+            `ifdef SM1P13P0_OR_LATER_SUPPORTED
+                bins hedelegh = {CSR_HEDELEGH};
+            `endif
+            `ifdef ZICNTR_SUPPORTED
+                bins htimedeltah = {CSR_HTIMEDELTAH};
+            `endif
+            bins henvcfgh = {CSR_HENVCFGH};
+            `ifdef SSTC_SUPPORTED
+                bins vstimecmph = {CSR_VSTIMECMPH};
+            `endif
+        }
+        cp_csr_write_denied_high: cross priv_mode_vu, denied_hcsr_op, denied_hcsr_high_name;
+    `endif
 endgroup
 
 covergroup H_inst_cg with function sample(ins_t ins);
@@ -624,6 +742,38 @@ covergroup H_inst_cg with function sample(ins_t ins);
         wildcard bins hfence_gvma = {HFENCE_GVMA};
     }
     cp_hfence:        cross priv_mode_hs_vs_u_vu, hfence;
+
+    // Separate write-denial cases from the broad numeric read-access sweeps.
+    denied_hcsr_op : coverpoint ins.current.insn {
+        wildcard bins csrrw = {CSRRW}
+            iff (ins.current.insn[11:7] != 0 && ins.current.insn[19:15] != 0 && ins.current.rs1_val != 0);
+    }
+    denied_hcsr_name : coverpoint ins.current.insn[31:20] {
+        bins base[] = {CSR_HSTATUS, CSR_HEDELEG, CSR_HIDELEG, CSR_HIE,
+                       CSR_HCOUNTEREN, CSR_HGEIE, CSR_HENVCFG, CSR_HTVAL,
+                       CSR_HIP, CSR_HVIP, CSR_HTINST, CSR_HGATP, CSR_HGEIP,
+                       CSR_VSSTATUS, CSR_VSIE, CSR_VSTVAL, CSR_VSIP,
+                       CSR_VSTVEC, CSR_VSSCRATCH, CSR_VSEPC, CSR_VSCAUSE, CSR_VSATP};
+        `ifdef ZICNTR_SUPPORTED
+            bins htimedelta = {CSR_HTIMEDELTA};
+        `endif
+        `ifdef SSTC_SUPPORTED
+            bins vstimecmp = {CSR_VSTIMECMP};
+        `endif
+        `ifdef UDB_MXLEN_32
+            `ifdef SM1P13P0_OR_LATER_SUPPORTED
+                bins hedelegh = {CSR_HEDELEGH};
+            `endif
+            `ifdef ZICNTR_SUPPORTED
+                bins htimedeltah = {CSR_HTIMEDELTAH};
+            `endif
+            bins henvcfgh = {CSR_HENVCFGH};
+            `ifdef SSTC_SUPPORTED
+                bins vstimecmph = {CSR_VSTIMECMPH};
+            `endif
+        `endif
+    }
+    cp_csr_write_denied: cross priv_mode_u, denied_hcsr_op, denied_hcsr_name;
 
     // hstatus.VTVM = 1 makes sfence.vma and satp accesses raise virtual instruction in VS-mode, but does not trap
     // hfence.vvma in HS-mode.  mstatus.TVM needs M-mode, so it is in Sm_H.
@@ -1165,47 +1315,58 @@ covergroup H_Zicntr_cg with function sample(ins_t ins);
         wildcard bins csrw = {CSRW};
     }
 
-    // htimedelta = {0, 2^30, 2^32-1, 2^60, -1, -2^30, -2^60} while time and timeh are read
-    csrr_time: coverpoint ins.current.insn[31:20] iff (ins.current.insn ==? CSRR) {
-        bins read_time = {CSR_TIME};
-        `ifdef UDB_MXLEN_32
-            bins read_timeh = {CSR_TIMEH};
+    // htimedelta need exist only if the time CSR does (norm:time_htimedelta_req)
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        // htimedelta = {0, 2^30, 2^32-1, 2^60, -1, -2^30, -2^60} while time and timeh are read
+        csrr_time: coverpoint ins.current.insn[31:20] iff (ins.current.insn ==? CSRR) {
+            bins read_time = {CSR_TIME};
+            `ifdef UDB_MXLEN_32
+                bins read_timeh = {CSR_TIMEH};
+            `endif
+        }
+        `ifdef UDB_MXLEN_64
+            htimedelta: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA) {
+        `else
+            htimedelta: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTAH)[31:0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA)[31:0]} {
         `endif
-    }
-    `ifdef UDB_MXLEN_64
-        htimedelta: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA) {
-    `else
-        htimedelta: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTAH)[31:0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA)[31:0]} {
+            bins zero       = {64'h0000000000000000};
+            bins pos_2p30   = {64'h0000000040000000};
+            bins pos_2p32m1 = {64'h00000000FFFFFFFF};
+            bins pos_2p60   = {64'h1000000000000000};
+            bins neg_1      = {64'hFFFFFFFFFFFFFFFF};
+            bins neg_2p30   = {64'hFFFFFFFFC0000000};
+            bins neg_2p60   = {64'hF000000000000000};
+        }
     `endif
-        bins zero       = {64'h0000000000000000};
-        bins pos_2p30   = {64'h0000000040000000};
-        bins pos_2p32m1 = {64'h00000000FFFFFFFF};
-        bins pos_2p60   = {64'h1000000000000000};
-        bins neg_1      = {64'hFFFFFFFFFFFFFFFF};
-        bins neg_2p30   = {64'hFFFFFFFFC0000000};
-        bins neg_2p60   = {64'hF000000000000000};
-    }
 
     // HS-mode
     cp_scounteren_access_hs: cross csraccess, counter, scounteren_bit, mcounteren_one, hcounteren_zero, priv_mode_hs;
-    cp_delta_hs: cross csrr_time, htimedelta, priv_mode_hs;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_hs: cross csrr_time, htimedelta, priv_mode_hs;
+    `endif
 
     // VS-mode
     cp_mcounteren_access_vs: cross csraccess, counter, mcounteren_bit, hcounteren_one, scounteren_zero, priv_mode_vs;
     cp_mcounteren_access_vs_h0: cross csraccess, counter, mcounteren_bit, hcounteren_zero, scounteren_zero, priv_mode_vs;
     cp_hcounteren_access_vs: cross csraccess, counter, hcounteren_bit, mcounteren_one, scounteren_zero, priv_mode_vs;
-    cp_delta_vs: cross csrr_time, htimedelta, priv_mode_vs;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_vs: cross csrr_time, htimedelta, priv_mode_vs;
+    `endif
 
     // U-mode
     cp_scounteren_access_u: cross csraccess, counter, scounteren_bit, mcounteren_one, hcounteren_zero, priv_mode_u;
-    cp_delta_u: cross csrr_time, htimedelta, priv_mode_u;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_u: cross csrr_time, htimedelta, priv_mode_u;
+    `endif
 
     // VU-mode
     cp_mcounteren_access_vu: cross csraccess, counter, mcounteren_bit, hcounteren_one, scounteren_one, priv_mode_vu;
     cp_mcounteren_access_vu_hs0: cross csraccess, counter, mcounteren_bit, hcounteren_zero, scounteren_zero, priv_mode_vu;
     cp_hcounteren_access_vu: cross csraccess, counter, hcounteren_bit, mcounteren_one, scounteren_one, priv_mode_vu;
     cp_scounteren_access_vu: cross csraccess, counter, scounteren_bit, mcounteren_one, hcounteren_one, priv_mode_vu;
-    cp_delta_vu: cross csrr_time, htimedelta, priv_mode_vu;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_vu: cross csrr_time, htimedelta, priv_mode_vu;
+    `endif
 endgroup
 `endif
 

@@ -38,7 +38,9 @@ covergroup Sm_mcause_cg with function sample(ins_t ins);
     }
     mcause_exception_values: coverpoint ins.current.rs1_val[`UDB_MXLEN-2:0] {
         // exclude reserved and custom fields
-        bins b_0_instruction_address_misaligned = {0};
+        `ifndef ZCA_SUPPORTED
+            bins b_0_instruction_address_misaligned = {0}; // only IALIGN=32 can raise it
+        `endif
         bins b_1_instruction_address_fault = {1};
         bins b_2_illegal_instruction = {2};
         bins b_3_breakpoint = {3};
@@ -447,14 +449,6 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
     minstret: coverpoint ins.current.insn[31:20] {
         bins minstret = {CSR_MINSTRET};
     }
-    time_csr: coverpoint ins.current.insn[31:20] {
-        bins time_csr = {CSR_TIME};
-    }
-    `ifdef UDB_MXLEN_32
-        timeh_csr: coverpoint ins.current.insn[31:20] {
-            bins timeh_csr = {CSR_TIMEH};
-        }
-    `endif
 
     misa: coverpoint ins.current.insn[31:20] {
         bins misa = {CSR_MISA};
@@ -662,11 +656,6 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
         `endif
     `endif
 
-    cp_mtime_write :            cross priv_mode_m, csrr,  time_csr; // assumes mtime has been written
-    `ifdef UDB_MXLEN_32
-        cp_mtimeh_write :       cross priv_mode_m, csrr,  timeh_csr; // assumes mtimeh has been written
-    `endif
-
     `ifdef SM1P13P0_OR_LATER_SUPPORTED
         misa_b_bit: coverpoint ins.current.rs1_val[1] {}
         misa_v_bit: coverpoint ins.current.rs1_val[21] {}
@@ -674,14 +663,13 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
         cp_misa_b: cross priv_mode_m, misa, csrop, misa_b_bit;
         cp_misa_v: cross priv_mode_m, misa, csrop, misa_v_bit;
 
-
         `ifdef RVMODEL_MSIP_ADDRESS
-            msip_address: coverpoint ins.current.rs1_val {
-                bin msip = {`RVMODEL_MSIP_ADDRESS};
+            msip_address: coverpoint ins.current.eff_addr {
+                bins msip = {`RVMODEL_MSIP_ADDRESS};
             }
             msip_val: coverpoint ins.current.rs2_val {
-                bin zero = {0};
-                bin one  = {1};
+                bins zero = {0};
+                bins ones = {32'hFFFFFFFF}; // all 1s in the low 32 bits, also on RV64
             }
             cp_msip: cross priv_mode_m, sw, msip_address, msip_val;
         `endif // RVMODEL_MSIP_ADDRESS
@@ -728,15 +716,12 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
             cp_mtime_wraparound: cross priv_mode_m, sd, mtime_address, rs2_ones;
         `else
             mtime_address: coverpoint ins.current.eff_addr {
-                bins mtime = {`RVMODEL_MTIME_ADDRESS};
-            }
-            mtimeh_address: coverpoint ins.current.eff_addr {
+                bins mtime  = {`RVMODEL_MTIME_ADDRESS};
                 bins mtimeh = {`RVMODEL_MTIME_ADDRESS + 4};
             }
-            cp_mtime_wraparound:  cross priv_mode_m, sw, mtime_address, rs2_ones;
-            cp_mtimeh_wraparound: cross priv_mode_m, sw, mtimeh_address, rs2_ones;
+            cp_mtime_wraparound: cross priv_mode_m, sw, mtime_address, rs2_ones; // mtime and mtimeh
         `endif
-    `endif
+    `endif // RVMODEL_MTIME_ADDRESS
 
     // tests of S-mode features that need to be done from M-mode
     `ifdef S_SUPPORTED
@@ -1904,6 +1889,23 @@ covergroup Sm_Zicntr_cg with function sample(ins_t ins);
         cp_instret_wrs_sto: cross priv_mode_m, wrs_sto, prev_minstret_read;
     `endif
 
+    // memory-mapped mtime is visible in the time CSR
+    `ifdef RVMODEL_MTIME_ADDRESS
+        csrr: coverpoint ins.current.insn {
+            wildcard bins csrr = {CSRR};
+        }
+        time_csr: coverpoint ins.current.insn[31:20] {
+            bins time_csr = {CSR_TIME};
+        }
+        cp_mtime_write: cross priv_mode_m, csrr, time_csr; // assumes mtime has been written
+        `ifdef UDB_MXLEN_32
+            timeh_csr: coverpoint ins.current.insn[31:20] {
+                bins timeh_csr = {CSR_TIMEH};
+            }
+            cp_mtimeh_write: cross priv_mode_m, csrr, timeh_csr; // assumes mtimeh has been written
+        `endif
+    `endif // RVMODEL_MTIME_ADDRESS
+
 endgroup
 `endif
 
@@ -1945,7 +1947,7 @@ covergroup Sm_H_mcsr_cg with function sample(ins_t ins);
         bins hgeie      = {CSR_HGEIE};
         bins hip        = {CSR_HIP};
         bins hvip       = {CSR_HVIP};
-        `ifdef ZICNTR_SUPPORTED
+        `ifdef UDB_TIME_CSR_IMPLEMENTED
             bins htimedelta = {CSR_HTIMEDELTA};
         `endif
         bins vsstatus   = {CSR_VSSTATUS};
@@ -1959,7 +1961,7 @@ covergroup Sm_H_mcsr_cg with function sample(ins_t ins);
             bins vstimecmp = {CSR_VSTIMECMP};
         `endif
         `ifdef UDB_MXLEN_32
-            `ifdef ZICNTR_SUPPORTED
+            `ifdef UDB_TIME_CSR_IMPLEMENTED
                 bins htimedeltah = {CSR_HTIMEDELTAH};
             `endif
             `ifdef SSTC_SUPPORTED
@@ -1997,6 +1999,35 @@ covergroup Sm_H_mcsr_cg with function sample(ins_t ins);
     cp_hcsr_access_zero:    cross priv_mode_m, hcsrname_zero, csraccesses;
     cp_hcsr_access_masked:  cross priv_mode_m, hcsrname_masked, csraccesses_masked;
     cp_hcsr_access_ro:      cross priv_mode_m, hgeip, csraccesses;
+
+    // With a non-x0 register containing zero, CSRRS/CSRRC still attempt a write.
+    // With rs1=x0 they read without writing, including on read-only hgeip.
+    hgeip_zero_regop : coverpoint ins.current.insn {
+        wildcard bins csrrs_x0   = {CSRRS} iff (ins.current.insn[19:15] == 5'd0);
+        wildcard bins csrrc_x0   = {CSRRC} iff (ins.current.insn[19:15] == 5'd0);
+        wildcard bins csrrs_reg0 = {CSRRS} iff (ins.current.insn[19:15] != 5'd0 && ins.current.rs1_val == 0);
+        wildcard bins csrrc_reg0 = {CSRRC} iff (ins.current.insn[19:15] != 5'd0 && ins.current.rs1_val == 0);
+    }
+    cp_hcsr_ro_reg0: cross priv_mode_m, hgeip, hgeip_zero_regop;
+
+    // rd receives the old value. CSRRW with rs1=x0 writes zero;
+    // only CSRRS/CSRRC with rs1=x0 suppress the write.
+    hcsr_regops : coverpoint ins.current.insn {
+        wildcard bins csrrw      = {CSRRW} iff (ins.current.insn[19:15] != 5'd0);
+        wildcard bins csrrs_reg0 = {CSRRS} iff (ins.current.insn[19:15] != 5'd0 && ins.current.rs1_val == 0);
+        wildcard bins csrrc_reg0 = {CSRRC} iff (ins.current.insn[19:15] != 5'd0 && ins.current.rs1_val == 0);
+        wildcard bins csrrs_x0   = {CSRRS} iff (ins.current.insn[19:15] == 5'd0);
+        wildcard bins csrrc_x0   = {CSRRC} iff (ins.current.insn[19:15] == 5'd0);
+        wildcard bins csrrw_x0   = {CSRRW} iff (ins.current.insn[19:15] == 5'd0);
+    }
+    hcsr_nonzero_rd : coverpoint ins.current.insn[11:7] {
+        type_option.weight = 0;
+        bins nonzero = {[1:31]};
+    }
+    cp_hcsr_oldvalue:        cross priv_mode_m, hcsrname, hcsr_regops, hcsr_nonzero_rd;
+    cp_hcsr_oldvalue_zero:   cross priv_mode_m, hcsrname_zero, hcsr_regops, hcsr_nonzero_rd;
+    cp_hcsr_oldvalue_masked: cross priv_mode_m, hcsrname_masked, hcsr_regops, hcsr_nonzero_rd;
+
     cp_hcsrwalk:            cross priv_mode_m, hcsrname, csrop, walking_ones {
         // vsepc and vstval may legalize invalid addresses, so they are walked with valid addresses instead
         ignore_bins vaddr = binsof(hcsrname.vsepc) || binsof(hcsrname.vstval);
@@ -2499,26 +2530,29 @@ covergroup Sm_Zicntr_H_cg with function sample(ins_t ins);
         wildcard bins csrw = {CSRW};
     }
 
-    // htimedelta = {0, 2^30, 2^32-1, 2^60, -1, -2^30, -2^60} while time and timeh are read
-    csrr_time: coverpoint ins.current.insn[31:20] iff (ins.current.insn ==? CSRR) {
-        bins read_time = {CSR_TIME};
-        `ifdef UDB_MXLEN_32
-            bins read_timeh = {CSR_TIMEH};
+    // htimedelta need exist only if the time CSR does (norm:time_htimedelta_req)
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        // htimedelta = {0, 2^30, 2^32-1, 2^60, -1, -2^30, -2^60} while time and timeh are read
+        csrr_time: coverpoint ins.current.insn[31:20] iff (ins.current.insn ==? CSRR) {
+            bins read_time = {CSR_TIME};
+            `ifdef UDB_MXLEN_32
+                bins read_timeh = {CSR_TIMEH};
+            `endif
+        }
+        `ifdef UDB_MXLEN_64
+            htimedelta: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA) {
+        `else
+            htimedelta: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTAH)[31:0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA)[31:0]} {
         `endif
-    }
-    `ifdef UDB_MXLEN_64
-        htimedelta: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA) {
-    `else
-        htimedelta: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTAH)[31:0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA)[31:0]} {
+            bins zero       = {64'h0000000000000000};
+            bins pos_2p30   = {64'h0000000040000000};
+            bins pos_2p32m1 = {64'h00000000FFFFFFFF};
+            bins pos_2p60   = {64'h1000000000000000};
+            bins neg_1      = {64'hFFFFFFFFFFFFFFFF};
+            bins neg_2p30   = {64'hFFFFFFFFC0000000};
+            bins neg_2p60   = {64'hF000000000000000};
+        }
     `endif
-        bins zero       = {64'h0000000000000000};
-        bins pos_2p30   = {64'h0000000040000000};
-        bins pos_2p32m1 = {64'h00000000FFFFFFFF};
-        bins pos_2p60   = {64'h1000000000000000};
-        bins neg_1      = {64'hFFFFFFFFFFFFFFFF};
-        bins neg_2p30   = {64'hFFFFFFFFC0000000};
-        bins neg_2p60   = {64'hF000000000000000};
-    }
 
     // mcounteren, hcounteren and scounteren hold the same enable bit for the accessed counter
     cp_mhscounteren_access_m: cross csraccess, counter, mcounteren_bit, priv_mode_m
@@ -2526,7 +2560,9 @@ covergroup Sm_Zicntr_H_cg with function sample(ins_t ins);
                  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HCOUNTEREN)[int'(ins.current.insn[24:20])] &&
              get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN)[int'(ins.current.insn[24:20])] ==
                  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCOUNTEREN)[int'(ins.current.insn[24:20])]);
-    cp_delta_m: cross csrr_time, htimedelta, priv_mode_m;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_m: cross csrr_time, htimedelta, priv_mode_m;
+    `endif
 endgroup
 `endif
 `endif

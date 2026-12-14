@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Zicfilp_common
 title: Zicfilp Common Coverpoints
-source: https://docs.google.com/spreadsheets/d/1ED9ontJZP-Dg2MAF-4mkhqKFgpjf6Fp6yeXKuW61FOY/edit?gid=1319034416#gid=1319034416
 coverpoints:
   - heading: "In this sheet:\nIndirect_CT = { JALR, C.JR, C.JALR }  (if C implemented)\nlink_reg = { x1, x5, x7 }\nnon_link_reg = all other GPRs\nELP = { NO_LP_EXPECTED, LP_EXPECTED }\n\n\nThis sheet serves as the common reference for all Zicfilp privilege-mode \nspecific sheets (M-mode, S-mode, U-mode). It contains the full specification \nof all shared coverpoints with complete descriptions, expectations, bins, \nand normative rules.\n\nZicfilp provides forward-edge control-flow integrity by requiring that\nindirect control transfers target an LPAD instruction when LP_EXPECTED is set.\nxLPE (Landing Pad Enable) is privilege-mode dependent:\nIf S-mode implemented:\n    M-mode  => mseccfg.MLPE\n    S/HS    => menvcfg.LPE\n    VS      => henvcfg.LPE\n    U/VU    => senvcfg.LPE\n\nIf S-mode not implemented:\n    M-mode  => mseccfg.MLPE\n    U-mode  => envcfg.LPE\n\nGeneral Test Environment:\n- Zicsr implemented.\n- No higher-priority exception injected unless explicitly stated."
   - name: cp_zicfilp_indirect_elp_state_update

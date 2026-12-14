@@ -1,7 +1,7 @@
 ##################################
 # priv/extensions/Ssstrict.py
 #
-# Ssstrict privileged test generator, one group per privilege mode (Sm, S, U), plus group H for the
+# Ssstrict privileged test generator, one group per privilege mode below M (S, U), plus group H for the
 # virtual modes (VS, VU). Tests CSR encodings and reserved instruction encodings from each mode.
 #
 # SPDX-License-Identifier: Apache-2.0
@@ -11,10 +11,10 @@
 
 A Ssstrict suite checks that reserved/illegal instruction encodings and CSR
 accesses trap as expected from a given privilege mode. The mode-specific
-generators (groups Sm, S, U and H) call ``generate_ssstrict_suite`` with a suite
+generators (groups S, U and H) call ``generate_ssstrict_suite`` with a suite
 name, privilege mode, and the set of CSR addresses to skip; covergroup names
-and per-mode setup are derived from those. Group H runs the S and U sweeps in
-VS and VU modes.
+are derived from those. Group H runs the S and U sweeps in VS and VU modes.
+Ssstrict does not constrain M-mode, so there is no M-mode group.
 
 Instruction encodings are expanded from template strings (see ``_gen_encodings``)
 and emitted as raw ``.word``/``.hword`` directives. Operand registers come from
@@ -29,11 +29,12 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from random import randint, seed
 
-from testgen.asm.helpers import comment_banner, reproducible_hash
+from testgen.asm.helpers import comment_banner, gated, reproducible_hash
 from testgen.constants import INDENT
 from testgen.data.registers import IntegerRegisterFile
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
+from testgen.priv.extensions.PrivCommon import csr_existence_gate
 from testgen.priv.registry import add_priv_test_generator
 
 # Number of CSR addresses per CSR-sweep chunk. Each CSR contributes 5 testcases
@@ -63,7 +64,6 @@ SetupFn = Callable[[list[str], TestData, int], None]
 USER_CUSTOM_CSR_RANGES = (range(0x800, 0x900), range(0xCC0, 0xD00))
 S_CUSTOM_CSR_RANGES = (range(0x5C0, 0x600), range(0x9C0, 0xA00), range(0xDC0, 0xE00))
 H_CUSTOM_CSR_RANGES = (range(0x6C0, 0x700), range(0xAC0, 0xB00), range(0xEC0, 0xF00))
-M_CUSTOM_CSR_RANGES = (range(0x7C0, 0x800), range(0xBC0, 0xC00))
 M_PRIV_CSR_RANGES = (range(0x300, 0x400), range(0x700, 0x800), range(0xB00, 0xC00), range(0xF00, 0x1000))
 
 
@@ -280,14 +280,15 @@ def _generate_csr_sweep_body(
     test_data: TestData,
     covergroup: str,
     csr_addresses: list[int],
-    chunk_preamble: list[str] | None = None,
+    priv_mode: str,
     section_header: str | None = None,
 ) -> list[TestChunk]:
     """Emit the CSR read/write/set/clear sweep as self-contained chunks.
 
-    CSRs are batched CSRS_PER_CHUNK per chunk. `chunk_preamble` is prepended to
-    every chunk so each is valid as the first body of a split file;
-    `section_header` is attached to the first chunk only.
+    CSRs are batched CSRS_PER_CHUNK per chunk. `section_header` is attached to
+    the first chunk only. A CSR whose existence
+    the config may leave open from priv_mode (csr_existence_gate) is swept only
+    where the config settles it.
     """
     test_chunks: list[TestChunk] = []
     for batch_start in range(0, len(csr_addresses), CSRS_PER_CHUNK):
@@ -296,8 +297,6 @@ def _generate_csr_sweep_body(
         if section_header is not None and batch_start == 0:
             tc.section_header = section_header
         lines: list[str] = []
-        if chunk_preamble:
-            lines.extend(chunk_preamble)
         for idx, csr_addr in enumerate(batch):
             if idx > 0 and idx % 10 == 0:
                 lines.append("")
@@ -306,23 +305,26 @@ def _generate_csr_sweep_body(
 
             ih = hex(csr_addr)
             lines.extend(
-                [
-                    f"# CSR {ih}",
-                    f"\t{test_data.add_testcase(f'csrr_{ih}', 'cp_csrr', covergroup)}",
-                    f"\tcsrr x{r1}, {ih}",  # save CSR value
-                    f"\tli x{r2}, -1",  # all-ones value
-                    f"\t{test_data.add_testcase(f'csrw_ones_{ih}', 'cp_csrw_edges', covergroup)}",
-                    f"\tcsrrw x{r3}, {ih}, x{r2}",  # write all-ones
-                    f"\t{test_data.add_testcase(f'csrw_zeros_{ih}', 'cp_csrw_edges', covergroup)}",
-                    f"\tcsrrw x{r3}, {ih}, x0",  # write all-zeros
-                    f"\t{test_data.add_testcase(f'csrrs_{ih}', 'cp_csrcs', covergroup)}",
-                    f"\tcsrrs x{r3}, {ih}, x{r2}",  # set all bits
-                    f"\t{test_data.add_testcase(f'csrrc_{ih}', 'cp_csrcs', covergroup)}",
-                    f"\tcsrrc x{r3}, {ih}, x{r2}",  # clear all bits
-                    f"\tcsrrw x{r3}, {ih}, x{r1}",  # restore
-                    "",
-                ]
+                gated(
+                    [
+                        f"# CSR {ih}",
+                        f"\t{test_data.add_testcase(f'csrr_{ih}', 'cp_csrr', covergroup)}",
+                        f"\tcsrr x{r1}, {ih}",  # save CSR value
+                        f"\tli x{r2}, -1",  # all-ones value
+                        f"\t{test_data.add_testcase(f'csrw_ones_{ih}', 'cp_csrw_edges', covergroup)}",
+                        f"\tcsrrw x{r3}, {ih}, x{r2}",  # write all-ones
+                        f"\t{test_data.add_testcase(f'csrw_zeros_{ih}', 'cp_csrw_edges', covergroup)}",
+                        f"\tcsrrw x{r3}, {ih}, x0",  # write all-zeros
+                        f"\t{test_data.add_testcase(f'csrrs_{ih}', 'cp_csrcs', covergroup)}",
+                        f"\tcsrrs x{r3}, {ih}, x{r2}",  # set all bits
+                        f"\t{test_data.add_testcase(f'csrrc_{ih}', 'cp_csrcs', covergroup)}",
+                        f"\tcsrrc x{r3}, {ih}, x{r2}",  # clear all bits
+                        f"\tcsrrw x{r3}, {ih}, x{r1}",  # restore
+                    ],
+                    csr_existence_gate(csr_addr, priv_mode),
+                )
             )
+            lines.append("")
             test_data.int_regs.return_registers([r1, r2, r3])
         _finalize_chunk(test_data, lines, test_chunks)
     return test_chunks
@@ -729,40 +731,25 @@ def _generate_compressed_instr(
 
 # ── Suite assembly ─────────────────────────────────────────────────────────
 
-_MODE_LABEL = {"M": "M-mode", "S": "S-mode", "U": "U-mode", "VS": "VS-mode", "VU": "VU-mode"}
-
-# M-mode only: lock PMP region 0 before each CSR chunk so later CSR writes
-# cannot corrupt the PMP configuration regardless of which split file the chunk
-# lands in. RVTEST_BOOT_TO_MMODE has already set up pmpaddr0/pmpcfg0; this only
-# sets pmp0cfg.L.
-_M_MODE_PMP_LOCK = [
-    "# Lock PMP region 0 so PMP CSR writes cannot corrupt config",
-    "\tli x10, 0x80",
-    "\tcsrs pmpcfg0, x10",
-    "",
-]
+_MODE_LABEL = {"S": "S-mode", "U": "U-mode", "VS": "VS-mode", "VU": "VU-mode"}
 
 
 def _generate_csr_sweep(test_data: TestData, suite: str, priv_mode: str, csr_skip: frozenset[int]) -> list[TestChunk]:
-    """CSR read/write/set/clear sweep, with covergroup and setup derived from priv mode.
+    """CSR read/write/set/clear sweep, with the covergroup derived from priv mode.
 
-    The covergroup is ``{suite}_{m,s,u,vs,vu}csr_cg``. M-mode prepends the PMP lock to
-    every chunk. ``csr_skip`` holds the suite's excluded CSRs (higher-privilege,
+    The covergroup is ``{suite}_{s,u,vs,vu}csr_cg``. ``csr_skip`` holds the suite's excluded CSRs (higher-privilege,
     custom, and reserved addresses), documented at its definition site.
     """
     label = _MODE_LABEL[priv_mode]
     covergroup = f"{suite}_{priv_mode.lower()}csr_cg"
     all_csrs = [a for a in range(4096) if a not in csr_skip]
-    preamble = _M_MODE_PMP_LOCK if priv_mode == "M" else None
     section_header = comment_banner(
         f"cp_csrr / cp_csrw_edges / cp_csrcs ({label})",
         f"Read, write 0s/1s, set, clear every swept CSR from {label}.\n"
         "Higher-privilege, custom, and reserved CSRs are excluded via the\n"
         "suite's skip set (architecturally-known traps add no coverage).",
     )
-    return _generate_csr_sweep_body(
-        test_data, covergroup, all_csrs, chunk_preamble=preamble, section_header=section_header
-    )
+    return _generate_csr_sweep_body(test_data, covergroup, all_csrs, priv_mode, section_header=section_header)
 
 
 def generate_ssstrict_suite(
@@ -772,7 +759,7 @@ def generate_ssstrict_suite(
     csr_skip: frozenset[int],
     bin_prefix: str = "",
 ) -> list[TestChunk]:
-    """Assemble a full Ssstrict suite for ``priv_mode`` ("M"/"S"/"U"/"VS"/"VU").
+    """Assemble a full Ssstrict suite for ``priv_mode`` ("S"/"U"/"VS"/"VU").
 
     All covergroup names are derived from ``suite`` and ``priv_mode``; the only
     suite-specific input is the CSR skip set. ``bin_prefix`` keeps the labels of
@@ -815,26 +802,6 @@ _S_CSR_SKIP: frozenset[int] = frozenset(
 )
 
 
-# ── CSR skip set ──────────────────────────────────────────────────────────
-
-_M_CSR_SKIP: frozenset[int] = frozenset(
-    csr_range_set(
-        range(0x3A0, 0x3F0),  # PMP regs
-        range(0x7A0, 0x7B0),  # debug trigger regs
-        range(0xFC0, 0x1000),  # M-mode read-only
-        *M_CUSTOM_CSR_RANGES,
-        *S_CUSTOM_CSR_RANGES,
-        *H_CUSTOM_CSR_RANGES,
-        *USER_CUSTOM_CSR_RANGES,
-    )
-    | {
-        0x340,  # mscratch: corrupts trap stack
-        0x305,  # mtvec: breaks trap handler
-        0x747,  # mseccfg: confuses M-mode
-    }
-)
-
-
 # ── Entry points ──────────────────────────────────────────────────────────
 
 
@@ -857,20 +824,6 @@ def _group_chunks(group: str, chunks: list[TestChunk]) -> list[TestChunk]:
     if chunks and chunks[0].split_name is None:
         chunks[0].split_name = group
     return chunks
-
-
-@add_priv_test_generator(
-    "Ssstrict",
-    required_extensions=["Sm", "Ssstrict"],
-    march_extensions=[
-        "I",
-        "V",
-    ],
-    extra_defines=["#define RVTEST_USE_FAST_TRAP_HANDLER", SCRATCH_SIZE_DEFINE, "#define BOOT_TO_MMODE"],
-)
-def make_ssstrictsm(test_data: TestData) -> list[TestChunk]:
-    """Ssstrict machine-mode group (formerly SsstrictSm)."""
-    return _group_chunks("Sm", generate_ssstrict_suite(test_data, "Ssstrict_Sm", "M", _M_CSR_SKIP))
 
 
 @add_priv_test_generator(

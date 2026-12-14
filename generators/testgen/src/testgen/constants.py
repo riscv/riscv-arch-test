@@ -49,7 +49,7 @@ STANDARD_INTERRUPT_BITS = 0xFFFF
 # Extension Configuration
 # =============================================================================
 
-EXPERIMENTAL_EXTENSIONS = frozenset({"Zibi", "Zvabd"})
+EXPERIMENTAL_EXTENSIONS = frozenset({"Svukte", "Zibi", "Zvabd"})
 
 # Extensions that should generate RV32E/RV64E variants
 # TODO: Add Zcmp and Zcmt when implemented

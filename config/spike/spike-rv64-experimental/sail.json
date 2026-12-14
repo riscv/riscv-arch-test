@@ -70,7 +70,7 @@
     },
     "hcounteren_writable_bits": {
       "len": 32,
-      "value": "0xFFFF_FFFF"
+      "value": "0x0000_0000"
     },
     // `mtvec.{direct,vectored}.supported` indicates whether the
     // corresponding mode is supported for `mtvec`.  At least one mode
@@ -125,7 +125,7 @@
       // not exist.
       "delegatable_bits": {
         "len": 64,
-        "value": "0x0000_0000_0000_b3ff"
+        "value": "0x0000_0000_00f0_b7ff"
       }
     },
     "mideleg": {
@@ -682,9 +682,9 @@
     },
 
     "H": {
-      "mutable_misa": false,
-      "supported": false,
-      "geilen": 63,
+      "mutable_misa": true,
+      "supported": true,
+      "geilen": 0,
       // Whether hedeleg[0] (the bit corresponding to instruction address misaligned exceptions)
       // is writable. Must be true if compressed instructions are not supported.
       "hedeleg_zero_writable": true,
@@ -724,7 +724,7 @@
     "Shvstvala": { "supported": false },
     "Shvstvecd": { "supported": false },
     "Sstvecd": { "supported": false },
-    "Svukte": { "supported": false },
+    "Svukte": { "supported": true },
     "Zilx": { "supported": false },
     "Zibi": {
       "supported": true
@@ -1019,10 +1019,10 @@
       "supported": true
     },
     "Sv48": {
-      "supported": false
+      "supported": true
     },
     "Sv57": {
-      "supported": false
+      "supported": true
     },
     "Stateen": {
       "Smstateen": {

@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# yaml-language-server: $schema=testplan.schema.json
+suite: Svukte_H
+description: |-
+  Unless otherwise noted, only VS-stage translation is active: satp.MODE and hgatp.MODE are Bare. High and low guest virtual addresses have bit 63 set and clear, respectively.
+  The tests use permissive VS-stage leaf mappings for the effective privilege. HLVX checks execute permission but raises a load page fault on a qualified access.
+  The success crosses require trap-free accesses. The explicit guest-access success crosses also require a matching opcode.
+coverpoints:
+  - name: |-
+      cp_svukte_qualified_hs_read_fault
+      cp_svukte_qualified_hs_write_fault
+    goal: Reject qualified explicit guest accesses from HS-mode
+    description: In HS-mode, set senvcfg.UKTE and clear hstatus.SPVP to select effective VU-mode privilege. Execute hlv.w, hlvx.wu, and hsv.w on a high address.
+    expectation: HLV and HLVX raise load page faults; HSV raises a store/AMO page fault.
+    bins: Each of {hlv.w, hlvx.wu, hsv.w} x supported vsatp.MODE {Sv39, Sv48, Sv57}
+  - name: |-
+      cp_not_svukte_qualified_hs_disabled
+      cp_not_svukte_qualified_hs_addr
+      cp_not_svukte_qualified_hs_eff_vs
+    goal: Allow explicit guest accesses from HS-mode that Svukte does not reject
+    description: Exercise effective VU-mode accesses to a high address with senvcfg.UKTE clear or a low address with it set. With UKTE set and SPVP=1, target a high address mapped as a supervisor page.
+    expectation: All accesses succeed. Effective VS-mode accesses do not qualify, even with UKTE set and a high address.
+    bins: One trap-free guest-access bin (hlv.w, hlvx.wu, or hsv.w) per condition and supported vsatp.MODE
+  - name: |-
+      cp_svukte_qualified_hukte_read_fault
+      cp_svukte_qualified_hukte_write_fault
+    goal: Check that HUKTE qualifies explicit guest accesses from U-mode
+    description: Set hstatus.HU and HUKTE, clear SPVP and senvcfg.UKTE, and issue hlv.w, hlvx.wu, and hsv.w from U-mode to a high address.
+    expectation: HUKTE qualifies the accesses despite senvcfg.UKTE being clear. HLV and HLVX raise load page faults; HSV raises a store/AMO page fault.
+    bins: Each of {hlv.w, hlvx.wu, hsv.w} x supported vsatp.MODE {Sv39, Sv48, Sv57}
+  - name: |-
+      cp_not_svukte_qualified_hukte_clear
+      cp_not_svukte_qualified_hukte_addr
+    goal: Allow explicit guest accesses from U-mode that Svukte does not reject
+    description: Execute with hstatus.HU=1 and SPVP=0. Target a high address with HUKTE=0 and senvcfg.UKTE=1, then a low address with HUKTE=1 and senvcfg.UKTE=0.
+    expectation: Both cases succeed. For these U-mode instructions, HUKTE replaces senvcfg.UKTE.
+    bins: One trap-free guest-access bin (hlv.w, hlvx.wu, or hsv.w) per condition and supported vsatp.MODE
+  - name: |-
+      cp_svukte_qualified_vu_exec_fault
+      cp_svukte_qualified_vu_read_fault
+      cp_svukte_qualified_vu_write_fault
+    goal: Reject qualified ordinary accesses from VU-mode
+    description: Set senvcfg.UKTE and fetch, load, and store to a mapped high address from VU-mode.
+    expectation: The accesses raise instruction, load, and store/AMO page faults, respectively.
+    bins: Each access type x supported vsatp.MODE {Sv39, Sv48, Sv57}
+  - name: |-
+      cp_not_svukte_qualified_vu_disabled
+      cp_not_svukte_qualified_vu_disabled_i
+      cp_not_svukte_qualified_vu_addr
+      cp_not_svukte_qualified_vu_addr_i
+    goal: Allow ordinary accesses from VU-mode that Svukte does not reject
+    description: Access a mapped high address with senvcfg.UKTE clear, then a mapped low address with it set.
+    expectation: The load, store, and fetch succeed in both cases.
+    bins: Trap-free data access and fetch crosses for each condition and each supported vsatp.MODE
+  - name: |-
+      cp_not_svukte_qualified_vu_vs_bare
+      cp_not_svukte_qualified_vu_vs_bare_i
+    goal: Allow mapped low-address VU-mode accesses with only G-stage translation active
+    description: Set senvcfg.UKTE, leave vsatp.MODE Bare, and enable hgatp translation. Load, store, and fetch at a mapped low address.
+    expectation: All accesses succeed.
+    bins: One trap-free bin each for LW, SW, and instruction fetch per supported hgatp.MODE {Sv39x4, Sv48x4, Sv57x4}
+  - name: |-
+      cp_not_svukte_qualified_vu_vs_bare_exec_fault
+      cp_not_svukte_qualified_vu_vs_bare_load_fault
+      cp_not_svukte_qualified_vu_vs_bare_store_fault
+    goal: Distinguish G-stage address-width faults from ordinary Svukte page faults
+    description: With the same setup, set bit 63 of the target address and repeat the accesses from VU-mode. Bare VS-stage translation passes the address unchanged to G-stage.
+    expectation: The accesses are not Svukte-qualified. G-stage raises instruction, load, and store/AMO guest-page faults, respectively, because bit 63 exceeds the guest physical address width.
+    bins: Each guest-page fault type x supported hgatp.MODE {Sv39x4, Sv48x4, Sv57x4}

@@ -218,6 +218,10 @@
         `cover_info("//      Svpbmt - Enabled");
         `include "Svpbmt_coverage_init.svh"
     `endif
+    `ifdef COVER_SVUKTE
+        `cover_info("//      Svukte - Enabled");
+        `include "Svukte_coverage_init.svh"
+    `endif
     `ifdef COVER_SVVPTC
         `cover_info("//      Svvptc - Enabled");
         `include "Svvptc_coverage_init.svh"

@@ -66,6 +66,16 @@ coverpoints:
       VS-level interrupts are never taken in M-mode.  Delegated to VS-mode, they are taken only in VS-mode (when vsstatus.SIE = 1) and VU-mode.
     bins: (10 int + 3 delegated) * 5 priv * 2 MIE * 2 SIE * 2 vecMODE * 2 mideleg
   - name: |-
+      cp_trigger_tsbi_other_sie
+      cp_trigger_tsbi_vs_other_sie
+    goal: The SIE bit of the mode that does not take a VS-level interrupt has no effect
+    description: |-
+      As cp_trigger, for VSEI, VSTI and VSSI in {VS, VU} mode with hideleg = {0, 1 in type}.
+      The SIE bit of the mode that does not take the interrupt is also {0/1}. This bit is vsstatus.SIE when hideleg = 0, and mstatus.SIE when hideleg = 1.
+      mideleg has no effect on VS-level interrupts. Thus the mideleg = 0 cases set this bit to the opposite of its usual value.
+    expectation: As cp_trigger.  When hideleg = 0, HS-mode takes the interrupt, and vsstatus.SIE has no effect (cp_trigger_tsbi_other_sie).  When hideleg = 1, VS-mode takes the interrupt, and mstatus.SIE has no effect (cp_trigger_tsbi_vs_other_sie).
+    bins: 2 priv * 3 int * 2 mstatus.SIE * 2 vsstatus.SIE in each cross
+  - name: |-
       cp_trigger_reg_mip_seip
       cp_trigger_reg_mip_ssip
       cp_trigger_reg_sip_ssip
@@ -175,6 +185,17 @@ coverpoints:
       As cp_wfi, in VS-mode, with mstatus.TW = 0 and hstatus.VTW = 0
     expectation: Wait for timer interrupt.  mstatus.MIE does not affect results.
     bins: 2 MIE
+  - name: cp_wfi_vsti_m
+    goal: WFI in M-mode wakes up for VSTI, which M-mode does not take
+    description: |-
+      If SSTC_SUPPORTED and H: mideleg = 0, menvcfg.STCE = henvcfg.STCE = 1, mie = 0 except hie.VSTIE = 1, hideleg.VSTI = {0/1}, mstatus.MIE = {0/1}
+      RVTEST_SET_VSSTC_INT_SOON_M
+      do {
+        WFI instruction
+      } until mip.VSTIP = 1
+      RVTEST_CLR_VSSTC_INT_M
+    expectation: WFI wakes up.  M-mode does not take VSTI, because mideleg.VSTI is read-only one.
+    bins: 2 hideleg * 2 MIE
   - name: |-
       cp_wfi_timeout_vs
       cp_wfi_timeout_vs_vtw_one

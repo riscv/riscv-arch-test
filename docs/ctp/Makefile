@@ -33,19 +33,11 @@ else ifneq ($(VIRTUAL_ENV),)
   MISSING_CLIS := $(strip $(foreach c,ctpgen,\
                     $(if $(shell command -v $(c) 2> /dev/null),,$(c))))
   ifneq ($(MISSING_CLIS),)
-    $(error Activated venv ($(VIRTUAL_ENV)) is missing required CLIs: $(MISSING_CLIS). Install with: pip install -e ./framework -e ./generators/ctp or use mise/uv)
+    $(error Activated venv ($(VIRTUAL_ENV)) is missing required CLIs: $(MISSING_CLIS). Install with: pip install -e ./generators/ctp or use mise/uv)
   endif
   UV_RUN :=
 else
   $(error Neither uv nor mise found, and no venv is activated. See the README (Prerequisites) for install options.)
-endif
-
-# Ruby/Bundler is required for the UDB gem whenever we are not going through mise.
-ifeq ($(MISE),)
-  BUNDLE := $(shell command -v bundle 2> /dev/null)
-  ifeq ($(BUNDLE),)
-    $(error Bundle not found. Ruby and Bundler are required for UDB. See the README for more information.)
-  endif
 endif
 
 DOCS := ctp
@@ -60,7 +52,7 @@ CTPGEN_INPUTS := $(CTPGEN_INPUT_DIRS) \
                  $(wildcard $(addsuffix /*.csv,$(CTPGEN_INPUT_DIRS)) $(addsuffix /*.yaml,$(CTPGEN_INPUT_DIRS))) \
                  $(wildcard $(REPO_ROOT)/coverpoints/priv/*_coverage.svh) \
                  $(wildcard $(REPO_ROOT)/generators/ctp/src/ctpgen/*.py) \
-                 $(REPO_ROOT)/framework/src/act/data/Gemfile.lock
+                 $(REPO_ROOT)/uv.lock
 
 # The generated tables go into the workdir's src directory next to the links to the sources.
 WORKDIR_LINKS = \

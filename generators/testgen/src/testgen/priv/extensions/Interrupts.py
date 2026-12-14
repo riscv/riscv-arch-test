@@ -24,6 +24,7 @@ from testgen.priv.extensions.InterruptsCommon import (
     generate_cp_trigger_vsti_sstc,
     generate_cp_wfi,
     generate_cp_wfi_timeout,
+    generate_cp_wfi_vsti,
     guard_symbol,
     hideleg_vs_target,
     int_coverpoint,
@@ -93,11 +94,31 @@ def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, 
     guard = guard_symbol(int_type)
     cp = label_coverpoint(suite, int_coverpoint.get(int_type, "cp_trigger"), priv, int_type)
     hidelegs = [0, 1] if int_type in vs_ints else [0]
-    for hideleg, mode, enable in product(hidelegs, [0, 1], [0, 1]):
+    # In VS-mode and VU-mode, HS-mode takes a VS-level interrupt when hideleg = 0, and VS-mode takes it when
+    # hideleg = 1. The SIE bit of the mode that does not take the interrupt must have no effect. This "other" bit is
+    # vsstatus.SIE when hideleg = 0, and sstatus.SIE when hideleg = 1. The loop sets it to 0 and 1.
+    others = [0, 1] if priv in ("VS", "VU") and int_type in vs_ints else [None]
+    for hideleg, mode, enable, other in product(hidelegs, [0, 1], [0, 1], others):
         # stvec.MODE, or vstvec.MODE (set and gated by hideleg_vs_target) for a case delegated to VS-mode
         modecmd = "csrs" if mode == 1 else "csrc"
-        enablecmd = "csrs" if enable == 1 else "csrc"
+        # sstatus.SIE is the other bit when hideleg = 1. Otherwise, it is enable.
+        sstatus_sie = other if hideleg and other is not None else enable
+        enablecmd = "csrs" if sstatus_sie == 1 else "csrc"
         vs_open, vs_close = hideleg_vs_target(hideleg, int_type, mode, enable, tmp_reg)
+        # vsstatus.SIE is the other bit when hideleg = 0. When hideleg = 1, hideleg_vs_target sets it to enable.
+        vs_sie = [] if hideleg or other is None else [f"LI(x{tmp_reg}, 0x22) # SIE, SPIE"]
+        vs_sie_open = vs_sie + (
+            [f"{'csrs' if other else 'csrc'} vsstatus, x{tmp_reg} # vsstatus.SIE = {other}"] if vs_sie else []
+        )
+        vs_sie_close = vs_sie + ([f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = SPIE = 0"] if vs_sie else [])
+        # Without the other loop, the other bit has the value default_other. Cases with that value use the usual
+        # coverpoint. Cases with the opposite value use cp_trigger_tsbi_other_sie (hideleg = 0) or
+        # cp_trigger_tsbi_vs_other_sie (hideleg = 1).
+        default_other = enable if hideleg else 0
+        other_cp = "cp_trigger_tsbi_vs_other_sie" if hideleg else "cp_trigger_tsbi_other_sie"
+        usual_cp = f"{cp}_vs" if hideleg else cp
+        case_cp = usual_cp if other is None or other == default_other else other_cp
+        other_name = "" if other is None else f"_other_sie_{other}"
         stvec_open = [] if hideleg else [f"#ifdef UDB_STVEC_MODES_{mode}"]
         stvec_close = [] if hideleg else [f"#endif // UDB_STVEC_MODES_{mode}"]
         stvec_write = [] if hideleg else [f"LI(x{tmp_reg}, 1)", f"{modecmd} stvec, x{tmp_reg} # stvec.mode = {mode}"]
@@ -105,24 +126,27 @@ def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, 
             f"#ifdef {guard}",
             *stvec_open,
             *vs_open,
+            *vs_sie_open,
             f"LI(x{tmp_reg}, -1)",
             *write_ie(suite, tmp_reg, "1s"),
             *stvec_write,
             f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
-            f"{enablecmd} sstatus, x{tmp_reg} # sstatus.SIE = {enable}",
+            f"{enablecmd} sstatus, x{tmp_reg} # sstatus.SIE = {sstatus_sie}",
             # Leave a nonzero stval so the trap handler's stval == 0 check sees the interrupt write it
             f"auipc x{tmp_reg}, 0 # nonzero valid address",
             f"csrw stval, x{tmp_reg} # stval = nonzero",
-            # Likewise htval and htinst, which an interrupt taken into HS-mode must also zero.
+            # Also make htval, htinst and hstatus.GVA nonzero. An interrupt taken into HS-mode must set them to zero.
             # htinst gets a transformed load, lw x1, 0(x0).
             "#ifdef H_SUPPORTED",
             f"csrw htval, x{tmp_reg} # htval = nonzero",
             f"LI(x{tmp_reg}, 0x2083) # transformed lw x1, 0(x0)",
             f"csrw htinst, x{tmp_reg} # htinst = nonzero",
+            f"LI(x{tmp_reg}, HSTATUS_GVA)",
+            f"csrs hstatus, x{tmp_reg} # hstatus.GVA = 1",
             "#endif // H_SUPPORTED",
             test_data.add_testcase(
-                f"priv_{priv}_{int_type}_mode_{mode}_enable_{enable}{'_hideleg' if hideleg else ''}",
-                f"{cp}_vs" if hideleg else cp,
+                f"priv_{priv}_{int_type}_mode_{mode}_enable_{enable}{'_hideleg' if hideleg else ''}{other_name}",
+                case_cp,
                 COVERGROUP,
             ),
             *mode_enter(suite, priv),
@@ -130,6 +154,7 @@ def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, 
             f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait for interrupt to fire",
             f"RVTEST_CLR_{macro}_INT_{flavor(priv)} # Clear the interrupt if the handler hasn't done so",
             *mode_exit(suite, priv),
+            *vs_sie_close,
             *vs_close,
             *stvec_close,
             f"#endif // {guard}",
@@ -150,7 +175,12 @@ _COMMON_GENERATORS = [
 @add_priv_test_generator("Interrupts", required_extensions=["S"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_s(test_data: TestData) -> list[TestChunk]:
     """Interrupts tests that run in S-mode."""
-    generators = _COMMON_GENERATORS + [generate_cp_wfi, generate_cp_wfi_timeout, generate_cp_trigger_vsti_sstc]
+    generators = _COMMON_GENERATORS + [
+        generate_cp_wfi,
+        generate_cp_wfi_vsti,
+        generate_cp_wfi_timeout,
+        generate_cp_trigger_vsti_sstc,
+    ]
     return emit_interrupts(test_data, SUITE, "S", generators)
 
 
@@ -165,7 +195,12 @@ def make_interrupts_u(test_data: TestData) -> list[TestChunk]:
 @add_priv_test_generator("Interrupts", required_extensions=["H"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_vs(test_data: TestData) -> list[TestChunk]:
     """Interrupts tests that run in VS-mode."""
-    generators = _COMMON_GENERATORS + [generate_cp_wfi, generate_cp_wfi_timeout, generate_cp_trigger_vsti_sstc]
+    generators = _COMMON_GENERATORS + [
+        generate_cp_wfi,
+        generate_cp_wfi_vsti,
+        generate_cp_wfi_timeout,
+        generate_cp_trigger_vsti_sstc,
+    ]
     return emit_interrupts(test_data, SUITE, "VS", generators)
 
 

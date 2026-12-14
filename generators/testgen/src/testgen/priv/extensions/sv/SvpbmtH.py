@@ -37,29 +37,10 @@ from testgen.priv.extensions.sv.SvH import (
     map_test_page,
     menvcfg_bits,
 )
-from testgen.priv.extensions.sv.Svpbmt import PBMT_ENCODINGS
+from testgen.priv.extensions.sv.Svpbmt import PBMT_ENCODINGS, svpbmt_flush
 from testgen.priv.registry import add_priv_test_generator
 
 CG = "Svpbmt_H_cg"
-
-
-def svpbmt_flush(reg: int) -> list[str]:
-    """Separate accesses to svh_page with different cacheability attributes (Svpbmt).
-
-    fence iorw, iorw; cbo.flush; fence iorw, iorw prevents loss of coherence and of memory ordering. Without
-    Zicbom there is no cbo.flush, and only the fence is emitted.
-    """
-    return [
-        "fence iorw, iorw",
-        "#ifdef ZICBOM_SUPPORTED",
-        f"LA(x{reg}, svh_page)",
-        ".option push",
-        ".option arch, +zicbom",
-        f"cbo.flush (x{reg})",
-        ".option pop",
-        "fence iorw, iorw",
-        "#endif",
-    ]
 
 
 def pbmt_block(lines: list[str], reg: int) -> list[str]:
@@ -69,7 +50,7 @@ def pbmt_block(lines: list[str], reg: int) -> list[str]:
         "RVTEST_TSBI_CSR_SET(CSR_MENVCFG, MENVCFG_CBCFE)",
         "#endif",
         *lines,
-        *svpbmt_flush(reg),
+        *svpbmt_flush(reg, "svh_page"),
         "#ifdef ZICBOM_SUPPORTED",
         "RVTEST_TSBI_CSR_CLEAR(CSR_MENVCFG, MENVCFG_CBCFE)",
         "#endif",
@@ -99,7 +80,7 @@ def _vs_chunk(test_data: TestData, vs: SvMode, henvcfg: bool) -> TestChunk:
     for pbmte in (0, 1):
         for pbmt, (pbmt_bits, _, _) in enumerate(PBMT_ENCODINGS, start=1):
             setup = [
-                *svpbmt_flush(reg),
+                *svpbmt_flush(reg, "svh_page"),
                 *henvcfg_bits(64, reg, adue=0, pbmte=pbmte),
                 *map_test_page(test_data, None, vs, vs_flags=PteFlags(extra=(pbmt_bits,))),
             ]
@@ -128,7 +109,7 @@ def _g_chunk(test_data: TestData, g: SvMode) -> TestChunk:
     for pbmte in (0, 1):
         for pbmt, (pbmt_bits, _, _) in enumerate(PBMT_ENCODINGS, start=1):
             setup = [
-                *svpbmt_flush(reg),
+                *svpbmt_flush(reg, "svh_page"),
                 *menvcfg_bits(64, adue=0, pbmte=pbmte),
                 *map_test_page(test_data, g, None, g_flags=PteFlags(user=True, extra=(pbmt_bits,))),
             ]

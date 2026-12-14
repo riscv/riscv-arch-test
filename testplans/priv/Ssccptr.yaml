@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Ssccptr
-source: https://docs.google.com/spreadsheets/d/10NX0T4MgueqA4p7JNg4whCq2k3YZ9R73UCV88MtcIUA/edit?gid=16223482#gid=16223482
 coverpoints:
   - name: cp_ssccptr
     goal: Main memory supports HPTW read

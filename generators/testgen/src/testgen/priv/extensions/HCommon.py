@@ -11,7 +11,13 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from testgen.asm.csr import csr_access_test, csr_walk_test, gen_csr_read_sigupd, gen_csr_write_sigupd
+from testgen.asm.csr import (
+    clear_conditional_bits,
+    csr_access_test,
+    csr_walk_test,
+    gen_csr_read_sigupd,
+    gen_csr_write_sigupd,
+)
 from testgen.asm.helpers import comment_banner, gated, write_sigupd
 from testgen.constants import STANDARD_INTERRUPT_BITS
 from testgen.data.random import random_int
@@ -317,10 +323,16 @@ def hcsr_tests(
         tc.code.extend(_atp_walk_test(test_data, csr, covergroup))
 
 
-def _hcsr_load_mask(reg: int, mask: int | None) -> list[str]:
-    """Prepare an XLEN-sized readback mask without RV32 truncation errors."""
+def _hcsr_load_mask(reg: int, mask: int | None, tmp_reg: int, unchecked: tuple[tuple[int, str], ...] = ()) -> list[str]:
+    """Prepare an XLEN-sized readback mask without RV32 truncation errors, less the unchecked bits whose
+    legalization is implementation-defined (HCsr.access_unchecked)."""
     if mask is None:
         return []
+    return [*_hcsr_mask_lines(reg, mask), *clear_conditional_bits(reg, tmp_reg, list(unchecked), "Do not check")]
+
+
+def _hcsr_mask_lines(reg: int, mask: int) -> list[str]:
+    """Load mask into x{reg}, truncated to 32 bits on RV32."""
     if mask > 0xFFFFFFFF:
         return [
             "#if __riscv_xlen == 32",
@@ -358,7 +370,7 @@ def hcsr_semantics_tests(
                 first = False
             orig, old, rd, check, mask = test_data.int_regs.get_registers(5)
             cp = "cp_hcsr_imm_zero" if csr.zero else "cp_hcsr_imm_masked" if csr.masked else "cp_hcsr_imm"
-            lines = [f"csrr x{orig}, {csr.operand}", *_hcsr_load_mask(mask, csr.mask)]
+            lines = [f"csrr x{orig}, {csr.operand}", *_hcsr_load_mask(mask, csr.mask, check, csr.access_unchecked)]
             if csr.zero:
                 lines.append(f"csrw {csr.operand}, x0")
             for op in ("csrrsi", "csrrci", "csrrwi"):
@@ -443,7 +455,11 @@ def hcsr_semantics_tests(
         zero_only = csr.zero or csr.mask == 0
         cp = "cp_hcsr_oldvalue_zero" if zero_only else "cp_hcsr_oldvalue_masked" if csr.masked else "cp_hcsr_oldvalue"
         value = "0" if zero_only else None
-        lines = [f"csrr x{orig}, {csr.operand}", *_hcsr_load_mask(mask, csr.mask), f"LI(x{zero}, 0)"]
+        lines = [
+            f"csrr x{orig}, {csr.operand}",
+            *_hcsr_load_mask(mask, csr.mask, check, csr.access_unchecked),
+            f"LI(x{zero}, 0)",
+        ]
         if value is not None:
             lines.append(f"LI(x{expected}, {value})")
         elif csr.vaddr:

@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Interrupts_Shlcofideleg
-source: https://docs.google.com/spreadsheets/d/1DWBEoprndjQzLTXQTzPI8jW1HydtkYRR3tg58q59fdk/edit?gid=820648507#gid=820648507
 description: |
   Shlcofideleg makes hideleg[13] writable, so LCOFI can be delegated to VS-mode.  Tests run if H, Sscofpmf and Shlcofideleg are implemented.
   Boot to SMODE, where mideleg delegates LCOFI.

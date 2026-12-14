@@ -195,7 +195,7 @@ coverpoints:
       amoadd.b at the AMO access-fault address (Zabha)
       amocas.w at the AMO access-fault address (Zacas)
     expectation: The access fault or address-misaligned exception the reference model raises, into HS-mode with htval = 0 and htinst = 0 or the transformed instruction (rs1 = the address offset, rs2, rd, aq, rl and funct fields kept).  rd keeps its value.
-    bins: 6
+    bins: "6"
     notes: |-
       Each access-fault case needs RVMODEL_ACCESS_FAULT_ADDRESS_AMO or _LRSC.  The misaligned amoswap.w completes on a hart whose misaligned atomicity granule is larger than 16 bytes.
   - name: |-

@@ -402,7 +402,8 @@ normative_rule_definitions:
 
   # H and S CSRs are inaccessible from U-mode
   - names: [H_vscsrs_acc_u]
-    coverpoint: ["U_ucsr_cg/cp_csr_insufficient_priv"]
+    coverpoint:
+      ["U_ucsr_cg/cp_csr_insufficient_priv", "H_inst_cg/cp_csr_write_denied"]
 
   # in VS-mode or VU-mode, attempts to access an implemented non-high-half hypervisor CSR
   # or VS CSR when the same access (read/write) would be allowed in HS-mode, assuming
@@ -412,6 +413,7 @@ normative_rule_definitions:
       [
         "H_vscsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vucsr_cg/cp_csr_insufficient_priv",
+        "H_vucsr_cg/cp_csr_write_denied",
       ]
   # in VU-mode, attempts to access an implemented non-high-half supervisor CSR when the
   # same access (read/write) would be allowed in HS-mode, assuming mstatus.TVM=0;
@@ -473,14 +475,12 @@ normative_rule_definitions:
   - names: [sret_v1, hstatus_vtsr_op, H_virtinst_vs_sret_vtsr1]
     coverpoint: ["H_inst_cg/cp_sret_vs"]
 
-  # Guest-page-fault traps may be delegated from M-mode to HS-mode under the control of
-  # CSR csr:medeleg[], but cannot be delegated to other privilege modes. On a guest-page
-  # fault, CSR csr:mtval[] or csr:stval[] is written with the faulting guest virtual
-  # address as usual, and csr:mtval2[] or csr:htval[] is written either with zero or with
-  # the faulting guest physical address, shifted right by qty:2[bits]. CSR csr:mtinst[] or
-  # csr:htinst[] may also be written with information about the faulting instruction or
+  # On a guest-page fault, CSR csr:mtval[] or csr:stval[] is written with the faulting guest
+  # virtual address as usual, and csr:mtval2[] or csr:htval[] is written either with zero or
+  # with the faulting guest physical address, shifted right by qty:2[bits]. CSR csr:mtinst[]
+  # or csr:htinst[] may also be written with information about the faulting instruction or
   # other reason for the access, as explained in .
-  - name: H_guest_page_fault
+  - name: H_guest_page_fault_xtval
     coverpoint: ["H_inst_cg/cp_guest_page_fault"]
   # On any trap into M-mode or HS-mode, one of these values is written automatically into
   # the appropriate trap instruction CSR, mtinst or htinst:
@@ -527,6 +527,7 @@ normative_rule_definitions:
       [
         "H_vscsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vucsr_cg/cp_csr_insufficient_priv",
+        "H_vucsr_cg/cp_csr_write_denied_high",
         "H_Zicntr_cg/cp_hcounteren_access_vs",
         "H_Zicntr_cg/cp_hcounteren_access_vu",
       ]
@@ -934,8 +935,9 @@ normative_rule_definitions:
         "Exceptions_H_cg/cp_hedeleg_{illegal_instruction,breakpoint,load_misaligned,store_misaligned,ecall,instr_access_fault,load_access_fault,store_access_fault}",
         "Exceptions_H_cg/cp_virtual_instr_vs_sret",
         "Sv_H_twostage_cg/cp_hedeleg_{page_fault,guest_page_fault}",
-        "InterruptsS_cg/cp_trigger",
-        "Needs infrastructure: the supervisor guest external interrupt (code 12) needs a guest external interrupt source.",
+        "Interrupts_cg/cp_trigger",
+        "Interrupts_Sgei_cg/{cp_trigger_sgei, cp_trigger_sgei_lower}",
+        "Interrupts_SgeiSm_cg/cp_trigger_sgei",
       ]
 
   # Priority|Exc.Code|Description === Highest|3|Instruction address breakpoint¶ |12, 20, 1|During
@@ -1046,7 +1048,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hip",
-        "InterruptsS_cg/cp_trigger",
+        "Interrupts_cg/cp_trigger",
         "Sstc_H_cg/cp_vstip",
       ]
 
@@ -1056,5 +1058,5 @@ normative_rule_definitions:
     coverpoint:
       [
         "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hie",
-        "InterruptsS_cg/cp_trigger_vsti_sstc",
+        "Interrupts_cg/cp_trigger_vsti_sstc",
       ]

@@ -121,7 +121,7 @@ def run_act(
     tasks: list[BuildTask] = []
 
     # Load all configs and prepare every DUT's generated files
-    # (extensions.txt, rvtest_config.{h,svh}, and rvmodel_macros.svh) in
+    # (extensions.txt and rvtest_config.{h,svh}) in
     # one parallel UDB pass, then select tests per config.
     for config, config_params, selected_tests in prepare_configs_and_select_tests(
         config_files,

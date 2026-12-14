@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: PMP_SvZicbo
-source: https://docs.google.com/spreadsheets/d/1LGwD2e01j4SN9tg85nt6gPwpp7nXyXMF7hqbw3jvXko/edit?gid=2094227073#gid=2094227073
 coverpoints:
   - heading: "General Test Environment (PMP_SvZicbo):\n- Boots to M-mode (PMP programming). Unchanged by the T-SBI conversion. Run for every supported translation mode: Sv32 on RV32; Sv39, Sv48 and Sv57 on RV64, as selected by the UDB configuration."
   - name: cp_PA_PMP_rw_unset_cbo_s

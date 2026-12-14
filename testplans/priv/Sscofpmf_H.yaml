@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Sscofpmf_H
-source: https://docs.google.com/spreadsheets/d/13ibIsAhJpQBXcL1Y5F7sddysLPFpaCr8_oDyQV_Boqw/edit?gid=0#gid=0
 coverpoints:
   - heading: The H tests boot to HS-mode, reach the M-level CSRs through T-SBI, and run the event code in VS-mode and VU-mode.
   - name: cp_virt_xinh_filter

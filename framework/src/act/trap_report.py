@@ -7,6 +7,7 @@
 # Decode trap signature region and generate a human-readable trap report
 ##################################
 
+import struct
 import subprocess
 from bisect import bisect_right
 from dataclasses import dataclass
@@ -99,6 +100,75 @@ class TrapEntry:
     xie_bit: bool
     xip_bit: bool
     test_label: str | None
+
+
+# Load, store and AMO faults: their xtval is the address the access touched
+DATA_ACCESS_CAUSES = frozenset({4, 5, 6, 7, 13, 15, 21, 23})
+
+# Data the test framework owns, as [begin label, end label) ranges. A test never faults on these
+# on purpose: a fault there means a framework access the test did not intend, such as a signature
+# update from a mode that cannot reach its temporary, and the check it belonged to never ran.
+FRAMEWORK_DATA_RANGES: tuple[tuple[str, str], ...] = (
+    ("scratch", "rvtest_data_begin"),
+    ("begin_failure_scratch", "end_failure_scratch"),
+    ("begin_signature", "fromhost"),
+)
+
+
+def _read_elf_symbols(elf_path: Path, names: set[str]) -> dict[str, int]:
+    """Return the addresses of the named symbols from a little-endian ELF's .symtab."""
+    data = elf_path.read_bytes()
+    is64 = data[4] == 2
+    if is64:
+        shoff, shentsize, shnum = struct.unpack_from("<Q", data, 0x28)[0], *struct.unpack_from("<HH", data, 0x3A)
+        sh_fmt, sym_fmt, sym_size = "<IIQQQQIIQQ", "<IBBHQQ", 24
+    else:
+        shoff, shentsize, shnum = struct.unpack_from("<I", data, 0x20)[0], *struct.unpack_from("<HH", data, 0x2E)
+        sh_fmt, sym_fmt, sym_size = "<IIIIIIIIII", "<IIIBBH", 16
+    sections = [struct.unpack_from(sh_fmt, data, shoff + i * shentsize) for i in range(shnum)]
+    found: dict[str, int] = {}
+    for sh in sections:
+        if sh[1] != 2:  # SHT_SYMTAB
+            continue
+        str_off = sections[sh[6]][4]
+        for off in range(sh[4], sh[4] + sh[5], sym_size):
+            sym = struct.unpack_from(sym_fmt, data, off)
+            name_off, value = sym[0], (sym[4] if is64 else sym[1])
+            end = data.index(b"\0", str_off + name_off)
+            name = data[str_off + name_off : end].decode()
+            if name in names:
+                found.setdefault(name, value)
+    return found
+
+
+def check_framework_data_traps(sig_path: Path, elf_path: Path, xlen: int) -> None:
+    """Fail if the reference model took a load, store or AMO fault on framework data.
+
+    The DUT takes the same fault, so the test passes while the check that made the access is lost.
+    """
+    trap_words = _parse_trap_words(sig_path, xlen)
+    if not trap_words:
+        return
+    labels = {label for pair in FRAMEWORK_DATA_RANGES for label in pair}
+    symbols = _read_elf_symbols(elf_path, labels)
+    ranges = [
+        (f"[{begin}, {end})", symbols[begin], symbols[end])
+        for begin, end in FRAMEWORK_DATA_RANGES
+        if {begin, end} <= symbols.keys()
+    ]
+    bad = [
+        f"  trap #{entry.index}: {entry.cause_name} at xepc {_format_hex(entry.xepc or 0, xlen)}, "
+        f"xtval {_format_hex(entry.xtval, xlen)} in {name}"
+        for entry in _decode_all_traps(trap_words, xlen, [], {})
+        if not entry.is_interrupt and entry.cause in DATA_ACCESS_CAUSES and entry.xtval is not None
+        for name, lo, hi in ranges
+        if lo <= entry.xtval < hi
+    ]
+    if bad:
+        raise RuntimeError(
+            f"{sig_path.name}: the reference model faulted on test framework data, "
+            "so the checks that made these accesses never ran:\n" + "\n".join(bad)
+        )
 
 
 def _parse_symbol_table(nm_exe: Path, elf_path: Path) -> dict[int, str]:

@@ -1,11 +1,10 @@
 include::../docs-resources/global-config.adoc[]
 include::symbols.adoc[]
 // Images
-:imagesoutdir: {docdir}/../build/images-out
 :imagesdir: ../docs-resources/images
-:title-logo-image: image:risc-v_logo.png["RISC-V International Logo",pdfwidth=3.25in,align=center]
+:title-logo-image: image:risc-v_logo.svg["RISC-V International Logo",pdfwidth=3.25in,align=center]
 ifdef::draft-watermark[]
-:page-background-image: image:/draft.png[opacity=20%]
+:page-background-image: image:draft.png[opacity=20%]
 endif::[]
 // Misc Settings
 :preface-title: Licensing and Acknowledgements
@@ -24,14 +23,16 @@ endif::[]
 :section-refsig: Section
 :appendix-refsig: Appendix
 :sectnums:
+:sectnumlevels: 4
+:sectlinks:
 :data-uri:
 :hide-uri-scheme:
-:stem:
 :footnote:
+:source-highlighter: rouge
 // Table of contents
-// Limit levels to level 0 (parts) and level 1 (2 equals signs).
+// Limit levels to level 0 (parts), level 1 (2 equals signs), and level 2 (3 equals signs).
 :toc: left
-:toclevels: 1
+:toclevels: 2
 // The number of levels in the PDF outline. Max is 5.
 // See https://docs.asciidoctor.org/pdf-converter/latest/pdf-outline/#levels.
 :outlinelevels: 5

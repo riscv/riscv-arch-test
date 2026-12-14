@@ -532,7 +532,6 @@ _VS_BARE_SECTION = (
 
 
 def _make_svhzicbo_vs(test_data: TestData, vs: SvMode, family: str) -> list[TestChunk]:
-    section = _VS_BARE_SECTION
     return [
         make_chunk(
             test_data,
@@ -542,7 +541,7 @@ def _make_svhzicbo_vs(test_data: TestData, vs: SvMode, family: str) -> list[Test
             group="HZicbo",
             covergroup="Sv_HZicbo_cg",
             home="S",
-            section=section,
+            section=_VS_BARE_SECTION,
             modes=("vs",),
         )
     ]

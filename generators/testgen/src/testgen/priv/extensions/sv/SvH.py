@@ -15,6 +15,7 @@ are in the HSm group.
 """
 
 from collections.abc import Sequence
+from typing import NamedTuple
 
 from testgen.asm.csr import gen_csr_read_sigupd
 from testgen.asm.helpers import comment_banner, gated, load_constant, write_sigupd
@@ -374,6 +375,20 @@ def g_ad_accesses(
 ###########################
 
 
+class _StatusCase(NamedTuple):
+    """A guest access through one VS-stage leaf with the given status bits and hstatus.SPVP."""
+
+    name: str
+    coverpoint: str
+    flags: PteExpression
+    vs_sum: int = 0
+    vs_mxr: int = 0
+    s_sum: int = 0
+    s_mxr: int = 0
+    spvp: int = 0
+    ops: Sequence[str] = GUEST_OPS
+
+
 def _t_vs_perm(test_data: TestData, test_chunks: list[TestChunk], vs: SvMode, mode: str) -> None:
     """VS-stage leaf permissions with vsstatus.SUM and MXR and the HS-level SUM and MXR in VS-mode or VU-mode."""
     chunk = begin_chunk(
@@ -388,34 +403,36 @@ def _t_vs_perm(test_data: TestData, test_chunks: list[TestChunk], vs: SvMode, mo
     va = vs.data_va
     reg = test_data.int_regs.get_register()
     code = guest_chunk_setup(test_data, None, vs, mode)
-    # (name, leaf, coverpoint, vsstatus.SUM, vsstatus.MXR, sstatus.SUM, sstatus.MXR, accesses)
-    cases: list[tuple[str, PteFlags, str, int, int, int, int, Sequence[str]]] = []
+    cases: list[_StatusCase] = []
     for user in (False, True):
         for r, w, x, desc in PAGE_PERMS:
             flags = PteFlags(user=user, read=r, write=w, execute=x)
-            cases.append((f"u{int(user)}_{desc}", flags, "cp_vsatp_perm", 0, 0, 0, 0, GUEST_OPS))
+            cases.append(_StatusCase(f"u{int(user)}_{desc}", "cp_vsatp_perm", flags))
     # SUM = 1 lets VS-mode load and store, but not fetch, on user pages; it does not affect VU-mode
     user_perms = PAGE_PERMS if mode == "VS" else PAGE_PERMS[:1]
     for user, (r, w, x, desc) in ((False, PAGE_PERMS[0]), *((True, perm) for perm in user_perms)):
         flags = PteFlags(user=user, read=r, write=w, execute=x)
-        cases.append((f"sum_u{int(user)}_{desc}", flags, "cp_vsatp_sum", 1, 0, 0, 0, GUEST_OPS))
+        cases.append(_StatusCase(f"sum_u{int(user)}_{desc}", "cp_vsatp_sum", flags, vs_sum=1))
     # The HS-level MXR (sstatus.MXR) also makes VS-stage execute-only pages readable
     for user in (False, True):
         for sum_ in (0, 1):
             for s_mxr, vs_mxr in ((1, 0), (1, 1), (0, 1)):
                 name = f"smxr{s_mxr}_vsmxr{vs_mxr}_sum{sum_}_u{int(user)}"
-                cases.append((name, perm_flags("x", user), "cp_vsstatus_mxr", sum_, vs_mxr, 0, s_mxr, GUEST_OPS))
+                flags = perm_flags("x", user)
+                cases.append(_StatusCase(name, "cp_vsstatus_mxr", flags, vs_sum=sum_, vs_mxr=vs_mxr, s_mxr=s_mxr))
     # The HS-level SUM does not apply at V=1, where vsstatus substitutes for sstatus, so VS-mode still cannot load
     # or store on a user page
     if mode == "VS":
-        cases.append(("ssum1_vssum0_u1", PteFlags(user=True), "cp_vsatp_hs_sum", 0, 0, 1, 0, ("store", "load")))
-    for name, flags, coverpoint, vs_sum, vs_mxr, s_sum, s_mxr, ops in cases:
+        cases.append(
+            _StatusCase("ssum1_vssum0_u1", "cp_vsatp_hs_sum", PteFlags(user=True), s_sum=1, ops=("store", "load"))
+        )
+    for case in cases:
         setup = [
-            *map_test_page(test_data, None, vs, vs_flags=flags),
-            *status_bits("vsstatus", reg, sum_=vs_sum, mxr=vs_mxr),
-            *status_bits("sstatus", reg, sum_=s_sum, mxr=s_mxr),
+            *map_test_page(test_data, None, vs, vs_flags=case.flags),
+            *status_bits("vsstatus", reg, sum_=case.vs_sum, mxr=case.vs_mxr),
+            *status_bits("sstatus", reg, sum_=case.s_sum, mxr=case.s_mxr),
         ]
-        code.extend(guest_access(test_data, VS_CG, coverpoint, name, mode, va, setup=setup, ops=ops))
+        code.extend(guest_access(test_data, VS_CG, case.coverpoint, case.name, mode, va, setup=setup, ops=case.ops))
     test_data.int_regs.return_register(reg)
     chunk.code.extend([*code, *guest_chunk_teardown(test_data, vs.xlen)])
     test_chunks.append(test_data.end_test_chunk())
@@ -441,44 +458,34 @@ def _walk_format_accesses(test_data: TestData, stage: SvMode, covergroup: str, c
     """VS-mode accesses through ``stage`` alone, the other stage Bare, where the walk faults on the PTE format: a
     misaligned superpage leaf at each level above 0, and D, A or U set in the level-1 non-leaf PTE, where they are
     reserved.  G-stage leaves are user pages."""
-    user = stage.stage == "g"
-    fence = "hfence.gvma" if user else "hfence.vvma"
+    g_stage = stage.stage == "g"
+    fence = "hfence.gvma" if g_stage else "hfence.vvma"
     pte, addr, tmp = test_data.int_regs.get_registers(3)
     regs = (pte, addr, tmp)
-    cases = [
-        *(
-            (
-                f"misaligned_lvl{level}",
-                GUEST_OPS,
-                create_page_mapping(
-                    stage,
-                    leaf_level=level,
-                    leaf_flags=PteFlags(user=user),
-                    virtual_address=stage.data_va,
-                    physical_address="svh_page",
-                    regs=regs,
-                    superpage=False,
-                ),
-            )
-            for level in range(1, stage.levels)
-        ),
-        *(
-            (
-                f"nonleaf_{bit.lower()}",
-                ("load",),
-                create_page_mapping(
-                    stage,
-                    leaf_level=0,
-                    leaf_flags=PteFlags(user=user),
-                    virtual_address=stage.data_va,
-                    physical_address="svh_page",
-                    walk_overrides={1: PteFlags.nonleaf(f"PTE_{bit}")},
-                    regs=regs,
-                ),
-            )
-            for bit in "DAU"
-        ),
-    ]
+    leaf, va = PteFlags(user=g_stage), stage.data_va
+    cases: list[tuple[str, Sequence[str], list[str]]] = []
+    for level in range(1, stage.levels):
+        ptes = create_page_mapping(
+            stage,
+            leaf_level=level,
+            leaf_flags=leaf,
+            virtual_address=va,
+            physical_address="svh_page",
+            regs=regs,
+            superpage=False,
+        )
+        cases.append((f"misaligned_lvl{level}", GUEST_OPS, ptes))
+    for bit in "DAU":
+        ptes = create_page_mapping(
+            stage,
+            leaf_level=0,
+            leaf_flags=leaf,
+            virtual_address=va,
+            physical_address="svh_page",
+            regs=regs,
+            walk_overrides={1: PteFlags.nonleaf(f"PTE_{bit}")},
+        )
+        cases.append((f"nonleaf_{bit.lower()}", ("load",), ptes))
     test_data.int_regs.return_registers(list(regs))
     lines = []
     for name, ops, ptes in cases:
@@ -537,18 +544,18 @@ def _t_v0_vsstatus(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode
     )
     # (name, mode, satp leaf, vsstatus bit, accesses, coverpoint); sstatus.SUM = MXR = 0, so each access faults
     cases = (
-        ("vssum1_u1", "Smode", PteFlags(user=True), "SSTATUS_SUM", ("store", "load"), "cp_v0_vsstatus_sum"),
-        ("vsmxr1_xonly", "Smode", perm_flags("x", False), "SSTATUS_MXR", ("load",), "cp_v0_vsstatus_mxr"),
-        ("vsmxr1_xonly_u1", "Umode", perm_flags("x", True), "SSTATUS_MXR", ("load",), "cp_v0_vsstatus_mxr"),
+        ("vssum1_u1", "Smode", PteFlags(user=True), "SUM", ("store", "load"), "cp_v0_vsstatus_sum"),
+        ("vsmxr1_xonly", "Smode", perm_flags("x", False), "MXR", ("load",), "cp_v0_vsstatus_mxr"),
+        ("vsmxr1_xonly_u1", "Umode", perm_flags("x", True), "MXR", ("load",), "cp_v0_vsstatus_mxr"),
     )
     chunk.code.extend(status_bits("sstatus", regs.scratch))
     for name, mode, flags, bit, ops, coverpoint in cases:
         chunk.code.extend(
             [
-                f"// {mode[0]}-mode access with {bit.replace('SSTATUS_', 'vsstatus.')} = 1: page fault",
+                f"// {mode[0]}-mode access with vsstatus.{bit} = 1: page fault",
                 *create_page_mapping(sv, leaf_level=0, leaf_flags=flags),
                 "sfence.vma",
-                *set_csr_bits("vsstatus", "SSTATUS_SUM | SSTATUS_MXR", bit, regs.scratch),
+                *set_csr_bits("vsstatus", "SSTATUS_SUM | SSTATUS_MXR", f"SSTATUS_{bit}", regs.scratch),
                 *add_rwx_test(
                     test_data,
                     sv,
@@ -1476,28 +1483,30 @@ def _t_hlv_vs(test_data: TestData, test_chunks: list[TestChunk], vs: SvMode) -> 
     va = f"{vs.data_va} + 8"
     reg = test_data.int_regs.get_register()
     hlv = ("hlv", "hlvx", "hsv")
-    # (name, coverpoint, VS-stage leaf, SPVP, vsstatus.SUM, sstatus.SUM, vsstatus.MXR, sstatus.MXR, accesses)
-    cases: list[tuple[str, str, PteFlags, int, int, int, int, int, Sequence[str]]] = []
+    cases: list[_StatusCase] = []
     for spvp in (0, 1):
         for user in (False, True):
-            cases.append((f"spvp{spvp}_u{int(user)}", "cp_vsatp_hlv_priv", PteFlags(user=user), spvp, 0, 0, 0, 0, hlv))
+            name = f"spvp{spvp}_u{int(user)}"
+            cases.append(_StatusCase(name, "cp_vsatp_hlv_priv", PteFlags(user=user), spvp=spvp, ops=hlv))
     for vs_sum, s_sum in ((1, 0), (0, 1), (1, 1)):
         name = f"vssum{vs_sum}_ssum{s_sum}_u1"
-        cases.append((name, "cp_vsatp_hlv_sum", PteFlags(user=True), 1, vs_sum, s_sum, 0, 0, hlv))
+        flags = PteFlags(user=True)
+        cases.append(_StatusCase(name, "cp_vsatp_hlv_sum", flags, vs_sum=vs_sum, s_sum=s_sum, spvp=1, ops=hlv))
     for perm, coverpoint, ops in (("x", "cp_vsatp_hlv_mxr", ("hlv", "hlvx")), ("r", "cp_vsatp_hlvx_perm", ("hlvx",))):
         for vs_mxr in (0, 1):
             for s_mxr in (0, 1):
                 name = f"{perm}only_vsmxr{vs_mxr}_smxr{s_mxr}"
-                cases.append((name, coverpoint, perm_flags(perm, False), 1, 0, 0, vs_mxr, s_mxr, ops))
+                flags = perm_flags(perm, False)
+                cases.append(_StatusCase(name, coverpoint, flags, vs_mxr=vs_mxr, s_mxr=s_mxr, spvp=1, ops=ops))
     code = guest_chunk_setup(test_data, None, vs, "VS")
-    for name, coverpoint, flags, spvp, vs_sum, s_sum, vs_mxr, s_mxr, ops in cases:
+    for case in cases:
         setup = [
-            *map_test_page(test_data, None, vs, vs_flags=flags),
-            *set_csr_bits("hstatus", "HSTATUS_SPVP", "HSTATUS_SPVP" if spvp else "0", reg),
-            *status_bits("vsstatus", reg, sum_=vs_sum, mxr=vs_mxr),
-            *status_bits("sstatus", reg, sum_=s_sum, mxr=s_mxr),
+            *map_test_page(test_data, None, vs, vs_flags=case.flags),
+            *set_csr_bits("hstatus", "HSTATUS_SPVP", "HSTATUS_SPVP" if case.spvp else "0", reg),
+            *status_bits("vsstatus", reg, sum_=case.vs_sum, mxr=case.vs_mxr),
+            *status_bits("sstatus", reg, sum_=case.s_sum, mxr=case.s_mxr),
         ]
-        code.extend(guest_access(test_data, HLV_CG, coverpoint, name, None, va, setup=setup, ops=ops))
+        code.extend(guest_access(test_data, HLV_CG, case.coverpoint, case.name, None, va, setup=setup, ops=case.ops))
     code.extend(set_csr_bits("hstatus", "HSTATUS_SPVP", "0", reg))
     test_data.int_regs.return_register(reg)
     chunk.code.extend([*code, *guest_chunk_teardown(test_data, vs.xlen)])

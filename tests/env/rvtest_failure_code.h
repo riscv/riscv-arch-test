@@ -415,6 +415,16 @@
         SREG x31, 248(DEFAULT_TEMP_REG)
     #endif
 
+    #ifdef STANDARD_SM_SUPPORTED
+        # Report from M-mode with MPRV clear. In S-mode or U-mode with translation on, the
+        # reporter's accesses to its data and to the console can fault, and the trap handler
+        # would record each fault until the trap signature overflowed. Every register is saved
+        # and the reporter reads trap CSRs only from the handler's snapshots, so a0 may change.
+        RVTEST_TSBI_GOTO_MMODE
+        LI(a0, MSTATUS_MPRV)
+        csrc mstatus, a0
+    #endif
+
     #ifdef RVTEST_VECTOR
         # We need to ensure that VS is set in mstatus here, as VS off is an exceptions test
         RVTEST_TSBI_CSR_SET(CSR_MSTATUS, 0x600)

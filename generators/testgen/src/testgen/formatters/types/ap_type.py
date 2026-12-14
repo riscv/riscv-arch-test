@@ -10,8 +10,9 @@ from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, add_instruction_formatter
 
+# rs1val is the value in memory. If it is not set, memory matches the compare value so the swap occurs.
 ap_config = InstructionTypeConfig(
-    required_params={"rd", "rdval", "rs1", "rs1val", "rs2", "rs2val", "temp_reg"}, pair_regs={"rs2", "rd"}
+    required_params={"rd", "rdval", "rs1", "rs2", "rs2val", "temp_reg"}, pair_regs={"rs2", "rd"}
 )
 
 
@@ -19,8 +20,8 @@ ap_config = InstructionTypeConfig(
 def format_ap_type(
     instr_name: str, test_data: TestData, params: InstructionParams
 ) -> tuple[list[str], list[str], list[str]]:
-    """Format AP-type instruction."""
-    assert params.rs1 is not None and params.rs1val is not None
+    """Format register-pair AMO compare-and-swap instruction."""
+    assert params.rs1 is not None
     assert params.rs2 is not None and params.rs2val is not None
     assert params.rd is not None and params.rdval is not None
     assert params.temp_reg is not None
@@ -29,6 +30,14 @@ def format_ap_type(
     if params.rs1 == 0:
         test_data.int_regs.return_register(params.rs1)
         params.rs1 = test_data.int_regs.get_register(exclude_regs=[0])
+
+    # rd=x0 compares against zero in both halves. If rd == rs2, a swap stores the value already in memory and is
+    # not visible. In that case, rd is loaded last and holds rdval, so rs2val does not match.
+    if params.rs1val is None:
+        if params.rd == params.rs2:
+            params.rs1val = params.rs2val
+        else:
+            params.rs1val = 0 if params.rd == 0 else params.rdval
 
     # Values in params may be wider than XLEN for pair instructions
     # Extract lower and upper halves explicitly to ensure correct values are loaded into registers and memory

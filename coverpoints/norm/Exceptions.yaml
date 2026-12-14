@@ -1020,7 +1020,7 @@ normative_rule_definitions:
       ]
 
   # An hlv or hsv fault taken into HS-mode sets hstatus.GVA, and other traps into HS-mode clear it.
-  # The interrupt cases set GVA = 1 first.
+  # The interrupt cases set GVA = 1 before the interrupt, so the test can check that the interrupt clears it.
   - name: hstatus_gva_op
     coverpoint:
       [

@@ -113,11 +113,11 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
         for mode in [0, 1]:
             for sie in [0, 1]:
                 for mie in [0, 1]:
-                    # In VS-mode and VU-mode, the SIE of the level that does not take a VS-level interrupt
-                    # (mstatus.SIE when hideleg delegates it, vsstatus.SIE when it does not) must not matter. H makes
-                    # the VS-level bits of mideleg read-only one, so mideleg does not affect these interrupts: the
-                    # other SIE keeps its usual value with mideleg = ones and is flipped with mideleg = zeros, so the
-                    # two SIE bits vary independently without more cases.
+                    # In VS-mode and VU-mode, the SIE bit of the mode that does not take a VS-level interrupt must
+                    # have no effect. This "other" bit is vsstatus.SIE when hideleg = 0, and mstatus.SIE when
+                    # hideleg = 1. With H, the VS-level bits of mideleg are read-only one, so mideleg has no effect
+                    # on these interrupts. Thus the mideleg loop also sets the other bit, and no cases are added:
+                    # the bit has its usual value when mideleg = all 1s, and the opposite value when mideleg = 0.
                     other = None
                     default_other = sie if hideleg else 0
                     if priv in ("VS", "VU") and int_type in vs_ints:
@@ -133,8 +133,8 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
                         else []
                     )
                     vs_sie_close = vs_sie + ([f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = SPIE = 0"] if vs_sie else [])
-                    # Cases whose other SIE differs from the usual one are recorded in cp_trigger_tsbi_other_sie,
-                    # or cp_trigger_tsbi_vs_other_sie when delegated
+                    # Cases with the usual value of the other bit use cp. Cases with the opposite value use
+                    # cp_trigger_tsbi_other_sie (hideleg = 0) or cp_trigger_tsbi_vs_other_sie (hideleg = 1).
                     other_cp = "cp_trigger_tsbi_vs_other_sie" if hideleg else "cp_trigger_tsbi_other_sie"
                     case_cp = cp if other is None or other == default_other else other_cp
                     other_name = "" if other is None else f"_other_sie_{other}"
@@ -170,8 +170,9 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
                         "#ifdef S_SUPPORTED",
                         f"csrw stval, x{tmp_reg} # stval = nonzero",
                         "#endif // S_SUPPORTED",
-                        # Likewise the second trap value, xtinst and hstatus.GVA. The ecall zeroes mtval2 and
-                        # mtinst but not htval, htinst and hstatus.GVA. xtinst gets a transformed load, lw x1, 0(x0).
+                        # Also make the second trap value, xtinst and hstatus.GVA nonzero. The T-SBI ecall sets mtval2
+                        # and mtinst to zero again. It does not change htval, htinst or hstatus.GVA. xtinst gets a
+                        # transformed load, lw x1, 0(x0).
                         "#ifdef H_SUPPORTED",
                         f"csrw mtval2, x{tmp_reg} # mtval2 = nonzero",
                         f"csrw htval, x{tmp_reg} # htval = nonzero",

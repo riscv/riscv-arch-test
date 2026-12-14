@@ -15,7 +15,7 @@ exclude_extensions:
   - Zicntr
   - Interrupts_wfi_S-
   - Interrupts_wfi_VS-
-  # The same for the vstimecmp interrupt that cp_wfi_vsti_m waits for in M-mode
+  # The same cause: cp_wfi_vsti_m waits in M-mode for a vstimecmp interrupt that never arrives
   - Interrupts_Sm_wfi_M-
   # Not the core: in this tile WRS.NTO never waits, because the reservation-lost input is tied high outside OpenPiton
   # (tile:rtl/top_tile.sv#L411-L416), and time never advances, while Sail models WRS.NTO as a wait that expires after

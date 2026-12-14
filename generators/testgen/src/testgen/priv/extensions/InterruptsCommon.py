@@ -156,9 +156,11 @@ def mode_exit(suite: InterruptSuite, priv: str) -> list[str]:
 
 
 def hideleg_vs_target(hideleg: int, int_type: str, mode: int, sie: int, reg: int) -> tuple[list[str], list[str]]:
-    """Lines that open and close a case where hideleg delegates int_type to VS-mode, with vstvec.MODE = mode and
-    vsstatus.SIE = sie. The open also leaves a nonzero vstval, which an interrupt taken into VS-mode must zero. The
-    close restores hideleg, vstvec.MODE and vsstatus.SIE/SPIE to their boot values. Both are empty when hideleg = 0."""
+    """Return the open and close lines for a case where hideleg delegates int_type to VS-mode.
+
+    The open sets vstvec.MODE = mode and vsstatus.SIE = sie. It also writes a nonzero value to vstval, because an
+    interrupt taken into VS-mode must set vstval to zero. The close sets hideleg, vstvec.MODE, vsstatus.SIE and
+    vsstatus.SPIE back to their boot values. If hideleg = 0, both lists are empty."""
     if not hideleg:
         return [], []
     modecmd = "csrs" if mode == 1 else "csrc"
@@ -190,9 +192,9 @@ def hideleg_vs_target(hideleg: int, int_type: str, mode: int, sie: int, reg: int
 def generate_cp_enable(test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str) -> None:
     """Raise each interrupt with only its enable bit set, then with every enable bit but its own.
 
-    In VS-mode and VU-mode, the S-mode suite also raises each VS-level interrupt with every enable bit but its own,
-    hideleg delegating it to VS-mode and vsstatus.SIE = 1 (cp_enable_zero_vs): with its vsie bit clear, it is not
-    taken and stays pending in vsip.
+    cp_enable_zero_vs: in VS-mode and VU-mode, the S-mode suite also raises each VS-level interrupt with these
+    settings: hideleg delegates the interrupt to VS-mode, vsstatus.SIE = 1, and all enable bits are set except the
+    bit of the interrupt. The interrupt must not be taken, and it must stay pending in vsip.
     """
 
     ######################################
@@ -252,7 +254,7 @@ def generate_cp_enable(test_data: TestData, test_chunks: list[TestChunk], suite:
                 f"RVTEST_SET_{macro}_INT_{flavor(priv)} # Set the interrupt",
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # It must not be taken",
                 *mode_exit(suite, priv),
-                f"csrr x{tmp_reg}, vsip # pending in vsip",
+                f"csrr x{tmp_reg}, vsip # The interrupt must be pending in vsip",
                 write_sigupd(tmp_reg, test_data),
                 f"RVTEST_CLR_{macro}_INT_{suite.boot}",
                 "csrw hideleg, zero # hideleg = 0",
@@ -537,27 +539,30 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
 
 
 def generate_cp_wfi_vsti(test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str) -> None:
-    """WFI wakes for a VS-level timer interrupt that hie.VSTIE enables, whether or not hideleg delegates it and
-    whatever the global enables are.
+    """WFI wakes up for a VS-level timer interrupt (VSTI) when hie.VSTIE = 1.
 
-    VSTI comes from vstimecmp (Sstc), armed by the boot mode.  HS-mode waits with sstatus.SIE = 0/1 and takes an
-    undelegated VSTI when SIE = 1.  VS-mode waits with vsstatus.SIE = 0/1 and takes VSTI unless it is delegated and
-    vsstatus.SIE = 0.  M-mode waits with mstatus.MIE = 0/1 and never takes VSTI, whose mideleg bit is read-only one.
-    A case that does not take VSTI leaves the wait on its pending bit: hip.VSTIP in HS-mode, vsip.STIP in VS-mode
-    and mip.VSTIP in M-mode.  mstatus.TW = hstatus.VTW = 0, so WFI never traps.
+    WFI must wake up for all values of hideleg.VSTI and of the global interrupt enable of the waiting mode. The boot
+    mode sets vstimecmp (Sstc) to cause VSTI. mstatus.TW = 0 and hstatus.VTW = 0, so WFI does not trap.
+
+    - HS-mode waits with sstatus.SIE = 0 or 1. It takes VSTI only if hideleg.VSTI = 0 and sstatus.SIE = 1.
+    - VS-mode waits with vsstatus.SIE = 0 or 1. It takes VSTI unless hideleg.VSTI = 1 and vsstatus.SIE = 0.
+    - M-mode waits with mstatus.MIE = 0 or 1. It never takes VSTI, because mideleg.VSTI is read-only one.
+
+    If VSTI is not taken, the wait loop stops when the interrupt is pending: hip.VSTIP in HS-mode, vsip.STIP in
+    VS-mode, and mip.VSTIP in M-mode.
     """
 
     ######################################
     coverpoint = {"S": "cp_wfi_vsti", "VS": "cp_wfi_vsti_vs", "M": "cp_wfi_vsti_m"}[priv]
     ######################################
     boot = suite.boot
-    # The global enable of the waiting mode, written from the boot mode
+    # Global interrupt enable of the waiting mode. The boot mode writes it.
     status = {"csr": "vsstatus", "mask": 0x22, "field": "SIE"} if priv == "VS" else suite.status
     pending = {"S": ("hip", 0x40), "VS": ("sip", 0x20), "M": ("mip", 0x40)}[priv]
     tc = test_data.new_test_chunk(test_chunks, f"wfi_{priv}")
     tc.section_header = comment_banner(
         coverpoint,
-        f"WFI in {priv} mode until a VS-level timer interrupt with hie.VSTIE = 1, hideleg.VSTI = 0/1 and"
+        f"WFI in {priv} mode wakes up for VSTI. hie.VSTIE = 1, hideleg.VSTI = 0/1,"
         f" {status['csr']}.{status['field']} = 0/1",
     )
     addr_reg, tmp_reg = test_data.int_regs.get_registers(2)
@@ -565,13 +570,13 @@ def generate_cp_wfi_vsti(test_data: TestData, test_chunks: list[TestChunk], suit
         "#ifdef H_SUPPORTED",
         "#ifdef SSTC_SUPPORTED",
         *suite.deleg,
-        f"csrw {suite.ie}, zero # only hie.VSTIE is set below",
+        f"csrw {suite.ie}, zero # Only hie.VSTIE is set below",
         *write_stce(test_data, True, boot),
         *write_stce(test_data, True, boot, henvcfg=True),
         f"LI(x{tmp_reg}, 0x200000)",
         tsbi_call_or_direct(f"csrc mstatus, x{tmp_reg} # mstatus.TW = 0", boot),
         *(_write_vtw(tmp_reg, False, boot) if priv == "VS" else []),
-        # vstimecmp has no reset value; all 1s keeps VSTIP clear until a case arms it
+        # vstimecmp has no reset value. Set it to all 1s, so VSTIP stays clear until a case sets the timer.
         f"RVTEST_CLR_VSSTC_INT_{boot}",
     ]
     for deleg in (0, 1):
@@ -587,13 +592,13 @@ def generate_cp_wfi_vsti(test_data: TestData, test_chunks: list[TestChunk], suit
                 test_data.add_testcase(
                     f"priv_{priv}_hideleg_{deleg}_{status['field']}_{enable}", coverpoint, suite.covergroup
                 ),
-                # Arm the loop before the timer: the boot mode arms vstimecmp, and VSTI may be taken before a
-                # VS-mode wait starts, which then releases the loop
+                # Arm the wait loop before the boot mode sets vstimecmp. VS-mode can take VSTI before its wait
+                # starts, and that trap releases the loop.
                 *wait_loop_arm(test_data, addr_reg, tmp_reg),
                 f"RVTEST_SET_VSSTC_INT_SOON_{boot} # VSTI after RVMODEL_TIMER_INT_SOON_DELAY",
                 *mode_enter(suite, priv),
-                # WFI may return before the timer fires (it may even be a no-op), so repeat it until VSTI has
-                # arrived. Where VSTI is not taken, WFI still wakes once it is pending.
+                # WFI can return before VSTI occurs, and WFI can be a no-op. Thus, repeat WFI until VSTI occurs.
+                # If VSTI is not taken, the loop stops when VSTI is pending.
                 *wait_loop(test_data, tmp_reg, ["wfi"], None if taken else pending),
                 *mode_exit(suite, priv),
                 f"RVTEST_CLR_VSSTC_INT_{boot}",
@@ -606,8 +611,9 @@ def generate_cp_wfi_vsti(test_data: TestData, test_chunks: list[TestChunk], suit
     test_data.int_regs.return_registers([addr_reg, tmp_reg])
 
 
-# (name, htimedelta, vstimecmp, hideleg.VSTI) of cp_trigger_vsti_htimedelta: VSTI is pending only because
-# (time + htimedelta) mod 2^64 >= vstimecmp, which holds while time < 2^60
+# cp_trigger_vsti_htimedelta cases: (name, htimedelta, vstimecmp, hideleg.VSTI).
+# In each case, time < vstimecmp but (time + htimedelta) mod 2^64 >= vstimecmp. Thus VSTI is pending only because
+# htimedelta is not zero. This is true while time < 2^60.
 _HTIMEDELTA_CASES = (("pos", 1 << 60, 1 << 60, 0), ("neg", -(1 << 60), 1 << 63, 1))
 
 
@@ -686,13 +692,13 @@ def generate_cp_trigger_vsti_sstc(
             "",
         ]
     if priv == boot == "S":
-        # hie.VSTIE is set once htimedelta and vstimecmp are written, so VSTI is pending only because of htimedelta
+        # Set hie.VSTIE only after htimedelta and vstimecmp have their final values
         tc.code.append(
             comment_banner(
                 "cp_trigger_vsti_htimedelta",
-                "With menvcfg.STCE = henvcfg.STCE = 1 and vsstatus.SIE = 1, set htimedelta = 2^60 and vstimecmp = 2^60\n"
-                "with hideleg.VSTI = 0, or htimedelta = -2^60 and vstimecmp = 2^63 with hideleg.VSTI = 1, then set\n"
-                "hie.VSTIE.  HS-mode takes VSTI (cause 6) with sstatus.SIE = 1, or VS-mode takes STI (cause 5)",
+                "menvcfg.STCE = henvcfg.STCE = 1 and vsstatus.SIE = 1. Set htimedelta and vstimecmp, then hie.VSTIE.\n"
+                "Case 1: hideleg.VSTI = 0, htimedelta = vstimecmp = 2^60, sstatus.SIE = 1. HS-mode takes VSTI (cause 6).\n"
+                "Case 2: hideleg.VSTI = 1, htimedelta = -2^60, vstimecmp = 2^63. VS-mode takes STI (cause 5).",
             )
         )
         for name, delta, compare, deleg in _HTIMEDELTA_CASES:

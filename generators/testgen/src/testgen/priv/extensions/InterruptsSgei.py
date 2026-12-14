@@ -12,9 +12,9 @@ hgeip is read-only, so only the platform can raise a guest external interrupt.  
 (RVTEST_SGEI_INTR_IMPL) must define the RVMODEL_SET/CLR_GUEST_EXT_INT hooks for this.  Every test here uses these
 hooks, so the tests are in their own groups, which have no testcases when GEILEN = 0.
 
-Interrupts_Sgei boots to HS-mode.  Its trigger file takes SGEI, and VSEI raised through hgeip[VGEIN], from HS, U, VS
-and VU modes; its hs file covers hgeip
-and hgeie, hip.SGEIP, hstatus.VGEIN and the SGEI priority.  Interrupts_SgeiSm boots to M-mode with mideleg = 0 and
+Interrupts_Sgei boots to HS-mode.  Its trigger file takes SGEI from HS, U, VS and VU modes.  It also takes VSEI when
+only hgeip[VGEIN] makes it pending.  Its hs file covers hgeip and hgeie, hip.SGEIP, hstatus.VGEIN and the SGEI
+priority.  Interrupts_SgeiSm boots to M-mode with mideleg = 0 and
 takes SGEI from every mode: SGEI still goes to HS-mode because mideleg[12] is read-only one.  The hooks may reach
 IMSIC state below M-mode (vstopei, vsiselect and vsireg); boot sets mstateen0.IMSIC, AIA and CSRIND for them.
 """
@@ -99,14 +99,15 @@ def _trigger_tests(test_data: TestData) -> list[str]:
         [
             comment_banner(
                 "cp_trigger_sgei_vectored",
-                "With stvec.MODE = VECTORED and guest external interrupt 1 pending and enabled in hgeie, write\n"
-                "hie.SGEIE = 1 in HS-mode with sstatus.SIE = 1, or enter VS-mode with hie.SGEIE = 1.  HS-mode takes\n"
-                "cause 12 at stvec.BASE + 48",
+                "stvec.MODE = VECTORED, and guest external interrupt 1 is pending and enabled in hgeie.\n"
+                "Case 1: in HS-mode with sstatus.SIE = 1, write hie.SGEIE = 1.\n"
+                "Case 2: with hie.SGEIE = 1, enter VS-mode.\n"
+                "In both cases, HS-mode takes cause 12 at stvec.BASE + 48.",
             ),
             "#ifdef UDB_STVEC_MODES_1",
             f"LI(x{tmp_reg}, 1)",
             f"csrs stvec, x{tmp_reg} # stvec.MODE = VECTORED",
-            # HS-mode takes SGEI on the csrw hie
+            # Case 1: HS-mode takes SGEI when the csrw sets hie.SGEIE
             "csrsi sstatus, SSTATUS_SIE",
             *_gei("SET", 1, tmp_reg),
             f"LI(x{tmp_reg}, MIP_SGEIP)",
@@ -117,7 +118,7 @@ def _trigger_tests(test_data: TestData) -> list[str]:
             f"csrr x{tmp_reg}, hip",
             write_sigupd(tmp_reg, test_data),
             *_gei("CLR", 1, tmp_reg),
-            # HS-mode takes SGEI on the mret into VS-mode
+            # Case 2: HS-mode takes SGEI when the mret enters VS-mode
             f"LI(x{tmp_reg}, MIP_SGEIP)",
             f"csrw hie, x{tmp_reg}",
             *_gei("SET", 1, tmp_reg),
@@ -140,19 +141,23 @@ def _trigger_tests(test_data: TestData) -> list[str]:
 
 
 def _vsei_hgeip_tests(test_data: TestData) -> list[str]:
-    """A VS external interrupt from hgeip[VGEIN] alone, with hvip = 0, is taken like any VS-level interrupt.  With
-    hideleg[10] = 0, HS-mode takes it as cause 10, in HS-mode only with sstatus.SIE = 1.  With hideleg[10] = 1,
-    VS-mode (with vsstatus.SIE = 1) and VU-mode take it as cause 9 through vstvec, and HS-mode and U-mode never take
-    it.  hgeie does not affect it."""
+    """VSEI that only hgeip[VGEIN] makes pending (hvip = 0) is taken like any other VS-level interrupt.
+
+    - hideleg[10] = 0: HS-mode takes it as cause 10. When the hart is in HS-mode, sstatus.SIE must be 1.
+    - hideleg[10] = 1: VS-mode (with vsstatus.SIE = 1) and VU-mode take it as cause 9 through vstvec. HS-mode and
+      U-mode do not take it.
+
+    hgeie has no effect on it."""
     tmp_reg = test_data.int_regs.get_register()
     lines = [
         "#ifdef RVTEST_SGEI_INTR_IMPL",
         comment_banner(
             "cp_trigger_vsei_hgeip_taken",
-            "With hstatus.VGEIN = 1, guest external interrupt 1 pending, hvip = 0 and hie.SGEIE = 0, write\n"
-            "hie.VSEIE = 1 in HS-mode with sstatus.SIE = 1 and hideleg[10] = 0/1 and hgeie[1] = 0/1, or then enter\n"
-            "U-mode, VS-mode or VU-mode with hideleg[10] = 0/1, vstvec.MODE = DIRECT/VECTORED and vsstatus.SIE = 1.\n"
-            "HS-mode takes cause 10 when hideleg[10] = 0; VS and VU modes take cause 9 when hideleg[10] = 1",
+            "hstatus.VGEIN = 1, guest external interrupt 1 is pending, hvip = 0, hie.SGEIE = 0, hideleg[10] = 0/1.\n"
+            "HS-mode: sstatus.SIE = 1 and hgeie[1] = 0/1. Write hie.VSEIE = 1.\n"
+            "U, VS and VU modes: write hie.VSEIE = 1, then enter the mode. In VS and VU modes with\n"
+            "hideleg[10] = 1, vstvec.MODE = DIRECT/VECTORED and vsstatus.SIE = 1.\n"
+            "HS-mode takes cause 10 when hideleg[10] = 0. VS and VU modes take cause 9 when hideleg[10] = 1.",
         ),
         "csrw hideleg, zero",
         "csrw hie, zero",
@@ -165,7 +170,7 @@ def _vsei_hgeip_tests(test_data: TestData) -> list[str]:
     ]
     for mode in lower_modes:
         for hideleg in (0, 1):
-            # vstvec matters only where VS-mode or VU-mode takes the interrupt
+            # vstvec has an effect only when VS-mode or VU-mode takes the interrupt
             tvecs = (0, 1) if hideleg and mode in ("VS", "VU") else (None,)
             hgeies = (0, 1) if mode == "S" else (0,)
             for tvec in tvecs:
@@ -181,7 +186,7 @@ def _vsei_hgeip_tests(test_data: TestData) -> list[str]:
                     bin_name += "" if tvec is None else f"_tvec{tvec}"
                     bin_name += f"_hgeie{hgeie}" if mode == "S" else ""
                     if mode == "S":
-                        # Writing hie.VSEIE makes the interrupt takeable in HS-mode
+                        # HS-mode takes the interrupt when the csrw sets hie.VSEIE
                         body = [
                             f"LI(x{tmp_reg}, {hgeie << 1})",
                             f"csrw hgeie, x{tmp_reg} # hgeie[1] = {hgeie}",
@@ -194,7 +199,8 @@ def _vsei_hgeip_tests(test_data: TestData) -> list[str]:
                             "csrw hgeie, zero",
                         ]
                     else:
-                        # With sstatus.SIE = 0 HS-mode does not take it, so it is taken on the mret into the mode
+                        # sstatus.SIE = 0, so HS-mode does not take the interrupt before the mret. If the lower mode
+                        # takes it, it is taken when the mret enters that mode.
                         coverpoint = (
                             "cp_trigger_vsei_hgeip_taken_lower" if tvec is None else "cp_trigger_vsei_hgeip_taken_vs"
                         )
@@ -210,7 +216,7 @@ def _vsei_hgeip_tests(test_data: TestData) -> list[str]:
                         [
                             *deleg_open,
                             *body,
-                            f"csrr x{tmp_reg}, hie # VSEIE is cleared only if a trap handler took VSEI",
+                            f"csrr x{tmp_reg}, hie # hie.VSEIE is clear only if a trap handler took VSEI",
                             write_sigupd(tmp_reg, test_data),
                             "csrw hie, zero",
                             *deleg_close,
@@ -315,9 +321,9 @@ def _sgei_tests(test_data: TestData) -> list[str]:
         "#ifdef RVTEST_SGEI_INTR_IMPL",
         comment_banner(
             "cp_priority_sgei",
-            "With guest external interrupt 1 and hvip = 0x444 pending, hideleg = 0, hie = 0x1444, sie = 1s and\n"
-            "SEI, STI, SSI, LCOFI or no other interrupt pending, set sstatus.SIE.  The S-level interrupt is taken\n"
-            "first, then SGEI, VSEI, VSSI and VSTI, then LCOFI (cp_priority_sgei_lcofi)",
+            "Guest external interrupt 1 and hvip = 0x444 are pending, hideleg = 0, hie = 0x1444, sie = all 1s.\n"
+            "SEI, STI, SSI, LCOFI or no other interrupt is also pending. Set sstatus.SIE. The interrupts are taken in\n"
+            "this order: the S-level interrupt, then SGEI, VSEI, VSSI and VSTI, then LCOFI (cp_priority_sgei_lcofi).",
         ),
         # Enable guest external interrupt 1 in hgeie, so raising it makes SGEI pending
         "csrw hideleg, zero",

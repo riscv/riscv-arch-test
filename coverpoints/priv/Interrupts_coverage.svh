@@ -421,8 +421,8 @@ covergroup Interrupts_cg with function sample(ins_t ins);
                     bins min = {'0};
                 }
             `endif
-            // cp_trigger_vsti_htimedelta: {htimedelta, vstimecmp} for which VSTI is pending only because htimedelta is
-            // nonzero (time < 2^60)
+            // cp_trigger_vsti_htimedelta: {htimedelta, vstimecmp} pairs that make VSTI pending only because
+            // htimedelta is not zero. This is true while time < 2^60.
             `ifdef UDB_MXLEN_64
                 htimedelta_vstimecmp: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HTIMEDELTA),
                                                   get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTIMECMP)} {
@@ -509,9 +509,10 @@ covergroup Interrupts_cg with function sample(ins_t ins);
     `ifdef H_SUPPORTED
         cp_trigger_tsbi_vs:     cross tsbi_return_sret, sip_walking_vs, vsstatus_sie, mideleg_s_ones, sie_ones, vstvec_both;
     `endif
-    // In VS-mode and VU-mode, vsstatus.SIE does not gate a VS-level interrupt taken in HS-mode, and sstatus.SIE
-    // does not gate one that hideleg delegates to VS-mode: each pair of the two SIE bits for each VS-level
-    // interrupt, recorded on the sret into the mode. The sret sets sstatus.SIE to SPIE.
+    // In VS-mode and VU-mode, the SIE bit of the mode that does not take a VS-level interrupt has no effect.
+    // When HS-mode takes the interrupt, this bit is vsstatus.SIE. When hideleg delegates the interrupt to VS-mode,
+    // this bit is sstatus.SIE. The crosses cover all four values of the two SIE bits for each VS-level interrupt.
+    // They sample on the sret into the mode. The sret sets sstatus.SIE to sstatus.SPIE.
     `ifdef H_SUPPORTED
         tsbi_return_virt: coverpoint `S_SRET_TO {
             bins VS_mode = {3'b111};
@@ -568,8 +569,8 @@ covergroup Interrupts_cg with function sample(ins_t ins);
             cp_trigger_vsti_sstc_vs:   cross priv_mode_vs, csrw_stimecmp_zero, menvcfg_stce_one, henvcfg_stce_one, hie_vstie_one, hideleg_vstip;
             // Taken on the mret into U-mode or VU-mode. U-mode does not take VSTI when hideleg delegates it.
             cp_trigger_vsti_sstc_tsbi: cross mret_to_u_vu, vstimecmp_min, menvcfg_stce_one, henvcfg_stce_one, hie_vstie_one, hideleg_vstip;
-            // A nonzero vstimecmp reached through htimedelta: HS-mode takes VSTI (pos, hideleg.VSTI = 0), or VS-mode
-            // takes STI (neg, hideleg.VSTI = 1)
+            // time + htimedelta reaches a nonzero vstimecmp. HS-mode takes VSTI (pos, hideleg.VSTI = 0), or VS-mode
+            // takes STI (neg, hideleg.VSTI = 1).
             cp_trigger_vsti_htimedelta: cross priv_mode_hs, htimedelta_vstimecmp, menvcfg_stce_one, henvcfg_stce_one, hie_vstie_one;
         `endif
     `endif
@@ -608,8 +609,8 @@ covergroup Interrupts_cg with function sample(ins_t ins);
     }
 
     cp_enable_zero:             cross priv_mode_s_maybevs_u_maybevu, mideleg_s_ones, sstatus_sie_one, walking_sie_zero, sip_matches_sie_zero;
-    // In VS-mode and VU-mode with hideleg delegating the disabled VS-level interrupt and vsstatus.SIE = 1:
-    // with its vsie (hie) bit clear, it is not taken. {delegated, disabled interrupt}
+    // In VS-mode and VU-mode, hideleg delegates a VS-level interrupt, vsstatus.SIE = 1, and the vsie (hie) bit of
+    // the interrupt is clear. The interrupt is not taken. Bins: {delegated, disabled interrupt}
     `ifdef H_SUPPORTED
         walking_sie_zero_vs: coverpoint {(((~get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIE)[15:0]) & get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HIDELEG)[15:0] & 16'h0444) != 16'h0),
                                          ((~get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIE)[15:0]) & `INTR_BELOW_M)} {
@@ -647,8 +648,8 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         cp_wfi:                 cross priv_mode_s, sstatus_sie, sie_stie_one, mstatus_tw_zero, menvcfg_stce_one, mideleg_s_ones, wfi;
         `ifdef H_SUPPORTED
             cp_wfi_vs:          cross priv_mode_vs, sstatus_sie, sie_stie_one, mstatus_tw_zero, hstatus_vtw_zero, menvcfg_stce_one, mideleg_s_ones, wfi;
-            // WFI also wakes for a VS-level timer interrupt (vstimecmp) that hie.VSTIE enables, whether or not
-            // hideleg delegates it and whatever the global enable of the waiting mode is
+            // WFI also wakes up for VSTI (from vstimecmp) when hie.VSTIE = 1. This is true for all values of
+            // hideleg.VSTI and of the global interrupt enable of the waiting mode.
             cp_wfi_vsti:        cross priv_mode_hs, sstatus_sie, hideleg_vstip, hie_vstie_one, mstatus_tw_zero, menvcfg_stce_one, henvcfg_stce_one, wfi;
             cp_wfi_vsti_vs:     cross priv_mode_vs, vsstatus_sie, hideleg_vstip, hie_vstie_one, mstatus_tw_zero, hstatus_vtw_zero, menvcfg_stce_one, henvcfg_stce_one, wfi;
         `endif
@@ -1237,9 +1238,10 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     `ifdef H_SUPPORTED
         cp_trigger_vs:          cross priv_mode_m_s, mip_walking_vs, mstatus_mie, vsstatus_sie, mideleg_both, mie_ones, vstvec_both;
     `endif
-    // In VS-mode and VU-mode, vsstatus.SIE does not gate a VS-level interrupt taken in HS-mode, and mstatus.SIE
-    // does not gate one that hideleg delegates to VS-mode: each pair of the two SIE bits for each VS-level
-    // interrupt, recorded on the mret into the mode, which leaves both alone.
+    // In VS-mode and VU-mode, the SIE bit of the mode that does not take a VS-level interrupt has no effect.
+    // When HS-mode takes the interrupt, this bit is vsstatus.SIE. When hideleg delegates the interrupt to VS-mode,
+    // this bit is mstatus.SIE. The crosses cover all four values of the two SIE bits for each VS-level interrupt.
+    // They sample on the mret into the mode. The mret does not change either bit.
     `ifdef H_SUPPORTED
         mstatus_mpv_mpp_virt: coverpoint {`INT_MPV, get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0]} {
             bins VS_mode = {3'b101};
@@ -1385,8 +1387,8 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         `ifdef UDB_MTI_INTR_IMPL
             cp_wfi_vs:          cross priv_mode_vs, mstatus_mie, mie_mtie_one, mstatus_tw_zero, hstatus_vtw_zero, wfi, mideleg_zeros;
         `endif
-        // M-mode WFI wakes for a VS-level timer interrupt (vstimecmp) that hie.VSTIE enables, though M-mode
-        // never takes it, whether or not hideleg delegates it and whatever mstatus.MIE is
+        // WFI in M-mode wakes up for VSTI (from vstimecmp) when hie.VSTIE = 1, but M-mode does not take VSTI.
+        // This is true for all values of hideleg.VSTI and mstatus.MIE.
         `ifdef SSTC_SUPPORTED
             cp_wfi_vsti_m:      cross priv_mode_m, mstatus_mie, hideleg_vstip, hie_vstie_one, menvcfg_stce_one, henvcfg_stce_one, wfi;
         `endif
@@ -1636,10 +1638,10 @@ covergroup Interrupts_Sgei_cg with function sample(ins_t ins);
         `endif
     }
 
-    // VSEI raised by hgeip[VGEIN] alone, with hvip.VSEIP = 0, is taken like any VS-level interrupt. HS-mode
-    // takes it when hideleg[10] = 0 (in HS-mode on the csrw hie that enables it, with sstatus.SIE = 1), and
-    // VS-mode and VU-mode take it through vstvec when hideleg[10] = 1. Sampled at the csrw hie in HS-mode, or at
-    // the mret into U-mode, VS-mode or VU-mode. hgeie does not affect it.
+    // VSEI that only hgeip[VGEIN] makes pending (hvip.VSEIP = 0) is taken like any other VS-level interrupt.
+    // When hideleg[10] = 0, HS-mode takes it. In HS-mode, it is taken on the csrw that sets hie.VSEIE, with
+    // sstatus.SIE = 1. When hideleg[10] = 1, VS-mode and VU-mode take it through vstvec. hgeie has no effect.
+    // The crosses sample on the csrw of hie in HS-mode, or on the mret into U-mode, VS-mode or VU-mode.
     vseip_from_hgeip : coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS)[17:12] != 0 &&
                                    ((get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGEIP) >> get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS)[17:12]) & 1) != 0 &&
                                    get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HVIP)[10] == 0) {
@@ -1677,7 +1679,8 @@ covergroup Interrupts_Sgei_cg with function sample(ins_t ins);
     cp_trigger_vsei_hgeip_taken_lower: cross priv_mode_m, mret_insn, mstatus_mpv_mpp_lower, hie_vseie_one, vseip_from_hgeip, hideleg_vsei;
     cp_trigger_vsei_hgeip_taken_vs:    cross priv_mode_m, mret_insn, mstatus_mpv_mpp_virt, hie_vseie_one, vseip_from_hgeip, hideleg_vsei_one, vsstatus_sie_one, vstvec_mode;
 
-    // SGEI through a vectored stvec, at BASE + 48: on the csrw hie in HS-mode, or on the mret into VS-mode
+    // SGEI through a vectored stvec, at BASE + 48. It is taken on the csrw of hie in HS-mode, or on the mret
+    // into VS-mode.
     `ifdef UDB_STVEC_MODES_1
         stvec_vectored : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_STVEC)[1:0] {
             bins vector = {2'b01};

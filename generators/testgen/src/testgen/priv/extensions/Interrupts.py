@@ -94,24 +94,26 @@ def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, 
     guard = guard_symbol(int_type)
     cp = label_coverpoint(suite, int_coverpoint.get(int_type, "cp_trigger"), priv, int_type)
     hidelegs = [0, 1] if int_type in vs_ints else [0]
-    # In VS-mode and VU-mode, the SIE of the level that does not take a VS-level interrupt (sstatus.SIE when
-    # hideleg delegates it, vsstatus.SIE when it does not) must not matter, so it gets its own loop
+    # In VS-mode and VU-mode, HS-mode takes a VS-level interrupt when hideleg = 0, and VS-mode takes it when
+    # hideleg = 1. The SIE bit of the mode that does not take the interrupt must have no effect. This "other" bit is
+    # vsstatus.SIE when hideleg = 0, and sstatus.SIE when hideleg = 1. The loop sets it to 0 and 1.
     others = [0, 1] if priv in ("VS", "VU") and int_type in vs_ints else [None]
     for hideleg, mode, enable, other in product(hidelegs, [0, 1], [0, 1], others):
         # stvec.MODE, or vstvec.MODE (set and gated by hideleg_vs_target) for a case delegated to VS-mode
         modecmd = "csrs" if mode == 1 else "csrc"
-        # sstatus.SIE: the other SIE when hideleg delegates the interrupt to VS-mode
+        # sstatus.SIE is the other bit when hideleg = 1. Otherwise, it is enable.
         sstatus_sie = other if hideleg and other is not None else enable
         enablecmd = "csrs" if sstatus_sie == 1 else "csrc"
         vs_open, vs_close = hideleg_vs_target(hideleg, int_type, mode, enable, tmp_reg)
-        # vsstatus.SIE: the other SIE when the interrupt stays at HS-level
+        # vsstatus.SIE is the other bit when hideleg = 0. When hideleg = 1, hideleg_vs_target sets it to enable.
         vs_sie = [] if hideleg or other is None else [f"LI(x{tmp_reg}, 0x22) # SIE, SPIE"]
         vs_sie_open = vs_sie + (
             [f"{'csrs' if other else 'csrc'} vsstatus, x{tmp_reg} # vsstatus.SIE = {other}"] if vs_sie else []
         )
         vs_sie_close = vs_sie + ([f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = SPIE = 0"] if vs_sie else [])
-        # Cases whose other SIE differs from the one the other cases leave are recorded in
-        # cp_trigger_tsbi_other_sie, or cp_trigger_tsbi_vs_other_sie when delegated
+        # Without the other loop, the other bit has the value default_other. Cases with that value use the usual
+        # coverpoint. Cases with the opposite value use cp_trigger_tsbi_other_sie (hideleg = 0) or
+        # cp_trigger_tsbi_vs_other_sie (hideleg = 1).
         default_other = enable if hideleg else 0
         other_cp = "cp_trigger_tsbi_vs_other_sie" if hideleg else "cp_trigger_tsbi_other_sie"
         usual_cp = f"{cp}_vs" if hideleg else cp
@@ -133,7 +135,7 @@ def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, 
             # Leave a nonzero stval so the trap handler's stval == 0 check sees the interrupt write it
             f"auipc x{tmp_reg}, 0 # nonzero valid address",
             f"csrw stval, x{tmp_reg} # stval = nonzero",
-            # Likewise htval, htinst and hstatus.GVA, which an interrupt taken into HS-mode must also zero.
+            # Also make htval, htinst and hstatus.GVA nonzero. An interrupt taken into HS-mode must set them to zero.
             # htinst gets a transformed load, lw x1, 0(x0).
             "#ifdef H_SUPPORTED",
             f"csrw htval, x{tmp_reg} # htval = nonzero",

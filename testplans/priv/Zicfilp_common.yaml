@@ -85,10 +85,6 @@ coverpoints:
       - xLPE=1. Load x7[31:12] with a nonzero label, then execute an Indirect_CT with rs1 != {x1,x5,x7} so that ELP=LP_EXPECTED, to a 4-byte aligned LPAD whose nonzero LPL does not match x7[31:12].
     expectation: "Software-check exception (cause=18) delivered to the mode that takes the suite's traps: M-mode for ZicfilpSm, S-mode for ZicfilpS, and S-mode for ZicfilpU (M-mode when S-mode is not implemented). xtval = landing pad fault (code=2). xPELP = LP_EXPECTED."
     bins: 3 Indirect_CT types (C.JR and C.JALR only with Zca)
-      Zicfilp_lpad_enabled_exception
-      Zicfilp_lpad_label_exception
-      lpad_sw_exception
-      cfi_sstatus_spelp_op
   - name: cp_disabled_zicfilp
     goal: Verify behavior when Zicfilp is disabled
     description: |-
@@ -115,8 +111,6 @@ coverpoints:
       (2) Target an illegal instruction: the software-check exception is taken, not an illegal-instruction exception.
     expectation: Instruction access fault (cause=1) is taken in preference to the software-check exception, and the software-check exception is taken in preference to an illegal-instruction exception (cause=2).
     bins: N privilege modes x {instruction access fault at the target, illegal instruction at the target}
-      Zicfilp_forward_trap_async_exception
-      Zicfilp_exception_priority
   - name: cp_lpad_alignment_exception_zicfilp
     goal: Verify that an LPAD that is not 4-byte aligned raises a software-check exception when ELP=LP_EXPECTED
     description: |-

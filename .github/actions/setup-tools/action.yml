@@ -1,13 +1,13 @@
 # jcarlin@hmc.edu 2 July 2026
 # SPDX-License-Identifier: Apache-2.0
 #
-# Shared job setup: mise (Ruby + uv), uv package cache, and the UDB gem cache.
+# Shared job setup: mise (uv) and the uv package cache.
 
 # Caches are saved only on the act4 branch. PR and merge-queue refs cannot share
 # caches with each other, so saving there only fills the repository cache limit.
 
 name: Set up tools
-description: Set up mise and cache CI tools, uv packages, and UDB gems
+description: Set up mise and cache CI tools and uv packages
 
 inputs:
   install-architecture-tools:
@@ -145,24 +145,6 @@ runs:
         path: ~/.cache/uv
         key: uv-${{ runner.os }}-${{ hashFiles('uv.lock') }}
 
-    # Install UDB gems into a dedicated directory so they can be cached
-    # independently of the mise-managed Ruby installation.
-    - name: Configure Bundler path
-      shell: bash
-      run: bundle config set --global path "${GITHUB_WORKSPACE}/.bundle-gems"
-
-    # ~/.cache/udb holds the z3/espresso binaries that the udb gem downloads
-    # at install time; a restored gem cache skips `bundle install`, so the
-    # binaries must be cached along with the gems.
-    - name: Cache UDB gems
-      id: udb-cache
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      with:
-        path: |
-          .bundle-gems
-          ~/.cache/udb
-        key: udb-gems-${{ runner.os }}-${{ hashFiles('.mise.toml', 'framework/src/act/data/Gemfile.lock') }}
-
     - name: Install project dependencies
       shell: bash
       run: |
@@ -212,12 +194,3 @@ runs:
       with:
         path: ~/.cache/uv
         key: uv-${{ runner.os }}-${{ hashFiles('uv.lock') }}
-
-    - name: Save UDB gems cache
-      if: github.ref == 'refs/heads/act4' && steps.udb-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      with:
-        path: |
-          .bundle-gems
-          ~/.cache/udb
-        key: udb-gems-${{ runner.os }}-${{ hashFiles('.mise.toml', 'framework/src/act/data/Gemfile.lock') }}

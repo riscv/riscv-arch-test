@@ -108,8 +108,9 @@ DATA_ACCESS_CAUSES = frozenset({4, 5, 6, 7, 13, 15, 21, 23})
 # Data the test framework owns, as [begin label, end label) ranges. A test never faults on these
 # on purpose: a fault there means a framework access the test did not intend, such as a signature
 # update from a mode that cannot reach its temporary, and the check it belonged to never ran.
+# The scratch area just below fp_sigupd_temp belongs to the tests, which fault on it deliberately.
 FRAMEWORK_DATA_RANGES: tuple[tuple[str, str], ...] = (
-    ("scratch", "rvtest_data_begin"),
+    ("fp_sigupd_temp", "rvtest_data_begin"),
     ("begin_failure_scratch", "end_failure_scratch"),
     ("begin_signature", "fromhost"),
 )

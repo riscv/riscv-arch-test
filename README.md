@@ -48,9 +48,9 @@ sudo dnf install make git
 
 The test generator and framework are written in Python. The recommended way of installing and running Python is using the `uv` project manager, which will handle Python versions, virtual environments, and dependencies transparently.
 
-The framework also relies on the [`riscv-unified-db`](https://github.com/riscv/riscv-unified-db) (UDB) gem, which requires Ruby and Bundler.
+The framework also relies on the [`riscv-unified-db`](https://github.com/riscv/riscv-unified-db) (UDB) Python package, which `uv` installs with the other Python dependencies.
 
-The recommended way of installing both of these tools (`uv` and Ruby) is using [`mise`](https://mise.jdx.dev/). `mise` handles tool versions and installation automatically — you don't need to install uv, Python, Ruby, or UDB manually.
+The recommended way of installing `uv` is using [`mise`](https://mise.jdx.dev/). `mise` handles tool versions and installation automatically — you don't need to install uv, Python, or UDB manually.
 
 To install mise:
 
@@ -78,8 +78,7 @@ mise --version
 
 If you already have your own Python environment, you can install the
 framework packages into it with `pip` instead of using `mise`/`uv`. You are
-responsible for providing Python 3.10+, and Ruby/Bundler must be installed
-separately (see the [UDB repository](https://github.com/riscv/riscv-unified-db)).
+responsible for providing Python 3.11+.
 
 Activate your venv, then from the cloned repository run:
 
@@ -142,12 +141,12 @@ For more information or if you have issues installing the RISC-V toolchain, refe
 
 #### 4. RISC-V Sail Reference Model
 
-The ACTs use the RISC-V Sail model to generate expected results. It is currently compatible with version 0.16 of the model.
+The ACTs use the RISC-V Sail model to generate expected results. It is currently compatible with version 0.17.1 of the model.
 
 To install the sail model:
 
 ```bash
-curl --location https://github.com/riscv/sail-riscv/releases/download/0.16/sail-riscv-$(uname)-$(arch).tar.gz | sudo tar xvz --directory=/path/to/install --strip-components=1
+curl --location https://github.com/riscv/sail-riscv/releases/download/0.17.1/sail-riscv-$(uname)-$(arch).tar.gz | sudo tar xvz --directory=/path/to/install --strip-components=1
 ```
 
 > [!NOTE]
@@ -184,7 +183,6 @@ top-level directory of the repository:
 
 ```bash
 mise trust .mise.toml
-
 ```
 
 ### Configuration

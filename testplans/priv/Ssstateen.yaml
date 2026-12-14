@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Ssstateen
-source: https://docs.google.com/spreadsheets/d/1zm67nLKLn_tszDTzJQ9BIMOB7wuiskcuj3Mql4TOciA/edit?gid=246484261#gid=246484261
 coverpoints:
   - name: cp_walking_ones
     goal: Bits are accessible

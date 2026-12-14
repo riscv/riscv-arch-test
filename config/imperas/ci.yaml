@@ -29,9 +29,7 @@ exclude_extensions:
   # (fixed in Imperas-HMC101126-eng-build). The imperas.ic files set amo_trigger=T, because AMOs must fire
   # load/store address triggers, and tcontrol_undefined=T, because Sail cannot model tcontrol with a delegable
   # medeleg[3].
-  # - SdtrigSm
-  # - SdtrigS
-  # - SdtrigU
+  # - Sdtrig
   # Zicfiss_{U,S,Sm}, seen on imperas-rv64-max and imperas-rv32gck. Two model bugs remain from
   # https://solvnetplus.synopsys.com/s/case/500WQ000028qjufYAA/zicfiss-discrepancies
   # 1. With satp.MODE=Bare below M-mode, SSPUSH and SSPOPCHK do not raise the store/AMO access fault
@@ -46,14 +44,11 @@ exclude_extensions:
   # - Zicfiss_U
   # - Zicfiss_S
   # - Zicfiss_Sm
-  # Zicfiss_H: Sail completes HLVX on a VS-stage shadow stack page, which is not executable
-  # (https://github.com/riscv/sail-riscv/issues/2081), and keeps a TLB-cached VS-stage shadow stack page valid
-  # after henvcfg.SSE is cleared without a fence (cp_ss_sse_change_no_fence,
-  # https://github.com/riscv/sail-riscv/issues/2083), so the model's faults mismatch.
-  # The model also raises a load access fault on the HLVX, where Spike and Whisper raise a load page fault:
+  # Zicfiss_H, seen on stock Y-2026.09: the model raises a load access fault on HLVX from a VS-stage shadow stack
+  # page, where Spike and Whisper raise a load page fault:
   # https://solvnetplus.synopsys.com/s/case/500WQ00002HTRtGYAX/hlvx-on-a-vsstage-shadow-stack-page-raises-an-access-fault-instead-of-a-load-page-fault
-  # (fixed in Imperas-HMC101126-eng-build; Zicfiss_H still fails there because of the Sail bugs above).
-  - Zicfiss_H-
+  # (fixed in Imperas-HMC101126-eng-build)
+  # - Zicfiss_H-
   # Zicfiss_H_g_stage and Zicfiss_Sm, seen on stock Y-2026.09: with vsatp.MODE=Bare at V=1 (VS-mode, or M-mode
   # with MPRV=1 and MPV=1), SS instructions complete instead of raising a store/AMO access fault once hgatp is
   # translating (cp_ss_vsatp_bare, cp_ssamoswap_mprv_virt):

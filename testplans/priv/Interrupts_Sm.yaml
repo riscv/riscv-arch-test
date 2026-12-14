@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Interrupts_Sm
-source: https://docs.google.com/spreadsheets/d/1gBymMadMSRy4SW_nYUmglFAe1-LtjaqOA6aXcrxCAsk/edit?gid=0#gid=0
 description: |
   Tests if Sm exists (not run for RVA23 certification)
   Boot to MMODE, run tests in each supported priv mode of <M,S,U,VS,VU>
@@ -74,6 +73,19 @@ coverpoints:
       - mstatus_xpp_op
       - mstatus_xpie_trap_op
       - mstatus_xie_trap_op
+  - name: |-
+      cp_trigger_tsbi_other_sie
+      cp_trigger_tsbi_vs_other_sie
+    goal: The SIE bit of the mode that does not take a VS-level interrupt has no effect
+    description: |-
+      As cp_trigger, for VSEI, VSTI and VSSI in {VS, VU} mode with hideleg = {0, 1 in type}.
+      The SIE bit of the mode that does not take the interrupt is also {0/1}. This bit is vsstatus.SIE when hideleg = 0, and mstatus.SIE when hideleg = 1.
+      mideleg has no effect on VS-level interrupts. Thus the mideleg = 0 cases set this bit to the opposite of its usual value.
+    expectation: As cp_trigger.  When hideleg = 0, HS-mode takes the interrupt, and vsstatus.SIE has no effect (cp_trigger_tsbi_other_sie).  When hideleg = 1, VS-mode takes the interrupt, and mstatus.SIE has no effect (cp_trigger_tsbi_vs_other_sie).
+    bins: 2 priv * 3 int * 2 mstatus.SIE * 2 vsstatus.SIE in each cross
+    rules:
+      - hideleg_hs
+      - hideleg_op
   - name: cp_trigger_reg
     description: Same as cp_trigger, but use mip.SEIP, mip.SSIP, and sip.SSIP rather than macros.
     expectation: same as above
@@ -188,6 +200,19 @@ coverpoints:
     bins: 2 MIE
     rules:
       - hstatus_vtw_op
+  - name: cp_wfi_vsti_m
+    goal: WFI in M-mode wakes up for VSTI, which M-mode does not take
+    description: |-
+      If SSTC_SUPPORTED and H: mideleg = 0, menvcfg.STCE = henvcfg.STCE = 1, mie = 0 except hie.VSTIE = 1, hideleg.VSTI = {0/1}, mstatus.MIE = {0/1}
+      RVTEST_SET_VSSTC_INT_SOON_M
+      do {
+        WFI instruction
+      } until mip.VSTIP = 1
+      RVTEST_CLR_VSSTC_INT_M
+    expectation: WFI wakes up.  M-mode does not take VSTI, because mideleg.VSTI is read-only one.
+    bins: 2 hideleg * 2 MIE
+    rules:
+      - wfi_unaffected_conditions
   - name: |-
       cp_wfi_timeout_vs
       cp_wfi_timeout_vs_vtw_one

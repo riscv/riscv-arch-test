@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from itertools import combinations, product
 
 from testgen.asm.csr import write_stce
-from testgen.asm.helpers import comment_banner, write_sigupd
+from testgen.asm.helpers import comment_banner, write64_csr, write_sigupd
 from testgen.asm.tsbi import tsbi_call, tsbi_call_or_direct
 from testgen.asm.wait import wait_loop, wait_loop_arm
 from testgen.constants import STANDARD_INTERRUPT_BITS
@@ -156,15 +156,19 @@ def mode_exit(suite: InterruptSuite, priv: str) -> list[str]:
 
 
 def hideleg_vs_target(hideleg: int, int_type: str, mode: int, sie: int, reg: int) -> tuple[list[str], list[str]]:
-    """Lines that open and close a case where hideleg delegates int_type to VS-mode, with vstvec.MODE = mode and
-    vsstatus.SIE = sie. The close restores hideleg, vstvec.MODE and vsstatus.SIE/SPIE to their boot values. Both are
-    empty when hideleg = 0."""
+    """Return the open and close lines for a case where hideleg delegates int_type to VS-mode.
+
+    The open sets vstvec.MODE = mode and vsstatus.SIE = sie. It also writes a nonzero value to vstval, because an
+    interrupt taken into VS-mode must set vstval to zero. The close sets hideleg, vstvec.MODE, vsstatus.SIE and
+    vsstatus.SPIE back to their boot values. If hideleg = 0, both lists are empty."""
     if not hideleg:
         return [], []
     modecmd = "csrs" if mode == 1 else "csrc"
     siecmd = "csrs" if sie == 1 else "csrc"
     return [
         f"#ifdef UDB_VSTVEC_MODES_{mode}",
+        f"auipc x{reg}, 0 # nonzero valid address",
+        f"csrw vstval, x{reg} # vstval = nonzero",
         f"LI(x{reg}, {1 << int_bit[int_type]:#x})",
         f"csrw hideleg, x{reg} # hideleg delegates {int_type} to VS-mode",
         f"LI(x{reg}, 1)",
@@ -186,7 +190,12 @@ def hideleg_vs_target(hideleg: int, int_type: str, mode: int, sie: int, reg: int
 
 
 def generate_cp_enable(test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str) -> None:
-    """Raise each interrupt with only its enable bit set, then with every enable bit but its own."""
+    """Raise each interrupt with only its enable bit set, then with every enable bit but its own.
+
+    cp_enable_zero_vs: in VS-mode and VU-mode, the S-mode suite also raises each VS-level interrupt with these
+    settings: hideleg delegates the interrupt to VS-mode, vsstatus.SIE = 1, and all enable bits are set except the
+    bit of the interrupt. The interrupt must not be taken, and it must stay pending in vsip.
+    """
 
     ######################################
     banner = "cp_enable_one / cp_enable_zero"
@@ -223,6 +232,34 @@ def generate_cp_enable(test_data: TestData, test_chunks: list[TestChunk], suite:
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait for interrupt to fire",
                 f"RVTEST_CLR_{macro}_INT_{flavor(priv)} # Clear the interrupt if the interrupt handler hasn't done so",
                 *mode_exit(suite, priv),
+                f"#endif // {guard}",
+                "",
+            ]
+        if suite.hie and priv in ("VS", "VU") and int_type in vs_ints:
+            tc.code += [
+                f"#ifdef {guard}",
+                *suite.deleg,
+                f"LI(x{tmp_reg}, {1 << bit:#x})",
+                f"csrw hideleg, x{tmp_reg} # hideleg delegates {int_type} to VS-mode",
+                f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
+                f"csrs vsstatus, x{tmp_reg} # vsstatus.SIE = 1",
+                f"LI(x{tmp_reg}, {status['mask']:#x})",
+                f"csrs {status['csr']}, x{tmp_reg} # {status['csr']}.{status['field']} = 1",
+                f"LI(x{tmp_reg}, {~(1 << bit)})",
+                *write_ie(suite, tmp_reg, f"{int_type} others"),
+                test_data.add_testcase(
+                    f"priv_{priv}_{int_type}_{ie}_others_hideleg", "cp_enable_zero_vs", suite.covergroup
+                ),
+                *mode_enter(suite, priv),
+                f"RVTEST_SET_{macro}_INT_{flavor(priv)} # Set the interrupt",
+                f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # It must not be taken",
+                *mode_exit(suite, priv),
+                f"csrr x{tmp_reg}, vsip # The interrupt must be pending in vsip",
+                write_sigupd(tmp_reg, test_data),
+                f"RVTEST_CLR_{macro}_INT_{suite.boot}",
+                "csrw hideleg, zero # hideleg = 0",
+                f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
+                f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = SPIE = 0",
                 f"#endif // {guard}",
                 "",
             ]
@@ -473,7 +510,7 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
                 *(write_stce(test_data, True, boot) if wfi["stce"] else []),
                 f"LI(x{tmp_reg}, 0x200000)",
                 tsbi_call_or_direct(f"{twcmd} mstatus, x{tmp_reg} # mstatus.TW = {tw}", boot),
-                *(_write_vtw(tmp_reg, False, boot) if priv == "VS" else []),
+                *(write_vtw(tmp_reg, False, boot) if priv == "VS" else []),
                 f"LI(x{tmp_reg}, {status['mask']:#x})",
                 f"{enablecmd} {status['csr']}, x{tmp_reg} # {status['csr']}.{status['field']} = {enable}",
                 f"LI(x{tmp_reg}, {ie_mask:#x})",
@@ -499,6 +536,85 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
     test_data.int_regs.return_registers([addr_reg, tmp_reg])
     if priv == "U":
         tc.code.append("#endif // !S_SUPPORTED && UDB_WFI_U_MODE")
+
+
+def generate_cp_wfi_vsti(test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str) -> None:
+    """WFI wakes up for a VS-level timer interrupt (VSTI) when hie.VSTIE = 1.
+
+    WFI must wake up for all values of hideleg.VSTI and of the global interrupt enable of the waiting mode. The boot
+    mode sets vstimecmp (Sstc) to cause VSTI. mstatus.TW = 0 and hstatus.VTW = 0, so WFI does not trap.
+
+    - HS-mode waits with sstatus.SIE = 0 or 1. It takes VSTI only if hideleg.VSTI = 0 and sstatus.SIE = 1.
+    - VS-mode waits with vsstatus.SIE = 0 or 1. It takes VSTI unless hideleg.VSTI = 1 and vsstatus.SIE = 0.
+    - M-mode waits with mstatus.MIE = 0 or 1. It never takes VSTI, because mideleg.VSTI is read-only one.
+
+    If VSTI is not taken, the wait loop stops when the interrupt is pending: hip.VSTIP in HS-mode, vsip.STIP in
+    VS-mode, and mip.VSTIP in M-mode.
+    """
+
+    ######################################
+    coverpoint = {"S": "cp_wfi_vsti", "VS": "cp_wfi_vsti_vs", "M": "cp_wfi_vsti_m"}[priv]
+    ######################################
+    boot = suite.boot
+    # Global interrupt enable of the waiting mode. The boot mode writes it.
+    status = {"csr": "vsstatus", "mask": 0x22, "field": "SIE"} if priv == "VS" else suite.status
+    pending = {"S": ("hip", 0x40), "VS": ("sip", 0x20), "M": ("mip", 0x40)}[priv]
+    tc = test_data.new_test_chunk(test_chunks, f"wfi_{priv}")
+    tc.section_header = comment_banner(
+        coverpoint,
+        f"WFI in {priv} mode wakes up for VSTI. hie.VSTIE = 1, hideleg.VSTI = 0/1,"
+        f" {status['csr']}.{status['field']} = 0/1",
+    )
+    addr_reg, tmp_reg = test_data.int_regs.get_registers(2)
+    tc.code += [
+        "#ifdef H_SUPPORTED",
+        "#ifdef SSTC_SUPPORTED",
+        *suite.deleg,
+        f"csrw {suite.ie}, zero # Only hie.VSTIE is set below",
+        *write_stce(test_data, True, boot),
+        *write_stce(test_data, True, boot, henvcfg=True),
+        f"LI(x{tmp_reg}, 0x200000)",
+        tsbi_call_or_direct(f"csrc mstatus, x{tmp_reg} # mstatus.TW = 0", boot),
+        *(write_vtw(tmp_reg, False, boot) if priv == "VS" else []),
+        # vstimecmp has no reset value. Set it to all 1s, so VSTIP stays clear until a case sets the timer.
+        f"RVTEST_CLR_VSSTC_INT_{boot}",
+    ]
+    for deleg in (0, 1):
+        for enable in (0, 1):
+            taken = {"S": not deleg and enable, "VS": not deleg or enable, "M": False}[priv]
+            tc.code += [
+                f"LI(x{tmp_reg}, {'MIP_VSTIP' if deleg else 0})",
+                f"csrw hideleg, x{tmp_reg} # hideleg.VSTI = {deleg}",
+                f"LI(x{tmp_reg}, {status['mask']:#x})",
+                f"{'csrs' if enable else 'csrc'} {status['csr']}, x{tmp_reg} # {status['csr']}.{status['field']} = {enable}",
+                f"LI(x{tmp_reg}, MIP_VSTIP)",
+                f"csrw hie, x{tmp_reg} # hie.VSTIE = 1",
+                test_data.add_testcase(
+                    f"priv_{priv}_hideleg_{deleg}_{status['field']}_{enable}", coverpoint, suite.covergroup
+                ),
+                # Arm the wait loop before the boot mode sets vstimecmp. VS-mode can take VSTI before its wait
+                # starts, and that trap releases the loop.
+                *wait_loop_arm(test_data, addr_reg, tmp_reg),
+                f"RVTEST_SET_VSSTC_INT_SOON_{boot} # VSTI after RVMODEL_TIMER_INT_SOON_DELAY",
+                *mode_enter(suite, priv),
+                # WFI can return before VSTI occurs, and WFI can be a no-op. Thus, repeat WFI until VSTI occurs.
+                # If VSTI is not taken, the loop stops when VSTI is pending.
+                *wait_loop(test_data, tmp_reg, ["wfi"], None if taken else pending),
+                *mode_exit(suite, priv),
+                f"RVTEST_CLR_VSSTC_INT_{boot}",
+                "csrw hie, zero",
+                f"LI(x{tmp_reg}, {status['mask']:#x})",
+                f"csrc {status['csr']}, x{tmp_reg} # {status['csr']}.{status['field']} = 0",
+                "",
+            ]
+    tc.code += ["csrw hideleg, zero", "#endif // SSTC_SUPPORTED", "#endif // H_SUPPORTED", ""]
+    test_data.int_regs.return_registers([addr_reg, tmp_reg])
+
+
+# cp_trigger_vsti_htimedelta cases: (name, htimedelta, vstimecmp, hideleg.VSTI).
+# In each case, time < vstimecmp but (time + htimedelta) mod 2^64 >= vstimecmp. Thus VSTI is pending only because
+# htimedelta is not zero. This is true while time < 2^60.
+_HTIMEDELTA_CASES = (("pos", 1 << 60, 1 << 60, 0), ("neg", -(1 << 60), 1 << 63, 1))
 
 
 def generate_cp_trigger_vsti_sstc(
@@ -575,6 +691,38 @@ def generate_cp_trigger_vsti_sstc(
             f"RVTEST_CLR_VSSTC_INT_{boot}",
             "",
         ]
+    if priv == boot == "S":
+        # Set hie.VSTIE only after htimedelta and vstimecmp have their final values
+        tc.code.append(
+            comment_banner(
+                "cp_trigger_vsti_htimedelta",
+                "menvcfg.STCE = henvcfg.STCE = 1 and vsstatus.SIE = 1. Set htimedelta and vstimecmp, then hie.VSTIE.\n"
+                "Case 1: hideleg.VSTI = 0, htimedelta = vstimecmp = 2^60, sstatus.SIE = 1. HS-mode takes VSTI (cause 6).\n"
+                "Case 2: hideleg.VSTI = 1, htimedelta = -2^60, vstimecmp = 2^63. VS-mode takes STI (cause 5).",
+            )
+        )
+        for name, delta, compare, deleg in _HTIMEDELTA_CASES:
+            target = "VS" if deleg else "S"
+            tc.code += [
+                f"LI(x{tmp_reg}, {'MIP_VSTIP' if deleg else 0})",
+                f"csrw hideleg, x{tmp_reg} # hideleg.VSTI = {deleg}",
+                *write64_csr("htimedelta", delta, tmp_reg),
+                *write64_csr("vstimecmp", compare, tmp_reg),
+                f"LI(x{tmp_reg}, MIP_VSTIP)",
+                f"csrw hie, x{tmp_reg} # hie.VSTIE = 1",
+                test_data.add_testcase(
+                    f"htimedelta_{name}_hideleg_{deleg}", "cp_trigger_vsti_htimedelta", suite.covergroup
+                ),
+                *(["csrsi sstatus, SSTATUS_SIE"] if target == "S" else []),
+                *mode_enter(suite, target),
+                f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait for interrupt to fire",
+                *mode_exit(suite, target),
+                *(["csrci sstatus, SSTATUS_SIE"] if target == "S" else []),
+                "csrw hie, zero",
+                f"RVTEST_CLR_VSSTC_INT_{boot}",
+                "",
+            ]
+        tc.code += write64_csr("htimedelta", 0, tmp_reg)
     tc.code += [
         "csrw hideleg, zero",
         f"LI(x{tmp_reg}, SSTATUS_SIE)",
@@ -588,7 +736,7 @@ def generate_cp_trigger_vsti_sstc(
     test_data.int_regs.return_register(tmp_reg)
 
 
-def _write_vtw(reg: int, vtw: bool, boot: str) -> list[str]:
+def write_vtw(reg: int, vtw: bool, boot: str) -> list[str]:
     """Set or clear hstatus.VTW from the boot mode."""
     return [
         f"LI(x{reg}, HSTATUS_VTW)",
@@ -643,7 +791,7 @@ def generate_cp_wfi_timeout(
                     *(["#ifdef S_SUPPORTED"] if guard else []),
                     f"LI(x{tmp_reg}, 0x200000)",
                     tsbi_call_or_direct(f"{twcmd} mstatus, x{tmp_reg} # mstatus.TW = {tw}", suite.boot),
-                    *([] if vtw is None else _write_vtw(tmp_reg, vtw, suite.boot)),
+                    *([] if vtw is None else write_vtw(tmp_reg, vtw, suite.boot)),
                     f"LI(x{tmp_reg}, {status['mask']:#x})",
                     f"{enablecmd} {status['csr']}, x{tmp_reg} # {status['csr']}.{status['field']} = {enable}",
                     f"LI(x{tmp_reg}, {ie * ie_mask:#x})",
@@ -656,7 +804,7 @@ def generate_cp_wfi_timeout(
                     *mode_enter(suite, priv),
                     "wfi # nothing is pending, so this times out and traps",
                     *mode_exit(suite, priv),
-                    *([] if vtw is None else _write_vtw(tmp_reg, False, suite.boot)),
+                    *([] if vtw is None else write_vtw(tmp_reg, False, suite.boot)),
                     *(["#endif // S_SUPPORTED"] if guard else []),
                     "",
                 ]

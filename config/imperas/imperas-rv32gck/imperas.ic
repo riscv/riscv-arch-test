@@ -60,6 +60,8 @@
 --override cpu*/Smcsrind=T # also Sscsrind
 --override cpu*/Smcdeleg=T # also Ssccfg
 --override cpu*/Ssstateen=T
+--override cpu*/Smcsrind=T # also gives Sscsrind, since S is implemented
+--override cpu*/Smcdeleg=T
 --override cpu*/Sscofpmf=T
 
 # Misaligned access (Zicclsm)

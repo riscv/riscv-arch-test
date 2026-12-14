@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: U
-source: https://docs.google.com/spreadsheets/d/10NX0T4MgueqA4p7JNg4whCq2k3YZ9R73UCV88MtcIUA/edit?gid=1720466356#gid=1720466356
 coverpoints:
   - name: cp_uprivinst
     description: Execute ecall and ebreak, mret, uret in user mode

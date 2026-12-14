@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Smstateen
-source: https://docs.google.com/spreadsheets/d/1zm67nLKLn_tszDTzJQ9BIMOB7wuiskcuj3Mql4TOciA/edit?gid=1207083655#gid=1207083655
 coverpoints:
   - name: cp_mstateen_reset_val
     goal: On reset all mstateen CSRs' bits are initialized to zeros.

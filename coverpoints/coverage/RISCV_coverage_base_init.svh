@@ -58,13 +58,9 @@
         `cover_info("//      I - Enabled");
         `include "I_coverage_init.svh"
     `endif
-    `ifdef COVER_INTERRUPTSS
-        `cover_info("//      InterruptsS - Enabled");
-        `include "InterruptsS_coverage_init.svh"
-    `endif
-    `ifdef COVER_INTERRUPTSSM
-        `cover_info("//      InterruptsSm - Enabled");
-        `include "InterruptsSm_coverage_init.svh"
+    `ifdef COVER_INTERRUPTS
+        `cover_info("//      Interrupts - Enabled");
+        `include "Interrupts_coverage_init.svh"
     `endif
     `ifdef COVER_M
         `cover_info("//      M - Enabled");
@@ -78,17 +74,9 @@
         `cover_info("//      S - Enabled");
         `include "S_coverage_init.svh"
     `endif
-    `ifdef COVER_SDTRIGS
-        `cover_info("//      SdtrigS - Enabled");
-        `include "SdtrigS_coverage_init.svh"
-    `endif
-    `ifdef COVER_SDTRIGSM
-        `cover_info("//      SdtrigSm - Enabled");
-        `include "SdtrigSm_coverage_init.svh"
-    `endif
-    `ifdef COVER_SDTRIGU
-        `cover_info("//      SdtrigU - Enabled");
-        `include "SdtrigU_coverage_init.svh"
+    `ifdef COVER_SDTRIG
+        `cover_info("//      Sdtrig - Enabled");
+        `include "Sdtrig_coverage_init.svh"
     `endif
     `ifdef COVER_SHCOUNTERENW
         `cover_info("//      Shcounterenw - Enabled");

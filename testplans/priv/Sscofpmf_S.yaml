@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Sscofpmf_S
-source: https://docs.google.com/spreadsheets/d/13ibIsAhJpQBXcL1Y5F7sddysLPFpaCr8_oDyQV_Boqw/edit?gid=0#gid=0
 coverpoints:
   - name: cp_sinh_inhibits_smode
     goal: SINH inhibits counting in S-mode

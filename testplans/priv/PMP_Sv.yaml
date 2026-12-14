@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: PMP_Sv
-source: https://docs.google.com/spreadsheets/d/1LGwD2e01j4SN9tg85nt6gPwpp7nXyXMF7hqbw3jvXko/edit?gid=2063348244#gid=2063348244
 coverpoints:
   - heading: "General Test Environment (PMP_Sv):\n- Boots to M-mode (legacy mode hops) because each test programs PMP entries, which are M-mode CSRs. Unchanged by the T-SBI conversion. Run for every supported translation mode: Sv32 on RV32; Sv39, Sv48 and Sv57 on RV64, as selected by the UDB configuration."
   - name: mode

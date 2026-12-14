@@ -9,15 +9,11 @@
     "suite": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_]+$",
-      "description": "Suite name, e.g. InterruptsSm; must match the covergroup <suite>_cg and coverpoints/norm/<suite>.yaml."
+      "description": "Suite name, e.g. Interrupts_Sm; must match the covergroup <suite>_cg. Norm rules that name this covergroup map to this plan."
     },
     "title": {
       "type": "string",
       "description": "Table caption; defaults to '<suite> Coverpoints'."
-    },
-    "source": {
-      "type": "string",
-      "description": "Where this plan came from (URL of the spreadsheet tab it was converted from)."
     },
     "description": {
       "type": "string",

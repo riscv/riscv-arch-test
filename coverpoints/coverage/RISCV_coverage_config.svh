@@ -47,11 +47,8 @@
 `ifdef I_COVERAGE
   `include "I_coverage.svh"
 `endif
-`ifdef INTERRUPTSS_COVERAGE
-  `include "InterruptsS_coverage.svh"
-`endif
-`ifdef INTERRUPTSSM_COVERAGE
-  `include "InterruptsSm_coverage.svh"
+`ifdef INTERRUPTS_COVERAGE
+  `include "Interrupts_coverage.svh"
 `endif
 `ifdef M_COVERAGE
   `include "M_coverage.svh"
@@ -62,14 +59,8 @@
 `ifdef S_COVERAGE
   `include "S_coverage.svh"
 `endif
-`ifdef SDTRIGS_COVERAGE
-  `include "SdtrigS_coverage.svh"
-`endif
-`ifdef SDTRIGSM_COVERAGE
-  `include "SdtrigSm_coverage.svh"
-`endif
-`ifdef SDTRIGU_COVERAGE
-  `include "SdtrigU_coverage.svh"
+`ifdef SDTRIG_COVERAGE
+  `include "Sdtrig_coverage.svh"
 `endif
 `ifdef SHCOUNTERENW_COVERAGE
   `include "Shcounterenw_coverage.svh"

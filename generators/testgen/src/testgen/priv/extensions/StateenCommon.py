@@ -15,7 +15,7 @@ gate the state (mstateen0, hstateen0 or sstateen0) and in the modes the state is
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from testgen.asm.csr import csr_access_test, csr_walk_test, upper_half
+from testgen.asm.csr import clear_conditional_bits, csr_access_test, csr_walk_test, upper_half
 from testgen.asm.helpers import arch_block, comment_banner, gated, write_sigupd
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
@@ -39,17 +39,22 @@ CSR_GUARDS = {
 }
 
 # TODO: Walk and check these bits everywhere once Sail models Smaia/Ssaia, Smctr and Zcmt.
-# Where the DUT implements the extension, the walks skip the bit, so its coverage reports missing, and
-# hstateen0 readbacks do not check it. Without the extension, the bit is walked and checked as read-only zero.
+# Where the DUT implements the extension, the walks and accesses neither write nor check the bit, so its
+# coverage reports missing. Without the extension, the bit is written and checked as read-only zero.
+# AIA: with Smstateen + AIA, mstateen0/hstateen0 bit 60 (CSRIND) controls
+# siselect/sireg/vsiselect/vsireg even without Sscsrind, so it is not required to be ROZ.
+# S-mode is required for those CSRs; without S, unimplemented-state ROZ applies.
+# TODO: UDB does not yet encode Smaia+S ⇒ Ssaia (riscv/riscv-unified-db#2900). Until it does,
+# configs with Smaia and S must list Ssaia so CSRIND is not walked as ROZ.
 STATEEN0_SAIL_GAP_BITS = [
     (1 << 2, "defined(ZCMT_SUPPORTED)"),  # JVT
     (1 << 54, "defined(SSCTR_SUPPORTED)"),  # CTR
-    (0b11 << 58, "defined(SSAIA_SUPPORTED)"),  # IMSIC, AIA
+    (0b111 << 58, "defined(SSAIA_SUPPORTED)"),  # IMSIC, AIA, CSRIND
 ]
 
 
 def sail_gap_bits(csr: str) -> list[tuple[int, str]] | None:
-    """The STATEEN0_SAIL_GAP_BITS in csr, as unchecked_bits for csr_walk_test.
+    """The STATEEN0_SAIL_GAP_BITS in csr, as unchecked_bits for csr_walk_test and csr_access_test.
 
     The RV32 upper halves hold the bits from 32 up, shifted down, and the 32-bit sstateen0 those below 32.
     """
@@ -190,17 +195,6 @@ def _mode_block(mode: str, base: str, body: list[str]) -> list[str]:
     return gated(block, MODE_GUARDS.get(mode))
 
 
-def _clear_unchecked(csr: str, reg: int, tmp: int) -> list[str]:
-    """Clear the STATEEN0_SAIL_GAP_BITS of a value read from hstateen0 or hstateen0h."""
-    shift = 32 if csr.endswith("h") else 0
-    lines: list[str] = []
-    for bits, define in STATEEN0_SAIL_GAP_BITS:
-        if bits >> shift:
-            mask = ~(bits >> shift) & ((1 << 64) - 1)
-            lines += [f"#if {define}", f"LI(x{tmp}, {mask:#x})", f"and x{reg}, x{reg}, x{tmp}", "#endif"]
-    return lines
-
-
 def _csr_lines(test_data: TestData, cg: str, cp: str, csrs: tuple[str, ...], tag: str, *, readable: bool) -> list[str]:
     """Access each CSR with csrrw, csrrs and csrrc.
 
@@ -210,18 +204,24 @@ def _csr_lines(test_data: TestData, cg: str, cp: str, csrs: tuple[str, ...], tag
     lines: list[str] = []
     if readable:
         for csr in csrs:
-            lines += gated(csr_access_test(test_data, (csr, None), cg, cp, bin_prefix=f"{tag}_"), CSR_GUARDS.get(csr))
+            gap = sail_gap_bits(csr)
+            access = csr_access_test(
+                test_data, (csr, None), cg, cp, bin_prefix=f"{tag}_", maskedwrites=gap is not None, unchecked_bits=gap
+            )
+            lines += gated(access, CSR_GUARDS.get(csr))
         return lines
     rd, rs = test_data.int_regs.get_registers(2)
     lines.append(f"LI(x{rs}, -1)")
     for csr in csrs:
-        access: list[str] = []
+        gap = sail_gap_bits(csr)
+        access = clear_conditional_bits(rs, rd, gap, "Do not write or check")
         for op in ("csrrw", "csrrs", "csrrc"):
             access += ["", test_data.add_testcase(f"{tag}_{csr}_{op}", cp, cg), f"{op} x{rd}, {csr}, x{rs}"]
-            if csr in ("hstateen0", "hstateen0h"):  # TODO: Remove once Sail models every hstateen0 bit
-                access += _clear_unchecked(csr, rd, rs)
-                access.append(f"LI(x{rs}, -1)")
+            if gap:
+                access.append(f"and x{rd}, x{rd}, x{rs}")
             access.append(write_sigupd(rd, test_data))
+        if gap:
+            access.append(f"LI(x{rs}, -1)")
         lines += gated(access, CSR_GUARDS.get(csr))
     test_data.int_regs.return_registers([rd, rs])
     return lines

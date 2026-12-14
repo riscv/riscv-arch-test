@@ -92,6 +92,8 @@
 --override cpu*/Smcdeleg=T # also Ssccfg
 --override cpu*/Ssqosid=T # srmcfg with 12-bit RCID and MCID
 --override cpu*/Ssstateen=T
+--override cpu*/Smcsrind=T # also gives Sscsrind, since S is implemented
+--override cpu*/Smcdeleg=T
 --override cpu*/Sscofpmf=T
 
 # Misaligned access (Zicclsm) is supported

@@ -372,13 +372,6 @@ def _vu_csr_tests(test_data: TestData, test_chunks: list[TestChunk]) -> None:
     csr_ro_write_tests(
         test_data, test_chunks, VU_CG, USER_RO_CSR_RANGES, "vucsr_ro", mode="VU", csrs_per_chunk=CSRS_PER_CHUNK
     )
-    hcsr_write_denial_tests(test_data, test_chunks, HS_VS_CSRS, VU_CG, "VU", "vucsr_write")
-
-
-def _u_csr_tests(test_data: TestData, test_chunks: list[TestChunk]) -> None:
-    """Ensure U-mode writes to H/VS CSRs are denied, not just reads."""
-    hcsr_write_denial_tests(test_data, test_chunks, HS_VS_CSRS, INST_CG, "U", "ucsr_write")
-
     tc = test_data.new_test_chunk(test_chunks)
     tc.section_header = comment_banner(
         "cp_hcsr_virtualinstructionfault, cp_scsr_virtualinstructionfault, cp_illegalupper",
@@ -393,6 +386,12 @@ def _u_csr_tests(test_data: TestData, test_chunks: list[TestChunk]) -> None:
     for csr in H_UPPER_CSRS:
         tc.code.extend(_csr_trap_test(test_data, csr, VU_CG, "cp_illegalupper"))
     tc.code.append("RVTEST_TSBI_GOTO_SMODE")
+    hcsr_write_denial_tests(test_data, test_chunks, HS_VS_CSRS, VU_CG, "VU", "vucsr_write")
+
+
+def _u_csr_tests(test_data: TestData, test_chunks: list[TestChunk]) -> None:
+    """Ensure U-mode writes to H/VS CSRs are denied, not just reads."""
+    hcsr_write_denial_tests(test_data, test_chunks, HS_VS_CSRS, INST_CG, "U", "ucsr_write")
 
 
 def _xret_tests(test_data: TestData) -> list[str]:

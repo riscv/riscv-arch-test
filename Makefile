@@ -112,14 +112,6 @@ else
   $(error Neither uv nor mise found, and no venv is activated. See the README (Prerequisites) for install options.)
 endif
 
-# Ruby/Bundler is required for the UDB gem whenever we are not going through mise.
-ifeq ($(MISE),)
-  BUNDLE := $(shell command -v bundle 2> /dev/null)
-  ifeq ($(BUNDLE),)
-    $(error Bundle not found. Ruby and Bundler are required for UDB. See the README for more information.)
-  endif
-endif
-
 
 
 ########## Help ##########
@@ -135,7 +127,7 @@ help:
 	  'vector-tests'        'Generate vector test sources' \
 	  'coverage'            'Build with coverage instrumentation for $$(CONFIG_FILES) (default: Sail max)' \
 	  'regression'          'Clean, run coverage, then every config with a run_cmd.txt' \
-	  'clean'               'Remove build artifacts (preserves extensions.txt and .validated)' \
+	  'clean'               'Remove build artifacts (preserves extensions.txt)' \
 	@printf '\n\033[1mGenerators:\033[0m\n'
 	@printf '  \033[36m%-20s\033[0m %s\n' \
 	  'testgen'             'Run testgen only' \
@@ -200,7 +192,7 @@ elfs: check-config-files tests
 .PHONY: clean
 clean:
 	@if [ -d $(WORKDIR) ]; then \
-		find $(WORKDIR) \( -type f -o -type l \) ! -name 'extensions.txt' ! -name '.validated' -delete; \
+		find $(WORKDIR) \( -type f -o -type l \) ! -name 'extensions.txt' -delete; \
 		find $(WORKDIR) -type d -empty -delete; \
 	fi
 

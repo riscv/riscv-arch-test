@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: SsstrictV
-source: https://docs.google.com/spreadsheets/d/11VGlIA__UYr7H47ZNqXtyYnGH5Fb41E8P9h53rN72ok/edit?gid=743730639#gid=743730639
 coverpoints:
   - name: cp_ssstrictv_widening_source_overlap
     goal: Confirm for every instruction with the .w* suffix (and widening reduction operations), that if vs1 and vs2 are the same register, the encoding is reserved

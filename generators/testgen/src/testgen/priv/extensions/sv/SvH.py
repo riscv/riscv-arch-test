@@ -573,7 +573,7 @@ def _t_v0_vsstatus(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode
 # HS-level and VS-level translations of the same address
 ###########################
 
-# (case, satp leaf G, VS-stage leaf G, vsatp.ASID all ones, the order of the V=0 and V=1 accesses, access)
+# (case, satp leaf G, VS-stage leaf G, set all vsatp.ASID bits, V of each access in order, access)
 V_ISOLATION_CASES = (
     ("same_asid", False, False, False, (0, 1, 0, 1), "load"),
     ("satp_global", True, False, True, (0, 1), "load"),
@@ -605,7 +605,7 @@ def _t_v_isolation(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode
     """satp and vsatp map the same address to different pages, and accesses alternate between V=0 and V=1 with no
     fence between them.  ``mode`` is "S" (HS-mode and VS-mode) or "U" (U-mode and VU-mode)."""
     modes = ("S", "VS") if mode == "S" else ("U", "VU")
-    # With sig_init=None begin_sv_test reads no register, so the registers are free for the guest setup
+    # With sig_init=None, begin_sv_test loads no register, so release them for the guest setup
     regs = SvRegs.allocate(test_data)
     chunk = begin_sv_test(
         test_data, regs, sv, f"{mode}mode", f"H_{sv.name}_v_isolation_{modes[1].lower()}", sig_init=None
@@ -1643,8 +1643,8 @@ def _t_atp_mode(test_data: TestData, test_chunks: list[TestChunk]) -> None:
         for start in (0, 8):
             start_code = []
             for mode in range(16):
-                # The start and written vsatp values have different page tables and disjoint implemented ASID bits,
-                # so an ignored write is told apart from one that writes or clears those fields
+                # The start and written vsatp values have different page tables and disjoint ASID bits, so the check
+                # can tell an ignored write from one that changes those fields
                 start_code.extend(
                     [
                         *atp_value(csr, start, "rvtest_Vroot_pg_tbl", "(1 << UDB_ASID_WIDTH) >> 1"),

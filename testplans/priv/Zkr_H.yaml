@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Zkr_H
-source: https://docs.google.com/spreadsheets/d/1DWBEoprndjQzLTXQTzPI8jW1HydtkYRR3tg58q59fdk/edit?gid=443731814#gid=443731814
 notes: |
   covergroup Zkr_H
   The tests boot to HS-mode, enter VS-mode and then VU-mode, and write mseccfg through T-SBI.

@@ -1631,6 +1631,15 @@
           #endif
         #endif
 
+        // Disarm the VS-level timer for the same reason as stimecmp above.
+        #ifdef SSTC_SUPPORTED
+          li t0, -1
+          #if __riscv_xlen == 32
+            csrw vstimecmph, t0 // upper word first so the split write never arms the timer
+          #endif
+          csrw vstimecmp, t0
+        #endif
+
         // No pending virtual interrupts and no guest external interrupts enabled.
         // hedeleg and hideleg are saved and cleared by RVTEST_TRAP_PROLOG S.
         csrw hvip, zero

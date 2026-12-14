@@ -23,8 +23,6 @@ exclude_extensions:
   # (https://gitlab.com/qemu-project/qemu/-/issues/4611).
   - S_scsr-
   # qemu#4200, qemu#4201
-  - Ssstrict_Sm_CSR
-  - Ssstrict_Sm_IllegalInstr
   - Ssstrict_S_CSR
   - Ssstrict_S_IllegalInstr
   - Ssstrict_U_IllegalInstr

@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: EndianZalrsc
-source: https://docs.google.com/spreadsheets/d/1PtTkGAMFFWfY1mPLnSyZFYkNMGCV6DqEAxtEDrn74kA/edit?gid=1511292549#gid=1511292549
 coverpoints:
   - name: |-
       cp_endianness_lr

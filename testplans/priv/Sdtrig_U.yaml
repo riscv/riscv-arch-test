@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Sdtrig_U
-source: https://docs.google.com/spreadsheets/d/1jvJCSf9vdZ23PEaaYETLxfwZoyq_PzpyJzIB1OhdhcQ/edit?gid=1728421881#gid=1728421881
 description: |
   Tests run in U-mode with tdata1.u = 1, and the rows mirrored from Sdtrig_Sm read U-mode for M-mode. The trigger CSRs
   are accessed through T-SBI, so those accesses run in M-mode; cp_csr_access_trap_u instead accesses them directly

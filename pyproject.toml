@@ -7,11 +7,13 @@ dev = [ "pyright==1.1.414", "ruff==0.17.6" ]
 
 [tool.uv]
 exclude-newer = "7 days"
+# Take new UDB releases at once. Renovate also skips the release-age wait for UDB.
+exclude-newer-package = { riscv-udb = false }
 workspace.members = [ "framework", "generators/coverage", "generators/ctp", "generators/testgen" ]
 
 ###### RUFF CONFIG #####
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 120
 extend-exclude = [
   "docs/docs-resources",
@@ -36,7 +38,7 @@ keep_full_version = true
 
 ##### PYRIGHT CONFIG #####
 [tool.pyright]
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 typeCheckingMode = "standard"
 exclude = [
   "**/.*",

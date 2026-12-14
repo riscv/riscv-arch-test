@@ -166,8 +166,9 @@ exclude_extensions:
   - Smmpm_pmm10_sweep
   - Smnpm_S_bare_pmm00_sweep
   - Smnpm_S_bare_pmm10_sweep
-  # On a store/AMO page fault from ssamoswap.w, QEMU writes a transformed instruction to htinst, but SSAMOSWAP
-  # has no defined transformation, so it must be 0 (https://gitlab.com/qemu-project/qemu/-/work_items/4721).
+  # On a store/AMO page fault from SSPUSH, QEMU writes the untransformed SSPUSH to htinst, but SSPUSH has no
+  # defined transformation, so it must be 0. A pending patch fixes this:
+  # https://lore.kernel.org/qemu-devel/20261117132638.1452474-3-alvinga@andestech.com/
   # The pmm00 sweeps fail only on this; the pmm10 sweeps also fail on the SSPUSH/SSPOPCHK bug below.
   - Ssnpm_sv39_pmm00_sweep
   - Ssnpm_sv48_pmm00_sweep
@@ -236,6 +237,8 @@ exclude_extensions:
   #  10. SSAMOSWAP from M-mode with mstatus.MPRV=1, MPP=S raises a store/AMO access fault, and the xwr=010
   #     encoding is decoded with the current mode's SSE enable, so MPRV loads and U-mode accesses with
   #     senvcfg.SSE=0 page-fault on an SS page (Zicfiss_Sm; https://gitlab.com/qemu-project/qemu/-/work_items/4674)
+  #  11. a faulting SSPUSH writes the untransformed SSPUSH to htinst instead of 0 (Zicfiss_U, Zicfiss_S; pending
+  #     patch https://lore.kernel.org/qemu-devel/20261117132638.1452474-3-alvinga@andestech.com/)
   - Zicfiss_U
   - Zicfiss_S
   - Zicfiss_Sm

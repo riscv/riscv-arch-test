@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Sstc_H
-source: https://docs.google.com/spreadsheets/d/1DWBEoprndjQzLTXQTzPI8jW1HydtkYRR3tg58q59fdk/edit?gid=1537373133#gid=1537373133
 notes: |-
   The suite boots to HS-mode and writes menvcfg and mcounteren through T-SBI.
   An access that menvcfg.STCE or mcounteren.TM forbids raises illegal instruction; one that only henvcfg.STCE or hcounteren.TM forbids raises virtual instruction.

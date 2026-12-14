@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Ssnpm_Sm
 title: Ssnpm Coverpoints (M-mode with MPRV)
-source: https://docs.google.com/spreadsheets/d/15yJhyhBB5X9cq4SDQ-YCPzo2oPQnDBh5wEIZhi0-9Ps/edit?gid=645084995#gid=645084995
 notes: |
   Ssnpm provides pointer masking for U-mode via senvcfg.PMM.
   In this sheet , test plan is for the M-mode part of Ssnpm: M-mode accesses memory as U-mode via MPRV.

@@ -239,7 +239,7 @@ normative_rule_definitions:
       [
         "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hedelegh",
         "H_vscsr_cg/cp_illegalupper/hedelegh",
-        "H_vucsr_cg/cp_illegalupper/hedelegh",
+        "H_vucsr_cg/cp_csr_insufficient_priv",
         "Sm_H_mcsr_cg/cp_hcsr_access",
         "Sm_H_mcsr_cg/cp_hcsr_access_zero",
         "Sm_H_mcsr_cg/cp_hcsr_access_masked",
@@ -252,7 +252,7 @@ normative_rule_definitions:
       [
         "H_hscsr_cg/{cp_hcsr_access_masked, cp_hcsrwalk_masked}/henvcfgh",
         "H_vscsr_cg/cp_illegalupper/henvcfgh",
-        "H_vucsr_cg/cp_illegalupper/henvcfgh",
+        "H_vucsr_cg/cp_csr_insufficient_priv",
         "Sm_H_mcsr_cg/cp_hcsr_access",
         "Sm_H_mcsr_cg/cp_hcsr_access_zero",
         "Sm_H_mcsr_cg/cp_hcsr_access_masked",
@@ -265,7 +265,7 @@ normative_rule_definitions:
       [
         "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/htimedeltah",
         "H_vscsr_cg/cp_illegalupper/htimedeltah",
-        "H_vucsr_cg/cp_illegalupper/htimedeltah",
+        "H_vucsr_cg/cp_csr_insufficient_priv",
         "H_Zicntr_cg/{cp_delta_hs, cp_delta_vs, cp_delta_u, cp_delta_vu}",
       ]
 
@@ -276,6 +276,7 @@ normative_rule_definitions:
         "H_hscsr_cg/cp_hcsr_access",
         "H_hscsr_cg/cp_hcsr_access_zero/vsatp",
         "H_vscsr_cg/cp_hcsr_virtualinstructionfault",
+        "H_vucsr_cg/cp_csr_insufficient_priv",
         "H_vucsr_cg/cp_hcsr_virtualinstructionfault",
         "U_ucsr_cg/cp_csr_insufficient_priv",
       ]
@@ -496,12 +497,14 @@ normative_rule_definitions:
       [
         "H_vscsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vscsr_cg/cp_csr_insufficient_priv",
+        "H_vucsr_cg/cp_csr_insufficient_priv",
         "H_vucsr_cg/cp_hcsr_virtualinstructionfault",
       ]
 
   # For RV64, the addresses of all standard high-half CSRs are reserved (the hypervisor high-half CSRs)
   - names: [Zicsr_high_half_rv64_rsv]
-    coverpoint: ["H_vscsr_cg/cp_illegalupper", "H_vucsr_cg/cp_illegalupper"]
+    coverpoint:
+      ["H_vscsr_cg/cp_illegalupper", "H_vucsr_cg/cp_csr_insufficient_priv"]
 
   # H and S CSRs are inaccessible from U-mode
   - names: [H_vscsrs_acc_u]
@@ -515,6 +518,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "H_vscsr_cg/cp_hcsr_virtualinstructionfault",
+        "H_vucsr_cg/cp_csr_insufficient_priv",
         "H_vucsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vucsr_cg/cp_csr_write_denied",
         "Sm_H_tvm_cg/{cp_tvm_vs_atp, cp_tvm_vu_atp} (TVM = 1 changes nothing)",
@@ -524,6 +528,7 @@ normative_rule_definitions:
   - name: H_virtinst_vu_nonhigh_supervisor_allowedhs_tvm0
     coverpoint:
       [
+        "H_vucsr_cg/cp_csr_insufficient_priv",
         "H_vucsr_cg/cp_scsr_virtualinstructionfault",
         "Sm_H_tvm_cg/cp_tvm_vu_atp (TVM = 1 changes nothing)",
       ]
@@ -634,6 +639,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "H_vscsr_cg/cp_hcsr_virtualinstructionfault",
+        "H_vucsr_cg/cp_csr_insufficient_priv",
         "H_vucsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vucsr_cg/cp_csr_write_denied_high",
         "H_Zicntr_cg/cp_hcounteren_access_vs",

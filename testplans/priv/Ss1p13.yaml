@@ -6,8 +6,6 @@ coverpoints:
     description: On RV64, from S-mode, write sstatus.UXL = (0, 1, 2, 3) and read UXL back.  Not gated on Ss1p13, because UXL is a WARL field encoding UXLEN in Priv 1.12 too.
     expectation: UXL reads 2 when UXLEN is fixed at 64, and 1 or 2 (a legal UXLEN no larger than SXLEN) otherwise
     bins: "4"
-    rules:
-      - mstatus_uxl_legal_vals_smode
   - name: cp_scause
     goal: scause accepts sofware-check and hardware error
     description: Write scause = 18, 19, read back

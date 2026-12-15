@@ -161,6 +161,7 @@ normative_rule_definitions:
       [
         "Interrupts_cg/cp_priority_sip_tsbi (pairs with one VS-level member delegated by hideleg)",
         "Interrupts_Sm_cg/cp_priority_levels",
+        "Interrupts_cg/cp_priority_sip",
       ]
 
   # Each individual bit in register sip may be writable or may be read-only.
@@ -411,8 +412,9 @@ normative_rule_definitions:
   # stval’s setting for other traps.
   # ecall from S traps to M, so it does not show this; a delegated ecall from U is not recorded.
   # Interrupt entries record stval; cp_trigger leaves it nonzero before each interrupt.
+  # cp_trigger_tsbi_vs also leaves vstval nonzero before each interrupt that is delegated to VS-mode.
   - name: stval_op_other_traps
-    coverpoint: ["Interrupts_cg/cp_trigger"]
+    coverpoint: ["Interrupts_cg/{cp_trigger, cp_trigger_tsbi_vs}"]
 
   # stval is a WARL register that must be able to hold all valid virtual addresses
   # and the value 0. It need not be capable of holding all possible invalid
@@ -504,12 +506,23 @@ normative_rule_definitions:
         "Sm_V_cg/cp_vcsrrswc",
         "S_V_cg/cp_vcsrrswc",
         "H_V_cg/cp_vcsrrswc",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
 
   # The top two bits (csr[11:10]) indicate whether the register is read/write
   # (00,01, or 10) or read-only (11).
   - name: Zicsr_rw
-    coverpoint: ["S_scsr_cg/cp_csr_ro"]
+    coverpoint:
+      [
+        "S_scsr_cg/cp_csr_ro",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
+      ]
 
   # The next two bits (csr[9:8]) encode the lowest privilege level that can access
   # the CSR.
@@ -520,7 +533,12 @@ normative_rule_definitions:
   # illegal-instruction exceptions or, as described in &lt;&lt;sec:hcauses&gt;&gt;,
   # virtual-instruction exceptions.
   - name: Zicsr_illegal_mode
-    coverpoint: ["S_scsr_cg/cp_csr_insufficient_priv"]
+    coverpoint:
+      [
+        "S_scsr_cg/cp_csr_insufficient_priv",
+        "H_vscsr_cg/cp_csr_insufficient_priv",
+        "H_vucsr_cg/cp_csr_insufficient_priv",
+      ]
 
   # Attempts to write a read-only register raise illegal-instruction exceptions.
   - name: Zicsr_illegal_acc

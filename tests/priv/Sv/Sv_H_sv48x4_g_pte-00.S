@@ -173,7 +173,7 @@ Sv_H_gstage_cg_cp_hgatp_perm_invalid_exec:
   LA(x15, svh_page)
   srli x15, x15, 12
   slli x15, x15, 10
-  LI(x14, PTE_U | PTE_V)
+  LI(x14, PTE_V)
   or x15, x15, x14
   SREG x15, 0(x13)
   hfence.vvma

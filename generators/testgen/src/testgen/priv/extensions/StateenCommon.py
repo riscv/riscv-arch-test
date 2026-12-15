@@ -15,8 +15,8 @@ gate the state (mstateen0, hstateen0 or sstateen0) and in the modes the state is
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from testgen.asm.csr import clear_conditional_bits, csr_access_test, csr_walk_test, upper_half
-from testgen.asm.helpers import arch_block, comment_banner, gated, write_sigupd
+from testgen.asm.csr import clear_conditional_bits, csr_walk_test, upper_half
+from testgen.asm.helpers import arch_block, comment_banner, gated
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 
@@ -41,10 +41,15 @@ CSR_GUARDS = {
 # TODO: Walk and check these bits everywhere once Sail models Smaia/Ssaia, Smctr and Zcmt.
 # Where the DUT implements the extension, the walks and accesses neither write nor check the bit, so its
 # coverage reports missing. Without the extension, the bit is written and checked as read-only zero.
+# AIA: with Smstateen + AIA, mstateen0/hstateen0 bit 60 (CSRIND) controls
+# siselect/sireg/vsiselect/vsireg even without Sscsrind, so it is not required to be ROZ.
+# S-mode is required for those CSRs; without S, unimplemented-state ROZ applies.
+# TODO: UDB does not yet encode Smaia+S ⇒ Ssaia (riscv/riscv-unified-db#2900). Until it does,
+# configs with Smaia and S must list Ssaia so CSRIND is not walked as ROZ.
 STATEEN0_SAIL_GAP_BITS = [
     (1 << 2, "defined(ZCMT_SUPPORTED)"),  # JVT
     (1 << 54, "defined(SSCTR_SUPPORTED)"),  # CTR
-    (0b11 << 58, "defined(SSAIA_SUPPORTED)"),  # IMSIC, AIA
+    (0b111 << 58, "defined(SSAIA_SUPPORTED)"),  # IMSIC, AIA, CSRIND
 ]
 
 
@@ -193,32 +198,22 @@ def _mode_block(mode: str, base: str, body: list[str]) -> list[str]:
 def _csr_lines(test_data: TestData, cg: str, cp: str, csrs: tuple[str, ...], tag: str, *, readable: bool) -> list[str]:
     """Access each CSR with csrrw, csrrs and csrrc.
 
-    csr_access_test reads each CSR back for the signature, so it only works where the access does
-    not trap. Otherwise write the destination register of each access to the signature.
+    These tests check only that the stateen bits control access, so the trap signature is the
+    check. CSR values are not checked; the tests of the CSR's extension check them. Where the
+    accesses do not trap (`readable`), the CSR is saved and restored.
     """
     lines: list[str] = []
-    if readable:
-        for csr in csrs:
-            gap = sail_gap_bits(csr)
-            access = csr_access_test(
-                test_data, (csr, None), cg, cp, bin_prefix=f"{tag}_", maskedwrites=gap is not None, unchecked_bits=gap
-            )
-            lines += gated(access, CSR_GUARDS.get(csr))
-        return lines
-    rd, rs = test_data.int_regs.get_registers(2)
-    lines.append(f"LI(x{rs}, -1)")
+    rd, rs, save = test_data.int_regs.get_registers(3)
     for csr in csrs:
-        gap = sail_gap_bits(csr)
-        access = clear_conditional_bits(rs, rd, gap, "Do not write or check")
+        access = [f"LI(x{rs}, -1)", *clear_conditional_bits(rs, rd, sail_gap_bits(csr), "Do not write")]
+        if readable:
+            access.append(f"csrr x{save}, {csr}  # save {csr}")
         for op in ("csrrw", "csrrs", "csrrc"):
-            access += ["", test_data.add_testcase(f"{tag}_{csr}_{op}", cp, cg), f"{op} x{rd}, {csr}, x{rs}"]
-            if gap:
-                access.append(f"and x{rd}, x{rd}, x{rs}")
-            access.append(write_sigupd(rd, test_data))
-        if gap:
-            access.append(f"LI(x{rs}, -1)")
+            access += [test_data.add_testcase(f"{tag}_{csr}_{op}", cp, cg), f"{op} x{rd}, {csr}, x{rs}"]
+        if readable:
+            access.append(f"csrw {csr}, x{save}  # restore {csr}")
         lines += gated(access, CSR_GUARDS.get(csr))
-    test_data.int_regs.return_registers([rd, rs])
+    test_data.int_regs.return_registers([rd, rs, save])
     return lines
 
 

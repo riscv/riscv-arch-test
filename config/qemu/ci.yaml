@@ -28,8 +28,9 @@ exclude_extensions:
   # QEMU executes reserved Zalasr encodings, such as ld.aq with rs2 != x0, instead of raising illegal instruction
   # (https://gitlab.com/qemu-project/qemu/-/work_items/4201).
   - Ssstrict_S_IllegalInstr
-  # The same Zalasr bug. Without S-mode (the mu configs), U-mode cbo.inval also raises illegal instruction
-  # (https://gitlab.com/qemu-project/qemu/-/work_items/4596).
+  # The same Zalasr bug. sctrclr, which raises illegal instruction in U-mode, writes stval = 0
+  # (https://gitlab.com/qemu-project/qemu/-/work_items/4200). Without S-mode (the mu configs), U-mode cbo.inval also
+  # raises illegal instruction (https://gitlab.com/qemu-project/qemu/-/work_items/4596).
   - Ssstrict_U_IllegalInstr
   # amocas with rd=x0 corrupts subsequent branch on x0 (https://gitlab.com/qemu-project/qemu/-/work_items/3526)
   - Zacas

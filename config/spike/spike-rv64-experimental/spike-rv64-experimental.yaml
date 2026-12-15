@@ -12,7 +12,7 @@ implemented_extensions:
   - { name: U, version: "= 1.0.0" }
   - { name: Sv39, version: "= 1.0.0" }
   - { name: Svbare, version: "= 1.0.0" }
-  - { name: Zibi, version: "= 0.7" }
+  - { name: Zibi, version: "= 1.0.0" }
   - { name: Zvabd, version: "= 0.9" }
   - { name: Zve32x, version: "= 1.0" }
   - { name: Zve64x, version: "= 1.0" }

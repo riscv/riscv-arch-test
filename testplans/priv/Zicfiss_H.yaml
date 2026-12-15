@@ -59,14 +59,6 @@ coverpoints:
       VS-mode with henvcfg.SSE=0, and VU-mode with henvcfg.SSE=0 or senvcfg.SSE=0: virtual-instruction exception.  senvcfg.SSE reads 0 at V=1 while henvcfg.SSE=0, so VU-mode cannot be enabled by senvcfg.SSE alone.
       Otherwise the access is allowed and the swap completes.
     bins: priv_mode {VS, VU} x op {ssp CSR ops, SSAMOSWAP.W/D} x {menvcfg.SSE, senvcfg.SSE, henvcfg.SSE} {000, 100, 101, 110, 111}
-    rules:
-      - Zicfiss_ssp_csr
-      - Zicfiss_m_menvcfg_sse
-      - Zicfiss_vs_henvcfg_sse
-      - Zicfiss_vu_senvcfg_sse
-      - Zicfiss_sse_access
-      - henvcfg_sse_op
-      - senvcfg_sse_Zicfiss
   - name: cp_ss_enable_chain_cross
     goal: Verify which SSE bits each mode consults, for every SS instruction
     description: |-
@@ -77,10 +69,6 @@ coverpoints:
       VU-mode consults menvcfg.SSE, henvcfg.SSE and senvcfg.SSE.
       While active the instructions execute; while inactive the MOP-encoded ones are no-ops (SSRDP writes 0) and SSAMOSWAP traps as in cp_ssamoswap_sse_gating_vs/vu.
     bins: priv_mode {HS, VS, VU} x instr {SSPUSH x1/x5, C.SSPUSH x1, SSPOPCHK x1/x5, C.SSPOPCHK x5, SSRDP, SSAMOSWAP.W/D} x {menvcfg.SSE, senvcfg.SSE, henvcfg.SSE} {000, 100, 101, 110, 111}
-    rules:
-      - henvcfg_sse_op
-      - senvcfg_sse_Zicfiss
-      - menvcfg_sse_op_list
   - name: cp_envcfg_sse_rdonly0_virt
     goal: Verify that henvcfg.SSE=0 makes senvcfg.SSE read-only zero at V=1
     description: With menvcfg.SSE=1, and henvcfg.SSE=0 and then 1 as the positive control, VS-mode sets and clears senvcfg.SSE with csrrs and csrrc and reads senvcfg back after each.
@@ -89,8 +77,6 @@ coverpoints:
       henvcfg.SSE=1: senvcfg.SSE reads back what was written.
       Together with cp_senvcfg_sse_rdonly0_s (Zicfiss_S), cp_envcfg_sse_rdonly0_{senvcfg, henvcfg} (Zicfiss_Sm) and cp_henvcfg_sse_rdonly0_hs this closes the menvcfg -> henvcfg -> senvcfg chain.
     bins: henvcfg.SSE {0, 1} x csr_op {csrrs, csrrc} of senvcfg.SSE, from VS-mode
-    rules:
-      - henvcfg_sse_op
   - name: cp_henvcfg_sse_rdonly0_hs
     goal: Verify henvcfg.SSE reads back 0 from HS-mode whenever menvcfg.SSE is 0
     description: |-
@@ -106,8 +92,6 @@ coverpoints:
     description: HS-mode writes ssp and the guest reads it, then the guest writes ssp and HS-mode reads it, for VS-mode and for VU-mode.
     expectation: Each read returns the value the other mode wrote.  The hypervisor extension adds no VS copy of ssp.
     bins: priv_mode {HS, VS, VU} x op {csrr, csrw} of ssp
-    rules:
-      - Zicfiss_ssp_csr
   - name: cp_ss_page_enc_virt
     goal: Verify the VS-stage pte.xwr=010 encoding is an SS page only while menvcfg.SSE and henvcfg.SSE are both 1
     description: |-
@@ -118,12 +102,6 @@ coverpoints:
       SS page: the load reads the page, the store raises a store/AMO access fault (7) and the fetch an instruction access fault (1).
       senvcfg.SSE does not change the encoding.
     bins: priv_mode {VS, VU} x access {LW, LD, SW, JALR} x {menvcfg.SSE, henvcfg.SSE} {00, 10, 11}
-    rules:
-      - ssmp_henvcfg_sse
-      - ssmp_menvcfg_sse
-      - ssmp_ss_load
-      - ssmp_ss_page_access_fault
-      - ssmp_ss_implicit_access_fault
   - name: cp_ss_sse_change_no_fence
     goal: Verify that a change of henvcfg.SSE takes effect without an address-translation fence
     description: |-
@@ -131,8 +109,6 @@ coverpoints:
     expectation: |-
       The privileged specification states that changes to xSSE take effect immediately, with no SFENCE.VMA, HFENCE.GVMA or HFENCE.VVMA needed.  The second load raises a load page fault (13), because the encoding is now reserved, and the third reads the page again.
     bins: VS-mode x LW x henvcfg.SSE {1, 0}
-    rules:
-      - henvcfg_sse_op
   - name: |-
       cp_ss_instr_target_page
       cp_ss_instr_target_page_swap
@@ -144,10 +120,6 @@ coverpoints:
     expectation: |-
       As cp_ss_instr_target_page and cp_ss_page_ad_bits on the Zicfiss_U sheet, at the VS-stage: an SS page is accessed; a read-only page raises a store/AMO page fault (15); any other valid page a store/AMO access fault (7); the reserved encodings (non-leaf at the last level, xwr=110) page faults.  A=0, or D=0 for the writing instructions, either has hardware set the bit or raises a store/AMO page fault, by henvcfg.ADUE.
     bins: priv_mode {VS, VU} x instr {push/pop forms} x VS-stage pte.xwr {000..111}, and the SSAMOSWAP forms; likewise x {A, D} {00, 01, 10, 11}
-    rules:
-      - ssmp_ss_page_illegal_access
-      - ssmp_ss_read_only_page
-      - ss_fault_exception_code
   - name: |-
       cp_ss_page_perm_priority
       cp_ss_page_perm_priority_swap
@@ -160,9 +132,6 @@ coverpoints:
       The U and SUM checks are performed normally: a VU-mode access to a supervisor page, and a VS-mode access to a user page while vsstatus.SUM=0, raise the page fault of the access type (15 for SS instructions and stores, 13 for loads).  A VS-mode access to a user page with vsstatus.SUM=1 follows the shadow stack rules.
       vsstatus.MXR has no effect: an SS page is readable by every load, and an SS instruction needs no read permission.
     bins: priv_mode {VS, VU} x access {SS instructions, LW, SW} x pte.U {own, flipped} x vsstatus.SUM {0,1} x vsstatus.MXR {0,1}
-    rules:
-      - ssmp_ss_load
-      - ssmp_ss_page_access_fault
   - name: |-
       cp_ss_g_stage
       cp_ss_g_stage_swap
@@ -176,32 +145,17 @@ coverpoints:
       Only the read-write user G-stage leaf is accessed.  Every other leaf, xwr=010 included, raises a store/AMO guest-page fault (23), even for the pops, which only read.  The trap reports the guest virtual address in stval, GVA=1, htval the guest physical address >> 2 (or 0 where allowed), and htinst 0.
       The table-read fault is also a store/AMO guest-page fault, with htinst 0 or the pseudoinstruction for an implicit VS-stage table read.
     bins: priv_mode {VS, VU} x instr {push/pop forms, SSAMOSWAP.W/D} x G-stage leaf {rw, r, x, rw without U, invalid, xwr=010}; and x fault {explicit, VS-stage table read}
-    rules:
-      - active_g_stage_pte
-      - ss_fault_exception_code
-      - H_guest_page_fault_xtval
-      - htval_trapval
-      - hstatus_gva_op
-      - H_trap_xtinst_zero_ok
-      - H_trap_xtinst_guestpage
   - name: cp_ss_g_stage_page_enc
     goal: Verify pte.xwr=010 stays reserved in the G-stage for every access type and SSE setting
     description: |-
       A VS-stage read-write-execute page lies over a G-stage leaf with xwr=010.  Execute LW, LD (RV64), SW and a fetch (JALR) to it from VS-mode and VU-mode, with henvcfg.SSE=1 and with henvcfg.SSE=0.  The SS instructions on that leaf are in cp_ss_g_stage.
     expectation: The G-stage encoding is reserved whatever menvcfg.SSE and henvcfg.SSE are, so each access raises the guest-page fault of its type -- load (21), store/AMO (23) and instruction (20).
     bins: priv_mode {VS, VU} x access {LW, LD, SW, JALR} x henvcfg.SSE {0, 1}
-    rules:
-      - active_g_stage_pte
-      - H_vm_gstagetrans
-      - H_guest_page_fault_xtval
   - name: cp_ss_vsatp_bare
     goal: Verify SS instructions raise a store/AMO access fault while vsatp.MODE is Bare
     description: With vsatp.MODE=Bare, and hgatp translating and then Bare, execute every SS memory instruction from VS-mode and VU-mode, with ssp and the swap address at the shadow stack page's guest physical address.
     expectation: Store/AMO access fault (7), with no guest-page fault; ssp and rd unchanged.
     bins: priv_mode {VS, VU} x instr {SSPUSH x1/x5, C.SSPUSH x1, SSPOPCHK x1/x5, C.SSPOPCHK x5, SSAMOSWAP.W/D} x hgatp.MODE {Bare, Sv39x4/Sv32x4}
-    rules:
-      - satp_mode_bare
-      - ss_fault_exception_code
   - name: |-
       cp_ss_non_idempotent_virt
       cp_ss_non_idempotent_virt_swap
@@ -216,10 +170,6 @@ coverpoints:
       The final memory type is the VS-stage PBMT if nonzero, else the G-stage PBMT if nonzero, else the PMA.  Where it is IO the memory is non-idempotent and the instruction raises a store/AMO access fault (7); NC and PMA memory is accessed.  In particular a VS-stage NC page over a G-stage IO page is idempotent.
       henvcfg.PBMTE=0: a nonzero VS-stage PBMT is reserved, a store/AMO page fault (15).  menvcfg.PBMTE=0: a nonzero G-stage PBMT is reserved too, a store/AMO guest-page fault (23).
     bins: VS-mode x {push/pop forms} x VS-stage PBMT {PMA, NC, IO} x G-stage PBMT {PMA, NC, IO}, SSAMOSWAP on the non-NC results, VU-mode pushes, and SSPUSH x1 x {menvcfg.PBMTE, henvcfg.PBMTE} {11, 10, 00}
-    rules:
-      - ssmp_ss_idempotent_memory
-      - Svpbmt_hgatp_stage_override_rule
-      - Svpbmt_vsatp_stage_override_rule
   - name: |-
       cp_ss_hlv_hsv_load
       cp_ss_hlv_hsv_store
@@ -236,14 +186,6 @@ coverpoints:
       henvcfg.SSE=0: the encoding is reserved at the VS-stage, so HLV and HLVX raise load page faults (13) and HSV a store/AMO page fault (15).
       From U-mode with hstatus.HU=1 the accesses are VU-level, as from HS-mode with SPVP=0.  With hstatus.HU=0 they raise illegal-instruction exceptions; V=0, so the exception is not a virtual-instruction one.
     bins: priv_mode {HS} x {HLV, HLVX, HSV forms} x hstatus.SPVP {0,1} x henvcfg.SSE {0,1}; U-mode x forms x hstatus.HU=1 x henvcfg.SSE {0,1}; U-mode x forms x hstatus.HU=0
-    rules:
-      - hlsv_op
-      - hlsv_u_op
-      - hlsv_priv
-      - hlsv_illegalinst
-      - ssmp_ss_load
-      - ssmp_ss_page_access_fault
-      - ssmp_henvcfg_sse
   - name: |-
       cp_sspopchk_mismatch_virt
       cp_sspopchk_mismatch_vs
@@ -252,10 +194,6 @@ coverpoints:
     expectation: |-
       A software-check exception (18): in HS-mode with hedeleg[18]=0, where stval holds the shadow stack fault code (3); in VS-mode with hedeleg[18]=1, where vscause=18 and vstval holds the code, or 0, by REPORT_CAUSE_IN_VSTVAL_ON_SHADOW_STACK_SOFTWARE_CHECK.  ssp is unchanged.
     bins: priv_mode {VS, VU} x {SSPOPCHK x1/x5, C.SSPOPCHK x5} x hedeleg[18] {0, 1}, and vscause x vstval when delegated
-    rules:
-      - sspop_exception
-      - mtval_swchk_list
-      - hedeleg_op
   - name: |-
       cp_ss_fault_delegation
       cp_ss_fault_delegation_vs
@@ -263,8 +201,5 @@ coverpoints:
     description: From VS-mode and VU-mode, execute the push forms against a read-only page and a read-write page, with hedeleg[15] and hedeleg[7] clear and then set.
     expectation: The read-only page raises a store/AMO page fault (15) and the read-write page a store/AMO access fault (7), taken in HS-mode or, when delegated, in VS-mode with the same vscause.
     bins: priv_mode {VS, VU} x push forms x page {read-only, read-write} x hedeleg[15,7] {00, 11}, and vscause {7, 15} when delegated
-    rules:
-      - ss_fault_exception_code
-      - hedeleg_op
   - goal: "Software-check delegation through medeleg[18] and hedeleg[18], swept across HS, VS and VU, is a trap-delegation property: Exceptions_H cp_hedeleg_software_check (medeleg[18] = 1) and Exceptions_HSm cp_software_check_to_m (medeleg = 0) cover it with the other exception causes, and Exceptions_Sm cp_medeleg_msu_softwarecheck covers medeleg[18] from M, S and U."
     description: Be sure software check extension is delegated appropriately with hedeleg as well as medeleg.

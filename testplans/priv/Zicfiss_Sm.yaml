@@ -54,11 +54,6 @@ coverpoints:
       (d) vsatp.MODE=Bare below M: store/AMO access fault (7).
       Faults are taken in M-mode; rd and memory are unchanged.
     bins: priv_mode {M} x instr {SSAMOSWAP.W, SSAMOSWAP.D} x case {MPP=S on the SS page, MPP=S with henvcfg.SSE=0, MPP=S over a read-only G-stage leaf, MPP=S with vsatp Bare, MPP=U on a user SS page}
-    rules:
-      - mstatus_mprv_hypervisor
-      - ssmp_henvcfg_sse
-      - active_g_stage_pte
-      - satp_mode_bare
   - name: |-
       cp_menvcfg_sse_gating
       cp_menvcfg_sse_ss_page

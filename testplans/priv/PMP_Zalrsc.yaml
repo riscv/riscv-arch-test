@@ -11,11 +11,3 @@ coverpoints:
     description: Six legal XWR with L=1, one entry each. lr then sc at the start of the region. When R=0 the lr faults, so the sc runs without a reservation.
     expectation: "lr: load access fault (mcause = 5) when R=0. sc: store/AMO access fault (mcause = 7) when W=0, with or without a reservation; otherwise the sc stores."
     bins: 6 XWR × 2 instructions = 12 (24 on RV64)
-    rules:
-      - pmp_load_fault
-      - pmp_store_fault
-      - sc_retire_permission
-      - mcause_exccode_ld_ldrsv
-      - mcause_exccode_st_sc_amo
-      - pmp_cfg_permissions
-      - pmp_l_bit_m_mode_enforcement

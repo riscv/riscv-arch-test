@@ -4,13 +4,9 @@
 
 ci_enabled: true
 
-# black-parrot @ 18bad897. Paths are under
-#   https://github.com/black-parrot/black-parrot/blob/18bad897633ffd57394746cfc31496e26d20ff0a/
+# black-parrot @ e6846d70. Paths are under
+#   https://github.com/black-parrot/black-parrot/blob/e6846d701e899fec0bfa47fef2e9fc20aa40125c/
 exclude_extensions:
-  # mcycle and minstret keep only 48 bits (https://github.com/black-parrot/black-parrot/issues/1383):
-  # 17a2c059 widened their types, but writes still go through the 48-bit compress_mcounter_s,
-  # bp_common/src/include/bp_common_rv64_csr_defines.svh#L1000-L1001
-  - Sm_mcsr_cntr
   # xRET clears mstatus.MPRV as in privileged ISA 1.12 (bp_be/src/v/bp_be_calculator/bp_be_csr.sv#L805),
   # but the other CSRs are 1.11 (no menvcfg, mconfigptr or mseccfg). Sail cannot model this mix, and
   # with 1.11 it keeps MPRV.
@@ -22,10 +18,12 @@ exclude_extensions:
   # reported as a canonical one: bp_be/src/include/bp_be_defines.svh#L137
   # (https://github.com/black-parrot/black-parrot/pull/1355)
   - Sv_sv39_canonical
-  # Test limitation, not the core: these tests set up a page-table entry for the access-fault address
-  # with LA, which cannot reach it from the code at 0x8000_0000, so they do not assemble. BlackParrot
-  # has no address within reach where loads and stores fault: the host I/O region at physical address
-  # bit 33 faults only for fetches, by design (https://github.com/black-parrot/black-parrot/issues/1364).
+  # Test limitation, not the core: these tests map a gigapage to RVMODEL_ACCESS_FAULT_ADDRESS
+  # (0xFFFF_FFC0_0000_0000), and PTE_SETUP_RV64 shifts its bits 63:56 into bits 61:54 of the leaf PTE,
+  # which are reserved without Svpbmt. BlackParrot raises a page fault for any nonzero reserved bit
+  # (bp_be/src/v/bp_be_calculator/bp_be_ptw.sv#L95), while Sail with privileged ISA 1.11 does not check
+  # them and expects the access fault for the PPN beyond the 40-bit physical address. With the address
+  # masked to 56 bits in the PTE, these tests pass.
   - Sv_ExceptionsSm_sv39_exceptions
   - Sv_ExceptionsZaamoSm_sv39_exceptions
   - Sv_ExceptionsZaamo_sv39_exceptions

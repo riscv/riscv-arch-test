@@ -1395,7 +1395,7 @@
       // menvcfg.STCE could otherwise see STI pending before it writes stimecmp itself.
       // M-mode can write stimecmp whatever menvcfg.STCE is.
       #ifdef SSTC_SUPPORTED
-        li t0, -1
+        LI(t0, -1)
         #if __riscv_xlen == 32
           csrw stimecmph, t0 // upper word first so the split write never arms the timer
         #endif
@@ -1620,6 +1620,15 @@
           #if __riscv_xlen == 32
             csrw htimedeltah, zero
           #endif
+        #endif
+
+        // Disarm the VS-level timer for the same reason as stimecmp above.
+        #ifdef SSTC_SUPPORTED
+          LI(t0, -1)
+          #if __riscv_xlen == 32
+            csrw vstimecmph, t0 // upper word first so the split write never arms the timer
+          #endif
+          csrw vstimecmp, t0
         #endif
 
         // No pending virtual interrupts and no guest external interrupts enabled.

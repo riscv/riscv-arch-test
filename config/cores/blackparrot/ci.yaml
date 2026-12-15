@@ -18,18 +18,6 @@ exclude_extensions:
   # reported as a canonical one: bp_be/src/include/bp_be_defines.svh#L137
   # (https://github.com/black-parrot/black-parrot/pull/1355)
   - Sv_sv39_canonical
-  # Test limitation, not the core: these tests map a gigapage to RVMODEL_ACCESS_FAULT_ADDRESS
-  # (0xFFFF_FFC0_0000_0000), and PTE_SETUP_RV64 shifts its bits 63:56 into bits 61:54 of the leaf PTE,
-  # which are reserved without Svpbmt. BlackParrot raises a page fault for any nonzero reserved bit
-  # (bp_be/src/v/bp_be_calculator/bp_be_ptw.sv#L95), while Sail with privileged ISA 1.11 does not check
-  # them and expects the access fault for the PPN beyond the 40-bit physical address. With the address
-  # masked to 56 bits in the PTE, these tests pass.
-  - Sv_ExceptionsSm_sv39_exceptions
-  - Sv_ExceptionsZaamoSm_sv39_exceptions
-  - Sv_ExceptionsZaamo_sv39_exceptions
-  - Sv_ExceptionsZalrscSm_sv39_exceptions
-  - Sv_ExceptionsZalrsc_sv39_exceptions
-  - Sv_Exceptions_sv39_exceptions
   # csrrs and csrrc of mip write back the read value, which ORs in the external SEI, so they set the
   # software SEIP bit. Only the software bit may participate in the read-modify-write:
   # bp_be/src/v/bp_be_calculator/bp_be_csr.sv#L846 and bp_be_pipe_sys.sv#L160-L165

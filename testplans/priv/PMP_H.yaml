@@ -89,18 +89,11 @@ coverpoints:
     status: Not tested
     notes: |-
       An lr.w to a denied address raises an access fault and takes no reservation, and an sc.w without a reservation fails without writing memory. Whether such an sc.w still raises a store/AMO access fault is not specified, so it is not tested.
-    rules:
-      - pmp_store_fault
-      - sc_reservation_invalidate
   - goal: Delegation of a PMP access fault from VS-mode or VU-mode to HS-mode (medeleg) and VS-mode (hedeleg)
     status: Tested in ExceptionsH
     notes: |-
       Delegation depends only on the exception code, not on whether PMP or a PMA raised the access fault. PMP_H delegates nothing. ExceptionsH cp_hedeleg_instr_access_fault, cp_hedeleg_load_access_fault and cp_hedeleg_store_access_fault delegate access faults at RVMODEL_ACCESS_FAULT_ADDRESS from VS-mode and VU-mode across medeleg and hedeleg.
-    rules:
-      - pmp_access_fault_exception
   - goal: PMP on the page tables of Sv48x4 and Sv57x4
     status: Not tested
     notes: |-
       The framework allocates only the root and two lower tables per stage (rvtest_hlvl0/1, rvtest_vlvl0/1), so the two-stage scenarios run with Sv39x4 (RV64) and Sv32x4 (RV32) only.
-    rules:
-      - pmp_check_pagetable_access

@@ -3,11 +3,16 @@
 #
 # Includes:
 #   - riscv-gnu-toolchain  (GCC 15 / Binutils 2.44, built from source, statically linked)
-#   - mise                 (tool manager; installs uv/Python and Ruby automatically)
+#   - mise                 (tool manager; installs uv/Python automatically)
 #   - sail-riscv           (RISC-V reference model)
 #
 # Usage:
 #   docker build -t riscv-act4 .
+#   # If the toolchain step fails with "cannot allocate memory" (common with Docker Desktop's default memory),
+#   # limit parallel jobs:
+#   docker build --build-arg BUILD_JOBS=2 -t riscv-act4 .
+#   # Or skip the build and use the prebuilt image, mounting your clone:
+#   docker run -it --rm -v .:/act4 ghcr.io/riscv/act4-build:latest
 #   # Create work directory for outputs first, otherwise it will not be owned by the current user
 #   mkdir work
 #   # Start container if the user is typical 1000:1000
@@ -21,17 +26,19 @@
 # Global ARGs - declared before any FROM so they are overridable across all stages.
 # Each stage that uses them must redeclare them with a bare ARG (no default) to bring them into scope.
 ARG RISCV_TOOLCHAIN_PREFIX=/opt/riscv
-ARG SAIL_VERSION=0.16
+ARG SAIL_VERSION=0.17.1
 ARG RISCV_TOOLCHAIN_VERSION=2026.10.29
 
 # Stage 1: build riscv-gnu-toolchain
 #
 # LDFLAGS=-static ensures no shared-lib dependencies survive into the final image.
-FROM ubuntu:26.04@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c AS toolchain-builder
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS toolchain-builder
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG RISCV_TOOLCHAIN_PREFIX
 ARG RISCV_TOOLCHAIN_VERSION
+# Parallel jobs for the toolchain build. Defaults to every CPU, lower it if the build runs out of memory.
+ARG BUILD_JOBS
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
   autoconf \
@@ -87,27 +94,25 @@ RUN git clone --depth 1 --branch "${RISCV_TOOLCHAIN_VERSION}" https://github.com
   --disable-shared" \
   BINUTILS_TARGET_FLAGS_EXTRA="--disable-gprof --disable-gprofng" \
   LDFLAGS="-static -static-libgcc -static-libstdc++" \
-  make -j"$(nproc)" \
+  make -j"${BUILD_JOBS:-$(nproc)}" \
   && rm -rf /tmp/riscv-gnu-toolchain
 
-# Stage 2: install mise, then use it to install uv (Python) and Ruby, and pre-install the riscv-unified-db Bundler gem,
-# and pre-download all Python dependencies via uv sync.
+# Stage 2: install mise, then use it to install uv (Python) and pre-download all Python dependencies via uv sync.
 #
 # mise reads .mise.toml from the repo to pin exact tool versions.
-# We pre-warm both the gem cache and the uv virtualenv here so the first `make` inside the container doesn't need
-# network access for Ruby or Python deps.
+# We pre-warm the uv virtualenv here so the first `make` inside the container doesn't need network access for Python
+# deps.
 #
 # HOME=/home/shared is used so all caches (mise, uv, udb, etc.) land in a single directory that is copied to the final
 # image.
-FROM ubuntu:26.04@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c AS mise-fetcher
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS mise-fetcher
 
 ARG DEBIAN_FRONTEND=noninteractive
 
-# mise needs curl + ca-certificates to download tools, build-essential is needed for installation of Ruby gems.
+# mise needs curl + ca-certificates to download tools.
 RUN apt-get update && apt-get install -y --no-install-recommends \
   ca-certificates \
   curl \
-  build-essential \
   && rm -rf /var/lib/apt/lists/*
 
 ENV MISE_YES=1 \
@@ -119,13 +124,11 @@ RUN mkdir -p /home/shared
 # Install mise itself into ~/.local/bin
 RUN curl -fsSL https://mise.jdx.dev/install.sh | sh
 
-# mise and bundler need .mise.toml and the Gemfile(s); uv needs .python-version / pyproject.toml / uv.lock.
+# mise needs .mise.toml; uv needs .python-version / pyproject.toml / uv.lock.
 COPY \
   .mise.toml \
   .python-version pyproject.toml uv.lock README.md \
   /act4/
-# Must be at `deps.bundler.dir` from .mise.toml, otherwise `mise deps` silently skips installing the gems
-COPY framework/src/act/data/Gemfile framework/src/act/data/Gemfile.lock /act4/framework/src/act/data/
 # Copy files of other workspace members
 COPY framework/pyproject.toml /act4/framework/pyproject.toml
 COPY framework/src/act/__init__.py /act4/framework/src/act/__init__.py
@@ -134,8 +137,7 @@ COPY generators/coverage/src/covergroupgen/__init__.py /act4/generators/coverage
 COPY generators/testgen/pyproject.toml /act4/generators/testgen/pyproject.toml
 COPY generators/testgen/src/testgen/__init__.py /act4/generators/testgen/src/testgen/__init__.py
 
-# Install uv and Ruby at the versions pinned in .mise.toml
-# Pre-install the riscv-unified-db gem into the mise-managed Ruby's gem dir so `bundle install` is a no-op at runtime.
+# Install uv at the version pinned in .mise.toml
 # Pre-download all Python dependencies so `uv sync` is a no-op at runtime.
 RUN cd /act4 \
   && mise install \
@@ -145,7 +147,7 @@ RUN cd /act4 \
 RUN chmod -R 777 /act4 /home/shared
 
 # Stage 3: final runtime image
-FROM ubuntu:26.04@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c AS act4-build
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS act4-build
 
 LABEL description="RISC-V Architectural Certification Tests (ACT4) build env"
 LABEL org.opencontainers.image.source="https://github.com/riscv/riscv-arch-test"

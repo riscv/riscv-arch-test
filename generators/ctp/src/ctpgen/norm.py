@@ -119,8 +119,8 @@ def coverpoint_refs(mapping: str) -> list[tuple[str, str]]:
 
 # Rule text is AsciiDoc that can contain tables, so the rule tables use another cell separator.
 _SEPARATOR = "¦"
-# The PDF cannot split a table cell across pages, so link to rule text that is taller than this
-# number of lines or table rows, such as big tables. A table row is about two lines tall.
+# The PDF cannot split a table cell across pages, so it shows rule text that is taller than this
+# number of lines or table rows, such as big tables, in an appendix. A table row is about two lines tall.
 _MAX_TEXT_HEIGHT = 40
 _DIAGRAM_HEIGHT = 10
 _COLS_RE = re.compile(r'cols="([^"]*)"')
@@ -154,17 +154,55 @@ def _height(text: str) -> int:
     return height
 
 
-def _rule_text(names: list[str], rules: dict[str, Rule]) -> str:
-    """The rules of a norm YAML entry, for an AsciiDoc table cell. Cross references in them link to the ISA manual."""
+def _long_id(name: str) -> str:
+    return f"ctp-long-{name}"
+
+
+def _rule_text(names: list[str], rules: dict[str, Rule], long: dict[str, None]) -> str:
+    """The rules of a norm YAML entry, for an AsciiDoc table cell. Cross references in them link to the ISA manual.
+
+    The PDF cannot split a table cell across pages, so in the PDF the cell links to the text of a long rule
+    in the Long Normative Rules appendix. Add the names of the long rules to long.
+    """
     lines = [f":external-xrefs-url: {SPEC_URL}", ""]
     for name in (n for n in names if n in rules):
         lines += [f"*{name}:*", ""] if len(names) > 1 else []
-        text = rules[name].text
-        if _height(text) > _MAX_TEXT_HEIGHT:
-            text = f"<<norm:{name},See this rule in the ISA manual.>>"
         # A tag on a figure without a diagram has no text.
-        lines += [text or "See the ISA manual.", ""]
+        text = rules[name].text or "See the ISA manual."
+        if _height(text) > _MAX_TEXT_HEIGHT:
+            long[name] = None
+            # Unset the attribute for the link, so that it stays in the CTP.
+            lines += [
+                "ifdef::backend-pdf[]",
+                ":external-xrefs-url!:",
+                "",
+                f"See <<{_long_id(name)},{name}>> in <<{_LONG_RULES_ID}>>.",
+                "",
+                f":external-xrefs-url: {SPEC_URL}",
+                "",
+                "endif::[]",
+                "ifndef::backend-pdf[]",
+                text,
+                "endif::[]",
+                "",
+            ]
+        else:
+            lines += [text, ""]
     return "\n".join(lines)
+
+
+_LONG_RULES_ID = "ctp-long-rules"
+
+
+def long_rules_appendix(long: dict[str, None], rules: dict[str, Rule]) -> str:
+    """In the PDF, an appendix with the text of the rules that are too long for a table cell."""
+    lines = ["ifdef::backend-pdf[]", "[appendix]", f"[[{_LONG_RULES_ID}]]", "== Long Normative Rules", ""]
+    lines += ["These normative rules are too long for a table cell in the PDF. The tables link to them here.", ""]
+    lines += [f":external-xrefs-url: {SPEC_URL}", ""]
+    for name in sorted(long):
+        lines += [f"[[{_long_id(name)}]]", f"=== {name}", "", f"{_rule_name(name, rules)} in the ISA manual:", ""]
+        lines += [rules[name].text, ""]
+    return "\n".join([*lines, "endif::[]"]) + "\n"
 
 
 def _rule_name(name: str, rules: dict[str, Rule]) -> str:
@@ -172,13 +210,14 @@ def _rule_name(name: str, rules: dict[str, Rule]) -> str:
     return f"link:{SPEC_URL}#{quote('norm:' + name, safe='')}[{name}]" if name in rules else name
 
 
-def norm_table(norm: NormFile, rules: dict[str, Rule], source: Path, has_params: bool) -> str:
+def norm_table(norm: NormFile, rules: dict[str, Rule], source: Path, has_params: bool, long: dict[str, None]) -> str:
     suite = norm.suite
     rows = []
     for entry in norm.entries:
         names = adoc.cell(", ".join(_rule_name(n, rules) for n in entry.names), _SEPARATOR)
         coverpoints = adoc.cell(", ".join(entry.coverpoints), _SEPARATOR)
-        rows.append(f"{_SEPARATOR}{names}\na{_SEPARATOR}{_rule_text(entry.names, rules)}\n{_SEPARATOR}{coverpoints}")
+        text = _rule_text(entry.names, rules, long)
+        rows.append(f"{_SEPARATOR}{names}\na{_SEPARATOR}{text}\n{_SEPARATOR}{coverpoints}")
     anchor, title = f"t-{suite}-normative-rules", f"{suite} Normative Rules"
     if rows:
         # The table delimiter must be longer than the delimiters of the tables in the rule text.
@@ -208,10 +247,12 @@ def unmapped_report(rules: dict[str, Rule], norm_files: list[NormFile]) -> str:
 
 
 def write_tables(root: Path, rules: dict[str, Rule], norm_files: list[NormFile], out_dir: Path) -> None:
-    """Write <suite>_norm_rules.adoc for each coverpoints/norm file, and unmapped-norm-rules.txt."""
+    """Write <suite>_norm_rules.adoc for each coverpoints/norm file, long_norm_rules.adoc and unmapped-norm-rules.txt."""
     out_dir.mkdir(parents=True, exist_ok=True)
+    long: dict[str, None] = {}
     for nf in norm_files:
         has_params = (root / f"coverpoints/param/{nf.suite}.yaml").exists()
-        table = norm_table(nf, rules, nf.path.relative_to(root), has_params)
+        table = norm_table(nf, rules, nf.path.relative_to(root), has_params, long)
         (out_dir / f"{nf.suite}_norm_rules.adoc").write_text(table, encoding="utf-8")
+    (out_dir / "long_norm_rules.adoc").write_text(long_rules_appendix(long, rules), encoding="utf-8")
     (out_dir / "unmapped-norm-rules.txt").write_text(unmapped_report(rules, norm_files), encoding="utf-8")

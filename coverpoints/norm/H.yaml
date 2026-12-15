@@ -8,7 +8,13 @@ normative_rule_definitions:
   # guest.
   - name: hstatus_sz_acc_op
     coverpoint:
-      ["H_hscsr_cg/{cp_hcsr_access_masked, cp_hcsrwalk_masked}/hstatus"]
+      [
+        "H_hscsr_cg/{cp_hcsr_access_masked, cp_hcsrwalk_masked}/hstatus",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
+      ]
   # Register hedeleg is a 64-bit read/write register, formatted as shown in
   # &lt;&lt;norm:hedeleg_img&gt;&gt;.
   - name: hedeleg_sz_acc
@@ -16,6 +22,10 @@ normative_rule_definitions:
       [
         "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hedeleg",
         "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hedelegh",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
   # Each bit of hedeleg shall be either writable or read-only zero.
   - name: hedeleg_acc
@@ -32,7 +42,14 @@ normative_rule_definitions:
   # Register hideleg is an HSXLEN-bit read/write register, formatted as shown in
   # &lt;&lt;norm:hideleg_img&gt;&gt;.
   - name: hideleg_sz_acc
-    coverpoint: ["H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hideleg"]
+    coverpoint:
+      [
+        "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hideleg",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
+      ]
   # Among bits 15:0 of hideleg, bits 10, 6, and 2 (corresponding to the standard VS-level
   # interrupts) are writable, and bits 12, 9, 5, and 1 (corresponding to the standard
   # S-level interrupts) are read-only zeros.
@@ -44,7 +61,14 @@ normative_rule_definitions:
   # indicate virtual interrupts intended for VS-mode. Bits of hvip that are not writable
   # are read-only zeros.
   - name: hvip_sz_op
-    coverpoint: ["H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hvip"]
+    coverpoint:
+      [
+        "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hvip",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
+      ]
   # The standard portion (bits 15:0) of hvip is formatted as shown in . Bits VSEIP, VSTIP,
   # and VSSIP of hvip are writable. Setting VSEIP=1 in hvip asserts a VS-level external
   # interrupt; setting VSTIP asserts a VS-level timer interrupt; and setting VSSIP asserts
@@ -60,6 +84,10 @@ normative_rule_definitions:
       [
         "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hip",
         "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hie",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
   - name: hip_img
     coverpoint: ["H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hip"]
@@ -81,12 +109,26 @@ normative_rule_definitions:
   # &lt;&lt;hgeipreg&gt;&gt;, that indicates pending guest external interrupts for this
   # hart.
   - name: hgeip_sz_acc_op
-    coverpoint: ["H_hscsr_cg/cp_hcsr_access_ro"]
+    coverpoint:
+      [
+        "H_hscsr_cg/cp_hcsr_access_ro",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
+      ]
   # The hgeie register is an HSXLEN-bit read/write register, formatted as shown in
   # &lt;&lt;norm:hgeie_img&gt;&gt;, that contains enable bits for the guest external
   # interrupts at this hart.
   - name: hgeie_sz_acc_op
-    coverpoint: ["H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hgeie"]
+    coverpoint:
+      [
+        "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hgeie",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
+      ]
   - name: hgeie_img
     coverpoint: ["H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hgeie"]
   # The number of bits implemented in hgeip and hgeie for guest external interrupts is
@@ -107,12 +149,23 @@ normative_rule_definitions:
       [
         "H_hscsr_cg/{cp_hcsr_access_masked, cp_hcsrwalk_masked}/henvcfg",
         "H_hscsr_cg/{cp_hcsr_access_masked, cp_hcsrwalk_masked}/henvcfgh",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
   # The counter-enable register hcounteren is a 32-bit register that controls the
   # availability of the hardware performance monitoring counters to the guest virtual
   # machine.
   - name: hcounteren_sz
-    coverpoint: ["H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hcounteren"]
+    coverpoint:
+      [
+        "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hcounteren",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
+      ]
   # hcounteren must be implemented. However, any of the bits may be read-only zero,
   # indicating reads to the corresponding counter will cause an exception when V=1. Hence,
   # they are effectively WARL fields.
@@ -160,6 +213,10 @@ normative_rule_definitions:
       [
         "H_hscsr_cg/cp_hcsr_access_zero/hgatp",
         "H_hscsr_cg/{cp_atpwalk1, cp_atpwalk0}/hgatp",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
   # When HSXLEN=32, the only other valid setting for MODE is Sv32x4, which is a
   # modification of the usual Sv32 paged virtual-memory scheme, extended to support 34-bit
@@ -183,6 +240,10 @@ normative_rule_definitions:
         "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/hedelegh",
         "H_vscsr_cg/cp_illegalupper/hedelegh",
         "H_vucsr_cg/cp_csr_insufficient_priv",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
   # When XLEN=32, henvcfgh is a 32-bit read/write register that aliases bits 63:32 of
   # henvcfg. Register henvcfgh does not exist when XLEN=64.
@@ -192,6 +253,10 @@ normative_rule_definitions:
         "H_hscsr_cg/{cp_hcsr_access_masked, cp_hcsrwalk_masked}/henvcfgh",
         "H_vscsr_cg/cp_illegalupper/henvcfgh",
         "H_vucsr_cg/cp_csr_insufficient_priv",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
   # When XLEN=32, htimedeltah is a 32-bit read/write register that aliases bits 63:32 of
   # htimedelta. Register htimedeltah does not exist when XLEN=64.
@@ -223,6 +288,10 @@ normative_rule_definitions:
       [
         "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/vsstatus",
         "H_vscsr_cg/cp_replica/sstatus",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
   # The vsip and vsie registers are VSXLEN-bit read/write registers that are VS-mode’s
   # versions of supervisor CSRs sip and sie, formatted as shown in and respectively. When
@@ -237,6 +306,10 @@ normative_rule_definitions:
         "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/vsie",
         "H_vscsr_cg/cp_replica/sip",
         "H_vscsr_cg/cp_replica/sie",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
   - name: vsip_img
     coverpoint: ["H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/vsip"]
@@ -262,6 +335,10 @@ normative_rule_definitions:
       [
         "H_hscsr_cg/{cp_hcsr_access, cp_hcsrwalk}/vsscratch",
         "H_vscsr_cg/cp_replica/sscratch",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
   # The vsepc register is a VSXLEN-bit read/write register that is VS-mode’s version of
   # supervisor register sepc, formatted as shown in . When V=1, vsepc substitutes for the
@@ -274,6 +351,10 @@ normative_rule_definitions:
         "H_hscsr_cg/{cp_vsepc_vaddr_walk1, cp_vsepc_vaddr_walk0, cp_vsepc_vaddr_pc, cp_vsepc_vaddr_scratch}",
         "H_vscsr_cg/cp_replica/sepc",
         "Sm_H_mcsr_cg/{cp_vsepc_ialign32_read, cp_vsepc_ialign32_vs_read, cp_vsepc_ialign32_sret}",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
   # vsepc is a WARL register that must be able to hold the same set of values that sepc
   # can hold.
@@ -292,6 +373,10 @@ normative_rule_definitions:
         "H_hscsr_cg/cp_hcsr_access/vstval",
         "H_hscsr_cg/{cp_vstval_vaddr_walk1, cp_vstval_vaddr_walk0, cp_vstval_vaddr_pc, cp_vstval_vaddr_scratch}",
         "H_vscsr_cg/cp_replica/stval",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
   # vstval is a WARL register that must be able to hold the same set of values that stval
   # can hold.
@@ -314,6 +399,10 @@ normative_rule_definitions:
         "H_hscsr_cg/cp_hcsr_access_zero/vsatp",
         "H_hscsr_cg/{cp_atpwalk1, cp_atpwalk0}/vsatp",
         "H_vscsr_cg/cp_replica/satp",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
   # The ASID field in the vsatp register has the same number of implemented bits as that
   # of the satp register, i.e., it is ASIDLEN bits wide.
@@ -361,6 +450,14 @@ normative_rule_definitions:
         "H_vscause_cg/cp_vscause_write_exception",
         "H_vscause_cg/cp_vscause_write_interrupt",
         "H_vscsr_cg/cp_replica",
+        "H_hscsr_cg/cp_hcsr_access",
+        "H_hscsr_cg/cp_hcsr_access_zero",
+        "H_hscsr_cg/cp_hcsr_access_masked",
+        "H_hscsr_cg/cp_hcsr_access_ro",
+        "Sm_H_mcsr_cg/cp_hcsr_access",
+        "Sm_H_mcsr_cg/cp_hcsr_access_zero",
+        "Sm_H_mcsr_cg/cp_hcsr_access_masked",
+        "Sm_H_mcsr_cg/cp_hcsr_access_ro",
       ]
   # vscause is a WLRL register that must be able to hold the same set of values that
   # scause can hold.
@@ -392,8 +489,15 @@ normative_rule_definitions:
     coverpoint: ["H_vscsr_cg/cp_nonreplica"]
 
   # HS and VS CSRs raise virtual instruction from VS-mode
-  - names: [H_csrs_hs_not_vs, H_vscsrs_acc_vs, H_cause_virtual_instruction]
+  - names: [H_csrs_hs_not_vs, H_cause_virtual_instruction]
     coverpoint: ["H_vscsr_cg/cp_hcsr_virtualinstructionfault"]
+  - name: H_vscsrs_acc_vs
+    coverpoint:
+      [
+        "H_vscsr_cg/cp_hcsr_virtualinstructionfault",
+        "H_vscsr_cg/cp_csr_insufficient_priv",
+        "H_vucsr_cg/cp_csr_insufficient_priv",
+      ]
 
   # For RV64, the addresses of all standard high-half CSRs are reserved (the hypervisor high-half CSRs)
   - names: [Zicsr_high_half_rv64_rsv]

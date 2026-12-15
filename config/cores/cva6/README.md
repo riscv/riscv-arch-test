@@ -43,13 +43,14 @@ make fpga_linux_cv32a6 EXCLUDE_EXTENSIONS="$EXCL"
 make fpga_linux_cv64a6 EXCLUDE_EXTENSIONS="$EXCL"
 ```
 
-The install script clones CVA6, applies the submodule patches listed in CVA6's
-`flows/repo_config/dependencies.yml`, builds the Verilator and Spike versions CVA6's own CI uses
-(the testharness links Spike's libraries), verilates one testharness per configuration under
-`<install-dir>/cva6/work-ver-<config>/` with the command of CVA6's `verilator-testharness-comp`
-recipe, and installs the shared `run-cva6.sh` runner. The runner needs `riscv64-unknown-elf-nm` on
-`PATH`. The two exports do what `.github/scripts/setup-cva6.sh` does
-in CI. The excluded extensions and their reasons are listed in `ci.yaml`.
+The install script clones CVA6 and builds with CVA6's own flow: it creates a Python environment
+for `cook.py` (needs `uv`), applies CVA6's submodule patches with `./cook.py git-dependencies`, builds
+Verilator and Spike with CVA6's install scripts, and verilates one testharness per configuration with
+`./cook.py verilator-testharness-comp`, into
+`<install-dir>/cva6/build/<config>/elab/sim_rtl_verilator_testharness/`. Updating CVA6 is a matter of
+changing the pinned commit. The runner needs `riscv64-unknown-elf-nm` on `PATH`. The two exports do
+what `.github/scripts/setup-cva6.sh` does in CI. The excluded extensions and their reasons are listed
+in `ci.yaml`.
 
 The Verilator testharness has no external interrupt source: the GPIO slot is an error slave and
 the PLIC's UART, SPI and Ethernet sources are disabled. The configs therefore set
@@ -65,4 +66,6 @@ less than 2.5 GB per CPU run the ELFs with fewer jobs (`./run_tests.py -j N`). F
 ```
 
 With `DEBUG=True`, the runner also writes `work/<config>/logs/<test>.trace.log` (RVFI trace
-decoded with `spike-dasm`) and `<test>.fst` (waveform).
+decoded with `spike-dasm`). The testharness is built without waveform support, which simulates
+faster. For an FST waveform next to each trace (`<test>.fst`), build with
+`CVA6_TRACE_MODE=compact .github/scripts/install-cva6.sh <install-dir>`.

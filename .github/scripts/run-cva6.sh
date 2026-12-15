@@ -6,7 +6,8 @@
 #        CVA6_SNAPSHOT install-cva6.sh install directory (default: ~/repos/cva6-builds)
 #        CROSS         toolchain prefix (default: riscv64-unknown-elf)
 #
-# --trace FILE writes a spike-dasm instruction trace to FILE and an FST waveform next to it.
+# --trace FILE writes a spike-dasm instruction trace to FILE, and an FST waveform next to it
+# when the testharness was built with CVA6_TRACE_MODE=compact.
 set -uo pipefail
 
 SELF="run-cva6.sh"
@@ -74,7 +75,7 @@ esac
   exit 2
 }
 
-SIM="$SNAPSHOT/cva6/work-ver-$TARGET/Variane_testharness"
+SIM="$SNAPSHOT/cva6/build/$TARGET/elab/sim_rtl_verilator_testharness/Variane_testharness"
 [ -x "$SIM" ] || {
   echo "$SELF: no simulator for $TARGET at $SIM (build it with .github/scripts/install-cva6.sh)" >&2
   exit 2
@@ -97,12 +98,13 @@ rm -rf "$WORK"
 mkdir -p "$WORK" || exit 2
 
 args=("$ELF_ABS" "+tohost_addr=$TOHOST" "+elf_file=$ELF_ABS")
-FST=""
 if [ -n "$TRACE" ]; then
   mkdir -p "$(dirname "$TRACE")"
   TRACE="$(readlink -f "$TRACE")"
-  FST="${TRACE%.trace.log}.fst"
-  args=(-f "$FST" "${args[@]}")
+  # The recipe records the trace mode of the build next to the simulator.
+  if grep -q 'trace_mode: compact' "$(dirname "$SIM")/cook_manifest.yml"; then
+    args=(-f "${TRACE%.trace.log}.fst" "${args[@]}")
+  fi
 fi
 
 simout="$(cd "$WORK" && timeout --foreground -k 5 "$TIMEOUT" "$SIM" "${args[@]}" 2>&1)"
@@ -111,7 +113,7 @@ printf '%s\n' "$simout"
 
 if [ -n "$TRACE" ]; then
   if [ -f "$WORK/trace_rvfi_hart_00.dasm" ]; then
-    "$SNAPSHOT/spike/bin/spike-dasm" --isa="$SPIKE_ISA" <"$WORK/trace_rvfi_hart_00.dasm" >"$TRACE"
+    "$SNAPSHOT/cva6/tools/spike/bin/spike-dasm" --isa="$SPIKE_ISA" <"$WORK/trace_rvfi_hart_00.dasm" >"$TRACE"
   else
     echo "$SELF: no trace_rvfi_hart_00.dasm, so no instruction trace in $TRACE" >&2
   fi

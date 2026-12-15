@@ -26,9 +26,17 @@ big-endian configuration is available.
 
 include::{testplansdir}/priv/Sv_Sm.adoc[]
 
-===== Sv_Zicbo VirtMem + CBOM/CBOZ
+===== Sv_Zicbom VirtMem + CBOM
 
-include::{testplansdir}/priv/Sv_Zicbo.adoc[]
+include::{testplansdir}/priv/Sv_Zicbom.adoc[]
+
+===== Sv_Zicboz VirtMem + CBOZ
+
+include::{testplansdir}/priv/Sv_Zicboz.adoc[]
+
+===== Sv_Zicbop VirtMem + CBOP
+
+include::{testplansdir}/priv/Sv_Zicbop.adoc[]
 
 ===== Sv_Exceptions Virtual Memory Exceptions
 

@@ -18,9 +18,6 @@ AGENTS.local.md
 # virtualenv
 .venv
 
-# Bundler
-.bundle/
-
 # Linter and type checker caches
 .mypy_cache/
 .ruff_cache/
@@ -45,6 +42,4 @@ tests/priv/**/*.S
 
 # docs
 docs/crd/build
-coverpoints/norm/norm-rules.json
-coverpoints/norm/yaml/new
-coverpoints/norm/yaml/chapters
+docs/ctp/build

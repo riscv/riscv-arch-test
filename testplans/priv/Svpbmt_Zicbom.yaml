@@ -9,9 +9,6 @@ coverpoints:
     bins: |-
       cbo_flush x leaf_PTE_pbmt_s_d {NC, IO} x PBMTE_set x PageType_d {sv39_kilo} x mode {S-mode}
       = 2 bins on RV64 (RV64 only); writeback and invalidate cases hit the same bins
-    id: Svpbmt_cacheable_aliasing_fence_flush_fence_required
-    rules:
-      - Svpbmt_cacheable_aliasing_fence_flush_fence_required
   - name: cp_cbo_flush_pbmt_u
     goal: Verify cbo.flush through a PBMT = NC or IO alias writes back a dirty block and removes a clean copy of a block cached through a cacheable mapping, from U-mode
     description: "U-mode, PTE.U=1, va_alias with PBMT = NC, then IO. Writeback: sd through va_data (PBMT = 0); fence iorw, iorw; cbo.flush through va_alias; fence iorw, iorw; ld through va_alias. Invalidate: ld through va_data; fence iorw, iorw; cbo.flush through va_alias; fence iorw, iorw; sd through va_alias; fence iorw, iorw; cbo.flush through va_alias; fence iorw, iorw; ld through va_data."
@@ -19,6 +16,3 @@ coverpoints:
     bins: |-
       cbo_flush x leaf_PTE_pbmt_u_d {NC, IO} x PBMTE_set x PageType_d {sv39_kilo} x mode {U-mode}
       = 2 bins on RV64 (RV64 only); writeback and invalidate cases hit the same bins
-    id: Svpbmt_cacheable_aliasing_fence_flush_fence_required
-    rules:
-      - Svpbmt_cacheable_aliasing_fence_flush_fence_required

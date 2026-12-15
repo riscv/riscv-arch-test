@@ -9,9 +9,6 @@ coverpoints:
     bins: |-
       cbo_zero x leaf_PTE_pbmt_s_d {NC, IO} x PBMTE_set x PageType_d {sv39_kilo} x mode {S-mode}
       = 2 bins on RV64 (RV64 only)
-    id: cbo-zero_op
-    rules:
-      - cbo-zero_op
   - name: cp_cbo_zero_pbmt_u
     goal: Verify cbo.zero zeroes a block of a PBMT = NC or IO page, and that a load or store right after it takes effect, from U-mode
     description: "U-mode: fill the block and the doublewords on either side of it through va_data (PTE.U=1) and load a neighbor; cbo.zero the block; ld from the block in the next instruction; read the block and both neighbors. Then cbo.zero the block again, sd to it in the next instruction, and ld it back."
@@ -19,6 +16,3 @@ coverpoints:
     bins: |-
       cbo_zero x leaf_PTE_pbmt_u_d {NC, IO} x PBMTE_set x PageType_d {sv39_kilo} x mode {U-mode}
       = 2 bins on RV64 (RV64 only)
-    id: cbo-zero_op
-    rules:
-      - cbo-zero_op

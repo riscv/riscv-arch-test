@@ -195,8 +195,6 @@ jobs:
               const dependencyFiles = new Set([
                 "pyproject.toml",
                 "uv.lock",
-                "Gemfile",
-                "Gemfile.lock",
                 "package.json",
                 "package-lock.json",
                 "requirements.txt",

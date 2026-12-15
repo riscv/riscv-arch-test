@@ -13,7 +13,7 @@ The basic coverpoints are defined in <<t-unprivileged-coverpoints>>. Modified co
 |Modified Coverpoint|Bins|Definition
 |cp_frm_{2, 3, 4}|6|Rounding modes for instructions with 2/3/4 arguments
 |cr_fs1_edges_frm|26 * 6|Cross product of fs1 edges and rounding modes
-|cp_csr_fflags_{n, v, vn, von, voun, vdoun}|2-10|Set / preserve fflags bits
+|cp_csr_fflags_{n, on, v, vd, vdon, vdoun, vn, von, voun, vun}|2-10|Set / preserve fflags bits
 |cp_memval_fp_single|26|Single-precision edge values loaded by fp memory load instructions
 |cp_memval_fp_double|26|Double-precision edge values loaded by fp memory load instructions
 |cp_memval_fp_half|26|Half-precision edge values loaded by fp memory load instructions
@@ -36,7 +36,7 @@ include::norm/F_norm_rules.adoc[]
 
 These test additional CSRs that exist when floating-point is supported.
 Although these tests, like most privileged tests, are generated from
-a spreadsheet and manual coverpoints rather than a CSV, they do not assume
+a YAML testplan and handwritten coverpoints rather than a CSV, they do not assume
 any privileged capabilities, including the existence of machine mode. Hence
 they are compatible with RVI20 and simple cores that lack privileged modes.
 

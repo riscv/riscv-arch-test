@@ -44,14 +44,7 @@ include::{testplansdir}/Zicntr.adoc[]
 
 include::norm/Zicntr_norm_rules.adoc[]
 
-TODO: add normative rule for TIME_CSR_IMPLEMENTED UDB parameter
-referencing the following text from the priv spec:
-
-----
-emulate this
-functionality on behalf of less-privileged modes in M-mode software.
-----
-This rule is checked by the time bin of the cp_cntr coverpoint.
+The TIME_CSR_IMPLEMENTED parameter is checked by the time bin of the cp_cntr coverpoint.
 
 
 [[t-Zicntr-coverpoint-definition]]
@@ -90,7 +83,7 @@ See https://github.com/riscv/riscv-isa-manual/issues/2558[RISC-V ISA Manual Issu
 
 [NOTE]
 ====
-MCOUNTENABLE_EN, SCOUNTENABLE_EN and HCOUNTENABLE_EN are exercised by the Sm_Zicntr, S_Zicntr, U_Zicntr and H_Zicntr `cp_mcounteren_access_*`, `cp_scounteren_access_*` and `cp_hcounteren_access_*` coverpoints (<<t-S-coverpoints>>). COUNTINHIBIT_EN is exercised by the Sm `cp_inhibit_*` coverpoints (<<t-Sm-coverpoints>>).
+MCOUNTENABLE_EN, SCOUNTENABLE_EN and HCOUNTENABLE_EN are exercised by the Sm_Zicntr, S_Zicntr, U_Zicntr and H_Zicntr `cp_mcounteren_access_*`, `cp_scounteren_access_*` and `cp_hcounteren_access_*` coverpoints (<<t-Sm-coverpoints>>, <<t-S-coverpoints>>, <<t-U-coverpoints>>, and <<t-H_Zicntr-coverpoints>>). COUNTINHIBIT_EN is exercised by the Sm `cp_inhibit_*` coverpoints (<<t-Sm-coverpoints>>).
 ====
 
 ==== ext:m[] Integer Multiplication and Division

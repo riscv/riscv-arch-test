@@ -1,7 +1,7 @@
 
 === Compressed Instructions
 
-Compressed-instruction behavior that traps (reserved encodings, illegal instructions, misaligned and faulting loads and stores) is covered by the Exceptions_Zc (<<t-Exceptions_Zc-coverpoints>>) and Ssstrict_S (<<t-Ssstrict_S-coverpoints>>) test plans. <<t-Exceptions-normative-rules>> summarizes the normative rules for compressed-instruction exceptions.
+Compressed-instruction behavior that traps (reserved encodings, illegal instructions, misaligned and faulting loads and stores) is covered by the Exceptions_Zc (<<t-Exceptions_Zc-coverpoints>>) and Ssstrict_S (<<t-Ssstrict_S-coverpoints>>) testplans. <<t-Exceptions-normative-rules>> summarizes the normative rules for compressed-instruction exceptions.
 
 ==== ext:zca[] Integer Compressed Instructions
 
@@ -90,7 +90,7 @@ include::norm/Zcmp_norm_rules.adoc[]
 
 ==== ext:zce[] Enhanced Instruction Compression
 
-Zce has no tests of its own.  It is tested by Zca, Zcb, Zcmp, and Zcmt, and by Zcf on RV32 with F.
+Zce has no tests of its own.  Its Zca, Zcb, and (on RV32 with F) Zcf parts are tested by those suites.  Zcmp and Zcmt are not tested yet.
 
 ==== ext:zclsd[] Compressed Load/Store Pair Instructions
 

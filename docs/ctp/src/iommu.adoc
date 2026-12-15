@@ -1,11 +1,8 @@
 
 === I/O Memory Management Unit (IOMMU)
 
-This section describes IOMMU extension test plans.
+This section describes IOMMU extension testplans.
 
 ==== IOMMU I/O Memory Management Unit
 
 Not tested yet.
-
-TODO: This text is here to prevent Asciidoctor from rendering strangely after an empty table.
-Delete it when table is populated.

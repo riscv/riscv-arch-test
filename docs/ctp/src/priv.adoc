@@ -2,9 +2,9 @@
 [appendix]
 == Privileged Test Plan
 
-Privileged https://drive.google.com/drive/folders/11hTR2Yl48kOMODxhwrSsC-eXYtM_rJJE?usp=share_link[test plan spreadsheets] are available.  They need to be edited into a more standardized format. Each test plan spreadsheet contains multiple columns for the applicable configurations.  For example, Sm applies to any configuration with machine mode, S applies to any configuration with supervisor mode, and the Sm_F tests within Sm apply to any configuration that also has floating-point.
+Privileged testplans are YAML files in `testplans/priv/`, which are converted into the tables in this appendix.  Suite suffixes give the applicable configurations.  For example, Sm applies to any configuration with machine mode, S applies to any configuration with supervisor mode, and the Sm_F tests within Sm apply to any configuration that also has floating-point.
 
-The privileged test plan starts with the Exceptions, Interrupts, and Endian suites, which apply to every privilege mode.
+The privileged testplan starts with the Exceptions, Interrupts, and Endian suites, which apply to every privilege mode.
 The other chapters follow the chapter order of the Privileged ISA Manual, with an added User-Level ISA chapter for the U suite, followed by the debug extensions.
 Each of these categories has multiple coverage files with suffixes indicating the circumstances to which they apply.
 For example, <<t-Interrupts_Sm-coverpoints,Interrupts_Sm>> applies to any configuration with Zicsr and M-mode, and <<t-Interrupts-coverpoints,Interrupts>> applies to any configuration with Zicsr and S-mode.

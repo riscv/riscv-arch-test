@@ -67,7 +67,7 @@ Zks has no tests of its own.  It is tested by Zbkb, Zbkc, Zbkx, Zksed, and Zksh.
 
 ===== ext:zk[] Standard Scalar Cryptography
 
-Zk has no tests of its own.  It is tested by Zkn, Zkr, and Zkt.
+Zk has no tests of its own.  Its Zkn and Zkr parts are tested by those suites.  Zkt is out of scope (<<t-untested>>).
 
 ==== ext:zkt[] Data-Independent Execution Latency
 
@@ -82,7 +82,6 @@ include::norm/Zkt_norm_rules.adoc[]
 ===== ext:zvkb[] Vector Cryptography Bit Manipulation
 
 There are several Zvk* vector cryptography extensions.
-Each SEW has its own suite.
 
 include::{testplansdir}/Zvkb.adoc[]
 
@@ -106,7 +105,7 @@ include::norm/Zvkned_norm_rules.adoc[]
 
 ===== ext:zvknha[] and ext:zvknhb[] Vector NIST SHA-2 Hashing
 
-Both Zvknha32 and Zvknhb64 are defined.
+Zvknha uses SEW=32.  Zvknhb uses SEW=32 and SEW=64.
 
 <<t-Zvknha-coverpoints>> and <<t-Zvknhb-coverpoints>> list the vector hashing instructions for Zvknha and Zvknhb respectively.
 
@@ -117,7 +116,7 @@ include::norm/Zvknh_norm_rules.adoc[]
 
 ===== ext:zvksed[] Vector ShangMi SM4 Block Cipher
 
-Only Zvksed32 is defined.
+Only SEW=32 is defined.
 
 include::{testplansdir}/Zvksed.adoc[]
 
@@ -125,7 +124,7 @@ include::norm/Zvksed_norm_rules.adoc[]
 
 ===== ext:zvksh[] Vector ShangMi SM3 Hashing
 
-Only Zvksh32 is defined.
+Only SEW=32 is defined.
 
 include::{testplansdir}/Zvksh.adoc[]
 
@@ -133,7 +132,7 @@ include::norm/Zvksh_norm_rules.adoc[]
 
 ===== ext:zvkn[] Vector NIST Algorithm Suite
 
-Zvkn has no tests of its own.  It is tested by Zvkned, Zvknhb, Zvkb, and Zvkt.
+Zvkn has no tests of its own.  Its Zvkned, Zvknhb, and Zvkb parts are tested by those suites.  Zvkt is out of scope (<<t-untested>>).
 
 ===== ext:zvknc[] Vector NIST Algorithm Suite with Carry-Less Multiplication
 
@@ -145,7 +144,7 @@ Zvkng has no tests of its own.  It is tested by Zvkn and Zvkg.
 
 ===== ext:zvks[] Vector ShangMi Algorithm Suite
 
-Zvks has no tests of its own.  It is tested by Zvksed, Zvksh, Zvkb, and Zvkt.
+Zvks has no tests of its own.  Its Zvksed, Zvksh, and Zvkb parts are tested by those suites.  Zvkt is out of scope (<<t-untested>>).
 
 ===== ext:zvksc[] Vector ShangMi Algorithm Suite with Carry-Less Multiplication
 
@@ -157,4 +156,4 @@ Zvksg has no tests of its own.  It is tested by Zvks and Zvkg.
 
 ===== ext:zvkt[] Vector Data-Independent Execution Latency
 
-Not tested yet.
+Zvkt is out of scope for certification and is not tested (<<t-untested>>).

@@ -77,10 +77,12 @@ include::norm/Svvptc_norm_rules.adoc[]
 
 ==== ext:svrsw60t59b[] PTE Reserved-for-Software Bits 60-59
 
-Not tested yet.
+There is no Svrsw60t59b suite yet.  The G-stage reserved bits are tested by the cp_hgatp_perm coverpoint of <<t-Sv_H-coverpoints,Sv_H>>.  Bits 60:59 in leaf PTEs are not tested yet.
 
 include::norm/Svrsw60t59b_norm_rules.adoc[]
 
 ==== ext:svukte[] User/Kernel Translation Enable
+
+The Svukte testplan is planned.  There are no Svukte tests yet.
 
 include::{testplansdir}/priv/Svukte.adoc[]

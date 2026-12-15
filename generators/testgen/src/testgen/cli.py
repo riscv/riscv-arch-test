@@ -106,6 +106,9 @@ def generate_all_tests(
                 continue
             # A test group (Sm_mcsr_walk, I-add) selects the suite named before its first _ or -.
             ext = re.split(r"[_-]", entry, maxsplit=1)[0]
+            # E tests are generated from the I testplan.
+            if ext == "E":
+                ext = "I"
             # An extension can have both an unprivileged testplan and a privileged generator (e.g. Exceptions).
             if ext in available_unpriv_extensions and ext not in unpriv_ext_list:
                 unpriv_ext_list.append(ext)

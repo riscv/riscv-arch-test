@@ -26,6 +26,7 @@ from testgen.priv.extensions.InterruptsCommon import (
     generate_cp_trigger_vsti_sstc,
     generate_cp_wfi,
     generate_cp_wfi_timeout,
+    generate_cp_wfi_vsti,
     guard_symbol,
     hideleg_vs_target,
     int_coverpoint,
@@ -127,9 +128,31 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
         for mode in [0, 1]:
             for sie in [0, 1]:
                 for mie in [0, 1]:
+                    # In VS-mode and VU-mode, the SIE bit of the mode that does not take a VS-level interrupt must
+                    # have no effect. This "other" bit is vsstatus.SIE when hideleg = 0, and mstatus.SIE when
+                    # hideleg = 1. With H, the VS-level bits of mideleg are read-only one, so mideleg has no effect
+                    # on these interrupts. Thus the mideleg loop also sets the other bit, and no cases are added:
+                    # the bit has its usual value when mideleg = all 1s, and the opposite value when mideleg = 0.
+                    other = None
+                    default_other = sie if hideleg else 0
+                    if priv in ("VS", "VU") and int_type in vs_ints:
+                        other = default_other if mideleg == -1 else 1 - default_other
+                    mstatus_sie = other if hideleg and other is not None else sie
                     modecmd = "csrs" if mode == 1 else "csrc"
-                    siecmd = "csrs" if sie == 1 else "csrc"
+                    siecmd = "csrs" if mstatus_sie == 1 else "csrc"
                     miecmd = "csrs" if mie == 1 else "csrc"
+                    vs_sie = [] if hideleg or other is None else [f"LI(x{tmp_reg}, 0x22) # SIE, SPIE"]
+                    vs_sie_open = vs_sie + (
+                        [f"{'csrs' if other else 'csrc'} vsstatus, x{tmp_reg} # vsstatus.SIE = {other}"]
+                        if vs_sie
+                        else []
+                    )
+                    vs_sie_close = vs_sie + ([f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = SPIE = 0"] if vs_sie else [])
+                    # Cases with the usual value of the other bit use cp. Cases with the opposite value use
+                    # cp_trigger_tsbi_other_sie (hideleg = 0) or cp_trigger_tsbi_vs_other_sie (hideleg = 1).
+                    other_cp = "cp_trigger_tsbi_vs_other_sie" if hideleg else "cp_trigger_tsbi_other_sie"
+                    case_cp = cp if other is None or other == default_other else other_cp
+                    other_name = "" if other is None else f"_other_sie_{other}"
                     # mtvec.MODE, or vstvec.MODE (set and gated by hideleg_vs_target) for a case delegated to VS-mode
                     vs_open, vs_close = hideleg_vs_target(hideleg, int_type, mode, sie, tmp_reg)
                     mtvec_open = [] if hideleg else [f"#ifdef UDB_MTVEC_MODES_{mode}"]
@@ -140,6 +163,7 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
                     case = [
                         *mtvec_open,
                         *vs_open,
+                        *vs_sie_open,
                         *(gated(write_mideleg, s_gate) if mideleg == 0 else write_mideleg),
                         *mtvec_write,
                         # The trap handler clears the taken interrupt's xIE bit, so re-enable before every case
@@ -148,14 +172,15 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
                         f"LI(x{tmp_reg}, 0x88) # MIE, MPIE",
                         f"{miecmd} mstatus, x{tmp_reg} # mstatus.MIE = {mie}",
                         f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
-                        f"{siecmd} mstatus, x{tmp_reg} # mstatus.SIE = {sie}",
+                        f"{siecmd} mstatus, x{tmp_reg} # mstatus.SIE = {mstatus_sie}",
                         # Set xtval nonzero, so the trap handler's xtval == 0 check shows that the interrupt wrote it.
                         # The T-SBI ecall into S or U writes mtval = 0 again. It does not change stval.
                         f"auipc x{tmp_reg}, 0 # nonzero valid address",
                         f"csrw mtval, x{tmp_reg} # mtval = nonzero",
                         *gated([f"csrw stval, x{tmp_reg} # stval = nonzero"], s_gate),
-                        # Likewise the second trap value and xtinst. The ecall zeroes mtval2 and mtinst but
-                        # not htval and htinst. xtinst gets a transformed load, lw x1, 0(x0).
+                        # Also make the second trap value, xtinst and hstatus.GVA nonzero. The T-SBI ecall sets mtval2
+                        # and mtinst to zero again. It does not change htval, htinst or hstatus.GVA. xtinst gets a
+                        # transformed load, lw x1, 0(x0).
                         *gated(
                             [
                                 f"csrw mtval2, x{tmp_reg} # mtval2 = nonzero",
@@ -163,13 +188,16 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
                                 f"LI(x{tmp_reg}, 0x2083) # transformed lw x1, 0(x0)",
                                 f"csrw mtinst, x{tmp_reg} # mtinst = nonzero",
                                 f"csrw htinst, x{tmp_reg} # htinst = nonzero",
+                                f"LI(x{tmp_reg}, HSTATUS_GVA)",
+                                f"csrs hstatus, x{tmp_reg} # hstatus.GVA = 1",
                             ],
                             unless_required(test_data, "H_SUPPORTED"),
                         ),
                         test_data.add_testcase(
                             f"priv_{priv}_{int_type}_mideleg_{delegstr}_mode_{mode}_sie_{sie}_mie_{mie}"
-                            + ("_hideleg" if hideleg else ""),
-                            cp,
+                            + ("_hideleg" if hideleg else "")
+                            + other_name,
+                            case_cp,
                             COVERGROUP,
                         ),
                         *mode_enter(suite, priv),
@@ -177,6 +205,7 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
                         f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait for interrupt to fire",
                         f"RVTEST_CLR_{macro}_INT_{flavor(priv)} # Clear the interrupt if the handler hasn't done so",
                         *mode_exit(suite, priv),
+                        *vs_sie_close,
                         *vs_close,
                         *mtvec_close,
                     ]
@@ -313,7 +342,8 @@ _VS_INT_GENERATORS = [_generate_cp_trigger_sm_vs, _generate_cp_priority_mie_sm_v
 
 # One generator per test mode and section, each requiring the extensions and parameters its section needs, so no
 # test file is compiled away entirely on a target without them.  cp_wfi waits for the machine timer, so it needs
-# MTI_INTR_IMPL; cp_priority_mideleg delegates S-level interrupts, so it needs S; the VS-level interrupts need H.
+# MTI_INTR_IMPL; cp_priority_mideleg delegates S-level interrupts, so it needs S; the VS-level interrupts need H;
+# cp_wfi_vsti and cp_trigger_vsti_sstc need H and Sstc.
 
 
 @add_priv_test_generator("Interrupts", required_extensions=["Sm"], extra_defines=["#define BOOT_TO_MMODE"])
@@ -350,8 +380,8 @@ def make_interrupts_sm_m_sstc(test_data: TestData) -> list[TestChunk]:
 
 @add_priv_test_generator("Interrupts", required_extensions=["Sm", "H", "Sstc"], extra_defines=["#define BOOT_TO_MMODE"])
 def make_interrupts_sm_m_vsti_sstc(test_data: TestData) -> list[TestChunk]:
-    """Interrupts_Sm vstimecmp test that runs in M-mode."""
-    return emit_interrupts(test_data, SUITE, "M", [generate_cp_trigger_vsti_sstc])
+    """Interrupts_Sm VS-level timer WFI and vstimecmp tests that run in M-mode."""
+    return emit_interrupts(test_data, SUITE, "M", [generate_cp_wfi_vsti, generate_cp_trigger_vsti_sstc])
 
 
 @add_priv_test_generator("Interrupts", required_extensions=["Sm", "S"], extra_defines=["#define BOOT_TO_MMODE"])

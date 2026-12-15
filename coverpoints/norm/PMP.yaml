@@ -491,18 +491,6 @@ normative_rule_definitions:
         "PMP_Sm_cg/cp_cfg_A_tor_all12",
         "PMP_Sm_cg/cp_cfg_A_tor_all13",
         "PMP_Sm_cg/cp_cfg_A_tor_all14",
-        "PMP_F_cg/{cp_cfg_R_tor, cp_cfg_W_tor}",
-        "PMP_HSvZicbo_cg/cp_pmp_tor",
-        "PMP_S_cg/{cp_cfg_R_tor, cp_cfg_W_tor, cp_cfg_X_tor, cp_mprv_tor_jalr, cp_mprv_tor_lw, cp_mprv_tor_sw}",
-        "PMP_Sm_cg/{cp_all_entries_tor_jalr, cp_all_entries_tor_lw, cp_all_entries_tor_sw, cp_cfg_L_access_exec_tor, cp_cfg_L_access_read_tor, cp_cfg_L_access_write_tor, cp_cfg_Rw00_all_tor, cp_cfg_Rw10_all_tor, cp_cfg_Rw11_all_tor, cp_cfg_X0_all_tor, cp_cfg_X1_all_tor, cp_cfg_rW00_all_tor, cp_cfg_rW10_all_tor, cp_cfg_rW11_all_tor, cp_priority_off_tor_jalr, cp_priority_off_tor_lw, cp_priority_off_tor_sw, cp_priority_tor_jalr, cp_priority_tor_lw, cp_priority_tor_sw}",
-        "PMP_Sv_cg/{pmp_tor_PA_noexec_s, pmp_tor_PA_noexec_u, pmp_tor_PA_noread_s, pmp_tor_PA_noread_u, pmp_tor_PA_nowrite_s, pmp_tor_PA_nowrite_u, pmp_tor_pte_noexec_s, pmp_tor_pte_noexec_u, pmp_tor_pte_noread_s, pmp_tor_pte_noread_u, pmp_tor_pte_nowrite_s, pmp_tor_pte_nowrite_u}",
-        "PMP_SvZicbo_cg/{cp_PA_PMP_rw_unset_cbo_s_tor, cp_PA_PMP_rw_unset_cbo_u_tor, cp_PTE_PMP_rw_unset_cbo_s_tor, cp_PTE_PMP_rw_unset_cbo_u_tor}",
-        "PMP_Svadu_cg/{Abit_unset_pmpW_unset_tor_exec_s, Abit_unset_pmpW_unset_tor_exec_u, Abit_unset_pmpW_unset_tor_read_s, Abit_unset_pmpW_unset_tor_read_u, Abit_unset_pmpW_unset_tor_write_s, Abit_unset_pmpW_unset_tor_write_u, Dbit_unset_pmpW_unset_tor_write_s, Dbit_unset_pmpW_unset_tor_write_u}",
-        "PMP_U_cg/{cp_cfg_R_tor, cp_cfg_W_tor, cp_cfg_X_tor, cp_mprv_tor_jalr, cp_mprv_tor_lw, cp_mprv_tor_sw}",
-        "PMP_Zaamo_cg/cp_cfg_RW_tor",
-        "PMP_Zalrsc_cg/cp_cfg_RW_tor",
-        "PMP_Zca_cg/{cp_cfg_R_tor, cp_cfg_W_tor}",
-        "PMP_Zicbo_cg/{cp_cbo_clean_tor, cp_cbo_flush_tor, cp_cbo_inval_tor, cp_cbo_zero_tor, cp_prefetch_i_tor, cp_prefetch_r_tor, cp_prefetch_w_tor}",
       ]
 
   # The A field encodes the address-matching mode: TOR, NA4, and NAPOT.

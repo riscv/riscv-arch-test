@@ -25,13 +25,103 @@ coverpoints:
     description: CSRRS and CSRRC with rs1 = all-ones for the same CSRs as cp_csrr, from VS-mode and VU-mode.
     expectation: Same as cp_csrw_edges.
     bins: "Two bins per CSR: CSRRS and CSRRC all-ones"
-  - name: cp_illegal_instruction
-    goal: Illegal Uncompressed Instructions
-    description: Same encoding sweep as Ssstrict_S, including the upper-register and vector encodings, from VS-mode and from VU-mode.
-    expectation: Reserved encodings, and HS-qualified instructions that V=1 prevents, such as hfence.vvma and hfence.gvma, raise illegal-instruction or virtual-instruction.
-    bins: Same as Ssstrict_S cp_illegal_instruction, crossed with VS-mode and VU-mode (Ssstrict_H_instr_cg)
-  - name: cp_illegal_compressed_instruction
+  - heading: Illegal uncompressed instructions (Ssstrict_H_instr_cg)
+  - name: |-
+      cp_illegal
+      cp_reserved
+    goal: Reserved opcodes and fields
+    description: Same sweep as the Ssstrict_S row, from VS-mode and from VU-mode.
+    expectation: Reserved encodings raise illegal-instruction or virtual-instruction.
+    bins: One bin per swept encoding
+  - name: |-
+      cp_load
+      cp_fload
+      cp_store
+      cp_fstore
+    goal: Load and store widths
+    description: Same sweep as the Ssstrict_S row, from VS-mode and from VU-mode.
+    expectation: Reserved widths and widths of unimplemented extensions raise illegal-instruction or virtual-instruction.
+    bins: One bin per funct3
+  - name: |-
+      cp_fence_cbo
+      cp_cbo
+    goal: MISC-MEM encodings
+    description: Same sweep as the Ssstrict_S row, from VS-mode and from VU-mode.
+    expectation: Reserved encodings and CBO instructions of unimplemented extensions raise illegal-instruction or virtual-instruction.
+    bins: One bin per funct3, immediate and rd
+  - name: |-
+      cp_Itype
+      cp_Itypef3
+      cp_aes64ks1i
+      cp_IWtype
+      cp_IWshift
+      cp_Rtype
+      cp_RWtype
+    goal: Integer encodings
+    description: Same sweep as the Ssstrict_S row, from VS-mode and from VU-mode.
+    expectation: Reserved encodings, including shift amounts of 32 or more in the W shifts and on RV32, raise illegal-instruction or virtual-instruction.
+    bins: One bin per swept encoding
+  - name: |-
+      cp_atomic
+      cp_lrsc
+      cp_amocas_odd
+    goal: Atomic encodings
+    description: Same sweep as the Ssstrict_S row, from VS-mode and from VU-mode.
+    expectation: Reserved encodings and encodings of unimplemented extensions raise illegal-instruction or virtual-instruction.
+    bins: One bin per swept encoding
+  - name: |-
+      cp_Ftype
+      cp_fsqrt
+      cp_fclass
+      cp_fcvtif
+      cp_fcvtif_fmt
+      cp_fcvtfi
+      cp_fcvtfi_fmt
+      cp_fcvtff
+      cp_fcvtff_fmt
+      cp_fmvif
+      cp_fmvfi
+      cp_fmvh
+      cp_fmvp
+      cp_fli
+      cp_cvtmodwd
+      cp_cvtmodwdfrm
+    goal: Floating-point encodings
+    description: Same sweep as the Ssstrict_S row, from VS-mode and from VU-mode.
+    expectation: Reserved rounding modes, formats of unimplemented extensions and other reserved encodings raise illegal-instruction or virtual-instruction.
+    bins: One bin per swept encoding
+  - name: |-
+      cp_branch
+      cp_jalr
+    goal: Control-transfer encodings
+    description: Same sweep as the Ssstrict_S row, from VS-mode and from VU-mode.
+    expectation: Each encoding raises illegal-instruction or virtual-instruction.
+    bins: One bin per funct3
+  - name: cp_privileged
+    goal: SYSTEM encodings
+    description: Same sweep as the Ssstrict_S row, from VS-mode and from VU-mode.
+    expectation: Reserved encodings, HS-qualified instructions that V=1 prevents, such as hfence.vvma and hfence.gvma, and instructions of unimplemented extensions raise illegal-instruction or virtual-instruction.
+    bins: One bin per swept encoding
+  - name: cp_upperreg
+    goal: Instructions using x16-x31
+    description: Same sweep as the Ssstrict_S row, from VS-mode and from VU-mode.
+    expectation: On RV32E and RV64E, an instruction naming x16-x31 raises illegal-instruction or virtual-instruction; otherwise it executes. f16-f31 are legal whenever F is implemented.
+    bins: One bin per register and operand
+  - name: |-
+      cp_v
+      cp_vl
+      cp_vs
+      cp_vopve
+    goal: Vector encodings
+    description: Same sweep as the Ssstrict_S row, from VS-mode and from VU-mode.
+    expectation: Reserved encodings and encodings of unimplemented vector extensions raise illegal-instruction or virtual-instruction.
+    bins: One bin per swept encoding and SEW
+  - heading: Illegal compressed instructions (Ssstrict_H_comp_instr_cg)
+  - name: |-
+      cp_compressed00
+      cp_compressed01
+      cp_compressed10
     goal: Illegal Compressed Instructions
-    description: Same compressed quadrant sweep (00/01/10) as Ssstrict_S, including the separately swept reserved code points, from VS-mode and from VU-mode.
+    description: Same sweep as the Ssstrict_S row, from VS-mode and from VU-mode.
     expectation: Each reserved encoding raises illegal-instruction or virtual-instruction.
-    bins: Same as Ssstrict_S cp_illegal_compressed_instruction, crossed with VS-mode and VU-mode (Ssstrict_H_comp_instr_cg)
+    bins: One bin per encoding

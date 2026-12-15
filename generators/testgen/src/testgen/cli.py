@@ -100,11 +100,12 @@ def generate_all_tests(
             ext = ext.strip()
             if not ext:
                 continue
+            # An extension can have both an unprivileged testplan and a privileged generator (e.g. Exceptions).
             if ext in available_unpriv_extensions:
                 unpriv_ext_list.append(ext)
-            elif ext in available_priv_extensions:
+            if ext in available_priv_extensions:
                 priv_ext_list.append(ext)
-            else:
+            if ext not in available_unpriv_extensions and ext not in available_priv_extensions:
                 print(
                     f"Extension {ext} not found in unpriv testplans at {testplan_dir} or priv test generators. This is normal for handwritten tests."
                 )

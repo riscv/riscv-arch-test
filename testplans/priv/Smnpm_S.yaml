@@ -25,6 +25,3 @@ coverpoints:
       No masking applied; read-back value matches written value (subject to WARL constraints).
       The implemented WARL width of CSRs is unaffected by pointer masking
     bins: 2 PMM * 4 CSR ops * 1 mode (S) * 3 CSR * satp supported modes (Bare, Sv39, Sv48, Sv57)
-    rules:
-      - pm_no_csr_sw
-      - pm_warl_unaffected

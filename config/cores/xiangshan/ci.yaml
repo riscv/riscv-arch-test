@@ -46,15 +46,12 @@ exclude_extensions:
   # (vadd.vv v4,v0,v8,v0.t; vsseg5e32.v v0,(t1),v0.t) and a widening multiply-add whose
   # vs2 is the upper half of vd (vwmaccu.vv v14,v9,v15,v0.t).
   - Ssstrict_S_VectorInstr
-  - Ssstrict_Sm_VectorInstr
   - Ssstrict_U_VectorInstr
-  # The CSR walks differ on the AIA, Sscsrind and Smrnmi CSRs (mtopi, stopi, vstopi,
-  # miselect/mireg, siselect/sireg, vsiselect/vsireg, mn*), which XiangShan implements and
-  # Sail 0.16 does not. Ssstrict_S_CSR also fails because, with menvcfg.STCE = 0, vstimecmp is
-  # accessible from HS-mode (norm:menvcfg_stce_op2; NewCSR/CSRPermitModule.scala L225-L227;
+  # The CSR walk differs on the AIA and Sscsrind CSRs (stopi, vstopi, siselect/sireg,
+  # vsiselect/vsireg), which XiangShan implements and Sail 0.16 does not. It also fails
+  # because, with menvcfg.STCE = 0, vstimecmp is accessible from HS-mode (norm:menvcfg_stce_op2; NewCSR/CSRPermitModule.scala L225-L227;
   # https://github.com/OpenXiangShan/XiangShan/issues/6464).
   - Ssstrict_S_CSR
-  - Ssstrict_Sm_CSR
   # mstateen0.CSRIND, AIA and IMSIC are writable (XiangShan implements Sscsrind and
   # Smaia), but Sail 0.16 has no Sscsrind or Smaia and no sail.json setting for these bits,
   # so it reads them as zero. Smstateen-00 also fails on the read-only-zero senvcfg.FIOM (see
@@ -69,11 +66,9 @@ exclude_extensions:
   # XiangShan implements no tdata3, so an access raises illegal-instruction. tdata3 "is
   # optional if no implemented triggers use it", and mcontrol6 uses it (textra32/64 is
   # tdata3 for types 2-6), so riscv-unified-db requires TDATA3_IMPLEMENTED with mcontrol6
-  # and the config claims it. In SdtrigS and SdtrigU the trapping T-SBI access never
+  # and the config claims it. In Sdtrig_S and Sdtrig_U the trapping T-SBI access never
   # returns, so those tests time out.
-  - SdtrigSm
-  - SdtrigS
-  - SdtrigU
+  - Sdtrig
 
 apt_packages: "autoconf flex bison help2man libfl-dev ccache clang"
 install_script: ".github/scripts/install-xiangshan.sh"

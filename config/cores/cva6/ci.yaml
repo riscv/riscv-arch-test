@@ -7,19 +7,13 @@ ci_enabled: true
 
 # On CVA6 main, cv32a65x and cv32a60x use the OBI memory subsystem, and the Verilator testharness
 # supports only AXI targets. Run them again once CVA6 has an OBI Verilator testbench.
-# https://github.com/openhwfoundation/cva6/blob/2b5dbdfc09603647e343838f62ab70252d72af1b/flows/utils/target_config.py#L73
+# https://github.com/openhwfoundation/cva6/blob/main/flows/utils/target_config.py
 exclude_configs:
   - cv32a65x
   - cv32a60x
 
 exclude_extensions:
-  # cbo.clean, cbo.flush and cbo.inval are checked as stores: on a page with R = 1 and W = 0, or with
-  # D = 0, they raise a store page fault, and in a PMP region with R = 1 and W = 0 a store access
-  # fault. A CBO is permitted wherever a load or a store is. The decoder sends CBOs to the store
-  # unit, and the MMU and PMP check them with the store permissions.
-  # https://github.com/openhwfoundation/cva6/blob/2b5dbdfc09603647e343838f62ab70252d72af1b/core/decoder.sv#L465-L467
-  # https://github.com/openhwfoundation/cva6/blob/2b5dbdfc09603647e343838f62ab70252d72af1b/core/cva6_mmu/cva6_mmu.sv#L686-L687
-  # https://github.com/openhwfoundation/cva6/issues/3431
+  # CBOs are permission-checked as stores: https://github.com/openhwfoundation/cva6/issues/3431
   - Sv_Zicbom_sv32
   - Sv_Zicbom_sv39
   - PMP_Zicbo_cbom_wr_02

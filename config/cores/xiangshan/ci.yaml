@@ -8,16 +8,12 @@
 
 ci_enabled: false
 
-# OpenXiangShan/XiangShan @ f2145ad (kunminghu-v2), KunminghuV2Config, against Sail 0.17.1. The full suite was
-# measured at e7bab53 on 2026-10-01 (3564 of 3631 tests pass). On 2026-12-14, at f2145ad, the 228 tests that
-# build in the groups excluded at e7bab53 (205 pass) and a sample of 463 tests from every other suite (458 pass)
-# were rerun. Every failure is in a group excluded below.
 exclude_extensions:
   # menvcfg.FIOM and senvcfg.FIOM are read-only zero although satp.MODE is not
-  # always Bare (norm:menvcfg_fiom_rdonly0_ok); NewCSR/CSRBundles.scala L79. mstatus.SDT
+  # always Bare (norm:menvcfg_fiom_rdonly0_ok); NewCSR/CSRBundles.scala. mstatus.SDT
   # stays writable, and writing 1 clears SIE, while menvcfg.DTE = 0, when the hart must
   # behave as though Ssdbltrp is not implemented (norm:menvcfg_dte_op); NewCSR/MachineLevel.scala
-  # L610 gates only the sstatus view on DTE. Only Sm_mcsr_walk-00 and -10 fail, but numbered
+  # gates only the sstatus view on DTE. Only Sm_mcsr_walk-00 and -10 fail, but numbered
   # files cannot be excluded singly. Filed upstream as
   # https://github.com/OpenXiangShan/XiangShan/issues/6794 (FIOM) and
   # https://github.com/OpenXiangShan/XiangShan/issues/6381 (SDT with DTE = 0).
@@ -36,7 +32,7 @@ exclude_extensions:
   # clear). Counter reads now wait for older instructions to retire (be0448e,
   # https://github.com/OpenXiangShan/XiangShan/issues/6852), which fixes instret and cycle,
   # but HPM events reach the counters through two more register stages (generatePerfEvent,
-  # utility HardwarePerfMonitor.scala L57), so the count arrives a few cycles late.
+  # utility HardwarePerfMonitor.scala), so the count arrives a few cycles late.
   - Sscofpmf_Sm_inhibit_lo
   - Sscofpmf_Sm_overflow
   # Reserved vector encodings that read one register with two EEWs execute instead of
@@ -45,9 +41,9 @@ exclude_extensions:
   # vfwmacc.vv v14,v6,v15; https://github.com/OpenXiangShan/XiangShan/issues/7244).
   - Ssstrict_S_VectorInstr
   - Ssstrict_U_VectorInstr
-  # With menvcfg.STCE = 0, vstimecmp is accessible from HS-mode (norm:menvcfg_stce_op2; NewCSR/CSRPermitModule.scala L225-L227;
+  # With menvcfg.STCE = 0, vstimecmp is accessible from HS-mode (norm:menvcfg_stce_op2; NewCSR/CSRPermitModule.scala;
   # https://github.com/OpenXiangShan/XiangShan/issues/6464). From VS- and VU-mode the access
-  # raises virtual-instruction instead of illegal-instruction (same file, L380).
+  # raises virtual-instruction instead of illegal-instruction (same file).
   - Ssstrict_S_CSR
   - H_vucsr-
   - Sstc_H_hs

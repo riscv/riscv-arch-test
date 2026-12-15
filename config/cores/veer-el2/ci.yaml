@@ -4,19 +4,20 @@
 
 ci_enabled: true
 
-# Cores-VeeR-EL2 @ d83591a, https://github.com/chipsalliance/Cores-VeeR-EL2/blob/d83591a/
+# Paths are under https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/
 exclude_extensions:
   # mstatus.TW is read-only 0 although U-mode exists
   # (https://github.com/chipsalliance/Cores-VeeR-EL2/issues/600). The numbered Sm_mcsr_walk
   # files cannot be excluded one at a time.
   - Sm_mcsr_access
   - Sm_mcsr_walk
-  # Legal behavior Sail cannot model: EL2 writes mtval = 0 for a U-mode CSR privilege trap and the
-  # encoding for other illegal instructions, as the spec allows (norm:mtval_instr_bits_lead_in),
-  # but Sail has one xtval_nonzero.illegal_instruction flag for all of them: design/dec/el2_dec_tlu_ctl.sv#L1973-L1975
+  # EL2 writes mtval = 0 for a U-mode CSR privilege trap and the encoding for other illegal
+  # instructions, as the spec allows (norm:mtval_instr_bits_lead_in). The trap handler compares mtval
+  # exactly with Sail's (only mtval2/htval and xtinst also accept 0), and Sail's one
+  # xtval_nonzero.illegal_instruction flag covers both cases: design/dec/el2_dec_tlu_ctl.sv
   - U_ucsr-
   - PMP_U_csr
-  # PMP checks only a fetch's start, missing a non-executable second half: design/el2_veer.sv#L1191
+  # PMP checks only a fetch's start, missing a non-executable second half: design/el2_veer.sv
   - PMP_Zca_misaligned_na4
   - PMP_Zca_misaligned_napot
   - PMP_Zca_misaligned_tor

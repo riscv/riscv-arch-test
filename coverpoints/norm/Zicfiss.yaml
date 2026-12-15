@@ -131,6 +131,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "{Zicfiss_H_cg}/{cp_ss_page_enc_virt,cp_ss_hlv_hsv_load,cp_ss_hlv_hsv_store}",
+        "Zicfiss_Sm_cg/cp_ssamoswap_mprv_virt",
       ]
 
   # If satp.MODE (or vsatp.MODE when V=1) is set to Bare and the effective privilege
@@ -160,6 +161,7 @@ normative_rule_definitions:
         "{Zicfiss_U_cg}/{cp_ss_page_access_store,cp_ss_page_access_store_misaligned,cp_ss_page_access_amo,cp_ss_vector_store}",
         "{Zicfiss_S_cg}/{cp_ss_page_enc_store,cp_ss_page_access_store_misaligned_s}",
         "{Zicfiss_H_cg}/{cp_ss_page_access_store,cp_ss_page_access_store_misaligned,cp_ss_page_access_amo,cp_ss_hlv_hsv_store}",
+        "Zicfiss_H_cg/{cp_ss_page_enc_virt, cp_ss_page_perm_priority, cp_ss_page_perm_priority_swap, cp_ss_page_perm_priority_load, cp_ss_page_perm_priority_store}",
       ]
   # Access to a SS page using cache-block operation (insn:cbo.*[]) instructions is not
   # permitted. Such accesses will raise a store/AMO access-fault exception.
@@ -187,6 +189,7 @@ normative_rule_definitions:
         "{Zicfiss_U_cg}/{cp_ss_page_access_load,cp_ss_page_access_lrsc,cp_ss_vector_load}",
         "{Zicfiss_S_cg}/{cp_ss_page_enc_load}",
         "{Zicfiss_H_cg}/{cp_ss_page_access_load,cp_ss_page_access_lrsc,cp_ss_hlv_hsv_load}",
+        "Zicfiss_H_cg/{cp_ss_page_enc_virt, cp_ss_page_perm_priority, cp_ss_page_perm_priority_swap, cp_ss_page_perm_priority_load, cp_ss_page_perm_priority_store}",
       ]
   # If a shadow stack (SS) instruction raises an access-fault, page-fault, or
   # guest-page-fault exception that is supposed to indicate the original instruction type
@@ -253,6 +256,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "{Zicfiss_H_cg}/{cp_ss_g_stage,cp_ss_g_stage_swap,cp_ss_g_stage_page_enc}",
+        "Zicfiss_Sm_cg/cp_ssamoswap_mprv_virt",
       ]
 
   # The Zicfiss instructions, except SSAMOSWAP.W and SSAMOSWAP.D, are encoded using a
@@ -450,7 +454,11 @@ normative_rule_definitions:
   # 0 - No information provided. 2 - Landing Pad Fault. Defined by the Zicfilp extension
   # (). 3 - Shadow Stack Fault. Defined by the Zicfiss extension ().
   - name: mtval_swchk_list
-    coverpoint: ["{Zicfiss_Sm_cg}/{cp_ss_swcheck_mtval}"]
+    coverpoint:
+      [
+        "{Zicfiss_Sm_cg}/{cp_ss_swcheck_mtval}",
+        "Zicfiss_H_cg/{cp_sspopchk_mismatch_virt, cp_sspopchk_mismatch_vs}",
+      ]
 
   # Privilege Mode|xSSE === M|0¶ S or HS|csr:menvcfg[sse]¶ VS|csr:henvcfg[sse]¶ U or
   # VU|csr:senvcfg[sse] ===
@@ -462,3 +470,70 @@ normative_rule_definitions:
         "Zicfiss_U_cg/cp_ssp_csr_gating_u",
         "Zicfiss_H_cg/cp_ssp_csr_gating_{vs,vu}",
       ]
+
+  # Hypervisor, trap and MPRV rules that the Zicfiss_H and Zicfiss_Sm coverpoints also exercise
+  - name: hedeleg_op
+    coverpoint:
+      [
+        "Zicfiss_H_cg/{cp_ss_fault_delegation, cp_ss_fault_delegation_vs, cp_sspopchk_mismatch_virt, cp_sspopchk_mismatch_vs}",
+      ]
+
+  - name: H_guest_page_fault_xtval
+    coverpoint:
+      [
+        "Zicfiss_H_cg/{cp_ss_g_stage, cp_ss_g_stage_swap, cp_ss_gpf_tval, cp_ss_gpf_tval_swap, cp_ss_g_stage_page_enc}",
+      ]
+
+  - name: H_trap_xtinst_guestpage
+    coverpoint:
+      [
+        "Zicfiss_H_cg/{cp_ss_g_stage, cp_ss_g_stage_swap, cp_ss_gpf_tval, cp_ss_gpf_tval_swap}",
+      ]
+
+  - name: H_trap_xtinst_zero_ok
+    coverpoint:
+      [
+        "Zicfiss_H_cg/{cp_ss_g_stage, cp_ss_g_stage_swap, cp_ss_gpf_tval, cp_ss_gpf_tval_swap}",
+      ]
+
+  - name: hstatus_gva_op
+    coverpoint:
+      [
+        "Zicfiss_H_cg/{cp_ss_g_stage, cp_ss_g_stage_swap, cp_ss_gpf_tval, cp_ss_gpf_tval_swap}",
+      ]
+
+  - name: htval_trapval
+    coverpoint:
+      [
+        "Zicfiss_H_cg/{cp_ss_g_stage, cp_ss_g_stage_swap, cp_ss_gpf_tval, cp_ss_gpf_tval_swap}",
+      ]
+
+  - name: H_vm_gstagetrans
+    coverpoint: ["Zicfiss_H_cg/cp_ss_g_stage_page_enc"]
+
+  - name: hlsv_illegalinst
+    coverpoint:
+      [
+        "Zicfiss_H_cg/{cp_ss_hlv_hsv_load, cp_ss_hlv_hsv_store, cp_ss_hlv_hsv_u_load, cp_ss_hlv_hsv_u_store, cp_ss_hlv_hsv_hu0_load, cp_ss_hlv_hsv_hu0_store}",
+      ]
+
+  - name: hlsv_op
+    coverpoint:
+      [
+        "Zicfiss_H_cg/{cp_ss_hlv_hsv_load, cp_ss_hlv_hsv_store, cp_ss_hlv_hsv_u_load, cp_ss_hlv_hsv_u_store, cp_ss_hlv_hsv_hu0_load, cp_ss_hlv_hsv_hu0_store}",
+      ]
+
+  - name: hlsv_priv
+    coverpoint:
+      [
+        "Zicfiss_H_cg/{cp_ss_hlv_hsv_load, cp_ss_hlv_hsv_store, cp_ss_hlv_hsv_u_load, cp_ss_hlv_hsv_u_store, cp_ss_hlv_hsv_hu0_load, cp_ss_hlv_hsv_hu0_store}",
+      ]
+
+  - name: hlsv_u_op
+    coverpoint:
+      [
+        "Zicfiss_H_cg/{cp_ss_hlv_hsv_load, cp_ss_hlv_hsv_store, cp_ss_hlv_hsv_u_load, cp_ss_hlv_hsv_u_store, cp_ss_hlv_hsv_hu0_load, cp_ss_hlv_hsv_hu0_store}",
+      ]
+
+  - name: mstatus_mprv_hypervisor
+    coverpoint: ["Zicfiss_Sm_cg/cp_ssamoswap_mprv_virt"]

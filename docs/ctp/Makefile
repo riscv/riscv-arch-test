@@ -47,7 +47,7 @@ GENERATED_DIR := $(BUILD_DIR)/generated
 GENERATED_STAMP := $(GENERATED_DIR)/.stamp
 
 # The ISA manual release whose normative rules the CTP uses. Renovate updates it.
-NORM_RULES_RELEASE := riscv-isa-release-b14a73c-2026-12-11
+NORM_RULES_RELEASE := riscv-isa-release-a722cc6-2026-12-15
 NORM_RULES_JSON := $(BUILD_DIR)/norm-rules.json
 # The inline macros of the ISA manual, for the rule text
 MACROS_RB := $(BUILD_DIR)/macros.rb

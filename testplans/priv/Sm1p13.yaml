@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Sm1p13
-source: https://docs.google.com/spreadsheets/d/10NX0T4MgueqA4p7JNg4whCq2k3YZ9R73UCV88MtcIUA/edit?gid=294808438#gid=294808438
 coverpoints:
   - name: cp_medelegh
     description: |-

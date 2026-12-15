@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Sstc
-source: https://docs.google.com/spreadsheets/d/1gBymMadMSRy4SW_nYUmglFAe1-LtjaqOA6aXcrxCAsk/edit?gid=618999433#gid=618999433
 notes: |
   * for RV32, also access stimcmph
   Boot to S-mode.  Run S and U-mode tests.

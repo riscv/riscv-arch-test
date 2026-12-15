@@ -6,9 +6,6 @@ ci_enabled: true
 exclude_extensions:
   # Sail lacks Ssaia, so expects illegal instead of virtual instruction for its CSRs from VU-mode.
   - H_vucsr
-  # RV32: Whisper does not enable scountinhibit when menvcfgh.CDE is set, so VS-mode accesses raise
-  # illegal instead of virtual instruction (https://github.com/tenstorrent/whisper/issues/242).
-  - H_vscsr_ro
   # Max configs: Whisper keeps tcontrol.mte and mpte writable while using mstatus.MIE/SIE for breakpoint
   # reentrancy, but Sail hard-wires them to 0 unless breakpoint_reentrancy is Use_tcontrol.
   - Sdtrig_Sm_tcontrol

@@ -600,7 +600,8 @@ normative_rule_definitions:
   # appears at different positions within two or more vector register groups, is
   # reserved.
   - name: vreg_source_eew_rsv
-    coverpoint: ["SsstrictV_vwadd_wv_cg/cp_ssstrictv_widening_source_overlap"]
+    coverpoint:
+      ["SsstrictZve32x_vwadd_wv_cg/cp_ssstrictv_widening_source_overlap"]
 
   # A destination vector register group can overlap a source vector register group
   # only if one of the following holds:
@@ -620,16 +621,24 @@ normative_rule_definitions:
         "Vf16_vfadd_vv_cg/cmp_vs1_vs2",
         "Vf16_vfadd_vv_cg/cmp_vd_vs1_vs2",
         "Vls16_vsoxei16_v_cg/cmp_vs3_vs2_eew_eq_sew",
+        "SsstrictZve32x_vsext_vf2_cg/cp_ssstrictv_vext2_overlapping_vd_vs2",
+        "SsstrictZve32x_vsext_vf4_cg/cp_ssstrictv_vext4_overlapping_vd_vs2",
+        "SsstrictZve64x_vsext_vf8_cg/cp_ssstrictv_vext8_overlapping_vd_vs2",
+        "SsstrictZve32x_vwadd_vv_cg/cp_ssstrictv_vwiden_overlapping_vd_vs1_lmul1",
+        "SsstrictZve32x_vwadd_vv_cg/cp_ssstrictv_vwiden_overlapping_vd_vs2_lmul1",
+        "SsstrictZve32x_vnclip_wv_cg/cp_ssstrictv_vwidenw_overlapping_vd_vs1_lmul1",
+        "SsstrictZve32f_vfncvt_x_f_w_cg/cp_ssstrictv_vnarrow_overlapping_vd_vs2",
       ]
 
   # For the purpose of determining register group overlap constraints, mask elements
   # have EEW=1.
   - name: vreg_mask_overlap
-    coverpoint: ["SsstrictV_vwadd_wv_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint: ["SsstrictZve32x_vwadd_wv_cg/cp_ssstrictv_masking_vd_eq_v0"]
 
   # Any instruction encoding that violates the overlap constraints is reserved.
   - name: vreg_overlap_rsv
-    coverpoint: ["SsstrictV_vwadd_wv_cg/cp_ssstrictv_widening_source_overlap"]
+    coverpoint:
+      ["SsstrictZve32x_vwadd_wv_cg/cp_ssstrictv_widening_source_overlap"]
 
   # When source and destination registers overlap and have different EEW, the
   # instruction is mask- and tail-agnostic, regardless of the setting of the vta and
@@ -689,7 +698,7 @@ normative_rule_definitions:
   # being written with a mask value (e.g., compares) or the scalar result of a
   # reduction. These instruction encodings are reserved.
   - name: vreg_vmask_rsv
-    coverpoint: ["SsstrictV_vadd_vv_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint: ["SsstrictZve32x_vadd_vv_cg/cp_ssstrictv_masking_vd_eq_v0"]
 
   # When vstart ≥ vl, there are no body elements, and no elements are updated in any
   # destination vector register group, including that no tail elements are updated
@@ -1038,7 +1047,7 @@ normative_rule_definitions:
 
   # Vector load/store encodings for unsupported EEW widths are reserved.
   - name: vector_ls_ins_rsv
-    coverpoint: ["SsstrictV_vle8_v_cg/cp_ssstrictv_ls_eew_lt_sewmin"]
+    coverpoint: ["SsstrictZve32x_vle8_v_cg/cp_ssstrictv_ls_eew_lt_sewmin"]
 
   # The vector offset operand is treated as a vector of byte-address offsets.
   - name: vector_ls_bytewise
@@ -1112,7 +1121,8 @@ normative_rule_definitions:
   # The vector register groups must have legal register specifiers for the selected
   # EMUL, otherwise the instruction encoding is reserved.
   - name: vector_ls_emul_offgroup_rsv
-    coverpoint: ["SsstrictV_vl8re8_v_cg/cp_ssstrictv_ls_wr_nreg8_vd_unaligned"]
+    coverpoint:
+      ["SsstrictZve32x_vl8re8_v_cg/cp_ssstrictv_ls_wr_nreg8_vd_unaligned"]
 
   # Vector unit-stride and constant-stride use the EEW/EMUL encoded in the
   # instruction for the data values, while vector indexed loads and stores use the
@@ -1125,7 +1135,7 @@ normative_rule_definitions:
   # The mew bit (inst[28]) when set is expected to be used to encode expanded memory
   # sizes of 128 bits and above, but these encodings are currently reserved.
   - name: vector_ls_mew_rsv
-    coverpoint: ["SsstrictV_vle8_v_cg/cp_ssstrictv_ls_mew_reserved"]
+    coverpoint: ["SsstrictZve32x_vle8_v_cg/cp_ssstrictv_ls_mew_reserved"]
 
   # Additional unit-stride mask load and store instructions are provided to transfer
   # mask values to/from memory. These operate similarly to unmasked byte loads or
@@ -1210,12 +1220,12 @@ normative_rule_definitions:
   # The EMUL setting must be such that EMUL * NFIELDS ≤ 8, otherwise the instruction
   # encoding is reserved.
   - name: emul_nfields_rsv
-    coverpoint: ["SsstrictV_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
+    coverpoint: ["SsstrictZve32x_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
 
   # If the vector register numbers accessed by the segment load or store would
   # increment past 31, then the instruction encoding is reserved.
   - name: vector_ls_seg_rsv
-    coverpoint: ["SsstrictV_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
+    coverpoint: ["SsstrictZve32x_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
 
   # The vl register gives the number of segments to move, which is equal to the
   # number of elements transferred to each vector register group. Masking is also
@@ -1298,14 +1308,14 @@ normative_rule_definitions:
 
   # The EMUL * NFIELDS ≤ 8 constraint applies to the data vector register group.
   - name: vector_ls_seg_indexed_emul_nfields_val
-    coverpoint: ["SsstrictV_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
+    coverpoint: ["SsstrictZve32x_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
 
   # For vector indexed segment loads, the destination vector register groups cannot
   # overlap the source vector register group (specified by vs2), else the
   # instruction encoding is reserved.
   - name: vector_ls_seg_indexed_vreg_rsv
     coverpoint:
-      ["SsstrictV_vloxseg2ei8_v_cg/cp_ssstrictv_ls_seg_idx_vd_vs2_overlap"]
+      ["SsstrictZve32x_vloxseg2ei8_v_cg/cp_ssstrictv_ls_seg_idx_vd_vs2_overlap"]
 
   # The load instructions have an EEW encoded in the mew and width fields following
   # the pattern of regular unit-stride loads.
@@ -1343,8 +1353,8 @@ normative_rule_definitions:
   - name: vector_ls_seg_wholereg_nf_rsv
     coverpoint:
       [
-        "SsstrictV_vl1re8_v_cg/cp_ssstrictv_ls_wr_nf_not_pow2",
-        "SsstrictV_vs1r_v_cg/cp_ssstrictv_ls_wr_nf_not_pow2",
+        "SsstrictZve32x_vl1re8_v_cg/cp_ssstrictv_ls_wr_nf_not_pow2",
+        "SsstrictZve32x_vs1r_v_cg/cp_ssstrictv_ls_wr_nf_not_pow2",
       ]
 
   # When multiple registers are transferred, the lowest-numbered vector register is
@@ -1616,7 +1626,7 @@ normative_rule_definitions:
   # For insn:vadc[] and insn:vsbc[], the instruction encoding is reserved if the
   # destination vector register is v0.
   - name: vadc_vsbc_vd_v0_rsv
-    coverpoint: ["SsstrictV_vadc_vim_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint: ["SsstrictZve32x_vadc_vim_cg/cp_ssstrictv_masking_vd_eq_v0"]
 
   # # Bitwise logical operations. vand.vv vd, vs2, vs1, vm # Vector-vector vand.vx vd,
   # vs2, rs1, vm # vector-scalar vand.vi vd, vs2, imm, vm # vector-immediate vor.vv vd,
@@ -1760,9 +1770,9 @@ normative_rule_definitions:
   - name: vmv_vs2_nv0_rsv
     coverpoint:
       [
-        "SsstrictV_vmv_v_v_cg/cp_ssstrictv_vmv_vs2_not_v0_reserved",
-        "SsstrictV_vmv_v_x_cg/cp_ssstrictv_vmv_vs2_not_v0_reserved",
-        "SsstrictV_vmv_v_i_cg/cp_ssstrictv_vmv_vs2_not_v0_reserved",
+        "SsstrictZve32x_vmv_v_v_cg/cp_ssstrictv_vmv_vs2_not_v0_reserved",
+        "SsstrictZve32x_vmv_v_x_cg/cp_ssstrictv_vmv_vs2_not_v0_reserved",
+        "SsstrictZve32x_vmv_v_i_cg/cp_ssstrictv_vmv_vs2_not_v0_reserved",
       ]
 
   # Saturating forms of integer add and subtract are provided, for both signed and
@@ -2057,7 +2067,7 @@ normative_rule_definitions:
   # The destination mask vector register may be the same as the source vector mask
   # register (v0).
   - name: vmfeq_vmfne_vmflt_vmfle_vmfgt_vmfge_vd_eq_v0
-    coverpoint: ["SsstrictV_vmfeq_vv_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint: ["SsstrictZve32f_vmfeq_vv_cg/cp_ssstrictv_masking_vd_eq_v0"]
 
   # Compares write mask registers, and so always operate under a tail-agnostic policy.
   - name: vmfeq_vmfne_vmflt_vmfle_vmfgt_vmfge_tail_agnostic
@@ -2118,7 +2128,8 @@ normative_rule_definitions:
   # The instruction must have the vs2 field set to v0, with all other values for vs2
   # reserved.
   - name: vfmv_vs2_nv0_rsv
-    coverpoint: ["SsstrictV_vfmv_v_f_cg/cp_ssstrictv_vfmv_vs2_not_v0_reserved"]
+    coverpoint:
+      ["SsstrictZve32f_vfmv_v_f_cg/cp_ssstrictv_vfmv_vs2_not_v0_reserved"]
 
   # Conversion operations are provided to convert to and from floating-point values and
   # unsigned and signed integers, where both source and destination are SEW wide.
@@ -2152,7 +2163,7 @@ normative_rule_definitions:
   # narrowing instructions (see &lt;&lt;sec-narrowing&gt;&gt;).
   - name: vfncvt_vreg_constr
     coverpoint:
-      ["SsstrictV_vfncvt_x_f_w_cg/cp_ssstrictv_vnarrow_overlapping_vd_vs2"]
+      ["SsstrictZve32f_vfncvt_x_f_w_cg/cp_ssstrictv_vnarrow_overlapping_vd_vs2"]
 
   # Vector reduction operations take a vector register group of elements and a scalar held
   # in element 0 of a vector register group, and perform a reduction using some binary
@@ -2395,16 +2406,20 @@ normative_rule_definitions:
 
   # Vector mask logical instructions are always unmasked,
   - name: vmasklogical_unmasked
-    coverpoint: ["Vx16_vmand_mm_cg/cr_vtype_agnostic_nomask"]
+    coverpoint:
+      [
+        "Vx16_vmand_mm_cg/cr_vtype_agnostic_nomask",
+        "SsstrictZve32x_vmand_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
+      ]
 
   # so there are no inactive elements, and the encodings with vm=0 are reserved.
   - name: vmasklogical_masked_rsv
     coverpoint:
       [
-        "SsstrictV_vmand_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
-        "SsstrictV_vmnand_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
-        "SsstrictV_vmor_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
-        "SsstrictV_vmxor_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
+        "SsstrictZve32x_vmand_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
+        "SsstrictZve32x_vmnand_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
+        "SsstrictZve32x_vmor_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
+        "SsstrictZve32x_vmxor_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
       ]
 
   # Mask elements past vl, the tail elements, are always updated with a
@@ -2518,7 +2533,10 @@ normative_rule_definitions:
   # The destination register cannot overlap the source register and, if masked,
   # cannot overlap the mask register ('v0').
   - name: vmsbf_vreg_constr
-    coverpoint: ["SsstrictV_vmsbf_m_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint:
+      [
+        "SsstrictZve32x_vmsbf_m_cg/{cp_ssstrictv_masking_vd_eq_v0, cp_exceptionsv_vd_vs2_overlap}",
+      ]
 
   # The vector mask set-including-first instruction is similar to set-before-first,
   # except it also includes the element with a set bit.
@@ -2546,7 +2564,10 @@ normative_rule_definitions:
   # The destination register cannot overlap the source register and, if masked,
   # cannot overlap the mask register ('v0').
   - name: vmsif_vreg_constr
-    coverpoint: ["SsstrictV_vmsif_m_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint:
+      [
+        "SsstrictZve32x_vmsif_m_cg/{cp_ssstrictv_masking_vd_eq_v0, cp_exceptionsv_vd_vs2_overlap}",
+      ]
 
   # The vector mask set-only-first instruction is similar to set-before-first,
   # except it only sets the first element with a bit set, if any.
@@ -2574,7 +2595,10 @@ normative_rule_definitions:
   # The destination register cannot overlap the source register and, if masked,
   # cannot overlap the mask register ('v0').
   - name: vmsof_vreg_constr
-    coverpoint: ["SsstrictV_vmsof_m_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint:
+      [
+        "SsstrictZve32x_vmsof_m_cg/{cp_ssstrictv_masking_vd_eq_v0, cp_exceptionsv_vd_vs2_overlap}",
+      ]
 
   # The insn:viota.m[] instruction reads a source vector mask register and writes to each
   # element of the destination vector register group the sum of all the bits of elements
@@ -2617,8 +2641,8 @@ normative_rule_definitions:
   - name: viota_vreg_constr
     coverpoint:
       [
-        "SsstrictV_viota_m_cg/cp_exceptionsv_vd_vs2_overlap",
-        "SsstrictV_viota_m_cg/cp_ssstrictv_masking_vd_eq_v0",
+        "SsstrictZve32x_viota_m_cg/cp_exceptionsv_vd_vs2_overlap",
+        "SsstrictZve32x_viota_m_cg/cp_ssstrictv_masking_vd_eq_v0",
       ]
 
   # The insn:vid.v[] instruction writes each element's index to the destination vector
@@ -2646,7 +2670,7 @@ normative_rule_definitions:
   # The vs2 field of the instruction must be set to v0, otherwise the encoding is
   # reserved.
   - name: vid_vs2_nv0_rsv
-    coverpoint: ["SsstrictV_vid_v_cg/cp_ssstrictv_vid_vs2_not_v0_reserved"]
+    coverpoint: ["SsstrictZve32x_vid_v_cg/cp_ssstrictv_vid_vs2_not_v0_reserved"]
 
   # The instructions ignore LMUL; EMUL is computed as ceil(EEW/VLEN).
   - name: vmv-x-s_vmv-s-x_ignorelmul
@@ -2685,7 +2709,8 @@ normative_rule_definitions:
   # The encodings corresponding to the masked versions (vm=0) of insn:vmv.x.s[] and
   # insn:vmv.s.x[] are reserved.
   - name: vmv-s-x_vmv-x-s_masked_rsv
-    coverpoint: ["SsstrictV_vmv_s_x_cg/cp_ssstrictv_vmv_xs_sx_vm0_reserved"]
+    coverpoint:
+      ["SsstrictZve32x_vmv_s_x_cg/cp_ssstrictv_vmv_xs_sx_vm0_reserved"]
 
   # The instructions ignore LMUL; EMUL is computed as ceil(EEW/VLEN).
   - name: vfmv-f-s_vfmv-s-f_ignorelmul
@@ -2715,7 +2740,8 @@ normative_rule_definitions:
   # The encodings corresponding to the masked versions (vm=0) of vfmv.f.s and
   # vfmv.s.f are reserved.
   - name: vfmv-s-f_masked_rsv
-    coverpoint: ["SsstrictV_vfmv_s_f_cg/cp_ssstrictv_vfmv_fs_sf_vm0_reserved"]
+    coverpoint:
+      ["SsstrictZve32f_vfmv_s_f_cg/cp_ssstrictv_vfmv_fs_sf_vm0_reserved"]
 
   # For all of the insn:vslideup[], insn:vslidedown[], insn:vslide1up[],
   # insn:vfslide1up[], insn:vslide1down[], and insn:vfslide1down[] instructions, if
@@ -2760,8 +2786,8 @@ normative_rule_definitions:
   - name: vslideup_vreg_constr
     coverpoint:
       [
-        "SsstrictV_vslideup_vx_cg/cp_ssstrictv_vslideup_vd_vs2_overlap",
-        "SsstrictV_vslideup_vi_cg/cp_ssstrictv_vslideup_vd_vs2_overlap",
+        "SsstrictZve32x_vslideup_vx_cg/cp_ssstrictv_vslideup_vd_vs2_overlap",
+        "SsstrictZve32x_vslideup_vi_cg/cp_ssstrictv_vslideup_vd_vs2_overlap",
       ]
 
   # For insn:vslidedown[], the value in csr:vl[] specifies the maximum number of
@@ -2802,7 +2828,7 @@ normative_rule_definitions:
   # encoding is reserved.
   - name: vslide1up-vx_vreg_constr
     coverpoint:
-      ["SsstrictV_vslide1up_vx_cg/cp_ssstrictv_vslide1up_vd_vs2_overlap"]
+      ["SsstrictZve32x_vslide1up_vx_cg/cp_ssstrictv_vslide1up_vd_vs2_overlap"]
 
   # The vfslide1up instruction is defined analogously to vslide1up, but sources its
   # scalar argument from an f register.
@@ -2923,6 +2949,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "{SsstrictV_vrgather_vv_cg,SsstrictV_vrgatherei16_vv_cg}/cp_ssstrictv_vrgather_vd_vs2_overlap",
+        "SsstrictZve32x_vrgather_vv_cg/cp_ssstrictv_vrgather_vd_vs1_eq",
+        "SsstrictZve32x_vrgather_vi_cg/cp_ssstrictv_vrgather_vd_vs2_eq",
       ]
 
   # The vector mask register specified by vs1 indicates which of the first vl
@@ -2941,20 +2969,20 @@ normative_rule_definitions:
         "Vx16_vcompress_vm_cg/cp_asm_count",
         "Vx32_vcompress_vm_cg/cp_asm_count",
         "Vx64_vcompress_vm_cg/cp_asm_count",
-        "SsstrictV_vcompress_vm_cg/cp_ssstrictv_vcompress_vm0_reserved",
+        "SsstrictZve32x_vcompress_vm_cg/cp_ssstrictv_vcompress_vm0_reserved",
       ]
 
   # The equivalent masked instruction (vm=0) is reserved.
   - name: vcompress_masked_rsv
     coverpoint:
-      ["SsstrictV_vcompress_vm_cg/cp_ssstrictv_vcompress_vm0_reserved"]
+      ["SsstrictZve32x_vcompress_vm_cg/cp_ssstrictv_vcompress_vm0_reserved"]
 
   # The destination vector register group cannot overlap the source vector register
   # group or the source mask register, otherwise the instruction encoding is
   # reserved.
   - name: vcompress_vreg_constr
     coverpoint:
-      ["SsstrictV_vcompress_vm_cg/cp_ssstrictv_vcompress_vd_vs2_overlap"]
+      ["SsstrictZve32x_vcompress_vm_cg/cp_ssstrictv_vcompress_vd_vs2_overlap"]
 
   # A trap on a vcompress instruction is always reported with a vstart of 0.
   - name: vcompress_trap
@@ -2989,7 +3017,7 @@ normative_rule_definitions:
   - name: vmv-nr-r_enc
     coverpoint:
       [
-        "SsstrictV_vmv1r_v_cg/cp_ssstrictv_vmvnr_simm_reserved",
+        "SsstrictZve32x_vmv1r_v_cg/cp_ssstrictv_vmvnr_simm_reserved",
         "Vx8_vmv1r_v_cg/cp_asm_count",
         "Vx8_vmv2r_v_cg/cp_asm_count",
         "Vx8_vmv4r_v_cg/cp_asm_count",
@@ -2999,16 +3027,16 @@ normative_rule_definitions:
   # The value of NREG must be 1, 2, 4, or 8, and values of simm[4:0] other than 0,
   # 1, 3, and 7 are reserved.
   - name: vmv-nr-r_nreg_rsv
-    coverpoint: ["SsstrictV_vmv1r_v_cg/cp_ssstrictv_vmvnr_simm_reserved"]
+    coverpoint: ["SsstrictZve32x_vmv1r_v_cg/cp_ssstrictv_vmvnr_simm_reserved"]
 
   # The source and destination vector register numbers must be aligned appropriately
   # for the vector register group size,
   - name: vmv-nr-r_vreg_constr
-    coverpoint: ["SsstrictV_vmv2r_v_cg/cp_ssstrictv_vmv2r_both_unaligned"]
+    coverpoint: ["SsstrictZve32x_vmv2r_v_cg/cp_ssstrictv_vmv2r_both_unaligned"]
 
   # encodings with other vector register numbers are reserved.
   - name: vmv-nr-r_unaligned_rsv
-    coverpoint: ["SsstrictV_vmv4r_v_cg/cp_ssstrictv_vmv4r_both_unaligned"]
+    coverpoint: ["SsstrictZve32x_vmv4r_v_cg/cp_ssstrictv_vmv4r_both_unaligned"]
 
   # On a trap during a vector instruction (caused by either a synchronous exception or an
   # asynchronous interrupt), the existing csr:*epc[] CSR is written with a pointer to the

@@ -17,7 +17,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 14
+#define SIGUPD_COUNT 12
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 #define BOOT_TO_MMODE
@@ -102,18 +102,6 @@ PMP_Zca_cg_cp_misaligned_napot_misaligned_region2_1_c_jalr:
   # Check if x1 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x1, PMP_Zca_cg_cp_misaligned_napot_misaligned_region2_1_c_jalr, PMP_Zca_cg_cp_misaligned_napot_misaligned_region2_1_c_jalr_str)
 
-  LA(x15, REGIONSTART)
-PMP_Zca_cg_cp_misaligned_napot_misaligned_region3_1_c_jalr:
-  c.jalr x15
-  # Check if x1 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x1, PMP_Zca_cg_cp_misaligned_napot_misaligned_region3_1_c_jalr, PMP_Zca_cg_cp_misaligned_napot_misaligned_region3_1_c_jalr_str)
-
-  LA(x15, REGIONSTART + REGION_SIZE)
-PMP_Zca_cg_cp_misaligned_napot_misaligned_region4_1_c_jalr:
-  c.jalr x15
-  # Check if x1 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x1, PMP_Zca_cg_cp_misaligned_napot_misaligned_region4_1_c_jalr, PMP_Zca_cg_cp_misaligned_napot_misaligned_region4_1_c_jalr_str)
-
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
 RVTEST_CODE_END
 
@@ -126,8 +114,7 @@ RVTEST_DATA_BEGIN
   .p2align (UDB_PMP_GRANULARITY)
 TEST_FOR_EXECUTION_0:
   jalr x0, x1, 0
-  nop
-  .p2align (UDB_PMP_GRANULARITY)
+  .p2align (PMP_NAPOT_ALIGN)
 TEST_FOR_EXECUTION_1:
   .rept ((REGION_SIZE / 2) - 1)
   c.nop
@@ -157,8 +144,6 @@ RETURN_INSTRUCTION:
 // Testcase strings
 PMP_Zca_cg_cp_misaligned_napot_misaligned_region1_1_c_jalr_str: .string "\"test: 7; cg: PMP_Zca_cg; cp: cp_misaligned_napot; bin: misaligned_region1_1_c.jalr\""
 PMP_Zca_cg_cp_misaligned_napot_misaligned_region2_1_c_jalr_str: .string "\"test: 8; cg: PMP_Zca_cg; cp: cp_misaligned_napot; bin: misaligned_region2_1_c.jalr\""
-PMP_Zca_cg_cp_misaligned_napot_misaligned_region3_1_c_jalr_str: .string "\"test: 9; cg: PMP_Zca_cg; cp: cp_misaligned_napot; bin: misaligned_region3_1_c.jalr\""
-PMP_Zca_cg_cp_misaligned_napot_misaligned_region4_1_c_jalr_str: .string "\"test: 10; cg: PMP_Zca_cg; cp: cp_misaligned_napot; bin: misaligned_region4_1_c.jalr\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

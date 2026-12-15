@@ -42,7 +42,7 @@ exclude_extensions:
   # Reserved vector encodings that read one register with two EEWs execute instead of
   # raising illegal-instruction (norm:vreg_source_eew_rsv): widening multiply-adds whose vs2
   # is the upper half of vd (vwmaccu.vv v14,v9,v15,v0.t; vwmacc.vx v14,s0,v15,v0.t;
-  # vfwmacc.vv v14,v6,v15).
+  # vfwmacc.vv v14,v6,v15; https://github.com/OpenXiangShan/XiangShan/issues/7244).
   - Ssstrict_S_VectorInstr
   - Ssstrict_U_VectorInstr
   # With menvcfg.STCE = 0, vstimecmp is accessible from HS-mode (norm:menvcfg_stce_op2; NewCSR/CSRPermitModule.scala L225-L227;

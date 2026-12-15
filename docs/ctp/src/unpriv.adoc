@@ -7,6 +7,9 @@
 
 Unprivileged tests exercise every instruction using every applicable source and destination register, and reasonable architectural edge values of sources.  They are intended for certification, not verification. For example, they do not stress interrupts arriving in the midst of multicycle instructions.
 
+The extension sections follow the chapter order of the Unprivileged ISA Manual.
+Some of these extensions, such as Zawrs, Zama16b, and Zkr, have privileged test suites.
+
 The unprivileged test plan is written to be easily reviewed by a human, and to be automatically converted to machine-readable coverpoints and tests.
 It is defined with spreadsheets in comma-separated value (CSV) format.
 A testplan may have an ExtraExtensions column.  A non-empty entry names one or more extensions, separated by colons, that the row requires in addition to the testplan's own, such as D in <<t-Zfhmin-coverpoints>> or Zfh:D in <<t-Zfa-coverpoints>>.  The row's tests are in the testplan's test suite directory, but they run only on configurations that also implement those extensions.  Its tests and covergroups are named after the testplan followed by the extensions, such as ZfhminD-fcvt.d.h-00.S and ZfhminD_fcvt_d_h_cg, and the covergroups are compiled only when the extensions are supported.
@@ -318,29 +321,23 @@ Hazard coverpoints are named cp_hazard_{hazard_type}_{IUT source/dest}_{to/from}
 
 The number of hazard bins for a typical R-type integer IUT is ((2 sources) * (2 hazard types) + (1 destination) * (4 hazard types)) * (8 categories) * (2 delays) = 128 bins.
 
-include::i.adoc[]
+include::base.adoc[]
 
-include::m.adoc[]
-
-include::c.adoc[]
-
-include::a.adoc[]
-
-include::f.adoc[]
-
-include::b.adoc[]
-
-include::k.adoc[]
+include::memory.adoc[]
 
 include::zi.adoc[]
 
-include::v.adoc[]
+include::za.adoc[]
 
-include::unprivmisc23.adoc[]
+include::zf.adoc[]
 
-include::unprivmisc.adoc[]
+include::zc.adoc[]
 
-include::e.adoc[]
+include::zb.adoc[]
+
+include::zv.adoc[]
+
+include::crypto.adoc[]
 
 [page-layout=portrait]
 <<<

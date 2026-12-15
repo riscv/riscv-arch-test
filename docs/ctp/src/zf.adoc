@@ -1,5 +1,5 @@
 
-=== Floating-Point Extensions
+=== Scalar Floating-Point Extensions
 
 Supporting floating-point involves enabling at least the F extension.  Other extensions depend on F.  The coverpoints are specified in the following sections. Some tests only apply when multiple extensions are supported.
 
@@ -26,62 +26,11 @@ These coverpoints do not yet certify that floating-point operations conform to t
 
 cr_fs1_fs2_edges_frm includes cases that affect all of the flags in each rounding mode.
 
-==== F Single-Precision FP
+==== ext:f[] Single-Precision Floating-Point
 
 include::{testplansdir}/F.adoc[]
 
 include::norm/F_norm_rules.adoc[]
-
-
-
-==== D Double-Precision FP
-
-include::{testplansdir}/D.adoc[]
-
-include::norm/D_norm_rules.adoc[]
-
-
-
-==== Zfh Half-Precision FP
-
-The rows of <<t-Zfh-coverpoints>> with D in the ExtraExtensions column apply only when D is also supported. They cover fcvt.d.h, fcvt.h.d, and NaN-boxing of half-precision values in 64-bit registers.
-
-include::{testplansdir}/Zfh.adoc[]
-
-include::norm/Zfh_norm_rules.adoc[]
-
-
-
-===== Zfhmin
-
-The rows of <<t-Zfhmin-coverpoints>> with D in the ExtraExtensions column apply only when D is also supported. They cover fcvt.d.h, fcvt.h.d, and NaN-boxing of half-precision values in 64-bit registers.
-
-include::{testplansdir}/Zfhmin.adoc[]
-
-include::norm/Zfhmin_norm_rules.adoc[]
-
-
-
-==== Zfa Additional FP
-
-The rows of <<t-Zfa-coverpoints>> with an entry in the ExtraExtensions column apply only when those extensions are also supported.
-The D rows cover the double-precision instructions and NaN-boxing of single-precision values in 64-bit registers, and the Zfh rows cover the half-precision instructions.
-The Zfh:D rows, which need both Zfh and D, cover NaN-boxing of half-precision values in 64-bit registers.
-The Zvfh row covers fli.h, which Zfa provides with Zvfh even when Zfh is not supported.
-
-include::{testplansdir}/Zfa.adoc[]
-
-include::norm/Zfa_norm_rules.adoc[]
-
-
-
-===== Zfbfmin Scalar BF16 Converts
-
-include::{testplansdir}/Zfbfmin.adoc[]
-
-include::norm/Zfbfmin_norm_rules.adoc[]
-
-See also <<t-Zfhmin-normative-rules,Zfhmin normative rules>>.
 
 ==== ZicsrF Floating-Point CSRs
 
@@ -97,3 +46,70 @@ result is tiny after rounding, per the RISC-V spec.
 include::{testplansdir}/priv/ZicsrF.adoc[]
 
 include::norm/ZicsrF_norm_rules.adoc[]
+
+==== ext:d[] Double-Precision Floating-Point
+
+include::{testplansdir}/D.adoc[]
+
+include::norm/D_norm_rules.adoc[]
+
+==== ext:q[] Quad-Precision Floating-Point
+
+Not tested yet.
+
+==== ext:zfh[] Half-Precision Floating-Point
+
+The rows of <<t-Zfh-coverpoints>> with D in the ExtraExtensions column apply only when D is also supported. They cover fcvt.d.h, fcvt.h.d, and NaN-boxing of half-precision values in 64-bit registers.
+
+include::{testplansdir}/Zfh.adoc[]
+
+include::norm/Zfh_norm_rules.adoc[]
+
+==== ext:zfhmin[] Half-Precision Floating-Point Conversions
+
+The rows of <<t-Zfhmin-coverpoints>> with D in the ExtraExtensions column apply only when D is also supported. They cover fcvt.d.h, fcvt.h.d, and NaN-boxing of half-precision values in 64-bit registers.
+
+include::{testplansdir}/Zfhmin.adoc[]
+
+include::norm/Zfhmin_norm_rules.adoc[]
+
+==== ext:zfa[] Additional Floating-Point Instructions
+
+The rows of <<t-Zfa-coverpoints>> with an entry in the ExtraExtensions column apply only when those extensions are also supported.
+The D rows cover the double-precision instructions and NaN-boxing of single-precision values in 64-bit registers, and the Zfh rows cover the half-precision instructions.
+The Zfh:D rows, which need both Zfh and D, cover NaN-boxing of half-precision values in 64-bit registers.
+The Zvfh row covers fli.h, which Zfa provides with Zvfh even when Zfh is not supported.
+
+include::{testplansdir}/Zfa.adoc[]
+
+include::norm/Zfa_norm_rules.adoc[]
+
+==== ZfaQ Additional Quad-Precision Floating-Point Instructions
+
+Not tested yet.
+
+==== ext:zfbfmin[] Scalar BF16 Conversions
+
+include::{testplansdir}/Zfbfmin.adoc[]
+
+include::norm/Zfbfmin_norm_rules.adoc[]
+
+See also <<t-Zfhmin-normative-rules,Zfhmin normative rules>>.
+
+==== ext:zfinx[] Single-Precision Floating-Point in Integer Registers
+
+Zfinx replaces the F extension with a similar set of instructions that operate on x registers instead of f registers.  Zdinx and Zhinx are similar.
+
+Not tested yet.
+
+==== ext:zdinx[] Double-Precision Floating-Point in Integer Registers
+
+Not tested yet.
+
+==== ext:zhinx[] Half-Precision Floating-Point in Integer Registers
+
+Not tested yet.
+
+==== ext:zhinxmin[] Half-Precision Floating-Point Conversions in Integer Registers
+
+Not tested yet.

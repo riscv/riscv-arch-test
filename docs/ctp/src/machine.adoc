@@ -1,0 +1,248 @@
+
+=== Machine-Level ISA
+
+==== Sm Machine-Mode CSRs and Instructions
+
+These test CSRs and privileged instructions in machine mode.
+The Sm suite also contains the Sm_F, Sm_V, and Sm_VF tests of the floating-point and vector CSRs and `mstatus.FS`/`mstatus.VS`, which run only when F, Zve32x, or Zve32f is also supported.
+The Sm_Zicntr group runs when Zicntr is also supported. It reads `cycle`, `time`, `instret` and `hpmcounter[31:3]` from M-mode under walking `mcounteren` and `scounteren` values, and checks `instret` across retiring instructions, exceptions and interrupts.
+The Sm_H group runs when H is also supported. It tests the hypervisor CSRs and instructions from M-mode, `mret` with `mstatus.MPV`, and the `mstatus.TVM` tests of HS-mode and VS-mode, whose traps are taken in M-mode because the HS-mode trap handler reads `satp` and `hgatp`.
+The Sm_Zicntr_H tests of the hypervisor counter enables are described with the H suite.
+
+include::{testplansdir}/priv/Sm.adoc[]
+
+include::norm/Sm_norm_rules.adoc[]
+
+==== ext:sm1p13[] Machine-Level ISA Version 1.13
+
+include::{testplansdir}/priv/Sm1p13.adoc[]
+
+include::norm/Sm1p13_norm_rules.adoc[]
+
+==== Endian
+
+===== EndianSm Machine-Mode Endianness
+
+include::{testplansdir}/priv/EndianSm.adoc[]
+
+include::norm/EndianSm_norm_rules.adoc[]
+
+===== EndianS Supervisor-Mode Endianness
+
+include::{testplansdir}/priv/EndianS.adoc[]
+
+include::norm/EndianS_norm_rules.adoc[]
+
+===== EndianU User-Mode Endianness
+
+include::{testplansdir}/priv/EndianU.adoc[]
+
+include::norm/EndianU_norm_rules.adoc[]
+
+===== EndianZaamo Endianness for AMOs
+
+include::{testplansdir}/priv/EndianZaamo.adoc[]
+
+===== EndianZalrsc Endianness for LR/SC
+
+include::{testplansdir}/priv/EndianZalrsc.adoc[]
+
+===== EndianF Endianness for Floats
+
+include::{testplansdir}/priv/EndianF.adoc[]
+
+===== EndianZca Endianness for Compressed Instructions
+
+include::{testplansdir}/priv/EndianZca.adoc[]
+
+==== Exceptions
+
+The Exceptions suite has one covergroup and test plan per privilege mode or extension supported, named Exceptions_<group>_cg.  For example, a configuration with Machine, Supervisor, User, and Floating-Point supported should run <<t-Exceptions_Sm-coverpoints,Exceptions_Sm>>, <<t-Exceptions_S-coverpoints,Exceptions_S>>, <<t-Exceptions_U-coverpoints,Exceptions_U>>, and <<t-Exceptions_F-coverpoints,Exceptions_F>>.
+Vector exceptions are in <<ExceptionsV/ExceptionsZve* Vector Integer Exceptions>>.
+
+===== Exceptions_Sm Machine-Mode Exceptions
+
+These tests are run on any configuration with machine mode that supports exceptions.
+
+include::{testplansdir}/priv/Exceptions_Sm.adoc[]
+
+===== Exceptions_S Supervisor-Mode Exceptions
+
+These additional exception tests are run on configurations with supervisor mode.
+
+include::{testplansdir}/priv/Exceptions_S.adoc[]
+
+===== Exceptions_U User-Mode Exceptions
+
+These additional exception tests are run on configurations with user mode.
+
+include::{testplansdir}/priv/Exceptions_U.adoc[]
+
+===== Exceptions_F Floating-Point Exceptions
+
+These additional exception tests are run on configurations with floating-point (at least the F extension).
+
+include::{testplansdir}/priv/Exceptions_F.adoc[]
+
+===== Exceptions_Zalrsc Atomic LR/SC Exceptions
+
+include::{testplansdir}/priv/Exceptions_Zalrsc.adoc[]
+
+===== Exceptions_Zaamo Atomic Memory Operation Exceptions
+
+include::{testplansdir}/priv/Exceptions_Zaamo.adoc[]
+
+===== Exceptions_Zc Compressed Instruction Exceptions
+
+These additional exception tests are run on configurations with compressed instructions (C, Zca, Zcb, etc.).  They attempt to test all compressed loads and stores, but may throw an illegal instruction fault on compressed subword load/store if Zcb is not supported.
+
+include::{testplansdir}/priv/Exceptions_Zc.adoc[]
+
+===== Exceptions_ZicboS Supervisor-Mode CBO Exceptions
+
+include::{testplansdir}/priv/Exceptions_ZicboS.adoc[]
+
+===== Exceptions_ZicboU User-Mode CBO Exceptions
+
+include::{testplansdir}/priv/Exceptions_ZicboU.adoc[]
+
+===== Exceptions_ZicboSm Machine-Mode CBO Exceptions
+
+include::{testplansdir}/priv/Exceptions_ZicboSm.adoc[]
+
+===== Exceptions_HSm and Exceptions_H Hypervisor Exceptions
+
+Exceptions_HSm boots to M-mode with nothing delegated and checks that exceptions from VS and VU reach M-mode whatever
+hedeleg holds, ecall and ebreak from every mode, sret in VS-mode with mstatus.TSR = 1, HLV/HSV misaligned and access
+faults taken in M-mode, and mtval2/mtinst.  Exceptions_H boots to HS-mode, walks hedeleg for exceptions from VS and VU,
+checks that exceptions from HS and U ignore hedeleg, ecalls into HS-mode and VS-mode, vstvec, the virtual-instruction
+exceptions, HLV/HSV privilege and priority, and hstatus.GVA, htval and htinst.  The trap handlers check htinst and
+mtinst on every recorded trap.  The misaligned cp_xtinst cases run only on harts that trap misaligned accesses.
+
+include::{testplansdir}/priv/Exceptions_HSm.adoc[]
+
+include::{testplansdir}/priv/Exceptions_H.adoc[]
+
+===== ExceptionsV/ExceptionsZve* Vector Integer Exceptions
+
+The vector exception tests exercise everything else that might cause exceptions aside from misalignment and reserved instructions.
+
+These additional exception tests are run on configurations with vector (V extension or subsets thereof that rely on `mstatus.VS`) related to vector integer instructions. Some tests always trap, such as access faults. Other tests may either succeed or trap depending on a parameter.  For example, an implementation may trap on nonzero `vstart` values, or may execute them in hardware.
+
+These tests also include misaligned load/stores for all supported EEWs.
+
+include::{testplansdir}/priv/Exceptions.adoc[]
+
+include::norm/ExceptionsVx_norm_rules.adoc[]
+
+include::norm/ExceptionsVf_norm_rules.adoc[]
+
+include::norm/ExceptionsVls_norm_rules.adoc[]
+
+===== Exceptions Normative Rules
+
+The rules apply to all Exceptions groups.
+
+include::norm/Exceptions_norm_rules.adoc[]
+
+===== Sv Virtual Memory Exceptions
+
+The Sv suite contains the virtual-memory exception tests, in the `Sv_Exceptions*` groups. See <<Sv Virtual Memory>>.
+
+==== Interrupts
+
+The Interrupts suite has one covergroup per group of tests.  <<t-Interrupts_Sm-coverpoints,Interrupts_Sm>> boots to M-mode and exercises interrupts in every supported privilege mode; <<t-Interrupts-coverpoints,Interrupts>> boots to S-mode and exercises only the interrupts visible to supervisor software.  With the H extension, both cover the VS-level interrupts, including delegation to VS-mode through `hideleg`.  <<t-Interrupts_Sgei-coverpoints,Interrupts_Sgei>> and <<t-Interrupts_SgeiSm-coverpoints,Interrupts_SgeiSm>> cover guest external interrupts, and <<t-Interrupts_Shlcofideleg-coverpoints,Interrupts_Shlcofideleg>> and <<t-Interrupts_SmShlcofideleg-coverpoints,Interrupts_SmShlcofideleg>> cover the Shlcofideleg extension.  The groups whose names end in Sm require Sm, so they are not part of a certificate without Sm, such as RVA23.  The Sstc tests check access to the `stimecmp` register; the timer interrupts that `stimecmp` generates are covered by the `cp_trigger_sti_sstc` and `cp_write_stip_sstc` coverpoints of the Interrupts tests.
+
+===== Interrupts_Sm Machine-Mode Interrupts
+
+These tests are run on any configuration with machine mode that supports interrupts.
+
+include::{testplansdir}/priv/Interrupts_Sm.adoc[]
+
+===== Interrupts Supervisor-Mode Interrupts
+
+These tests are run on any configuration with supervisor mode that supports interrupts. They boot to S-mode and also run in U-mode (and VS/VU-mode when the H extension is supported); `mideleg` keeps its boot value with all supervisor-level interrupts delegated.
+
+include::{testplansdir}/priv/Interrupts.adoc[]
+
+===== Interrupts_Sgei Guest External Interrupts
+
+These tests are run on any configuration with the H extension and GEILEN > 0.  They boot to S-mode.
+
+include::{testplansdir}/priv/Interrupts_Sgei.adoc[]
+
+===== Interrupts_SgeiSm Machine-Mode Guest External Interrupts
+
+These tests are run on any configuration with machine mode, the H extension and GEILEN > 0.  They boot to M-mode.
+
+include::{testplansdir}/priv/Interrupts_SgeiSm.adoc[]
+
+===== Interrupts_Shlcofideleg Counter Overflow Delegation
+
+These tests are run on any configuration with the H, Sscofpmf and Shlcofideleg extensions.  They boot to S-mode.
+
+include::{testplansdir}/priv/Interrupts_Shlcofideleg.adoc[]
+
+===== Interrupts_SmShlcofideleg Machine-Mode Counter Overflow Delegation
+
+These tests are run on any configuration with machine mode and the H, Sscofpmf and Shlcofideleg extensions.  They boot to M-mode.
+
+include::{testplansdir}/priv/Interrupts_SmShlcofideleg.adoc[]
+
+===== Interrupts Normative Rules
+
+include::norm/Interrupts_norm_rules.adoc[]
+
+==== PMP
+
+===== PMP_Sm Machine
+
+include::{testplansdir}/priv/PMP_Sm.adoc[]
+
+===== PMP_S Supervisor
+
+include::{testplansdir}/priv/PMP_S.adoc[]
+
+===== PMP_U User
+
+include::{testplansdir}/priv/PMP_U.adoc[]
+
+===== PMP_F Float
+
+include::{testplansdir}/priv/PMP_F.adoc[]
+
+===== PMP_Zca Compressed
+
+include::{testplansdir}/priv/PMP_Zca.adoc[]
+
+===== PMP_Zicbo CBOM/CBOZ
+
+include::{testplansdir}/priv/PMP_Zicbo.adoc[]
+
+===== PMP_Zaamo AMO
+
+include::{testplansdir}/priv/PMP_Zaamo.adoc[]
+
+===== PMP_Zalrsc LR/SC
+
+include::{testplansdir}/priv/PMP_Zalrsc.adoc[]
+
+===== PMP_Sv Virtual Memory
+
+include::{testplansdir}/priv/PMP_Sv.adoc[]
+
+===== PMP_SvZicbo Virtual Memory + CBOM/CBOZ
+
+include::{testplansdir}/priv/PMP_SvZicbo.adoc[]
+
+===== PMP_HSvZicbo Hypervisor Virtual Memory + CBOM/CBOZ
+
+include::{testplansdir}/priv/PMP_HSvZicbo.adoc[]
+
+===== PMP_Svadu Page Table Update
+
+include::{testplansdir}/priv/PMP_Svadu.adoc[]
+
+===== PMP Normative Rules
+
+include::norm/PMP_norm_rules.adoc[]

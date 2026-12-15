@@ -28,5 +28,3 @@ coverpoints:
       As cp_pmp.
     bins: |-
       As cp_pmp, with pmp1cfg XWR {000, 001}
-    rules:
-      - pmp_a_field_tor

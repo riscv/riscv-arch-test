@@ -105,17 +105,11 @@ coverpoints:
     status: Not tested
     notes: |-
       Whether an invalidate discards stored data depends on the cache hierarchy, so a test cannot tell it from a flush; cp_cbie_vs/vu check only that cbo.inval executes.
-    rules:
-      - cbo-inval_h_mode_inval_enc
   - goal: Cache-block management instructions on an X-only VS-stage or G-stage page
     status: Not tested
     notes: |-
       Not tested because the outcome is UNSPECIFIED. When a page permits instruction fetch but neither loads nor stores, cmo.adoc (the paragraph after cbm_access) lets the implementation either perform cbo.clean/flush/inval or raise a store page fault, so a test has no single expected result. cbo.zero needs write permission and must fault on an execute-only page, so it is tested (cp_vs_pte and cp_g_pte).
-    rules:
-      - cbm_access
   - goal: CBOs under Sv48x4 and Sv57x4, and VS-stage Sv48 and Sv57
     status: Not tested
     notes: |-
       The framework allocates only the root and two lower tables per stage (rvtest_hlvl0/1, rvtest_vlvl0/1), so the cases run with Sv39x4 and VS-stage Sv39 (RV64) and Sv32x4 and VS-stage Sv32 (RV32) only.
-    rules:
-      - H_vm_twostage

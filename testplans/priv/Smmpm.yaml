@@ -25,8 +25,6 @@ coverpoints:
       For write (sw): write unique known value_new to A in M-mode with MPRV=1, read back from scratch (A'), sigupd(value), record any traps.
     expectation: "When mseccfg.PMM=10/11: A patterns whose upper bits fall within PMLEN resolve to scratch, reads return known value_old, write readbacks return known value_new. When mseccfg.PMM=00: masking disabled : only A=0x0000 resolves to scratch; all other patterns cause a trap."
     bins: 3 mseccfg.PMM * 1 MPRV * 1 MPP (M) * 3 addresses * 2 instructions (lw, sw)
-    rules:
-      - pm_mprv_spvp
   - name: cp_pm_csr_software_access
     goal: Ensure pointer masking is not applied to software CSR reads and writes
     description: |-
@@ -39,6 +37,3 @@ coverpoints:
       No masking applied; read-back value matches written value (subject to WARL constraints).
       The implemented WARL width of CSRs is unaffected by pointer masking
     bins: 2 PMM * 4 (csrrw / csrrc / 4csrrs /csrrwi) * 1 mode (M ) * 3 csr
-    rules:
-      - pm_no_csr_sw
-      - pm_warl_unaffected

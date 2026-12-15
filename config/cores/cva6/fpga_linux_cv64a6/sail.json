@@ -65,7 +65,7 @@
     "medeleg": {
       "delegatable_bits": {
         "len": 64,
-        "value": "0x0000_0000_0000_B1FF"
+        "value": "0x0000_0000_0000_B3FF"
       }
     },
     "mideleg": {

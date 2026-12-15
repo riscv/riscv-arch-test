@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # Run one ACT self-checking ELF on an OpenHW CVA6 Verilator testharness.
-# Usage: run-cva6.sh --target <cv32a60x|cv32a65x|...> [--trace FILE] [--timeout SEC] [--keep] --elf <path>
+# Usage: run-cva6.sh --target <fpga_linux_cv32a6|fpga_linux_cv64a6|...> [--trace FILE] [--timeout SEC] [--keep] --elf <path>
 # Env:   CVA6_TARGET   default target if --target is not given
 #        CVA6_SNAPSHOT install-cva6.sh install directory (default: ~/repos/cva6-builds)
 #        CROSS         toolchain prefix (default: riscv64-unknown-elf)
@@ -53,14 +53,14 @@ done
 
 # ISA string for spike-dasm, chosen by the target's XLEN.
 case "$TARGET" in
-cv32*)
-  SPIKE_ISA="rv32imc_zicsr_zifencei_zcb_zba_zbb_zbc_zbs"
+*cv32*)
+  SPIKE_ISA="rv32imac_zicsr_zifencei_zicbom_zcb_zba_zbb_zbc_zbs_zbkb"
   ;;
-cv64*)
-  SPIKE_ISA="rv64imafdc_zicsr_zifencei_zba_zbb_zbc_zbs"
+*cv64*)
+  SPIKE_ISA="rv64imafdc_zicsr_zifencei_zicbom_zicond_zcb_zba_zbb_zbc_zbs_zbkb"
   ;;
 *)
-  echo "$SELF: unknown target '$TARGET' (expected cv32* or cv64*)" >&2
+  echo "$SELF: unknown target '$TARGET' (expected *cv32* or *cv64*)" >&2
   exit 2
   ;;
 esac

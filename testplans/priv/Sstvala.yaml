@@ -9,8 +9,6 @@ coverpoints:
     description: In S-mode under Sv39 or Sv32, lw (and ld on RV64) from a page whose leaf has W but not R
     expectation: stval written with VA
     bins: "S x {lw, ld} x load page fault x stval = address"
-    rules:
-      - Sstvala_stval_faulting_vaddr
   - name: cp_store_page_fault
     goal: Fault writes VA to stval
     description: In S-mode under Sv39 or Sv32, sw (and sd on RV64) to a page whose leaf has R and X but not W
@@ -21,43 +19,31 @@ coverpoints:
     description: In S-mode under Sv39 or Sv32, jalr to a page whose leaf has R and W but not X
     expectation: stval written with VA
     bins: "S x jalr x instruction page fault x stval = target"
-    rules:
-      - Sstvala_stval_faulting_vaddr
   - name: cp_load_access_fault
     goal: Fault writes VA to stval
     description: In S-mode and U-mode, each load (lb, lbu, lh, lhu, lw, and lwu, ld on RV64) from RVMODEL_ACCESS_FAULT_ADDRESS_LOAD
     expectation: stval written with VA
     bins: "{S, U} x each load x load access fault x stval = address"
-    rules:
-      - Sstvala_stval_faulting_vaddr
   - name: cp_store_access_fault
     goal: Fault writes VA to stval
     description: In S-mode and U-mode, each store (sb, sh, sw, and sd on RV64) to RVMODEL_ACCESS_FAULT_ADDRESS_STORE
     expectation: stval written with VA
     bins: "{S, U} x each store x store/AMO access fault x stval = address"
-    rules:
-      - Sstvala_stval_faulting_vaddr
   - name: cp_instr_access_fault
     goal: Fault writes VA to stval
     description: In S-mode and U-mode, jalr to RVMODEL_ACCESS_FAULT_ADDRESS_FETCH
     expectation: stval written with VA
     bins: "{S, U} x jalr x instruction access fault x stval = target"
-    rules:
-      - Sstvala_stval_faulting_vaddr
   - name: cp_load_address_misaligned
     goal: Fault writes VA to stval
     description: Only without MISALIGNED_LDST.  In S-mode and U-mode, each load wider than a byte at offsets 0-7 of a scratch doubleword
     expectation: stval written with VA for each misaligned load
     bins: "{S, U} x each load wider than a byte x load address misaligned x stval = address"
-    rules:
-      - Sstvala_stval_faulting_vaddr
   - name: cp_store_address_misaligned
     goal: Fault writes VA to stval
     description: Only without MISALIGNED_LDST.  In S-mode and U-mode, each store wider than a byte at offsets 0-7 of a scratch doubleword
     expectation: stval written with VA for each misaligned store
     bins: "{S, U} x each store wider than a byte x store/AMO address misaligned x stval = address"
-    rules:
-      - Sstvala_stval_faulting_vaddr
   - name: |-
       cp_load_misaligned_word
       cp_store_misaligned_word
@@ -72,13 +58,9 @@ coverpoints:
     description: Only without Zca.  In S-mode and U-mode, jalr with each combination of rs1[1:0] and offset[1:0]
     expectation: stval written with the target address for each target with bit 1 set
     bins: "{S, U} x jalr x instruction address misaligned x stval = target"
-    rules:
-      - Sstvala_stval_faulting_vaddr
   - name: cp_illegal_instruction
     goal: Fault writes instr to stval
     description: In S-mode and U-mode, execute the instructions 0x00000000 and 0xFFFFFFFF
     expectation: stval written with instr
     bins: "{S, U} x {0x00000000, 0xFFFFFFFF} x illegal instruction x stval = instruction"
-    rules:
-      - Sstvala_stval_faulting_instruction
   - heading: "Note: breakpoints tested in SstvalaSdtrig because they are generated with debug triggers"

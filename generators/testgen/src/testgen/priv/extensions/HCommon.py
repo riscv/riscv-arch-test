@@ -80,8 +80,9 @@ HEDELEG_IALIGN32_WRITABLE = 1 << 0
 # those cause codes; in 1.12 they are reserved, so each bit may be writable or read-only zero.
 HEDELEG_P113_WRITABLE = (1 << 18) | (1 << 19)
 P113_GATE = "defined(SM1P13P0_OR_LATER_SUPPORTED)"
-# hideleg: VS-level interrupts 2, 6 and 10 are writable; 1, 5, 9 and 12 are read-only zero.
-HIDELEG_MASK = 0x1666
+# hideleg: VS-level interrupts 2, 6 and 10 are writable; 1, 5, 9 and 12 are read-only zero.  Bit 13 is writable
+# with Shlcofideleg (when mideleg[13] = 1) and read-only zero otherwise.
+HIDELEG_MASK = 0x3666
 # The VS-level interrupts (MIP_VS_MASK)
 VS_INTERRUPTS = 0x444
 # hie and hip are walked across bits 15:0, as mie and mip are in Sm.  The reference model decides each bit:

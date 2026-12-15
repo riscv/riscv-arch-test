@@ -564,12 +564,31 @@ covergroup H_vucsr_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
 
-    csraccesses : coverpoint ins.current.insn {
-        wildcard bins csrrc_all = {CSRRC} iff (ins.current.rs1_val == '1); // csrc all ones
-        wildcard bins csrrw0    = {CSRRW} iff (ins.current.rs1_val ==  0); // csrw all zeros
-        wildcard bins csrrw1    = {CSRRW} iff (ins.current.rs1_val == '1); // csrw all ones
-        wildcard bins csrrs_all = {CSRRS} iff (ins.current.rs1_val == '1); // csrs all ones
-        wildcard bins csrr      = {CSRR}  iff (ins.current.rs1_val ==  0); // csrr
+    csr_nonuser: coverpoint ins.current.insn[31:20]  {
+        bins nonuser_0[]  = {[12'h100:12'h3FF]};
+        // ignore the custom supervisor and hypervisor CSRs (0x5C0-0x5FF, 0x6C0-0x6FF, 0x9C0-0x9FF, 0xAC0-0xAFF,
+        // 0xDC0-0xDFF, 0xEC0-0xEFF), which raise virtual instruction if implemented
+        bins nonuser_1a[] = {[12'h500:12'h5BF]};
+        // htimedelta and htimedeltah need exist only if the time CSR does (norm:time_htimedelta_req), so the walk
+        // leaves them out without it; htimedeltah never exists on RV64
+        bins nonuser_1b[] = {[12'h600:12'h604]};
+        bins nonuser_1e[] = {[12'h606:12'h614]};
+        bins nonuser_1f[] = {[12'h616:12'h6BF]};
+        `ifdef UDB_TIME_CSR_IMPLEMENTED
+            bins htimedelta  = {CSR_HTIMEDELTA};
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `elsif UDB_MXLEN_64
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `endif
+        // ignore mscontext at 0x7aa, which may be accessible from S mode
+        bins nonuser_1c[] = {[12'h700:12'h7A9]};
+        bins nonuser_1d[] = {[12'h7AB:12'h7FF]};
+        bins nonuser_2a[] = {[12'h900:12'h9BF]};
+        bins nonuser_2b[] = {[12'hA00:12'hABF]};
+        bins nonuser_2c[] = {[12'hB00:12'hBFF]};
+        bins nonuser_3a[] = {[12'hD00:12'hDBF]};
+        bins nonuser_3b[] = {[12'hE00:12'hEBF]};
+        bins nonuser_3c[] = {[12'hF00:12'hFFF]};
     }
     // The eight CSR instruction forms: rs1 = x0 and uimm = 0 read only; every other form writes, even with a zero value
     csr_forms : coverpoint ins.current.insn {
@@ -588,26 +607,15 @@ covergroup H_vucsr_cg with function sample(ins_t ins);
     csrw: coverpoint ins.current.insn  {
         wildcard bins csrw = {CSRRW};
     }
+    csr_uro: coverpoint ins.current.insn[31:20]  {
+        bins sro[] = {[12'hC00:12'hCFF]};
+    }
     nonzerord: coverpoint ins.current.insn[11:7] {
         type_option.weight = 0;
         bins nonzero = { [1:$] }; // rd != 0
     }
 
-    // Every M-mode CSR number raises illegal instruction in VU-mode, whether or not the CSR is implemented
-    csr_machine : coverpoint ins.current.insn[31:20] {
-        bins machine_0[]  = {[12'h300:12'h3FF]};
-        bins machine_1a[] = {[12'h700:12'h7A9]};
-        // ignore mscontext at 0x7aa, which may be accessible from S-mode
-        bins machine_1b[] = {[12'h7AB:12'h7FF]};
-        bins machine_2[]  = {[12'hB00:12'hBFF]};
-        bins machine_3[]  = {[12'hF00:12'hFFF]};
-    }
-    cp_csr_insufficient_priv: cross priv_mode_vu, csrr, csr_machine, nonzerord;
-
-    // Every write to a user read-only CSR number raises illegal instruction in VU-mode, as in U_ucsr_cg
-    csr_uro: coverpoint ins.current.insn[31:20]  {
-        bins sro[] = {[12'hC00:12'hCFF]};
-    }
+    cp_csr_insufficient_priv: cross priv_mode_vu, csrr, csr_nonuser, nonzerord;
     cp_csr_ro:                cross priv_mode_vu, csrw, csr_uro;
 
     // HS and VS H CSRs raise virtual instruction in VU-mode when the access is legal in HS-mode
@@ -672,17 +680,6 @@ covergroup H_vucsr_cg with function sample(ins_t ins);
         `endif
     }
     cp_scsr_virtualinstructionfault: cross priv_mode_vu, scsrname, csr_forms;
-
-    // The high halves of H CSRs do not exist on RV64, so they raise illegal instruction
-    `ifdef UDB_MXLEN_64
-        uppercsrname : coverpoint ins.current.insn[31:20] {
-            bins hedelegh    = {CSR_HEDELEGH};
-            bins htimedeltah = {CSR_HTIMEDELTAH};
-            bins henvcfgh    = {CSR_HENVCFGH};
-            bins vstimecmph  = {CSR_VSTIMECMPH};
-        }
-        cp_illegalupper:             cross priv_mode_vu, uppercsrname, csraccesses;
-    `endif
 
     // Separate write-denial cases from the broad numeric read-access sweeps.
     denied_hcsr_op : coverpoint ins.current.insn {

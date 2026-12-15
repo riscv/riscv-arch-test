@@ -2,44 +2,127 @@
 suite: Ssstrict_U
 description: |
   The following CSR accesses and instructions should be exercised in user mode.  All inherently require Zicsr.
+  The instruction sweeps are those of Ssstrict_S, run from U-mode.
 coverpoints:
   - name: cp_csrr
     goal: CSR Accesses
-    description: Read all 4096 CSRs from U-mode (CSRR with rd≠x0). Skips user-custom CSRs only (0x800-0x8FF, 0xCC0-0xCFF). All non-user CSRs should raise illegal-instruction from U-mode.
-    expectation: User-level CSRs (cycle, time, instret, hpmcounters, fflags, frm, fcsr, vtype etc.) succeed if enabled; all others trap.
-    bins: One bin per CSR 0x000–0xFFF (excluding user-custom ranges), executed from U-mode
-  - name: cp_csrw_corners
+    description: Read every user-level CSR (bits 9:8 = 00) from U-mode (CSRR with rd≠x0), except the user custom CSRs. Higher-privilege CSRs are skipped because they always trap from U-mode.
+    expectation: Implemented user CSRs (cycle, time, instret, hpmcounters, fflags, frm, fcsr, vtype and others) return values when enabled; the others raise illegal-instruction.
+    bins: One bin per swept CSR (Ssstrict_U_ucsr_cg)
+  - name: cp_csrw_edges
     goal: CSR Accesses
-    description: "Write all-zeros and all-ones to every CSR from U-mode. Skips user-custom CSRs. Writable user-level CSRs: fflags, frm, fcsr. All others trap."
-    expectation: Only fflags/frm/fcsr accept writes from U-mode; all other writes raise illegal-instruction.
-    bins: "Two bins per CSR: write 0 and write all-ones from U-mode"
+    description: Write all-zeros and all-ones to the same CSRs as cp_csrr from U-mode, and restore each CSR.
+    expectation: Writable user CSRs such as fflags, frm and fcsr accept the writes; all other writes raise illegal-instruction.
+    bins: "Two bins per CSR: write 0 and write all-ones"
   - name: cp_csrcs
     goal: CSR Accesses
-    description: CSRRS/CSRRC with rs1=all-ones for every CSR from U-mode.
-    expectation: Same as cp_csrw_corners — only fp CSRs succeed, all others trap.
-    bins: "Two bins per CSR: CSRRS and CSRRC all-ones from U-mode"
-  - name: cp_illegal_instruction
-    goal: Illegal Uncompressed Instructions
-    description: Same encoding sweep as SsstrictSm/S but from U-mode. S-mode and M-mode instructions (SRET, MRET, CSR M/S access) also trap from U-mode.
-    expectation: All reserved encodings and privilege-elevated instructions raise illegal-instruction from U-mode.
-    bins: Same as SsstrictSm cp_illegal_instruction, U-mode priv_mode context
-  - name: cp_illegal_compressed_instruction
-    goal: Illegal Compressed Instructions
-    description: Same compressed quadrant sweep (00/01/10) as SsstrictSm/S, including the separately swept reserved code points (c.jr with rs1 = x0, c.lwsp and c.ldsp with rd = x0, c.addi16sp with nzimm = 0, and c.addiw with rd = x0 on RV64), but from U-mode.
-    expectation: All reserved encodings trap from U-mode.
-    bins: Same as SsstrictSm cp_illegal_compressed_instruction, U-mode context
+    description: CSRRS and CSRRC with rs1 = all-ones for the same CSRs as cp_csrr, from U-mode.
+    expectation: Same as cp_csrw_edges.
+    bins: "Two bins per CSR: CSRRS and CSRRC all-ones"
+  - heading: Illegal uncompressed instructions (Ssstrict_U_instr_cg)
+  - name: |-
+      cp_illegal
+      cp_reserved
+    goal: Reserved opcodes and fields
+    description: Same sweep as the Ssstrict_S row, from U-mode.
+    expectation: Reserved encodings raise illegal-instruction.
+    bins: One bin per swept encoding
+  - name: |-
+      cp_load
+      cp_fload
+      cp_store
+      cp_fstore
+    goal: Load and store widths
+    description: Same sweep as the Ssstrict_S row, from U-mode.
+    expectation: Reserved widths and widths of unimplemented extensions raise illegal-instruction.
+    bins: One bin per funct3
+  - name: |-
+      cp_fence_cbo
+      cp_cbo
+    goal: MISC-MEM encodings
+    description: Same sweep as the Ssstrict_S row, from U-mode.
+    expectation: Reserved encodings and CBO instructions of unimplemented extensions raise illegal-instruction.
+    bins: One bin per funct3, immediate and rd
+  - name: |-
+      cp_Itype
+      cp_Itypef3
+      cp_aes64ks1i
+      cp_IWtype
+      cp_IWshift
+      cp_Rtype
+      cp_RWtype
+    goal: Integer encodings
+    description: Same sweep as the Ssstrict_S row, from U-mode.
+    expectation: Reserved encodings, including shift amounts of 32 or more in the W shifts and on RV32, raise illegal-instruction.
+    bins: One bin per swept encoding
+  - name: |-
+      cp_atomic
+      cp_lrsc
+      cp_amocas_odd
+    goal: Atomic encodings
+    description: Same sweep as the Ssstrict_S row, from U-mode.
+    expectation: Reserved encodings and encodings of unimplemented extensions raise illegal-instruction.
+    bins: One bin per swept encoding
+  - name: |-
+      cp_Ftype
+      cp_fsqrt
+      cp_fclass
+      cp_fcvtif
+      cp_fcvtif_fmt
+      cp_fcvtfi
+      cp_fcvtfi_fmt
+      cp_fcvtff
+      cp_fcvtff_fmt
+      cp_fmvif
+      cp_fmvfi
+      cp_fmvh
+      cp_fmvp
+      cp_fli
+      cp_cvtmodwd
+      cp_cvtmodwdfrm
+    goal: Floating-point encodings
+    description: Same sweep as the Ssstrict_S row, from U-mode.
+    expectation: Reserved rounding modes, formats of unimplemented extensions and other reserved encodings raise illegal-instruction.
+    bins: One bin per swept encoding
+  - name: |-
+      cp_branch
+      cp_jalr
+    goal: Control-transfer encodings
+    description: Same sweep as the Ssstrict_S row, from U-mode.
+    expectation: Each encoding raises illegal-instruction.
+    bins: One bin per funct3
+  - name: cp_privileged
+    goal: SYSTEM encodings
+    description: Same sweep as the Ssstrict_S row, from U-mode.
+    expectation: Reserved encodings, S-mode and M-mode instructions such as SRET and MRET, and instructions of unimplemented extensions raise illegal-instruction.
+    bins: One bin per swept encoding
   - name: cp_upperreg
-    goal: Instructions using x16-x31 from U-mode
-    description: Same upper-register sweep as SsstrictSm but executed in U-mode.
-    expectation: "If RV32E/RV64E: trap on x16-x31 use. Standard I: succeed. F regs succeed if F supported."
-    bins: Same bins as SsstrictSm cp_upperreg, U-mode context
+    goal: Instructions using x16-x31
+    description: Same sweep as the Ssstrict_S row, from U-mode.
+    expectation: On RV32E and RV64E, an instruction naming x16-x31 raises illegal-instruction; otherwise it executes. f16-f31 are legal whenever F is implemented.
+    bins: One bin per register and operand
+  - name: |-
+      cp_v
+      cp_vl
+      cp_vs
+      cp_vopve
+    goal: Vector encodings
+    description: Same sweep as the Ssstrict_S row, from U-mode.
+    expectation: Reserved encodings and encodings of unimplemented vector extensions raise illegal-instruction.
+    bins: One bin per swept encoding and SEW
+  - heading: Illegal compressed instructions (Ssstrict_U_comp_instr_cg)
+  - name: |-
+      cp_compressed00
+      cp_compressed01
+      cp_compressed10
+    goal: Illegal Compressed Instructions
+    description: Same sweep as the Ssstrict_S row, from U-mode.
+    expectation: Each reserved encoding raises illegal-instruction.
+    bins: One bin per encoding
+  - heading: Planned
   - name: cp_misa_ext_disable
     goal: Extension bits
-    description: "Same extension disable sweep as SsstrictSm but: disable misa bit from M-mode, switch to U-mode, execute instruction, switch back, re-enable. Extensions: A, B, C, D, F, H, I, M, Q, V."
-    expectation: Each instruction executed in U-mode with misa bit cleared raises illegal-instruction.
-    bins: One bin per extension per {M-mode-disable → U-mode-execute}
-  - name: cp_reserved_frm
-    goal: Reserved FP rounding modes from U-mode
-    description: Same as SsstrictSm cp_reserved_frm but from U-mode. Requires F extension with mstatus.FS≠Off (FP enabled by M-mode before switching).
-    expectation: Same FRM reserved-mode behavior as M/S modes.
-    bins: "8 bins: FRM ∈ {0..7} with FADD.S in U-mode"
+    description: "Clear a writable misa bit from M-mode, execute an instruction of that extension from U-mode, then return to M-mode and set the bit again. Extensions: A, B, C, D, F, H, I, M, Q, V."
+    expectation: Each instruction executed in U-mode with its misa bit cleared raises illegal-instruction.
+    bins: One bin per extension
+    status: Not tested

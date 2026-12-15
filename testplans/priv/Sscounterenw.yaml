@@ -6,6 +6,4 @@ coverpoints:
     description: In S-mode, write walking 1s and walking 0s to scounteren.
     expectation: Match reference model
     bins: 2*XLEN
-    rules:
-      - Sscounterenw_hpmcounter_scounteren
   - heading: Note that this overlaps tests in S_Zicntr

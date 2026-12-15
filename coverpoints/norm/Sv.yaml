@@ -24,6 +24,8 @@ normative_rule_definitions:
         "Sv_vm_permissions_cg/{cp_upage_smode_sumunset_noread_s, cp_upage_smode_sumunset_noexec_s}",
         "Sv_vm_permissions_cg/{cp_upage_smode_sumset_read_s, cp_upage_smode_sumset_noexec_s}",
         "Sv_HZicbo_cg/{cp_vs_sum,cp_g_pte}",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumunset_nowrite_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumset_write_s",
       ]
 
   # The satp CSR is an SXLEN-bit read/write register, formatted as shown in for SXLEN=32
@@ -43,7 +45,17 @@ normative_rule_definitions:
   # &lt;&lt;norm:satp_mode_enc&gt;&gt; shows the encodings of the MODE field when SXLEN=32
   # and SXLEN=64.
   - name: satp_mode
-    coverpoint: ["Sv_VA_cg/mode_supported", "Svbare_cg/satp_bare"]
+    coverpoint:
+      [
+        "Sv_VA_cg/mode_supported",
+        "Svbare_cg/satp_bare",
+        "Sv_satp_cg/satp_asid_PPN",
+        "Sv_satp_cg/cp_access_u",
+        "Sv_satp_cg/cp_access_s",
+        "Sv_VA_cg/cp_VA_i_mode",
+        "Sv_VA_cg/cp_VA_d_mode",
+        "Sv_Sm_satp_cg/cp_access_m",
+      ]
 
   # When SXLEN=32, the only other valid setting for MODE is Sv32, a paged virtual-memory
   # scheme described in .
@@ -92,6 +104,8 @@ normative_rule_definitions:
         "Sv_VA_cg/mode_supported",
         "Svbare_cg/{satp_bare, cp_satp_bare_load, cp_satp_bare_store, cp_satp_bare_exec}",
         "TODO: write reserved and custom MODE values (see satp_mode_op_unsupported)",
+        "Sv_VA_cg/cp_VA_i_mode",
+        "Sv_VA_cg/cp_VA_d_mode",
       ]
 
   # The satp CSR is considered active when the effective privilege mode is S-mode or
@@ -103,6 +117,14 @@ normative_rule_definitions:
       [
         "Sv_vm_permissions_cg/{cp_spage_read_s_d, cp_spage_exec_s_i, cp_upage_umode_read_u}",
         "Sv_Sm_mstatus_mprv_cg/cp_mprv_load",
+        "Sv_satp_cg/satp_asid_PPN",
+        "Sv_satp_cg/cp_access_u",
+        "Sv_satp_cg/cp_access_s",
+        "Sv_vm_permissions_cg/cp_spage_write_s_d",
+        "Sv_vm_permissions_cg/cp_upage_umode_exec_u",
+        "Sv_vm_permissions_cg/cp_upage_umode_write_u",
+        "Sv_Sm_satp_cg/cp_access_m",
+        "Sv_Sm_mstatus_mprv_cg/cp_mprv_store",
       ]
 
   # Note that writing satp does not imply any ordering constraints between page-table
@@ -161,6 +183,12 @@ normative_rule_definitions:
       [
         "Sv_H_fence_cg/cp_sfence_vma_vs_asid",
         "Needs test: SFENCE.VMA x0, rs2 in S-mode (V=0) after a PTE change; the global_pte test leaves the PTE unchanged, so its access succeeds whatever the fence does.",
+        "Sv_res_global_pte_cg/cp_global_read_s",
+        "Sv_res_global_pte_cg/cp_global_read_u",
+        "Sv_res_global_pte_cg/cp_global_write_s",
+        "Sv_res_global_pte_cg/cp_global_write_u",
+        "Sv_res_global_pte_cg/cp_global_exec_s",
+        "Sv_res_global_pte_cg/cp_global_exec_u",
       ]
 
   # If rs1{ne}x0 and rs2=x0, the fence orders only reads and writes made to leaf page
@@ -392,6 +420,9 @@ normative_rule_definitions:
       [
         "Sv_vm_permissions_cg/cp_canonical_{read,write,exec}_s",
         "Sv_H_twostage_cg/cp_twostage_canonical",
+        "Sv_vm_permissions_cg/cp_canonical_read_u",
+        "Sv_vm_permissions_cg/cp_canonical_write_u",
+        "Sv_vm_permissions_cg/cp_canonical_exec_u",
       ]
 
   # Any level of PTE may be a leaf PTE
@@ -400,12 +431,58 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sv_vm_permissions_cg/{cp_spage_read_s_d,cp_spage_write_s_d,cp_spage_exec_s_i}",
+        "Sv_vm_permissions_cg/cp_PTE_inv_exec_s_i",
+        "Sv_vm_permissions_cg/cp_PTE_inv_exec_u_i",
+        "Sv_vm_permissions_cg/cp_PTE_inv_read_s_d",
+        "Sv_vm_permissions_cg/cp_PTE_inv_read_u_d",
+        "Sv_vm_permissions_cg/cp_PTE_inv_write_s_d",
+        "Sv_vm_permissions_cg/cp_PTE_inv_write_u_d",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_s_i_exec",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_u_i_exec",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_s_d_read",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_u_d_read",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_s_d_write",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_u_d_write",
+        "Sv_vm_permissions_cg/cp_spage_noexec_s_i",
+        "Sv_vm_permissions_cg/cp_spage_noread_s_d",
+        "Sv_vm_permissions_cg/cp_spage_nowrite_s_d",
+        "Sv_vm_permissions_cg/cp_spage_rwx_s_i_noexec",
+        "Sv_vm_permissions_cg/cp_spage_rwx_s_d_noread",
+        "Sv_vm_permissions_cg/cp_spage_rwx_s_d_nowrite",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumunset_noexec_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumunset_noread_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumunset_nowrite_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumset_noexec_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumset_read_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumset_write_s",
+        "Sv_vm_permissions_cg/cp_upage_umode_exec_u",
+        "Sv_vm_permissions_cg/cp_upage_umode_noexec_u",
+        "Sv_vm_permissions_cg/cp_upage_umode_read_u",
+        "Sv_vm_permissions_cg/cp_upage_umode_noread_u",
+        "Sv_vm_permissions_cg/cp_upage_umode_write_u",
+        "Sv_vm_permissions_cg/cp_upage_umode_nowrite_u",
+        "Sv_vm_permissions_cg/cp_xpage_mxrunset_read_s",
+        "Sv_vm_permissions_cg/cp_xpage_mxrunset_read_u",
+        "Sv_vm_permissions_cg/cp_xpage_mxrset_read_s",
+        "Sv_vm_permissions_cg/cp_xpage_mxrset_read_u",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_read_s",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_read_u",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_write_s",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_write_u",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_exec_s",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_exec_u",
       ]
 
   # must be virtually and physically aligned to a boundary equal to its size
   - names: [Sv39_superpage_align, Sv39_superpage_align_fault]
     # Representative coverpoints; also cp_misaligned_{exec,read,write}_u
-    coverpoint: ["Sv_vm_permissions_cg/cp_misaligned_{exec,read,write}_s"]
+    coverpoint:
+      [
+        "Sv_vm_permissions_cg/cp_misaligned_{exec,read,write}_s",
+        "Sv_vm_permissions_cg/cp_misaligned_exec_u",
+        "Sv_vm_permissions_cg/cp_misaligned_read_u",
+        "Sv_vm_permissions_cg/cp_misaligned_write_u",
+      ]
 
   # Sv39 page tables contain 2^9^ page table entries (PTEs), eight bytes each.
   - name: Sv39_pte_count_sz
@@ -495,6 +572,9 @@ normative_rule_definitions:
       [
         "Sv_vm_permissions_cg/cp_canonical_{read,write,exec}_s",
         "Sv_H_twostage_cg/cp_twostage_canonical",
+        "Sv_vm_permissions_cg/cp_canonical_read_u",
+        "Sv_vm_permissions_cg/cp_canonical_write_u",
+        "Sv_vm_permissions_cg/cp_canonical_exec_u",
       ]
 
   # Any level of PTE may be a leaf PTE
@@ -503,12 +583,58 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sv_vm_permissions_cg/{cp_spage_read_s_d,cp_spage_write_s_d,cp_spage_exec_s_i}",
+        "Sv_vm_permissions_cg/cp_PTE_inv_exec_s_i",
+        "Sv_vm_permissions_cg/cp_PTE_inv_exec_u_i",
+        "Sv_vm_permissions_cg/cp_PTE_inv_read_s_d",
+        "Sv_vm_permissions_cg/cp_PTE_inv_read_u_d",
+        "Sv_vm_permissions_cg/cp_PTE_inv_write_s_d",
+        "Sv_vm_permissions_cg/cp_PTE_inv_write_u_d",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_s_i_exec",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_u_i_exec",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_s_d_read",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_u_d_read",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_s_d_write",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_u_d_write",
+        "Sv_vm_permissions_cg/cp_spage_noexec_s_i",
+        "Sv_vm_permissions_cg/cp_spage_noread_s_d",
+        "Sv_vm_permissions_cg/cp_spage_nowrite_s_d",
+        "Sv_vm_permissions_cg/cp_spage_rwx_s_i_noexec",
+        "Sv_vm_permissions_cg/cp_spage_rwx_s_d_noread",
+        "Sv_vm_permissions_cg/cp_spage_rwx_s_d_nowrite",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumunset_noexec_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumunset_noread_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumunset_nowrite_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumset_noexec_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumset_read_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumset_write_s",
+        "Sv_vm_permissions_cg/cp_upage_umode_exec_u",
+        "Sv_vm_permissions_cg/cp_upage_umode_noexec_u",
+        "Sv_vm_permissions_cg/cp_upage_umode_read_u",
+        "Sv_vm_permissions_cg/cp_upage_umode_noread_u",
+        "Sv_vm_permissions_cg/cp_upage_umode_write_u",
+        "Sv_vm_permissions_cg/cp_upage_umode_nowrite_u",
+        "Sv_vm_permissions_cg/cp_xpage_mxrunset_read_s",
+        "Sv_vm_permissions_cg/cp_xpage_mxrunset_read_u",
+        "Sv_vm_permissions_cg/cp_xpage_mxrset_read_s",
+        "Sv_vm_permissions_cg/cp_xpage_mxrset_read_u",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_read_s",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_read_u",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_write_s",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_write_u",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_exec_s",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_exec_u",
       ]
 
   # must be virtually and physically aligned to a boundary equal to its size
   - names: [Sv48_superpage_align, Sv48_superpage_align_fault]
     # Representative coverpoints; also cp_misaligned_{exec,read,write}_u
-    coverpoint: ["Sv_vm_permissions_cg/cp_misaligned_{exec,read,write}_s"]
+    coverpoint:
+      [
+        "Sv_vm_permissions_cg/cp_misaligned_{exec,read,write}_s",
+        "Sv_vm_permissions_cg/cp_misaligned_exec_u",
+        "Sv_vm_permissions_cg/cp_misaligned_read_u",
+        "Sv_vm_permissions_cg/cp_misaligned_write_u",
+      ]
 
   # Implementations that support Sv48 must also support Sv39
   - name: Sv48_requires_Sv39
@@ -527,6 +653,9 @@ normative_rule_definitions:
       [
         "Sv_VA_cg/{cp_VA_i_mode, cp_VA_d_mode}",
         "Sv_add_feature_cg/{cp_read_nofault, cp_exec_nofault}",
+        "Sv_vm_permissions_cg/cp_spage_exec_s_i",
+        "Sv_vm_permissions_cg/cp_spage_read_s_d",
+        "Sv_vm_permissions_cg/cp_spage_write_s_d",
       ]
   # 45-bit VPN
   - name: Sv57_vpn_sz
@@ -534,6 +663,9 @@ normative_rule_definitions:
       [
         "Sv_VA_cg/{cp_VA_i_mode, cp_VA_d_mode}",
         "Sv_add_feature_cg/{cp_read_nofault, cp_exec_nofault}",
+        "Sv_vm_permissions_cg/cp_spage_exec_s_i",
+        "Sv_vm_permissions_cg/cp_spage_read_s_d",
+        "Sv_vm_permissions_cg/cp_spage_write_s_d",
       ]
   # 44-bit PPN
   - name: satp_ppn_Sv57_sz
@@ -541,6 +673,9 @@ normative_rule_definitions:
       [
         "Sv_VA_cg/{cp_VA_i_mode, cp_VA_d_mode}",
         "Sv_add_feature_cg/{cp_read_nofault, cp_exec_nofault}",
+        "Sv_vm_permissions_cg/cp_spage_exec_s_i",
+        "Sv_vm_permissions_cg/cp_spage_read_s_d",
+        "Sv_vm_permissions_cg/cp_spage_write_s_d",
       ]
   # five-level page table
   - name: Sv57_levels
@@ -548,6 +683,9 @@ normative_rule_definitions:
       [
         "Sv_VA_cg/{cp_VA_i_mode, cp_VA_d_mode}",
         "Sv_add_feature_cg/{cp_read_nofault, cp_exec_nofault}",
+        "Sv_vm_permissions_cg/cp_spage_exec_s_i",
+        "Sv_vm_permissions_cg/cp_spage_read_s_d",
+        "Sv_vm_permissions_cg/cp_spage_write_s_d",
       ]
   # 12-bit page offset is untranslated
   - name: Sv57_page_offset_sz
@@ -555,6 +693,9 @@ normative_rule_definitions:
       [
         "Sv_VA_cg/{cp_VA_i_mode, cp_VA_d_mode}",
         "Sv_add_feature_cg/{cp_read_nofault, cp_exec_nofault}",
+        "Sv_vm_permissions_cg/cp_spage_exec_s_i",
+        "Sv_vm_permissions_cg/cp_spage_read_s_d",
+        "Sv_vm_permissions_cg/cp_spage_write_s_d",
       ]
   # PTESIZE equals 8
   - name: Sv57_ptesize
@@ -562,12 +703,24 @@ normative_rule_definitions:
       [
         "Sv_VA_cg/{cp_VA_i_mode, cp_VA_d_mode}",
         "Sv_add_feature_cg/{cp_read_nofault, cp_exec_nofault}",
+        "Sv_vm_permissions_cg/cp_spage_exec_s_i",
+        "Sv_vm_permissions_cg/cp_spage_read_s_d",
+        "Sv_vm_permissions_cg/cp_spage_write_s_d",
       ]
 
   # must have bits 63–57 all equal to bit 56, or else a page-fault exception will occur
   # Needs Sv57 bins in canonical_page_{i,d}; the Sv57 canonical tests run but no cross records them.
   - name: Sv57_va_signext
-    coverpoint: ["Sv_H_twostage_cg/cp_twostage_canonical"]
+    coverpoint:
+      [
+        "Sv_H_twostage_cg/cp_twostage_canonical",
+        "Sv_vm_permissions_cg/cp_canonical_read_s",
+        "Sv_vm_permissions_cg/cp_canonical_read_u",
+        "Sv_vm_permissions_cg/cp_canonical_write_s",
+        "Sv_vm_permissions_cg/cp_canonical_write_u",
+        "Sv_vm_permissions_cg/cp_canonical_exec_s",
+        "Sv_vm_permissions_cg/cp_canonical_exec_u",
+      ]
 
   # Any level of PTE may be a leaf PTE
   # Needs Sv57 bins in PageType_{i,d}; the Sv57 superpage tests run but no cross records the leaf level.
@@ -600,6 +753,57 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sv_vm_permissions_cg/{cp_spage_noread_s_d, cp_spage_nowrite_s_d, cp_spage_noexec_s_i}",
+        "Sv_vm_permissions_cg/cp_PTE_inv_exec_s_i",
+        "Sv_vm_permissions_cg/cp_PTE_inv_exec_u_i",
+        "Sv_vm_permissions_cg/cp_PTE_inv_read_s_d",
+        "Sv_vm_permissions_cg/cp_PTE_inv_read_u_d",
+        "Sv_vm_permissions_cg/cp_PTE_inv_write_s_d",
+        "Sv_vm_permissions_cg/cp_PTE_inv_write_u_d",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_s_i_exec",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_u_i_exec",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_s_d_read",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_u_d_read",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_s_d_write",
+        "Sv_vm_permissions_cg/cp_PTE_res_rwx_u_d_write",
+        "Sv_vm_permissions_cg/cp_PTE_nonleaf_lvl0_s_i_exec",
+        "Sv_vm_permissions_cg/cp_PTE_nonleaf_lvl0_u_i_exec",
+        "Sv_vm_permissions_cg/cp_PTE_nonleaf_lvl0_s_d_read",
+        "Sv_vm_permissions_cg/cp_PTE_nonleaf_lvl0_u_d_read",
+        "Sv_vm_permissions_cg/cp_PTE_nonleaf_lvl0_s_d_write",
+        "Sv_vm_permissions_cg/cp_PTE_nonleaf_lvl0_u_d_write",
+        "Sv_vm_permissions_cg/cp_spage_rwx_s_i_noexec",
+        "Sv_vm_permissions_cg/cp_spage_rwx_s_d_noread",
+        "Sv_vm_permissions_cg/cp_spage_rwx_s_d_nowrite",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumunset_noexec_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumunset_noread_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumunset_nowrite_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumset_noexec_s",
+        "Sv_vm_permissions_cg/cp_upage_umode_noexec_u",
+        "Sv_vm_permissions_cg/cp_upage_umode_noread_u",
+        "Sv_vm_permissions_cg/cp_upage_umode_nowrite_u",
+        "Sv_vm_permissions_cg/cp_xpage_mxrunset_read_s",
+        "Sv_vm_permissions_cg/cp_xpage_mxrunset_read_u",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_read_s",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_read_u",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_write_s",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_write_u",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_exec_s",
+        "Sv_vm_permissions_cg/cp_PTE_DAU_nleaf_exec_u",
+        "Sv_vm_permissions_cg/cp_PTE_rsv_nleaf_read_s",
+        "Sv_vm_permissions_cg/cp_PTE_rsv_nleaf_write_s",
+        "Sv_vm_permissions_cg/cp_PTE_rsv_nleaf_exec_s",
+        "Sv_vm_permissions_cg/cp_misaligned_exec_s",
+        "Sv_vm_permissions_cg/cp_misaligned_exec_u",
+        "Sv_vm_permissions_cg/cp_misaligned_read_s",
+        "Sv_vm_permissions_cg/cp_misaligned_read_u",
+        "Sv_vm_permissions_cg/cp_misaligned_write_s",
+        "Sv_vm_permissions_cg/cp_misaligned_write_u",
+        "Sv_vm_permissions_cg/cp_canonical_read_s",
+        "Sv_vm_permissions_cg/cp_canonical_read_u",
+        "Sv_vm_permissions_cg/cp_canonical_write_s",
+        "Sv_vm_permissions_cg/cp_canonical_write_u",
+        "Sv_vm_permissions_cg/cp_canonical_exec_s",
+        "Sv_vm_permissions_cg/cp_canonical_exec_u",
       ]
 
   # The csr::[mxr] and csr::[sum] mechanisms only affect the interpretation of
@@ -622,12 +826,24 @@ normative_rule_definitions:
 
   # When csr::[sum]=0, S-mode memory accesses to pages that are accessible by U-mode
   # (U=1 in <<sv32pte>>) will fault. When csr::[sum]=1, these accesses are permitted.
-  - names: [mstatus_sum_op, mstatus_sum_op_mprv_mpp]
+  - names: [mstatus_sum_op_mprv_mpp]
     # Representative coverpoints; also cp_mprv_upage_smode_sumunset_noexec and cp_mprv_upage_smode_sumset_exec
     coverpoint:
       [
         "Sv_Sm_mstatus_mprv_cg/cp_mprv_upage_smode_sumunset_{noread,nowrite}",
         "Sv_Sm_mstatus_mprv_cg/cp_mprv_upage_smode_sumset_{read,write}",
+        "Sv_Sm_mstatus_mprv_cg/cp_mprv_upage_smode_sumunset_noexec",
+        "Sv_Sm_mstatus_mprv_cg/cp_mprv_upage_smode_sumset_exec",
+      ]
+  - name: mstatus_sum_op
+    coverpoint:
+      [
+        "Sv_Sm_mstatus_mprv_cg/cp_mprv_upage_smode_sumunset_{noread,nowrite}",
+        "Sv_Sm_mstatus_mprv_cg/cp_mprv_upage_smode_sumset_{read,write}",
+        "Sv_Sm_mstatus_mprv_cg/cp_mprv_upage_smode_sumunset_noexec",
+        "Sv_Sm_mstatus_mprv_cg/cp_mprv_upage_smode_sumset_exec",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumunset_noexec_s",
+        "Sv_vm_permissions_cg/cp_upage_smode_sumset_noexec_s",
       ]
 
   # The csr::[tvm] (Trap Virtual Memory) bit is a WARL field that supports intercepting
@@ -657,7 +873,12 @@ normative_rule_definitions:
   # fetch, load, or store, then mtval will contain the faulting virtual address.
   # The trap signature records mtval.
   - name: mtval_vaddr_wr_faulting_addr
-    coverpoint: ["Sv_Sm_mstatus_mprv_cg/{load_page_fault,store_page_fault}"]
+    coverpoint:
+      [
+        "Sv_Sm_mstatus_mprv_cg/{load_page_fault,store_page_fault}",
+        "Sv_Sm_mstatus_mprv_cg/cp_mprv_upage_smode_sumunset_noread",
+        "Sv_Sm_mstatus_mprv_cg/cp_mprv_upage_smode_sumunset_nowrite",
+      ]
 
   # When a page-fault, guest-page-fault, or access-fault exception is taken, the
   # relevant *tval CSR is written with the faulting effective address (i.e. the value of
@@ -731,7 +952,14 @@ normative_rule_definitions:
   # VS-stage and G-stage leaves with A=D=0 while the hardware updates A and D, and read
   # the leaves back to check that A and D stay 0.
   - name: cbp_unperm_translate
-    coverpoint: ["Sv_HZicbo_cg/{cp_vs_prefetch,cp_g_prefetch}"]
+    coverpoint:
+      [
+        "Sv_HZicbo_cg/{cp_vs_prefetch,cp_g_prefetch}",
+        "PMP_SvZicbo_cg/cp_PTE_PMP_rw_unset_cbo_s",
+        "PMP_SvZicbo_cg/cp_PTE_PMP_rw_unset_cbo_u",
+        "Sv_Zicbop_cg/cp_zicbop_no_fault_s",
+        "Sv_Zicbop_cg/cp_zicbop_no_fault_u",
+      ]
 
   # A cache-block management instruction is permitted to access the specified cache block
   # whenever a load instruction or store instruction is permitted to access the
@@ -1171,7 +1399,11 @@ normative_rule_definitions:
 
   # With ADUE = 0, a clear A bit, or a clear D bit for cbo.zero, raises a fault in either stage
   - name: Svadu_disabled_hw_update_falls_back_to_Svade
-    coverpoint: ["Sv_HZicbo_cg/{cp_vs_pte,cp_g_pte}"]
+    coverpoint:
+      [
+        "Sv_HZicbo_cg/{cp_vs_pte,cp_g_pte}",
+        "Sv_add_feature_cg/cp_svadu_disabled",
+      ]
 
   # If CBO.INVAL is enabled in HS-mode to perform a flush operation, then when the
   # instruction is enabled in VS- or VU-mode it performs a flush operation, even if CBIE

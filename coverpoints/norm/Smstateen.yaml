@@ -21,6 +21,7 @@ normative_rule_definitions:
       [
         "{Smstateen_cg,Ssstateen_cg}/{cp_csr_illegal_accesses}",
         "Smstateen_cg/cp_mstateen_se_controls_sstateen",
+        "Ssstateen_cg/cp_hstateen_illegal_accesses",
       ]
 
   - name: stateen_illegal_state_access
@@ -28,6 +29,8 @@ normative_rule_definitions:
       [
         "{Smstateen_cg,Ssstateen_cg}/{cp_csr_illegal_accesses}",
         "Smstateen_cg/{cp_mstateen_se_controls_sstateen, cp_mstateen_se_controls_hstateen}",
+        "Ssstateen_cg/cp_hstateen_illegal_accesses",
+        "Ssstateen_cg/cp_hstateen_se_controls_sstateen",
       ]
 
   - name: stateen_implicit_state_update
@@ -51,6 +54,7 @@ normative_rule_definitions:
       [
         "{Smstateen_cg,Ssstateen_cg}/{cp_walking_ones}",
         "Smstateen_cg/cp_mstateen_se_controls_sstateen",
+        "Ssstateen_cg/cp_hstateen_se_controls_sstateen",
       ]
 
   # For every bit in an mstateen CSR that is zero (whether read-only zero or set to

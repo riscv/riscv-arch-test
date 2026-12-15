@@ -22,6 +22,14 @@ exclude_extensions:
   # reported as a canonical one: bp_be/src/include/bp_be_defines.svh#L137
   # (https://github.com/black-parrot/black-parrot/pull/1355)
   - Sv_sv39_canonical
+  # At this pin these tests fail a load page-fault case (cp_load_page_fault_s test 3 reads 0 where
+  # 0x810 is expected). They pass at e6846d70, so drop these entries once BlackParrot is bumped.
+  - Sv_ExceptionsSm_sv39_exceptions
+  - Sv_ExceptionsZaamoSm_sv39_exceptions
+  - Sv_ExceptionsZaamo_sv39_exceptions
+  - Sv_ExceptionsZalrscSm_sv39_exceptions
+  - Sv_ExceptionsZalrsc_sv39_exceptions
+  - Sv_Exceptions_sv39_exceptions
   # csrrs and csrrc of mip write back the read value, which ORs in the external SEI, so they set the
   # software SEIP bit. Only the software bit may participate in the read-modify-write:
   # bp_be/src/v/bp_be_calculator/bp_be_csr.sv#L846 and bp_be_pipe_sys.sv#L160-L165

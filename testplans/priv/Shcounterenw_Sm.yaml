@@ -12,5 +12,3 @@ coverpoints:
       Bit n reads 1 for every counter that is not read-only zero.  A legal hart signs 0 for every n, whatever the configuration says it implements; a stuck bit signs n.
       A counter that is read-only zero does not constrain its bit, and its bin is unreachable.
     bins: "29"
-    rules:
-      - Shcounterenw_hpmcounter_hcounteren

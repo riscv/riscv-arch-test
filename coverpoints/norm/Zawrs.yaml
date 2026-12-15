@@ -40,7 +40,7 @@ normative_rule_definitions:
       [
         "Zawrs_Sm_cg/cp_wrs_resume",
         "{Zawrs_S_cg,Zawrs_U_cg}/cp_wrs_{resume, nto_timeout}",
-        "Zawrs_H_cg/cp_wrs_{resume_h, nto_tw_h, nto_vtw_h}",
+        "Zawrs_H_cg/cp_wrs_{resume_h, nto_tw_h, nto_vtw_h, no_mie_h}",
       ]
 
   # WRS.NTO and WRS.STO instructions follow the rules of the WFI instruction

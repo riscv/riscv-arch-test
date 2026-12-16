@@ -2595,16 +2595,29 @@ skp_adj_\__MODE__\()epc:
 sv_\__MODE__\()tval_words:
         csrr    T3, CSR_XTVAL                         // T3 = xtval (trap value: faulting addr or instruction)
 // T6 = 0 where xtval may not be zero in place of the reference value: on a software-check
-// exception, and in stval with Sstvala or vstval with Shvstvala.
+// exception, and in stval with Sstvala or vstval with Shvstvala, except on a breakpoint from
+// ebreak or c.ebreak. Outside the Sdtrig tests that can fire an mcontrol6 trigger
+// (SDTRIG_IMPRECISE_XEPC), a breakpoint comes from ebreak, c.ebreak, or a trigger whose
+// xtval is zero anyway.
         addi    T6, T5, -CAUSE_SOFTWARE_CHECK_FAULT   // T6 = 0 for a software-check exception
   .ifc \__MODE__ , S
     #ifdef SSTVALA_SUPPORTED
+      #ifdef SDTRIG_IMPRECISE_XEPC
         li      T6, 0                                 // Sstvala: stval holds the reference value
+      #else
+        addi    T6, T5, -CAUSE_BREAKPOINT             // Sstvala: stval holds the reference value
+        seqz    T6, T6                                //   except on ebreak and c.ebreak
+      #endif
     #endif
   .endif
   .ifc \__MODE__ , V
     #ifdef SHVSTVALA_SUPPORTED
+      #ifdef SDTRIG_IMPRECISE_XEPC
         li      T6, 0                                 // Shvstvala: vstval holds the reference value
+      #else
+        addi    T6, T5, -CAUSE_BREAKPOINT             // Shvstvala: vstval holds the reference value
+        seqz    T6, T6                                //   except on ebreak and c.ebreak
+      #endif
     #endif
   .endif
 

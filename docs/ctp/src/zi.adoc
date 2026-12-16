@@ -232,7 +232,9 @@ include::{testplansdir}/Zihintpause.adoc[]
 
 include::norm/Zihintpause_norm_rules.adoc[]
 
-==== ext:zicbom[] Cache-Block Management
+==== Cache Management Operations (CMOs)
+
+===== ext:zicbom[] Cache-Block Management
 
 Zicbom runs the same tests as Zicboz.  `cbo.flush` and `cbo.clean` should have no architecturally visible effect.  `cbo.inval` could discard the cache block.  The test writes known data, cleans it to memory, overwrites it, and then accepts either value after `cbo.inval`.
 
@@ -240,7 +242,7 @@ include::{testplansdir}/Zicbom.adoc[]
 
 include::norm/Zicbom_norm_rules.adoc[]
 
-==== ext:zicboz[] Cache-Block Zero
+===== ext:zicboz[] Cache-Block Zero
 
 The `cbo.zero` instruction zeros a cache line.  The cache line size may vary from one machine to another.
 
@@ -257,7 +259,7 @@ include::{testplansdir}/Zicboz.adoc[]
 
 include::norm/Zicboz_norm_rules.adoc[]
 
-==== ext:zicbop[] Cache-Block Prefetch
+===== ext:zicbop[] Cache-Block Prefetch
 
 The Zicbop prefetch instructions are hints that do not have to do anything.  They are tested by being executed with a variety of rs1 values and offsets to ensure that they are decoded and executed without trapping, but no specific behavior is required or checked except that the 65 words written to scratch are still read back correctly.
 

@@ -2469,6 +2469,16 @@ sv_\__MODE__\()vect:
   .endif
 .endif
         andi    T4, T4, 0x1C0                        // extract bits 8:6 (SPVP, MPV, GVA)
+#ifdef H_SUPPORTED
+  .ifc \__MODE__ , M
+        TRAP_GVA_ZERO_OK(T4)                         // zero xtval (below) leaves GVA clear
+  .endif
+  .ifc \__MODE__ , S
+    #ifndef SSTVALA_SUPPORTED
+        TRAP_GVA_ZERO_OK(T4)
+    #endif
+  .endif
+#endif
         slli    T4, T4, 13+14-6                      // position at word 0 bits 29:27 (xstatus 16:14)
         or      T3, T3, T4                           // merge into word 0
         TRAP_SIGUPD(T4, T3, 0, sv_\__MODE__\()vect, sv_\__MODE__\()vect_str, \__MODE__\()trap_mismatch) // write word 0 to trap sig
@@ -2589,6 +2599,22 @@ skp_adj_\__MODE__\()epc:
 // xtinst (norm:H_trap_xtinst_interrupt).
 sv_\__MODE__\()tval_words:
         csrr    T3, CSR_XTVAL                         // T3 = xtval (trap value: faulting addr or instruction)
+// A hart may write zero to xtval in place of the information the reference writes, choosing
+// per event (norm:mtval_op, norm:mtval_per_exc_behavior). Sstvala requires the information
+// in stval and Shvstvala in vstval.
+  .ifc \__MODE__ , M
+        TRAP_TVAL_ZERO_OK(T4, T3, 3)
+  .endif
+  .ifc \__MODE__ , S
+    #ifndef SSTVALA_SUPPORTED
+        TRAP_TVAL_ZERO_OK(T4, T3, 3)
+    #endif
+  .endif
+  .ifc \__MODE__ , V
+    #ifndef SHVSTVALA_SUPPORTED
+        TRAP_TVAL_ZERO_OK(T4, T3, 3)
+    #endif
+  .endif
 
 sv_\__MODE__\()tval:
         TRAP_SIGUPD_ADDR(T4, T3, 3, sv_\__MODE__\()tval, sv_\__MODE__\()tval_str, \__MODE__\()trap_mismatch) // write word 3: xtval

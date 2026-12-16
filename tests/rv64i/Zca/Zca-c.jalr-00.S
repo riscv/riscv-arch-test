@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 82
+#define SIGUPD_COUNT 114
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 
@@ -512,6 +512,268 @@ jalrlsb_3: c.addi x9, 1 # reached only if rs1[1] was dropped
   # Check if x1 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x25, x8, x7, x1, Zca_c_jalr_cg_cp_offset_lsbs_11, Zca_c_jalr_cg_cp_offset_lsbs_11_str)
 
+/////////////////////////////////
+// cp_hazard_rs1
+/////////////////////////////////
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT c.jalr rs1, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs1: x20 = 0x05f8593523e69646
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load value to check if jump is taken: x27 = 0x294721d49e946198
+  LA(x29, 1f) # set up jump target
+  mv x20, x29 # producer copies the pointer
+  xori x29, x29, 8 # stale pointer
+Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d0:
+  addi x29, x20, 0 # perform operation
+  c.jalr x29 # perform operation
+  LI(x27, 0) # jump is not taken
+1: # jump target
+  # Check if x27 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x27, Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d0, Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d0_str)
+  # Check if x1 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x1, Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d0, Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d0_str)
+  # Check if x29 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x29, Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d0, Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT c.jalr rs1, delay 2
+  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs1: x3 = 0x0990a0dd6870cd45
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load value to check if jump is taken: x14 = 0x33fb6534e8888758
+  LA(x20, 1f) # set up jump target
+  mv x3, x20 # producer copies the pointer
+  xori x20, x20, 8 # stale pointer
+Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d2:
+  addi x20, x3, 0 # perform operation
+  nop # delay
+  nop # delay
+  c.jalr x20 # perform operation
+  LI(x14, 0) # jump is not taken
+1: # jump target
+  # Check if x14 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x14, Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d2, Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d2_str)
+  # Check if x1 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x1, Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d2, Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d2_str)
+  # Check if x20 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x20, Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d2, Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d2_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT c.jalr rs1, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs1: x9 = 0x19c7d2ac9130498f
+  RVTEST_TESTDATA_LOAD_INT(x10, x0) # load rs2: x0 = 0x0000000000000000
+  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load value to check if jump is taken: x16 = 0xae017b75b962c951
+  LA(x27, 1f) # set up jump target
+  mv x9, x27 # producer copies the pointer
+  xori x27, x27, 8 # stale pointer
+Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d0:
+  sll x27, x9, x0 # perform operation
+  c.jalr x27 # perform operation
+  LI(x16, 0) # jump is not taken
+1: # jump target
+  # Check if x16 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x16, Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d0, Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d0_str)
+  # Check if x1 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x1, Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d0, Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d0_str)
+  # Check if x27 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x27, Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d0, Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT c.jalr rs1, delay 1
+  RVTEST_TESTDATA_LOAD_INT(x10, x6) # load rs1: x6 = 0xacdb748d696fc4f0
+  RVTEST_TESTDATA_LOAD_INT(x10, x0) # load rs2: x0 = 0x0000000000000000
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load value to check if jump is taken: x9 = 0xef44380f3de8da6f
+  LA(x21, 1f) # set up jump target
+  mv x6, x21 # producer copies the pointer
+  xori x21, x21, 8 # stale pointer
+Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d1:
+  sll x21, x6, x0 # perform operation
+  nop # delay
+  c.jalr x21 # perform operation
+  LI(x9, 0) # jump is not taken
+1: # jump target
+  # Check if x9 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x9, Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d1, Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d1_str)
+  # Check if x1 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x1, Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d1, Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d1_str)
+  # Check if x21 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x21, Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d1, Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d1_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT c.jalr rs1, delay 0
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs1: x15 = 0x113cdbff06172d2e
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs2: x9 = 0x0000000000000001
+  .option pop
+#else
+  addi x10, x10, 2*SIG_STRIDE # skip partner test data
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load value to check if jump is taken: x30 = 0x392f88423a1f779c
+  LA(x29, 1f) # set up jump target
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  mv x15, x29 # producer copies the pointer
+  xori x29, x29, 8 # stale pointer
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d0:
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  mul x29, x15, x9 # perform operation
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  c.jalr x29 # perform operation
+  LI(x30, 0) # jump is not taken
+1: # jump target
+  # Check if x30 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x30, Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d0, Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d0_str)
+  # Check if x1 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x1, Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d0, Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d0_str)
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  # Check if x29 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x29, Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d0, Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d0_str)
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT c.jalr rs1, delay 1
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs1: x17 = 0x2ae5116af6bf18cd
+  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs2: x11 = 0x0000000000000001
+  .option pop
+#else
+  addi x10, x10, 2*SIG_STRIDE # skip partner test data
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load value to check if jump is taken: x9 = 0x552c22d02a115d3e
+  LA(x22, 1f) # set up jump target
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  mv x17, x22 # producer copies the pointer
+  xori x22, x22, 8 # stale pointer
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d1:
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  mul x22, x17, x11 # perform operation
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  nop # delay
+  c.jalr x22 # perform operation
+  LI(x9, 0) # jump is not taken
+1: # jump target
+  # Check if x9 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x9, Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d1, Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d1_str)
+  # Check if x1 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x1, Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d1, Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d1_str)
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  # Check if x22 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x22, Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d1, Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d1_str)
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner ld rd, IUT c.jalr rs1, delay 0
+  addi x16, x10, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x10, SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load value to check if jump is taken: x13 = 0x7261fc574ecab44a
+  LA(x30, 1f) # set up jump target
+  SREG x30, 0(x16) # put the pointer in the load's data slot
+  xori x30, x30, 8 # stale pointer
+Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d0:
+  ld x30, 0(x16) # perform load (0xfdbe66c859cc56f1)
+  c.jalr x30 # perform operation
+  LI(x13, 0) # jump is not taken
+1: # jump target
+  # Check if x13 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x13, Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d0, Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d0_str)
+  # Check if x1 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x1, Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d0, Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d0_str)
+  # Check if x30 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x30, Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d0, Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner ld rd, IUT c.jalr rs1, delay 3
+  addi x16, x10, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x10, SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load value to check if jump is taken: x14 = 0x0b5b80f59e9a1fe0
+  LA(x29, 1f) # set up jump target
+  SREG x29, 0(x16) # put the pointer in the load's data slot
+  xori x29, x29, 8 # stale pointer
+Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d3:
+  ld x29, 0(x16) # perform load (0xe6c79b4ff9bfd78e)
+  nop # delay
+  nop # delay
+  nop # delay
+  c.jalr x29 # perform operation
+  LI(x14, 0) # jump is not taken
+1: # jump target
+  # Check if x14 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x14, Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d3, Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d3_str)
+  # Check if x1 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x1, Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d3, Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d3_str)
+  # Check if x29 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x29, Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d3, Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d3_str)
+
+/////////////////////////////////
+// cp_hazard_pc
+/////////////////////////////////
+
+# Testcase cp_hazard_pc RAW: partner first; partner jalr rd, IUT c.jalr pc, delay 0
+  LA(x9, 9f) # load jump target address
+  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load jump check value: x12 = 0x136fcf8d7956739f
+  addi x9, x9, 714 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load value to check if jump is taken: x17 = 0x2c48bb537632fe0b
+  LA(x27, 1f) # set up jump target
+Zca_c_jalr_cg_cp_hazard_pc_raw_control_d0:
+  jalr x20, x9, -714 # perform jump with offset
+  addi x12, x12, -4 # should not execute
+9:
+  c.jalr x27 # perform operation
+  LI(x17, 0) # jump is not taken
+1: # jump target
+  # Check if x17 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x17, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d0, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d0_str)
+  # Check if x1 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x1, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d0, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d0_str)
+  addi x12, x12, 2 # should execute
+  # Check if x12 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x12, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d0, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d0_str)
+  auipc x12, 0 # get current PC
+  sub x20, x20, x12 # subtract current PC to make position-independent
+  # Check if x20 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x20, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d0, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d0_str)
+
+# Testcase cp_hazard_pc RAW: partner first; partner jalr rd, IUT c.jalr pc, delay 3
+  LA(x11, 9f) # load jump target address
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load jump check value: x18 = 0x58d195a51e086b26
+  addi x11, x11, -948 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load value to check if jump is taken: x12 = 0x08241cc260fccf0a
+  LA(x29, 1f) # set up jump target
+Zca_c_jalr_cg_cp_hazard_pc_raw_control_d3:
+  jalr x21, x11, 948 # perform jump with offset
+  addi x18, x18, -4 # should not execute
+9:
+  nop # delay
+  nop # delay
+  nop # delay
+  c.jalr x29 # perform operation
+  LI(x12, 0) # jump is not taken
+1: # jump target
+  # Check if x12 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x12, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d3, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d3_str)
+  # Check if x1 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x1, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d3, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d3_str)
+  addi x18, x18, 2 # should execute
+  # Check if x18 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x18, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d3, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d3_str)
+  auipc x18, 0 # get current PC
+  sub x21, x21, x18 # subtract current PC to make position-independent
+  # Check if x21 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x21, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d3, Zca_c_jalr_cg_cp_hazard_pc_raw_control_d3_str)
+
   mv x2, x25 # restore signature pointer to default register for teardown
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
@@ -557,6 +819,30 @@ RVTEST_DATA_BEGIN
 .dword 0x500b1e3505522127
 .dword 0x508fced53cf6ea14
 .dword 0x4aaffe9fe17ffb67
+.dword 0x05f8593523e69646
+.dword 0x294721d49e946198
+.dword 0x0990a0dd6870cd45
+.dword 0x33fb6534e8888758
+.dword 0x19c7d2ac9130498f
+.dword 0x0000000000000000
+.dword 0xae017b75b962c951
+.dword 0xacdb748d696fc4f0
+.dword 0x0000000000000000
+.dword 0xef44380f3de8da6f
+.dword 0x113cdbff06172d2e
+.dword 0x0000000000000001
+.dword 0x392f88423a1f779c
+.dword 0x2ae5116af6bf18cd
+.dword 0x0000000000000001
+.dword 0x552c22d02a115d3e
+.dword 0xfdbe66c859cc56f1
+.dword 0x7261fc574ecab44a
+.dword 0xe6c79b4ff9bfd78e
+.dword 0x0b5b80f59e9a1fe0
+.dword 0x136fcf8d7956739f
+.dword 0x2c48bb537632fe0b
+.dword 0x58d195a51e086b26
+.dword 0x08241cc260fccf0a
 
 // Testcase strings
 Zca_c_jalr_cg_cp_rs1_nx0_b1_str: .string "\"test: 1; cg: Zca_c.jalr_cg; cp: cp_rs1_nx0; bin: b1\""
@@ -595,6 +881,16 @@ Zca_c_jalr_cg_cp_offset_lsbs_00_str: .string "\"test: 33; cg: Zca_c.jalr_cg; cp:
 Zca_c_jalr_cg_cp_offset_lsbs_01_str: .string "\"test: 34; cg: Zca_c.jalr_cg; cp: cp_offset_lsbs; bin: 01\""
 Zca_c_jalr_cg_cp_offset_lsbs_10_str: .string "\"test: 35; cg: Zca_c.jalr_cg; cp: cp_offset_lsbs; bin: 10\""
 Zca_c_jalr_cg_cp_offset_lsbs_11_str: .string "\"test: 36; cg: Zca_c.jalr_cg; cp: cp_offset_lsbs; bin: 11\""
+Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d0_str: .string "\"test: 37; cg: Zca_c.jalr_cg; cp: cp_hazard_rs1; bin: raw_alu_d0\""
+Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d2_str: .string "\"test: 38; cg: Zca_c.jalr_cg; cp: cp_hazard_rs1; bin: raw_alu_d2\""
+Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d0_str: .string "\"test: 39; cg: Zca_c.jalr_cg; cp: cp_hazard_rs1; bin: raw_complex_d0\""
+Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d1_str: .string "\"test: 40; cg: Zca_c.jalr_cg; cp: cp_hazard_rs1; bin: raw_complex_d1\""
+Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d0_str: .string "\"test: 41; cg: Zca_c.jalr_cg; cp: cp_hazard_rs1; bin: raw_mult_d0\""
+Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d1_str: .string "\"test: 42; cg: Zca_c.jalr_cg; cp: cp_hazard_rs1; bin: raw_mult_d1\""
+Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d0_str: .string "\"test: 43; cg: Zca_c.jalr_cg; cp: cp_hazard_rs1; bin: raw_memory_d0\""
+Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d3_str: .string "\"test: 44; cg: Zca_c.jalr_cg; cp: cp_hazard_rs1; bin: raw_memory_d3\""
+Zca_c_jalr_cg_cp_hazard_pc_raw_control_d0_str: .string "\"test: 45; cg: Zca_c.jalr_cg; cp: cp_hazard_pc; bin: raw_control_d0\""
+Zca_c_jalr_cg_cp_hazard_pc_raw_control_d3_str: .string "\"test: 46; cg: Zca_c.jalr_cg; cp: cp_hazard_pc; bin: raw_control_d3\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

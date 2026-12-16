@@ -2948,7 +2948,7 @@ I_xori_cg_cp_hazard_rs1_raw_mult_d2:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x2, f10) # load fs1: f10 = 0xb9585670
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x2, f12) # load fs1: f12 = 0xb9585670
   fsflagsi 0b00000 # clear all fflags
   .option pop
 #else
@@ -2959,7 +2959,7 @@ I_xori_cg_cp_hazard_rs1_raw_float_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fcvt.w.s x12, f10 # perform operation
+  fcvt.w.s x12, f12 # perform operation
   .option pop
 #endif // defined(F_SUPPORTED)
   xori x20, x12, -491 # perform operation
@@ -2979,7 +2979,7 @@ I_xori_cg_cp_hazard_rs1_raw_float_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x2, f19) # load fs1: f19 = 0xb5bac5ee
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x2, f21) # load fs1: f21 = 0xb5bac5ee
   fsflagsi 0b00000 # clear all fflags
   .option pop
 #else
@@ -2990,7 +2990,7 @@ I_xori_cg_cp_hazard_rs1_raw_float_d3:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fcvt.w.s x18, f19 # perform operation
+  fcvt.w.s x18, f21 # perform operation
   .option pop
 #endif // defined(F_SUPPORTED)
   nop # delay
@@ -3343,14 +3343,14 @@ I_xori_cg_cp_hazard_rd_raw_float_iut_first_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fcvt.s.w f21, x18 # perform operation
+  fcvt.s.w f23, x18 # perform operation
   .option pop
 #endif // defined(F_SUPPORTED)
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  # Check if f21 contains the expected result. Also checks fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x1, x5, x4, f4, f21, I_xori_cg_cp_hazard_rd_raw_float_iut_first_d0, I_xori_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
+  # Check if f23 contains the expected result. Also checks fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x1, x5, x4, f4, f23, I_xori_cg_cp_hazard_rd_raw_float_iut_first_d0, I_xori_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
   .option pop
 #endif // defined(F_SUPPORTED)
   # Check if x18 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
@@ -3373,14 +3373,14 @@ I_xori_cg_cp_hazard_rd_raw_float_iut_first_d1:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fcvt.s.w f5, x28 # perform operation
+  fcvt.s.w f7, x28 # perform operation
   .option pop
 #endif // defined(F_SUPPORTED)
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  # Check if f5 contains the expected result. Also checks fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x1, x5, x4, f4, f5, I_xori_cg_cp_hazard_rd_raw_float_iut_first_d1, I_xori_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
+  # Check if f7 contains the expected result. Also checks fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x1, x5, x4, f4, f7, I_xori_cg_cp_hazard_rd_raw_float_iut_first_d1, I_xori_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
   .option pop
 #endif // defined(F_SUPPORTED)
   # Check if x28 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.

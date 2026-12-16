@@ -100,7 +100,9 @@ class InstructionTypeConfig:
     imm_nonzero: bool = False
     pair_regs: set[str] = field(default_factory=set)  # Registers that use register pairs (e.g., {"rd", "rs2"})
     excluded_regs: dict[str, set[int]] = field(default_factory=dict)
-    instruction_class: list[Literal["load", "store", "jump", "indexed", "strided", "vector_fp"]] = field(default_factory=list)
+    instruction_class: list[Literal["load", "store", "jump", "indexed", "strided", "vector_fp"]] = field(
+        default_factory=list
+    )
     vector_data: VectorTypeConfig | None = None
 
 

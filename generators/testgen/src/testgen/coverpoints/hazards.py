@@ -140,6 +140,8 @@ OPERANDS: dict[str, tuple[list[Partner], list[Partner], bool]] = {
 _POINTER_CLASSES = {"load", "store", "jump"}
 _DATA_PTR_ADVANCE = "SIG_STRIDE # increment data_ptr"
 _BYTES = {"b": 1, "h": 2, "w": 4, "d": 8, "q": 16}
+# Hazard tests never use x0, ra or sp: formatters for c.jalr, c.lwsp etc. use ra or sp implicitly.
+EXCLUDE_REGS = [0, 1, 2]
 _PARTNER_TARGET = "9:"  # the partner's "1:" target label is renumbered so it can't capture the IUT's "1f"
 
 
@@ -220,6 +222,16 @@ def _access_bytes(name: str) -> int:
     return _BYTES[base[1]]
 
 
+def _load_offset(load_name: str, load_type: str, *, store_name: str) -> int:
+    """Random naturally aligned load offset inside the store's bytes, within the load's immediate range."""
+    config = get_instruction_type_config(load_type)
+    if not isinstance(config.imm_bits, int):
+        return 0
+    limit = 2 ** (config.imm_bits - 1) if config.imm_signed else 2**config.imm_bits
+    size = _access_bytes(load_name)
+    return choice([k for k in range(0, max(_access_bytes(store_name), size), size) if k < limit])
+
+
 def _fp_load_type(name: str) -> str | None:
     """Precision of a partner's FP source registers, from its mnemonic."""
     if not name.startswith("f"):
@@ -282,7 +294,7 @@ def _hazard_testcase(
     role = choice(partner.roles)
 
     tc = test_data.begin_test_chunk()
-    iut = generate_random_params(test_data, instr_type, exclude_regs=[0])
+    iut = generate_random_params(test_data, instr_type, exclude_regs=EXCLUDE_REGS)
     fixed: dict[str, Any] = dict(partner.fixed)
     shared = getattr(iut, "rs1" if memory else operand, None) if operand != "pc" else None
     if operand != "pc":
@@ -292,23 +304,19 @@ def _hazard_testcase(
         fixed["rs2val"] = fixed["rs1val"] = randint(0, 2**test_data.xlen - 1)  # taken, so the IUT follows the branch
     if memory:
         # Stores use offset 0 from the shared base; a load reads a naturally aligned part of the store.
-        store_name, load_name = (
-            (partner_name, instr_name) if "store" in _classes(partner.instr_type) else (instr_name, partner_name)
-        )
-        load_size = _access_bytes(load_name)
-        offset = choice(range(0, max(_access_bytes(store_name), load_size), load_size))
-        load_is_store = "store" in _classes(partner.instr_type) and "store" in _classes(instr_type)
-        iut_offset = 0 if load_is_store or "store" in _classes(instr_type) else offset
+        partner_stores = "store" in _classes(partner.instr_type)
+        load_name, load_type = (instr_name, instr_type) if partner_stores else (partner_name, partner.instr_type)
+        offset = _load_offset(load_name, load_type, store_name=partner_name if partner_stores else instr_name)
         if iut.immval is not None:
-            iut.immval = iut_offset
+            iut.immval = 0 if "store" in _classes(instr_type) else offset
         if "immval" in fixed or "immval" in (get_instruction_type_config(partner.instr_type).required_params or ()):
-            fixed["immval"] = 0 if "store" in _classes(partner.instr_type) else offset
+            fixed["immval"] = 0 if partner_stores else offset
     if partner.instr_type.startswith("CSR_"):
         params = InstructionParams(**fixed)
         if params.rd is None:
-            params.rd = test_data.int_regs.get_register(exclude_regs=[0])
+            params.rd = test_data.int_regs.get_register(exclude_regs=EXCLUDE_REGS)
     else:
-        params = generate_random_params(test_data, partner.instr_type, exclude_regs=[0], **fixed)
+        params = generate_random_params(test_data, partner.instr_type, exclude_regs=EXCLUDE_REGS, **fixed)
         params.fp_load_type = _fp_load_type(partner_name)  # type: ignore[assignment]
 
     first = "IUT" if case.iut_first else "partner"

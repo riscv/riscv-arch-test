@@ -19,6 +19,16 @@ covergroup Zibi_beqi_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_hazard_pc : coverpoint hz_prev_redirect(ins)  iff (ins.trap == 0 )  {
+        // The previous instruction (a taken jump or branch) transferred control to this one
+        bins redirect = {1};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
+    }
+
     cp_imm_edges_5bit_u_n0 : coverpoint signed'(ins.current.imm2)  iff (ins.trap == 0 )  {
         bins b_m1 = {-1};
         bins b_1 = {1};
@@ -102,6 +112,16 @@ covergroup Zibi_bnei_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "bnei"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
+    }
+
+    cp_hazard_pc : coverpoint hz_prev_redirect(ins)  iff (ins.trap == 0 )  {
+        // The previous instruction (a taken jump or branch) transferred control to this one
+        bins redirect = {1};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
     }
 
     cp_imm_edges_5bit_u_n0 : coverpoint signed'(ins.current.imm2)  iff (ins.trap == 0 )  {

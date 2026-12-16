@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 171
+#define SIGUPD_COUNT 213
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 
@@ -1405,6 +1405,563 @@ Zicboz_cbo_zero_cg_cp_custom_cbo_word_64_offset_255:
   RVTEST_SIGUPD(x6, x8, x7, x16, Zicboz_cbo_zero_cg_cp_custom_cbo_word_64_offset_255, Zicboz_cbo_zero_cg_cp_custom_cbo_word_64_offset_255_str)
 
 
+/////////////////////////////////
+// cp_hazard_rs1
+/////////////////////////////////
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT cbo.zero rs1, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs1: x27 = 0xe3b1d8c5
+  LA(x4, scratch) # load address of scratch into rs1
+  addi x4, x4, 69 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x4, 0(x4) # dirty a byte inside the block so zeroing it is observable
+  mv x27, x4 # producer copies the pointer
+  xori x4, x4, 8 # stale pointer
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d0:
+  addi x4, x27, 0 # perform operation
+  cbo.zero (x4) # perform operation
+  lbu x4, 0(x4) # read back a byte inside the zeroed block; must be 0
+  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x4, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d0, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d0_str)
+  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x4, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d0, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT cbo.zero rs1, delay 3
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs1: x28 = 0xd680b3cc
+  LA(x31, scratch) # load address of scratch into rs1
+  addi x31, x31, 250 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x31, 0(x31) # dirty a byte inside the block so zeroing it is observable
+  mv x28, x31 # producer copies the pointer
+  xori x31, x31, 8 # stale pointer
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d3:
+  addi x31, x28, 0 # perform operation
+  nop # delay
+  nop # delay
+  nop # delay
+  cbo.zero (x31) # perform operation
+  lbu x31, 0(x31) # read back a byte inside the zeroed block; must be 0
+  # Check if x31 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x31, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d3, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d3_str)
+  # Check if x31 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x31, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d3, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d3_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT cbo.zero rs1, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs1: x28 = 0x4f0db70b
+  RVTEST_TESTDATA_LOAD_INT(x10, x0) # load rs2: x0 = 0x00000000
+  LA(x21, scratch) # load address of scratch into rs1
+  addi x21, x21, 149 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x21, 0(x21) # dirty a byte inside the block so zeroing it is observable
+  mv x28, x21 # producer copies the pointer
+  xori x21, x21, 8 # stale pointer
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d0:
+  sll x21, x28, x0 # perform operation
+  cbo.zero (x21) # perform operation
+  lbu x21, 0(x21) # read back a byte inside the zeroed block; must be 0
+  # Check if x21 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x21, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d0, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d0_str)
+  # Check if x21 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x21, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d0, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT cbo.zero rs1, delay 2
+  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load rs1: x23 = 0x9ce16455
+  RVTEST_TESTDATA_LOAD_INT(x10, x0) # load rs2: x0 = 0x00000000
+  LA(x21, scratch) # load address of scratch into rs1
+  addi x21, x21, 20 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x21, 0(x21) # dirty a byte inside the block so zeroing it is observable
+  mv x23, x21 # producer copies the pointer
+  xori x21, x21, 8 # stale pointer
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d2:
+  sll x21, x23, x0 # perform operation
+  nop # delay
+  nop # delay
+  cbo.zero (x21) # perform operation
+  lbu x21, 0(x21) # read back a byte inside the zeroed block; must be 0
+  # Check if x21 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x21, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d2, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d2_str)
+  # Check if x21 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x21, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d2, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d2_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT cbo.zero rs1, delay 0
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs1: x25 = 0x1355d636
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs2: x9 = 0x00000001
+  .option pop
+#else
+  addi x10, x10, 2*SIG_STRIDE # skip partner test data
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  LA(x12, scratch) # load address of scratch into rs1
+  addi x12, x12, 205 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x12, 0(x12) # dirty a byte inside the block so zeroing it is observable
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  mv x25, x12 # producer copies the pointer
+  xori x12, x12, 8 # stale pointer
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d0:
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  mul x12, x25, x9 # perform operation
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  cbo.zero (x12) # perform operation
+  lbu x12, 0(x12) # read back a byte inside the zeroed block; must be 0
+  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x12, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d0, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d0_str)
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x12, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d0, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d0_str)
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT cbo.zero rs1, delay 3
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs1: x13 = 0xd07362ee
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs2: x28 = 0x00000001
+  .option pop
+#else
+  addi x10, x10, 2*SIG_STRIDE # skip partner test data
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  LA(x4, scratch) # load address of scratch into rs1
+  addi x4, x4, 143 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x4, 0(x4) # dirty a byte inside the block so zeroing it is observable
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  mv x13, x4 # producer copies the pointer
+  xori x4, x4, 8 # stale pointer
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d3:
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  mul x4, x13, x28 # perform operation
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  nop # delay
+  nop # delay
+  nop # delay
+  cbo.zero (x4) # perform operation
+  lbu x4, 0(x4) # read back a byte inside the zeroed block; must be 0
+  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x4, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d3, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d3_str)
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x4, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d3, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d3_str)
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner lw rd, IUT cbo.zero rs1, delay 0
+  addi x11, x10, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x10, SIG_STRIDE # increment data_ptr
+  LA(x31, scratch) # load address of scratch into rs1
+  addi x31, x31, 208 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x31, 0(x31) # dirty a byte inside the block so zeroing it is observable
+  SREG x31, 0(x11) # put the pointer in the load's data slot
+  xori x31, x31, 8 # stale pointer
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d0:
+  lw x31, 0(x11) # perform load (0x21a76927)
+  cbo.zero (x31) # perform operation
+  lbu x31, 0(x31) # read back a byte inside the zeroed block; must be 0
+  # Check if x31 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x31, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d0, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d0_str)
+  # Check if x31 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x31, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d0, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner lw rd, IUT cbo.zero rs1, delay 2
+  addi x23, x10, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x10, SIG_STRIDE # increment data_ptr
+  LA(x22, scratch) # load address of scratch into rs1
+  addi x22, x22, 3 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x22, 0(x22) # dirty a byte inside the block so zeroing it is observable
+  SREG x22, 0(x23) # put the pointer in the load's data slot
+  xori x22, x22, 8 # stale pointer
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d2:
+  lw x22, 0(x23) # perform load (0x58a6f73c)
+  nop # delay
+  nop # delay
+  cbo.zero (x22) # perform operation
+  lbu x22, 0(x22) # read back a byte inside the zeroed block; must be 0
+  # Check if x22 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x22, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d2, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d2_str)
+  # Check if x22 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x22, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d2, Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d2_str)
+
+/////////////////////////////////
+// cp_hazard_mem_store
+/////////////////////////////////
+
+# Testcase cp_hazard_mem_store RAW: IUT first; partner amoswap.w rs1, IUT cbo.zero mem, delay 0
+  LA(x19, scratch) # load address of scratch into rs1
+  addi x19, x19, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x19, 0(x19) # dirty a byte inside the block so zeroing it is observable
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load value in memory: x9 = 0x68d077a5
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs2: x18 = 0x6cda477d
+  LA(x19, scratch) # load base address into rs1
+  SREG x9, 0(x19) # store value into memory at address in rs1
+  .option pop
+#else
+  addi x10, x10, 2*SIG_STRIDE # skip partner test data
+#endif // defined(ZAAMO_SUPPORTED)
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
+  cbo.zero (x19) # perform operation
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  amoswap.w x5, x18, (x19) # perform operation
+  .option pop
+#endif // defined(ZAAMO_SUPPORTED)
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  # Check if x5 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x5, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d0, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d0_str)
+  LREG x19, 0(x19) # Load the updated value from memory
+  # Check if x19 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x19, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d0, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d0_str)
+  .option pop
+#endif // defined(ZAAMO_SUPPORTED)
+  LA(x19, scratch) # restore the shared base address
+  lbu x19, 0(x19) # read back a byte inside the zeroed block; must be 0
+  # Check if x19 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x19, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d0, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d0_str)
+
+# Testcase cp_hazard_mem_store RAW: IUT first; partner amoswap.w rs1, IUT cbo.zero mem, delay 2
+  LA(x15, scratch) # load address of scratch into rs1
+  addi x15, x15, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x15, 0(x15) # dirty a byte inside the block so zeroing it is observable
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load value in memory: x31 = 0xa3cbe75d
+  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs2: x3 = 0x3b181436
+  LA(x15, scratch) # load base address into rs1
+  SREG x31, 0(x15) # store value into memory at address in rs1
+  .option pop
+#else
+  addi x10, x10, 2*SIG_STRIDE # skip partner test data
+#endif // defined(ZAAMO_SUPPORTED)
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d2:
+  cbo.zero (x15) # perform operation
+  nop # delay
+  nop # delay
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  amoswap.w x14, x3, (x15) # perform operation
+  .option pop
+#endif // defined(ZAAMO_SUPPORTED)
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x14, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d2, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d2_str)
+  LREG x15, 0(x15) # Load the updated value from memory
+  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x15, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d2, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d2_str)
+  .option pop
+#endif // defined(ZAAMO_SUPPORTED)
+  LA(x15, scratch) # restore the shared base address
+  lbu x15, 0(x15) # read back a byte inside the zeroed block; must be 0
+  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x15, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d2, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d2_str)
+
+# Testcase cp_hazard_mem_store RAW: IUT first; partner flw rs1, IUT cbo.zero mem, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  fsflagsi 0b00000 # clear all fflags
+  addi x31, x10, -12 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x10, SIG_STRIDE # increment data_ptr
+  .option pop
+#else
+  addi x10, x10, 1*SIG_STRIDE # skip partner test data
+#endif // defined(F_SUPPORTED)
+  LA(x31, scratch) # load address of scratch into rs1
+  addi x31, x31, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x31, 0(x31) # dirty a byte inside the block so zeroing it is observable
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
+  cbo.zero (x31) # perform operation
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  flw f15, 12(x31) # perform load (0x6b10e0f4)
+  .option pop
+#endif // defined(F_SUPPORTED)
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  # Check if f15 contains the expected result. Also checks fflags. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x6, x8, x7, f4, f15, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d0, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d0_str)
+  .option pop
+#endif // defined(F_SUPPORTED)
+  LA(x31, scratch) # restore the shared base address
+  lbu x31, 0(x31) # read back a byte inside the zeroed block; must be 0
+  # Check if x31 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x31, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d0, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d0_str)
+
+# Testcase cp_hazard_mem_store RAW: IUT first; partner flw rs1, IUT cbo.zero mem, delay 1
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  fsflagsi 0b00000 # clear all fflags
+  addi x19, x10, -36 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x10, SIG_STRIDE # increment data_ptr
+  .option pop
+#else
+  addi x10, x10, 1*SIG_STRIDE # skip partner test data
+#endif // defined(F_SUPPORTED)
+  LA(x19, scratch) # load address of scratch into rs1
+  addi x19, x19, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x19, 0(x19) # dirty a byte inside the block so zeroing it is observable
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d1:
+  cbo.zero (x19) # perform operation
+  nop # delay
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  flw f15, 36(x19) # perform load (0x0e6e3810)
+  .option pop
+#endif // defined(F_SUPPORTED)
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  # Check if f15 contains the expected result. Also checks fflags. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x6, x8, x7, f4, f15, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d1, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d1_str)
+  .option pop
+#endif // defined(F_SUPPORTED)
+  LA(x19, scratch) # restore the shared base address
+  lbu x19, 0(x19) # read back a byte inside the zeroed block; must be 0
+  # Check if x19 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x19, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d1, Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d1_str)
+
+# Testcase cp_hazard_mem_store WAR: partner first; partner amoswap.w rs1, IUT cbo.zero mem, delay 0
+  LA(x4, scratch) # load address of scratch into rs1
+  addi x4, x4, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x4, 0(x4) # dirty a byte inside the block so zeroing it is observable
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load value in memory: x16 = 0x31dbfb46
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs2: x17 = 0x5f4756dd
+  LA(x4, scratch) # load base address into rs1
+  SREG x16, 0(x4) # store value into memory at address in rs1
+  .option pop
+#else
+  addi x10, x10, 2*SIG_STRIDE # skip partner test data
+#endif // defined(ZAAMO_SUPPORTED)
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d0:
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  amoswap.w x30, x17, (x4) # perform operation
+  .option pop
+#endif // defined(ZAAMO_SUPPORTED)
+  cbo.zero (x4) # perform operation
+  lbu x4, 0(x4) # read back a byte inside the zeroed block; must be 0
+  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x4, Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d0, Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d0_str)
+  LA(x4, scratch) # restore the shared base address
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  # Check if x30 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x30, Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d0, Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d0_str)
+  LREG x4, 0(x4) # Load the updated value from memory
+  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x4, Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d0, Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d0_str)
+  .option pop
+#endif // defined(ZAAMO_SUPPORTED)
+
+# Testcase cp_hazard_mem_store WAR: partner first; partner amoswap.w rs1, IUT cbo.zero mem, delay 1
+  LA(x28, scratch) # load address of scratch into rs1
+  addi x28, x28, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x28, 0(x28) # dirty a byte inside the block so zeroing it is observable
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load value in memory: x16 = 0xcb712392
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs2: x9 = 0x80692825
+  LA(x28, scratch) # load base address into rs1
+  SREG x16, 0(x28) # store value into memory at address in rs1
+  .option pop
+#else
+  addi x10, x10, 2*SIG_STRIDE # skip partner test data
+#endif // defined(ZAAMO_SUPPORTED)
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d1:
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  amoswap.w x18, x9, (x28) # perform operation
+  .option pop
+#endif // defined(ZAAMO_SUPPORTED)
+  nop # delay
+  cbo.zero (x28) # perform operation
+  lbu x28, 0(x28) # read back a byte inside the zeroed block; must be 0
+  # Check if x28 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x28, Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d1, Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d1_str)
+  LA(x28, scratch) # restore the shared base address
+#if defined(ZAAMO_SUPPORTED)
+  .option push
+  .option arch, +zaamo
+  # Check if x18 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x18, Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d1, Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d1_str)
+  LREG x28, 0(x28) # Load the updated value from memory
+  # Check if x28 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x28, Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d1, Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d1_str)
+  .option pop
+#endif // defined(ZAAMO_SUPPORTED)
+
+# Testcase cp_hazard_mem_store WAW: IUT first; partner cbo.zero rs1, IUT cbo.zero mem, delay 0
+  LA(x15, scratch) # load address of scratch into rs1
+  addi x15, x15, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x15, 0(x15) # dirty a byte inside the block so zeroing it is observable
+#if defined(ZICBOZ_SUPPORTED)
+  .option push
+  .option arch, +zicboz
+  LA(x15, scratch) # load address of scratch into rs1
+  addi x15, x15, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x15, 0(x15) # dirty a byte inside the block so zeroing it is observable
+  .option pop
+#endif // defined(ZICBOZ_SUPPORTED)
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d0:
+  cbo.zero (x15) # perform operation
+#if defined(ZICBOZ_SUPPORTED)
+  .option push
+  .option arch, +zicboz
+  cbo.zero (x15) # perform operation
+  .option pop
+#endif // defined(ZICBOZ_SUPPORTED)
+#if defined(ZICBOZ_SUPPORTED)
+  .option push
+  .option arch, +zicboz
+  lbu x15, 0(x15) # read back a byte inside the zeroed block; must be 0
+  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x15, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d0, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d0_str)
+  .option pop
+#endif // defined(ZICBOZ_SUPPORTED)
+  LA(x15, scratch) # restore the shared base address
+  lbu x15, 0(x15) # read back a byte inside the zeroed block; must be 0
+  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x15, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d0, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d0_str)
+
+# Testcase cp_hazard_mem_store WAW: IUT first; partner cbo.zero rs1, IUT cbo.zero mem, delay 2
+  LA(x4, scratch) # load address of scratch into rs1
+  addi x4, x4, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x4, 0(x4) # dirty a byte inside the block so zeroing it is observable
+#if defined(ZICBOZ_SUPPORTED)
+  .option push
+  .option arch, +zicboz
+  LA(x4, scratch) # load address of scratch into rs1
+  addi x4, x4, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x4, 0(x4) # dirty a byte inside the block so zeroing it is observable
+  .option pop
+#endif // defined(ZICBOZ_SUPPORTED)
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d2:
+  cbo.zero (x4) # perform operation
+  nop # delay
+  nop # delay
+#if defined(ZICBOZ_SUPPORTED)
+  .option push
+  .option arch, +zicboz
+  cbo.zero (x4) # perform operation
+  .option pop
+#endif // defined(ZICBOZ_SUPPORTED)
+#if defined(ZICBOZ_SUPPORTED)
+  .option push
+  .option arch, +zicboz
+  lbu x4, 0(x4) # read back a byte inside the zeroed block; must be 0
+  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x4, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d2, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d2_str)
+  .option pop
+#endif // defined(ZICBOZ_SUPPORTED)
+  LA(x4, scratch) # restore the shared base address
+  lbu x4, 0(x4) # read back a byte inside the zeroed block; must be 0
+  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x4, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d2, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d2_str)
+
+# Testcase cp_hazard_mem_store WAW: partner first; partner cbo.zero rs1, IUT cbo.zero mem, delay 0
+  LA(x15, scratch) # load address of scratch into rs1
+  addi x15, x15, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x15, 0(x15) # dirty a byte inside the block so zeroing it is observable
+#if defined(ZICBOZ_SUPPORTED)
+  .option push
+  .option arch, +zicboz
+  LA(x15, scratch) # load address of scratch into rs1
+  addi x15, x15, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x15, 0(x15) # dirty a byte inside the block so zeroing it is observable
+  .option pop
+#endif // defined(ZICBOZ_SUPPORTED)
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d0:
+#if defined(ZICBOZ_SUPPORTED)
+  .option push
+  .option arch, +zicboz
+  cbo.zero (x15) # perform operation
+  .option pop
+#endif // defined(ZICBOZ_SUPPORTED)
+  cbo.zero (x15) # perform operation
+  lbu x15, 0(x15) # read back a byte inside the zeroed block; must be 0
+  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x15, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d0, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d0_str)
+  LA(x15, scratch) # restore the shared base address
+#if defined(ZICBOZ_SUPPORTED)
+  .option push
+  .option arch, +zicboz
+  lbu x15, 0(x15) # read back a byte inside the zeroed block; must be 0
+  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x15, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d0, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d0_str)
+  .option pop
+#endif // defined(ZICBOZ_SUPPORTED)
+
+# Testcase cp_hazard_mem_store WAW: partner first; partner cbo.zero rs1, IUT cbo.zero mem, delay 3
+  LA(x20, scratch) # load address of scratch into rs1
+  addi x20, x20, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x20, 0(x20) # dirty a byte inside the block so zeroing it is observable
+#if defined(ZICBOZ_SUPPORTED)
+  .option push
+  .option arch, +zicboz
+  LA(x20, scratch) # load address of scratch into rs1
+  addi x20, x20, 0 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x20, 0(x20) # dirty a byte inside the block so zeroing it is observable
+  .option pop
+#endif // defined(ZICBOZ_SUPPORTED)
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d3:
+#if defined(ZICBOZ_SUPPORTED)
+  .option push
+  .option arch, +zicboz
+  cbo.zero (x20) # perform operation
+  .option pop
+#endif // defined(ZICBOZ_SUPPORTED)
+  nop # delay
+  nop # delay
+  nop # delay
+  cbo.zero (x20) # perform operation
+  lbu x20, 0(x20) # read back a byte inside the zeroed block; must be 0
+  # Check if x20 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x20, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d3, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d3_str)
+  LA(x20, scratch) # restore the shared base address
+#if defined(ZICBOZ_SUPPORTED)
+  .option push
+  .option arch, +zicboz
+  lbu x20, 0(x20) # read back a byte inside the zeroed block; must be 0
+  # Check if x20 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x20, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d3, Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d3_str)
+  .option pop
+#endif // defined(ZICBOZ_SUPPORTED)
+
   mv x2, x6 # restore signature pointer to default register for teardown
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
@@ -1544,6 +2101,28 @@ RVTEST_DATA_BEGIN
 .word 0x0000003f
 .word 0x00000040
 .word 0x00000041
+.word 0xe3b1d8c5
+.word 0xd680b3cc
+.word 0x4f0db70b
+.word 0x00000000
+.word 0x9ce16455
+.word 0x00000000
+.word 0x1355d636
+.word 0x00000001
+.word 0xd07362ee
+.word 0x00000001
+.word 0x21a76927
+.word 0x58a6f73c
+.word 0x68d077a5
+.word 0x6cda477d
+.word 0xa3cbe75d
+.word 0x3b181436
+.word 0x6b10e0f4
+.word 0x0e6e3810
+.word 0x31dbfb46
+.word 0x5f4756dd
+.word 0xcb712392
+.word 0x80692825
 
 // Testcase strings
 Zicboz_cbo_zero_cg_cp_rs1_nx0_b1_str: .string "\"test: 1; cg: Zicboz_cbo.zero_cg; cp: cp_rs1_nx0; bin: b1\""
@@ -1707,6 +2286,24 @@ Zicboz_cbo_zero_cg_cp_custom_cbo_word_61_offset_255_str: .string "\"test: 158; c
 Zicboz_cbo_zero_cg_cp_custom_cbo_word_62_offset_255_str: .string "\"test: 159; cg: Zicboz_cbo.zero_cg; cp: cp_custom_cbo; bin: word 62 offset 255\""
 Zicboz_cbo_zero_cg_cp_custom_cbo_word_63_offset_255_str: .string "\"test: 160; cg: Zicboz_cbo.zero_cg; cp: cp_custom_cbo; bin: word 63 offset 255\""
 Zicboz_cbo_zero_cg_cp_custom_cbo_word_64_offset_255_str: .string "\"test: 161; cg: Zicboz_cbo.zero_cg; cp: cp_custom_cbo; bin: word 64 offset 255\""
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d0_str: .string "\"test: 162; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_rs1; bin: raw_alu_d0\""
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d3_str: .string "\"test: 163; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_rs1; bin: raw_alu_d3\""
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d0_str: .string "\"test: 164; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_rs1; bin: raw_complex_d0\""
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d2_str: .string "\"test: 165; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_rs1; bin: raw_complex_d2\""
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d0_str: .string "\"test: 166; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_rs1; bin: raw_mult_d0\""
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d3_str: .string "\"test: 167; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_rs1; bin: raw_mult_d3\""
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d0_str: .string "\"test: 168; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_rs1; bin: raw_memory_d0\""
+Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d2_str: .string "\"test: 169; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_rs1; bin: raw_memory_d2\""
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d0_str: .string "\"test: 170; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_mem_store; bin: raw_memory_iut_first_d0\""
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d2_str: .string "\"test: 171; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_mem_store; bin: raw_memory_iut_first_d2\""
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d0_str: .string "\"test: 172; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_mem_store; bin: raw_float_iut_first_d0\""
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d1_str: .string "\"test: 173; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_mem_store; bin: raw_float_iut_first_d1\""
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d0_str: .string "\"test: 174; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_mem_store; bin: war_memory_d0\""
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d1_str: .string "\"test: 175; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_mem_store; bin: war_memory_d1\""
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d0_str: .string "\"test: 176; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_mem_store; bin: waw_memory_iut_first_d0\""
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d2_str: .string "\"test: 177; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_mem_store; bin: waw_memory_iut_first_d2\""
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d0_str: .string "\"test: 178; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_mem_store; bin: waw_memory_d0\""
+Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d3_str: .string "\"test: 179; cg: Zicboz_cbo.zero_cg; cp: cp_hazard_mem_store; bin: waw_memory_d3\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

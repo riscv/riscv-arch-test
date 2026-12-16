@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 199
+#define SIGUPD_COUNT 243
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 #define RVTEST_EXPERIMENTAL
@@ -2495,6 +2495,470 @@ Zibi_bnei_cg_cr_imm_edges_5bit_u_n0_rs1_rel_0x1f_minus1:
   # Check if x15 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x9, x5, x4, x15, Zibi_bnei_cg_cr_imm_edges_5bit_u_n0_rs1_rel_0x1f_minus1, Zibi_bnei_cg_cr_imm_edges_5bit_u_n0_rs1_rel_0x1f_minus1_str)
 
+/////////////////////////////////
+// cp_hazard_rs1
+/////////////////////////////////
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner auipc rd, IUT bnei rs1, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x1, x19) # load rs1: x19 = 0x6421c584
+  RVTEST_TESTDATA_LOAD_INT(x1, x14) # load branch taken value: x14 = 0x9b265f77
+Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d0:
+  auipc x19, 417241 # perform operation
+  bnei x19, 25, 1f # perform operation
+  LI(x14, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x14 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x14, Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d0_str)
+  # Check if x19 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x19, Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner auipc rd, IUT bnei rs1, delay 1
+  RVTEST_TESTDATA_LOAD_INT(x1, x22) # load rs1: x22 = 0x28464808
+  RVTEST_TESTDATA_LOAD_INT(x1, x17) # load branch taken value: x17 = 0x5b4e6496
+Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d1:
+  auipc x22, 47795 # perform operation
+  nop # delay
+  bnei x22, 28, 1f # perform operation
+  LI(x17, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x17 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x17, Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d1, Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d1_str)
+  # Check if x22 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x22, Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d1, Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d1_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner clmul rd, IUT bnei rs1, delay 0
+#if defined(ZBC_SUPPORTED)
+  .option push
+  .option arch, +zbc
+  RVTEST_TESTDATA_LOAD_INT(x1, x18) # load rs1: x18 = 0x12e30efb
+  RVTEST_TESTDATA_LOAD_INT(x1, x12) # load rs2: x12 = 0x3317cd22
+  .option pop
+#else
+  addi x1, x1, 2*SIG_STRIDE # skip partner test data
+#endif // defined(ZBC_SUPPORTED)
+  RVTEST_TESTDATA_LOAD_INT(x1, x11) # load rs1: x11 = 0xda696f5d
+  RVTEST_TESTDATA_LOAD_INT(x1, x17) # load branch taken value: x17 = 0xe13c0520
+Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d0:
+#if defined(ZBC_SUPPORTED)
+  .option push
+  .option arch, +zbc
+  clmul x11, x18, x12 # perform operation
+  .option pop
+#endif // defined(ZBC_SUPPORTED)
+  bnei x11, 4, 1f # perform operation
+  LI(x17, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x17 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x17, Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d0_str)
+#if defined(ZBC_SUPPORTED)
+  .option push
+  .option arch, +zbc
+  # Check if x11 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x11, Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d0_str)
+  .option pop
+#endif // defined(ZBC_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner clmul rd, IUT bnei rs1, delay 3
+#if defined(ZBC_SUPPORTED)
+  .option push
+  .option arch, +zbc
+  RVTEST_TESTDATA_LOAD_INT(x1, x26) # load rs1: x26 = 0xbd8e0d40
+  RVTEST_TESTDATA_LOAD_INT(x1, x3) # load rs2: x3 = 0xf3418a44
+  .option pop
+#else
+  addi x1, x1, 2*SIG_STRIDE # skip partner test data
+#endif // defined(ZBC_SUPPORTED)
+  RVTEST_TESTDATA_LOAD_INT(x1, x10) # load rs1: x10 = 0x76c2c611
+  RVTEST_TESTDATA_LOAD_INT(x1, x24) # load branch taken value: x24 = 0xda2c2087
+Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d3:
+#if defined(ZBC_SUPPORTED)
+  .option push
+  .option arch, +zbc
+  clmul x10, x26, x3 # perform operation
+  .option pop
+#endif // defined(ZBC_SUPPORTED)
+  nop # delay
+  nop # delay
+  nop # delay
+  bnei x10, 1, 1f # perform operation
+  LI(x24, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x24 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x24, Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d3, Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d3_str)
+#if defined(ZBC_SUPPORTED)
+  .option push
+  .option arch, +zbc
+  # Check if x10 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x10, Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d3, Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d3_str)
+  .option pop
+#endif // defined(ZBC_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner lw rd, IUT bnei rs1, delay 0
+  addi x13, x1, -259 # copy data_ptr to rs1 and adjust for offset
+  addi x1, x1, SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rs1: x20 = 0xf43a4170
+  RVTEST_TESTDATA_LOAD_INT(x1, x16) # load branch taken value: x16 = 0xdcaf20c2
+Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d0:
+  lw x20, 259(x13) # perform load (0xa35a5cab)
+  bnei x20, 31, 1f # perform operation
+  LI(x16, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x16 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x16, Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d0_str)
+  # Check if x20 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x20, Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner lw rd, IUT bnei rs1, delay 1
+  addi x13, x1, -1934 # copy data_ptr to rs1 and adjust for offset
+  addi x1, x1, SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x1, x23) # load rs1: x23 = 0xbc1cf131
+  RVTEST_TESTDATA_LOAD_INT(x1, x28) # load branch taken value: x28 = 0x030b7618
+Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d1:
+  lw x23, 1934(x13) # perform load (0x1aff3380)
+  nop # delay
+  bnei x23, 23, 1f # perform operation
+  LI(x28, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x28 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x28, Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d1, Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d1_str)
+  # Check if x23 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x23, Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d1, Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d1_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT bnei rs1, delay 0
+  LI(x13, 1) # initialize indicator to 1 (jump taken)
+  RVTEST_TESTDATA_LOAD_INT(x1, x30) # load rs1: x30 = 0x35bd4c97
+  RVTEST_TESTDATA_LOAD_INT(x1, x18) # load branch taken value: x18 = 0xc63e21f3
+Zibi_bnei_cg_cp_hazard_rs1_raw_control_d0:
+  jal x30, 9f # perform jump
+  LI(x13, -1) # should not execute (jump not taken)
+9:
+  bnei x30, 15, 1f # perform operation
+  LI(x18, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x18 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x18, Zibi_bnei_cg_cp_hazard_rs1_raw_control_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_control_d0_str)
+  # Check if x30 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x30, Zibi_bnei_cg_cp_hazard_rs1_raw_control_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_control_d0_str)
+  # Check if x13 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x13, Zibi_bnei_cg_cp_hazard_rs1_raw_control_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_control_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT bnei rs1, delay 3
+  LI(x15, 1) # initialize indicator to 1 (jump taken)
+  RVTEST_TESTDATA_LOAD_INT(x1, x22) # load rs1: x22 = 0xa5029ddf
+  RVTEST_TESTDATA_LOAD_INT(x1, x17) # load branch taken value: x17 = 0x0a5eea66
+Zibi_bnei_cg_cp_hazard_rs1_raw_control_d3:
+  jal x22, 9f # perform jump
+  LI(x15, -1) # should not execute (jump not taken)
+9:
+  nop # delay
+  nop # delay
+  nop # delay
+  bnei x22, 11, 1f # perform operation
+  LI(x17, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x17 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x17, Zibi_bnei_cg_cp_hazard_rs1_raw_control_d3, Zibi_bnei_cg_cp_hazard_rs1_raw_control_d3_str)
+  # Check if x22 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x22, Zibi_bnei_cg_cp_hazard_rs1_raw_control_d3, Zibi_bnei_cg_cp_hazard_rs1_raw_control_d3_str)
+  # Check if x15 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x15, Zibi_bnei_cg_cp_hazard_rs1_raw_control_d3, Zibi_bnei_cg_cp_hazard_rs1_raw_control_d3_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner fcsr rd, IUT bnei rs1, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x1, x19) # load rs1: x19 = 0x3caeb5bc
+  RVTEST_TESTDATA_LOAD_INT(x1, x17) # load branch taken value: x17 = 0x066b9d33
+Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d0:
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  csrr x19, fcsr # read fcsr
+  .option pop
+#endif // defined(F_SUPPORTED)
+  bnei x19, 16, 1f # perform operation
+  LI(x17, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x17 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x17, Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d0_str)
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  # Check if x19 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x19, Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d0_str)
+  .option pop
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner fcsr rd, IUT bnei rs1, delay 1
+  RVTEST_TESTDATA_LOAD_INT(x1, x19) # load rs1: x19 = 0x205f85fb
+  RVTEST_TESTDATA_LOAD_INT(x1, x11) # load branch taken value: x11 = 0xc08bb771
+Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d1:
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  csrr x19, fcsr # read fcsr
+  .option pop
+#endif // defined(F_SUPPORTED)
+  nop # delay
+  bnei x19, 11, 1f # perform operation
+  LI(x11, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x11 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x11, Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d1, Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d1_str)
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  # Check if x19 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x19, Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d1, Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d1_str)
+  .option pop
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT bnei rs1, delay 0
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  RVTEST_TESTDATA_LOAD_INT(x1, x17) # load rs1: x17 = 0xb82b1525
+  RVTEST_TESTDATA_LOAD_INT(x1, x16) # load rs2: x16 = 0x89830a8e
+  .option pop
+#else
+  addi x1, x1, 2*SIG_STRIDE # skip partner test data
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rs1: x20 = 0xbea76956
+  RVTEST_TESTDATA_LOAD_INT(x1, x30) # load branch taken value: x30 = 0xd16c667a
+Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d0:
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  mul x20, x17, x16 # perform operation
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  bnei x20, 23, 1f # perform operation
+  LI(x30, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x30 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x30, Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d0_str)
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  # Check if x20 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x20, Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d0_str)
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT bnei rs1, delay 1
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rs1: x20 = 0x3657188f
+  RVTEST_TESTDATA_LOAD_INT(x1, x29) # load rs2: x29 = 0x99b6b661
+  .option pop
+#else
+  addi x1, x1, 2*SIG_STRIDE # skip partner test data
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  RVTEST_TESTDATA_LOAD_INT(x1, x22) # load rs1: x22 = 0xb6334f6d
+  RVTEST_TESTDATA_LOAD_INT(x1, x16) # load branch taken value: x16 = 0x49a02bad
+Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d1:
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  mul x22, x20, x29 # perform operation
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  nop # delay
+  bnei x22, 18, 1f # perform operation
+  LI(x16, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x16 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x16, Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d1, Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d1_str)
+#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  .option push
+  .option arch, +zmmul
+  # Check if x22 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x22, Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d1, Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d1_str)
+  .option pop
+#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner feq.s rd, IUT bnei rs1, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x1, f15) # load fs1: f15 = 0xc32212d3
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x1, f28) # load fs2: f28 = 0x795c4d85
+  fsflagsi 0b00000 # clear all fflags
+  .option pop
+#else
+  addi x1, x1, 2*SIG_STRIDE # skip partner test data
+#endif // defined(F_SUPPORTED)
+  RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rs1: x20 = 0xdccc81ad
+  RVTEST_TESTDATA_LOAD_INT(x1, x25) # load branch taken value: x25 = 0x49307bf5
+Zibi_bnei_cg_cp_hazard_rs1_raw_float_d0:
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  feq.s x20, f15, f28 # perform operation
+  .option pop
+#endif // defined(F_SUPPORTED)
+  bnei x20, 28, 1f # perform operation
+  LI(x25, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x25 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x25, Zibi_bnei_cg_cp_hazard_rs1_raw_float_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_float_d0_str)
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  # Check if x20 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x20, Zibi_bnei_cg_cp_hazard_rs1_raw_float_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_float_d0_str)
+  # Check fflags. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x9, x5, x4, Zibi_bnei_cg_cp_hazard_rs1_raw_float_d0, Zibi_bnei_cg_cp_hazard_rs1_raw_float_d0_str)
+  .option pop
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner feq.s rd, IUT bnei rs1, delay 3
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x1, f29) # load fs1: f29 = 0x22ef0cbd
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x1, f12) # load fs2: f12 = 0x675790aa
+  fsflagsi 0b00000 # clear all fflags
+  .option pop
+#else
+  addi x1, x1, 2*SIG_STRIDE # skip partner test data
+#endif // defined(F_SUPPORTED)
+  RVTEST_TESTDATA_LOAD_INT(x1, x11) # load rs1: x11 = 0x0b381a28
+  RVTEST_TESTDATA_LOAD_INT(x1, x24) # load branch taken value: x24 = 0x6c78386e
+Zibi_bnei_cg_cp_hazard_rs1_raw_float_d3:
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  feq.s x11, f29, f12 # perform operation
+  .option pop
+#endif // defined(F_SUPPORTED)
+  nop # delay
+  nop # delay
+  nop # delay
+  bnei x11, 8, 1f # perform operation
+  LI(x24, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x24 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x24, Zibi_bnei_cg_cp_hazard_rs1_raw_float_d3, Zibi_bnei_cg_cp_hazard_rs1_raw_float_d3_str)
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  # Check if x11 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x11, Zibi_bnei_cg_cp_hazard_rs1_raw_float_d3, Zibi_bnei_cg_cp_hazard_rs1_raw_float_d3_str)
+  # Check fflags. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x9, x5, x4, Zibi_bnei_cg_cp_hazard_rs1_raw_float_d3, Zibi_bnei_cg_cp_hazard_rs1_raw_float_d3_str)
+  .option pop
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_rs1 WAR: IUT first; partner fclass.s rd, IUT bnei rs1, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x1, f13) # load fs1: f13 = 0x06a886a0
+  fsflagsi 0b00000 # clear all fflags
+  .option pop
+#else
+  addi x1, x1, 1*SIG_STRIDE # skip partner test data
+#endif // defined(F_SUPPORTED)
+  RVTEST_TESTDATA_LOAD_INT(x1, x14) # load rs1: x14 = 0x24c84213
+  RVTEST_TESTDATA_LOAD_INT(x1, x18) # load branch taken value: x18 = 0xe662001b
+Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d0:
+  bnei x14, 20, 1f # perform operation
+  LI(x18, -1) # branch not taken, set temp_reg to -1
+1:
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  fclass.s x14, f13 # perform operation
+  .option pop
+#endif // defined(F_SUPPORTED)
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  # Check if x14 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x14, Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d0, Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d0_str)
+  # Check fflags. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x9, x5, x4, Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d0, Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d0_str)
+  .option pop
+#endif // defined(F_SUPPORTED)
+  # Check if x18 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x18, Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d0, Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d0_str)
+
+# Testcase cp_hazard_rs1 WAR: IUT first; partner fclass.s rd, IUT bnei rs1, delay 1
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x1, f7) # load fs1: f7 = 0xc78ac04a
+  fsflagsi 0b00000 # clear all fflags
+  .option pop
+#else
+  addi x1, x1, 1*SIG_STRIDE # skip partner test data
+#endif // defined(F_SUPPORTED)
+  RVTEST_TESTDATA_LOAD_INT(x1, x22) # load rs1: x22 = 0x70ba446d
+  RVTEST_TESTDATA_LOAD_INT(x1, x23) # load branch taken value: x23 = 0x7c34634a
+Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d1:
+  bnei x22, 3, 1f # perform operation
+  LI(x23, -1) # branch not taken, set temp_reg to -1
+1:
+  nop # delay
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  fclass.s x22, f7 # perform operation
+  .option pop
+#endif // defined(F_SUPPORTED)
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  # Check if x22 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x22, Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d1, Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d1_str)
+  # Check fflags. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x9, x5, x4, Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d1, Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d1_str)
+  .option pop
+#endif // defined(F_SUPPORTED)
+  # Check if x23 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x23, Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d1, Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d1_str)
+
+/////////////////////////////////
+// cp_hazard_pc
+/////////////////////////////////
+
+# Testcase cp_hazard_pc RAW: partner first; partner jal rd, IUT bnei pc, delay 0
+  LI(x28, 1) # initialize indicator to 1 (jump taken)
+  RVTEST_TESTDATA_LOAD_INT(x1, x13) # load rs1: x13 = 0x9fb4ba8e
+  RVTEST_TESTDATA_LOAD_INT(x1, x23) # load branch taken value: x23 = 0x35040792
+Zibi_bnei_cg_cp_hazard_pc_raw_control_d0:
+  jal x26, 9f # perform jump
+  LI(x28, -1) # should not execute (jump not taken)
+9:
+  bnei x13, 2, 1f # perform operation
+  LI(x23, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x23 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x23, Zibi_bnei_cg_cp_hazard_pc_raw_control_d0, Zibi_bnei_cg_cp_hazard_pc_raw_control_d0_str)
+  # Check if x26 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x26, Zibi_bnei_cg_cp_hazard_pc_raw_control_d0, Zibi_bnei_cg_cp_hazard_pc_raw_control_d0_str)
+  # Check if x28 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x28, Zibi_bnei_cg_cp_hazard_pc_raw_control_d0, Zibi_bnei_cg_cp_hazard_pc_raw_control_d0_str)
+
+# Testcase cp_hazard_pc RAW: partner first; partner jal rd, IUT bnei pc, delay 2
+  LI(x12, 1) # initialize indicator to 1 (jump taken)
+  RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rs1: x28 = 0xd647ccb5
+  RVTEST_TESTDATA_LOAD_INT(x1, x20) # load branch taken value: x20 = 0x56eaaeab
+Zibi_bnei_cg_cp_hazard_pc_raw_control_d2:
+  jal x7, 9f # perform jump
+  LI(x12, -1) # should not execute (jump not taken)
+9:
+  nop # delay
+  nop # delay
+  bnei x28, 1, 1f # perform operation
+  LI(x20, -1) # branch not taken, set temp_reg to -1
+1:
+  # Check if x20 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x20, Zibi_bnei_cg_cp_hazard_pc_raw_control_d2, Zibi_bnei_cg_cp_hazard_pc_raw_control_d2_str)
+  # Check if x7 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x7, Zibi_bnei_cg_cp_hazard_pc_raw_control_d2, Zibi_bnei_cg_cp_hazard_pc_raw_control_d2_str)
+  # Check if x12 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x12, Zibi_bnei_cg_cp_hazard_pc_raw_control_d2, Zibi_bnei_cg_cp_hazard_pc_raw_control_d2_str)
+
   mv x2, x9 # restore signature pointer to default register for teardown
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
@@ -2773,6 +3237,58 @@ RVTEST_DATA_BEGIN
 .word 0x8e8d2462
 .word 0x0000001e
 .word 0x39644197
+.word 0x6421c584
+.word 0x9b265f77
+.word 0x28464808
+.word 0x5b4e6496
+.word 0x12e30efb
+.word 0x3317cd22
+.word 0xda696f5d
+.word 0xe13c0520
+.word 0xbd8e0d40
+.word 0xf3418a44
+.word 0x76c2c611
+.word 0xda2c2087
+.word 0xa35a5cab
+.word 0xf43a4170
+.word 0xdcaf20c2
+.word 0x1aff3380
+.word 0xbc1cf131
+.word 0x030b7618
+.word 0x35bd4c97
+.word 0xc63e21f3
+.word 0xa5029ddf
+.word 0x0a5eea66
+.word 0x3caeb5bc
+.word 0x066b9d33
+.word 0x205f85fb
+.word 0xc08bb771
+.word 0xb82b1525
+.word 0x89830a8e
+.word 0xbea76956
+.word 0xd16c667a
+.word 0x3657188f
+.word 0x99b6b661
+.word 0xb6334f6d
+.word 0x49a02bad
+.word 0xc32212d3
+.word 0x795c4d85
+.word 0xdccc81ad
+.word 0x49307bf5
+.word 0x22ef0cbd
+.word 0x675790aa
+.word 0x0b381a28
+.word 0x6c78386e
+.word 0x06a886a0
+.word 0x24c84213
+.word 0xe662001b
+.word 0xc78ac04a
+.word 0x70ba446d
+.word 0x7c34634a
+.word 0x9fb4ba8e
+.word 0x35040792
+.word 0xd647ccb5
+.word 0x56eaaeab
 
 // Testcase strings
 Zibi_bnei_cg_cp_rs1_b0_str: .string "\"test: 1; cg: Zibi_bnei_cg; cp: cp_rs1; bin: b0\""
@@ -2964,6 +3480,24 @@ Zibi_bnei_cg_cr_imm_edges_5bit_u_n0_rs1_rel_0x1e_minus1_str: .string "\"test: 18
 Zibi_bnei_cg_cr_imm_edges_5bit_u_n0_rs1_rel_0x1f_equal_str: .string "\"test: 187; cg: Zibi_bnei_cg; cp: cr_imm_edges_5bit_u_n0_rs1_rel; bin: 0x1f_equal\""
 Zibi_bnei_cg_cr_imm_edges_5bit_u_n0_rs1_rel_0x1f_plus1_str: .string "\"test: 188; cg: Zibi_bnei_cg; cp: cr_imm_edges_5bit_u_n0_rs1_rel; bin: 0x1f_plus1\""
 Zibi_bnei_cg_cr_imm_edges_5bit_u_n0_rs1_rel_0x1f_minus1_str: .string "\"test: 189; cg: Zibi_bnei_cg; cp: cr_imm_edges_5bit_u_n0_rs1_rel; bin: 0x1f_minus1\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d0_str: .string "\"test: 190; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_alu_d0\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d1_str: .string "\"test: 191; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_alu_d1\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d0_str: .string "\"test: 192; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_complex_d0\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d3_str: .string "\"test: 193; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_complex_d3\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d0_str: .string "\"test: 194; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_memory_d0\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d1_str: .string "\"test: 195; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_memory_d1\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_control_d0_str: .string "\"test: 196; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_control_d0\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_control_d3_str: .string "\"test: 197; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_control_d3\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d0_str: .string "\"test: 198; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_csr_d0\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d1_str: .string "\"test: 199; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_csr_d1\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d0_str: .string "\"test: 200; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_mult_d0\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d1_str: .string "\"test: 201; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_mult_d1\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_float_d0_str: .string "\"test: 202; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_float_d0\""
+Zibi_bnei_cg_cp_hazard_rs1_raw_float_d3_str: .string "\"test: 203; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: raw_float_d3\""
+Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d0_str: .string "\"test: 204; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: war_float_iut_first_d0\""
+Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d1_str: .string "\"test: 205; cg: Zibi_bnei_cg; cp: cp_hazard_rs1; bin: war_float_iut_first_d1\""
+Zibi_bnei_cg_cp_hazard_pc_raw_control_d0_str: .string "\"test: 206; cg: Zibi_bnei_cg; cp: cp_hazard_pc; bin: raw_control_d0\""
+Zibi_bnei_cg_cp_hazard_pc_raw_control_d2_str: .string "\"test: 207; cg: Zibi_bnei_cg; cp: cp_hazard_pc; bin: raw_control_d2\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

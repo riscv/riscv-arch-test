@@ -1,3 +1,3 @@
-Instruction,Type,RV32,RV64,cp_asm_count,cp_rs1,cp_rs2,cp_rd,cp_rs1_edges,cp_rs2_edges,cr_rs1_rs2_edges,cmp_rs1_rs2,cmp_rd_rs1,cmp_rd_rs2,cmp_rd_rs1_rs2
-czero.eqz,R,x,x,x,x,x,x,x,x,x,x,x,x,x
-czero.nez,R,x,x,x,x,x,x,x,x,x,x,x,x,x
+Instruction,Type,RV32,RV64,cp_asm_count,cp_rs1,cp_rs2,cp_rd,cp_rs1_edges,cp_rs2_edges,cr_rs1_rs2_edges,cmp_rs1_rs2,cmp_rd_rs1,cmp_rd_rs2,cmp_rd_rs1_rs2,cp_hazard_rs1,cp_hazard_rs2,cp_hazard_rd,cp_hazard_mem,cp_hazard_pc
+czero.eqz,R,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,,
+czero.nez,R,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,,

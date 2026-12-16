@@ -26,6 +26,11 @@ covergroup Zicbom_cbo_clean_cg with function sample(ins_t ins);
         wildcard bins cbo_op  = {32'b000000000????????010000000001111};
     }
 
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
+    }
+
     cp_rs1_nx0 : coverpoint ins.get_gpr_reg(ins.current.rs1) iff (ins.trap == 0) {
         // RS1 register assignment (excluding x0)
         ignore_bins x0 = {x0};
@@ -47,6 +52,11 @@ covergroup Zicbom_cbo_flush_cg with function sample(ins_t ins);
         wildcard bins cbo_op  = {32'b000000000????????010000000001111};
     }
 
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
+    }
+
     cp_rs1_nx0 : coverpoint ins.get_gpr_reg(ins.current.rs1) iff (ins.trap == 0) {
         // RS1 register assignment (excluding x0)
         ignore_bins x0 = {x0};
@@ -66,6 +76,11 @@ covergroup Zicbom_cbo_inval_cg with function sample(ins_t ins);
 
     cp_custom_cbo : coverpoint ins.current.insn  {
         wildcard bins cbo_op  = {32'b000000000????????010000000001111};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
     }
 
     cp_rs1_nx0 : coverpoint ins.get_gpr_reg(ins.current.rs1) iff (ins.trap == 0) {

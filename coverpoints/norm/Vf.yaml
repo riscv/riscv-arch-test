@@ -8,7 +8,7 @@ normative_rule_definitions:
   # The destination mask vector register may be the same as the source vector mask register
   # (v0).
   - name: vmfeq_vmfne_vmflt_vmfle_vmfgt_vmfge_vd_eq_v0
-    coverpoint: ["SsstrictV_vmfeq_vv_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint: ["SsstrictZve32f_vmfeq_vv_cg/cp_ssstrictv_masking_vd_eq_v0"]
 
   # vmflt, vmfle, vmfgt, and vmfge raise the invalid operation exception on both signaling
   # and quiet NaN inputs.
@@ -26,12 +26,14 @@ normative_rule_definitions:
   # The instruction must have the vs2 field set to v0, with all other values for vs2
   # reserved.
   - name: vfmv_vs2_nv0_rsv
-    coverpoint: ["SsstrictV_vfmv_v_f_cg/cp_ssstrictv_vfmv_vs2_not_v0_reserved"]
+    coverpoint:
+      ["SsstrictZve32f_vfmv_v_f_cg/cp_ssstrictv_vfmv_vs2_not_v0_reserved"]
 
   # The encodings corresponding to the masked versions (vm=0) of vfmv.f.s and vfmv.s.f are
   # reserved.
   - name: vfmv-s-f_masked_rsv
-    coverpoint: ["SsstrictV_vfmv_s_f_cg/cp_ssstrictv_vfmv_fs_sf_vm0_reserved"]
+    coverpoint:
+      ["SsstrictZve32f_vfmv_s_f_cg/cp_ssstrictv_vfmv_fs_sf_vm0_reserved"]
 
   # The V extension depends upon the F and D extensions, and implements all vector floating-
   # point instructions (<<sec-vector-float>>) for floating-point operands with EEW=32 or

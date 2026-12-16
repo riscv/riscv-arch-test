@@ -32,7 +32,13 @@ normative_rule_definitions:
   # If an implementation supports the Svbare extension, then the satp register's MODE
   # field must be capable of holding the value Bare.
   - name: svbare_satp_mode_bare
-    coverpoint: ["Svbare_cg/satp_bare"]
+    coverpoint:
+      [
+        "Svbare_cg/satp_bare",
+        "Svbare_cg/cp_satp_bare_load",
+        "Svbare_cg/cp_satp_bare_store",
+        "Svbare_cg/cp_satp_bare_exec",
+      ]
 
   # For implementations that make satp.MODE read-only zero (always Bare), attempts to
   # execute an SFENCE.VMA instruction might raise an illegal-instruction exception.
@@ -53,4 +59,8 @@ normative_rule_definitions:
   # csr::[mprv].
   # With satp.MODE=Bare a fetch is not translated whatever MPRV is; Sv_Sm shows the rule with translation on.
   - name: mstatus_mprv_inst_xlat_op
-    coverpoint: ["Sv_Sm_mstatus_mprv_cg/cp_mprv_ins"]
+    coverpoint:
+      [
+        "Sv_Sm_mstatus_mprv_cg/cp_mprv_ins",
+        "Svbare_Sm_cg/cp_satp_bare_mprv_exec",
+      ]

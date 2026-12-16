@@ -38,7 +38,7 @@ normative_rule_definitions:
 
   # Vector load/store encodings for unsupported EEW widths are reserved.
   - name: vector_ls_ins_rsv
-    coverpoint: ["SsstrictV_vle8_v_cg/cp_ssstrictv_ls_eew_lt_sewmin"]
+    coverpoint: ["SsstrictZve32x_vle8_v_cg/cp_ssstrictv_ls_eew_lt_sewmin"]
 
   # If the implementation does not support the EEW of the offset elements, the instruction
   # is reserved.
@@ -60,16 +60,16 @@ normative_rule_definitions:
   # The mew bit (inst[28]) when set is expected to be used to encode expanded memory sizes
   # of 128 bits and above, but these encodings are currently reserved.
   - name: vector_ls_mew_rsv
-    coverpoint: ["SsstrictV_vle8_v_cg/cp_ssstrictv_ls_mew_reserved"]
+    coverpoint: ["SsstrictZve32x_vle8_v_cg/cp_ssstrictv_ls_mew_reserved"]
 
   # The EMUL setting must be such that EMUL * NFIELDS ≤ 8, otherwise the instruction
   # encoding is reserved.
   - name: emul_nfields_rsv
-    coverpoint: ["SsstrictV_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
+    coverpoint: ["SsstrictZve32x_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
 
   # The EMUL * NFIELDS ≤ 8 constraint applies to the data vector register group.
   - name: vector_ls_seg_indexed_emul_nfields_val
-    coverpoint: ["SsstrictV_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
+    coverpoint: ["SsstrictZve32x_vlseg2e8_v_cg/cp_ssstrictv_ls_seg_vd_overflow"]
 
   # The load instructions have an EEW encoded in the mew and width fields following the
   # pattern of regular unit-stride loads.

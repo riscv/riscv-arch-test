@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: PMPH
-source: https://docs.google.com/spreadsheets/d/1DWBEoprndjQzLTXQTzPI8jW1HydtkYRR3tg58q59fdk/edit?gid=161540329#gid=161540329
 coverpoints:
   - heading: "This test plan verifies correct enforcement of PMP in systems implementing the RISC-V Hypervisor extension. It ensures that PMP permissions are applied consistently across all relevant privilege modes (M, HS, VS, and VU), including accesses performed through hypervisor-specific load and store instructions and under one-stage and two-stage address translation.\n\nThe test environment assumes a configurable number of writable PMP entries (PMP_writable_regs), typically 16, and tests are parameterized to allow execution on implementations with fewer writable regions. To reduce runtime, tests are executed with PMP_writable_regs = 16 where supported. The lowest-priority writable PMP region (region PMP_writable_regs−1, typically region 15) is always configured as a background region covering the entire physical address space, using NAPOT addressing with RWX permissions and the L bit set, and with the address register programmed to all ones. Functional coverage is written for PMP_writable_regs−1 regions, while tests are executed assuming PMP_writable_regs regions, ensuring full coverage even when the highest region is reserved as background.\n\nUnless otherwise specified, tests execute in M-mode while configuring PMP state, and then transition into HS-mode, VS-mode, or VU-mode to observe PMP enforcement. Standard PMP regions are configured using NAPOT addressing with a size of max(g, 8) bytes, placed beyond the program code and not overlapping other standard regions. A default TOR region is aligned to the PMP grain size g and placed beyond the end of the program, with a size of exactly g. PMP grain size is derived from the platform parameter G, where g = 2^(G+2).\n\nThe pmpcfg_i field refers to the 8-bit configuration for region i, located in pmpcfg[i/4] on RV32 or pmpcfg[2*(i/8)] on RV64. Instruction fetch accesses are generated using jal and jalr. Read accesses include {lb, lbu, lh, lhu, lw, lwu, ld}, and write accesses include {sb, sh, sw, sd}. For RV32 systems, instructions lwu, ld, and sd are excluded. Legal PMP permission encodings tested are {000, 001, 011, 100, 101, 110}, with the W=1, R=0 combination treated as reserved and unpredictable.\n\nFor tests involving address translation, valid VS-stage and G-stage page tables are configured as required. Proper privilege mode transitions between HS, VS, and VU are explicitly performed to validate correct enforcement in virtualized contexts.\n\nAfter modifying PMP CSRs, synchronization is performed to ensure consistent behavior. Since PMP permissions are not cached in translation structures, PMP changes are expected to take effect immediately; however, when PMP changes are combined with updates to translation structures, appropriate fencing is used. SFENCE.VMA is issued after VS-stage page table updates, and HFENCE.GVMA with rs1 = x0 and rs2 = x0 is issued after G-stage updates. On systems where satp.MODE is read-only zero, SFENCE.VMA may raise an illegal instruction exception; such traps are expected and may be ignored for test purposes. Memory barriers are used where required to ensure proper ordering of configuration changes relative to memory operations."
   - name: cp_pmp_hs_mode_access
@@ -8,106 +7,65 @@ coverpoints:
     description: HS-mode executes {lw, sw, jalr} to PMP-protected region
     expectation: Access allowed iff PMP permits on final PA
     bins: "{R,W,X} × {allow/deny}"
-    id: pmp_hs_access_v0
-    rules:
-      - norm:pmp_check_priv_modes
-      - norm:pmp_with_paging
   - name: cp_pmp_vs_mode_access
     goal: Verify PMP applies in VS-mode
     expectation: Access allowed iff PMP permits on final PA
     bins: "{R,W,X} × {allow/deny}"
-    id: pmp_vs_access_v0
-    rules:
-      - norm:pmp_check_priv_modes, norm:pmp_with_paging
   - name: cp_pmp_vu_mode_access
     goal: Verify PMP applies in VU-mode
     description: VS-mode access via VS-stage or 2-stage translation
     expectation: Access allowed iff PMP permits on final PA
     bins: "{R,W,X} × {allow/deny}"
-    id: pmp_vu_access_v0
-    rules:
-      - norm:pmp_check_priv_modes
-      - norm:pmp_with_paging
   - name: cp_pmp_hlv_read
     goal: Verify HLV obeys PMP.R
     description: HS-mode executes HLV* into PMP.R=0 region
     expectation: Load access fault
     bins: "{HLVB,HLVH,HLVW,HLVD}"
-    id: pmp_hlv_r_v0
-    rules:
-      - norm:pmp_load_fault, norm:pmp_rwx_check
   - name: cp_pmp_hsv_write
     goal: Verify HSV obeys PMP.W
     description: HS-mode executes HSV into PMP.W=0 region
     expectation: Store access fault
     bins: "{HSV}"
-    id: pmp_hsv_w_v0
-    rules:
-      - norm:pmp_store_fault
   - name: cp_pmp_hlvx_x_only
     goal: Ensure HLVX does not bypass X-only PMP
     description: PMP region X=1, R=W=0; HS executes HLVX
     expectation: Load access fault
     bins: "{X-only}"
-    id: pmp_hlvx_xonly_v0
-    rules:
-      - norm:pmp_load_fault, norm:pmp_rwx_check
   - name: cp_pmp_hlvx_r_allowed
     goal: Verify HLVX works when PMP.R=1
     description: PMP region R=1; HS executes HLVX
     expectation: Load succeeds
     bins: "{R=1}"
-    id: pmp_hlvx_r_v0
-    rules:
-      - norm:pmp_rwx_check
   - name: cp_pmp_after_gstage
     goal: Verify PMP checked after G-stage
     description: G-stage translation succeeds, PMP denies
     expectation: Access fault (not page fault)
     bins: "{allow/deny}"
-    id: pmp_gstage_order_v0
-    rules:
-      - norm:pmp_with_paging
   - name: cp_pmp_after_vsstage
     goal: Verify PMP checked after VS-stage
     description: VS-stage translation succeeds, PMP denies
     expectation: Access fault
     bins: "{deny}"
-    id: pmp_vsstage_order_v0
-    rules:
-      - norm:pmp_with_paging
   - name: cp_pmp_pf_priority
     goal: Verify page fault precedes PMP
     description: VS or G-stage translation fault
     expectation: Page fault raised
     bins: "{VS,G}"
-    id: pmp_pf_prio_v0
-    rules:
-      - norm:pmp_with_paging
   - name: cp_pmp_exec_fault_h
     goal: PMP exec violation in virtualized mode
     description: VS/HS instruction fetch denied by PMP
     expectation: Instruction access fault
     bins: "{HS,VS}"
-    id: pmp_exec_fault_h_v0
-    rules:
-      - norm:pmp_exec_fault
   - name: cp_pmp_precise_trap_h
     goal: PMP faults are precise
     description: Faulting instruction does not retire
     expectation: PC points to faulting insn
     bins: "{all types}"
-    id: pmp_precise_v0
-    rules:
-      - norm:pmp_violation_precise_trap
   - name: cp_pmp_hfence_translation
     goal: HFENCE required only for G-stage
     description: Change hgatp/PT + PMP
     expectation: Translation changes visible only after HFENCE
     bins: "{before/after}"
-    id: pmp_hfence_v0
-    rules:
-      - norm:pmp_with_paging
   - name: cp_pmp_block
     goal: Check PMP and PMPH enforcement
     description: Execute {hlv*, hsv*, hlvx*} targeting addresses disallowed by PMP/PMPH config

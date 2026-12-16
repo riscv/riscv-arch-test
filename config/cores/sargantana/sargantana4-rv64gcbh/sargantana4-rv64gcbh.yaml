@@ -871,6 +871,14 @@ params:
   # "mask = (riscv_pkg::HSTATEEN0_SE | riscv_pkg::HSTATEEN0_ENVCFG) & mstateen0_q;"
   # (csr_bsc.sv#L1538-L1545)
   HSTATEEN_ENVCFG_TYPE: rw
+  HEDELEG_IAM_WRITABLE: true
+  HSTATEEN0_C_TYPE: read-only-0
+  MSTATEEN0_C_TYPE: read-only-0
+  MSTATEEN0_SE0_TYPE: rw
+  MSTATEEN1_SE1_TYPE: rw
+  MSTATEEN2_SE2_TYPE: rw
+  MSTATEEN3_SE3_TYPE: rw
+  SSTATEEN0_C_TYPE: read-only-0
   # "hcounteren_d = csr_wdata[31:0];" (csr_bsc.sv#L1501)
   HCOUNTENABLE_EN:
     - true

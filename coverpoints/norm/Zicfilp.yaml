@@ -65,6 +65,8 @@ normative_rule_definitions:
       [
         "{Zicfilp_Sm_cg,Zicfilp_S_cg,Zicfilp_U_cg,Zicfilp_H_cg}/{cp_zicfilp_indirect_elp_state_update,cp_zicfilp_indirect_elp_state_update_c} (rs1 = x1, x5, x7 bins)",
         "Zicfilp_Sm_cg/cp_pelp_trap_entry_guarded_zicfilp",
+        "Zicfilp_S_cg/cp_pelp_trap_entry_guarded_zicfilp",
+        "Zicfilp_S_cg/cp_pelp_trap_entry_guarded_zicfilp_c",
       ]
 
   # To support labeled landing pads, the indirect call/jump sites establish an expected landing pad label

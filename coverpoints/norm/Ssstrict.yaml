@@ -1,6 +1,6 @@
 # Mapping of normative rules to coverpoints for a test suite
 #
-# Rules for the Sm, S, U and H groups of the Ssstrict suite.
+# Rules for the S, U and H groups of the Ssstrict suite.
 # Only rules about reserved instruction encodings are listed here (plus the
 # rules defining Ssstrict). Reserved encodings whose legality depends on
 # system state (mstatus.TW/TSR/FS/VS, envcfg, stateen, misa, vtype, vstart,
@@ -33,24 +33,6 @@ normative_rule_definitions:
         "Ssstrict_H_vucsr_cg/cp_csrr",
         "Ssstrict_H_instr_cg/cp_illegal",
       ]
-
-  # Ssstrict_H rules
-  # When V=1, a virtual-instruction exception (code 22) is normally raised instead of an illegal-instruction
-  # exception if the attempted instruction is HS-qualified but is prevented from executing when V=1.
-  # Ssstrict_H sweeps the hypervisor and VS CSR addresses from VS-mode, and the instruction encodings
-  # (including the hypervisor instructions) from VS-mode and VU-mode.
-  - name: H_cause_virtual_instruction
-    coverpoint:
-      [
-        "Ssstrict_H_vscsr_cg/{cp_csrr, cp_csrw_edges, cp_csrcs}",
-        "Ssstrict_H_instr_cg/cp_privileged_000",
-      ]
-  # When V=1 and XLEN=32, an invalid attempt to access a high-half CSR raises a virtual-instruction
-  # exception instead of an illegal-instruction exception if the same CSR instruction for the low half
-  # would raise a virtual-instruction exception. Ssstrict_H sweeps htimedeltah, henvcfgh, hedelegh and
-  # the hstateen*h CSRs from VS-mode.
-  - name: H_cause_virtual_instruction_high
-    coverpoint: ["Ssstrict_H_vscsr_cg/{cp_csrr, cp_csrw_edges, cp_csrcs}"]
 
   # insn:slliw[], insn:srliw[], and insn:sraiw[] encodings with imm[5]≠0 are reserved.
   - name: slliw_srliw_sraiw_imm5_rsv
@@ -166,7 +148,7 @@ normative_rule_definitions:
 
   # High-half CSRs that only exist when XLEN=32. Ssstrict_S sweeps the supervisor,
   # hypervisor, and user CSR address ranges, so on RV64 these addresses are
-  # exercised as nonexistent CSRs. M-mode high-half CSRs are mapped below with the Ssstrict_Sm rules.
+  # exercised as nonexistent CSRs.
 
   # When XLEN=32, hedelegh is a 32-bit read/write register that aliases bits 63:32 of
   # hedeleg. Register hedelegh does not exist when XLEN=64.
@@ -189,12 +171,11 @@ normative_rule_definitions:
   # For RV32, there are CSR addresses for accessing the upper 32 bits of
   # corresponding machine-level and hypervisor CSRs: mstateen0h, mstateen1h,
   # mstateen2h, mstateen3h, hstateen0h, hstateen1h, hstateen2h, and hstateen3h.
-  # Ssstrict_Sm sweeps the mstateen*h CSRs; Ssstrict_S sweeps the hstateen*h CSRs.
+  # Ssstrict_S sweeps the hstateen*h CSRs.
   - name: stateen_rv32_upper_bits_csrs
     coverpoint:
       [
         "Ssstrict_S_scsr_cg/{cp_csrr, cp_csrw_edges, cp_csrcs}/{hstateen0h, hstateen1h, hstateen2h, hstateen3h}",
-        "Ssstrict_Sm_mcsr_cg/{cp_csrr, cp_csrw_edges, cp_csrcs}/{mstateen0h, mstateen1h, mstateen2h, mstateen3h}",
       ]
 
   # In RV32 only, accesses to the vstimecmp CSR access the low 32 bits, while
@@ -209,44 +190,3 @@ normative_rule_definitions:
   - name: stimecmp_stimecmph_sz_acc
     coverpoint:
       ["Ssstrict_S_scsr_cg/{cp_csrr, cp_csrw_edges, cp_csrcs}/stimecmph"]
-
-  # Ssstrict_Sm rules
-  # Ssstrict_Sm sweeps every standard M-mode CSR address from machine mode, so on
-  # RV64 it exercises the high-half CSRs that only exist when XLEN=32.
-  # The medelegh register does not exist when XLEN=64.
-  - name: medelegh_omit_xlen64
-    coverpoint:
-      ["Ssstrict_Sm_mcsr_cg/{cp_csrr, cp_csrw_edges, cp_csrcs}/medelegh"]
-
-  # When XLEN=32, menvcfgh is a 32-bit read/write register that aliases bits 63:32 of
-  # menvcfg. The menvcfgh register does not exist when XLEN=64.
-  - name: menvcfgh_sz_acc_op
-    coverpoint:
-      ["Ssstrict_Sm_mcsr_cg/{cp_csrr, cp_csrw_edges, cp_csrcs}/menvcfgh"]
-
-  # Register mseccfgh exists when XLEN=32 and mseccfg is implemented; it does not
-  # exist when XLEN=64.
-  - name: mseccfgh_presence
-    coverpoint:
-      ["Ssstrict_Sm_mcsr_cg/{cp_csrr, cp_csrw_edges, cp_csrcs}/mseccfgh"]
-
-  # For RV32 only, csr:mstatush[] is a 32-bit read/write register formatted as shown in
-  # &lt;&lt;mstatushreg&gt;&gt;.
-  - name: mstatush_sz_acc
-    coverpoint:
-      ["Ssstrict_Sm_mcsr_cg/{cp_csrr, cp_csrw_edges, cp_csrcs}/mstatush"]
-
-  # For RV32, bits 63:32 of mcyclecfg can be accessed via the mcyclecfgh CSR, and
-  # bits 63:32 of minstretcfg can be accessed via the minstretcfgh CSR.
-  - name: rv32_high_access
-    coverpoint:
-      [
-        "Ssstrict_Sm_mcsr_cg/{cp_csrr, cp_csrw_edges, cp_csrcs}/{mcyclecfgh, minstretcfgh}",
-      ]
-
-  # If U-mode is not supported, then registers menvcfg and menvcfgh do not exist.
-  - name: menvcfg_menvcfgh_no_u_mode
-    coverpoint:
-      [
-        "Ssstrict_Sm_mcsr_cg/{cp_csrr, cp_csrw_edges, cp_csrcs}/{menvcfg, menvcfgh}",
-      ]

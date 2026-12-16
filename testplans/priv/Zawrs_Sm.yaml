@@ -1,8 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Zawrs_Sm
-source: https://docs.google.com/spreadsheets/d/1LpZQ1LwAInN2jjq_oDn_r8xIuPU7h_R_SpbgVbmUf54/edit?gid=1449589527#gid=1449589527
-notes: |
-  covergroup Zawrs_Sm
 coverpoints:
   - heading: tests for single core
   - name: cp_wrs_sto_timeout
@@ -15,8 +12,6 @@ coverpoints:
       Execute WRS.STO in M mode
     expectation: no exception, next instruction executes normally after WRS.STO finish execution
     bins: 2 bins
-    rules:
-      - Zawrs_wrs-sto_stall_duration
   - name: cp_wrs_no_res
     goal: WRS behaves as nop when no reservation is established
     description: |-
@@ -37,8 +32,6 @@ coverpoints:
       execute {WRS.NTO/WRS.STO} in M mode
     expectation: WRS resumes when interrupt is pending, MIE should not affect result
     bins: 2 x 2 x 2 bins
-    rules:
-      - Zawrs_exec_resume_rules
     notes: |-
       LA(t0, zawrs_resume_trap_handler)
       csrrw t0, mtvec, t0 # save old trap vector

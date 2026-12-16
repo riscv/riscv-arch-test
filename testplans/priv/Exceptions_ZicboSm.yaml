@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Exceptions_ZicboSm
-source: https://docs.google.com/spreadsheets/d/1W95I4jPbuQBnXzDdIZtOG4kae8vi7djpKtJXWCXPxMU/edit?gid=1732995284#gid=1732995284
 description: |
   Tests done in machine mode.  Only touch menvcfg if U is supported
 coverpoints:

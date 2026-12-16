@@ -525,7 +525,7 @@
   jal rvtest_set_sstc_int_soon_m     /* Trigger supervisor timer interrupt with Sstc after a delay */
 
 #define RVTEST_SET_SSTC_INT_M \
-  jal rvtest_set_sstc_int_ms     /* Trigger supervisor timer interrupt with Sstc */
+  jal rvtest_set_sstc_int_m     /* Trigger supervisor timer interrupt with Sstc */
 
 #define RVTEST_CLR_SSTC_INT_M \
   jal rvtest_clr_sstc_int_m      /* Clear supervisor timer interrupt with Sstc */
@@ -586,7 +586,7 @@
   jal rvtest_set_sstc_int_soon_s     /* Trigger supervisor timer interrupt with Sstc after a delay */
 
 #define RVTEST_SET_SSTC_INT_S \
-  jal rvtest_set_sstc_int_ms     /* Trigger supervisor timer interrupt with Sstc */
+  jal rvtest_set_sstc_int_s     /* Trigger supervisor timer interrupt with Sstc */
 
 #define RVTEST_CLR_SSTC_INT_S \
   jal rvtest_clr_sstc_int_s      /* Clear supervisor timer interrupt with Sstc */

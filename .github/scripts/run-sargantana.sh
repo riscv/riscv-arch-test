@@ -67,7 +67,7 @@ rc=$?
 printf '%s\n' "$out"
 
 # Treat a failing tohost exit code as a failure even if the model exits 0.
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'Simulation ended with error code'; then
+if [ "$rc" -eq 0 ] && grep -q 'Simulation ended with error code' <<<"$out"; then
   rc=1
 fi
 exit $rc

@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Svpbmt_H
-source: https://docs.google.com/spreadsheets/d/1DWBEoprndjQzLTXQTzPI8jW1HydtkYRR3tg58q59fdk/edit?gid=747120884#gid=747120884
 notes: |-
   Svpbmt_H uses the Sv_H test environment (see Sv_H).  Svpbmt exists only on RV64.  henvcfg.PBMTE enables PBMT in the VS-stage and menvcfg.PBMTE in the G-stage.  The test page is flushed (fence, and cbo.flush with Zicbom) between accesses with different attributes.
 coverpoints:

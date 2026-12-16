@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 INSTALL_DIR="${1:?Usage: install-blackparrot.sh <install-dir>}"
 BP_REPO="https://github.com/black-parrot/black-parrot.git"
-BP_COMMIT="18bad897633ffd57394746cfc31496e26d20ff0a" # master, 2026-11-15
+BP_COMMIT="e6846d701e899fec0bfa47fef2e9fc20aa40125c" # master, 2026-12-10
 VERILATOR_VERSION="v5.052"
 # The default unicore configuration: bp_unicore_cfg_p = bp_default_cfg_p
 BP_CFG="e_bp_unicore_cfg"

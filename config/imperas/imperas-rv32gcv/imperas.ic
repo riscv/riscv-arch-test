@@ -38,7 +38,7 @@
 --override cpu*/unalignedV=F # Disallow misaligned accesses on one imperas sim to test both cases
 # Workaround for an Imperas issue: the RV32GCV variant enables the obsolete V 0.8-0.10 draft extension
 # Zvqmac by default, so it executes reserved OP-V encodings such as 0xf2e68457 as vqmaccu.vv instead of
-# raising an illegal-instruction exception (SsstrictSm/S/U VectorInstr-00/-03).
+# raising an illegal-instruction exception (Ssstrict S/U VectorInstr-00/-03).
 # https://solvnetplus.synopsys.com/s/case/500WQ00002CEtKrYAL/the-vqmacc-draft-zvqmac-encodings-execute-on-named-v-variants-with-vectorversion10ratified
 --override cpu*/Zvqmac=F
 
@@ -55,6 +55,8 @@
 --override cpu*/Zcmop=T
 --override cpu*/Smstateen=T
 --override cpu*/Ssstateen=T
+--override cpu*/Smcsrind=T # also gives Sscsrind, since S is implemented
+--override cpu*/Smcdeleg=T
 --override cpu*/Zawrs=T
 --override cpu*/Sscofpmf=T
 

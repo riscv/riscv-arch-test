@@ -5,7 +5,7 @@
 
 # UDB Architecture Configuration for the CHIPS Alliance VeeR EL2 core.
 #
-# Written against Cores-VeeR-EL2 commit 925f3a34bdadc8f28b12a70cfb73e043b0f5ef3d.
+# Written against Cores-VeeR-EL2 commit d83591a0935abb00dbf2ad7d29aa61452e821920.
 # Every parameter below cites the supporting text and a permalink to the original.
 # Sources, in order of preference: the PRM markdown under docs/source/ (the source of
 # the published "RISC-V VeeR EL2 Programmer's Reference Manual", Revision 1.9), then
@@ -19,12 +19,12 @@ description: CHIPS Alliance VeeR EL2 - RV32IMC_Zba_Zbb_Zbc_Zbs with U-mode and 1
 
 # misa reads 0x4000_1104: MXL=1 (RV32), plus C (bit 2), I (bit 8) and M (bit 12).
 #   Quote: "0x301 | MRW | misa | ISA and extensions (**Note:** writes ignored) | 0x4000_1104"
-#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/csrs.md#L15
+#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/csrs.md
 # Quote: "RV32IMC-compliant RISC-V core with branch predictor"
-#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/overview.md
-# The bundled tests are built -march=rv32imc_zicsr_zifencei, confirming Zicsr and Zifencei.
-#   Quote: "ABI = -mabi=ilp32 -march=rv32imc_zicsr_zifencei"
-#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/tools/Makefile#L23
+#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/overview.md
+# The bundled tests are built -march=rv32imc_zicsr_zifencei_zba_zbb_zbc_zbs, confirming Zicsr and Zifencei.
+#   Quote: "CC_ABI = $(ABI) -march=rv32imc_zicsr_zifencei_zba_zbb_zbc_zbs"
+#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/tools/Makefile
 implemented_extensions:
   - { name: I, version: "= 2.1" }
   - { name: M, version: "= 2.0" }
@@ -37,8 +37,8 @@ implemented_extensions:
   # the ratified ones. Zbc includes clmul and clmulh, which make up Zbkc. Zbkb and Zbkx need
   # pack, brev8, zip and xperm, which only the draft Zbe, Zbf and Zbp provide, and those are off.
   # misa.B reads 0, so B is not claimed.
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/decode#L433-L507
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_decode_ctl.sv#L1073-L1111
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/decode
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_decode_ctl.sv
   - { name: Zba, version: "= 1.0.0" }
   - { name: Zbb, version: "= 1.0.0" }
   - { name: Zbc, version: "= 1.0.0" }
@@ -47,7 +47,7 @@ implemented_extensions:
   # Zihpm: the unprivileged hpmcounter3..6 shadows exist in the U-mode build, which is what
   # Zihpm provides. Confirmed empirically by the UDB feature extractor and in the CSR decode.
   #   Quote: "csr_hpmc3 ... csr_hpmc6" (and their high halves) in the M+U decode table
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/csrdecode_mu
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/csrdecode_mu
   # NOTE: only 3..6 exist; 7..31 do not, so Zihpm is implemented only in part.
   - { name: Zihpm, version: "= 2.0" }
   - { name: Zifencei, version: "= 2.0" }
@@ -56,14 +56,14 @@ implemented_extensions:
   #   Quote: "Originally, VeeR EL2 only implemented machine mode, and user mode support was
   #   added for the Caliptra project. By default the VeeR EL2 Core is configured in machine
   #   mode only, so to enable user mode, use the `-set` option"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/user-mode.md#L3
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/user-mode.md
   - { name: U, version: "= 1.0.0" }
   # Sm 1.11: EL2 has no mstatush or mconfigptr, which 1.12 requires, although it does
   # implement the 1.12 menvcfg(h) and mseccfg(h), so sail.json uses 1.12.
   #   Quote: "The RISC-V Instruction Set Manual Volume II: Privileged Architecture |
   #   20190608-Priv-MSU-Ratified | Specification ratified"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/intro.md
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/csrdecode_mu#L3-L99
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/intro.md
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/csrdecode_mu
   - { name: Sm, version: "= 1.11.0" }
 
 params:
@@ -71,7 +71,7 @@ params:
   # Quote (32-bit physical address space, 16 regions of 256 MB):
   #   "The VeeR EL2 core has a 32-bit address space which is divided into 16 fixed
   #    regions of 256 MB each."
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/memory-map.md
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/memory-map.md
   PHYS_ADDR_WIDTH: 32
 
   # MISA: implemented but read-only ("writes ignored"), so no extension can be
@@ -79,9 +79,9 @@ params:
   # note the PRM CSR table and configs/veer.config both still say 0x4000_1104
   # unconditionally, which is stale for this build, so the RTL is cited as authoritative.
   #   Quote: "({32{csr_misa}}      & 32'h40101104) |"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L2945
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
   #   Quote: "misa | ISA and extensions (**Note:** writes ignored) | 0x4000_1104"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/csrs.md#L15
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/csrs.md
   MISA_CSR_IMPLEMENTED: true
   MUTABLE_MISA_M: false
   MUTABLE_MISA_C: false
@@ -103,13 +103,13 @@ params:
   TRAP_ON_UNIMPLEMENTED_INSTRUCTION: true
   TRAP_ON_RESERVED_INSTRUCTION: true
   # A CSR instruction is legal only for a decoded CSR.
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L2919-L2922
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
   TRAP_ON_UNIMPLEMENTED_CSR: true
   TRAP_ON_ILLEGAL_WLRL: false
 
   # mtval takes the PC for ebreak and fetch access faults, the encoding for illegal
   # instructions, and the address for load/store misaligned and access faults.
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L1887-L1899
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
   REPORT_VA_IN_MTVAL_ON_BREAKPOINT: true
   REPORT_VA_IN_MTVAL_ON_LOAD_MISALIGNED: true
   REPORT_VA_IN_MTVAL_ON_STORE_AMO_MISALIGNED: true
@@ -123,7 +123,7 @@ params:
 
   # Misaligned load/store: handled in hardware for ordinary (idempotent) memory.
   #   Quote: "The core performs a misalignment check during the address calculation."
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/memory-map.md#L342
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/memory-map.md
   # Known deviation, accepted for this configuration: misaligned accesses to
   # side-effect regions raise a misaligned exception where the priv spec recommends an
   # access fault.
@@ -131,7 +131,7 @@ params:
   #   to regions with potential side-effects should trigger an access fault exception,
   #   instead of a misaligned exception ... Note that VeeR EL2 triggers a misaligned
   #   exception in this case."
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/memory-map.md#L437
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/memory-map.md
   MISALIGNED_LDST: true
   MISALIGNED_LDST_EXCEPTION_PRIORITY: low
   MISALIGNED_MAX_ATOMICITY_GRANULE_SIZE: 0 # no A extension in EL2
@@ -139,26 +139,26 @@ params:
 
   # Machine ID CSRs.
   #   Quote: "0xF11 | MRO | mvendorid | Vendor ID | 0x0000_0045"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/csrs.md#L20
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/csrs.md
   # UDB splits mvendorid into (BANK << 7) | OFFSET; 0x45 has no continuation bytes.
   VENDOR_ID_BANK: 0x0
   VENDOR_ID_OFFSET: 0x45
   #   Quote: "0xF12 | MRO | marchid | Architecture ID | 0x0000_0010"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/csrs.md#L25
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/csrs.md
   MARCHID_IMPLEMENTED: true
   ARCH_ID_VALUE: 0x10
   #   Quote: "0xF13 | MRO | mimpid | Implementation ID | 0x0000_0004"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/csrs.md#L30
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/csrs.md
   MIMPID_IMPLEMENTED: true
   IMP_ID_VALUE: 0x4
 
   # MTVEC. The TLU stores bits [31:2] and bit [0], dropping bit 1, so both Direct
   # (MODE=0) and Vectored (MODE=1) are representable and BASE is 4-byte aligned.
   #   Quote: "assign mtvec_ns[30:0] = {dec_csr_wrdata_r[31:2], dec_csr_wrdata_r[0]} ;"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L1692
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
   # Vectored mode is used by the PRM's own interrupt example.
   #   Quote: "trap_vector:            // Interrupt trap starts here when MTVEC[mode]=1"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/interrupts.md#L1044
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/interrupts.md
   MTVEC_MODES: [0, 1]
   MTVEC_ACCESS: rw
   MTVEC_ILLEGAL_WRITE_BEHAVIOR: custom # bit 1 of a write is discarded, not retained
@@ -171,23 +171,23 @@ params:
   # on it, so it also executes (as a NOP) in U-mode.
   #   Quote: "Currently, the WFI instruction is implemented as NOP, which is a fully
   #   RISC-V-compliant option."
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/power.md#L631
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/power.md
   #   Quote: "rv32i[wfi] =    {  alu rs1 imm12 rd lor pm_alu }"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/decode#L583
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/decode
   WFI_FINITE: true
   WFI_U_MODE: true
   # mie.MEIE, mie.MTIE and mie.MSIE are all writable, fed by the core's extintsrc_req
   # (through the PIC), timer_int and soft_int inputs. mtime/mtimecmp are left to the SoC.
   #   Quote: "assign mie_ns[5:0] = wr_mie_r ? {dec_csr_wrdata_r[30:28], dec_csr_wrdata_r[11],
   #   dec_csr_wrdata_r[7], dec_csr_wrdata_r[3]} : mie[5:0];"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L1719
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
   #   Quote: "soft_int | in | Standard RISC-V software interrupt (async)" /
   #   "timer_int | in | Standard RISC-V timer interrupt (async)"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/complex-ports.md#L53-L58
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/complex-ports.md
   # {MEI,MSI,MTI}_INTR_IMPL say which machine interrupts the platform can raise. The testbench
   # holds an external interrupt source high until told to lower it, which rvmodel_macros.h
   # uses. It only pulses the soft and timer lines for one cycle, and it has no mtimecmp.
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/testbench/tb_top.sv#L825-L898
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/testbench/tb_top.sv
   MEI_INTR_IMPL: true
   MSI_INTR_IMPL: false
   MTI_INTR_IMPL: false
@@ -199,11 +199,11 @@ params:
   # default and is what the RTL is built with (-set pmp_entries=16). OFF/TOR/NA4/NAPOT
   # are all supported. The build leaves Smepmp off.
   #   Quote: "OFF / TOR / NA4 / NAPOT"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/physical-memory-protection.md
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/physical-memory-protection.md
   # The granule is hardwired to G=0 (4-byte) in the RTL, not a config knob; UDB encodes
   # PMP_GRANULARITY as G+2.
   #   Quote: "parameter PMP_GRANULARITY = 0,  // TODO: Move to veer.config"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/el2_pmp.sv#L23
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/el2_pmp.sv
   NUM_PMP_ENTRIES: 16
   NUM_USABLE_PMP_ENTRIES: 16
   PMP_GRANULARITY: 2
@@ -213,7 +213,7 @@ params:
 
   # Hardware performance monitors: mhpmcounter3-6 / mhpmevent3-6 only (4 counters).
   #   Quote: "0xB03 ... mhpmcounter3" through "0xB06 ... mhpmcounter6"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/csrs.md
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/csrs.md
   HPM_EVENTS: [0]
   HPM_COUNTER_EN:
     [
@@ -252,7 +252,7 @@ params:
     ]
   # The four implemented counters are full 64-bit counters ({mhpmc<n>h, mhpmc<n>}).
   #   Quote: "Four standard 64-bit wide event counters"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/performance.md#L9
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/performance.md
   HPM_COUNTER3_WIDTH: 64
   HPM_COUNTER4_WIDTH: 64
   HPM_COUNTER5_WIDTH: 64
@@ -260,14 +260,14 @@ params:
 
   # mcountinhibit (0x320) DOES exist on EL2 - it replaced EH1's non-standard mgpmc.
   #   Quote: "replaces the non-standard mgpmc register of the previous VeeR generation."
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/performance.md
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/performance.md
   MCOUNTINHIBIT_IMPLEMENTED: true
 
   # mcounteren (0x306) DOES exist in this U-mode build - it is decoded in csrdecode_mu and
   # implemented under `ifdef RV_USER_MODE, with CY, IR and HPM3..HPM6 writable and TM
   # read-only zero (there is no time CSR on EL2).
   #   Quote: "rvdffs #(6) mcounteren_ff (.*, ... .din({dec_csr_wrdata_r[6:2], dec_csr_wrdata_r[0]}))"
-  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv
+  #   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
   # Only bits 3..6 are marked writable here. The core also makes CY (0) and IR (2)
   # writable, but UDB requires MCOUNTENABLE_EN[0:2] to be false unless Zicntr is
   # implemented, and EL2 cannot claim Zicntr: it has the cycle and instret shadows but no

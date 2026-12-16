@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: EndianF
-source: https://docs.google.com/spreadsheets/d/1PtTkGAMFFWfY1mPLnSyZFYkNMGCV6DqEAxtEDrn74kA/edit?gid=1999049510#gid=1999049510
 coverpoints:
   - name: cp_endianness_f
     goal: Read from memory in an endian fashion

@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: EndianS
-source: https://docs.google.com/spreadsheets/d/1PtTkGAMFFWfY1mPLnSyZFYkNMGCV6DqEAxtEDrn74kA/edit?gid=561554401#gid=561554401
 coverpoints:
   - name: cp_mstatus_sbe_endianness
     goal: Read from memory in an endian fashion in supervisor mode.

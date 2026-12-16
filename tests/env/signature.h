@@ -53,19 +53,22 @@
 // RVTEST_SIGUPD_FAST_TRAP(sigptr, tempreg, sigreg, csr, offset, mismatch)
 // Reads, records, or compares one CSR field without advancing sigptr.
 // Fast trap handlers use fixed offsets for their cause, EPC, and TVAL fields,
-// then advance sigptr once after all three fields. Both compile modes emit two
-// instructions so the signature and self-check ELFs have identical code layout.
+// then advance sigptr once after all three fields. Both compile modes emit the
+// same number of instructions so the signature and self-check ELFs have
+// identical code layout. RVTEST_SIGUPD_FAST_TRAP_REG records or compares a
+// value already in sigreg.
 #ifdef RVTEST_SELFCHECK
-  #define RVTEST_SIGUPD_FAST_TRAP(_SIG_PTR, _TMPREG, _R, _CSR, _OFF, _MISMATCH) \
-    csrr _R, _CSR                                                           ;\
+  #define RVTEST_SIGUPD_FAST_TRAP_REG(_SIG_PTR, _TMPREG, _R, _OFF, _MISMATCH) \
     LREG _TMPREG, _OFF(_SIG_PTR)                                           ;\
     bne _R, _TMPREG, _MISMATCH
 #else
-  #define RVTEST_SIGUPD_FAST_TRAP(_SIG_PTR, _TMPREG, _R, _CSR, _OFF, _MISMATCH) \
-    csrr _R, _CSR                                                           ;\
+  #define RVTEST_SIGUPD_FAST_TRAP_REG(_SIG_PTR, _TMPREG, _R, _OFF, _MISMATCH) \
     SREG _R, _OFF(_SIG_PTR)                                                ;\
     nop
 #endif
+#define RVTEST_SIGUPD_FAST_TRAP(_SIG_PTR, _TMPREG, _R, _CSR, _OFF, _MISMATCH) \
+    csrr _R, _CSR                                                           ;\
+    RVTEST_SIGUPD_FAST_TRAP_REG(_SIG_PTR, _TMPREG, _R, _OFF, _MISMATCH)
 
 // TRAP_SIGUPD(tempreg, sigreg, offset, instptr, strptr, failure)
 // Used to compare/write signatures while handling traps.

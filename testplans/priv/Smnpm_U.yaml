@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Smnpm_U
 title: Smnpm Coverpoints (no S mode)
-source: https://docs.google.com/spreadsheets/d/15yJhyhBB5X9cq4SDQ-YCPzo2oPQnDBh5wEIZhi0-9Ps/edit?gid=165573130#gid=165573130
 notes: |
   Smnpm is a machine level extension which  enables pointer maksing for lower privilege level S mode (if implemented ) or otherwise U-mode via menvcfg.
   In this sheet , test plan is for U-mode  implementation (SmnpmU), i.e if S mode is not supported.

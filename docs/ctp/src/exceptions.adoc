@@ -77,11 +77,7 @@ These tests also include misaligned load/stores for all supported EEWs.
 
 include::{testplansdir}/priv/Exceptions.adoc[]
 
-include::norm/ExceptionsVx_norm_rules.adoc[]
-
-include::norm/ExceptionsVf_norm_rules.adoc[]
-
-include::norm/ExceptionsVls_norm_rules.adoc[]
+include::norm/ExceptionsV_norm_rules.adoc[]
 
 ==== Exceptions Normative Rules
 

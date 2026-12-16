@@ -86,15 +86,9 @@ The coverpoints for each vector instruction are given in the following sections.
 
 include::{testplansdir}/Zve32x.adoc[]
 
-include::norm/Vx_norm_rules.adoc[]
-
-include::norm/Vls_norm_rules.adoc[]
-
 ==== ext:zve32f[] Vector Single-Precision Floating-Point
 
 include::{testplansdir}/Zve32f.adoc[]
-
-include::norm/Vf_norm_rules.adoc[]
 
 ==== ext:zve64x[] Vector 64-bit Integer
 
@@ -116,6 +110,12 @@ vfredusum.vs is difficult to test because the results depend on the ordering.  I
 V supports all Zve64d instructions.  It also supports `vmulh`, `vmulhu`, `vmulhsu`, and `vsmul` at SEW=64, which the Zve64* extensions omit.  <<t-V-coverpoints>> covers these instructions.
 
 include::{testplansdir}/V.adoc[]
+
+==== Vector Normative Rules
+
+The rules apply to the Zve*, V, and Zvfh suites.
+
+include::norm/V_norm_rules.adoc[]
 
 ==== ext:zvfhmin[] Vector Half-Precision Floating-Point Conversions
 

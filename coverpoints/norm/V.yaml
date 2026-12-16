@@ -3174,13 +3174,12 @@ normative_rule_definitions:
   # ext:zve64x[] supports all vector load and store instructions (<<sec-vector-memory>>), except
   # EEW=64 for index values is not supported when XLEN=32.
   - name: Zve_nsupport_eew64_xlen32
-    # Representative coverpoints; SsstrictV checks that indexed accesses with
-    # EEW=64 trap when XLEN=32
+    # Representative coverpoints
     coverpoint:
       [
         "Zve32x_{vle32,vlse32,vluxei32,vloxei32,vlseg2e32,vle32ff,vl1re32,vlm}_v_sew32_cg/cp_asm_count",
         "Zve32x_{vse32,vsse32,vsuxei32,vsoxei32,vsseg2e32,vs1r,vsm}_v_sew32_cg/cp_asm_count",
-        "SsstrictV_v{l,s}{ux,ox}ei64_v_cg/cp_ssstrictv_ls_eew_lt_sewmin",
+        "Not tested yet: no coverpoint checks that indexed accesses with EEW=64 trap when XLEN=32.",
       ]
 
   # All Zve* extensions support all vector integer instructions
@@ -3264,13 +3263,12 @@ normative_rule_definitions:
   # (&lt;&lt;sec-vector-memory&gt;&gt;), except the V extension does not support EEW=64
   # for index values when XLEN=32.
   - name: V_instr_ls_eew64_nsupported_xlen32
-    # Representative coverpoints; SsstrictV checks that indexed accesses with
-    # EEW=64 trap when XLEN=32
+    # Representative coverpoints
     coverpoint:
       [
         "Zve32x_{vle32,vlse32,vluxei32,vloxei32,vlseg2e32,vle32ff,vl1re32,vlm}_v_sew32_cg/cp_asm_count",
         "Zve32x_{vse32,vsse32,vsuxei32,vsoxei32,vsseg2e32,vs1r,vsm}_v_sew32_cg/cp_asm_count",
-        "SsstrictV_v{l,s}{ux,ox}ei64_v_cg/cp_ssstrictv_ls_eew_lt_sewmin",
+        "Not tested yet: no coverpoint checks that indexed accesses with EEW=64 trap when XLEN=32.",
       ]
 
   # The V extension supports all vector integer instructions

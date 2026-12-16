@@ -45,7 +45,7 @@ normative_rule_definitions:
       [
         "Zvbb_vbrev_v_sew8_cg/cp_vs2_edges",
         "Zvbb_vbrev_v_sew8_cg/cr_vl_lmul_sew8",
-        "Zvbb_vbrev_v_sew32_cg/cp_vs2_edges",
+        "ZvbbZve64x_vbrev_v_sew64_cg/cp_vs2_edges",
         "ZvbbZve64x_vbrev_v_sew64_cg/cr_vl_lmul_sew64",
       ]
 
@@ -61,7 +61,7 @@ normative_rule_definitions:
         "Zvbb_vclz_v_sew16_cg/cp_vs2_edges",
         "Zvbb_vclz_v_sew8_cg/cp_vs2_edges",
         "Zvbb_vclz_v_sew8_cg/cr_vl_lmul_sew8",
-        "Zvbb_vclz_v_sew32_cg/cp_vs2_edges",
+        "ZvbbZve64x_vclz_v_sew64_cg/cp_vs2_edges",
         "ZvbbZve64x_vclz_v_sew64_cg/cr_vl_lmul_sew64",
       ]
 
@@ -72,7 +72,7 @@ normative_rule_definitions:
         "Zvbb_vcpop_v_sew16_cg/cp_vd",
         "Zvbb_vcpop_v_sew8_cg/cp_vs2_edges",
         "Zvbb_vcpop_v_sew8_cg/cr_vl_lmul_sew8",
-        "Zvbb_vcpop_v_sew32_cg/cp_vs2_edges",
+        "ZvbbZve64x_vcpop_v_sew64_cg/cp_vs2_edges",
         "ZvbbZve64x_vcpop_v_sew64_cg/cr_vl_lmul_sew64",
       ]
 
@@ -83,7 +83,7 @@ normative_rule_definitions:
         "Zvbb_vctz_v_sew16_cg/cp_vd",
         "Zvbb_vctz_v_sew8_cg/cp_vs2_edges",
         "Zvbb_vctz_v_sew8_cg/cr_vl_lmul_sew8",
-        "Zvbb_vctz_v_sew32_cg/cp_vs2_edges",
+        "ZvbbZve64x_vctz_v_sew64_cg/cp_vs2_edges",
         "ZvbbZve64x_vctz_v_sew64_cg/cr_vl_lmul_sew64",
       ]
 
@@ -121,13 +121,13 @@ normative_rule_definitions:
         "Zvbb_vwsll_vv_sew8_cg/cr_vs2_vs1_edges",
         "Zvbb_vwsll_vx_sew8_cg/cr_vs2_rs1_edges",
         "Zvbb_vwsll_vi_sew8_cg/cr_vs2_imm_edges",
-        "Zvbb_vwsll_vv_sew16_cg/cr_vs2_vs1_edges",
+        "ZvbbZve64x_vwsll_vv_sew32_cg/cr_vs2_vs1_edges",
       ]
 
   # If Zve64x is supported then Zvbb also adds support for EEW=64.
   - name: Zvbb_eew_Zve64x
     # Representative coverpoints; cp_asm_count in every Zvbb SEW=64 covergroup
-    coverpoint: ["Zvbb_vclz_v_sew32_cg/cp_asm_count"]
+    coverpoint: ["ZvbbZve64x_vclz_v_sew64_cg/cp_asm_count"]
 
   # The result for zero-valued inputs is the value SEW.
   - name: vclz-v_op_zeroinput
@@ -136,5 +136,5 @@ normative_rule_definitions:
         "Zvbb_vclz_v_sew8_cg/cp_vs2_edges",
         "Zvbb_vclz_v_sew16_cg/cp_vs2_edges",
         "Zvbb_vclz_v_sew32_cg/cp_vs2_edges",
-        "Zvbb_vclz_v_sew32_cg/cp_vs2_edges",
+        "ZvbbZve64x_vclz_v_sew64_cg/cp_vs2_edges",
       ]

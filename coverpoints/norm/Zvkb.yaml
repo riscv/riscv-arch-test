@@ -137,8 +137,8 @@ normative_rule_definitions:
       [
         "Zvkb_vandn_vv_sew8_cg/cr_vs2_vs1_edges",
         "Zvkb_vandn_vx_sew8_cg/cr_vs2_rs1_edges",
-        "Zvkb_vandn_vv_sew32_cg/cr_vs2_vs1_edges",
-        "Zvkb_vandn_vx_sew32_cg/cr_vs2_rs1_edges",
+        "ZvkbZve64x_vandn_vv_sew64_cg/cr_vs2_vs1_edges",
+        "ZvkbZve64x_vandn_vx_sew64_cg/cr_vs2_rs1_edges",
       ]
 
   # In the vector-scalar version, Op1 is the sign-extended or truncated value in scalar register
@@ -150,7 +150,7 @@ normative_rule_definitions:
         "Zvkb_vandn_vx_sew8_cg/cr_vs2_rs1_edges",
         "Zvkb_vandn_vx_sew16_cg/cr_vs2_rs1_edges",
         "Zvkb_vandn_vx_sew32_cg/cr_vs2_rs1_edges",
-        "Zvkb_vandn_vx_sew32_cg/cr_vs2_rs1_edges",
+        "ZvkbZve64x_vandn_vx_sew64_cg/cr_vs2_rs1_edges",
       ]
 
   # In the vector-vector version, Op1 is vs1.
@@ -161,7 +161,7 @@ normative_rule_definitions:
         "Zvkb_vandn_vv_sew8_cg/cr_vs2_vs1_edges",
         "Zvkb_vandn_vv_sew16_cg/cr_vs2_vs1_edges",
         "Zvkb_vandn_vv_sew32_cg/cr_vs2_vs1_edges",
-        "Zvkb_vandn_vv_sew32_cg/cr_vs2_vs1_edges",
+        "ZvkbZve64x_vandn_vv_sew64_cg/cr_vs2_vs1_edges",
       ]
 
   # A bit reversal is performed on the bits of each byte.
@@ -191,8 +191,8 @@ normative_rule_definitions:
       [
         "Zvkb_vrol_vv_sew8_cg/cr_vs2_vs1_edges",
         "Zvkb_vrol_vx_sew8_cg/cr_vs2_rs1_edges",
-        "Zvkb_vrol_vv_sew32_cg/cr_vs2_vs1_edges",
-        "Zvkb_vrol_vx_sew32_cg/cr_vs2_rs1_edges",
+        "ZvkbZve64x_vrol_vv_sew64_cg/cr_vs2_vs1_edges",
+        "ZvkbZve64x_vrol_vx_sew64_cg/cr_vs2_rs1_edges",
       ]
 
   # The elements in vs2 are rotated right by the rotate amount specified by either the corresponding
@@ -206,7 +206,7 @@ normative_rule_definitions:
         "Zvkb_vror_vv_sew8_cg/cr_vs2_vs1_edges",
         "Zvkb_vror_vx_sew8_cg/cr_vs2_rs1_edges",
         "Zvkb_vror_vi_sew8_cg/cr_vs2_imm_edges",
-        "Zvkb_vror_vi_sew32_cg/cr_vs2_imm_edges",
+        "ZvkbZve64x_vror_vi_sew64_cg/cr_vs2_imm_edges",
         "TODO: vror.vi with i5=1 (rotate amounts 32-63 at SEW=64)",
       ]
 

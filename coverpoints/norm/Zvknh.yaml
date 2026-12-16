@@ -26,8 +26,8 @@ normative_rule_definitions:
       [
         "Zvknhb_vsha2ch_vv_sew32_cg/cp_asm_count",
         "Zvknhb_vsha2ms_vv_sew32_cg/cp_asm_count",
-        "Zvknhb_vsha2ch_vv_sew32_cg/cp_asm_count",
-        "Zvknhb_vsha2ms_vv_sew32_cg/cp_asm_count",
+        "ZvknhbZve64x_vsha2ch_vv_sew64_cg/cp_asm_count",
+        "ZvknhbZve64x_vsha2ms_vv_sew64_cg/cp_asm_count",
       ]
 
   # ext:zvknha[] supports only SHA-256.
@@ -93,7 +93,7 @@ normative_rule_definitions:
         "Zvknha_vsha2ms_vv_sew32_cg/cr_vs2_vs1_edges_egs4",
         "Zvknha_vsha2ms_vv_sew32_cg/cr_vs1_vd_edges_egs4",
         "Zvknha_vsha2ms_vv_sew32_cg/cr_vs2_vd_edges_egs4",
-        "Zvknhb_vsha2ms_vv_sew32_cg/cr_vs2_vs1_edges_egs4",
+        "ZvknhbZve64x_vsha2ms_vv_sew64_cg/cr_vs2_vs1_edges_egs4",
       ]
 
   # The Zvknhb, Zvkn, Zvknc, Zvkng, and Zvksc depend on Zve64x.
@@ -147,8 +147,8 @@ normative_rule_definitions:
     # Representative coverpoints; also cr_vs1_vd_edges_egs4 in these covergroups
     coverpoint:
       [
-        "Zvknhb_vsha2ch_vv_sew32_cg/{cr_vs2_vd_edges_egs4, cr_vs2_vs1_edges_egs4}",
-        "Zvknhb_vsha2cl_vv_sew32_cg/{cr_vs2_vd_edges_egs4, cr_vs2_vs1_edges_egs4}",
+        "ZvknhbZve64x_vsha2ch_vv_sew64_cg/{cr_vs2_vd_edges_egs4, cr_vs2_vs1_edges_egs4}",
+        "ZvknhbZve64x_vsha2cl_vv_sew64_cg/{cr_vs2_vd_edges_egs4, cr_vs2_vs1_edges_egs4}",
       ]
 
   # Two words of vs1 are processed with the 8 words of current state held in vd and vs2 to perform
@@ -175,7 +175,7 @@ normative_rule_definitions:
   - name: vsha2ms-vv_op_sew64
     coverpoint:
       [
-        "Zvknhb_vsha2ms_vv_sew32_cg/{cr_vs2_vs1_edges_egs4, cr_vs1_vd_edges_egs4, cr_vs2_vd_edges_egs4}",
+        "ZvknhbZve64x_vsha2ms_vv_sew64_cg/{cr_vs2_vs1_edges_egs4, cr_vs1_vd_edges_egs4, cr_vs2_vd_edges_egs4}",
       ]
 
   # Mnemonic|Instruction === insn:vsha2ms.vv[]|<<insns-vsha2ms>>¶ insn:vsha2c*.vv[]|<<insns-vsha2c>>

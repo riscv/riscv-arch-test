@@ -26,7 +26,7 @@ normative_rule_definitions:
         "Zvabd_vabd_vv_sew8_cg/cr_vs2_vs1_edges",
         "Zvabd_vabd_vv_sew16_cg/cr_vs2_vs1_edges",
         "Zvabd_vabd_vv_sew32_cg/cr_vs2_vs1_edges",
-        "Zvabd_vabd_vv_sew32_cg/cr_vs2_vs1_edges",
+        "ZvabdZve64x_vabd_vv_sew64_cg/cr_vs2_vs1_edges",
         "Zvabd_vabd_vx_sew16_cg/cr_vs2_rs1_edges",
         "Zvabd_vabd_vv_sew16_cg/cp_vd",
       ]
@@ -42,7 +42,7 @@ normative_rule_definitions:
         "Zvabd_vabd_vv_sew8_cg/cp_asm_count",
         "Zvabd_vabd_vv_sew16_cg/cp_asm_count",
         "Zvabd_vabd_vv_sew32_cg/cp_asm_count",
-        "Zvabd_vabd_vv_sew32_cg/cp_asm_count",
+        "ZvabdZve64x_vabd_vv_sew64_cg/cp_asm_count",
       ]
 
   # This instruction computes the absolute difference between the unsigned integer SEW-bit
@@ -56,7 +56,7 @@ normative_rule_definitions:
         "Zvabd_vabdu_vv_sew8_cg/cr_vs2_vs1_edges",
         "Zvabd_vabdu_vv_sew16_cg/cr_vs2_vs1_edges",
         "Zvabd_vabdu_vv_sew32_cg/cr_vs2_vs1_edges",
-        "Zvabd_vabdu_vv_sew32_cg/cr_vs2_vs1_edges",
+        "ZvabdZve64x_vabdu_vv_sew64_cg/cr_vs2_vs1_edges",
         "Zvabd_vabdu_vx_sew16_cg/cr_vs2_rs1_edges",
         "Zvabd_vabdu_vv_sew16_cg/cp_vd",
       ]
@@ -72,7 +72,7 @@ normative_rule_definitions:
         "Zvabd_vabdu_vv_sew8_cg/cp_asm_count",
         "Zvabd_vabdu_vv_sew16_cg/cp_asm_count",
         "Zvabd_vabdu_vv_sew32_cg/cp_asm_count",
-        "Zvabd_vabdu_vv_sew32_cg/cp_asm_count",
+        "ZvabdZve64x_vabdu_vv_sew64_cg/cp_asm_count",
       ]
 
   # `SEW` is neither 8 nor 16.

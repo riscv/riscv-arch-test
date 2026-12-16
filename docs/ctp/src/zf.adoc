@@ -96,20 +96,22 @@ include::norm/Zfbfmin_norm_rules.adoc[]
 
 See also <<t-Zfhmin-normative-rules,Zfhmin normative rules>>.
 
-==== ext:zfinx[] Single-Precision Floating-Point in Integer Registers
+==== Floating-Point in Integer Registers
+
+===== ext:zfinx[] Single-Precision Floating-Point in Integer Registers
 
 Zfinx replaces the F extension with a similar set of instructions that operate on x registers instead of f registers.  Zdinx and Zhinx are similar.
 
 Not tested yet.
 
-==== ext:zdinx[] Double-Precision Floating-Point in Integer Registers
+===== ext:zdinx[] Double-Precision Floating-Point in Integer Registers
 
 Not tested yet.
 
-==== ext:zhinx[] Half-Precision Floating-Point in Integer Registers
+===== ext:zhinx[] Half-Precision Floating-Point in Integer Registers
 
 Not tested yet.
 
-==== ext:zhinxmin[] Half-Precision Floating-Point Conversions in Integer Registers
+===== ext:zhinxmin[] Half-Precision Floating-Point Conversions in Integer Registers
 
 Not tested yet.

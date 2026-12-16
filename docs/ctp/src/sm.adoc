@@ -1,13 +1,15 @@
 
 === ext:sm[] Machine Extensions
 
-==== ext:smstateen[] Machine-Level State Enable
+==== ext:smstateen[] and ext:ssstateen[] State Enable
+
+===== ext:smstateen[] Machine-Level State Enable
 
 include::{testplansdir}/priv/Smstateen.adoc[]
 
 include::norm/Smstateen_norm_rules.adoc[]
 
-==== ext:ssstateen[] Supervisor-Level State Enable
+===== ext:ssstateen[] Supervisor-Level State Enable
 
 include::{testplansdir}/priv/Ssstateen.adoc[]
 
@@ -15,13 +17,15 @@ include::norm/Ssstateen_norm_rules.adoc[]
 
 The normative rules that apply to every level of stateen CSR are listed with Smstateen (see <<t-Smstateen-normative-rules>>).
 
-==== ext:smcsrind[] Machine-Level Indirect CSR Access
+==== ext:smcsrind[] and ext:sscsrind[] Indirect CSR Access
+
+===== ext:smcsrind[] Machine-Level Indirect CSR Access
 
 Not tested yet.
 
 include::norm/Smcsrind_norm_rules.adoc[]
 
-==== ext:sscsrind[] Supervisor-Level Indirect CSR Access
+===== ext:sscsrind[] Supervisor-Level Indirect CSR Access
 
 Not tested yet.
 
@@ -43,13 +47,15 @@ include::norm/Smrnmi_norm_rules.adoc[]
 
 Not tested yet.
 
-==== ext:smcdeleg[] Counter Delegation
+==== ext:smcdeleg[] and ext:ssccfg[] Counter Delegation
+
+===== ext:smcdeleg[] Counter Delegation
 
 Not tested yet.
 
 include::norm/Smcdeleg_norm_rules.adoc[]
 
-==== ext:ssccfg[] Supervisor-Level Counter Configuration
+===== ext:ssccfg[] Supervisor-Level Counter Configuration
 
 Not tested yet.
 
@@ -59,11 +65,13 @@ Not tested yet.
 
 include::norm/Smdbltrp_norm_rules.adoc[]
 
-==== ext:smctr[] Control Transfer Records
+==== ext:smctr[] and ext:ssctr[] Control Transfer Records
+
+===== ext:smctr[] Control Transfer Records
 
 Not tested yet.
 
-==== ext:ssctr[] Supervisor-Level Control Transfer Records
+===== ext:ssctr[] Supervisor-Level Control Transfer Records
 
 Not tested yet.
 
@@ -124,17 +132,19 @@ include::{testplansdir}/priv/Zicfiss_H.adoc[]
 
 include::norm/Zicfiss_norm_rules.adoc[]
 
-==== ext:ssnpm[] Supervisor-Level Pointer Masking for Next-Lower Mode
+==== Pointer Masking
 
-===== ext:ssnpm[]
+===== ext:ssnpm[] Supervisor-Level Pointer Masking for Next-Lower Mode
+
+====== ext:ssnpm[]
 
 include::{testplansdir}/priv/Ssnpm.adoc[]
 
-===== Ssnpm_Sm
+====== Ssnpm_Sm
 
 include::{testplansdir}/priv/Ssnpm_Sm.adoc[]
 
-===== Ssnpm_H
+====== Ssnpm_H
 
 include::{testplansdir}/priv/Ssnpm_H.adoc[]
 
@@ -142,27 +152,27 @@ include::norm/Ssnpm_norm_rules.adoc[]
 
 include::norm/Zpm_norm_rules.adoc[]
 
-==== ext:smnpm[] Machine-Level Pointer Masking for Next-Lower Mode
+===== ext:smnpm[] Machine-Level Pointer Masking for Next-Lower Mode
 
-===== Smnpm_S
+====== Smnpm_S
 
 include::{testplansdir}/priv/Smnpm_S.adoc[]
 
-===== Smnpm_SSm
+====== Smnpm_SSm
 
 include::{testplansdir}/priv/Smnpm_SSm.adoc[]
 
-===== Smnpm_U
+====== Smnpm_U
 
 include::{testplansdir}/priv/Smnpm_U.adoc[]
 
-===== Smnpm_USm
+====== Smnpm_USm
 
 include::{testplansdir}/priv/Smnpm_USm.adoc[]
 
 See <<t-Ssnpm-normative-rules>> for normative rules.
 
-==== ext:smmpm[] Machine-Level Pointer Masking for M-Mode
+===== ext:smmpm[] Machine-Level Pointer Masking for M-Mode
 
 include::{testplansdir}/priv/Smmpm.adoc[]
 

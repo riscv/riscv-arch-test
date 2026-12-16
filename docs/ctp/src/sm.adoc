@@ -43,10 +43,6 @@ Not tested yet.
 
 include::norm/Smrnmi_norm_rules.adoc[]
 
-==== ext:ssrnmi[] Supervisor-Level Resumable Non-Maskable Interrupts
-
-Not tested yet.
-
 ==== ext:smcdeleg[] and ext:ssccfg[] Counter Delegation
 
 ===== ext:smcdeleg[] Counter Delegation

@@ -188,7 +188,6 @@ All privileged suites require at least version 1.11 of the privileged specificat
 |SscrindH|Hypervisor Indirect CSR|<<t-SscrindH-coverpoints>>|||o|o|x
 |Smepmp|Enhanced PMP|none yet|||||
 |Smrnmi|Machine Resumable Interrupts|none yet|||||
-|Ssrnmi|Supervisor Resumable Interrupts|none yet|||||
 |Sm1p13|Machine 1p13|<<t-Sm1p13-coverpoints>>|||||
 |Smstateen|Machine State Enable|<<t-Smstateen-coverpoints>>|||||
 |Smcntrpmf|Cycle and Instret Mode Filtering|none yet|||||

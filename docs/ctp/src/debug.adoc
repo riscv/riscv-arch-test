@@ -26,7 +26,7 @@ include::{testplansdir}/priv/Sdtrig_Sm.adoc[]
 
 include::norm/Sdtrig_norm_rules.adoc[]
 
-As of 10/22/26, the Sdtrig_Sm, Sdtrig_S and Sdtrig_U tests and coverpoints exercise the `mcontrol6`, `icount`, `itrigger` and `etrigger` trigger types, `textra`,
+The Sdtrig_Sm, Sdtrig_S and Sdtrig_U tests and coverpoints exercise the `mcontrol6`, `icount`, `itrigger` and `etrigger` trigger types, `textra`,
 access to the trigger registers, and address matching on scalar, compressed, atomic, vector, cache-block and translated accesses.
 
 Most Sdtrig features are optional, so the tests take every DUT-specific fact from the Sdtrig parameters of the DUT's https://github.com/riscv/riscv-unified-db[UDB] configuration.

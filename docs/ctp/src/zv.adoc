@@ -3,8 +3,8 @@
 
 The vector coverpoints are intended to be flexible to support the full V extension, the Zve* embedded vector extensions, and arbitrary mixes of supported vector length (VLEN), and floating-point precisions.
 
-The vector extension is huge.  The testplan is partitioned according to the unprivileged embedded vector extensions, discussed here, and two privileged portions: the vector exceptions in <<ExceptionsV/ExceptionsZve* Vector Integer Exceptions>> and <<SsstrictV Vector Strict Decoding>>.
-The machine-, supervisor-, and user-mode vector CSR tests, Sm_V, Sm_VF, S_V, S_VF, U_V, and U_VF, are part of the <<Sm Machine-Mode CSRs and Instructions,Sm>>, <<S Supervisor-Mode CSRs and Instructions,S>>, and <<U User-Mode CSRs and Instructions,U>> suites and their test plans.
+The vector extension is huge.  The testplan is partitioned according to the unprivileged embedded vector extensions, discussed here, and two privileged portions: the vector exceptions in <<ExceptionsV/ExceptionsZve* Vector Exceptions>> and <<SsstrictV Vector Strict Decoding>>.
+The machine-, supervisor-, and user-mode vector CSR tests, Sm_V, Sm_VF, S_V, S_VF, U_V, and U_VF, are part of the <<Sm Machine-Mode CSRs and Instructions,Sm>>, <<S Supervisor-Mode CSRs and Instructions,S>>, and <<U User-Mode CSRs and Instructions,U>> suites and their testplans.
 
 The tests adapt to VLMAX up to VLEN_MAX (currently 1024 bits), so the same suites support all VLENs within that limit.
 
@@ -32,10 +32,9 @@ Running long vectors is computationally expensive, so only a subset of vector te
 |cp_rs1|32|All scalar registers rs1=0-31
 |cp_rs2|32|All scalar registers rs2=0-31
 |cp_imm_5bit|32|Signed immediate values -16 to +15
-|cmp_rs1_rs2|32|rs1 and rs2 are same register ID
 |cmp_vd_vs2|32|vd and vs2 are same register ID
 |cmp_vd_vs1|32|vd and vs1 are same register ID
-|cmp_vs2_vs1|32|vs2 and vs1 are same register ID
+|cmp_vs1_vs2|32|vs1 and vs2 are same register ID
 |cmp_vs3_vs2|32|vs3 and vs2 are the same register ID
 |cmp_vd_vs1_vs2|32|vd and vs1 and vs2 are same register ID
 |cp_rs1_edges|9|0, 1, 2, -1, -2, most negative, most negative+1, most positive, most positive-1
@@ -56,11 +55,11 @@ Running long vectors is computationally expensive, so only a subset of vector te
 |cp_masking_edges|5|Mask edge cases v0=all 1s, all 0s, random, first VLMAX-1 ones, first VLMAX/2+1 ones; vl=VLMAX, vm=0 to mask, vma = random, vta = random
 |cr_vl_lmul|7*3|Cross legal combinations of LMUL={1/2/4/8/f2/f4/f8} and vl={1, random, VLMAX}, while randomizing v0 mask value, vm, vta, vma.
 |cr_vtype_agnostic|4|Cross vta={0/1} and vma={0/1}. Random legal LMUL and vl; where masking is supported, vm=0 and v0 has its lowest VLMAX-1 bits set, others clear.
-|cp_vxsat|2|vxsat={0, 1}.  Hit by cr_vs2_vs1_edges so no tests needed.
+|cp_csr_vxsat|2|vxsat={0, 1}.  Edge values hit both bins for most instructions.  `vsmul.vx` has a dedicated test that sets vxsat.
 |cp_vl_0|1|vl=0.  LMUL=1, no mask, vma=0, vta=1
 |===
 
-As with other unprivileged testplans, an x in the spreadsheet indicates to use the coverpoint.  Other values in the spreadsheet indicate a variant of the coverpoint:
+As with other unprivileged testplans, an x in the testplan CSV indicates to use the coverpoint.  Other values in the CSV indicate a variant of the coverpoint:
 
 * nv0: Do not include v0 in the coverpoint.  For example, cp_vd_nv0 means that the destination register vd does not include v0.
 * emul2: Only exercise even-numbered registers.  For example cp_vs2_emul2 uses vs2={v0, v2, v4, ...v30}.  For edge values, emul2 means the edge value is twice the width of SEW.
@@ -78,9 +77,8 @@ As with other unprivileged testplans, an x in the spreadsheet indicates to use t
 * ls_e{8/16/32/64}: load/store edges with EEW=8,...,64.  Used to convert strided loads from elements to bytes.
 * ls: load/store edges instead of integer edges: vs2={0, random < 2*VLMAX}.  rs2= {1, 2, -1, -2, 0}
 * f: floating-point edges instead of integer edges.
-* cp_custom_*: custom coverpoint defined in the coverage file.  See definitions for link:pass:[https://docs.google.com/spreadsheets/d/11VGlIA__UYr7H47ZNqXtyYnGH5Fb41E8P9h53rN72ok/edit?gid=389766666#gid=389766666]["Vx_custom_definitions"],
-link:pass:[https://docs.google.com/spreadsheets/d/11VGlIA__UYr7H47ZNqXtyYnGH5Fb41E8P9h53rN72ok/edit?gid=1604082660#gid=1604082660]["VxCustom"],
-link:pass:[https://docs.google.com/spreadsheets/d/11VGlIA__UYr7H47ZNqXtyYnGH5Fb41E8P9h53rN72ok/edit?gid=704208158#gid=704208158]["Vf_custom_definitions"], link:pass:[https://docs.google.com/spreadsheets/d/11VGlIA__UYr7H47ZNqXtyYnGH5Fb41E8P9h53rN72ok/edit?gid=704208158#gid=704208158]["Vls_custom_definitions"].
+* SEWS_<n>[_<n>...]: exercise the coverpoint only at the listed SEWs.  It follows any other variant, as in SEWS_8_16, emul2_SEWS_8_16, or f_SEWS_32.
+* cp_custom_*: custom coverpoint.  The coverpoint templates are in `generators/coverage/src/covergroupgen/templates/vector/cp_custom_*.sv`, and the test generators are in `generators/testgen/src/testgen/coverpoints/vector/`.
 
 The coverpoints for each vector instruction are given in the following sections.
 
@@ -147,9 +145,7 @@ include::norm/Zvfbfwma_norm_rules.adoc[]
 
 ==== ext:zvbb[] Vector Basic Bit Manipulation
 
-Vector bit manipulation extensions include Zvbb and Zvbc. They use the same coverpoint definitions as Vx.
-
-Zvbb is organized by SEW like other unprivileged vector extensions.
+Vector bit manipulation extensions include Zvbb and Zvbc. They use the same coverpoint definitions as the Zve* suites.
 
 include::{testplansdir}/Zvbb.adoc[]
 
@@ -165,8 +161,7 @@ include::norm/Zvbc_norm_rules.adoc[]
 
 ==== ext:zvabd[] Vector Integer Absolute Difference
 
-Zvabd is organized by SEW like other unprivileged vector extensions. vwabda and vwabdau
-apply only to SEW=8 and SEW=16.
+vwabda and vwabdau apply only to SEW=8 and SEW=16.
 
 include::{testplansdir}/Zvabd.adoc[]
 

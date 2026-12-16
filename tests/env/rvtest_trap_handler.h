@@ -2470,13 +2470,8 @@ sv_\__MODE__\()vect:
 .endif
         andi    T4, T4, 0x1C0                        // extract bits 8:6 (SPVP, MPV, GVA)
 #ifdef H_SUPPORTED
-  .ifc \__MODE__ , M
-        TRAP_GVA_ZERO_OK(T4)                         // zero xtval (below) leaves GVA clear
-  .endif
-  .ifc \__MODE__ , S
-    #ifndef SSTVALA_SUPPORTED
-        TRAP_GVA_ZERO_OK(T4)
-    #endif
+  .ifnc \__MODE__ , V
+        TRAP_GVA_ZERO_OK(T4)                         // zero in xtval (word 3) requires GVA = 0
   .endif
 #endif
         slli    T4, T4, 13+14-6                      // position at word 0 bits 29:27 (xstatus 16:14)
@@ -2506,7 +2501,7 @@ sv_\__MODE__\()epc:
         LI(     T6, CAUSE_BREAKPOINT)
         beq     T2, T6, skpsv_\__MODE__\()epc
 #endif
-        TRAP_SIGUPD_ADDR(T4, T3, 2, sv_\__MODE__\()epc, sv_\__MODE__\()epc_str, \__MODE__\()trap_mismatch) // write word 2: xEPC
+        TRAP_SIGUPD_ADDR(T4, T3, 2, x0, sv_\__MODE__\()epc, sv_\__MODE__\()epc_str, \__MODE__\()trap_mismatch) // write word 2: xEPC
 skpsv_\__MODE__\()epc:
         csrr    T3, CSR_XEPC                          // reload xEPC (TRAP_SIGUPD may clobber T3 on its failure path)
 
@@ -2599,25 +2594,22 @@ skp_adj_\__MODE__\()epc:
 // xtinst (norm:H_trap_xtinst_interrupt).
 sv_\__MODE__\()tval_words:
         csrr    T3, CSR_XTVAL                         // T3 = xtval (trap value: faulting addr or instruction)
-// A hart may write zero to xtval in place of the information the reference writes, choosing
-// per event (norm:mtval_op, norm:mtval_per_exc_behavior). Sstvala requires the information
-// in stval and Shvstvala in vstval.
-  .ifc \__MODE__ , M
-        TRAP_TVAL_ZERO_OK(T4, T3, 3)
-  .endif
+// T6 = 0 where xtval may not be zero in place of the reference value: on a software-check
+// exception, and in stval with Sstvala or vstval with Shvstvala.
+        addi    T6, T5, -CAUSE_SOFTWARE_CHECK_FAULT   // T6 = 0 for a software-check exception
   .ifc \__MODE__ , S
-    #ifndef SSTVALA_SUPPORTED
-        TRAP_TVAL_ZERO_OK(T4, T3, 3)
+    #ifdef SSTVALA_SUPPORTED
+        li      T6, 0                                 // Sstvala: stval holds the reference value
     #endif
   .endif
   .ifc \__MODE__ , V
-    #ifndef SHVSTVALA_SUPPORTED
-        TRAP_TVAL_ZERO_OK(T4, T3, 3)
+    #ifdef SHVSTVALA_SUPPORTED
+        li      T6, 0                                 // Shvstvala: vstval holds the reference value
     #endif
   .endif
 
 sv_\__MODE__\()tval:
-        TRAP_SIGUPD_ADDR(T4, T3, 3, sv_\__MODE__\()tval, sv_\__MODE__\()tval_str, \__MODE__\()trap_mismatch) // write word 3: xtval
+        TRAP_SIGUPD_ADDR(T4, T3, 3, T6, sv_\__MODE__\()tval, sv_\__MODE__\()tval_str, \__MODE__\()trap_mismatch) // write word 3: xtval
 
 skp_\__MODE__\()tval:
 

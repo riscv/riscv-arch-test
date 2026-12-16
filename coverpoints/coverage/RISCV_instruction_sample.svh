@@ -31,180 +31,210 @@
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoadd.h"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoadd.w"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoand.b"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoand.h"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoand.w"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amocas.b"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amocas.h"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amocas.w"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amomax.b"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amomax.h"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amomax.w"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amomaxu.b"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amomaxu.h"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amomaxu.w"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amomin.b"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amomin.h"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amomin.w"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amominu.b"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amominu.h"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amominu.w"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoor.b"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoor.h"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoor.w"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoswap.b"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoswap.h"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoswap.w"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoxor.b"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoxor.h"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoxor.w"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "and"     : begin
@@ -576,18 +606,22 @@
         end
         "cbo.clean"     : begin
             ins.add_rs1(0);
+            if ("cbo.clean" == "cbo.zero") ins.current.inst_category = INST_CAT_ZERO;
             ins.add_eff_addr();
         end
         "cbo.flush"     : begin
             ins.add_rs1(0);
+            if ("cbo.flush" == "cbo.zero") ins.current.inst_category = INST_CAT_ZERO;
             ins.add_eff_addr();
         end
         "cbo.inval"     : begin
             ins.add_rs1(0);
+            if ("cbo.inval" == "cbo.zero") ins.current.inst_category = INST_CAT_ZERO;
             ins.add_eff_addr();
         end
         "cbo.zero"     : begin
             ins.add_rs1(0);
+            if ("cbo.zero" == "cbo.zero") ins.current.inst_category = INST_CAT_ZERO;
             ins.add_eff_addr();
         end
         "clmul"     : begin
@@ -1208,36 +1242,43 @@
         "hlv.b"     : begin
             ins.add_rd(0);
             ins.add_rs1(1);
+            ins.current.inst_category = INST_CAT_LOAD;
             ins.add_eff_addr();
         end
         "hlv.bu"     : begin
             ins.add_rd(0);
             ins.add_rs1(1);
+            ins.current.inst_category = INST_CAT_LOAD;
             ins.add_eff_addr();
         end
         "hlv.h"     : begin
             ins.add_rd(0);
             ins.add_rs1(1);
+            ins.current.inst_category = INST_CAT_LOAD;
             ins.add_eff_addr();
         end
         "hlv.hu"     : begin
             ins.add_rd(0);
             ins.add_rs1(1);
+            ins.current.inst_category = INST_CAT_LOAD;
             ins.add_eff_addr();
         end
         "hlv.w"     : begin
             ins.add_rd(0);
             ins.add_rs1(1);
+            ins.current.inst_category = INST_CAT_LOAD;
             ins.add_eff_addr();
         end
         "hlvx.hu"     : begin
             ins.add_rd(0);
             ins.add_rs1(1);
+            ins.current.inst_category = INST_CAT_LOAD;
             ins.add_eff_addr();
         end
         "hlvx.wu"     : begin
             ins.add_rd(0);
             ins.add_rs1(1);
+            ins.current.inst_category = INST_CAT_LOAD;
             ins.add_eff_addr();
         end
         "hsv.b"     : begin
@@ -1302,6 +1343,7 @@
         "lr.w"     : begin
             ins.add_rd(0);
             ins.add_rs1(1);
+            ins.current.inst_category = INST_CAT_LOAD;
             ins.add_eff_addr();
         end
         "lui"     : begin
@@ -1774,6 +1816,7 @@
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "sspopchk"     : begin
@@ -6587,6 +6630,7 @@
             ins.add_rd_pair(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "c.flw"     : begin
@@ -6722,66 +6766,77 @@
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoand.d"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amocas.d"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amocas.q"     : begin
             ins.add_rd_pair(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amomax.d"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amomaxu.d"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amomin.d"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amominu.d"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoor.d"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoswap.d"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "amoxor.d"     : begin
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "c.addiw"     : begin
@@ -6912,11 +6967,13 @@
         "hlv.d"     : begin
             ins.add_rd(0);
             ins.add_rs1(1);
+            ins.current.inst_category = INST_CAT_LOAD;
             ins.add_eff_addr();
         end
         "hlv.wu"     : begin
             ins.add_rd(0);
             ins.add_rs1(1);
+            ins.current.inst_category = INST_CAT_LOAD;
             ins.add_eff_addr();
         end
         "hsv.d"     : begin
@@ -6935,6 +6992,7 @@
         "lr.d"     : begin
             ins.add_rd(0);
             ins.add_rs1(1);
+            ins.current.inst_category = INST_CAT_LOAD;
             ins.add_eff_addr();
         end
         "lwu"     : begin
@@ -7063,6 +7121,7 @@
             ins.add_rd(0);
             ins.add_rs2(1);
             ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_AMO;
             ins.add_eff_addr();
         end
         "subw"     : begin

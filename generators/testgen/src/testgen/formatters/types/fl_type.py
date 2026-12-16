@@ -11,7 +11,10 @@ from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, add_instruction_formatter
 
 fl_config = InstructionTypeConfig(
-    required_params={"fd", "rs1", "temp_fval", "immval", "temp_reg"}, imm_bits=12, imm_signed=True
+    required_params={"fd", "rs1", "temp_fval", "immval", "temp_reg"},
+    imm_bits=12,
+    imm_signed=True,
+    instruction_class=["load"],
 )
 
 

@@ -15,6 +15,7 @@ css_config = InstructionTypeConfig(
     required_params={"rs2", "rs2val", "immval", "temp_reg"},
     imm_bits=9,
     imm_signed=False,
+    instruction_class=["store"],
 )
 
 

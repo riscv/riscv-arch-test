@@ -10,7 +10,9 @@ from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, add_instruction_formatter
 
-a_config = InstructionTypeConfig(required_params={"rd", "rs1", "rs1val", "rs2", "rs2val", "temp_reg"})
+a_config = InstructionTypeConfig(
+    required_params={"rd", "rs1", "rs1val", "rs2", "rs2val", "temp_reg"}, instruction_class=["load", "store"]
+)
 
 
 @add_instruction_formatter("A", a_config)

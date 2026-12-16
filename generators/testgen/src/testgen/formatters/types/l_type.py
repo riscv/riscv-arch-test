@@ -14,6 +14,7 @@ l_config = InstructionTypeConfig(
     required_params={"rd", "rs1", "temp_val", "immval"},
     imm_bits=12,
     imm_signed=True,
+    instruction_class=["load"],
 )
 
 

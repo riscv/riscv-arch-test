@@ -11,7 +11,9 @@ from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, add_instruction_formatter
 
 # rs1val is the value in memory. If it is not set, memory matches the compare value so the swap occurs.
-ac_config = InstructionTypeConfig(required_params={"rd", "rdval", "rs1", "rs2", "rs2val", "temp_reg"})
+ac_config = InstructionTypeConfig(
+    required_params={"rd", "rdval", "rs1", "rs2", "rs2val", "temp_reg"}, instruction_class=["load", "store"]
+)
 
 
 @add_instruction_formatter("AC", ac_config)

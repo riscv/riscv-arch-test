@@ -10,7 +10,9 @@ from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, add_instruction_formatter
 
-cbo_config = InstructionTypeConfig(required_params={"rs1", "rs1val", "immval"}, imm_bits=12, imm_signed=True)
+cbo_config = InstructionTypeConfig(
+    required_params={"rs1", "rs1val", "immval"}, imm_bits=12, imm_signed=True, instruction_class=["store"]
+)
 
 
 @add_instruction_formatter("CBO", cbo_config)

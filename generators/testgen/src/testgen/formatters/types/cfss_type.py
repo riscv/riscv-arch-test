@@ -20,6 +20,7 @@ cfss_config = InstructionTypeConfig(
     required_params={"fs2", "fs2val", "immval", "temp_reg"},
     imm_bits=9,
     imm_signed=False,
+    instruction_class=["store"],
 )
 
 

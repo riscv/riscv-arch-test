@@ -7,7 +7,6 @@
 ##################################
 
 import math
-import re
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Literal
@@ -684,6 +683,8 @@ def handle_parameter_exclusions(
     sew: int,
     setup: list[str],
     check: list[str],
+    test_data: TestData,
+    data_start: int,
     *,
     min_vlen: int | None = None,
 ) -> None:
@@ -703,12 +704,12 @@ def handle_parameter_exclusions(
 
     if parameters_needed:
         setup.insert(0, "#if " + " && ".join(parameters_needed))
-        # A skipped test must still advance the test data pointer past its values (one per RVTEST_TESTDATA_LOAD),
-        # so that later tests in the file load the values generated for them.
-        loads = [m for line in (*setup, *check) if (m := re.search(r"RVTEST_TESTDATA_LOAD_\w+\((x\d+),", line))]
-        if loads:
-            data_ptr = loads[0].group(1)
-            check.extend(["#else", f"addi {data_ptr}, {data_ptr}, {len(loads)}*SIG_STRIDE # skip test data"])
+        # A skipped test must still advance the data pointer past the values it would have loaded, so that later
+        # tests in the file load the values generated for them.
+        skipped = test_data.data_count - data_start
+        if skipped:
+            reg = test_data.int_regs.data_reg
+            check.extend(["#else", f"addi x{reg}, x{reg}, {skipped}*SIG_STRIDE # skip test data"])
         check.append("#endif")
 
 

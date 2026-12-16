@@ -4,7 +4,8 @@
 
 Privileged https://drive.google.com/drive/folders/11hTR2Yl48kOMODxhwrSsC-eXYtM_rJJE?usp=share_link[test plan spreadsheets] are available.  They need to be edited into a more standardized format. Each test plan spreadsheet contains multiple columns for the applicable configurations.  For example, Sm applies to any configuration with machine mode, S applies to any configuration with supervisor mode, and the Sm_F tests within Sm apply to any configuration that also has floating-point.
 
-The privileged test plan follows the chapter order of the Privileged ISA Manual, with an added User-Level ISA chapter for the U suite, followed by the debug extensions.
+The privileged test plan starts with the Exceptions, Interrupts, and Endian suites, which apply to every privilege mode.
+The other chapters follow the chapter order of the Privileged ISA Manual, with an added User-Level ISA chapter for the U suite, followed by the debug extensions.
 Each of these categories has multiple coverage files with suffixes indicating the circumstances to which they apply.
 For example, <<t-Interrupts_Sm-coverpoints,Interrupts_Sm>> applies to any configuration with Zicsr and M-mode, and <<t-Interrupts-coverpoints,Interrupts>> applies to any configuration with Zicsr and S-mode.
 Each test boots to the mode in its suffix and then runs in every supported privilege mode at or below that mode: Interrupts_Sm exercises M-, S-, U-, VS- and VU-mode,
@@ -23,6 +24,12 @@ where they should throw an Illegal Instruction exception if not implemented.
 
 [page-layout=landscape]
 <<<
+
+include::exceptions.adoc[]
+
+include::interrupts.adoc[]
+
+include::endian.adoc[]
 
 include::machine.adoc[]
 

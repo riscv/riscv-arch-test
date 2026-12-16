@@ -1,9 +1,9 @@
 
-=== H Hypervisor
+=== ext:h[] Hypervisor Support
 
 The Hypervisor Extension adds an H coverage file containing new Hypervisor instructions, and additional coverage files related to exceptions, interrupts, endian, and virtual memory.
 
-==== H Hypervisor CSRs and Instructions
+==== ext:h[] Hypervisor CSRs and Instructions
 
 H boots to HS-mode and tests the hypervisor CSRs and instructions in HS, VS, U and VU modes: CSR access and
 walks, the VS CSR replicas, the hypervisor load/store, fence and trap instructions, and the virtual-instruction
@@ -50,51 +50,15 @@ The hypervisor virtual memory tests are the <<t-Sv_H-coverpoints,Sv_H>>, <<t-Sv_
 <<t-Sv_HZicbo-coverpoints,Sv_HZicbo>> groups of the Sv suite.  PMP on their cache-block operations is in the
 <<t-PMP_HSvZicbo-coverpoints,PMP_HSvZicbo>> group of the PMP suite.
 
-==== Shcounterenw Writable Counter Enables
-
-include::{testplansdir}/priv/Shcounterenw.adoc[]
-
-include::norm/Shcounterenw_norm_rules.adoc[]
-
-==== Shvsatpa Virtual Memory Modes Supported
-
-include::{testplansdir}/priv/Shvsatpa.adoc[]
-
-include::norm/Shvsatpa_norm_rules.adoc[]
-
-==== Shgatpa Virtual Memory x4 Modes Supported
-
-include::{testplansdir}/priv/Shgatpa.adoc[]
-
-include::norm/Shgatpa_norm_rules.adoc[]
-
-==== Shvstvecd VS-Mode Direct Vectors
-
-include::{testplansdir}/priv/Shvstvecd.adoc[]
-
-include::norm/Shvstvecd_norm_rules.adoc[]
-
-==== Shvstvala VS-Mode Trap Address
-
-include::{testplansdir}/priv/Shvstvala.adoc[]
-
-include::norm/Shvstvala_norm_rules.adoc[]
-
-==== Shtvala HS-Mode Trap Address
-
-include::{testplansdir}/priv/Shtvala.adoc[]
-
-include::norm/Shtvala_norm_rules.adoc[]
-
-==== Shlcofideleg Hypervisor Counter Overflow Delegation
+==== ext:shlcofideleg[] Hypervisor Counter Overflow Delegation
 
 Shlcofideleg is tested by <<t-Interrupts_Shlcofideleg-coverpoints,Interrupts_Shlcofideleg>> and <<t-Interrupts_SmShlcofideleg-coverpoints,Interrupts_SmShlcofideleg>> in the Interrupts suite.
 
-==== Zkr Hypervisor Entropy Register
+==== ext:zkr[] Hypervisor Entropy Register
 
 The hypervisor entropy tests are the H group of the Zkr suite: see <<t-Zkr_H-coverpoints>>.
 
-==== Sstc Hypervisor Timer Compare
+==== ext:sstc[] Hypervisor Timer Compare
 
 The hypervisor timer compare tests are the H and HSm groups of the Sstc suite: see <<t-Sstc_H-coverpoints>> and <<t-Sstc_HSm-coverpoints>>.
 
@@ -112,11 +76,11 @@ include::{testplansdir}/priv/SscfgH.adoc[]
 
 include::{testplansdir}/priv/SmctrH.adoc[]
 
-==== Svinval Hypervisor Memory Management Table Invalidation
+==== ext:svinval[] Hypervisor Memory Management Table Invalidation
 
 The hypervisor TLB invalidation tests are the H and SmH groups of the Svinval suite: see <<t-Svinval_H-coverpoints>> and <<t-Svinval_SmH-coverpoints>>.
 
-==== Svadu, Svpbmt and Svnapot Hypervisor Virtual Memory
+==== ext:svadu[], ext:svpbmt[] and ext:svnapot[] Hypervisor Virtual Memory
 
 The hypervisor tests of these extensions are the H groups of their suites: see <<t-Svadu_H-coverpoints>>,
 <<t-Svpbmt_H-coverpoints>> and <<t-Svnapot_H-coverpoints>>.

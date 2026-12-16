@@ -1,11 +1,9 @@
 
-=== C Compressed Extension
-
-The C extension is subdivided into Zca, Zcf, and Zcd.  All configurations supporting C contain Zca.  RV32CF configurations also contain Zcf, and RV{32/64}CD configurations also contain Zcd.  A configuration supporting C should test all of the applicable Zc* extensions.
+=== Compressed Instructions
 
 Compressed-instruction behavior that traps (reserved encodings, illegal instructions, misaligned and faulting loads and stores) is covered by the Exceptions_Zc (<<t-Exceptions_Zc-coverpoints>>) and Ssstrict_S (<<t-Ssstrict_S-coverpoints>>) test plans. <<t-Exceptions-normative-rules>> summarizes the normative rules for compressed-instruction exceptions.
 
-==== Zca Compressed Extension
+==== ext:zca[] Integer Compressed Instructions
 
 <<t-Zca-coverpoints>> summarizes the coverpoints for the Zca extension.
 These include the standard compressed HINTs in the cp_c_hint_* family.  Note that some of these HINTs (`c.add x0, x2`-`x5`) are also Zihintntl HINTs.
@@ -49,9 +47,7 @@ Modified coverpoints for Zc* are summarized in <<t-Zc-modified-coverpoints>>.  A
 
 include::norm/Zca_norm_rules.adoc[]
 
-
-
-==== Zcf Compressed Floating-Point Extension
+==== ext:zcf[] Single-Precision Floating-Point Compressed Instructions
 
 <<t-Zcf-coverpoints>> summarizes the coverpoints for the Zcf extension.
 
@@ -59,9 +55,7 @@ include::{testplansdir}/Zcf.adoc[]
 
 include::norm/Zcf_norm_rules.adoc[]
 
-
-
-==== Zcd Compressed Double-Precision FP Extension
+==== ext:zcd[] Double-Precision Floating-Point Compressed Instructions
 
 <<t-Zcd-coverpoints>> summarizes the coverpoints for the Zcd extension.
 
@@ -69,9 +63,11 @@ include::{testplansdir}/Zcd.adoc[]
 
 include::norm/Zcd_norm_rules.adoc[]
 
+==== ext:c[] Compressed Instructions
 
+The C extension is subdivided into Zca, Zcf, and Zcd.  All configurations supporting C contain Zca.  RV32CF configurations also contain Zcf, and RV{32/64}CD configurations also contain Zcd.  A configuration supporting C should test all of the applicable Zc* extensions.
 
-==== Zcb Additional Compressed Instructions
+==== ext:zcb[] Additional Compressed Instructions
 
 <<t-Zcb-coverpoints>> summarizes the coverpoints for the Zcb extension.
 The rows with an entry in the ExtraExtensions column apply only when that extension is also supported: c.mul needs Zmmul (which M implies), c.zext.w needs Zba, and c.sext.b, c.sext.h, and c.zext.h need Zbb.
@@ -79,3 +75,31 @@ The rows with an entry in the ExtraExtensions column apply only when that extens
 include::{testplansdir}/Zcb.adoc[]
 
 include::norm/Zcb_norm_rules.adoc[]
+
+==== ext:zcmt[] Compressed Table Jumps
+
+Not tested yet.
+
+include::norm/Zcmt_norm_rules.adoc[]
+
+==== ext:zcmp[] Compressed Prologues and Epilogues
+
+Not tested yet.
+
+include::norm/Zcmp_norm_rules.adoc[]
+
+==== ext:zce[] Enhanced Instruction Compression
+
+Zce has no tests of its own.  It is tested by Zca, Zcb, Zcmp, and Zcmt, and by Zcf on RV32 with F.
+
+==== ext:zclsd[] Compressed Load/Store Pair Instructions
+
+Not tested yet.
+
+==== ext:zcmop[] Compressed May-Be-Operations
+
+Does not write to any register.
+
+include::{testplansdir}/Zcmop.adoc[]
+
+include::norm/Zcmop_norm_rules.adoc[]

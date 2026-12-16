@@ -545,9 +545,9 @@ normative_rule_definitions:
   - name: slliw_srliw_sraiw_imm5_rsv
     coverpoint:
       [
-        "I_slliw_cg/cp_uimm_5, See also Ssstrict in <<Ssstrict>>",
-        "I_sraiw_cg/cp_uimm_5, See also Ssstrict in <<Ssstrict>>",
-        "I_srliw_cg/cp_uimm_5, See also Ssstrict in <<Ssstrict>>",
+        "I_slliw_cg/cp_uimm_5, See also Ssstrict in <<ssstrict>>",
+        "I_sraiw_cg/cp_uimm_5, See also Ssstrict in <<ssstrict>>",
+        "I_srliw_cg/cp_uimm_5, See also Ssstrict in <<ssstrict>>",
       ]
   # insn:slliw[], insn:srliw[], and insn:sraiw[] are RV64I-only instructions that are
   # analogously defined but operate on 32-bit values and sign-extend their 32-bit results

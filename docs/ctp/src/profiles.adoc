@@ -173,51 +173,47 @@ All privileged suites require at least version 1.11 of the privileged specificat
 |Sdtrig|Debug Triggers|<<t-Sdtrig_Sm-coverpoints>>||||o|o
 8+^|Non-Profile Extensions
 |E|Embedded 16 Regs|<<t-E-normative-rules>>|||||
-|Zfinx|Float in Int Regs|<<t-Zfinx-coverpoints>>|||||
-|Zdinx|Double in Int Regs|<<t-Zdinx-coverpoints>>|||||
-|Zhinx|Half in Int Regs|<<t-Zhinx-coverpoints>>|||||
-|Zhinxmin|Half Cvt in Int Regs|<<t-Zhinxmin-coverpoints>>|||||
-|Q|Quad-Precision Float|<<t-Q-coverpoints>>|||||
-|ZfhQ|Half-Quad Converts|<<t-ZfhQ-coverpoints>>|||||
-|ZfhminQ|Half-Quad Converts|<<t-ZfhQ-coverpoints>>|||||
-|ZfaQ|Additional Quad|<<t-ZfaQ-coverpoints>>|||||
-|ZfaZfhQ|Additional Half-Quad Converts|<<t-ZfaZfhQ-coverpoints>>|||||
+|Zfinx|Float in Int Regs|none yet|||||
+|Zdinx|Double in Int Regs|none yet|||||
+|Zhinx|Half in Int Regs|none yet|||||
+|Zhinxmin|Half Cvt in Int Regs|none yet|||||
+|Q|Quad-Precision Float|none yet|||||
+|ZfaQ|Additional Quad|none yet|||||
 |Zcmp|Compressed Push/Pop|none yet|||||
 |Zcmt|Compressed Table Jumps|none yet|||||
-|Zilsd|Load/Store Double|<<t-Zilsd-coverpoints>>|||||
-|Zclsd|Compressed Load/Store Double|<<t-Zclsd-coverpoints>>|||||
-|Smcsrind|Machine Indirect CSRs|<<t-Smcsrind-coverpoints>>|||||
-|Sscsrind|Supervisor Indirect CSRs|<<t-Sscsrind-coverpoints>>|||||
+|Zilsd|Load/Store Double|none yet|||||
+|Zclsd|Compressed Load/Store Double|none yet|||||
+|Smcsrind|Machine Indirect CSRs|none yet|||||
+|Sscsrind|Supervisor Indirect CSRs|none yet|||||
 |SscrindH|Hypervisor Indirect CSR|<<t-SscrindH-coverpoints>>|||o|o|x
-|Smepmp|Enhanced PMP|<<t-Smepmp-coverpoints>>|||||
-|Smrnmi|Machine Resumable Interrupts|<<t-Smrnmi-coverpoints>>|||||
-|Ssrnmi|Supervisor Resumable Interrupts|<<t-Ssrnmi-coverpoints>>|||||
+|Smepmp|Enhanced PMP|none yet|||||
+|Smrnmi|Machine Resumable Interrupts|none yet|||||
 |Sm1p13|Machine 1p13|<<t-Sm1p13-coverpoints>>|||||
 |Smstateen|Machine State Enable|<<t-Smstateen-coverpoints>>|||||
-|Smcntrpmf|Cycle and Instret Mode Filtering|<<t-Smcntrpmf-coverpoints>>|||||
-|Smcdeleg|Counter Delegation|<<t-Smcdeleg-coverpoints>>|||||
-|Ssccfg|Counter Delegation|<<t-Ssccfg-coverpoints>>|||||
+|Smcntrpmf|Cycle and Instret Mode Filtering|none yet|||||
+|Smcdeleg|Counter Delegation|none yet|||||
+|Ssccfg|Counter Delegation|none yet|||||
 |SscfgH|Hypervisor Counter Delegation|<<t-SscfgH-coverpoints>>|||||
-|Smdbltrp|Machine Double Trap|<<t-Smdbltrp-coverpoints>>|||||
-|Ssdbltrp|Supervisor Double Trap|<<t-Ssdbltrp-coverpoints>>|||||
+|Smdbltrp|Machine Double Trap|none yet|||||
+|Ssdbltrp|Supervisor Double Trap|none yet|||||
 |SsdbltrpH|Hypervisor Double Trap|<<t-SsdbltrpH-coverpoints>>|||||
 |Smnpm|Machine Pointer Masking|<<t-Smnpm_S-coverpoints>>|||||
 |Smmpm|Pointer Masking|<<t-Smmpm-coverpoints>>|||||
 |SmnpmH|Hypervisor Pointer Masking|<<t-SmnpmH-coverpoints>>|||||
-|Smctr|Control Transfer Records|<<t-Smctr-coverpoints>>|||||
+|Smctr|Control Transfer Records|none yet|||||
 |SmctrH|Hypervisor Control Transfer Records|<<t-SmctrH-coverpoints>>|||||
-|Ssqosid|Quality-of-Service ID|<<t-Ssqosid-coverpoints>>|||||
+|Ssqosid|Quality-of-Service ID|none yet|||||
 8+^|Debug
 |DM|Debug Module|none yet|||||
 |DTM|Debug Transport Module|none yet|||||
 |Sdext|Debug Mode|none yet|||||
 8+^|Advanced Interrupt Architecture
-|Smaia|Machine Advanced Interrupts|<<t-Smaia-coverpoints>>|||||
-|Ssaia|Supervisor Advanced Interrupts|<<t-Ssaia-coverpoints>>|||||
-|IMSIC|Incoming MSI Controller|<<t-imsic-coverpoints>>|||||
-|APLIC|Advanced Platform-Level Interrupt Controller|<<t-aplic-coverpoints>>|||||
+|Smaia|Machine Advanced Interrupts|none yet|||||
+|Ssaia|Supervisor Advanced Interrupts|none yet|||||
+|IMSIC|Incoming MSI Controller|none yet|||||
+|APLIC|Advanced Platform-Level Interrupt Controller|none yet|||||
 8+^|I/O Memory Management Unit
-|IOMMU|I/O Memory Management Unit|<<t-iommu-coverpoints>>|||||
+|IOMMU|I/O Memory Management Unit|none yet|||||
 
 |===
 

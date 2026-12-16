@@ -21,12 +21,17 @@ from random import choice, randint
 from typing import Any
 
 from testgen.asm.helpers import arch_block, gated, write_sigupd
+from testgen.asm.vector_helpers import load_test_vtype
+from testgen.constants import VLEN_MAX
 from testgen.coverpoints.registry import add_coverpoint_generator
+from testgen.coverpoints.vector.helpers import extract_coverpoint_sews
 from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_instruction, get_instruction_type_config
 from testgen.instructions.params import generate_random_params
+from testgen.instructions.vector import get_base_lmul, parse_vector_instruction_info
+from testgen.instructions.vector_params import generate_random_vector_params
 
 
 @dataclass(frozen=True)
@@ -34,12 +39,15 @@ class Partner:
     """A secondary producer or consumer instruction (SPI/SCI in the CTP).
 
     name: mnemonic, or the CSR for CSR_READ/CSR_WRITE/CSR_SET partners. Templates: {x} is w or d for XLEN,
-        {p} the IUT operand's FP precision (s, d, h, q) and {m} its load/store letter (w, d, h, q).
-    instr_type: formatter type, or CSR_READ (csrr rd), CSR_WRITE (csrw rs1) or CSR_SET (csrw of a chosen value).
+        {p} the IUT operand's FP precision (s, d, h, q), {m} its load/store letter (w, d, h, q) and {e} the SEW.
+    instr_type: formatter type, CSR_READ (csrr rd), CSR_WRITE (csrw rs1), CSR_SET (csrw of a chosen value),
+        VSET (a vsetivli to another vtype, then back to the IUT's) or ASM (name is the instruction).
     roles: partner operands that may carry the shared register (one is chosen at random); "" for none.
-    category: functional-unit category from the CTP hazard tables.
+    category: functional-unit category from the CTP hazard tables. Vector categories (v*) pair only with vector
+        IUTs and run at the IUT's SEW and LMUL; the scalar-vector paths are exercised from the vector IUT's side.
     ext: comma-separated extensions enabled with .option arch around the partner and required by its gate.
-        {fp} and {fpmem} are the precision's arithmetic and load/store extensions.
+        {fp} and {fpmem} are the precision's arithmetic and load/store extensions, {vf} the vector FP
+        extension for the SEW.
     gate: preprocessor condition for running the partner (defaults to all of ext being supported).
     fixed: fixed partner parameters.
     xlen: only use the partner at this XLEN.
@@ -60,8 +68,6 @@ def _p(name: str, instr_type: str, roles: str, category: str, ext: str | None = 
     return Partner(name, instr_type, tuple(roles.split("/")), category, ext, fixed=fixed, **kw)
 
 
-MUL_GATE = "defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)"
-
 # Instructions that write an integer register, by category.
 INT_PRODUCERS = [
     _p("addi", "I", "rd", "alu"),
@@ -74,19 +80,20 @@ INT_PRODUCERS = [
     _p("amoswap.w", "A", "rd", "memory", "Zaamo"),
     _p("jal", "J", "rd", "control"),
     _p("fcsr", "CSR_READ", "rd", "csr", "F"),
-    _p("mul", "R", "rd", "mult", "Zmmul", gate=MUL_GATE),
+    _p("mul", "R", "rd", "mult", "Zmmul"),
     _p("div", "R", "rd", "mult", "M"),
     _p("fcvt.w.s", "F2X", "rd", "float", "F"),
     _p("fmv.x.w", "F2X", "rd", "float", "F"),
     _p("fclass.s", "FIX", "rd", "float", "F"),
     _p("feq.s", "FC", "rd", "float", "F"),
+    _p("vmv.x.s", "VMVXS", "rd", "vint"),
 ]
 
 # Producers of a pointer: each copies its rs1, which holds the pointer, into rd (see _hazard_testcase).
 POINTER_PRODUCERS = [
     _p("addi", "I", "rd", "alu", fixed={"immval": 0}),
     _p("sll", "R", "rd", "complex", fixed={"rs2": 0, "rs2val": 0}),
-    _p("mul", "R", "rd", "mult", "Zmmul", gate=MUL_GATE, fixed={"rs2val": 1}),
+    _p("mul", "R", "rd", "mult", "Zmmul", fixed={"rs2val": 1}),
     _p("div", "R", "rd", "mult", "M", fixed={"rs2val": 1}),
     _p("l{x}", "L", "rd", "memory", fixed={"immval": 0}),
 ]
@@ -104,10 +111,12 @@ INT_CONSUMERS = [
     _p("amoswap.w", "A", "rs2", "memory", "Zaamo"),
     _p("beq", "B", "rs1/rs2", "control"),
     _p("fflags", "CSR_WRITE", "rs1", "csr", "F"),
-    _p("mul", "R", "rs1/rs2", "mult", "Zmmul", gate=MUL_GATE),
+    _p("mul", "R", "rs1/rs2", "mult", "Zmmul"),
     _p("div", "R", "rs1/rs2", "mult", "M"),
     _p("fcvt.s.w", "X2F", "rs1", "float", "F"),
     _p("fmv.w.x", "X2F", "rs1", "float", "F"),
+    _p("vadd.vx", "VVX", "rs1", "vint"),
+    _p("vmv.v.x", "VMVVX", "rs1", "vint"),
 ]
 
 # Instructions that write and read a floating-point register, at the precision of the shared IUT operand.
@@ -117,6 +126,7 @@ FP_PRODUCERS = [
     _p("fdiv.{p}", "FR", "fd", "float", "{fp}"),
     _p("fsqrt.{p}", "FI", "fd", "float", "{fp}"),
     _p("fli.{p}", "FLI", "fd", "float", "Zfa,{fp}"),
+    _p("vfmv.f.s", "FVMVFS", "fd", "vfloat", "{vf}"),
 ]
 FP_CONSUMERS = [
     _p("fs{m}", "FS", "fs2", "memory", "{fpmem}"),
@@ -125,6 +135,24 @@ FP_CONSUMERS = [
     _p("fsqrt.{p}", "FI", "fs1", "float", "{fp}"),
     _p("fclass.{p}", "FIX", "fs1", "float", "{fp}"),
     _p("feq.{p}", "FC", "fs1/fs2", "float", "{fp}"),
+    _p("vfadd.vf", "FVVF", "fs1", "vfloat", "{vf}"),
+    _p("vfmv.v.f", "FVMVVF", "fs1", "vfloat", "{vf}"),
+]
+
+# Instructions that write and read a vector register group.
+VEC_PRODUCERS = [
+    _p("vle{e}.v", "VLUS", "vd", "vmem"),
+    _p("vadd.vi", "VVI", "vd", "vint"),
+    _p("vfadd.vf", "FVVF", "vd", "vfloat", "{vf}"),
+]
+VEC_CONSUMERS = [
+    _p("vse{e}.v", "VSUS", "vs3", "vmem"),
+    _p("vadd.vv", "VVV", "vs1/vs2", "vint"),
+    _p("vadd.vi", "VVI", "vs2", "vint"),
+    _p("vmacc.vv", "VVV_ACC", "vs1/vs2", "vint"),
+    _p("vfadd.vv", "FVVV", "vs1/vs2", "vfloat", "{vf}"),
+    _p("vfsqrt.v", "FVV", "vs2", "vfloat", "{vf}"),
+    _p("vfmacc.vv", "FVVV_ACC", "vs1/vs2", "vfloat", "{vf}"),
 ]
 
 # Instructions that write memory and that read memory; rs1 is the shared base address.
@@ -133,11 +161,13 @@ MEM_PRODUCERS = [
     _p("amoswap.{x}", "A", "rs1", "memory", "Zaamo"),
     _p("cbo.zero", "CBO", "rs1", "memory", "Zicboz", fixed={"immval": 0}),
     _p("fsw", "FS", "rs1", "float", "F"),
+    _p("vse{e}.v", "VSUS", "rs1", "vmem"),
 ]
 MEM_CONSUMERS = [
     _p("l{x}", "L", "rs1", "memory"),
     _p("amoswap.{x}", "A", "rs1", "memory", "Zaamo"),
     _p("flw", "FL", "rs1", "float", "F"),
+    _p("vle{e}.v", "VLUS", "rs1", "vmem"),
 ]
 
 # Taken control transfers whose target is the IUT.
@@ -153,6 +183,7 @@ FFLAGS_PRODUCERS = [
     _p("fflags", "CSR_SET", "", "csr", "F"),
     _p("fcsr", "CSR_SET", "", "csr", "F"),
     _p("fdiv.{p}", "FR", "", "float", "{fp}"),
+    _p("vfadd.vf", "FVVF", "", "vfloat", "{vf}"),
 ]
 FFLAGS_CONSUMERS = [
     _p("fflags", "CSR_READ", "", "csr", "F"),
@@ -162,6 +193,13 @@ FRM_PRODUCERS = [
     _p("frm", "CSR_SET", "", "csr", "F"),
     _p("fcsr", "CSR_SET", "", "csr", "F"),
 ]
+
+# Writers and readers of the vector CSRs (vxrm and vxsat are also fields of vcsr), and of the mask register v0.
+VXRM_PRODUCERS = [_p("vxrm", "CSR_SET", "", "csr"), _p("vcsr", "CSR_SET", "", "csr")]
+VXSAT_PRODUCERS = [_p("vxsat", "CSR_SET", "", "csr"), _p("vcsr", "CSR_SET", "", "csr")]
+VXSAT_CONSUMERS = [_p("vxsat", "CSR_READ", "", "csr"), _p("vcsr", "CSR_READ", "", "csr")]
+VTYPE_PRODUCERS = [_p("vsetivli", "VSET", "", "vint")]
+V0_PRODUCERS = [_p("vmnot.m v0, v0", "ASM", "", "vint")]
 
 
 @dataclass(frozen=True)
@@ -187,10 +225,20 @@ OPERANDS: dict[str, Operand] = {
     "pc": Operand(PC_PRODUCERS, [], True, False, None),
     "fflags": Operand(FFLAGS_PRODUCERS, FFLAGS_CONSUMERS, True, True, None),  # flags accumulate
     "frm": Operand(FRM_PRODUCERS, [], True, False, None),
+    **{op: Operand(VEC_PRODUCERS, VEC_CONSUMERS, True, False, op) for op in ("vs1", "vs2", "vs3")},
+    "vd": Operand(VEC_PRODUCERS, VEC_CONSUMERS, False, True, "vd"),
+    "v0": Operand(V0_PRODUCERS, [], True, False, None),
+    "vtype": Operand(VTYPE_PRODUCERS, [], True, False, None),
+    "vxrm": Operand(VXRM_PRODUCERS, [], True, False, None),
+    "vxsat": Operand(VXSAT_PRODUCERS, VXSAT_CONSUMERS, True, True, None),  # saturation flag accumulates
 }
 
 # FP precision -> (arithmetic extension, load/store extension, load/store letter)
 FP_PRECISIONS = {"s": ("F", "F", "w"), "d": ("D", "D", "d"), "h": ("Zfh", "Zfhmin", "h"), "q": ("Q", "Q", "q")}
+# SEW -> (FP precision, vector FP extension)
+VECTOR_FP = {16: ("h", "Zvfh"), 32: ("s", "Zve32f"), 64: ("d", "Zve64d")}
+VXRM_MODES = ["rnu", "rne", "rdn", "rod"]
+MASK_LABEL = "hazard_mask_random"
 
 _POINTER_CLASSES = {"load", "store", "jump"}
 _DATA_PTR_ADVANCE = "SIG_STRIDE # increment data_ptr"
@@ -208,9 +256,10 @@ class Case:
     iut_first: bool
     partner: Partner
 
-    def bin_name(self, delay: int) -> str:
+    def bin_name(self, delay: int, sew: int | None) -> str:
         """Label suffix; bins exist only for the IUT-second, delay-0 cases."""
-        return f"{self.kind}_{self.partner.category}{'_iut_first' if self.iut_first else ''}_d{delay}"
+        order = "_iut_first" if self.iut_first else ""
+        return f"{self.kind}_{self.partner.category}{order}_d{delay}" + (f"_sew{sew}" if sew else "")
 
 
 @dataclass(frozen=True)
@@ -231,14 +280,19 @@ class Block:
     check: list[str]
 
 
+_PSEUDO_TYPES = {"CSR_READ", "CSR_WRITE", "CSR_SET", "VSET", "ASM"}  # partner types formatted here, not registered
+
+
 def _classes(instr_type: str) -> set[str]:
-    if instr_type.startswith("CSR_"):
+    if instr_type in _PSEUDO_TYPES:
         return set()
     return set(get_instruction_type_config(instr_type).instruction_class)
 
 
-def _fp_precision(instr_name: str, operand: str) -> str:
+def _fp_precision(instr_name: str, operand: str, sew: int | None) -> str:
     """FP precision (s, d, h, q) of an IUT operand; bf16 values use the half-precision partners."""
+    if sew is not None:
+        return VECTOR_FP.get(sew, ("s",))[0]
     parts = instr_name.removeprefix("c.").split(".")
     if parts[0][:2] in ("fl", "fs") and len(parts) == 1:  # flw, fsd, flwsp, ...
         letter = parts[0][2]
@@ -250,17 +304,29 @@ def _fp_precision(instr_name: str, operand: str) -> str:
     return {"d": "d", "h": "h", "bf16": "h", "q": "q"}.get(letter, "s")
 
 
-def _resolve(partner: Partner, instr_name: str, operand: str, test_data: TestData) -> Resolved:
-    precision = _fp_precision(instr_name, operand)
+def _resolve(partner: Partner, instr_name: str, operand: str, sew: int | None, test_data: TestData) -> Resolved:
+    precision = _fp_precision(instr_name, operand, sew)
     fp_ext, fpmem_ext, letter = FP_PRECISIONS[precision]
+    vf_ext = VECTOR_FP[sew][1] if sew in VECTOR_FP else ""
     fill = {"x": "w" if test_data.xlen == 32 else "d", "p": precision, "m": letter, "fp": fp_ext, "fpmem": fpmem_ext}
+    fill |= {"e": sew, "vf": vf_ext}
     exts = tuple(e.format(**fill) for e in partner.ext.split(",")) if partner.ext else ()
     gate = partner.gate or (" && ".join(f"defined({e.upper()}_SUPPORTED)" for e in exts) if exts else None)
     return Resolved(partner.name.format(**fill), exts, gate)
 
 
-def _available(partners: list[Partner], test_data: TestData) -> list[Partner]:
-    return [p for p in partners if p.xlen in (None, test_data.xlen)]
+def _available(partners: list[Partner], sew: int | None, test_data: TestData) -> list[Partner]:
+    """Partners usable with an IUT: vector partners only with vector IUTs, vector FP only at an FP SEW. A cbo.zero
+    could clear vector test data outside the block-aligned scratch region, so it doesn't pair with vector IUTs."""
+    vector_iut = sew is not None
+    return [
+        p
+        for p in partners
+        if p.xlen in (None, test_data.xlen)
+        and (vector_iut or not p.category.startswith("v"))
+        and (sew in VECTOR_FP or "{vf}" not in (p.ext or ""))
+        and not (vector_iut and p.instr_type == "CBO")
+    ]
 
 
 def _one_per_category(partners: list[Partner]) -> list[Partner]:
@@ -269,22 +335,24 @@ def _one_per_category(partners: list[Partner]) -> list[Partner]:
 
 
 def _is_pointer(operand: str, instr_type: str) -> bool:
-    return operand == "rs1" and bool(_POINTER_CLASSES & _classes(instr_type))
+    """Address operands: the base of a load, store or jump, and the stride of a strided vector access."""
+    classes = _classes(instr_type)
+    return (operand == "rs1" and bool(_POINTER_CLASSES & classes)) or (operand == "rs2" and "strided" in classes)
 
 
-def _cases(operand: str, instr_type: str, test_data: TestData) -> list[Case]:
+def _cases(operand: str, instr_type: str, sew: int | None, test_data: TestData) -> list[Case]:
     """List the hazard scenarios for one IUT operand."""
     op = OPERANDS[operand]
     reads, writes = op.reads, op.writes
     if operand == "mem":
         reads, writes = "load" in _classes(instr_type), "store" in _classes(instr_type)
     pointer = _is_pointer(operand, instr_type)
-    producers = _available(POINTER_PRODUCERS if pointer else op.producers, test_data)
-    consumers = _available(op.consumers, test_data)
+    producers = _available(POINTER_PRODUCERS if pointer else op.producers, sew, test_data)
+    consumers = _available(op.consumers, sew, test_data)
     cases: list[Case] = []
     if reads:
         cases += [Case("raw", False, p) for p in _one_per_category(producers)]
-        if operand != "pc" and not pointer:
+        if operand not in ("pc", "vtype") and not pointer:
             cases.append(Case("war", True, choice(producers)))
     if writes:
         if consumers:
@@ -314,25 +382,20 @@ def _load_offset(load_name: str, load_type: str, *, store_name: str) -> int:
     return choice([k for k in range(0, max(_access_bytes(store_name), size), size) if k < limit])
 
 
-def _fp_load_type(name: str) -> str | None:
-    """Precision of a partner's FP source registers, from its mnemonic."""
-    if not name.startswith("f"):
-        return None
-    return {"d": "double", "h": "half", "q": "quad"}.get(name.split(".")[-1][-1], "single")
-
-
 def _csr_value(csr: str, operand: str, iut: InstructionParams) -> int:
     """A legal value for a CSR_SET partner that changes the IUT's implicit operand."""
+    vxrm = VXRM_MODES.index(iut.vxrm or "rnu")
+    if operand == "vxrm":
+        new_vxrm = choice([m for m in range(len(VXRM_MODES)) if m != vxrm])
+        return new_vxrm if csr == "vxrm" else new_vxrm << 1
+    if operand == "vxsat":
+        return 1 if csr == "vxsat" else vxrm << 1 | 1
     frm = iut.csr_frm_val or 0
     if operand == "frm":
         new_frm = choice([m for m in range(5) if m != frm])
         return new_frm if csr == "frm" else new_frm << 5
     flags = randint(1, 31)
     return flags if csr == "fflags" else frm << 5 | flags
-
-
-def _lines(code: str) -> list[str]:
-    return [line for line in code.split("\n") if line]
 
 
 def _format(name: str, instr_type: str, params: InstructionParams, test_data: TestData, *, partner: bool) -> Block:
@@ -348,26 +411,53 @@ def _format(name: str, instr_type: str, params: InstructionParams, test_data: Te
         )
     if instr_type == "CSR_SET":
         return Block([f"LI(x{params.rs1}, {params.rs1val}) # new {name} value"], [f"csrw {name}, x{params.rs1}"], [])
-    setup, test, check = (_lines(s) for s in format_instruction(name, instr_type, test_data, params))
-    if partner:
-        setup, test, check = ([_relabel(line) for line in lines] for lines in (setup, test, check))
-    advance = [line for line in check if line.endswith(_DATA_PTR_ADVANCE)]
-    return Block([*setup, *advance], test, [line for line in check if line not in advance])
-
-
-def _relabel(line: str) -> str:
-    return _PARTNER_TARGET if line == "1:" else re.sub(r"\b1f\b", _PARTNER_TARGET[0] + "f", line)
-
-
-def _gate(lines: list[str], partner: Resolved, data_values: int, test_data: TestData) -> list[str]:
-    """Run *lines* only when the partner's extensions are implemented, keeping the data pointer aligned."""
-    if partner.gate is None or not lines:
-        return lines
-    data_reg = test_data.int_regs.data_reg
-    skip = (
-        [f"addi x{data_reg}, x{data_reg}, {data_values}*SIG_STRIDE # skip partner test data"] if data_values else None
+    if instr_type == "VSET":
+        other_sew = 16 if params.sew == 8 else 8
+        return Block(
+            [],
+            [
+                f"vsetivli x{params.temp_reg}, 1, e{other_sew}, m1, ta, ma # another SEW and vl",
+                f"{load_test_vtype(params, '')} # back to the IUT's vtype with vl = VLMAX",
+            ],
+            [],
+        )
+    if instr_type == "ASM":
+        return Block([], [name], [])
+    setup, test, check = (
+        [line for line in s.split("\n") if line] for s in format_instruction(name, instr_type, test_data, params)
     )
-    return gated(arch_block(lines, *partner.exts), partner.gate, skip)
+    if partner:  # renumber the partner's "1:" target so it can't capture the IUT's "1f"
+        setup, test, check = (
+            [_PARTNER_TARGET if line == "1:" else re.sub(r"\b1f\b", _PARTNER_TARGET[0] + "f", line) for line in lines]
+            for lines in (setup, test, check)
+        )
+    advance = [line for line in check if line.endswith(_DATA_PTR_ADVANCE)]
+    check = [line for line in check if line not in advance]
+    if "store" in _classes(instr_type) and len(test) > 1:
+        # A whole-register store reads its group back in its test block; move the read-back into the check so the
+        # store is adjacent to the other instruction and the refill below precedes the read-back.
+        test, check = test[:1], [*test[1:], *check]
+    # A vector store's setup fills the tail of its read-back group. The other instruction's check may run first and
+    # use that group as a temporary, so the fill (under its vsetvli) is repeated at the start of this check.
+    fills = [i for i, line in enumerate(setup) if re.fullmatch(r"vmv\.v\.i v\d+, 0xd", line)]
+    if fills:
+        vsetvli = next(setup[i] for i in range(fills[0], -1, -1) if setup[i].startswith("vsetvli"))
+        check = [vsetvli, *(setup[i] for i in fills), load_test_vtype(params, ""), *check]
+    return Block([*setup, *advance], test, check)
+
+
+_EXCLUSION = re.compile(r"#if (\(UDB_ELEN|defined \(ZVL)")
+
+
+def _hoist_exclusion(block: Block) -> str | None:
+    """Remove a vector formatter's LMUL/VLEN exclusion (an #if opening its setup, closed by the last #endif of its
+    check) and return its condition, so the whole testcase can be wrapped in it."""
+    for i, line in enumerate(block.setup):
+        if _EXCLUSION.match(line):
+            del block.setup[i]
+            del block.check[max(j for j, check_line in enumerate(block.check) if check_line == "#endif")]
+            return line.removeprefix("#if ")
+    return None
 
 
 def _split_at_target(check: list[str], target: str) -> tuple[list[str], list[str]]:
@@ -378,9 +468,69 @@ def _split_at_target(check: list[str], target: str) -> tuple[list[str], list[str
     return check[:index], check[index:]
 
 
-def _iut_params(instr_type: str, operand: str, test_data: TestData) -> InstructionParams:
-    fixed: dict[str, Any] = {"frm": "dyn"} if operand == "frm" else {}
-    return generate_random_params(test_data, instr_type, exclude_regs=EXCLUDE_REGS, **fixed)
+def _iut_params(
+    instr_name: str, instr_type: str, operand: str, sew: int | None, test_data: TestData
+) -> InstructionParams:
+    if sew is None:
+        fixed: dict[str, Any] = {"frm": "dyn"} if operand == "frm" else {}
+        return generate_random_params(test_data, instr_type, exclude_regs=EXCLUDE_REGS, **fixed)
+    # Vector IUTs run at VLMAX with full-register checks (the length suite).
+    vector: dict[str, Any] = {}
+    no_overlap: set[tuple[str, str]] = set()
+    if "indexed" in _classes(instr_type):
+        # A partner writing the shared register must not change the indices of an indexed access.
+        no_overlap |= {("vs2", reg) for reg in ("vs3", "vd")}
+    if operand == "v0":
+        if MASK_LABEL not in test_data.vector_labels:
+            test_data.register_vector_data(MASK_LABEL, 64, random_elements=VLEN_MAX // 64)
+        no_overlap |= {("v0", reg) for reg in ("vs1", "vs2", "vs3", "vd")}
+        vector |= {"masked": True, "maskval": MASK_LABEL}
+    if no_overlap:
+        vector["additional_no_overlap"] = no_overlap
+    if operand == "vxrm":
+        vector["vxrm"] = choice(VXRM_MODES)
+    lmul = get_base_lmul(instr_name, instr_type, sew)
+    return generate_random_vector_params(
+        test_data, instr_name, instr_type, lmul, sew, suite="length", vl="vlmax", **vector
+    )
+
+
+@dataclass
+class Reservation:
+    """Vector registers kept from the partner until the vector IUT is formatted."""
+
+    held: list[int]
+    iut_operands: dict[str, tuple[int, int]]
+
+
+def _reserve_for_iut(instr_name: str, instr_type: str, test_data: TestData) -> Reservation:
+    """Take the vector registers the IUT's formatter claims (v0 for its mask or carry, and the read-back group of a
+    store, which needs as many registers as vs3), so the partner's registers avoid them; a partner uses v0 only as the
+    shared register. Also pin the IUT's operands under other names: a partner formatter releases its sources by name,
+    and a name that the partner doesn't randomize still refers to the IUT's group."""
+    vec_regs = test_data.vec_regs
+    held = [0] if 0 in vec_regs.reg_list else []
+    vec_regs.consume_registers(held)
+    config = get_instruction_type_config(instr_type)
+    if "store" in config.instruction_class and "vs3" in vec_regs.operand_map:
+        assert config.vector_data is not None
+        _, width = vec_regs.operand_map["vs3"]
+        segments = parse_vector_instruction_info(instr_name, instr_type).segments
+        segments = segments if "vs3" in config.vector_data.segmented_regs else 1
+        held += vec_regs.get_registers(1, lmul=width // segments, segments=segments)
+    iut_operands = dict(vec_regs.operand_map)
+    vec_regs.operand_map |= {f"iut_{name}": group for name, group in iut_operands.items()}
+    return Reservation(held, iut_operands)
+
+
+def _release_for_iut(reservation: Reservation, test_data: TestData) -> None:
+    """Undo _reserve_for_iut before formatting the IUT, whose formatter then releases its own sources by name. The
+    partner's groups leave the operand map but stay allocated, so the IUT's check temporaries avoid them."""
+    vec_regs = test_data.vec_regs
+    vec_regs.return_registers(reservation.held)
+    for name in reservation.iut_operands:
+        del vec_regs.operand_map[f"iut_{name}"]
+    vec_regs.operand_map |= reservation.iut_operands
 
 
 def _partner_params(
@@ -394,108 +544,181 @@ def _partner_params(
         if params.rd is None:
             params.rd = test_data.int_regs.get_register(exclude_regs=EXCLUDE_REGS)
         return params
+    if partner.instr_type == "VSET":
+        temp_reg = test_data.int_regs.get_register(exclude_regs=EXCLUDE_REGS)
+        return InstructionParams(sew=iut.sew, lmul=iut.lmul, ta=iut.ta, ma=iut.ma, vl="vlmax", temp_reg=temp_reg)
+    if partner.instr_type == "ASM":
+        return InstructionParams()
+    if partner.category.startswith("v"):
+        assert iut.sew is not None and iut.lmul is not None, f"vector partner {name} needs a vector IUT"
+        return generate_random_vector_params(
+            test_data,
+            name,
+            partner.instr_type,
+            iut.lmul,
+            iut.sew,
+            suite="length",
+            vl="vlmax",
+            label_tag="_partner",
+            **fixed,
+        )
     params = generate_random_params(test_data, partner.instr_type, exclude_regs=EXCLUDE_REGS, **fixed)
-    params.fp_load_type = _fp_load_type(name)  # type: ignore[assignment]
+    if name.startswith("f"):  # precision of the partner's FP sources, from its mnemonic
+        precision = {"d": "double", "h": "half", "q": "quad"}.get(name.split(".")[-1][-1], "single")
+        params.fp_load_type = precision  # type: ignore[assignment]
     return params
 
 
 def _hazard_testcase(
-    instr_name: str, instr_type: str, operand: str, coverpoint: str, case: Case, delay: int, test_data: TestData
+    instr_name: str,
+    instr_type: str,
+    operand: str,
+    sew: int | None,
+    coverpoint: str,
+    case: Case,
+    delay: int,
+    test_data: TestData,
 ) -> TestChunk:
     partner = case.partner
-    resolved = _resolve(partner, instr_name, operand, test_data)
+    resolved = _resolve(partner, instr_name, operand, sew, test_data)
     memory = operand == "mem"
     pointer = _is_pointer(operand, instr_type)
+    vector_iut = sew is not None
+    partner_stores = "store" in _classes(partner.instr_type)
+    vector_partner = partner.category.startswith("v")
     role = choice(partner.roles)
 
     tc = test_data.begin_test_chunk()
-    iut = _iut_params(instr_type, operand, test_data)
+    vec_regs = test_data.vec_regs.copy()
+    iut = _iut_params(instr_name, instr_type, operand, sew, test_data)
     fixed: dict[str, Any] = dict(partner.fixed)
     shared_param = OPERANDS[operand].shared
     shared = getattr(iut, shared_param) if shared_param else None
     if shared_param:
         assert shared is not None, f"{instr_name} has no {operand}"
         fixed[role] = shared
+    if shared_param in test_data.vec_regs.operand_map:
+        # Keep the shared group allocated when a formatter releases its own source operand of that name, so no check
+        # uses it as a temporary before the other instruction's check reads it.
+        test_data.vec_regs.operand_map["hazard_shared"] = test_data.vec_regs.operand_map[shared_param]
     if partner.instr_type == "B" and not case.iut_first:
         fixed["rs2val"] = fixed["rs1val"] = randint(0, 2**test_data.xlen - 1)  # taken, so the IUT follows the branch
-    if memory:
+    partner_imm = "immval" in fixed or (
+        partner.instr_type not in _PSEUDO_TYPES
+        and "immval" in (get_instruction_type_config(partner.instr_type).required_params or ())
+    )
+    if memory and vector_iut:
+        if partner_imm:
+            fixed["immval"] = 0  # scalar partners access the first bytes of the vector
+    elif memory:
         # Stores use offset 0 from the shared base; a load reads a naturally aligned part of the store.
-        partner_stores = "store" in _classes(partner.instr_type)
         load_name, load_type = (instr_name, instr_type) if partner_stores else (resolved.name, partner.instr_type)
         offset = _load_offset(load_name, load_type, store_name=resolved.name if partner_stores else instr_name)
         if iut.immval is not None:
             iut.immval = 0 if "store" in _classes(instr_type) else offset
-        if "immval" in fixed or "immval" in (get_instruction_type_config(partner.instr_type).required_params or ()):
+        if partner_imm:
             fixed["immval"] = 0 if partner_stores else offset
+    reservation = _reserve_for_iut(instr_name, instr_type, test_data) if vector_iut else None
     params = _partner_params(partner, resolved.name, fixed, operand, iut, test_data)
 
     first = "IUT" if case.iut_first else "partner"
     tc.code.append(
         f"# Testcase {coverpoint} {case.kind.upper()}: {first} first; partner {resolved.name} {role}, "
-        f"IUT {instr_name} {operand}, delay {delay}"
+        f"IUT {instr_name} {operand}, delay {delay}" + (f", SEW {sew}" if vector_iut else "")
     )
-    label = test_data.add_testcase(case.bin_name(delay), coverpoint)
+    label = test_data.add_testcase(case.bin_name(delay, sew), coverpoint)
 
-    # Format in emission order. The setup that defines the shared address (the store's, for memory hazards) goes last.
-    partner_last = memory and "store" in _classes(partner.instr_type)
+    # The setup that defines a shared memory address goes last: the store's, or the vector instruction's when a
+    # vector IUT pairs with a scalar partner. A scalar instruction is formatted in emission order, because its setup
+    # reads the next data slots. A vector partner is formatted first, so the IUT's check temporaries avoid its
+    # registers (a store's read-back group is filled in its setup).
+    partner_last = memory and partner_stores and (vector_partner or not vector_iut)
+    iut_formatted_first = partner_last and not vector_partner
     blocks: dict[str, Block] = {}
     data_count = 0
-    for who in ("IUT", "partner") if partner_last else ("partner", "IUT"):
+    for who in ("IUT", "partner") if iut_formatted_first else ("partner", "IUT"):
         start = len(tc.data_values)
         if who == "IUT":
+            if reservation:
+                _release_for_iut(reservation, test_data)
             blocks[who] = _format(instr_name, instr_type, iut, test_data, partner=False)
         else:
             blocks[who] = _format(resolved.name, partner.instr_type, params, test_data, partner=True)
             data_count = len(tc.data_values) - start
+            assert not (data_count and partner_last and not iut_formatted_first), (
+                f"{resolved.name} setup would read the IUT's data slots"
+            )
     iut_block, partner_block = blocks["IUT"], blocks["partner"]
+    exclusions = dict.fromkeys(c for c in (_hoist_exclusion(iut_block), _hoist_exclusion(partner_block)) if c)
 
-    # A pointer producer copies the pointer from a second register; the IUT's register gets a stale
-    # neighbouring address, so a DUT that misses the RAW hazard accesses the wrong location.
+    # A pointer producer copies the pointer from a second register; the IUT's register gets a stale address
+    # (a neighbouring base, or the negated stride), so a DUT that misses the RAW hazard accesses the wrong location.
     stale: list[str] = []
     if pointer:
         if partner.instr_type == "L":
             stale = [f"SREG x{shared}, 0(x{params.rs1}) # put the pointer in the load's data slot"]
         else:
             stale = [f"mv x{params.rs1}, x{shared} # producer copies the pointer"]
-        stale.append(f"xori x{shared}, x{shared}, 8 # stale pointer")
+        if operand == "rs1":
+            stale.append(f"xori x{shared}, x{shared}, 8 # stale pointer")
+        else:
+            stale.append(f"neg x{shared}, x{shared} # stale stride")
 
-    p_block = Block(
-        *(
-            _gate(lines, resolved, n, test_data)
-            for lines, n in ((partner_block.setup, data_count), (partner_block.test, 0), (partner_block.check, 0))
-        )
-    )
-    setups = [*iut_block.setup, *p_block.setup] if partner_last else [*p_block.setup, *iut_block.setup]
-    tc.code.extend([*setups, *_gate(stale, resolved, 0, test_data)])
+    setups = [*iut_block.setup, *partner_block.setup] if partner_last else [*partner_block.setup, *iut_block.setup]
+    body = [*setups, *stale]
 
     # A control transfer that runs first lands on the second instruction.
     if case.iut_first:
-        first_test, second_block = iut_block.test, p_block
+        first_test, second_block = iut_block.test, partner_block
         target, first_rest = _split_at_target(iut_block.check, "1:")
     else:
-        first_test, second_block = p_block.test, iut_block
-        target, first_rest = (
-            _gate(part, resolved, 0, test_data) for part in _split_at_target(partner_block.check, _PARTNER_TARGET)
-        )
-    restore = [f"LA(x{shared}, scratch) # restore the shared base address"] if memory else []
-    tc.code.extend([label, *first_test, *target, *["nop # delay"] * delay, *second_block.test])
-    tc.code.extend([*second_block.check, *restore, *first_rest])
+        first_test, second_block = partner_block.test, iut_block
+        target, first_rest = _split_at_target(partner_block.check, _PARTNER_TARGET)
+    base = iut.rs1val_pointer if vector_iut else "scratch"
+    restore = [f"LA(x{shared}, {base}) # restore the shared base address"] if memory else []
+    if vector_iut and first_rest:
+        # The second check may change vtype (mask-producing checks use e8, m8); both instructions ran at the IUT's.
+        restore.append(f"{load_test_vtype(iut, '')} # restore the vtype for the first instruction's check")
+    body += [label, *first_test, *target, *["nop # delay"] * delay, *second_block.test]
+    body += [*second_block.check, *restore, *first_rest]
+
+    # The testcase runs only when the partner's extensions are implemented and the vector exclusions hold; otherwise
+    # the data pointer skips its test data, so later testcases stay aligned.
+    config = test_data.config
+    suite_exts = {config.testsuite, *config.extra_extensions}
+    partner_gated = not set(resolved.exts) <= suite_exts  # the test already requires the partner's extensions
+    conditions = [c for c in (resolved.gate if partner_gated else None, *exclusions) if c]
+    gate = " && ".join(f"({c})" if "||" in c and len(conditions) > 1 else c for c in conditions) or None
+    data_reg = test_data.int_regs.data_reg
+    skip = (
+        [f"addi x{data_reg}, x{data_reg}, {len(tc.data_values)}*SIG_STRIDE # skip test data"]
+        if tc.data_values
+        else None
+    )
+    tc.code.extend(gated(arch_block(body, *resolved.exts) if partner_gated else body, gate, skip))
 
     chunk = test_data.end_test_chunk()
     test_data.int_regs.return_registers(sorted({*iut.used_int_regs, *params.used_int_regs}))
     test_data.float_regs.return_registers(sorted({*iut.used_float_regs, *params.used_float_regs}))
-    test_data.vec_regs.deallocate_operands()
+    test_data.vec_regs.reg_list, test_data.vec_regs.allocation_map, test_data.vec_regs.operand_map = (
+        vec_regs.reg_list,
+        vec_regs.allocation_map,
+        vec_regs.operand_map,
+    )
     return chunk
 
 
 @add_coverpoint_generator("cp_hazard")
 def make_cp_hazard(instr_name: str, instr_type: str, coverpoint: str, test_data: TestData) -> list[TestChunk]:
-    """Generate RAW, WAR and WAW hazard tests for one IUT operand at delay 0 and a random delay of 1-3."""
+    """Generate RAW, WAR and WAW hazard tests for one IUT operand at delay 0 and a random delay of 1-3,
+    at each SEW of a vector IUT."""
+    sews, coverpoint = extract_coverpoint_sews(coverpoint)
     operand = coverpoint.removeprefix("cp_hazard_").split("_")[0]  # cp_hazard_mem_<load|store|amo> -> mem
     if operand not in OPERANDS:
         raise ValueError(f"Unknown hazard operand {operand!r} in {coverpoint} for {instr_name}")
     return [
-        _hazard_testcase(instr_name, instr_type, operand, coverpoint, case, delay, test_data)
-        for case in _cases(operand, instr_type, test_data)
+        _hazard_testcase(instr_name, instr_type, operand, sew, coverpoint, case, delay, test_data)
+        for sew in sews or [None]
+        for case in _cases(operand, instr_type, sew, test_data)
         for delay in (0, randint(1, 3))
     ]

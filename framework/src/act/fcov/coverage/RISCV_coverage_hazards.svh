@@ -42,11 +42,6 @@ function bit hz_prev_reads_x(ins_t ins, string r);
                                 (ins.prev.has_rs3 && ins.prev.rs3 == r));
 endfunction
 
-// {prev writes, prev reads} for a destination register
-function bit [1:0] hz_dest_x(ins_t ins, string r);
-  return {hz_prev_writes_x(ins, r), hz_prev_reads_x(ins, r)};
-endfunction
-
 function bit hz_prev_writes_f(ins_t ins, string r);
   int idx = get_fpr_num(r);
   return idx >= 0 && ins.prev.f_wb[idx];
@@ -58,9 +53,15 @@ function bit hz_prev_reads_f(ins_t ins, string r);
          (ins.prev.has_fs3 && ins.prev.fs3 == r);
 endfunction
 
-// {prev writes, prev reads} for a destination FP register
-function bit [1:0] hz_dest_f(ins_t ins, string r);
-  return {hz_prev_writes_f(ins, r), hz_prev_reads_f(ins, r)};
+function bit hz_prev_writes_v(ins_t ins, string r);
+  int idx = get_vr_num(r);
+  return idx >= 0 && ins.prev.v_wb[idx];
+endfunction
+
+function bit hz_prev_reads_v(ins_t ins, string r);
+  return (ins.prev.has_vs1 && ins.prev.vs1 == r) ||
+         (ins.prev.has_vs2 && ins.prev.vs2 == r) ||
+         (ins.prev.has_vs3 && ins.prev.vs3 == r);
 endfunction
 
 // The previous instruction changed a field of a CSR (traceDataQ holds the state after each retired instruction)
@@ -75,11 +76,6 @@ function bit hz_prev_reads_csr(ins_t ins, bit [11:0] a, bit [11:0] b);
          (ins.prev.insn[31:20] == a || ins.prev.insn[31:20] == b);
 endfunction
 
-// {prev writes, prev reads} of fflags
-function bit [1:0] hz_fflags(ins_t ins);
-  return {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)};
-endfunction
-
 // {prev writes, prev reads} of the memory the current instruction accesses: the same doubleword,
 // or the same 64-byte block for a previous cbo.zero
 function bit [1:0] hz_mem(ins_t ins);
@@ -87,9 +83,4 @@ function bit [1:0] hz_mem(ins_t ins);
   bit same = (ins.prev.eff_addr >> granule) == (ins.current.eff_addr >> granule);
   return {same && ins.prev.inst_category inside {INST_CAT_STORE, INST_CAT_AMO, INST_CAT_ZERO},
           same && ins.prev.inst_category inside {INST_CAT_LOAD, INST_CAT_AMO}};
-endfunction
-
-// The previous instruction transferred control to the current one
-function bit hz_prev_redirect(ins_t ins);
-  return ins.prev.pc_rdata + ((ins.prev.insn[1:0] == 2'b11) ? 4 : 2) != ins.current.pc_rdata;
 endfunction

@@ -96,7 +96,7 @@ covergroup Zfa_fleq_s_cg with function sample(ins_t ins);
         bins negrandom        = {32'h813d9ab0};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -112,7 +112,7 @@ covergroup Zfa_fleq_s_cg with function sample(ins_t ins);
         bins raw = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -139,7 +139,7 @@ covergroup Zfa_fli_s_cg with function sample(ins_t ins);
         // FD register assignment
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -235,7 +235,7 @@ covergroup Zfa_fltq_s_cg with function sample(ins_t ins);
         bins negrandom        = {32'h813d9ab0};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -251,7 +251,7 @@ covergroup Zfa_fltq_s_cg with function sample(ins_t ins);
         bins raw = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -363,13 +363,13 @@ covergroup Zfa_fmaxm_s_cg with function sample(ins_t ins);
         bins negrandom        = {32'h813d9ab0};
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -487,13 +487,13 @@ covergroup Zfa_fminm_s_cg with function sample(ins_t ins);
         bins negrandom        = {32'h813d9ab0};
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -586,13 +586,13 @@ covergroup Zfa_fround_s_cg with function sample(ins_t ins);
         bins negrandom        = {32'h813d9ab0};
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -683,13 +683,13 @@ covergroup Zfa_froundnx_s_cg with function sample(ins_t ins);
         bins negrandom        = {32'h813d9ab0};
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -760,7 +760,7 @@ covergroup ZfaD_fcvtmod_w_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -771,7 +771,7 @@ covergroup ZfaD_fcvtmod_w_d_cg with function sample(ins_t ins);
         bins raw = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -867,7 +867,7 @@ covergroup ZfaD_fleq_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -883,7 +883,7 @@ covergroup ZfaD_fleq_d_cg with function sample(ins_t ins);
         bins raw = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -998,7 +998,7 @@ covergroup ZfaD_fli_d_cg with function sample(ins_t ins);
         // FD register assignment
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -1103,7 +1103,7 @@ covergroup ZfaD_fltq_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -1119,7 +1119,7 @@ covergroup ZfaD_fltq_d_cg with function sample(ins_t ins);
         bins raw = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -1319,13 +1319,13 @@ covergroup ZfaD_fmaxm_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -1536,13 +1536,13 @@ covergroup ZfaD_fminm_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -1728,13 +1728,13 @@ covergroup ZfaD_fround_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -1876,13 +1876,13 @@ covergroup ZfaD_froundnx_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -1998,7 +1998,7 @@ covergroup ZfaD_fmvh_x_d_cg with function sample(ins_t ins);
         bins raw = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -2021,7 +2021,7 @@ covergroup ZfaD_fmvp_d_x_cg with function sample(ins_t ins);
         // FD register assignment
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -2264,7 +2264,7 @@ covergroup ZfaZfh_fleq_h_cg with function sample(ins_t ins);
         bins negrandom        = {16'hC93A};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -2280,7 +2280,7 @@ covergroup ZfaZfh_fleq_h_cg with function sample(ins_t ins);
         bins raw = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -2312,7 +2312,7 @@ covergroup ZfaZfh_fli_h_cg with function sample(ins_t ins);
         // FD register assignment
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -2466,7 +2466,7 @@ covergroup ZfaZfh_fltq_h_cg with function sample(ins_t ins);
         bins negrandom        = {16'hC93A};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -2482,7 +2482,7 @@ covergroup ZfaZfh_fltq_h_cg with function sample(ins_t ins);
         bins raw = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -2657,13 +2657,13 @@ covergroup ZfaZfh_fmaxm_h_cg with function sample(ins_t ins);
         bins negrandom        = {16'hC93A};
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -2844,13 +2844,13 @@ covergroup ZfaZfh_fminm_h_cg with function sample(ins_t ins);
         bins negrandom        = {16'hC93A};
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -2977,13 +2977,13 @@ covergroup ZfaZfh_fround_h_cg with function sample(ins_t ins);
         bins negrandom        = {16'hC93A};
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -3108,13 +3108,13 @@ covergroup ZfaZfh_froundnx_h_cg with function sample(ins_t ins);
         bins negrandom        = {16'hC93A};
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
     }
 
-    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_fflags : coverpoint {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)}  iff (ins.trap == 0 )  {
         // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
         bins raw_waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -3497,7 +3497,7 @@ covergroup ZfaZvfh_fli_h_cg with function sample(ins_t ins);
         // FD register assignment
     }
 
-    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+    cp_hazard_fd : coverpoint {hz_prev_writes_f(ins, ins.current.fd), hz_prev_reads_f(ins, ins.current.fd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};

@@ -23,7 +23,7 @@ covergroup Zknh_sha256sig0_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -91,7 +91,7 @@ covergroup Zknh_sha256sig1_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -159,7 +159,7 @@ covergroup Zknh_sha256sum0_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -227,7 +227,7 @@ covergroup Zknh_sha256sum1_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -308,7 +308,7 @@ covergroup Zknh_sha512sig0h_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -437,7 +437,7 @@ covergroup Zknh_sha512sig0l_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -566,7 +566,7 @@ covergroup Zknh_sha512sig1h_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -695,7 +695,7 @@ covergroup Zknh_sha512sig1l_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -824,7 +824,7 @@ covergroup Zknh_sha512sum0r_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -953,7 +953,7 @@ covergroup Zknh_sha512sum1r_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -1072,7 +1072,7 @@ covergroup Zknh_sha512sig0_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -1140,7 +1140,7 @@ covergroup Zknh_sha512sig1_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -1208,7 +1208,7 @@ covergroup Zknh_sha512sum0_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -1276,7 +1276,7 @@ covergroup Zknh_sha512sum1_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};

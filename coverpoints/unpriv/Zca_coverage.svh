@@ -227,7 +227,7 @@ covergroup Zca_c_addi4spn_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -624,7 +624,7 @@ covergroup Zca_c_jalr_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_pc : coverpoint hz_prev_redirect(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_pc : coverpoint (ins.prev.pc_rdata + ((ins.prev.insn[1:0] == 2'b11) ? 4 : 2) != ins.current.pc_rdata)  iff (ins.trap == 0 )  {
         // The previous instruction (a taken jump or branch) transferred control to this one
         bins redirect = {1};
     }
@@ -655,7 +655,7 @@ covergroup Zca_c_jr_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_pc : coverpoint hz_prev_redirect(ins)  iff (ins.trap == 0 )  {
+    cp_hazard_pc : coverpoint (ins.prev.pc_rdata + ((ins.prev.insn[1:0] == 2'b11) ? 4 : 2) != ins.current.pc_rdata)  iff (ins.trap == 0 )  {
         // The previous instruction (a taken jump or branch) transferred control to this one
         bins redirect = {1};
     }
@@ -766,7 +766,7 @@ covergroup Zca_c_lw_cg with function sample(ins_t ins);
         bins raw = {2'b10, 2'b11};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -807,7 +807,7 @@ covergroup Zca_c_lwsp_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -1858,7 +1858,7 @@ covergroup Zca_c_ld_cg with function sample(ins_t ins);
         bins raw = {2'b10, 2'b11};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
@@ -1899,7 +1899,7 @@ covergroup Zca_c_ldsp_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};

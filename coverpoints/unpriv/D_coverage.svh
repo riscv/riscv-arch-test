@@ -125,6 +125,33 @@ covergroup D_fadd_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
     cr_fs1_fs2_edges_frm_D : cross cp_fs1_edges_D,cp_fs2_edges_D,cp_frm_3  iff (ins.trap == 0 )  {
         // Cross coverage FS1 (double precision), FS2 (double precision), rounding mode
     }
@@ -279,6 +306,17 @@ covergroup D_fclass_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -431,6 +469,23 @@ covergroup D_fcvt_d_s_cg with function sample(ins_t ins);
         bins negrandom        = {32'h813d9ab0};
     }
 
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
 endgroup
 // ---------------------
 covergroup D_fcvt_d_w_cg with function sample(ins_t ins);
@@ -442,6 +497,17 @@ covergroup D_fcvt_d_w_cg with function sample(ins_t ins);
 
     cp_fd : coverpoint ins.get_fpr_reg(ins.current.fd)  iff (ins.trap == 0 )  {
         // FD register assignment
+    }
+
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
     }
 
     cp_rs1 : coverpoint ins.get_gpr_reg(ins.current.rs1)  iff (ins.trap == 0 )  {
@@ -495,6 +561,17 @@ covergroup D_fcvt_d_wu_cg with function sample(ins_t ins);
 
     cp_fd : coverpoint ins.get_fpr_reg(ins.current.fd)  iff (ins.trap == 0 )  {
         // FD register assignment
+    }
+
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
     }
 
     cp_rs1 : coverpoint ins.get_gpr_reg(ins.current.rs1)  iff (ins.trap == 0 )  {
@@ -625,6 +702,28 @@ covergroup D_fcvt_s_d_cg with function sample(ins_t ins);
         // Cross coverage FS1 (double precision), FRM
     }
 
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
 endgroup
 // ---------------------
 covergroup D_fcvt_s_w_cg with function sample(ins_t ins);
@@ -712,6 +811,28 @@ covergroup D_fcvt_w_d_cg with function sample(ins_t ins);
 
     cr_fs1_edges_frm_D : cross cp_fs1_edges_D,cp_frm_2  iff (ins.trap == 0 )  {
         // Cross coverage FS1 (double precision), FRM
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -833,6 +954,28 @@ covergroup D_fcvt_wu_d_cg with function sample(ins_t ins);
 
     cr_fs1_edges_frm_D : cross cp_fs1_edges_D,cp_frm_2  iff (ins.trap == 0 )  {
         // Cross coverage FS1 (double precision), FRM
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -1008,6 +1151,33 @@ covergroup D_fdiv_d_cg with function sample(ins_t ins);
         bins negSNaN          = {[64'hFFF0000000000001:64'hFFF7FFFFFFFFFFFF]};
         bins posrandom        = {64'h5A392534A57711AD};
         bins negrandom        = {64'hA6E895993737426C};
+    }
+
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
     }
 
     cr_fs1_fs2_edges_frm_D : cross cp_fs1_edges_D,cp_fs2_edges_D,cp_frm_3  iff (ins.trap == 0 )  {
@@ -1193,6 +1363,28 @@ covergroup D_feq_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
+    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -1300,6 +1492,22 @@ covergroup D_fld_cg with function sample(ins_t ins);
 
     cp_fd : coverpoint ins.get_fpr_reg(ins.current.fd)  iff (ins.trap == 0 )  {
         // FD register assignment
+    }
+
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_mem_load : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote the memory this load reads
+        bins raw = {2'b10, 2'b11};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
     }
 
     cp_imm_edges : coverpoint signed'(ins.current.imm)  iff (ins.trap == 0 )  {
@@ -1444,6 +1652,28 @@ covergroup D_fle_d_cg with function sample(ins_t ins);
         bins negSNaN          = {[64'hFFF0000000000001:64'hFFF7FFFFFFFFFFFF]};
         bins posrandom        = {64'h5A392534A57711AD};
         bins negrandom        = {64'hA6E895993737426C};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
+    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -1628,6 +1858,28 @@ covergroup D_flt_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
+    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -1731,6 +1983,11 @@ covergroup D_flw_cg with function sample(ins_t ins);
     cp_NaNBox_D_S : coverpoint unsigned'(ins.current.fd_val[63:32])  iff (ins.trap == 0 )  {
         // NaNBoxing (float result in a double register)
         bins NaNBox = {32'hffffffff};
+    }
+
+    cp_hazard_mem_load : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote the memory this load reads
+        bins raw = {2'b10, 2'b11};
     }
 
 endgroup
@@ -1886,6 +2143,38 @@ covergroup D_fmadd_d_cg with function sample(ins_t ins);
         bins negSNaN          = {[64'hFFF0000000000001:64'hFFF7FFFFFFFFFFFF]};
         bins posrandom        = {64'h5A392534A57711AD};
         bins negrandom        = {64'hA6E895993737426C};
+    }
+
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
+    cp_hazard_fs3 : coverpoint hz_prev_writes_f(ins, ins.current.fs3)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs3
+        bins raw = {1};
     }
 
     cr_fs1_fs2_edges_frm4_D : cross cp_fs1_edges_D,cp_fs2_edges_D,cp_frm_4  iff (ins.trap == 0 )  {
@@ -2129,6 +2418,28 @@ covergroup D_fmax_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
     cr_fs1_fs2_edges_D : cross cp_fs1_edges_D,cp_fs2_edges_D  iff (ins.trap == 0 )  {
         // Cross coverage FS1, FS2 (double precision)
     }
@@ -2322,6 +2633,28 @@ covergroup D_fmin_d_cg with function sample(ins_t ins);
         bins negSNaN          = {[64'hFFF0000000000001:64'hFFF7FFFFFFFFFFFF]};
         bins posrandom        = {64'h5A392534A57711AD};
         bins negrandom        = {64'hA6E895993737426C};
+    }
+
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
     }
 
     cr_fs1_fs2_edges_D : cross cp_fs1_edges_D,cp_fs2_edges_D  iff (ins.trap == 0 )  {
@@ -2574,6 +2907,38 @@ covergroup D_fmsub_d_cg with function sample(ins_t ins);
         bins negSNaN          = {[64'hFFF0000000000001:64'hFFF7FFFFFFFFFFFF]};
         bins posrandom        = {64'h5A392534A57711AD};
         bins negrandom        = {64'hA6E895993737426C};
+    }
+
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
+    cp_hazard_fs3 : coverpoint hz_prev_writes_f(ins, ins.current.fs3)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs3
+        bins raw = {1};
     }
 
     cr_fs1_fs2_edges_frm4_D : cross cp_fs1_edges_D,cp_fs2_edges_D,cp_frm_4  iff (ins.trap == 0 )  {
@@ -2834,6 +3199,33 @@ covergroup D_fmul_d_cg with function sample(ins_t ins);
         bins negSNaN          = {[64'hFFF0000000000001:64'hFFF7FFFFFFFFFFFF]};
         bins posrandom        = {64'h5A392534A57711AD};
         bins negrandom        = {64'hA6E895993737426C};
+    }
+
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
     }
 
     cr_fs1_fs2_edges_frm_D : cross cp_fs1_edges_D,cp_fs2_edges_D,cp_frm_3  iff (ins.trap == 0 )  {
@@ -3143,6 +3535,38 @@ covergroup D_fnmadd_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
+    cp_hazard_fs3 : coverpoint hz_prev_writes_f(ins, ins.current.fs3)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs3
+        bins raw = {1};
+    }
+
     cr_fs1_fs2_edges_frm4_D : cross cp_fs1_edges_D,cp_fs2_edges_D,cp_frm_4  iff (ins.trap == 0 )  {
         // Cross coverage FS1 (double precision), FS2 (double precision), rounding mode
     }
@@ -3441,6 +3865,38 @@ covergroup D_fnmsub_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
+    cp_hazard_fs3 : coverpoint hz_prev_writes_f(ins, ins.current.fs3)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs3
+        bins raw = {1};
+    }
+
     cr_fs1_fs2_edges_frm4_D : cross cp_fs1_edges_D,cp_fs2_edges_D,cp_frm_4  iff (ins.trap == 0 )  {
         // Cross coverage FS1 (double precision), FS2 (double precision), rounding mode
     }
@@ -3627,6 +4083,22 @@ covergroup D_fsd_cg with function sample(ins_t ins);
         bins negrandom        = {32'h813d9ab0};
     }
 
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
+    cp_hazard_mem_store : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote the memory this store writes; WAR: it read that memory
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
+    }
+
     cp_imm_edges : coverpoint signed'(ins.current.imm)  iff (ins.trap == 0 )  {
         bins zero  = {0};
         bins p0    = {1};
@@ -3742,6 +4214,22 @@ covergroup D_fsgnj_d_cg with function sample(ins_t ins);
         bins negSNaN          = {[64'hFFF0000000000001:64'hFFF7FFFFFFFFFFFF]};
         bins posrandom        = {64'h5A392534A57711AD};
         bins negrandom        = {64'hA6E895993737426C};
+    }
+
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
     }
 
     cr_fs1_fs2_edges_D : cross cp_fs1_edges_D,cp_fs2_edges_D  iff (ins.trap == 0 )  {
@@ -3930,6 +4418,22 @@ covergroup D_fsgnjn_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
     cr_fs1_fs2_edges_D : cross cp_fs1_edges_D,cp_fs2_edges_D  iff (ins.trap == 0 )  {
         // Cross coverage FS1, FS2 (double precision)
     }
@@ -4116,6 +4620,22 @@ covergroup D_fsgnjx_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
     cr_fs1_fs2_edges_D : cross cp_fs1_edges_D,cp_fs2_edges_D  iff (ins.trap == 0 )  {
         // Cross coverage FS1, FS2 (double precision)
     }
@@ -4288,6 +4808,28 @@ covergroup D_fsqrt_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
 endgroup
 // ---------------------
 covergroup D_fsqrt_s_cg with function sample(ins_t ins);
@@ -4454,6 +4996,33 @@ covergroup D_fsub_d_cg with function sample(ins_t ins);
         bins negrandom        = {64'hA6E895993737426C};
     }
 
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
     cr_fs1_fs2_edges_frm_D : cross cp_fs1_edges_D,cp_fs2_edges_D,cp_frm_3  iff (ins.trap == 0 )  {
         // Cross coverage FS1 (double precision), FS2 (double precision), rounding mode
     }
@@ -4597,6 +5166,12 @@ covergroup D_fsw_cg with function sample(ins_t ins);
         ignore_bins nanboxed = {[64'hFFFFFFFF_00000000:64'hFFFFFFFF_FFFFFFFF]};
     }
 
+    cp_hazard_mem_store : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote the memory this store writes; WAR: it read that memory
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
 endgroup
 // ---------------------
 `ifdef UDB_MXLEN_32
@@ -4633,6 +5208,28 @@ covergroup D_fcvt_d_l_cg with function sample(ins_t ins);
 
     cp_fd : coverpoint ins.get_fpr_reg(ins.current.fd)  iff (ins.trap == 0 )  {
         // FD register assignment
+    }
+
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
     }
 
     cp_rs1 : coverpoint ins.get_gpr_reg(ins.current.rs1)  iff (ins.trap == 0 )  {
@@ -4708,6 +5305,28 @@ covergroup D_fcvt_d_lu_cg with function sample(ins_t ins);
 
     cp_fd : coverpoint ins.get_fpr_reg(ins.current.fd)  iff (ins.trap == 0 )  {
         // FD register assignment
+    }
+
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
     }
 
     cp_rs1 : coverpoint ins.get_gpr_reg(ins.current.rs1)  iff (ins.trap == 0 )  {
@@ -4819,6 +5438,28 @@ covergroup D_fcvt_l_d_cg with function sample(ins_t ins);
 
     cr_fs1_edges_frm_D : cross cp_fs1_edges_D,cp_frm_2  iff (ins.trap == 0 )  {
         // Cross coverage FS1 (double precision), FRM
+    }
+
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -4942,6 +5583,28 @@ covergroup D_fcvt_lu_d_cg with function sample(ins_t ins);
         // Cross coverage FS1 (double precision), FRM
     }
 
+    cp_hazard_fflags : coverpoint hz_fflags(ins)  iff (ins.trap == 0 )  {
+        // RAW and WAW: the previous instruction changed the accumulated flags; WAR: it read fflags or fcsr
+        bins raw_waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_frm : coverpoint hz_prev_changed(ins, CSR_FCSR, "frm")  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction changed the dynamic rounding mode
+        bins raw = {1};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -5021,6 +5684,17 @@ covergroup D_fmv_d_x_cg with function sample(ins_t ins);
 
     cp_fd : coverpoint ins.get_fpr_reg(ins.current.fd)  iff (ins.trap == 0 )  {
         // FD register assignment
+    }
+
+    cp_hazard_fd : coverpoint hz_dest_f(ins, ins.current.fd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote fd; WAR: the previous instruction read fd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
     }
 
     cp_rs1 : coverpoint ins.get_gpr_reg(ins.current.rs1)  iff (ins.trap == 0 )  {
@@ -5104,6 +5778,17 @@ covergroup D_fmv_x_d_cg with function sample(ins_t ins);
         bins negSNaN          = {[64'hFFF0000000000001:64'hFFF7FFFFFFFFFFFF]};
         bins posrandom        = {64'h5A392534A57711AD};
         bins negrandom        = {64'hA6E895993737426C};
+    }
+
+    cp_hazard_fs1 : coverpoint hz_prev_writes_f(ins, ins.current.fs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote fs1
+        bins raw = {1};
+    }
+
+    cp_hazard_rd : coverpoint hz_dest_x(ins, ins.current.rd)  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {

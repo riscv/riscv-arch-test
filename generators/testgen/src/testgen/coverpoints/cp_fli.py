@@ -29,6 +29,7 @@ def make_fs1(instr_name: str, instr_type: str, coverpoint: str, test_data: TestD
         desc = f"{coverpoint} (val 'rs1' = {val})"
         tc = format_single_testcase(instr_name, instr_type, test_data, params, desc, f"b{val}", coverpoint)
         test_chunks.append(tc)
+        params.rs1 = None  # rs1 is the immediate index here, not a register taken from the pool
         return_testcase_registers(test_data, params)
 
     return test_chunks

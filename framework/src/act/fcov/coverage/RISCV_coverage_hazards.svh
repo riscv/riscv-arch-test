@@ -47,6 +47,39 @@ function bit [1:0] hz_dest_x(ins_t ins, string r);
   return {hz_prev_writes_x(ins, r), hz_prev_reads_x(ins, r)};
 endfunction
 
+function bit hz_prev_writes_f(ins_t ins, string r);
+  int idx = get_fpr_num(r);
+  return idx >= 0 && ins.prev.f_wb[idx];
+endfunction
+
+function bit hz_prev_reads_f(ins_t ins, string r);
+  return (ins.prev.has_fs1 && ins.prev.fs1 == r) ||
+         (ins.prev.has_fs2 && ins.prev.fs2 == r) ||
+         (ins.prev.has_fs3 && ins.prev.fs3 == r);
+endfunction
+
+// {prev writes, prev reads} for a destination FP register
+function bit [1:0] hz_dest_f(ins_t ins, string r);
+  return {hz_prev_writes_f(ins, r), hz_prev_reads_f(ins, r)};
+endfunction
+
+// The previous instruction changed a field of a CSR (traceDataQ holds the state after each retired instruction)
+function bit hz_prev_changed(ins_t ins, bit [11:0] addr, string field);
+  return get_csr_field(ins.hart, ins.issue, `SAMPLE_PREV + 1, addr, field) !=
+         get_csr_field(ins.hart, ins.issue, `SAMPLE_PREV, addr, field);
+endfunction
+
+// The previous instruction is a CSR instruction that reads (rd != x0) CSR a or its alias b
+function bit hz_prev_reads_csr(ins_t ins, bit [11:0] a, bit [11:0] b);
+  return ins.prev.insn[6:0] == 7'b1110011 && ins.prev.insn[14:12] != 3'b000 && ins.prev.insn[11:7] != 0 &&
+         (ins.prev.insn[31:20] == a || ins.prev.insn[31:20] == b);
+endfunction
+
+// {prev writes, prev reads} of fflags
+function bit [1:0] hz_fflags(ins_t ins);
+  return {hz_prev_changed(ins, CSR_FCSR, "fflags"), hz_prev_reads_csr(ins, CSR_FFLAGS, CSR_FCSR)};
+endfunction
+
 // {prev writes, prev reads} of the memory the current instruction accesses: the same doubleword,
 // or the same 64-byte block for a previous cbo.zero
 function bit [1:0] hz_mem(ins_t ins);

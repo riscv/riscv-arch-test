@@ -32,18 +32,20 @@ RVTEST_BEGIN
   .option push
   .option arch, +f
   LI(x30, 2) # new frm value
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f31) # load fs1: f31 = 0xe4f7
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f5) # load fs2: f5 = 0x4818
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f25) # load fs1: f25 = 0x7a48
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f27) # load fs2: f27 = 0x4818
   fsflagsi 0b00000 # clear all fflags
   fsrmi 3
+  .p2align 4
+  nop # alignment
 Zfh_fadd_h_cg_cp_hazard_frm_raw_csr_d3:
   csrw frm, x30
   addi x17, x0, 1 # delay: independent of both instructions
   addi x17, x0, 2 # delay: independent of both instructions
   addi x17, x0, 3 # delay: independent of both instructions
-  fadd.h f26, f31, f5, dyn # perform operation
-  # Check if f26 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x2, x5, x4, f4, f26, Zfh_fadd_h_cg_cp_hazard_frm_raw_csr_d3, Zfh_fadd_h_cg_cp_hazard_frm_raw_csr_d3_str)
+  fadd.h f21, f25, f27, dyn # perform operation
+  # Check if f21 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x2, x5, x4, f4, f21, Zfh_fadd_h_cg_cp_hazard_frm_raw_csr_d3, Zfh_fadd_h_cg_cp_hazard_frm_raw_csr_d3_str)
   fsrmi 0x0
   .option pop
 #else
@@ -54,16 +56,18 @@ Zfh_fadd_h_cg_cp_hazard_frm_raw_csr_d3:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x7, 2) # new frm value
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f17) # load fs1: f17 = 0x4314
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f29) # load fs2: f29 = 0x35f4
+  LI(x20, 3) # new frm value
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f12) # load fs1: f12 = 0x5eb7
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f9) # load fs2: f9 = 0xdafa
   fsflagsi 0b00000 # clear all fflags
-  fsrmi 3
+  fsrmi 2
+  .p2align 4
+  nop # alignment
 Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d0:
-  fadd.h f11, f17, f29, dyn # perform operation
-  csrw frm, x7
-  # Check if f11 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x2, x5, x4, f4, f11, Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d0, Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d0_str)
+  fadd.h f16, f12, f9, dyn # perform operation
+  csrw frm, x20
+  # Check if f16 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x2, x5, x4, f4, f16, Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d0, Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d0_str)
   fsrmi 0x0
   .option pop
 #else
@@ -74,15 +78,16 @@ Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x7, 3) # new frm value
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f8) # load fs1: f8 = 0xa54c
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f6) # load fs2: f6 = 0x2043
+  LI(x26, 3) # new frm value
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f6) # load fs1: f6 = 0x782a
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f18) # load fs2: f18 = 0x31bb
   fsflagsi 0b00000 # clear all fflags
   fsrmi 2
+  .p2align 4
 Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d1:
-  fadd.h f20, f8, f6, dyn # perform operation
-  addi x17, x0, 1 # delay: independent of both instructions
-  csrw frm, x7
+  fadd.h f20, f6, f18, dyn # perform operation
+  addi x29, x0, 1 # delay: independent of both instructions
+  csrw frm, x26
   # Check if f20 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x2, x5, x4, f4, f20, Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d1, Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d1_str)
   fsrmi 0x0
@@ -98,12 +103,12 @@ RVTEST_CODE_END
 RVTEST_DATA_BEGIN
 
 // Test data
-.word 0x42cae4f7
+.word 0xc8637a48
 .word 0x03be4818
-.word 0xdad44314
-.word 0x1cc135f4
-.word 0x31eaa54c
-.word 0xbc012043
+.word 0x3e735eb7
+.word 0x399bdafa
+.word 0x01bf782a
+.word 0x35e531bb
 
 // Testcase strings
 Zfh_fadd_h_cg_cp_hazard_frm_raw_csr_d3_str: .string "\"test: 5001; cg: Zfh_fadd.h_cg; cp: cp_hazard_frm; bin: raw_csr_d3\""

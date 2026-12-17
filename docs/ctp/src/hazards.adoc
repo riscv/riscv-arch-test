@@ -21,8 +21,8 @@ Besides register operands, the tests cover memory, the PC, and implicit state th
 [%autowidth]
 |===
 |Operand|IUTs|IUT reads|IUT writes
-|rs1, rs2|instructions that read them|yes|
-|rd|instructions that write it|  |yes
+|rs1, rs2|instructions that read them, including sp in the sp-relative compressed forms|yes|
+|rd|instructions that write it, including ra in `c.jalr`|  |yes
 |fs1, fs2, fs3|instructions that read them|yes|
 |fd|instructions that write it|  |yes
 |vs1, vs2, vs3|vector instructions that read them|yes|
@@ -137,8 +137,8 @@ Random values often give the same result whether or not the hazard is handled. T
 
 ==== Valid Addresses
 
-Pointer operands are the base (rs1) of loads, stores, AMOs, `cbo.*`, `jalr`, `c.jr` and `c.jalr`, and the stride
-(rs2) of strided vector accesses.
+Pointer operands are the base (rs1) of loads, stores, AMOs, `cbo.*`, `jalr`, `c.jr` and `c.jalr`, the sp base of
+`c.lwsp` and the other sp-relative loads and stores, and the stride (rs2) of strided vector accesses.
 A pointer must be legal when the instruction runs, and a RAW hazard must still change it:
 
 * After all setup, the pointer is copied to a second register `s` and the IUT's register is made stale: `xori r, r, 8`
@@ -179,6 +179,8 @@ For each operand of each IUT (and each SEW of a vector IUT):
 * A scalar load or AMO memory operand gets one more RAW case: a store or AMO whose base and data come from a `divu`
   by 1 just before it, while the IUT's base is ready early, so the IUT's address is known first.
 * A register pair (the `amocas.{d|q}` rd and rs2) gets every case twice, once sharing each register of the pair.
+* The base of a jump gets one more RAW case with ra as the base, as in a return, so that return-address prediction
+  meets a just-written ra.
   The WAR and WAW fflags partners are CSR writes, because flags from two FP instructions accrue in either order.
 * The frm WAR partner writes frm, not fcsr: an fcsr write after the IUT would also clear the flags that the IUT's
   check reads.
@@ -191,7 +193,8 @@ A testcase is laid out as follows:
   scalar partner.
 . For pointer hazards, the pointer copy and the stale value; for a `beq` consumer, the copy of the stale value; for a
   vxsat RAW case, `csrwi vxsat, 1`; for the slow-store case, the `divu` instructions.
-. The first instruction, the delay, and the second instruction.
+. The first instruction, the delay, and the second instruction, starting at a random word of a 16-byte block, so that
+  the pair shares a fetch block in some tests and straddles one in others.
   When the first instruction is a taken jump or branch, the second instruction is its target.
   A partner branch that runs first is always taken.
 . The check of the second instruction, then the check of the first.
@@ -228,13 +231,14 @@ They do not depend on which partner was chosen, only on whether the previous ins
 |===
 
 The register and CSR bins use the trace's change flags, which is why partners always write a new value.
-The slow-store case and the second register of a pair share their operand's bins.
+The slow-store case, the second register of a pair and the return case share their operand's bins.
 
 ==== Exclusions
 
 * Instructions without operands (`nop`, `fence`, `ecall`, `ebreak`), the hints `prefetch.*` and `ntl.*`, Zicsr
   instructions, and `sc.*` (its result depends on the reservation).
-* `c.j` and `c.jal` have no pc hazard; compressed instructions with rd = rs1 have source hazards only.
+* `c.j` and `c.jal` have no pc hazard, and `c.jal` (RV32) has no ra hazard: neither has an instruction formatter.
+  Compressed instructions with rd = rs1 have source hazards only.
 * `vset{i}vl{i}` as IUTs, the vl written by fault-only-first loads, and partial overlaps of register groups
   (LMUL > 1 and the second register of a widened group).
 * The vd of `vmv8r.v` and the memory of `vs8r.v`: the instruction's groups, a partner's and the check's need more

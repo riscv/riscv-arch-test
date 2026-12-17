@@ -97,6 +97,11 @@ covergroup Zcd_c_fldsp_cg with function sample(ins_t ins);
         bins war = {2'b01, 2'b11};
     }
 
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
+    }
+
     cp_imm_mul_8sp : coverpoint ins.current.imm iff (ins.trap == 0) {
         // Immediate Multiples of 8
         bins offset[] = {[0:504]} with (item % 8 == 0);
@@ -185,6 +190,11 @@ covergroup Zcd_c_fsdsp_cg with function sample(ins_t ins);
 
     cp_hazard_fs2 : coverpoint hz_prev_writes_f(ins, ins.current.fs2)  iff (ins.trap == 0 )  {
         // RAW: the previous instruction wrote fs2
+        bins raw = {1};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
         bins raw = {1};
     }
 

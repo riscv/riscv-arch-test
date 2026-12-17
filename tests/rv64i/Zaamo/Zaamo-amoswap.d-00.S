@@ -3411,6 +3411,9 @@ Zaamo_amoswap_d_cg_cp_custom_aqrl_aqrl:
   SREG x7, 0(x19) # store value into memory at address in rs1
   mv x22, x19 # producer copies the pointer
   xori x19, x19, 8 # stale pointer
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d0:
   addi x19, x22, 0 # perform operation
   amoswap.d x9, x21, (x19) # perform operation
@@ -3423,189 +3426,212 @@ Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d0:
   RVTEST_SIGUPD(x6, x5, x4, x19, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d0_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT amoswap.d rs1, delay 3
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs1: x28 = 0xf80e1bff92980b3e
-  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load value in memory: x14 = 0x70a4e0a44dbfe9e4
-  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0x85e9d746294c1157
-  LA(x21, scratch) # load base address into rs1
-  SREG x14, 0(x21) # store value into memory at address in rs1
-  mv x28, x21 # producer copies the pointer
-  xori x21, x21, 8 # stale pointer
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs1: x14 = 0x6222e2c3cdc1bf2f
+  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load value in memory: x3 = 0x6f0ecab7759ae5cd
+  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load rs2: x23 = 0xbc2ecec3f098552b
+  LA(x8, scratch) # load base address into rs1
+  SREG x3, 0(x8) # store value into memory at address in rs1
+  mv x14, x8 # producer copies the pointer
+  xori x8, x8, 8 # stale pointer
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d3:
-  addi x21, x28, 0 # perform operation
-  addi x9, x0, 1 # delay: independent of both instructions
-  addi x9, x0, 2 # delay: independent of both instructions
-  addi x9, x0, 3 # delay: independent of both instructions
-  amoswap.d x8, x15, (x21) # perform operation
+  addi x8, x14, 0 # perform operation
+  addi x29, x0, 1 # delay: independent of both instructions
+  addi x29, x0, 2 # delay: independent of both instructions
+  addi x29, x0, 3 # delay: independent of both instructions
+  amoswap.d x20, x23, (x8) # perform operation
+  # Check if x20 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x20, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d3_str)
+  LREG x8, 0(x8) # Load the updated value from memory
   # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d3_str)
-  LREG x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d3_str)
-  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d3_str)
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d3_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT amoswap.d rs1, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load rs1: x12 = 0x00d94fc2011a3a18
+  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs1: x11 = 0x00d94fc2011a3a18
   RVTEST_TESTDATA_LOAD_INT(x10, x0) # load rs2: x0 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x10, x19) # load value in memory: x19 = 0x4ae53af77d7ad493
   RVTEST_TESTDATA_LOAD_INT(x10, x21) # load rs2: x21 = 0x5742d9aafd9264dc
-  LA(x31, scratch) # load base address into rs1
-  SREG x19, 0(x31) # store value into memory at address in rs1
-  mv x12, x31 # producer copies the pointer
-  xori x31, x31, 8 # stale pointer
+  LA(x30, scratch) # load base address into rs1
+  SREG x19, 0(x30) # store value into memory at address in rs1
+  mv x11, x30 # producer copies the pointer
+  xori x30, x30, 8 # stale pointer
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0:
-  sll x31, x12, x0 # perform operation
-  amoswap.d x11, x21, (x31) # perform operation
-  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x11, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0_str)
-  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0_str)
+  sll x30, x11, x0 # perform operation
+  amoswap.d x15, x21, (x30) # perform operation
+  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0_str)
+  LREG x30, 0(x30) # Load the updated value from memory
+  # Check if x30 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x30, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0_str)
+  # Check if x30 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x30, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0_str)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT amoswap.d rs1, delay 2
-  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs1: x31 = 0x2aa21d88dd43ed03
+# Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT amoswap.d rs1, delay 1
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs1: x18 = 0x4a00a130a0fc0acf
   RVTEST_TESTDATA_LOAD_INT(x10, x0) # load rs2: x0 = 0x0000000000000000
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load value in memory: x28 = 0xacc09a53a11b14b9
-  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load rs2: x22 = 0xa988a8d6e1a379ec
-  LA(x23, scratch) # load base address into rs1
-  SREG x28, 0(x23) # store value into memory at address in rs1
-  mv x31, x23 # producer copies the pointer
-  xori x23, x23, 8 # stale pointer
-Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d2:
-  sll x23, x31, x0 # perform operation
-  addi x12, x0, 1 # delay: independent of both instructions
-  addi x12, x0, 2 # delay: independent of both instructions
-  amoswap.d x17, x22, (x23) # perform operation
-  # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d2, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d2_str)
-  LREG x23, 0(x23) # Load the updated value from memory
-  # Check if x23 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x23, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d2, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d2_str)
-  # Check if x23 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x23, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d2, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d2_str)
+  RVTEST_TESTDATA_LOAD_INT(x10, x19) # load value in memory: x19 = 0x655e596076b1402e
+  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load rs2: x24 = 0xbda88521aaa21d88
+  LA(x28, scratch) # load base address into rs1
+  SREG x19, 0(x28) # store value into memory at address in rs1
+  mv x18, x28 # producer copies the pointer
+  xori x28, x28, 8 # stale pointer
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
+Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d1:
+  sll x28, x18, x0 # perform operation
+  addi x23, x0, 1 # delay: independent of both instructions
+  amoswap.d x22, x24, (x28) # perform operation
+  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x22, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d1, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d1_str)
+  LREG x28, 0(x28) # Load the updated value from memory
+  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d1, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d1_str)
+  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d1, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d1_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT amoswap.d rs1, delay 0
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs1: x17 = 0x0398be443ed33d30
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs1: x18 = 0x0398be443ed33d30
   RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs2: x20 = 0x0000000000000001
-  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load value in memory: x26 = 0xd31d0c4a3be24953
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs2: x28 = 0x015e8e0203db9418
-  LA(x18, scratch) # load base address into rs1
-  SREG x26, 0(x18) # store value into memory at address in rs1
-  mv x17, x18 # producer copies the pointer
-  xori x18, x18, 8 # stale pointer
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load value in memory: x28 = 0x8a6e2343f850c725
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0x015e8e0203db9418
+  LA(x21, scratch) # load base address into rs1
+  SREG x28, 0(x21) # store value into memory at address in rs1
+  mv x18, x21 # producer copies the pointer
+  xori x21, x21, 8 # stale pointer
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0:
-  mul x18, x17, x20 # perform operation
-  amoswap.d x30, x28, (x18) # perform operation
-  # Check if x30 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x30, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0_str)
-  LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0_str)
-  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0_str)
+  mul x21, x18, x20 # perform operation
+  amoswap.d x25, x14, (x21) # perform operation
+  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0_str)
+  LREG x21, 0(x21) # Load the updated value from memory
+  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0_str)
+  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
 #endif // defined(ZMMUL_SUPPORTED)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT amoswap.d rs1, delay 2
+# Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT amoswap.d rs1, delay 1
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load rs1: x26 = 0x4e3cfd0846d59e13
-  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs2: x7 = 0x0000000000000001
-  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load value in memory: x16 = 0x7a2c3f11c4808e00
-  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load rs2: x21 = 0xff7814beb984b0f9
-  LA(x29, scratch) # load base address into rs1
-  SREG x16, 0(x29) # store value into memory at address in rs1
-  mv x26, x29 # producer copies the pointer
-  xori x29, x29, 8 # stale pointer
-Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d2:
-  mul x29, x26, x7 # perform operation
-  addi x14, x0, 1 # delay: independent of both instructions
-  addi x14, x0, 2 # delay: independent of both instructions
-  amoswap.d x8, x21, (x29) # perform operation
-  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d2, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d2_str)
-  LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d2, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d2_str)
-  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d2, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d2_str)
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs1: x7 = 0x516b0bc1ebefcfa3
+  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load rs2: x21 = 0x0000000000000001
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load value in memory: x15 = 0xbb8e74636e229061
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0x06f0a19b46f7e004
+  LA(x13, scratch) # load base address into rs1
+  SREG x15, 0(x13) # store value into memory at address in rs1
+  mv x7, x13 # producer copies the pointer
+  xori x13, x13, 8 # stale pointer
+  .p2align 4
+Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d1:
+  mul x13, x7, x21 # perform operation
+  addi x9, x0, 1 # delay: independent of both instructions
+  amoswap.d x28, x14, (x13) # perform operation
+  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d1, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d1_str)
+  LREG x13, 0(x13) # Load the updated value from memory
+  # Check if x13 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x13, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d1, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d1_str)
+  # Check if x13 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x13, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d1, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d1_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
 #endif // defined(ZMMUL_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner ld rd, IUT amoswap.d rs1, delay 0
-  addi x18, x10, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x14, x10, 0 # copy data_ptr to rs1 and adjust for offset
   addi x10, x10, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load value in memory: x7 = 0xbe231795f4951c02
-  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs2: x11 = 0x67947bdff63e59be
-  LA(x28, scratch) # load base address into rs1
-  SREG x7, 0(x28) # store value into memory at address in rs1
-  SREG x28, 0(x18) # put the pointer in the load's data slot
-  xori x28, x28, 8 # stale pointer
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load value in memory: x15 = 0x67947bdff63e59be
+  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs2: x3 = 0x7604edb2bde1a3c8
+  LA(x11, scratch) # load base address into rs1
+  SREG x15, 0(x11) # store value into memory at address in rs1
+  SREG x11, 0(x14) # put the pointer in the load's data slot
+  xori x11, x11, 8 # stale pointer
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0:
-  ld x28, 0(x18) # perform load (0xa1fdf9242b1fc38d)
-  amoswap.d x3, x11, (x28) # perform operation
-  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0_str)
+  ld x11, 0(x14) # perform load (0xbbe64036cc7f51db)
+  amoswap.d x9, x3, (x11) # perform operation
+  # Check if x9 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x9, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0_str)
+  LREG x11, 0(x11) # Load the updated value from memory
+  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x11, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0_str)
+  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x11, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner ld rd, IUT amoswap.d rs1, delay 3
+  addi x30, x10, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x10, SIG_STRIDE # increment data_ptr
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load value in memory: x18 = 0x8bf0799b2889c5d1
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs2: x8 = 0xcde8a09e93bc9e30
+  LA(x28, scratch) # load base address into rs1
+  SREG x18, 0(x28) # store value into memory at address in rs1
+  SREG x28, 0(x30) # put the pointer in the load's data slot
+  xori x28, x28, 8 # stale pointer
+  .p2align 4
+  nop # alignment
+  nop # alignment
+Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d3:
+  ld x28, 0(x30) # perform load (0x02dd48ec67512c46)
+  addi x16, x0, 1 # delay: independent of both instructions
+  addi x16, x0, 2 # delay: independent of both instructions
+  addi x16, x0, 3 # delay: independent of both instructions
+  amoswap.d x25, x8, (x28) # perform operation
+  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d3_str)
   LREG x28, 0(x28) # Load the updated value from memory
   # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0_str)
+  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d3_str)
   # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0_str)
-
-# Testcase cp_hazard_rs1 RAW: partner first; partner ld rd, IUT amoswap.d rs1, delay 2
-  addi x8, x10, 0 # copy data_ptr to rs1 and adjust for offset
-  addi x10, x10, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load value in memory: x16 = 0xd52f10f4fbc947e6
-  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs2: x27 = 0xa889c5d1f5f181c4
-  LA(x15, scratch) # load base address into rs1
-  SREG x16, 0(x15) # store value into memory at address in rs1
-  SREG x15, 0(x8) # put the pointer in the load's data slot
-  xori x15, x15, 8 # stale pointer
-Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d2:
-  ld x15, 0(x8) # perform load (0xcde8a09e93bc9e30)
-  addi x21, x0, 1 # delay: independent of both instructions
-  addi x21, x0, 2 # delay: independent of both instructions
-  amoswap.d x14, x27, (x15) # perform operation
-  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d2, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d2_str)
-  LREG x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d2, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d2_str)
-  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d2, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d2_str)
+  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d3_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner fmv.x.d rd, IUT amoswap.d rs1, delay 0
 #if defined(D_SUPPORTED)
   .option push
   .option arch, +d
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x10, f29) # load fs1: f29 = 0xffffffffee8cc9a9
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x10, f12) # load fs1: f12 = 0x000000002e1659bf
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load value in memory: x25 = 0xcdad8e8e424de5a3
-  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs2: x9 = 0xa29b81bab869d59a
-  LA(x11, scratch) # load base address into rs1
-  SREG x25, 0(x11) # store value into memory at address in rs1
-  fmv.d.x f29, x11 # the producer's source holds the pointer
-  xori x11, x11, 8 # stale pointer
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load value in memory: x29 = 0x37f04ee7b5225a3a
+  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load rs2: x21 = 0x7bb72cb13673b14b
+  LA(x31, scratch) # load base address into rs1
+  SREG x29, 0(x31) # store value into memory at address in rs1
+  fmv.d.x f12, x31 # the producer's source holds the pointer
+  xori x31, x31, 8 # stale pointer
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0:
-  fmv.x.d x11, f29 # perform operation
-  amoswap.d x23, x9, (x11) # perform operation
-  # Check if x23 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x23, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x11, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0_str)
-  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x11, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0_str)
+  fmv.x.d x31, f12 # perform operation
+  amoswap.d x17, x21, (x31) # perform operation
+  # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0_str)
+  LREG x31, 0(x31) # Load the updated value from memory
+  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0_str)
+  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0_str)
   # Check fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x6, x5, x4, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0_str)
   .option pop
@@ -3613,33 +3639,34 @@ Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0:
   addi x10, x10, 3*SIG_STRIDE # skip test data
 #endif // defined(D_SUPPORTED)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner fmv.x.d rd, IUT amoswap.d rs1, delay 3
+# Testcase cp_hazard_rs1 RAW: partner first; partner fmv.x.d rd, IUT amoswap.d rs1, delay 1
 #if defined(D_SUPPORTED)
   .option push
   .option arch, +d
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x10, f9) # load fs1: f9 = 0xffffffff9daed5a8
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x10, f28) # load fs1: f28 = 0xffffffffec1c79c3
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load value in memory: x23 = 0xacf658b4ae1659bf
-  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs2: x31 = 0xa19ce112655a47a6
-  LA(x15, scratch) # load base address into rs1
-  SREG x23, 0(x15) # store value into memory at address in rs1
-  fmv.d.x f9, x15 # the producer's source holds the pointer
-  xori x15, x15, 8 # stale pointer
-Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d3:
-  fmv.x.d x15, f9 # perform operation
-  addi x16, x0, 1 # delay: independent of both instructions
-  addi x16, x0, 2 # delay: independent of both instructions
-  addi x16, x0, 3 # delay: independent of both instructions
-  amoswap.d x27, x31, (x15) # perform operation
-  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d3_str)
-  LREG x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d3_str)
-  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d3_str)
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load value in memory: x22 = 0x9daed5a8f9b9f48a
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs2: x17 = 0xe8708686d9c5d3cc
+  LA(x3, scratch) # load base address into rs1
+  SREG x22, 0(x3) # store value into memory at address in rs1
+  fmv.d.x f28, x3 # the producer's source holds the pointer
+  xori x3, x3, 8 # stale pointer
+  .p2align 4
+  nop # alignment
+  nop # alignment
+Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d1:
+  fmv.x.d x3, f28 # perform operation
+  addi x31, x0, 1 # delay: independent of both instructions
+  amoswap.d x11, x17, (x3) # perform operation
+  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x11, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d1, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d1_str)
+  LREG x3, 0(x3) # Load the updated value from memory
+  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d1, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d1_str)
+  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d1, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d1_str)
   # Check fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x6, x5, x4, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d3_str)
+  RVTEST_SIGUPD_FFLAGS(x6, x5, x4, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d1, Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d1_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
@@ -3655,6 +3682,9 @@ Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d3:
   RVTEST_TESTDATA_LOAD_INT(x10, x19) # load rs2: x19 = 0x28369a58720cac2b
   LA(x20, scratch) # load base address into rs1
   SREG x25, 0(x20) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d0:
   addi x19, x8, -71 # perform operation
   amoswap.d x11, x19, (x20) # perform operation
@@ -3667,202 +3697,227 @@ Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d0:
   RVTEST_SIGUPD(x6, x5, x4, x19, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d0_str)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner addi rd, IUT amoswap.d rs2, delay 2
-  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs1: x17 = 0xed3c79b5fec1194b
-  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load value in memory: x25 = 0xd7daff2e5e8cafdc
-  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs2: x27 = 0xce03594e22e698f2
-  LA(x26, scratch) # load base address into rs1
-  SREG x25, 0(x26) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs1: x28 = 0xe68ce7466791a87c
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load value in memory: x14 = 0x6b89ecefd6647e87
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load rs2: x22 = 0xa2e698f2d853458c
+  LA(x18, scratch) # load base address into rs1
+  SREG x14, 0(x18) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2:
-  addi x27, x17, 1266 # perform operation
-  addi x21, x0, 1 # delay: independent of both instructions
-  addi x21, x0, 2 # delay: independent of both instructions
-  amoswap.d x9, x27, (x26) # perform operation
-  # Check if x9 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x9, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2_str)
-  LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x26, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2_str)
-  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2_str)
+  addi x22, x28, -1050 # perform operation
+  addi x26, x0, 1 # delay: independent of both instructions
+  addi x26, x0, 2 # delay: independent of both instructions
+  amoswap.d x25, x22, (x18) # perform operation
+  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2_str)
+  LREG x18, 0(x18) # Load the updated value from memory
+  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2_str)
+  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x22, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2_str)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner cpop rd, IUT amoswap.d rs2, delay 0
 #if defined(ZBB_SUPPORTED)
   .option push
   .option arch, +zbb
-  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs1: x25 = 0x6ad6450f2a61e894
-  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load value in memory: x30 = 0xe4b5c0053c5d62cc
-  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs2: x8 = 0xebd80ea7db85328b
-  LA(x22, scratch) # load base address into rs1
-  SREG x30, 0(x22) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load rs1: x26 = 0x3e6a54f862103b7a
+  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load value in memory: x30 = 0x01d4e76bd4576fdb
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs2: x9 = 0x64d0ccbe3f780960
+  LA(x20, scratch) # load base address into rs1
+  SREG x30, 0(x20) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0:
-  cpop x8, x25 # perform operation
-  amoswap.d x31, x8, (x22) # perform operation
-  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0_str)
-  LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x22, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0_str)
-  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0_str)
+  cpop x9, x26 # perform operation
+  amoswap.d x14, x9, (x20) # perform operation
+  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0_str)
+  LREG x20, 0(x20) # Load the updated value from memory
+  # Check if x20 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x20, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0_str)
+  # Check if x9 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x9, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
 #endif // defined(ZBB_SUPPORTED)
 
-# Testcase cp_hazard_rs2 RAW: partner first; partner cpop rd, IUT amoswap.d rs2, delay 2
+# Testcase cp_hazard_rs2 RAW: partner first; partner cpop rd, IUT amoswap.d rs2, delay 1
 #if defined(ZBB_SUPPORTED)
   .option push
   .option arch, +zbb
-  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load rs1: x30 = 0xe57b21c035848e76
-  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load value in memory: x3 = 0x327f5f18a31c41f4
-  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs2: x31 = 0x4528fce36096ee32
-  LA(x8, scratch) # load base address into rs1
-  SREG x3, 0(x8) # store value into memory at address in rs1
-Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d2:
-  cpop x31, x30 # perform operation
-  addi x22, x0, 1 # delay: independent of both instructions
-  addi x22, x0, 2 # delay: independent of both instructions
-  amoswap.d x14, x31, (x8) # perform operation
-  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d2_str)
-  LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d2_str)
-  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d2_str)
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs1: x9 = 0xaa808993114c672e
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load value in memory: x29 = 0xfd6b19c5739ad745
+  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs2: x11 = 0xfa8612f18a8e36a9
+  LA(x19, scratch) # load base address into rs1
+  SREG x29, 0(x19) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d1:
+  cpop x11, x9 # perform operation
+  addi x18, x0, 1 # delay: independent of both instructions
+  amoswap.d x20, x11, (x19) # perform operation
+  # Check if x20 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x20, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d1_str)
+  LREG x19, 0(x19) # Load the updated value from memory
+  # Check if x19 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x19, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d1_str)
+  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x11, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d1_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
 #endif // defined(ZBB_SUPPORTED)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner lw rd, IUT amoswap.d rs2, delay 0
-  addi x18, x10, 1506 # copy data_ptr to rs1 and adjust for offset
+  addi x25, x10, -939 # copy data_ptr to rs1 and adjust for offset
   addi x10, x10, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load value in memory: x20 = 0xfa8612f18a8e36a9
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs2: x28 = 0x914c672e1c8fdcfd
-  LA(x12, scratch) # load base address into rs1
-  SREG x20, 0(x12) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load value in memory: x13 = 0xe5d8a0dd9b677e38
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs2: x17 = 0xb8c2974dcbb7e9a7
+  LA(x8, scratch) # load base address into rs1
+  SREG x13, 0(x8) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d0:
-  lw x28, -1506(x18) # perform load (0xbf1848c62fe5c495)
-  amoswap.d x3, x28, (x12) # perform operation
-  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d0_str)
-  LREG x12, 0(x12) # Load the updated value from memory
+  lw x17, 939(x25) # perform load (0xc80e398ae3c714a0)
+  amoswap.d x12, x17, (x8) # perform operation
   # Check if x12 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x12, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d0_str)
-  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d0_str)
+  LREG x8, 0(x8) # Load the updated value from memory
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d0_str)
+  # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d0_str)
 
-# Testcase cp_hazard_rs2 RAW: partner first; partner lw rd, IUT amoswap.d rs2, delay 2
-  addi x11, x10, -257 # copy data_ptr to rs1 and adjust for offset
+# Testcase cp_hazard_rs2 RAW: partner first; partner lw rd, IUT amoswap.d rs2, delay 1
+  addi x12, x10, 1990 # copy data_ptr to rs1 and adjust for offset
   addi x10, x10, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load value in memory: x22 = 0xf52b045865d8a0dd
-  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0xda04b98838c2974d
+  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load value in memory: x30 = 0x5c3a6e034d59d44e
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs2: x27 = 0xe9e0dabb2eadfa7e
   LA(x26, scratch) # load base address into rs1
-  SREG x22, 0(x26) # store value into memory at address in rs1
-Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d2:
-  lw x14, 257(x11) # perform load (0x402244c86f6dc487)
-  addi x21, x0, 1 # delay: independent of both instructions
-  addi x21, x0, 2 # delay: independent of both instructions
-  amoswap.d x31, x14, (x26) # perform operation
-  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d2_str)
+  SREG x30, 0(x26) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d1:
+  lw x27, -1990(x12) # perform load (0xbfeaab4f955f4cdf)
+  addi x18, x0, 1 # delay: independent of both instructions
+  amoswap.d x13, x27, (x26) # perform operation
+  # Check if x13 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x13, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d1_str)
   LREG x26, 0(x26) # Load the updated value from memory
   # Check if x26 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x26, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d2_str)
-  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d2_str)
+  RVTEST_SIGUPD(x6, x5, x4, x26, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d1_str)
+  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d1_str)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner jal rd, IUT amoswap.d rs2, delay 0
-  LI(x12, 1) # initialize indicator to 1 (jump taken)
-  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load value in memory: x18 = 0xaeadfa7e95ae3cb0
-  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load rs2: x24 = 0xf43dbbe23feaab4f
-  LA(x13, scratch) # load base address into rs1
-  SREG x18, 0(x13) # store value into memory at address in rs1
+  LI(x15, 1) # initialize indicator to 1 (jump taken)
+  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load value in memory: x30 = 0xc08d7454aa84dd47
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs2: x7 = 0xa0630356b59d2eeb
+  LA(x12, scratch) # load base address into rs1
+  SREG x30, 0(x12) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0:
-  jal x24, 9f # perform jump
-  LI(x12, -1) # should not execute (jump not taken)
+  jal x7, 9f # perform jump
+  LI(x15, -1) # should not execute (jump not taken)
 9:
-  amoswap.d x15, x24, (x13) # perform operation
-  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0_str)
-  LREG x13, 0(x13) # Load the updated value from memory
-  # Check if x13 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x13, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0_str)
-  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x24, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0_str)
+  amoswap.d x17, x7, (x12) # perform operation
+  # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0_str)
+  LREG x12, 0(x12) # Load the updated value from memory
   # Check if x12 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x12, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0_str)
+  # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0_str)
+  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0_str)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner jal rd, IUT amoswap.d rs2, delay 2
-  LI(x29, 1) # initialize indicator to 1 (jump taken)
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load value in memory: x28 = 0x518474b75153cfb3
-  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0x60c54a6aad0a2fee
-  LA(x19, scratch) # load base address into rs1
-  SREG x28, 0(x19) # store value into memory at address in rs1
+  LI(x14, 1) # initialize indicator to 1 (jump taken)
+  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load value in memory: x12 = 0x6d7c33ff459bf24d
+  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load rs2: x24 = 0xc1cf689b516e4e2c
+  LA(x16, scratch) # load base address into rs1
+  SREG x12, 0(x16) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2:
-  jal x14, 9f # perform jump
-  LI(x29, -1) # should not execute (jump not taken)
+  jal x24, 9f # perform jump
+  LI(x14, -1) # should not execute (jump not taken)
 9:
-  addi x13, x0, 1 # delay: independent of both instructions
-  addi x13, x0, 2 # delay: independent of both instructions
-  amoswap.d x27, x14, (x19) # perform operation
-  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2_str)
-  LREG x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x19, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2_str)
+  addi x7, x0, 1 # delay: independent of both instructions
+  addi x7, x0, 2 # delay: independent of both instructions
+  amoswap.d x11, x24, (x16) # perform operation
+  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x11, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2_str)
+  LREG x16, 0(x16) # Load the updated value from memory
+  # Check if x16 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x16, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2_str)
+  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x24, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2_str)
   # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2_str)
-  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2_str)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner fcsr rd, IUT amoswap.d rs2, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fsflagsi 12 # nonzero flags for the producer to read
-  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load value in memory: x12 = 0x8e5541e559cee1e2
-  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs2: x9 = 0xf183482387c25bd2
-  LA(x15, scratch) # load base address into rs1
-  SREG x12, 0(x15) # store value into memory at address in rs1
+  fsflagsi 17 # nonzero flags for the producer to read
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load value in memory: x29 = 0xd2c69c2592de294b
+  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load rs2: x30 = 0xcd12f02ba4eecd27
+  LA(x26, scratch) # load base address into rs1
+  SREG x29, 0(x26) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0:
-  csrr x9, fcsr # read fcsr
-  amoswap.d x28, x9, (x15) # perform operation
-  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0_str)
-  LREG x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0_str)
-  # Check if x9 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x9, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0_str)
+  csrr x30, fcsr # read fcsr
+  amoswap.d x25, x30, (x26) # perform operation
+  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0_str)
+  LREG x26, 0(x26) # Load the updated value from memory
+  # Check if x26 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x26, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0_str)
+  # Check if x30 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x30, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0_str)
   .option pop
 #else
   addi x10, x10, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rs2 RAW: partner first; partner fcsr rd, IUT amoswap.d rs2, delay 3
+# Testcase cp_hazard_rs2 RAW: partner first; partner fcsr rd, IUT amoswap.d rs2, delay 1
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fsflagsi 9 # nonzero flags for the producer to read
-  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load value in memory: x18 = 0xa03058b43d215d02
-  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0x578d71e93c25063b
-  LA(x22, scratch) # load base address into rs1
-  SREG x18, 0(x22) # store value into memory at address in rs1
-Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d3:
-  csrr x15, fcsr # read fcsr
-  addi x13, x0, 1 # delay: independent of both instructions
-  addi x13, x0, 2 # delay: independent of both instructions
-  addi x13, x0, 3 # delay: independent of both instructions
-  amoswap.d x26, x15, (x22) # perform operation
-  # Check if x26 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x26, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d3_str)
-  LREG x22, 0(x22) # Load the updated value from memory
+  fsflagsi 12 # nonzero flags for the producer to read
+  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load value in memory: x16 = 0x01c9e825696809f6
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load rs2: x22 = 0x439826907a2c9522
+  LA(x28, scratch) # load base address into rs1
+  SREG x16, 0(x28) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
+Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d1:
+  csrr x22, fcsr # read fcsr
+  addi x18, x0, 1 # delay: independent of both instructions
+  amoswap.d x27, x22, (x28) # perform operation
+  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d1_str)
+  LREG x28, 0(x28) # Load the updated value from memory
+  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d1_str)
   # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x22, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d3_str)
-  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d3_str)
+  RVTEST_SIGUPD(x6, x5, x4, x22, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d1_str)
   .option pop
 #else
   addi x10, x10, 2*SIG_STRIDE # skip test data
@@ -3872,48 +3927,53 @@ Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d3:
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs1: x31 = 0x6d0a162185ed8507
-  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs2: x3 = 0x01c9e825696809f6
-  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load value in memory: x21 = 0x12de294b9674c5ac
-  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0x24eecd27aa19578c
-  LA(x17, scratch) # load base address into rs1
-  SREG x21, 0(x17) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs1: x27 = 0xb8448a9b2dd02292
+  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load rs2: x26 = 0x614d33e480581789
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load value in memory: x17 = 0x789fe332031388bc
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0x4ebd8f9f0d9a3615
+  LA(x31, scratch) # load base address into rs1
+  SREG x17, 0(x31) # store value into memory at address in rs1
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0:
-  mul x15, x31, x3 # perform operation
-  amoswap.d x7, x15, (x17) # perform operation
-  # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0_str)
-  LREG x17, 0(x17) # Load the updated value from memory
-  # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0_str)
-  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0_str)
+  mul x14, x27, x26 # perform operation
+  amoswap.d x12, x14, (x31) # perform operation
+  # Check if x12 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x12, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0_str)
+  LREG x31, 0(x31) # Load the updated value from memory
+  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0_str)
+  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
 #endif // defined(ZMMUL_SUPPORTED)
 
-# Testcase cp_hazard_rs2 RAW: partner first; partner mul rd, IUT amoswap.d rs2, delay 1
+# Testcase cp_hazard_rs2 RAW: partner first; partner mul rd, IUT amoswap.d rs2, delay 3
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs1: x13 = 0x3f39bb472b7a3673
-  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs2: x20 = 0xb8448a9b2dd02292
-  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load value in memory: x26 = 0x546bc921503ebe27
-  RVTEST_TESTDATA_LOAD_INT(x10, x19) # load rs2: x19 = 0x5bce8c23539394c1
-  LA(x24, scratch) # load base address into rs1
-  SREG x26, 0(x24) # store value into memory at address in rs1
-Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d1:
-  mul x19, x13, x20 # perform operation
-  addi x29, x0, 1 # delay: independent of both instructions
-  amoswap.d x3, x19, (x24) # perform operation
-  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d1_str)
-  LREG x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x24, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d1_str)
-  # Check if x19 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x19, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d1_str)
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load rs1: x29 = 0xcef30c32ab79a5cf
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs2: x8 = 0x5c2da7def0f2899a
+  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load value in memory: x12 = 0xbd0e8cf07a6e0fa9
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0x204ec4a6869c9ad9
+  LA(x23, scratch) # load base address into rs1
+  SREG x12, 0(x23) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d3:
+  mul x15, x29, x8 # perform operation
+  addi x18, x0, 1 # delay: independent of both instructions
+  addi x18, x0, 2 # delay: independent of both instructions
+  addi x18, x0, 3 # delay: independent of both instructions
+  amoswap.d x13, x15, (x23) # perform operation
+  # Check if x13 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x13, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d3_str)
+  LREG x23, 0(x23) # Load the updated value from memory
+  # Check if x23 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x23, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d3_str)
+  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d3_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -3923,23 +3983,24 @@ Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d1:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs1: f11 = 0xfb7aa66c
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f26) # load fs2: f26 = 0x2b79a5cf
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f19) # load fs1: f19 = 0x045d14d7
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f5) # load fs2: f5 = 0xfa535123
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load value in memory: x23 = 0x614d33e480581789
-  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs2: x3 = 0xb5124fe57bbe49aa
-  LA(x31, scratch) # load base address into rs1
-  SREG x23, 0(x31) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load value in memory: x25 = 0x7ea5328598256fc6
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load rs2: x29 = 0xf7ef9ec3c1aaead0
+  LA(x18, scratch) # load base address into rs1
+  SREG x25, 0(x18) # store value into memory at address in rs1
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0:
-  feq.s x3, f11, f26 # perform operation
-  amoswap.d x28, x3, (x31) # perform operation
-  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0_str)
-  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0_str)
+  feq.s x29, f19, f5 # perform operation
+  amoswap.d x22, x29, (x18) # perform operation
+  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x22, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0_str)
+  LREG x18, 0(x18) # Load the updated value from memory
+  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0_str)
+  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0_str)
   # Check fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x6, x5, x4, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0_str)
   .option pop
@@ -3951,26 +4012,27 @@ Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs1: f24 = 0xc16c0249
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f15) # load fs2: f15 = 0x41aaead0
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f7) # load fs1: f7 = 0x8e4b010a
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f10) # load fs2: f10 = 0xf91c657a
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load value in memory: x15 = 0xff574969b4530e6b
-  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs2: x25 = 0x5c2da7def0f2899a
-  LA(x29, scratch) # load base address into rs1
-  SREG x15, 0(x29) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load value in memory: x8 = 0x013411a2b94bc280
+  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs2: x11 = 0x49f0ea99d843655d
+  LA(x13, scratch) # load base address into rs1
+  SREG x8, 0(x13) # store value into memory at address in rs1
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3:
-  feq.s x25, f24, f15 # perform operation
-  addi x16, x0, 1 # delay: independent of both instructions
-  addi x16, x0, 2 # delay: independent of both instructions
-  addi x16, x0, 3 # delay: independent of both instructions
-  amoswap.d x8, x25, (x29) # perform operation
-  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3_str)
-  LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3_str)
-  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3_str)
+  feq.s x11, f7, f10 # perform operation
+  addi x3, x0, 1 # delay: independent of both instructions
+  addi x3, x0, 2 # delay: independent of both instructions
+  addi x3, x0, 3 # delay: independent of both instructions
+  amoswap.d x18, x11, (x13) # perform operation
+  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3_str)
+  LREG x13, 0(x13) # Load the updated value from memory
+  # Check if x13 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x13, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3_str)
+  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x11, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3_str)
   # Check fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x6, x5, x4, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3_str)
   .option pop
@@ -3979,43 +4041,43 @@ Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3:
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs2 WAR: IUT first; partner sll rd, IUT amoswap.d rs2, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs1: x17 = 0xfa0916a3123e2d25
-  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0x013411a2b94bc280
-  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load value in memory: x23 = 0x2c0bb892fb126326
-  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs2: x27 = 0xc224d3fe845d14d7
-  LA(x31, scratch) # load base address into rs1
-  SREG x23, 0(x31) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs1: x17 = 0xc7e17fa6126eed43
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs2: x31 = 0x787f36dff0067d0b
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load value in memory: x18 = 0xd9c615a8ef5eacaf
+  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs2: x3 = 0x50240d0b0da3676b
+  LA(x23, scratch) # load base address into rs1
+  SREG x18, 0(x23) # store value into memory at address in rs1
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d0:
-  amoswap.d x3, x27, (x31) # perform operation
-  sll x27, x17, x14 # perform operation
-  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d0_str)
+  amoswap.d x27, x3, (x23) # perform operation
+  sll x3, x17, x31 # perform operation
   # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d0_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d0_str)
+  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d0_str)
+  LREG x23, 0(x23) # Load the updated value from memory
+  # Check if x23 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x23, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d0_str)
 
-# Testcase cp_hazard_rs2 WAR: IUT first; partner sll rd, IUT amoswap.d rs2, delay 3
-  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs1: x3 = 0x89bdbecfed7c037f
-  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs2: x17 = 0x69e2c571c94c6aaf
-  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load value in memory: x11 = 0x8e4b010a1b3abb17
-  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs2: x13 = 0x74eb8c876a9a843d
-  LA(x8, scratch) # load base address into rs1
-  SREG x11, 0(x8) # store value into memory at address in rs1
-Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d3:
-  amoswap.d x19, x13, (x8) # perform operation
-  addi x29, x0, 1 # delay: independent of both instructions
-  addi x29, x0, 2 # delay: independent of both instructions
-  addi x29, x0, 3 # delay: independent of both instructions
-  sll x13, x3, x17 # perform operation
+# Testcase cp_hazard_rs2 WAR: IUT first; partner sll rd, IUT amoswap.d rs2, delay 1
+  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load rs1: x23 = 0x116e2a4387f66fa6
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs2: x7 = 0xa785441f9a11b8cb
+  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load value in memory: x11 = 0xb68f8da9e4d75e0c
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs2: x28 = 0x8eda96abf6880f0b
+  LA(x13, scratch) # load base address into rs1
+  SREG x11, 0(x13) # store value into memory at address in rs1
+  .p2align 4
+Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d1:
+  amoswap.d x30, x28, (x13) # perform operation
+  addi x31, x0, 1 # delay: independent of both instructions
+  sll x28, x23, x7 # perform operation
+  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d1_str)
+  # Check if x30 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x30, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d1_str)
+  LREG x13, 0(x13) # Load the updated value from memory
   # Check if x13 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x13, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d3_str)
-  # Check if x19 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x19, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d3_str)
-  LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d3_str)
+  RVTEST_SIGUPD(x6, x5, x4, x13, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d1_str)
 
 /////////////////////////////////
 // cp_hazard_rd
@@ -4027,6 +4089,9 @@ Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x10, x22) # load rs2: x22 = 0xee9794aecd3dabd2
   LA(x16, scratch) # load base address into rs1
   SREG x26, 0(x16) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   amoswap.d x24, x22, (x16) # perform operation
   addi x20, x24, -574 # perform operation
@@ -4039,190 +4104,211 @@ Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   RVTEST_SIGUPD(x6, x5, x4, x16, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d0_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner addi rs1, IUT amoswap.d rd, delay 3
-  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs1: x27 = 0x1135dfb5932400fc
-  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load value in memory: x25 = 0xd25f42051288d85e
-  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load rs2: x22 = 0x27976d0cfca55d09
-  LA(x13, scratch) # load base address into rs1
-  SREG x25, 0(x13) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load rs1: x24 = 0x9b67fa1f80db6dde
+  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load value in memory: x30 = 0x9288d85e9fee19c1
+  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs2: x11 = 0x9e8ff3c1d5d95d6c
+  LA(x28, scratch) # load base address into rs1
+  SREG x30, 0(x28) # store value into memory at address in rs1
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3:
-  amoswap.d x27, x22, (x13) # perform operation
-  addi x8, x0, 1 # delay: independent of both instructions
-  addi x8, x0, 2 # delay: independent of both instructions
-  addi x8, x0, 3 # delay: independent of both instructions
-  addi x9, x27, -227 # perform operation
-  # Check if x9 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x9, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3_str)
-  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3_str)
-  LREG x13, 0(x13) # Load the updated value from memory
-  # Check if x13 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x13, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3_str)
+  amoswap.d x24, x11, (x28) # perform operation
+  addi x17, x0, 1 # delay: independent of both instructions
+  addi x17, x0, 2 # delay: independent of both instructions
+  addi x17, x0, 3 # delay: independent of both instructions
+  addi x18, x24, 1065 # perform operation
+  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3_str)
+  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x24, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3_str)
+  LREG x28, 0(x28) # Load the updated value from memory
+  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3_str)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner binv rs1, IUT amoswap.d rd, delay 0
+# Testcase cp_hazard_rd RAW: IUT first; partner binv rs2, IUT amoswap.d rd, delay 0
 #if defined(ZBS_SUPPORTED)
   .option push
   .option arch, +zbs
-  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs1: x17 = 0x75eb425f337ac636
-  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs2: x11 = 0xd33b3f7d320350d1
-  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load value in memory: x15 = 0x725a0a7a185ec3ee
-  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs2: x31 = 0x6a4c3bf564104e54
-  LA(x22, scratch) # load base address into rs1
-  SREG x15, 0(x22) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs1: x17 = 0x3a3a2814cd4ab278
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0x75eb425f337ac636
+  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load value in memory: x21 = 0x8769cc5d6870f525
+  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load rs2: x23 = 0x725a0a7a185ec3ee
+  LA(x8, scratch) # load base address into rs1
+  SREG x21, 0(x8) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d0:
-  amoswap.d x17, x31, (x22) # perform operation
-  binv x20, x17, x11 # perform operation
+  amoswap.d x14, x23, (x8) # perform operation
+  binv x20, x17, x14 # perform operation
   # Check if x20 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x20, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
-  # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
-  LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x22, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
+  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
+  LREG x8, 0(x8) # Load the updated value from memory
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBS_SUPPORTED)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner binv rs1, IUT amoswap.d rd, delay 2
+# Testcase cp_hazard_rd RAW: IUT first; partner binv rs1, IUT amoswap.d rd, delay 3
 #if defined(ZBS_SUPPORTED)
   .option push
   .option arch, +zbs
-  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs1: x18 = 0x7a233a3c3e0b28c3
-  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs2: x13 = 0x0baad52ed6069830
-  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load value in memory: x23 = 0x5f971ebe9ce51b8f
-  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load rs2: x30 = 0x16a5f6d28fc9d04d
-  LA(x12, scratch) # load base address into rs1
-  SREG x23, 0(x12) # store value into memory at address in rs1
-Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d2:
-  amoswap.d x18, x30, (x12) # perform operation
-  addi x8, x0, 1 # delay: independent of both instructions
-  addi x8, x0, 2 # delay: independent of both instructions
-  binv x7, x18, x13 # perform operation
-  # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d2_str)
-  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d2_str)
-  LREG x12, 0(x12) # Load the updated value from memory
-  # Check if x12 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x12, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d2_str)
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs1: x17 = 0xf7c02cd564218edf
+  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load rs2: x16 = 0xb7b2636bfa233a3c
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load value in memory: x31 = 0xb4255963e72adb31
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs2: x13 = 0x5f971ebe9ce51b8f
+  LA(x11, scratch) # load base address into rs1
+  SREG x31, 0(x11) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d3:
+  amoswap.d x17, x13, (x11) # perform operation
+  addi x29, x0, 1 # delay: independent of both instructions
+  addi x29, x0, 2 # delay: independent of both instructions
+  addi x29, x0, 3 # delay: independent of both instructions
+  binv x21, x17, x16 # perform operation
+  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d3_str)
+  # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d3_str)
+  LREG x11, 0(x11) # Load the updated value from memory
+  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x11, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d3_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBS_SUPPORTED)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner sw rs2, IUT amoswap.d rd, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0xe77e9a5f19d1baef
-  LA(x9, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load store canary: x21 = 0xd2691ea74db836e5
-  SREG x21, 0(x9) # fill store target with canary
-  addi x9, x9, 36 # adjust base address for offset
-  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load value in memory: x29 = 0x5991f39f351cabed
-  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs2: x3 = 0x301a204d5fdfe374
-  LA(x31, scratch) # load base address into rs1
-  SREG x29, 0(x31) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load rs2: x29 = 0x64f7d31d902fa0c3
+  LA(x3, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load store canary: x14 = 0xd2691ea74db836e5
+  SREG x14, 0(x3) # fill store target with canary
+  addi x3, x3, 1257 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load value in memory: x17 = 0x3bd21b2646020413
+  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs2: x11 = 0x226b735e26887cc8
+  LA(x24, scratch) # load base address into rs1
+  SREG x17, 0(x24) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0:
-  amoswap.d x15, x3, (x31) # perform operation
-  sw x15, -36(x9) # perform store
-  addi x9, x9, -36 # restore base address
-  LREG x21, 0(x9) # load store target for checking
-  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
-  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
+  amoswap.d x29, x11, (x24) # perform operation
+  sw x29, -1257(x3) # perform store
+  addi x3, x3, -1257 # restore base address
+  LREG x14, 0(x3) # load store target for checking
+  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
+  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
+  LREG x24, 0(x24) # Load the updated value from memory
+  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x24, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner sw rs2, IUT amoswap.d rd, delay 3
-  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load rs2: x30 = 0x94104347fa90c830
-  LA(x9, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load store canary: x27 = 0xd2691ea74db836e5
-  SREG x27, 0(x9) # fill store target with canary
-  addi x9, x9, -1150 # adjust base address for offset
-  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load value in memory: x21 = 0x8a6d6239e4f7d31d
-  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load rs2: x24 = 0x003cd4a018bfbccf
-  LA(x25, scratch) # load base address into rs1
-  SREG x21, 0(x25) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load rs2: x29 = 0xffb78e29c62c5af0
+  LA(x17, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load store canary: x20 = 0xd2691ea74db836e5
+  SREG x20, 0(x17) # fill store target with canary
+  addi x17, x17, -1307 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load value in memory: x16 = 0x4132ad8bf74983f3
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs2: x8 = 0x053adea00caa976f
+  LA(x9, scratch) # load base address into rs1
+  SREG x16, 0(x9) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3:
-  amoswap.d x30, x24, (x25) # perform operation
-  addi x15, x0, 1 # delay: independent of both instructions
-  addi x15, x0, 2 # delay: independent of both instructions
-  addi x15, x0, 3 # delay: independent of both instructions
-  sw x30, 1150(x9) # perform store
-  addi x9, x9, 1150 # restore base address
-  LREG x27, 0(x9) # load store target for checking
-  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3_str)
-  # Check if x30 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x30, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3_str)
-  LREG x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3_str)
+  amoswap.d x29, x8, (x9) # perform operation
+  addi x13, x0, 1 # delay: independent of both instructions
+  addi x13, x0, 2 # delay: independent of both instructions
+  addi x13, x0, 3 # delay: independent of both instructions
+  sw x29, 1307(x17) # perform store
+  addi x17, x17, 1307 # restore base address
+  LREG x20, 0(x17) # load store target for checking
+  # Check if x20 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x20, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3_str)
+  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3_str)
+  LREG x9, 0(x9) # Load the updated value from memory
+  # Check if x9 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x9, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner beq rs1, IUT amoswap.d rd, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load rs1: x21 = 0x6ae624b9c1f7fc46
-  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0x66e7ff75ca280572
-  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load branch taken value: x16 = 0xe8114e5ebe134a74
-  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load value in memory: x20 = 0xffb78e29c62c5af0
-  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs2: x17 = 0xa63e56ab68dc6cb0
-  LA(x7, scratch) # load base address into rs1
-  SREG x20, 0(x7) # store value into memory at address in rs1
-  mv x15, x21 # the branch's other source is the stale value
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs1: x31 = 0xe8114e5ebe134a74
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load rs2: x22 = 0x40ba06616a7dbd62
+  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load branch taken value: x11 = 0x9f89af66698d7911
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load value in memory: x14 = 0x65f77e5494de695b
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs2: x27 = 0x66e7ff75ca280572
+  LA(x17, scratch) # load base address into rs1
+  SREG x14, 0(x17) # store value into memory at address in rs1
+  mv x22, x31 # the branch's other source is the stale value
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0:
-  amoswap.d x21, x17, (x7) # perform operation
-  beq x21, x15, 9f # perform operation
-  LI(x16, -1) # branch not taken, set temp_reg to 0
+  amoswap.d x31, x27, (x17) # perform operation
+  beq x31, x22, 9f # perform operation
+  LI(x11, -1) # branch not taken, set temp_reg to 0
 9:
-  # Check if x16 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x16, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
-  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
-  LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
+  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x11, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
+  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
+  LREG x17, 0(x17) # Load the updated value from memory
+  # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner beq rs2, IUT amoswap.d rd, delay 1
-  RVTEST_TESTDATA_LOAD_INT(x10, x19) # load rs1: x19 = 0xfd7c291b68cc382a
-  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs2: x13 = 0x5c6bc9d82b92ad08
-  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load branch taken value: x16 = 0x205f3c97094e835c
-  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load value in memory: x7 = 0x21551317216b239d
-  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs2: x25 = 0x9f89af66698d7911
-  LA(x30, scratch) # load base address into rs1
-  SREG x7, 0(x30) # store value into memory at address in rs1
-  mv x19, x13 # the branch's other source is the stale value
-Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d1:
-  amoswap.d x13, x25, (x30) # perform operation
-  addi x17, x0, 1 # delay: independent of both instructions
-  beq x19, x13, 9f # perform operation
-  LI(x16, -1) # branch not taken, set temp_reg to 0
+# Testcase cp_hazard_rd RAW: IUT first; partner beq rs2, IUT amoswap.d rd, delay 2
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs1: x14 = 0x803c717486042751
+  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs2: x20 = 0xf3642d87776fdd97
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load branch taken value: x8 = 0x98bf71f9430eb2b0
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load value in memory: x29 = 0x3f9d3d109fbc7b06
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs2: x27 = 0x205f3c97094e835c
+  LA(x23, scratch) # load base address into rs1
+  SREG x29, 0(x23) # store value into memory at address in rs1
+  mv x14, x20 # the branch's other source is the stale value
+  .p2align 4
+  nop # alignment
+Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d2:
+  amoswap.d x20, x27, (x23) # perform operation
+  addi x13, x0, 1 # delay: independent of both instructions
+  addi x13, x0, 2 # delay: independent of both instructions
+  beq x14, x20, 9f # perform operation
+  LI(x8, -1) # branch not taken, set temp_reg to 0
 9:
-  # Check if x16 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x16, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d1_str)
-  # Check if x13 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x13, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d1_str)
-  LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x30, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d1_str)
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
+  # Check if x20 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x20, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
+  LREG x23, 0(x23) # Load the updated value from memory
+  # Check if x23 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x23, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner fflags rs1, IUT amoswap.d rd, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load value in memory: x22 = 0x9584a997c11546c0
-  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs2: x27 = 0x803c717486042751
-  LA(x30, scratch) # load base address into rs1
-  SREG x22, 0(x30) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x19) # load value in memory: x19 = 0x70ee5ed476455595
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs2: x28 = 0x716728babaed2d69
+  LA(x31, scratch) # load base address into rs1
+  SREG x19, 0(x31) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d0:
-  amoswap.d x8, x27, (x30) # perform operation
-  csrw fflags, x8 # write fflags
-  csrr x23, fflags # read back fflags
-  # Check if x23 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x23, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
+  amoswap.d x26, x28, (x31) # perform operation
+  csrw fflags, x26 # write fflags
+  csrr x8, fflags # read back fflags
   # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
-  LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x30, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
+  # Check if x26 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x26, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
+  LREG x31, 0(x31) # Load the updated value from memory
+  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
   .option pop
 #else
   addi x10, x10, 2*SIG_STRIDE # skip test data
@@ -4232,49 +4318,56 @@ Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load value in memory: x29 = 0x9b8de7db18bf71f9
-  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs2: x13 = 0x72002c46bd13c8ce
-  LA(x16, scratch) # load base address into rs1
-  SREG x29, 0(x16) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load value in memory: x28 = 0xd9b7d05d132567ab
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs2: x8 = 0x1b297b0addda1969
+  LA(x22, scratch) # load base address into rs1
+  SREG x28, 0(x22) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3:
-  amoswap.d x8, x13, (x16) # perform operation
-  addi x24, x0, 1 # delay: independent of both instructions
-  addi x24, x0, 2 # delay: independent of both instructions
-  addi x24, x0, 3 # delay: independent of both instructions
-  csrw fflags, x8 # write fflags
-  csrr x28, fflags # read back fflags
-  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3_str)
-  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3_str)
-  LREG x16, 0(x16) # Load the updated value from memory
-  # Check if x16 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x16, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3_str)
+  amoswap.d x24, x8, (x22) # perform operation
+  addi x29, x0, 1 # delay: independent of both instructions
+  addi x29, x0, 2 # delay: independent of both instructions
+  addi x29, x0, 3 # delay: independent of both instructions
+  csrw fflags, x24 # write fflags
+  csrr x25, fflags # read back fflags
+  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3_str)
+  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x24, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3_str)
+  LREG x22, 0(x22) # Load the updated value from memory
+  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x22, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3_str)
   .option pop
 #else
   addi x10, x10, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner mul rs2, IUT amoswap.d rd, delay 0
+# Testcase cp_hazard_rd RAW: IUT first; partner mul rs1, IUT amoswap.d rd, delay 0
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load rs1: x30 = 0x17d8095d53044157
-  RVTEST_TESTDATA_LOAD_INT(x10, x19) # load rs2: x19 = 0x190136699903f930
-  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load value in memory: x9 = 0x6c7139b079e57f51
-  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs2: x31 = 0xd9b7d05d132567ab
-  LA(x8, scratch) # load base address into rs1
-  SREG x9, 0(x8) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs1: x9 = 0xb2f527e1243769ba
+  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load rs2: x24 = 0xad5cfe3ec906523c
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load value in memory: x13 = 0xc219d47f8cad0c84
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs2: x27 = 0xd5e8da9e13c3e0b9
+  LA(x29, scratch) # load base address into rs1
+  SREG x13, 0(x29) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0:
-  amoswap.d x19, x31, (x8) # perform operation
-  mul x14, x30, x19 # perform operation
-  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
-  # Check if x19 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x19, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
-  LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
+  amoswap.d x9, x27, (x29) # perform operation
+  mul x16, x9, x24 # perform operation
+  # Check if x16 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x16, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
+  # Check if x9 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x9, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
+  LREG x29, 0(x29) # Load the updated value from memory
+  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -4284,24 +4377,26 @@ Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0:
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs1: x20 = 0xab67dd0e3153466a
-  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs2: x7 = 0xb2f527e1243769ba
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load value in memory: x28 = 0x4fb5d5d7f2a235c6
-  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs2: x31 = 0xc219d47f8cad0c84
-  LA(x11, scratch) # load base address into rs1
-  SREG x28, 0(x11) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs1: x3 = 0x915a6ae126e0d439
+  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load rs2: x26 = 0xe7bf5197ee515ad3
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load value in memory: x18 = 0xebe50c4eaa888a9d
+  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs2: x11 = 0x59149f23501ec9f7
+  LA(x19, scratch) # load base address into rs1
+  SREG x18, 0(x19) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d2:
-  amoswap.d x7, x31, (x11) # perform operation
-  addi x25, x0, 1 # delay: independent of both instructions
-  addi x25, x0, 2 # delay: independent of both instructions
-  mul x9, x20, x7 # perform operation
-  # Check if x9 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x9, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
+  amoswap.d x26, x11, (x19) # perform operation
+  addi x28, x0, 1 # delay: independent of both instructions
+  addi x28, x0, 2 # delay: independent of both instructions
+  mul x7, x3, x26 # perform operation
   # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x11, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
+  # Check if x26 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x26, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
+  LREG x19, 0(x19) # Load the updated value from memory
+  # Check if x19 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x19, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -4311,22 +4406,24 @@ Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d2:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs1: x25 = 0xda7aceb06be50c4e
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs1: x31 = 0x3713b0b126b48f3f
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load value in memory: x31 = 0x1020119e69820394
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs2: x28 = 0x726d6efa66803928
-  LA(x24, scratch) # load base address into rs1
-  SREG x31, 0(x24) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load value in memory: x30 = 0x8b6e53ff5d23f37a
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0x37a6834c92978a90
+  LA(x18, scratch) # load base address into rs1
+  SREG x30, 0(x18) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0:
-  amoswap.d x25, x28, (x24) # perform operation
-  fmv.w.x f15, x25 # perform operation
-  # Check if f15 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x6, x5, x4, f4, f15, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
-  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
-  LREG x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x24, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
+  amoswap.d x31, x15, (x18) # perform operation
+  fmv.w.x f5, x31 # perform operation
+  # Check if f5 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x6, x5, x4, f4, f5, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
+  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
+  LREG x18, 0(x18) # Load the updated value from memory
+  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
@@ -4336,23 +4433,24 @@ Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs1: x18 = 0x1848b6ea040f6db5
+  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load rs1: x21 = 0x3690f203280bec19
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load value in memory: x16 = 0x866493430ed0df67
-  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs2: x11 = 0xa7f03c04115a6ae1
-  LA(x17, scratch) # load base address into rs1
-  SREG x16, 0(x17) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load value in memory: x16 = 0x5933f0e9a0212656
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0x65aded3403c1540b
+  LA(x19, scratch) # load base address into rs1
+  SREG x16, 0(x19) # store value into memory at address in rs1
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1:
-  amoswap.d x18, x11, (x17) # perform operation
-  addi x25, x0, 1 # delay: independent of both instructions
-  fmv.w.x f26, x18 # perform operation
-  # Check if f26 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x6, x5, x4, f4, f26, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
-  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
-  LREG x17, 0(x17) # Load the updated value from memory
-  # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
+  amoswap.d x21, x14, (x19) # perform operation
+  addi x30, x0, 1 # delay: independent of both instructions
+  fmv.w.x f22, x21 # perform operation
+  # Check if f22 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x6, x5, x4, f4, f22, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
+  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
+  LREG x19, 0(x19) # Load the updated value from memory
+  # Check if x19 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x19, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
@@ -4362,22 +4460,23 @@ Zaamo_amoswap_d_cg_cp_hazard_rd_raw_float_iut_first_d1:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs1: x25 = 0x8b6e53ff5d23f37a
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs1: x14 = 0x31bfe5f0134bb481
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load value in memory: x18 = 0xe7bf5197ee515ad3
-  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load rs2: x22 = 0xa29251e72f99c08d
-  LA(x23, scratch) # load base address into rs1
-  SREG x18, 0(x23) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x19) # load value in memory: x19 = 0x17b79223dc7362ec
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load rs2: x22 = 0xc0ef30d9d8651d47
+  LA(x8, scratch) # load base address into rs1
+  SREG x19, 0(x8) # store value into memory at address in rs1
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0:
-  fmv.w.x f31, x25 # perform operation
-  amoswap.d x25, x22, (x23) # perform operation
-  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0_str)
-  LREG x23, 0(x23) # Load the updated value from memory
-  # Check if x23 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x23, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0_str)
-  # Check if f31 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x6, x5, x4, f4, f31, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0_str)
+  fmv.w.x f21, x14 # perform operation
+  amoswap.d x14, x22, (x8) # perform operation
+  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0_str)
+  LREG x8, 0(x8) # Load the updated value from memory
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0_str)
+  # Check if f21 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x6, x5, x4, f4, f21, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
@@ -4387,25 +4486,26 @@ Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs1: x25 = 0xf07fe1fdf1bb93eb
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs1: x14 = 0xbecc1788c9398aa4
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load value in memory: x8 = 0x28b3103e05a57121
-  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load rs2: x23 = 0x8c2383ec1fefade4
-  LA(x30, scratch) # load base address into rs1
-  SREG x8, 0(x30) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load value in memory: x22 = 0xddf6b88135d470e2
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs2: x31 = 0xfa95ccbf0979100a
+  LA(x12, scratch) # load base address into rs1
+  SREG x22, 0(x12) # store value into memory at address in rs1
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3:
-  fmv.w.x f24, x25 # perform operation
-  addi x21, x0, 1 # delay: independent of both instructions
-  addi x21, x0, 2 # delay: independent of both instructions
-  addi x21, x0, 3 # delay: independent of both instructions
-  amoswap.d x25, x23, (x30) # perform operation
-  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3_str)
-  LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x30, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3_str)
-  # Check if f24 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x6, x5, x4, f4, f24, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3_str)
+  fmv.w.x f31, x14 # perform operation
+  addi x30, x0, 1 # delay: independent of both instructions
+  addi x30, x0, 2 # delay: independent of both instructions
+  addi x30, x0, 3 # delay: independent of both instructions
+  amoswap.d x14, x31, (x12) # perform operation
+  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3_str)
+  LREG x12, 0(x12) # Load the updated value from memory
+  # Check if x12 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x12, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3_str)
+  # Check if f31 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x6, x5, x4, f4, f31, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
@@ -4415,22 +4515,25 @@ Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3:
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
-  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load rs1: x30 = 0xb9499c7a2ebbb43c
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs2: x28 = 0xd7289b96e85e499d
-  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load value in memory: x27 = 0x65aded3403c1540b
-  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0x3690f203280bec19
-  LA(x29, scratch) # load base address into rs1
-  SREG x27, 0(x29) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs1: x8 = 0xd29ddf0815203c0d
+  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load rs2: x12 = 0x53ad7c6c8fafda99
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load value in memory: x9 = 0x49b97087a132beb8
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs2: x13 = 0x0f951ab3712703ba
+  LA(x14, scratch) # load base address into rs1
+  SREG x9, 0(x14) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0:
-  amoswap.d x21, x15, (x29) # perform operation
-  clmul x21, x30, x28 # perform operation
-  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
-  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
-  LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
+  amoswap.d x15, x13, (x14) # perform operation
+  clmul x15, x8, x12 # perform operation
+  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
+  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
+  LREG x14, 0(x14) # Load the updated value from memory
+  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -4440,23 +4543,25 @@ Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0:
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
-  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs1: x27 = 0x8979100ac1fa8c3e
-  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load rs2: x16 = 0x3499dc856e2b4aab
-  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load value in memory: x31 = 0xd496391daa2287e3
-  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs2: x13 = 0xddf6b88135d470e2
-  LA(x9, scratch) # load base address into rs1
-  SREG x31, 0(x9) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load rs1: x21 = 0xa920b6c98ccee0be
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs2: x13 = 0x69a263d7533b0583
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load value in memory: x31 = 0x63e8989b266dac94
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0x71c70e2172563a6d
+  LA(x7, scratch) # load base address into rs1
+  SREG x31, 0(x7) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1:
-  amoswap.d x24, x13, (x9) # perform operation
-  addi x17, x0, 1 # delay: independent of both instructions
-  clmul x24, x27, x16 # perform operation
-  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x24, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1_str)
-  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x24, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1_str)
-  LREG x9, 0(x9) # Load the updated value from memory
-  # Check if x9 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x9, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1_str)
+  amoswap.d x8, x14, (x7) # perform operation
+  addi x28, x0, 1 # delay: independent of both instructions
+  clmul x8, x21, x13 # perform operation
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1_str)
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1_str)
+  LREG x7, 0(x7) # Load the updated value from memory
+  # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -4466,49 +4571,56 @@ Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1:
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
-  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs1: x18 = 0x664b81e11fb47b0a
-  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs2: x20 = 0x656c254c454222dd
-  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load value in memory: x8 = 0xb4619d6d264fcaf1
-  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs2: x25 = 0x760aff8ab28c0102
-  LA(x14, scratch) # load base address into rs1
-  SREG x8, 0(x14) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs1: x13 = 0x1c025238118e9602
+  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load rs2: x12 = 0x7b04c396ba45a707
+  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load value in memory: x20 = 0x2c034d78b3540d72
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs2: x18 = 0x356d74433c95de1e
+  LA(x31, scratch) # load base address into rs1
+  SREG x20, 0(x31) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d0:
-  clmul x31, x18, x20 # perform operation
-  amoswap.d x31, x25, (x14) # perform operation
+  clmul x3, x13, x12 # perform operation
+  amoswap.d x3, x18, (x31) # perform operation
+  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d0_str)
+  LREG x31, 0(x31) # Load the updated value from memory
   # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d0_str)
-  LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d0_str)
-  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d0_str)
+  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d0, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d0_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
 
-# Testcase cp_hazard_rd WAW: partner first; partner clmul rd, IUT amoswap.d rd, delay 2
+# Testcase cp_hazard_rd WAW: partner first; partner clmul rd, IUT amoswap.d rd, delay 3
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs1: x28 = 0x389ce17cd0f8280b
-  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs2: x18 = 0x7b9ba0c5d44e8b8c
-  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load value in memory: x9 = 0x913c6eb03354ce60
-  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs2: x11 = 0x75dd21a3b4f0978d
-  LA(x17, scratch) # load base address into rs1
-  SREG x9, 0(x17) # store value into memory at address in rs1
-Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d2:
-  clmul x27, x28, x18 # perform operation
-  addi x19, x0, 1 # delay: independent of both instructions
-  addi x19, x0, 2 # delay: independent of both instructions
-  amoswap.d x27, x11, (x17) # perform operation
-  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d2_str)
-  LREG x17, 0(x17) # Load the updated value from memory
-  # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d2_str)
-  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d2, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d2_str)
+  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs1: x11 = 0x16070731bf5a005f
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs2: x31 = 0xf31213041310c1c7
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load value in memory: x27 = 0x12efd761edc47840
+  RVTEST_TESTDATA_LOAD_INT(x10, x19) # load rs2: x19 = 0x31b28cdf39139f40
+  LA(x15, scratch) # load base address into rs1
+  SREG x27, 0(x15) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d3:
+  clmul x3, x11, x31 # perform operation
+  addi x14, x0, 1 # delay: independent of both instructions
+  addi x14, x0, 2 # delay: independent of both instructions
+  addi x14, x0, 3 # delay: independent of both instructions
+  amoswap.d x3, x19, (x15) # perform operation
+  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d3_str)
+  LREG x15, 0(x15) # Load the updated value from memory
+  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d3_str)
+  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d3, Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d3_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -4529,6 +4641,10 @@ Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d2:
   LA(x31, scratch) # load address of scratch into rs1
   addi x31, x31, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x31, 0(x31) # dirty a byte inside the block so zeroing it is observable
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d0:
   cbo.zero (x31) # perform operation
   amoswap.d x23, x22, (x31) # perform operation
@@ -4550,26 +4666,27 @@ Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d0:
 #if defined(ZICBOZ_SUPPORTED)
   .option push
   .option arch, +zicboz
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load value in memory: x28 = 0x15c5b951bb1cdb76
-  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load rs2: x21 = 0xa23a949571558a91
-  LA(x7, scratch) # load base address into rs1
-  SREG x28, 0(x7) # store value into memory at address in rs1
-  LA(x7, scratch) # load address of scratch into rs1
-  addi x7, x7, 16 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
-  sb x7, 0(x7) # dirty a byte inside the block so zeroing it is observable
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load value in memory: x29 = 0xa7d9b83a95c5b951
+  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load rs2: x23 = 0xf5e9585a34c5d02d
+  LA(x20, scratch) # load base address into rs1
+  SREG x29, 0(x20) # store value into memory at address in rs1
+  LA(x20, scratch) # load address of scratch into rs1
+  addi x20, x20, 48 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x20, 0(x20) # dirty a byte inside the block so zeroing it is observable
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d1:
-  cbo.zero (x7) # perform operation
+  cbo.zero (x20) # perform operation
   addi x15, x0, 1 # delay: independent of both instructions
-  amoswap.d x20, x21, (x7) # perform operation
+  amoswap.d x7, x23, (x20) # perform operation
+  # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d1, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d1_str)
+  LREG x20, 0(x20) # Load the updated value from memory
   # Check if x20 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x20, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d1, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d1_str)
-  LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d1, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d1_str)
-  LA(x7, scratch) # restore the shared base address
-  lbu x7, 0(x7) # read back a byte inside the zeroed block; must be 0
-  # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d1, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d1_str)
+  LA(x20, scratch) # restore the shared base address
+  lbu x20, 0(x20) # read back a byte inside the zeroed block; must be 0
+  # Check if x20 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x20, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d1, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d1_str)
   .option pop
 #else
   addi x10, x10, 2*SIG_STRIDE # skip test data
@@ -4589,6 +4706,7 @@ Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d1:
   RVTEST_TESTDATA_LOAD_INT(x10, x24) # load store canary: x24 = 0xd2691ea74db836e5
   SREG x24, 0(x31) # fill store target with canary
   addi x31, x31, 0 # adjust base address for offset
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d0:
   fsw f8, 0(x31) # perform store
   amoswap.d x21, x27, (x31) # perform operation
@@ -4609,36 +4727,39 @@ Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d0:
   addi x10, x10, 4*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_mem_amo RAW: partner first; partner fsw rs1, IUT amoswap.d mem, delay 1
+# Testcase cp_hazard_mem_amo RAW: partner first; partner fsw rs1, IUT amoswap.d mem, delay 3
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load value in memory: x12 = 0x7cc15ae733384404
-  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load rs2: x16 = 0x28d246fa63409318
-  LA(x7, scratch) # load base address into rs1
-  SREG x12, 0(x7) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load value in memory: x12 = 0xbbecb079ecc9294a
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs2: x28 = 0x28d246fa63409318
+  LA(x8, scratch) # load base address into rs1
+  SREG x12, 0(x8) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs2: f24 = 0xca31225f
   fsflagsi 0b00000 # clear all fflags
-  LA(x7, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load store canary: x15 = 0xd2691ea74db836e5
-  SREG x15, 0(x7) # fill store target with canary
-  addi x7, x7, 0 # adjust base address for offset
-Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d1:
-  fsw f24, 0(x7) # perform store
-  addi x13, x0, 1 # delay: independent of both instructions
-  amoswap.d x24, x16, (x7) # perform operation
-  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x24, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d1, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d1_str)
-  LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d1, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d1_str)
-  LA(x7, scratch) # restore the shared base address
-  addi x7, x7, 0 # restore base address
-  LREG x15, 0(x7) # load store target for checking
-  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d1, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d1_str)
+  LA(x8, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load store canary: x16 = 0xd2691ea74db836e5
+  SREG x16, 0(x8) # fill store target with canary
+  addi x8, x8, 0 # adjust base address for offset
+  .p2align 4
+Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d3:
+  fsw f24, 0(x8) # perform store
+  addi x14, x0, 1 # delay: independent of both instructions
+  addi x14, x0, 2 # delay: independent of both instructions
+  addi x14, x0, 3 # delay: independent of both instructions
+  amoswap.d x13, x28, (x8) # perform operation
+  # Check if x13 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x13, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d3_str)
+  LREG x8, 0(x8) # Load the updated value from memory
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d3_str)
+  LA(x8, scratch) # restore the shared base address
+  addi x8, x8, 0 # restore base address
+  LREG x16, 0(x8) # load store target for checking
+  # Check if x16 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x16, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d3_str)
   # Check fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x6, x5, x4, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d1, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d1_str)
+  RVTEST_SIGUPD_FFLAGS(x6, x5, x4, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d3_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -4648,66 +4769,72 @@ Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d1:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load value in memory: x11 = 0xf0ad110f1376d48b
-  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs2: x18 = 0xd454f74f512f9995
-  LA(x19, scratch) # load base address into rs1
-  SREG x11, 0(x19) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f6) # load fs2: f6 = 0x6bc52b2b
+  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load value in memory: x30 = 0x99e05cc070ad110f
+  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load rs2: x23 = 0xcdda4c0df34da5b3
+  LA(x8, scratch) # load base address into rs1
+  SREG x30, 0(x8) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f5) # load fs2: f5 = 0x02b644dd
   fsflagsi 0b00000 # clear all fflags
-  LA(x19, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load store canary: x3 = 0xd2691ea74db836e5
-  SREG x3, 0(x19) # fill store target with canary
-  addi x19, x19, 0 # adjust base address for offset
+  LA(x8, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load store canary: x12 = 0xd2691ea74db836e5
+  SREG x12, 0(x8) # fill store target with canary
+  addi x8, x8, 0 # adjust base address for offset
+  .p2align 4
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0:
-  amoswap.d x25, x18, (x19) # perform operation
-  fsw f6, 0(x19) # perform store
-  addi x19, x19, 0 # restore base address
-  LREG x3, 0(x19) # load store target for checking
-  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0_str)
+  amoswap.d x18, x23, (x8) # perform operation
+  fsw f5, 0(x8) # perform store
+  addi x8, x8, 0 # restore base address
+  LREG x12, 0(x8) # load store target for checking
+  # Check if x12 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x12, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0_str)
   # Check fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x6, x5, x4, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0_str)
-  LA(x19, scratch) # restore the shared base address
-  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0_str)
-  LREG x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x19, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0_str)
+  LA(x8, scratch) # restore the shared base address
+  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0_str)
+  LREG x8, 0(x8) # Load the updated value from memory
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_mem_amo WAR: IUT first; partner fsw rs1, IUT amoswap.d mem, delay 1
+# Testcase cp_hazard_mem_amo WAR: IUT first; partner fsw rs1, IUT amoswap.d mem, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x10, x19) # load value in memory: x19 = 0x5fa5c2fed224fdc7
-  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs2: x25 = 0x7b18573cdaa0bc7a
-  LA(x21, scratch) # load base address into rs1
-  SREG x19, 0(x21) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f27) # load fs2: f27 = 0xa9457334
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load value in memory: x13 = 0xecaa9f45036d57c4
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs2: x7 = 0xe23108c920c2735a
+  LA(x17, scratch) # load base address into rs1
+  SREG x13, 0(x17) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f16) # load fs2: f16 = 0x3d1a2b79
   fsflagsi 0b00000 # clear all fflags
-  LA(x21, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load store canary: x18 = 0xd2691ea74db836e5
-  SREG x18, 0(x21) # fill store target with canary
-  addi x21, x21, 0 # adjust base address for offset
-Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d1:
-  amoswap.d x20, x25, (x21) # perform operation
-  addi x23, x0, 1 # delay: independent of both instructions
-  fsw f27, 0(x21) # perform store
-  addi x21, x21, 0 # restore base address
-  LREG x18, 0(x21) # load store target for checking
-  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d1_str)
+  LA(x17, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load store canary: x15 = 0xd2691ea74db836e5
+  SREG x15, 0(x17) # fill store target with canary
+  addi x17, x17, 0 # adjust base address for offset
+  .p2align 4
+  nop # alignment
+  nop # alignment
+Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d2:
+  amoswap.d x8, x7, (x17) # perform operation
+  addi x19, x0, 1 # delay: independent of both instructions
+  addi x19, x0, 2 # delay: independent of both instructions
+  fsw f16, 0(x17) # perform store
+  addi x17, x17, 0 # restore base address
+  LREG x15, 0(x17) # load store target for checking
+  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d2_str)
   # Check fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x6, x5, x4, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d1_str)
-  LA(x21, scratch) # restore the shared base address
-  # Check if x20 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x20, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d1_str)
-  LREG x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d1, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d1_str)
+  RVTEST_SIGUPD_FFLAGS(x6, x5, x4, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d2_str)
+  LA(x17, scratch) # restore the shared base address
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d2_str)
+  LREG x17, 0(x17) # Load the updated value from memory
+  # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d2_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -4717,32 +4844,34 @@ Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d1:
 #if defined(ZAAMO_SUPPORTED) && defined(M_SUPPORTED)
   .option push
   .option arch, +zaamo, +m
-  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load value in memory: x12 = 0x8fd8ef5cd249bc74
-  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs2: x8 = 0xeaa5c96037598f01
-  LA(x14, scratch) # load base address into rs1
-  SREG x12, 0(x14) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load value in memory: x3 = 0xf164622de6264a32
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load value in memory: x13 = 0x8fd8ef5cd249bc74
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs2: x9 = 0xeaa5c96037598f01
+  LA(x25, scratch) # load base address into rs1
+  SREG x13, 0(x25) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load value in memory: x7 = 0xf164622de6264a32
   RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0x0e12f6502ac765b0
-  LA(x29, scratch) # load base address into rs1
-  SREG x3, 0(x29) # store value into memory at address in rs1
-  LI(x27, 1)
-  mv x14, x29 # the load's address is ready early
-  divu x29, x29, x27 # the store's address arrives late
-  divu x15, x15, x27 # and so does its data
+  LA(x30, scratch) # load base address into rs1
+  SREG x7, 0(x30) # store value into memory at address in rs1
+  LI(x28, 1)
+  mv x25, x30 # the load's address is ready early
+  divu x30, x30, x28 # the store's address arrives late
+  divu x15, x15, x28 # and so does its data
+  .p2align 4
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0:
-  amoswap.d x7, x15, (x29) # perform operation
-  amoswap.d x30, x8, (x14) # perform operation
+  amoswap.d x8, x15, (x30) # perform operation
+  amoswap.d x3, x9, (x25) # perform operation
+  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0_str)
+  LREG x25, 0(x25) # Load the updated value from memory
+  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0_str)
+  LA(x25, scratch) # restore the shared base address
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0_str)
+  LREG x30, 0(x30) # Load the updated value from memory
   # Check if x30 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x30, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0_str)
-  LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0_str)
-  LA(x14, scratch) # restore the shared base address
-  # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0_str)
-  LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -4752,31 +4881,34 @@ Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0:
 #if defined(ZAAMO_SUPPORTED) && defined(M_SUPPORTED)
   .option push
   .option arch, +zaamo, +m
-  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load value in memory: x30 = 0xb95319d750d0504f
-  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs2: x31 = 0x6ced7e7b55e028e6
-  LA(x17, scratch) # load base address into rs1
-  SREG x30, 0(x17) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load value in memory: x12 = 0xd4afcaccff6c77be
-  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs2: x7 = 0x02515f2d05c91af5
+  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load value in memory: x24 = 0x6ced7e7b55e028e6
+  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load rs2: x30 = 0x7fbceb35b8f5df9c
+  LA(x18, scratch) # load base address into rs1
+  SREG x24, 0(x18) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load value in memory: x9 = 0x637535e35cd46b17
+  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load rs2: x16 = 0xa62dfee991a5d9bf
   LA(x8, scratch) # load base address into rs1
-  SREG x12, 0(x8) # store value into memory at address in rs1
-  LI(x24, 1)
-  mv x17, x8 # the load's address is ready early
-  divu x8, x8, x24 # the store's address arrives late
-  divu x7, x7, x24 # and so does its data
+  SREG x9, 0(x8) # store value into memory at address in rs1
+  LI(x19, 1)
+  mv x18, x8 # the load's address is ready early
+  divu x8, x8, x19 # the store's address arrives late
+  divu x16, x16, x19 # and so does its data
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2:
-  amoswap.d x9, x7, (x8) # perform operation
-  addi x19, x0, 1 # delay: independent of both instructions
-  addi x19, x0, 2 # delay: independent of both instructions
-  amoswap.d x20, x31, (x17) # perform operation
-  # Check if x20 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x20, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2_str)
-  LREG x17, 0(x17) # Load the updated value from memory
+  amoswap.d x7, x16, (x8) # perform operation
+  addi x26, x0, 1 # delay: independent of both instructions
+  addi x26, x0, 2 # delay: independent of both instructions
+  amoswap.d x17, x30, (x18) # perform operation
   # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2_str)
-  LA(x17, scratch) # restore the shared base address
-  # Check if x9 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x9, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2_str)
+  LREG x18, 0(x18) # Load the updated value from memory
+  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2_str)
+  LA(x18, scratch) # restore the shared base address
+  # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2_str)
   LREG x8, 0(x8) # Load the updated value from memory
   # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2_str)
@@ -4786,107 +4918,113 @@ Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2:
 #endif // defined(ZAAMO_SUPPORTED) && defined(M_SUPPORTED)
 
 # Testcase cp_hazard_mem_amo RAW: IUT first; partner amoswap.d rs1, IUT amoswap.d mem, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load value in memory: x26 = 0x2c290edbd88e055b
-  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs2: x18 = 0x66e067ae54675b68
-  LA(x25, scratch) # load base address into rs1
-  SREG x26, 0(x25) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load value in memory: x24 = 0x138ec48316b527d4
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs2: x28 = 0x493093693b14fa78
-  LA(x25, scratch) # load base address into rs1
-  SREG x24, 0(x25) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load value in memory: x22 = 0x138ec48316b527d4
+  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs2: x25 = 0x493093693b14fa78
+  LA(x14, scratch) # load base address into rs1
+  SREG x22, 0(x14) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load value in memory: x15 = 0xfc9d81b0c17a863a
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs2: x8 = 0x5f4147df6e4d6364
+  LA(x14, scratch) # load base address into rs1
+  SREG x15, 0(x14) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0:
-  amoswap.d x20, x18, (x25) # perform operation
-  amoswap.d x14, x28, (x25) # perform operation
+  amoswap.d x23, x25, (x14) # perform operation
+  amoswap.d x24, x8, (x14) # perform operation
+  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x24, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0_str)
+  LREG x14, 0(x14) # Load the updated value from memory
   # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0_str)
-  LREG x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0_str)
-  LA(x25, scratch) # restore the shared base address
-  # Check if x20 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x20, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0_str)
-  LREG x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x25, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0_str)
+  LA(x14, scratch) # restore the shared base address
+  # Check if x23 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x23, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0_str)
+  LREG x14, 0(x14) # Load the updated value from memory
+  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0_str)
 
-# Testcase cp_hazard_mem_amo RAW: IUT first; partner amoswap.d rs1, IUT amoswap.d mem, delay 3
-  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load value in memory: x9 = 0x417a863af94e1e54
-  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load rs2: x21 = 0x90801fbaf8608c10
-  LA(x3, scratch) # load base address into rs1
-  SREG x9, 0(x3) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load value in memory: x30 = 0x4c98f040e6961308
-  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs2: x31 = 0x72c74b70e90027ac
-  LA(x3, scratch) # load base address into rs1
-  SREG x30, 0(x3) # store value into memory at address in rs1
-Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d3:
-  amoswap.d x29, x21, (x3) # perform operation
-  addi x20, x0, 1 # delay: independent of both instructions
-  addi x20, x0, 2 # delay: independent of both instructions
-  addi x20, x0, 3 # delay: independent of both instructions
-  amoswap.d x15, x31, (x3) # perform operation
-  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d3_str)
-  LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d3_str)
-  LA(x3, scratch) # restore the shared base address
-  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d3_str)
-  LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d3_str)
+# Testcase cp_hazard_mem_amo RAW: IUT first; partner amoswap.d rs1, IUT amoswap.d mem, delay 2
+  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load value in memory: x20 = 0xd050d2b4eac988dc
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs2: x9 = 0xfd1451ef6af42b7d
+  LA(x8, scratch) # load base address into rs1
+  SREG x20, 0(x8) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load value in memory: x3 = 0x3bd6eb6eeb9a1619
+  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs2: x11 = 0xc582c8a3491cd3c8
+  LA(x8, scratch) # load base address into rs1
+  SREG x3, 0(x8) # store value into memory at address in rs1
+  .p2align 4
+Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d2:
+  amoswap.d x24, x9, (x8) # perform operation
+  addi x26, x0, 1 # delay: independent of both instructions
+  addi x26, x0, 2 # delay: independent of both instructions
+  amoswap.d x28, x11, (x8) # perform operation
+  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d2_str)
+  LREG x8, 0(x8) # Load the updated value from memory
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d2_str)
+  LA(x8, scratch) # restore the shared base address
+  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x24, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d2_str)
+  LREG x8, 0(x8) # Load the updated value from memory
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d2_str)
 
 # Testcase cp_hazard_mem_amo RAW: IUT first; partner flw rs1, IUT amoswap.d mem, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
   fsflagsi 0b00000 # clear all fflags
-  addi x18, x10, -4 # copy data_ptr to rs1 and adjust for offset
+  addi x22, x10, -4 # copy data_ptr to rs1 and adjust for offset
   addi x10, x10, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load value in memory: x9 = 0x46029e7e5b36a3d4
-  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load rs2: x30 = 0xeaf42b7d91519a58
-  LA(x18, scratch) # load base address into rs1
-  SREG x9, 0(x18) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load value in memory: x24 = 0xf3bd6ab23f8c621d
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0xc54c8ac4a4b37c40
+  LA(x22, scratch) # load base address into rs1
+  SREG x24, 0(x22) # store value into memory at address in rs1
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0:
-  amoswap.d x17, x30, (x18) # perform operation
-  flw f17, 4(x18) # perform load (0x3932e2fc)
-  # Check if f17 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x6, x5, x4, f4, f17, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0_str)
-  LA(x18, scratch) # restore the shared base address
-  # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0_str)
-  LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0_str)
+  amoswap.d x16, x14, (x22) # perform operation
+  flw f25, 4(x22) # perform load (0x5d687291)
+  # Check if f25 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x6, x5, x4, f4, f25, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0_str)
+  LA(x22, scratch) # restore the shared base address
+  # Check if x16 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x16, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0_str)
+  LREG x22, 0(x22) # Load the updated value from memory
+  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x22, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_mem_amo RAW: IUT first; partner flw rs1, IUT amoswap.d mem, delay 2
+# Testcase cp_hazard_mem_amo RAW: IUT first; partner flw rs1, IUT amoswap.d mem, delay 3
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
   fsflagsi 0b00000 # clear all fflags
-  addi x22, x10, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x28, x10, 0 # copy data_ptr to rs1 and adjust for offset
   addi x10, x10, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load value in memory: x15 = 0x4898ee383e6caaa8
-  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs2: x20 = 0x22d4853ff993e7e2
-  LA(x22, scratch) # load base address into rs1
-  SREG x15, 0(x22) # store value into memory at address in rs1
-Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d2:
-  amoswap.d x29, x20, (x22) # perform operation
-  addi x17, x0, 1 # delay: independent of both instructions
-  addi x17, x0, 2 # delay: independent of both instructions
-  flw f3, 0(x22) # perform load (0x09e29bf3)
-  # Check if f3 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x6, x5, x4, f4, f3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d2_str)
-  LA(x22, scratch) # restore the shared base address
-  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d2_str)
-  LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x22, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d2_str)
+  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load value in memory: x26 = 0xb7aeb91dfddba1ae
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs2: x18 = 0x5f3aae600c56266a
+  LA(x28, scratch) # load base address into rs1
+  SREG x26, 0(x28) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d3:
+  amoswap.d x8, x18, (x28) # perform operation
+  addi x9, x0, 1 # delay: independent of both instructions
+  addi x9, x0, 2 # delay: independent of both instructions
+  addi x9, x0, 3 # delay: independent of both instructions
+  flw f13, 0(x28) # perform load (0x3c1df721)
+  # Check if f13 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x6, x5, x4, f4, f13, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d3_str)
+  LA(x28, scratch) # restore the shared base address
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d3_str)
+  LREG x28, 0(x28) # Load the updated value from memory
+  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d3_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
@@ -4897,134 +5035,149 @@ Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d2:
   .option push
   .option arch, +f
   fsflagsi 0b00000 # clear all fflags
-  addi x31, x10, -4 # copy data_ptr to rs1 and adjust for offset
+  addi x12, x10, 0 # copy data_ptr to rs1 and adjust for offset
   addi x10, x10, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load value in memory: x23 = 0xf3bd6ab23f8c621d
-  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs2: x14 = 0xc54c8ac4a4b37c40
-  LA(x31, scratch) # load base address into rs1
-  SREG x23, 0(x31) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load value in memory: x23 = 0x7ad9610287665775
+  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs2: x3 = 0x0c6a0ffd48da82cb
+  LA(x12, scratch) # load base address into rs1
+  SREG x23, 0(x12) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0:
-  flw f25, 4(x31) # perform load (0x5d687291)
-  amoswap.d x16, x14, (x31) # perform operation
-  # Check if x16 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x16, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0_str)
-  LA(x31, scratch) # restore the shared base address
-  # Check if f25 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x6, x5, x4, f4, f25, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0_str)
+  flw f10, 0(x12) # perform load (0xcd48d472)
+  amoswap.d x26, x3, (x12) # perform operation
+  # Check if x26 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x26, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0_str)
+  LREG x12, 0(x12) # Load the updated value from memory
+  # Check if x12 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x12, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0_str)
+  LA(x12, scratch) # restore the shared base address
+  # Check if f10 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x6, x5, x4, f4, f10, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_mem_amo WAR: partner first; partner flw rs1, IUT amoswap.d mem, delay 2
+# Testcase cp_hazard_mem_amo WAR: partner first; partner flw rs1, IUT amoswap.d mem, delay 3
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
   fsflagsi 0b00000 # clear all fflags
-  addi x21, x10, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x8, x10, -4 # copy data_ptr to rs1 and adjust for offset
   addi x10, x10, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load value in memory: x17 = 0x7570492fd81e496a
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs2: x28 = 0xb7aeb91dfddba1ae
-  LA(x21, scratch) # load base address into rs1
-  SREG x17, 0(x21) # store value into memory at address in rs1
-Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d2:
-  flw f27, 0(x21) # perform load (0x09e35165)
-  addi x9, x0, 1 # delay: independent of both instructions
-  addi x9, x0, 2 # delay: independent of both instructions
-  amoswap.d x29, x28, (x21) # perform operation
-  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d2_str)
-  LREG x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d2_str)
-  LA(x21, scratch) # restore the shared base address
-  # Check if f27 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x6, x5, x4, f4, f27, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d2_str)
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load value in memory: x9 = 0xcec9999936e7b3c3
+  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs2: x25 = 0x64f08b6acab0bf7a
+  LA(x8, scratch) # load base address into rs1
+  SREG x9, 0(x8) # store value into memory at address in rs1
+  .p2align 4
+Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d3:
+  flw f31, 4(x8) # perform load (0x7ad14d88)
+  addi x23, x0, 1 # delay: independent of both instructions
+  addi x23, x0, 2 # delay: independent of both instructions
+  addi x23, x0, 3 # delay: independent of both instructions
+  amoswap.d x18, x25, (x8) # perform operation
+  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x18, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d3_str)
+  LREG x8, 0(x8) # Load the updated value from memory
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d3_str)
+  LA(x8, scratch) # restore the shared base address
+  # Check if f31 contains the expected result. Also checks fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x6, x5, x4, f4, f31, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d3_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_mem_amo WAW: IUT first; partner amoswap.d rs1, IUT amoswap.d mem, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load value in memory: x23 = 0x12d887ae3632c8d3
-  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load rs2: x26 = 0x7f1de3242929981a
-  LA(x31, scratch) # load base address into rs1
-  SREG x23, 0(x31) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load value in memory: x30 = 0xf678f0ac4ed77629
-  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs2: x9 = 0xcd48d472317df8dd
-  LA(x31, scratch) # load base address into rs1
-  SREG x30, 0(x31) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load value in memory: x25 = 0x1162355f40a0aa7b
+  RVTEST_TESTDATA_LOAD_INT(x10, x11) # load rs2: x11 = 0x283918cd785c183f
+  LA(x27, scratch) # load base address into rs1
+  SREG x25, 0(x27) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load value in memory: x31 = 0x85ff355a2771ed4b
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs2: x7 = 0x5f296d8315f4bc43
+  LA(x27, scratch) # load base address into rs1
+  SREG x31, 0(x27) # store value into memory at address in rs1
+  .p2align 4
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0:
-  amoswap.d x29, x26, (x31) # perform operation
-  amoswap.d x15, x9, (x31) # perform operation
-  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x15, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0_str)
-  LA(x31, scratch) # restore the shared base address
-  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x29, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x31, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0_str)
+  amoswap.d x21, x11, (x27) # perform operation
+  amoswap.d x17, x7, (x27) # perform operation
+  # Check if x17 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x17, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0_str)
+  LREG x27, 0(x27) # Load the updated value from memory
+  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0_str)
+  LA(x27, scratch) # restore the shared base address
+  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0_str)
+  LREG x27, 0(x27) # Load the updated value from memory
+  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0_str)
 
 # Testcase cp_hazard_mem_amo WAW: IUT first; partner amoswap.d rs1, IUT amoswap.d mem, delay 2
-  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load value in memory: x16 = 0x96db0adf5fc0699e
-  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs2: x17 = 0xbdc35894e4f08b6a
-  LA(x14, scratch) # load base address into rs1
-  SREG x16, 0(x14) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load value in memory: x12 = 0x96b225c0fad14d88
-  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs2: x8 = 0x1162355f40a0aa7b
-  LA(x14, scratch) # load base address into rs1
-  SREG x12, 0(x14) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load value in memory: x31 = 0x39143317c082c972
+  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs2: x20 = 0x8e85c6887f25dfda
+  LA(x27, scratch) # load base address into rs1
+  SREG x31, 0(x27) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load value in memory: x8 = 0x2c0072c76c54bd90
+  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load rs2: x12 = 0x90217bbad17d18fd
+  LA(x27, scratch) # load base address into rs1
+  SREG x8, 0(x27) # store value into memory at address in rs1
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2:
-  amoswap.d x27, x17, (x14) # perform operation
-  addi x29, x0, 1 # delay: independent of both instructions
-  addi x29, x0, 2 # delay: independent of both instructions
-  amoswap.d x24, x8, (x14) # perform operation
-  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x24, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2_str)
-  LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2_str)
-  LA(x14, scratch) # restore the shared base address
+  amoswap.d x7, x20, (x27) # perform operation
+  addi x3, x0, 1 # delay: independent of both instructions
+  addi x3, x0, 2 # delay: independent of both instructions
+  amoswap.d x30, x12, (x27) # perform operation
+  # Check if x30 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x30, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2_str)
+  LREG x27, 0(x27) # Load the updated value from memory
   # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2_str)
-  LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x14, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2_str)
+  LA(x27, scratch) # restore the shared base address
+  # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2_str)
+  LREG x27, 0(x27) # Load the updated value from memory
+  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x27, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2_str)
 
 # Testcase cp_hazard_mem_amo WAW: partner first; partner fsw rs1, IUT amoswap.d mem, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load value in memory: x28 = 0x85ff355a2771ed4b
-  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs2: x7 = 0x5f296d8315f4bc43
-  LA(x16, scratch) # load base address into rs1
-  SREG x28, 0(x16) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs2: f28 = 0x39143317
+  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load value in memory: x25 = 0x52301d7927d8b502
+  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs2: x20 = 0x45613cd9a48cdd6b
+  LA(x23, scratch) # load base address into rs1
+  SREG x25, 0(x23) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f31) # load fs2: f31 = 0x0af70408
   fsflagsi 0b00000 # clear all fflags
-  LA(x16, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x10, x30) # load store canary: x30 = 0xd2691ea74db836e5
-  SREG x30, 0(x16) # fill store target with canary
-  addi x16, x16, 0 # adjust base address for offset
+  LA(x23, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load store canary: x22 = 0xd2691ea74db836e5
+  SREG x22, 0(x23) # fill store target with canary
+  addi x23, x23, 0 # adjust base address for offset
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0:
-  fsw f28, 0(x16) # perform store
-  amoswap.d x23, x7, (x16) # perform operation
+  fsw f31, 0(x23) # perform store
+  amoswap.d x21, x20, (x23) # perform operation
+  # Check if x21 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x21, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0_str)
+  LREG x23, 0(x23) # Load the updated value from memory
   # Check if x23 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x23, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0_str)
-  LREG x16, 0(x16) # Load the updated value from memory
-  # Check if x16 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x16, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0_str)
-  LA(x16, scratch) # restore the shared base address
-  addi x16, x16, 0 # restore base address
-  LREG x30, 0(x16) # load store target for checking
-  # Check if x30 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x30, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0_str)
+  LA(x23, scratch) # restore the shared base address
+  addi x23, x23, 0 # restore base address
+  LREG x22, 0(x23) # load store target for checking
+  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x22, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0_str)
   # Check fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x6, x5, x4, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0_str)
   .option pop
@@ -5032,38 +5185,40 @@ Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0:
   addi x10, x10, 4*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_mem_amo WAW: partner first; partner fsw rs1, IUT amoswap.d mem, delay 3
+# Testcase cp_hazard_mem_amo WAW: partner first; partner fsw rs1, IUT amoswap.d mem, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load value in memory: x12 = 0xff25dfdafd98166d
-  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs2: x18 = 0x2c0072c76c54bd90
-  LA(x22, scratch) # load base address into rs1
-  SREG x12, 0(x22) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f3) # load fs2: f3 = 0xec42a051
+  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load value in memory: x22 = 0x9cd49251bcffe0e3
+  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load rs2: x26 = 0xb9e7554db28f7542
+  LA(x19, scratch) # load base address into rs1
+  SREG x22, 0(x19) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f7) # load fs2: f7 = 0x272af4c0
   fsflagsi 0b00000 # clear all fflags
-  LA(x22, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load store canary: x7 = 0xd2691ea74db836e5
-  SREG x7, 0(x22) # fill store target with canary
-  addi x22, x22, 0 # adjust base address for offset
-Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d3:
-  fsw f3, 0(x22) # perform store
-  addi x3, x0, 1 # delay: independent of both instructions
-  addi x3, x0, 2 # delay: independent of both instructions
-  addi x3, x0, 3 # delay: independent of both instructions
-  amoswap.d x11, x18, (x22) # perform operation
-  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x11, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d3_str)
-  LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x22, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d3_str)
-  LA(x22, scratch) # restore the shared base address
-  addi x22, x22, 0 # restore base address
-  LREG x7, 0(x22) # load store target for checking
-  # Check if x7 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x7, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d3_str)
+  LA(x19, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load store canary: x28 = 0xd2691ea74db836e5
+  SREG x28, 0(x19) # fill store target with canary
+  addi x19, x19, 0 # adjust base address for offset
+  .p2align 4
+  nop # alignment
+  nop # alignment
+Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d2:
+  fsw f7, 0(x19) # perform store
+  addi x16, x0, 1 # delay: independent of both instructions
+  addi x16, x0, 2 # delay: independent of both instructions
+  amoswap.d x8, x26, (x19) # perform operation
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d2_str)
+  LREG x19, 0(x19) # Load the updated value from memory
+  # Check if x19 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x19, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d2_str)
+  LA(x19, scratch) # restore the shared base address
+  addi x19, x19, 0 # restore base address
+  LREG x28, 0(x19) # load store target for checking
+  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x28, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d2_str)
   # Check fflags. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x6, x5, x4, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d3, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d3_str)
+  RVTEST_SIGUPD_FFLAGS(x6, x5, x4, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d2, Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d2_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -5575,222 +5730,222 @@ RVTEST_DATA_BEGIN
 .dword 0x26597a88ea94c527
 .dword 0xfd886c1f8f6b4811
 .dword 0x1f9651a5e00ed2a3
-.dword 0xf80e1bff92980b3e
-.dword 0x70a4e0a44dbfe9e4
-.dword 0x85e9d746294c1157
+.dword 0x6222e2c3cdc1bf2f
+.dword 0x6f0ecab7759ae5cd
+.dword 0xbc2ecec3f098552b
 .dword 0x00d94fc2011a3a18
 .dword 0x0000000000000000
 .dword 0x4ae53af77d7ad493
 .dword 0x5742d9aafd9264dc
-.dword 0x2aa21d88dd43ed03
+.dword 0x4a00a130a0fc0acf
 .dword 0x0000000000000000
-.dword 0xacc09a53a11b14b9
-.dword 0xa988a8d6e1a379ec
+.dword 0x655e596076b1402e
+.dword 0xbda88521aaa21d88
 .dword 0x0398be443ed33d30
 .dword 0x0000000000000001
-.dword 0xd31d0c4a3be24953
+.dword 0x8a6e2343f850c725
 .dword 0x015e8e0203db9418
-.dword 0x4e3cfd0846d59e13
+.dword 0x516b0bc1ebefcfa3
 .dword 0x0000000000000001
-.dword 0x7a2c3f11c4808e00
-.dword 0xff7814beb984b0f9
-.dword 0xa1fdf9242b1fc38d
-.dword 0xbe231795f4951c02
+.dword 0xbb8e74636e229061
+.dword 0x06f0a19b46f7e004
+.dword 0xbbe64036cc7f51db
 .dword 0x67947bdff63e59be
+.dword 0x7604edb2bde1a3c8
+.dword 0x02dd48ec67512c46
+.dword 0x8bf0799b2889c5d1
 .dword 0xcde8a09e93bc9e30
-.dword 0xd52f10f4fbc947e6
-.dword 0xa889c5d1f5f181c4
-.dword 0xffffffffee8cc9a9
-.dword 0xcdad8e8e424de5a3
-.dword 0xa29b81bab869d59a
-.dword 0xffffffff9daed5a8
-.dword 0xacf658b4ae1659bf
-.dword 0xa19ce112655a47a6
+.dword 0x000000002e1659bf
+.dword 0x37f04ee7b5225a3a
+.dword 0x7bb72cb13673b14b
+.dword 0xffffffffec1c79c3
+.dword 0x9daed5a8f9b9f48a
+.dword 0xe8708686d9c5d3cc
 .dword 0x5ba80693df4adc88
 .dword 0xe626915c6cb25066
 .dword 0x28369a58720cac2b
-.dword 0xed3c79b5fec1194b
-.dword 0xd7daff2e5e8cafdc
-.dword 0xce03594e22e698f2
-.dword 0x6ad6450f2a61e894
-.dword 0xe4b5c0053c5d62cc
-.dword 0xebd80ea7db85328b
-.dword 0xe57b21c035848e76
-.dword 0x327f5f18a31c41f4
-.dword 0x4528fce36096ee32
-.dword 0xbf1848c62fe5c495
+.dword 0xe68ce7466791a87c
+.dword 0x6b89ecefd6647e87
+.dword 0xa2e698f2d853458c
+.dword 0x3e6a54f862103b7a
+.dword 0x01d4e76bd4576fdb
+.dword 0x64d0ccbe3f780960
+.dword 0xaa808993114c672e
+.dword 0xfd6b19c5739ad745
 .dword 0xfa8612f18a8e36a9
-.dword 0x914c672e1c8fdcfd
-.dword 0x402244c86f6dc487
-.dword 0xf52b045865d8a0dd
-.dword 0xda04b98838c2974d
-.dword 0xaeadfa7e95ae3cb0
-.dword 0xf43dbbe23feaab4f
-.dword 0x518474b75153cfb3
-.dword 0x60c54a6aad0a2fee
-.dword 0x8e5541e559cee1e2
-.dword 0xf183482387c25bd2
-.dword 0xa03058b43d215d02
-.dword 0x578d71e93c25063b
-.dword 0x6d0a162185ed8507
+.dword 0xc80e398ae3c714a0
+.dword 0xe5d8a0dd9b677e38
+.dword 0xb8c2974dcbb7e9a7
+.dword 0xbfeaab4f955f4cdf
+.dword 0x5c3a6e034d59d44e
+.dword 0xe9e0dabb2eadfa7e
+.dword 0xc08d7454aa84dd47
+.dword 0xa0630356b59d2eeb
+.dword 0x6d7c33ff459bf24d
+.dword 0xc1cf689b516e4e2c
+.dword 0xd2c69c2592de294b
+.dword 0xcd12f02ba4eecd27
 .dword 0x01c9e825696809f6
-.dword 0x12de294b9674c5ac
-.dword 0x24eecd27aa19578c
-.dword 0x3f39bb472b7a3673
+.dword 0x439826907a2c9522
 .dword 0xb8448a9b2dd02292
-.dword 0x546bc921503ebe27
-.dword 0x5bce8c23539394c1
-.dword 0xfffffffffb7aa66c
-.dword 0x000000002b79a5cf
 .dword 0x614d33e480581789
-.dword 0xb5124fe57bbe49aa
-.dword 0xffffffffc16c0249
-.dword 0x0000000041aaead0
-.dword 0xff574969b4530e6b
+.dword 0x789fe332031388bc
+.dword 0x4ebd8f9f0d9a3615
+.dword 0xcef30c32ab79a5cf
 .dword 0x5c2da7def0f2899a
-.dword 0xfa0916a3123e2d25
+.dword 0xbd0e8cf07a6e0fa9
+.dword 0x204ec4a6869c9ad9
+.dword 0x00000000045d14d7
+.dword 0xfffffffffa535123
+.dword 0x7ea5328598256fc6
+.dword 0xf7ef9ec3c1aaead0
+.dword 0xffffffff8e4b010a
+.dword 0xfffffffff91c657a
 .dword 0x013411a2b94bc280
-.dword 0x2c0bb892fb126326
-.dword 0xc224d3fe845d14d7
-.dword 0x89bdbecfed7c037f
-.dword 0x69e2c571c94c6aaf
-.dword 0x8e4b010a1b3abb17
-.dword 0x74eb8c876a9a843d
+.dword 0x49f0ea99d843655d
+.dword 0xc7e17fa6126eed43
+.dword 0x787f36dff0067d0b
+.dword 0xd9c615a8ef5eacaf
+.dword 0x50240d0b0da3676b
+.dword 0x116e2a4387f66fa6
+.dword 0xa785441f9a11b8cb
+.dword 0xb68f8da9e4d75e0c
+.dword 0x8eda96abf6880f0b
 .dword 0x67b83cec0acf1074
 .dword 0x408d28b037f835b9
 .dword 0xee9794aecd3dabd2
-.dword 0x1135dfb5932400fc
-.dword 0xd25f42051288d85e
-.dword 0x27976d0cfca55d09
+.dword 0x9b67fa1f80db6dde
+.dword 0x9288d85e9fee19c1
+.dword 0x9e8ff3c1d5d95d6c
+.dword 0x3a3a2814cd4ab278
 .dword 0x75eb425f337ac636
-.dword 0xd33b3f7d320350d1
+.dword 0x8769cc5d6870f525
 .dword 0x725a0a7a185ec3ee
-.dword 0x6a4c3bf564104e54
-.dword 0x7a233a3c3e0b28c3
-.dword 0x0baad52ed6069830
+.dword 0xf7c02cd564218edf
+.dword 0xb7b2636bfa233a3c
+.dword 0xb4255963e72adb31
 .dword 0x5f971ebe9ce51b8f
-.dword 0x16a5f6d28fc9d04d
-.dword 0xe77e9a5f19d1baef
+.dword 0x64f7d31d902fa0c3
 .dword 0xd2691ea74db836e5
-.dword 0x5991f39f351cabed
-.dword 0x301a204d5fdfe374
-.dword 0x94104347fa90c830
-.dword 0xd2691ea74db836e5
-.dword 0x8a6d6239e4f7d31d
-.dword 0x003cd4a018bfbccf
-.dword 0x6ae624b9c1f7fc46
-.dword 0x66e7ff75ca280572
-.dword 0xe8114e5ebe134a74
+.dword 0x3bd21b2646020413
+.dword 0x226b735e26887cc8
 .dword 0xffb78e29c62c5af0
-.dword 0xa63e56ab68dc6cb0
-.dword 0xfd7c291b68cc382a
-.dword 0x5c6bc9d82b92ad08
-.dword 0x205f3c97094e835c
-.dword 0x21551317216b239d
+.dword 0xd2691ea74db836e5
+.dword 0x4132ad8bf74983f3
+.dword 0x053adea00caa976f
+.dword 0xe8114e5ebe134a74
+.dword 0x40ba06616a7dbd62
 .dword 0x9f89af66698d7911
-.dword 0x9584a997c11546c0
+.dword 0x65f77e5494de695b
+.dword 0x66e7ff75ca280572
 .dword 0x803c717486042751
-.dword 0x9b8de7db18bf71f9
-.dword 0x72002c46bd13c8ce
-.dword 0x17d8095d53044157
-.dword 0x190136699903f930
-.dword 0x6c7139b079e57f51
+.dword 0xf3642d87776fdd97
+.dword 0x98bf71f9430eb2b0
+.dword 0x3f9d3d109fbc7b06
+.dword 0x205f3c97094e835c
+.dword 0x70ee5ed476455595
+.dword 0x716728babaed2d69
 .dword 0xd9b7d05d132567ab
-.dword 0xab67dd0e3153466a
+.dword 0x1b297b0addda1969
 .dword 0xb2f527e1243769ba
-.dword 0x4fb5d5d7f2a235c6
+.dword 0xad5cfe3ec906523c
 .dword 0xc219d47f8cad0c84
-.dword 0xda7aceb06be50c4e
-.dword 0x1020119e69820394
-.dword 0x726d6efa66803928
-.dword 0x1848b6ea040f6db5
-.dword 0x866493430ed0df67
-.dword 0xa7f03c04115a6ae1
-.dword 0x8b6e53ff5d23f37a
+.dword 0xd5e8da9e13c3e0b9
+.dword 0x915a6ae126e0d439
 .dword 0xe7bf5197ee515ad3
-.dword 0xa29251e72f99c08d
-.dword 0xf07fe1fdf1bb93eb
-.dword 0x28b3103e05a57121
-.dword 0x8c2383ec1fefade4
-.dword 0xb9499c7a2ebbb43c
-.dword 0xd7289b96e85e499d
-.dword 0x65aded3403c1540b
+.dword 0xebe50c4eaa888a9d
+.dword 0x59149f23501ec9f7
+.dword 0x3713b0b126b48f3f
+.dword 0x8b6e53ff5d23f37a
+.dword 0x37a6834c92978a90
 .dword 0x3690f203280bec19
-.dword 0x8979100ac1fa8c3e
-.dword 0x3499dc856e2b4aab
-.dword 0xd496391daa2287e3
+.dword 0x5933f0e9a0212656
+.dword 0x65aded3403c1540b
+.dword 0x31bfe5f0134bb481
+.dword 0x17b79223dc7362ec
+.dword 0xc0ef30d9d8651d47
+.dword 0xbecc1788c9398aa4
 .dword 0xddf6b88135d470e2
-.dword 0x664b81e11fb47b0a
-.dword 0x656c254c454222dd
-.dword 0xb4619d6d264fcaf1
-.dword 0x760aff8ab28c0102
-.dword 0x389ce17cd0f8280b
-.dword 0x7b9ba0c5d44e8b8c
-.dword 0x913c6eb03354ce60
-.dword 0x75dd21a3b4f0978d
+.dword 0xfa95ccbf0979100a
+.dword 0xd29ddf0815203c0d
+.dword 0x53ad7c6c8fafda99
+.dword 0x49b97087a132beb8
+.dword 0x0f951ab3712703ba
+.dword 0xa920b6c98ccee0be
+.dword 0x69a263d7533b0583
+.dword 0x63e8989b266dac94
+.dword 0x71c70e2172563a6d
+.dword 0x1c025238118e9602
+.dword 0x7b04c396ba45a707
+.dword 0x2c034d78b3540d72
+.dword 0x356d74433c95de1e
+.dword 0x16070731bf5a005f
+.dword 0xf31213041310c1c7
+.dword 0x12efd761edc47840
+.dword 0x31b28cdf39139f40
 .dword 0x8300d8acc1719695
 .dword 0x1403ba6a501d7fa1
-.dword 0x15c5b951bb1cdb76
-.dword 0xa23a949571558a91
+.dword 0xa7d9b83a95c5b951
+.dword 0xf5e9585a34c5d02d
 .dword 0xf77b3c7455cde179
 .dword 0xb864aac4d92c7397
 .dword 0xffffffff9bda110d
 .dword 0xd2691ea74db836e5
-.dword 0x7cc15ae733384404
+.dword 0xbbecb079ecc9294a
 .dword 0x28d246fa63409318
 .dword 0xffffffffca31225f
 .dword 0xd2691ea74db836e5
-.dword 0xf0ad110f1376d48b
-.dword 0xd454f74f512f9995
-.dword 0x000000006bc52b2b
+.dword 0x99e05cc070ad110f
+.dword 0xcdda4c0df34da5b3
+.dword 0x0000000002b644dd
 .dword 0xd2691ea74db836e5
-.dword 0x5fa5c2fed224fdc7
-.dword 0x7b18573cdaa0bc7a
-.dword 0xffffffffa9457334
+.dword 0xecaa9f45036d57c4
+.dword 0xe23108c920c2735a
+.dword 0x000000003d1a2b79
 .dword 0xd2691ea74db836e5
 .dword 0x8fd8ef5cd249bc74
 .dword 0xeaa5c96037598f01
 .dword 0xf164622de6264a32
 .dword 0x0e12f6502ac765b0
-.dword 0xb95319d750d0504f
 .dword 0x6ced7e7b55e028e6
-.dword 0xd4afcaccff6c77be
-.dword 0x02515f2d05c91af5
-.dword 0x2c290edbd88e055b
-.dword 0x66e067ae54675b68
+.dword 0x7fbceb35b8f5df9c
+.dword 0x637535e35cd46b17
+.dword 0xa62dfee991a5d9bf
 .dword 0x138ec48316b527d4
 .dword 0x493093693b14fa78
-.dword 0x417a863af94e1e54
-.dword 0x90801fbaf8608c10
-.dword 0x4c98f040e6961308
-.dword 0x72c74b70e90027ac
-.dword 0x000000003932e2fc
-.dword 0x46029e7e5b36a3d4
-.dword 0xeaf42b7d91519a58
-.dword 0x0000000009e29bf3
-.dword 0x4898ee383e6caaa8
-.dword 0x22d4853ff993e7e2
+.dword 0xfc9d81b0c17a863a
+.dword 0x5f4147df6e4d6364
+.dword 0xd050d2b4eac988dc
+.dword 0xfd1451ef6af42b7d
+.dword 0x3bd6eb6eeb9a1619
+.dword 0xc582c8a3491cd3c8
 .dword 0x000000005d687291
 .dword 0xf3bd6ab23f8c621d
 .dword 0xc54c8ac4a4b37c40
-.dword 0x0000000009e35165
-.dword 0x7570492fd81e496a
+.dword 0x000000003c1df721
 .dword 0xb7aeb91dfddba1ae
-.dword 0x12d887ae3632c8d3
-.dword 0x7f1de3242929981a
-.dword 0xf678f0ac4ed77629
-.dword 0xcd48d472317df8dd
-.dword 0x96db0adf5fc0699e
-.dword 0xbdc35894e4f08b6a
-.dword 0x96b225c0fad14d88
+.dword 0x5f3aae600c56266a
+.dword 0xffffffffcd48d472
+.dword 0x7ad9610287665775
+.dword 0x0c6a0ffd48da82cb
+.dword 0x000000007ad14d88
+.dword 0xcec9999936e7b3c3
+.dword 0x64f08b6acab0bf7a
 .dword 0x1162355f40a0aa7b
+.dword 0x283918cd785c183f
 .dword 0x85ff355a2771ed4b
 .dword 0x5f296d8315f4bc43
-.dword 0x0000000039143317
-.dword 0xd2691ea74db836e5
-.dword 0xff25dfdafd98166d
+.dword 0x39143317c082c972
+.dword 0x8e85c6887f25dfda
 .dword 0x2c0072c76c54bd90
-.dword 0xffffffffec42a051
+.dword 0x90217bbad17d18fd
+.dword 0x52301d7927d8b502
+.dword 0x45613cd9a48cdd6b
+.dword 0x000000000af70408
+.dword 0xd2691ea74db836e5
+.dword 0x9cd49251bcffe0e3
+.dword 0xb9e7554db28f7542
+.dword 0x00000000272af4c0
 .dword 0xd2691ea74db836e5
 
 // Testcase strings
@@ -6044,37 +6199,37 @@ Zaamo_amoswap_d_cg_cp_custom_aqrl_aqrl_str: .string "\"test: 247; cg: Zaamo_amos
 Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d0_str: .string "\"test: 248; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_alu_d0\""
 Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_alu_d3_str: .string "\"test: 249; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_alu_d3\""
 Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d0_str: .string "\"test: 250; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_complex_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d2_str: .string "\"test: 251; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_complex_d2\""
+Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_complex_d1_str: .string "\"test: 251; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_complex_d1\""
 Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d0_str: .string "\"test: 252; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_mult_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d2_str: .string "\"test: 253; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_mult_d2\""
+Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_mult_d1_str: .string "\"test: 253; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_mult_d1\""
 Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d0_str: .string "\"test: 254; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_memory_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d2_str: .string "\"test: 255; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_memory_d2\""
+Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_memory_d3_str: .string "\"test: 255; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_memory_d3\""
 Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d0_str: .string "\"test: 256; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_float_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d3_str: .string "\"test: 257; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_float_d3\""
+Zaamo_amoswap_d_cg_cp_hazard_rs1_raw_float_d1_str: .string "\"test: 257; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs1; bin: raw_float_d1\""
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d0_str: .string "\"test: 258; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_alu_d0\""
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_alu_d2_str: .string "\"test: 259; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_alu_d2\""
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d0_str: .string "\"test: 260; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_complex_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d2_str: .string "\"test: 261; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_complex_d2\""
+Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_complex_d1_str: .string "\"test: 261; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_complex_d1\""
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d0_str: .string "\"test: 262; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_memory_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d2_str: .string "\"test: 263; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_memory_d2\""
+Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_memory_d1_str: .string "\"test: 263; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_memory_d1\""
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d0_str: .string "\"test: 264; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_control_d0\""
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_control_d2_str: .string "\"test: 265; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_control_d2\""
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d0_str: .string "\"test: 266; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_csr_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d3_str: .string "\"test: 267; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_csr_d3\""
+Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_csr_d1_str: .string "\"test: 267; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_csr_d1\""
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d0_str: .string "\"test: 268; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_mult_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d1_str: .string "\"test: 269; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_mult_d1\""
+Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_mult_d3_str: .string "\"test: 269; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_mult_d3\""
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d0_str: .string "\"test: 270; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_float_d0\""
 Zaamo_amoswap_d_cg_cp_hazard_rs2_raw_float_d3_str: .string "\"test: 271; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: raw_float_d3\""
 Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d0_str: .string "\"test: 272; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: war_complex_iut_first_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d3_str: .string "\"test: 273; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: war_complex_iut_first_d3\""
+Zaamo_amoswap_d_cg_cp_hazard_rs2_war_complex_iut_first_d1_str: .string "\"test: 273; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rs2; bin: war_complex_iut_first_d1\""
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d0_str: .string "\"test: 274; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: raw_alu_iut_first_d0\""
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_alu_iut_first_d3_str: .string "\"test: 275; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: raw_alu_iut_first_d3\""
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d0_str: .string "\"test: 276; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: raw_complex_iut_first_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d2_str: .string "\"test: 277; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: raw_complex_iut_first_d2\""
+Zaamo_amoswap_d_cg_cp_hazard_rd_raw_complex_iut_first_d3_str: .string "\"test: 277; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: raw_complex_iut_first_d3\""
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d0_str: .string "\"test: 278; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: raw_memory_iut_first_d0\""
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_memory_iut_first_d3_str: .string "\"test: 279; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: raw_memory_iut_first_d3\""
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d0_str: .string "\"test: 280; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: raw_control_iut_first_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d1_str: .string "\"test: 281; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: raw_control_iut_first_d1\""
+Zaamo_amoswap_d_cg_cp_hazard_rd_raw_control_iut_first_d2_str: .string "\"test: 281; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: raw_control_iut_first_d2\""
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d0_str: .string "\"test: 282; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: raw_csr_iut_first_d0\""
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_csr_iut_first_d3_str: .string "\"test: 283; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: raw_csr_iut_first_d3\""
 Zaamo_amoswap_d_cg_cp_hazard_rd_raw_mult_iut_first_d0_str: .string "\"test: 284; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: raw_mult_iut_first_d0\""
@@ -6086,25 +6241,25 @@ Zaamo_amoswap_d_cg_cp_hazard_rd_war_float_d3_str: .string "\"test: 289; cg: Zaam
 Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d0_str: .string "\"test: 290; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: waw_complex_iut_first_d0\""
 Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_iut_first_d1_str: .string "\"test: 291; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: waw_complex_iut_first_d1\""
 Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d0_str: .string "\"test: 292; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: waw_complex_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d2_str: .string "\"test: 293; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: waw_complex_d2\""
+Zaamo_amoswap_d_cg_cp_hazard_rd_waw_complex_d3_str: .string "\"test: 293; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_rd; bin: waw_complex_d3\""
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d0_str: .string "\"test: 294; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: raw_memory_d0\""
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_d1_str: .string "\"test: 295; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: raw_memory_d1\""
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d0_str: .string "\"test: 296; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: raw_float_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d1_str: .string "\"test: 297; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: raw_float_d1\""
+Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_d3_str: .string "\"test: 297; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: raw_float_d3\""
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d0_str: .string "\"test: 298; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: war_float_iut_first_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d1_str: .string "\"test: 299; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: war_float_iut_first_d1\""
+Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_iut_first_d2_str: .string "\"test: 299; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: war_float_iut_first_d2\""
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d0_str: .string "\"test: 300; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: raw_memory_slow_d0\""
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_slow_d2_str: .string "\"test: 301; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: raw_memory_slow_d2\""
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0_str: .string "\"test: 302; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: raw_memory_iut_first_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d3_str: .string "\"test: 303; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: raw_memory_iut_first_d3\""
+Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_memory_iut_first_d2_str: .string "\"test: 303; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: raw_memory_iut_first_d2\""
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d0_str: .string "\"test: 304; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: raw_float_iut_first_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d2_str: .string "\"test: 305; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: raw_float_iut_first_d2\""
+Zaamo_amoswap_d_cg_cp_hazard_mem_amo_raw_float_iut_first_d3_str: .string "\"test: 305; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: raw_float_iut_first_d3\""
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d0_str: .string "\"test: 306; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: war_float_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d2_str: .string "\"test: 307; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: war_float_d2\""
+Zaamo_amoswap_d_cg_cp_hazard_mem_amo_war_float_d3_str: .string "\"test: 307; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: war_float_d3\""
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0_str: .string "\"test: 308; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: waw_memory_iut_first_d0\""
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_memory_iut_first_d2_str: .string "\"test: 309; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: waw_memory_iut_first_d2\""
 Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d0_str: .string "\"test: 310; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: waw_float_d0\""
-Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d3_str: .string "\"test: 311; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: waw_float_d3\""
+Zaamo_amoswap_d_cg_cp_hazard_mem_amo_waw_float_d2_str: .string "\"test: 311; cg: Zaamo_amoswap.d_cg; cp: cp_hazard_mem_amo; bin: waw_float_d2\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

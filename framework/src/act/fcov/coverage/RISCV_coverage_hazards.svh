@@ -36,10 +36,12 @@ function bit hz_prev_writes_x(ins_t ins, string r);
   return idx > 0 && ins.prev.x_wb[idx];
 endfunction
 
+// Registers are compared by number: implicit operands are named "ra" and "sp", the others "x<n>".
 function bit hz_prev_reads_x(ins_t ins, string r);
-  return get_gpr_num(r) > 0 && ((ins.prev.has_rs1 && ins.prev.rs1 == r) ||
-                                (ins.prev.has_rs2 && ins.prev.rs2 == r) ||
-                                (ins.prev.has_rs3 && ins.prev.rs3 == r));
+  int idx = get_gpr_num(r);
+  return idx > 0 && ((ins.prev.has_rs1 && get_gpr_num(ins.prev.rs1) == idx) ||
+                     (ins.prev.has_rs2 && get_gpr_num(ins.prev.rs2) == idx) ||
+                     (ins.prev.has_rs3 && get_gpr_num(ins.prev.rs3) == idx));
 endfunction
 
 function bit hz_prev_writes_f(ins_t ins, string r);

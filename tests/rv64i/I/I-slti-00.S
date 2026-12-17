@@ -3527,6 +3527,9 @@ I_slti_cg_cp_imm_edges_m0x1:
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner auipc rd, IUT slti rs1, delay 0
   RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rs1: x4 = 0xe0573db86ff2b503
+  .p2align 4
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rs1_raw_alu_d0:
   auipc x4, 532001 # perform operation
   slti x25, x4, 202 # perform operation
@@ -3536,146 +3539,166 @@ I_slti_cg_cp_hazard_rs1_raw_alu_d0:
   RVTEST_SIGUPD(x12, x8, x7, x4, I_slti_cg_cp_hazard_rs1_raw_alu_d0, I_slti_cg_cp_hazard_rs1_raw_alu_d0_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner auipc rd, IUT slti rs1, delay 1
-  RVTEST_TESTDATA_LOAD_INT(x9, x26) # load rs1: x26 = 0x493b8cf0543d8c3a
+  RVTEST_TESTDATA_LOAD_INT(x9, x17) # load rs1: x17 = 0xce17019fc93b8cf0
+  .p2align 4
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rs1_raw_alu_d1:
-  auipc x26, 983844 # perform operation
-  addi x28, x0, 1 # delay: independent of both instructions
-  slti x18, x26, 1291 # perform operation
-  # Check if x18 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x18, I_slti_cg_cp_hazard_rs1_raw_alu_d1, I_slti_cg_cp_hazard_rs1_raw_alu_d1_str)
-  # Check if x26 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x26, I_slti_cg_cp_hazard_rs1_raw_alu_d1, I_slti_cg_cp_hazard_rs1_raw_alu_d1_str)
+  auipc x17, 502468 # perform operation
+  addi x19, x0, 1 # delay: independent of both instructions
+  slti x25, x17, 1795 # perform operation
+  # Check if x25 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x25, I_slti_cg_cp_hazard_rs1_raw_alu_d1, I_slti_cg_cp_hazard_rs1_raw_alu_d1_str)
+  # Check if x17 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x17, I_slti_cg_cp_hazard_rs1_raw_alu_d1, I_slti_cg_cp_hazard_rs1_raw_alu_d1_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner cpop rd, IUT slti rs1, delay 0
 #if defined(ZBB_SUPPORTED)
   .option push
   .option arch, +zbb
-  RVTEST_TESTDATA_LOAD_INT(x9, x28) # load rs1: x28 = 0x3e3f0ad7e29860b7
-  RVTEST_TESTDATA_LOAD_INT(x9, x19) # load rs1: x19 = 0x08c248f6eb6f5930
+  RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs1: x25 = 0x3d6540605bf60b38
+  RVTEST_TESTDATA_LOAD_INT(x9, x31) # load rs1: x31 = 0x3e3f0ad7e29860b7
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rs1_raw_complex_d0:
-  cpop x19, x28 # perform operation
-  slti x18, x19, 359 # perform operation
-  # Check if x18 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x18, I_slti_cg_cp_hazard_rs1_raw_complex_d0, I_slti_cg_cp_hazard_rs1_raw_complex_d0_str)
-  # Check if x19 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x19, I_slti_cg_cp_hazard_rs1_raw_complex_d0, I_slti_cg_cp_hazard_rs1_raw_complex_d0_str)
+  cpop x31, x25 # perform operation
+  slti x30, x31, -603 # perform operation
+  # Check if x30 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x30, I_slti_cg_cp_hazard_rs1_raw_complex_d0, I_slti_cg_cp_hazard_rs1_raw_complex_d0_str)
+  # Check if x31 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x31, I_slti_cg_cp_hazard_rs1_raw_complex_d0, I_slti_cg_cp_hazard_rs1_raw_complex_d0_str)
   .option pop
 #else
   addi x9, x9, 2*SIG_STRIDE # skip test data
 #endif // defined(ZBB_SUPPORTED)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner cpop rd, IUT slti rs1, delay 3
+# Testcase cp_hazard_rs1 RAW: partner first; partner cpop rd, IUT slti rs1, delay 1
 #if defined(ZBB_SUPPORTED)
   .option push
   .option arch, +zbb
-  RVTEST_TESTDATA_LOAD_INT(x9, x16) # load rs1: x16 = 0x96b60c3e08a319df
-  RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs1: x25 = 0x3d6540605bf60b38
-I_slti_cg_cp_hazard_rs1_raw_complex_d3:
-  cpop x25, x16 # perform operation
-  addi x20, x0, 1 # delay: independent of both instructions
-  addi x20, x0, 2 # delay: independent of both instructions
-  addi x20, x0, 3 # delay: independent of both instructions
-  slti x30, x25, 1764 # perform operation
-  # Check if x30 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x30, I_slti_cg_cp_hazard_rs1_raw_complex_d3, I_slti_cg_cp_hazard_rs1_raw_complex_d3_str)
-  # Check if x25 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x25, I_slti_cg_cp_hazard_rs1_raw_complex_d3, I_slti_cg_cp_hazard_rs1_raw_complex_d3_str)
+  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs1: x15 = 0xd7340a47992e2b1c
+  RVTEST_TESTDATA_LOAD_INT(x9, x31) # load rs1: x31 = 0x96b60c3e08a319df
+  .p2align 4
+  nop # alignment
+I_slti_cg_cp_hazard_rs1_raw_complex_d1:
+  cpop x31, x15 # perform operation
+  addi x4, x0, 1 # delay: independent of both instructions
+  slti x22, x31, 1110 # perform operation
+  # Check if x22 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x22, I_slti_cg_cp_hazard_rs1_raw_complex_d1, I_slti_cg_cp_hazard_rs1_raw_complex_d1_str)
+  # Check if x31 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x31, I_slti_cg_cp_hazard_rs1_raw_complex_d1, I_slti_cg_cp_hazard_rs1_raw_complex_d1_str)
   .option pop
 #else
   addi x9, x9, 2*SIG_STRIDE # skip test data
 #endif // defined(ZBB_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner lw rd, IUT slti rs1, delay 0
-  addi x3, x9, 934 # copy data_ptr to rs1 and adjust for offset
+  addi x14, x9, -1335 # copy data_ptr to rs1 and adjust for offset
   addi x9, x9, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x9, x31) # load rs1: x31 = 0xb982448d0daeb09e
+  RVTEST_TESTDATA_LOAD_INT(x9, x28) # load rs1: x28 = 0x203107d5b3a5d04a
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rs1_raw_memory_d0:
-  lw x31, -934(x3) # perform load (0x9992385f1472bffc)
-  slti x17, x31, 1642 # perform operation
-  # Check if x17 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x17, I_slti_cg_cp_hazard_rs1_raw_memory_d0, I_slti_cg_cp_hazard_rs1_raw_memory_d0_str)
-  # Check if x31 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x31, I_slti_cg_cp_hazard_rs1_raw_memory_d0, I_slti_cg_cp_hazard_rs1_raw_memory_d0_str)
+  lw x28, 1335(x14) # perform load (0x63f143f7c539caab)
+  slti x3, x28, -1230 # perform operation
+  # Check if x3 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x3, I_slti_cg_cp_hazard_rs1_raw_memory_d0, I_slti_cg_cp_hazard_rs1_raw_memory_d0_str)
+  # Check if x28 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x28, I_slti_cg_cp_hazard_rs1_raw_memory_d0, I_slti_cg_cp_hazard_rs1_raw_memory_d0_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner lw rd, IUT slti rs1, delay 2
-  addi x11, x9, 108 # copy data_ptr to rs1 and adjust for offset
+  addi x27, x9, -1143 # copy data_ptr to rs1 and adjust for offset
   addi x9, x9, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x9, x26) # load rs1: x26 = 0x6cedb9d7135d9e8d
+  RVTEST_TESTDATA_LOAD_INT(x9, x26) # load rs1: x26 = 0xa8b9a08381276d6d
+  .p2align 4
 I_slti_cg_cp_hazard_rs1_raw_memory_d2:
-  lw x26, -108(x11) # perform load (0x7b8a908b928741e8)
-  addi x30, x0, 1 # delay: independent of both instructions
-  addi x30, x0, 2 # delay: independent of both instructions
-  slti x20, x26, -745 # perform operation
-  # Check if x20 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x20, I_slti_cg_cp_hazard_rs1_raw_memory_d2, I_slti_cg_cp_hazard_rs1_raw_memory_d2_str)
+  lw x26, 1143(x27) # perform load (0xb6e955effb8a908b)
+  addi x20, x0, 1 # delay: independent of both instructions
+  addi x20, x0, 2 # delay: independent of both instructions
+  slti x22, x26, 1115 # perform operation
+  # Check if x22 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x22, I_slti_cg_cp_hazard_rs1_raw_memory_d2, I_slti_cg_cp_hazard_rs1_raw_memory_d2_str)
   # Check if x26 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x12, x8, x7, x26, I_slti_cg_cp_hazard_rs1_raw_memory_d2, I_slti_cg_cp_hazard_rs1_raw_memory_d2_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT slti rs1, delay 0
-  LI(x20, 1) # initialize indicator to 1 (jump taken)
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs1: x5 = 0x164001b1106c3081
+  LI(x29, 1) # initialize indicator to 1 (jump taken)
+  RVTEST_TESTDATA_LOAD_INT(x9, x18) # load rs1: x18 = 0x8535bff864faf7c4
+  .p2align 4
 I_slti_cg_cp_hazard_rs1_raw_control_d0:
-  jal x5, 9f # perform jump
-  LI(x20, -1) # should not execute (jump not taken)
+  jal x18, 9f # perform jump
+  LI(x29, -1) # should not execute (jump not taken)
 9:
-  slti x23, x5, 825 # perform operation
-  # Check if x23 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x23, I_slti_cg_cp_hazard_rs1_raw_control_d0, I_slti_cg_cp_hazard_rs1_raw_control_d0_str)
-  # Check if x5 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x5, I_slti_cg_cp_hazard_rs1_raw_control_d0, I_slti_cg_cp_hazard_rs1_raw_control_d0_str)
-  # Check if x20 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x20, I_slti_cg_cp_hazard_rs1_raw_control_d0, I_slti_cg_cp_hazard_rs1_raw_control_d0_str)
+  slti x26, x18, -1834 # perform operation
+  # Check if x26 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x26, I_slti_cg_cp_hazard_rs1_raw_control_d0, I_slti_cg_cp_hazard_rs1_raw_control_d0_str)
+  # Check if x18 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x18, I_slti_cg_cp_hazard_rs1_raw_control_d0, I_slti_cg_cp_hazard_rs1_raw_control_d0_str)
+  # Check if x29 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x29, I_slti_cg_cp_hazard_rs1_raw_control_d0, I_slti_cg_cp_hazard_rs1_raw_control_d0_str)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT slti rs1, delay 2
-  LI(x16, 1) # initialize indicator to 1 (jump taken)
-  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs1: x3 = 0x794d885ed4b173d9
-I_slti_cg_cp_hazard_rs1_raw_control_d2:
-  jal x3, 9f # perform jump
-  LI(x16, -1) # should not execute (jump not taken)
+# Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT slti rs1, delay 1
+  LI(x17, 1) # initialize indicator to 1 (jump taken)
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0xc33195fadbb9d40a
+  .p2align 4
+  nop # alignment
+  nop # alignment
+I_slti_cg_cp_hazard_rs1_raw_control_d1:
+  jal x14, 9f # perform jump
+  LI(x17, -1) # should not execute (jump not taken)
 9:
-  addi x28, x0, 1 # delay: independent of both instructions
-  addi x28, x0, 2 # delay: independent of both instructions
-  slti x15, x3, 236 # perform operation
+  addi x18, x0, 1 # delay: independent of both instructions
+  slti x15, x14, 486 # perform operation
   # Check if x15 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x15, I_slti_cg_cp_hazard_rs1_raw_control_d2, I_slti_cg_cp_hazard_rs1_raw_control_d2_str)
-  # Check if x3 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x3, I_slti_cg_cp_hazard_rs1_raw_control_d2, I_slti_cg_cp_hazard_rs1_raw_control_d2_str)
-  # Check if x16 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x16, I_slti_cg_cp_hazard_rs1_raw_control_d2, I_slti_cg_cp_hazard_rs1_raw_control_d2_str)
+  RVTEST_SIGUPD(x12, x8, x7, x15, I_slti_cg_cp_hazard_rs1_raw_control_d1, I_slti_cg_cp_hazard_rs1_raw_control_d1_str)
+  # Check if x14 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x14, I_slti_cg_cp_hazard_rs1_raw_control_d1, I_slti_cg_cp_hazard_rs1_raw_control_d1_str)
+  # Check if x17 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x17, I_slti_cg_cp_hazard_rs1_raw_control_d1, I_slti_cg_cp_hazard_rs1_raw_control_d1_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner fcsr rd, IUT slti rs1, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fsflagsi 9 # nonzero flags for the producer to read
-  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs1: x29 = 0xc33195fadbb9d40a
+  fsflagsi 27 # nonzero flags for the producer to read
+  RVTEST_TESTDATA_LOAD_INT(x9, x27) # load rs1: x27 = 0x9de745df7ba0eb0a
+  .p2align 4
+  nop # alignment
 I_slti_cg_cp_hazard_rs1_raw_csr_d0:
-  csrr x29, fcsr # read fcsr
-  slti x30, x29, 486 # perform operation
-  # Check if x30 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x30, I_slti_cg_cp_hazard_rs1_raw_csr_d0, I_slti_cg_cp_hazard_rs1_raw_csr_d0_str)
-  # Check if x29 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x29, I_slti_cg_cp_hazard_rs1_raw_csr_d0, I_slti_cg_cp_hazard_rs1_raw_csr_d0_str)
+  csrr x27, fcsr # read fcsr
+  slti x10, x27, -732 # perform operation
+  # Check if x10 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x10, I_slti_cg_cp_hazard_rs1_raw_csr_d0, I_slti_cg_cp_hazard_rs1_raw_csr_d0_str)
+  # Check if x27 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x27, I_slti_cg_cp_hazard_rs1_raw_csr_d0, I_slti_cg_cp_hazard_rs1_raw_csr_d0_str)
   .option pop
 #else
   addi x9, x9, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner fcsr rd, IUT slti rs1, delay 2
+# Testcase cp_hazard_rs1 RAW: partner first; partner fcsr rd, IUT slti rs1, delay 3
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fsflagsi 1 # nonzero flags for the producer to read
-  RVTEST_TESTDATA_LOAD_INT(x9, x16) # load rs1: x16 = 0x1d0ba4e123550e71
-I_slti_cg_cp_hazard_rs1_raw_csr_d2:
-  csrr x16, fcsr # read fcsr
-  addi x11, x0, 1 # delay: independent of both instructions
-  addi x11, x0, 2 # delay: independent of both instructions
-  slti x31, x16, -1092 # perform operation
-  # Check if x31 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x31, I_slti_cg_cp_hazard_rs1_raw_csr_d2, I_slti_cg_cp_hazard_rs1_raw_csr_d2_str)
+  fsflagsi 19 # nonzero flags for the producer to read
+  RVTEST_TESTDATA_LOAD_INT(x9, x18) # load rs1: x18 = 0x54b7830486e3fc62
+  .p2align 4
+  nop # alignment
+I_slti_cg_cp_hazard_rs1_raw_csr_d3:
+  csrr x18, fcsr # read fcsr
+  addi x13, x0, 1 # delay: independent of both instructions
+  addi x13, x0, 2 # delay: independent of both instructions
+  addi x13, x0, 3 # delay: independent of both instructions
+  slti x16, x18, 1376 # perform operation
   # Check if x16 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x16, I_slti_cg_cp_hazard_rs1_raw_csr_d2, I_slti_cg_cp_hazard_rs1_raw_csr_d2_str)
+  RVTEST_SIGUPD(x12, x8, x7, x16, I_slti_cg_cp_hazard_rs1_raw_csr_d3, I_slti_cg_cp_hazard_rs1_raw_csr_d3_str)
+  # Check if x18 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x18, I_slti_cg_cp_hazard_rs1_raw_csr_d3, I_slti_cg_cp_hazard_rs1_raw_csr_d3_str)
   .option pop
 #else
   addi x9, x9, 1*SIG_STRIDE # skip test data
@@ -3685,38 +3708,43 @@ I_slti_cg_cp_hazard_rs1_raw_csr_d2:
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x9, x20) # load rs1: x20 = 0xdc3428113fce9388
-  RVTEST_TESTDATA_LOAD_INT(x9, x26) # load rs2: x26 = 0x1fd2ef50a3157b38
-  RVTEST_TESTDATA_LOAD_INT(x9, x18) # load rs1: x18 = 0xb49ac0553318dc26
+  RVTEST_TESTDATA_LOAD_INT(x9, x22) # load rs1: x22 = 0xe95f100a8a53f23a
+  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs2: x29 = 0x1fd2ef50a3157b38
+  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rs1: x4 = 0x3a0b289cf1057ef3
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rs1_raw_mult_d0:
-  div x18, x20, x26 # perform operation
-  slti x30, x18, -1635 # perform operation
-  # Check if x30 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x30, I_slti_cg_cp_hazard_rs1_raw_mult_d0, I_slti_cg_cp_hazard_rs1_raw_mult_d0_str)
-  # Check if x18 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x18, I_slti_cg_cp_hazard_rs1_raw_mult_d0, I_slti_cg_cp_hazard_rs1_raw_mult_d0_str)
+  div x4, x22, x29 # perform operation
+  slti x19, x4, 902 # perform operation
+  # Check if x19 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x19, I_slti_cg_cp_hazard_rs1_raw_mult_d0, I_slti_cg_cp_hazard_rs1_raw_mult_d0_str)
+  # Check if x4 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x4, I_slti_cg_cp_hazard_rs1_raw_mult_d0, I_slti_cg_cp_hazard_rs1_raw_mult_d0_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner div rd, IUT slti rs1, delay 3
+# Testcase cp_hazard_rs1 RAW: partner first; partner div rd, IUT slti rs1, delay 2
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rs1: x4 = 0xc1b1b3744ac4f346
-  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs2: x3 = 0x67a7abcb7c5047bd
-  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs1: x29 = 0x44b7d3ea9a47d14c
-I_slti_cg_cp_hazard_rs1_raw_mult_d3:
-  div x29, x4, x3 # perform operation
-  addi x14, x0, 1 # delay: independent of both instructions
-  addi x14, x0, 2 # delay: independent of both instructions
-  addi x14, x0, 3 # delay: independent of both instructions
-  slti x18, x29, -1138 # perform operation
-  # Check if x18 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x18, I_slti_cg_cp_hazard_rs1_raw_mult_d3, I_slti_cg_cp_hazard_rs1_raw_mult_d3_str)
-  # Check if x29 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x29, I_slti_cg_cp_hazard_rs1_raw_mult_d3, I_slti_cg_cp_hazard_rs1_raw_mult_d3_str)
+  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs1: x11 = 0x44d5d1b952f634cd
+  RVTEST_TESTDATA_LOAD_INT(x9, x16) # load rs2: x16 = 0x58a383c5617b03ea
+  RVTEST_TESTDATA_LOAD_INT(x9, x26) # load rs1: x26 = 0x1e24656c24d5a5f6
+  .p2align 4
+  nop # alignment
+I_slti_cg_cp_hazard_rs1_raw_mult_d2:
+  div x26, x11, x16 # perform operation
+  addi x3, x0, 1 # delay: independent of both instructions
+  addi x3, x0, 2 # delay: independent of both instructions
+  slti x28, x26, -237 # perform operation
+  # Check if x28 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x28, I_slti_cg_cp_hazard_rs1_raw_mult_d2, I_slti_cg_cp_hazard_rs1_raw_mult_d2_str)
+  # Check if x26 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x26, I_slti_cg_cp_hazard_rs1_raw_mult_d2, I_slti_cg_cp_hazard_rs1_raw_mult_d2_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
@@ -3729,6 +3757,8 @@ I_slti_cg_cp_hazard_rs1_raw_mult_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f14) # load fs1: f14 = 0x3aefda91
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x9, x18) # load rs1: x18 = 0x9b8b06c74ba7edcd
+  .p2align 4
+  nop # alignment
 I_slti_cg_cp_hazard_rs1_raw_float_d0:
   fclass.s x18, f14 # perform operation
   slti x17, x18, -183 # perform operation
@@ -3747,19 +3777,20 @@ I_slti_cg_cp_hazard_rs1_raw_float_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f8) # load fs1: f8 = 0x713f23d6
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f18) # load fs1: f18 = 0x79e13b72
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs1: x13 = 0x6702470df4263f86
+  RVTEST_TESTDATA_LOAD_INT(x9, x24) # load rs1: x24 = 0xe05f1248e702470d
+  .p2align 4
 I_slti_cg_cp_hazard_rs1_raw_float_d3:
-  fclass.s x13, f8 # perform operation
-  addi x6, x0, 1 # delay: independent of both instructions
-  addi x6, x0, 2 # delay: independent of both instructions
-  addi x6, x0, 3 # delay: independent of both instructions
-  slti x4, x13, -1427 # perform operation
-  # Check if x4 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x4, I_slti_cg_cp_hazard_rs1_raw_float_d3, I_slti_cg_cp_hazard_rs1_raw_float_d3_str)
-  # Check if x13 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x13, I_slti_cg_cp_hazard_rs1_raw_float_d3, I_slti_cg_cp_hazard_rs1_raw_float_d3_str)
+  fclass.s x24, f18 # perform operation
+  addi x17, x0, 1 # delay: independent of both instructions
+  addi x17, x0, 2 # delay: independent of both instructions
+  addi x17, x0, 3 # delay: independent of both instructions
+  slti x11, x24, -906 # perform operation
+  # Check if x11 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x11, I_slti_cg_cp_hazard_rs1_raw_float_d3, I_slti_cg_cp_hazard_rs1_raw_float_d3_str)
+  # Check if x24 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x24, I_slti_cg_cp_hazard_rs1_raw_float_d3, I_slti_cg_cp_hazard_rs1_raw_float_d3_str)
   # Check fflags. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x12, x8, x7, I_slti_cg_cp_hazard_rs1_raw_float_d3, I_slti_cg_cp_hazard_rs1_raw_float_d3_str)
   .option pop
@@ -3776,6 +3807,10 @@ I_slti_cg_cp_hazard_rs1_raw_float_d3:
   LA(x10, scratch) # load base address into rs1
   SREG x23, 0(x10) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x9, x26) # load rs1: x26 = 0x9bd07aaffbee61a2
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d0:
   slti x14, x26, -1370 # perform operation
   amoswap.w x26, x27, (x10) # perform operation
@@ -3795,24 +3830,25 @@ I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d0:
 #if defined(ZAAMO_SUPPORTED)
   .option push
   .option arch, +zaamo
-  RVTEST_TESTDATA_LOAD_INT(x9, x24) # load value in memory: x24 = 0x352b85d003890dce
-  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs2: x3 = 0xe906e1343f35da13
-  LA(x5, scratch) # load base address into rs1
-  SREG x24, 0(x5) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x9, x27) # load rs1: x27 = 0xce3476269a5a2f77
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load value in memory: x3 = 0xce3476269a5a2f77
+  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0xab9ab9ebbbbe32dd
+  LA(x27, scratch) # load base address into rs1
+  SREG x3, 0(x27) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x9, x19) # load rs1: x19 = 0x0987a589e80ae0e4
+  .p2align 4
 I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d3:
-  slti x22, x27, 47 # perform operation
-  addi x14, x0, 1 # delay: independent of both instructions
-  addi x14, x0, 2 # delay: independent of both instructions
-  addi x14, x0, 3 # delay: independent of both instructions
-  amoswap.w x27, x3, (x5) # perform operation
+  slti x26, x19, -1238 # perform operation
+  addi x6, x0, 1 # delay: independent of both instructions
+  addi x6, x0, 2 # delay: independent of both instructions
+  addi x6, x0, 3 # delay: independent of both instructions
+  amoswap.w x19, x15, (x27) # perform operation
+  # Check if x19 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x19, I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d3, I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d3_str)
+  LREG x27, 0(x27) # Load the updated value from memory
   # Check if x27 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x12, x8, x7, x27, I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d3, I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d3_str)
-  LREG x5, 0(x5) # Load the updated value from memory
-  # Check if x5 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x5, I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d3, I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d3_str)
-  # Check if x22 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x22, I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d3, I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d3_str)
+  # Check if x26 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x26, I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d3, I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d3_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
@@ -3826,6 +3862,9 @@ I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x9, x18) # load rs1: x18 = 0x093fee945d11dd26
   RVTEST_TESTDATA_LOAD_INT(x9, x28) # load rs2: x28 = 0x62e4050e2fd78fe7
   RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0xe24d3c07852a632f
+  .p2align 4
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   slti x18, x10, -681 # perform operation
   add x19, x18, x28 # perform operation
@@ -3835,164 +3874,187 @@ I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   RVTEST_SIGUPD(x12, x8, x7, x18, I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d0_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner add rs2, IUT slti rd, delay 3
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs1: x5 = 0xb25b2f4af77442c0
-  RVTEST_TESTDATA_LOAD_INT(x9, x18) # load rs2: x18 = 0xaa33e716145444c8
-  RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs1: x25 = 0x9db4944fab1e3eec
+  RVTEST_TESTDATA_LOAD_INT(x9, x31) # load rs1: x31 = 0x5136026bdab57fef
+  RVTEST_TESTDATA_LOAD_INT(x9, x24) # load rs2: x24 = 0x87c925912a33e716
+  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs1: x29 = 0x9d56e3d400528ce9
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d3:
-  slti x18, x25, -2038 # perform operation
-  addi x24, x0, 1 # delay: independent of both instructions
-  addi x24, x0, 2 # delay: independent of both instructions
-  addi x24, x0, 3 # delay: independent of both instructions
-  add x6, x5, x18 # perform operation
-  # Check if x6 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x6, I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d3, I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d3_str)
-  # Check if x18 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x18, I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d3, I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d3_str)
+  slti x24, x29, -437 # perform operation
+  addi x22, x0, 1 # delay: independent of both instructions
+  addi x22, x0, 2 # delay: independent of both instructions
+  addi x22, x0, 3 # delay: independent of both instructions
+  add x14, x31, x24 # perform operation
+  # Check if x14 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x14, I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d3, I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d3_str)
+  # Check if x24 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x24, I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d3, I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d3_str)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner srl rs2, IUT slti rd, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x9, x17) # load rs1: x17 = 0x99db525b5787e344
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x8064f360fd9fec44
-  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs1: x11 = 0x60b109f1d37bd760
+# Testcase cp_hazard_rd RAW: IUT first; partner srl rs1, IUT slti rd, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs1: x25 = 0x99db525b5787e344
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs2: x3 = 0x8591f5411ce073c2
+  RVTEST_TESTDATA_LOAD_INT(x9, x18) # load rs1: x18 = 0xe7ad230de0b109f1
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d0:
-  slti x13, x11, 1573 # perform operation
-  srl x21, x17, x13 # perform operation
-  # Check if x21 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x21, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
-  # Check if x13 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x13, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
-
-# Testcase cp_hazard_rd RAW: IUT first; partner srl rs1, IUT slti rd, delay 2
-  RVTEST_TESTDATA_LOAD_INT(x9, x21) # load rs1: x21 = 0xbac47b3e2de6774d
-  RVTEST_TESTDATA_LOAD_INT(x9, x22) # load rs2: x22 = 0xafb2fafa27312ae6
-  RVTEST_TESTDATA_LOAD_INT(x9, x20) # load rs1: x20 = 0xe4c40826da164edb
-I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d2:
-  slti x21, x20, -599 # perform operation
-  addi x29, x0, 1 # delay: independent of both instructions
-  addi x29, x0, 2 # delay: independent of both instructions
-  srl x15, x21, x22 # perform operation
+  slti x25, x18, 1259 # perform operation
+  srl x15, x25, x3 # perform operation
   # Check if x15 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x15, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d2, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d2_str)
+  RVTEST_SIGUPD(x12, x8, x7, x15, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
+  # Check if x25 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x25, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner srl rs2, IUT slti rd, delay 1
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0xa7312ae6a69fea3d
+  RVTEST_TESTDATA_LOAD_INT(x9, x21) # load rs2: x21 = 0x10352db9743239a0
+  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs1: x11 = 0xade6774d43d9c88b
+  .p2align 4
+I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d1:
+  slti x21, x11, -176 # perform operation
+  addi x16, x0, 1 # delay: independent of both instructions
+  srl x20, x14, x21 # perform operation
+  # Check if x20 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x20, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d1, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d1_str)
   # Check if x21 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x21, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d2, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d2_str)
+  RVTEST_SIGUPD(x12, x8, x7, x21, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d1, I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d1_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner amoswap.w rs2, IUT slti rd, delay 0
 #if defined(ZAAMO_SUPPORTED)
   .option push
   .option arch, +zaamo
-  RVTEST_TESTDATA_LOAD_INT(x9, x20) # load value in memory: x20 = 0x5b59f6a71bbd34ac
-  RVTEST_TESTDATA_LOAD_INT(x9, x28) # load rs2: x28 = 0xd4f44c35ee7543f8
-  LA(x10, scratch) # load base address into rs1
-  SREG x20, 0(x10) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x9, x30) # load rs1: x30 = 0x8606a595c26e189d
+  RVTEST_TESTDATA_LOAD_INT(x9, x28) # load value in memory: x28 = 0x03e91bc14380b3c0
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x2f0761a3afef99dc
+  LA(x21, scratch) # load base address into rs1
+  SREG x28, 0(x21) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0x5b59f6a71bbd34ac
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d0:
-  slti x28, x30, -1130 # perform operation
-  amoswap.w x13, x28, (x10) # perform operation
+  slti x13, x10, 670 # perform operation
+  amoswap.w x19, x13, (x21) # perform operation
+  # Check if x19 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x19, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
+  LREG x21, 0(x21) # Load the updated value from memory
+  # Check if x21 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x21, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
   # Check if x13 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x12, x8, x7, x13, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
-  LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x10, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
-  # Check if x28 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x28, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
 #endif // defined(ZAAMO_SUPPORTED)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner amoswap.w rs2, IUT slti rd, delay 1
+# Testcase cp_hazard_rd RAW: IUT first; partner amoswap.w rs2, IUT slti rd, delay 2
 #if defined(ZAAMO_SUPPORTED)
   .option push
   .option arch, +zaamo
-  RVTEST_TESTDATA_LOAD_INT(x9, x30) # load value in memory: x30 = 0x5e32ee89998eb3e8
-  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs2: x11 = 0x511f31c36787f326
-  LA(x31, scratch) # load base address into rs1
-  SREG x30, 0(x31) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x9, x22) # load rs1: x22 = 0x09145f312610156f
-I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d1:
-  slti x11, x22, -245 # perform operation
-  addi x5, x0, 1 # delay: independent of both instructions
-  amoswap.w x19, x11, (x31) # perform operation
-  # Check if x19 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x19, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d1, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d1_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x31, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d1, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d1_str)
-  # Check if x11 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x11, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d1, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d1_str)
+  RVTEST_TESTDATA_LOAD_INT(x9, x16) # load value in memory: x16 = 0x511f31c36787f326
+  RVTEST_TESTDATA_LOAD_INT(x9, x18) # load rs2: x18 = 0x006459ade8cf9b7b
+  LA(x30, scratch) # load base address into rs1
+  SREG x16, 0(x30) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs1: x29 = 0x5e32ee89998eb3e8
+  .p2align 4
+I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d2:
+  slti x18, x29, -1364 # perform operation
+  addi x4, x0, 1 # delay: independent of both instructions
+  addi x4, x0, 2 # delay: independent of both instructions
+  amoswap.w x13, x18, (x30) # perform operation
+  # Check if x13 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x13, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d2, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d2_str)
+  LREG x30, 0(x30) # Load the updated value from memory
+  # Check if x30 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x30, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d2, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d2_str)
+  # Check if x18 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x18, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d2, I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d2_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
 #endif // defined(ZAAMO_SUPPORTED)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner beq rs1, IUT slti rd, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs1: x25 = 0x9458a4a456e5e951
-  RVTEST_TESTDATA_LOAD_INT(x9, x16) # load rs2: x16 = 0xe4137dc6ad51e5a4
-  RVTEST_TESTDATA_LOAD_INT(x9, x17) # load branch taken value: x17 = 0x849facc3ec5ba36f
-  RVTEST_TESTDATA_LOAD_INT(x9, x23) # load rs1: x23 = 0xc749920b609b89b0
-  mv x16, x25 # the branch's other source is the stale value
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0x849facc3ec5ba36f
+  RVTEST_TESTDATA_LOAD_INT(x9, x20) # load rs2: x20 = 0xdcc6c0683891ec62
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load branch taken value: x13 = 0x206415945793d01f
+  RVTEST_TESTDATA_LOAD_INT(x9, x17) # load rs1: x17 = 0xe4137dc6ad51e5a4
+  mv x20, x14 # the branch's other source is the stale value
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rd_raw_control_iut_first_d0:
-  slti x25, x23, -1306 # perform operation
-  beq x25, x16, 9f # perform operation
-  LI(x17, -1) # branch not taken, set temp_reg to 0
+  slti x14, x17, 423 # perform operation
+  beq x14, x20, 9f # perform operation
+  LI(x13, -1) # branch not taken, set temp_reg to 0
 9:
-  # Check if x17 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x17, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
-  # Check if x25 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x25, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
-
-# Testcase cp_hazard_rd RAW: IUT first; partner beq rs2, IUT slti rd, delay 3
-  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs1: x29 = 0x74e2b004285fbe45
-  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs2: x14 = 0x0e51a81557500e22
-  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load branch taken value: x10 = 0x9d1f0b4527048124
-  RVTEST_TESTDATA_LOAD_INT(x9, x19) # load rs1: x19 = 0x4ed3986f0fe52cd7
-  mv x29, x14 # the branch's other source is the stale value
-I_slti_cg_cp_hazard_rd_raw_control_iut_first_d3:
-  slti x14, x19, 754 # perform operation
-  addi x3, x0, 1 # delay: independent of both instructions
-  addi x3, x0, 2 # delay: independent of both instructions
-  addi x3, x0, 3 # delay: independent of both instructions
-  beq x29, x14, 9f # perform operation
-  LI(x10, -1) # branch not taken, set temp_reg to 0
-9:
-  # Check if x10 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x10, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d3, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d3_str)
+  # Check if x13 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x13, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
   # Check if x14 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x14, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d3, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d3_str)
+  RVTEST_SIGUPD(x12, x8, x7, x14, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
+
+# Testcase cp_hazard_rd RAW: IUT first; partner beq rs2, IUT slti rd, delay 2
+  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs1: x11 = 0xd4419fde453c83e0
+  RVTEST_TESTDATA_LOAD_INT(x9, x24) # load rs2: x24 = 0xb22229e9acaec7bd
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load branch taken value: x14 = 0xdeb2422c926dbf35
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0x836fa83b21ba5dd3
+  mv x11, x24 # the branch's other source is the stale value
+  .p2align 4
+I_slti_cg_cp_hazard_rd_raw_control_iut_first_d2:
+  slti x24, x10, -161 # perform operation
+  addi x15, x0, 1 # delay: independent of both instructions
+  addi x15, x0, 2 # delay: independent of both instructions
+  beq x11, x24, 9f # perform operation
+  LI(x14, -1) # branch not taken, set temp_reg to 0
+9:
+  # Check if x14 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x14, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d2, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
+  # Check if x24 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x24, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d2, I_slti_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner fflags rs1, IUT slti rd, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs1: x29 = 0xd4419fde453c83e0
+  RVTEST_TESTDATA_LOAD_INT(x9, x16) # load rs1: x16 = 0xdf22d72c9fa63c0b
+  .p2align 4
+  nop # alignment
 I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d0:
-  slti x13, x29, -444 # perform operation
-  csrw fflags, x13 # write fflags
-  csrr x3, fflags # read back fflags
+  slti x3, x16, -1951 # perform operation
+  csrw fflags, x3 # write fflags
+  csrr x23, fflags # read back fflags
+  # Check if x23 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x23, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
   # Check if x3 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x12, x8, x7, x3, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
-  # Check if x13 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x13, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
   .option pop
 #else
   addi x9, x9, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner fflags rs1, IUT slti rd, delay 3
+# Testcase cp_hazard_rd RAW: IUT first; partner fflags rs1, IUT slti rd, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0x1d8e22c4be65ac6d
-I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d3:
-  slti x29, x14, 982 # perform operation
-  addi x31, x0, 1 # delay: independent of both instructions
-  addi x31, x0, 2 # delay: independent of both instructions
-  addi x31, x0, 3 # delay: independent of both instructions
-  csrw fflags, x29 # write fflags
-  csrr x13, fflags # read back fflags
-  # Check if x13 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x13, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d3, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d3_str)
-  # Check if x29 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x29, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d3, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d3_str)
+  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs1: x29 = 0x91108adaf1abf30b
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
+I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d2:
+  slti x16, x29, 1667 # perform operation
+  addi x22, x0, 1 # delay: independent of both instructions
+  addi x22, x0, 2 # delay: independent of both instructions
+  csrw fflags, x16 # write fflags
+  csrr x5, fflags # read back fflags
+  # Check if x5 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x5, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d2, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d2_str)
+  # Check if x16 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x16, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d2, I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d2_str)
   .option pop
 #else
   addi x9, x9, 1*SIG_STRIDE # skip test data
@@ -4002,36 +4064,44 @@ I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d3:
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x9, x17) # load rs1: x17 = 0xb84d1455706afc8c
-  RVTEST_TESTDATA_LOAD_INT(x9, x18) # load rs2: x18 = 0x71abf30bad9a9278
-  RVTEST_TESTDATA_LOAD_INT(x9, x22) # load rs1: x22 = 0x1fa63c0b457317e3
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0xcc67779a8acb07b1
+  RVTEST_TESTDATA_LOAD_INT(x9, x20) # load rs2: x20 = 0x50d308e700780de9
+  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs1: x29 = 0x4384f34cb03ba929
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d0:
-  slti x17, x22, 921 # perform operation
-  rem x3, x17, x18 # perform operation
-  # Check if x3 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x3, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
-  # Check if x17 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x17, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
+  slti x14, x29, -888 # perform operation
+  rem x10, x14, x20 # perform operation
+  # Check if x10 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x10, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
+  # Check if x14 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x14, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner rem rs1, IUT slti rd, delay 1
+# Testcase cp_hazard_rd RAW: IUT first; partner rem rs1, IUT slti rd, delay 2
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x9, x31) # load rs1: x31 = 0x2830ba613be1cc7c
-  RVTEST_TESTDATA_LOAD_INT(x9, x28) # load rs2: x28 = 0x7a2807717304c463
-  RVTEST_TESTDATA_LOAD_INT(x9, x21) # load rs1: x21 = 0x406e9e051631b658
-I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d1:
-  slti x31, x21, 1337 # perform operation
-  addi x10, x0, 1 # delay: independent of both instructions
-  rem x16, x31, x28 # perform operation
-  # Check if x16 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x16, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d1, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d1_str)
-  # Check if x31 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x31, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d1, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d1_str)
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs1: x13 = 0x8f8f1913814df7d8
+  RVTEST_TESTDATA_LOAD_INT(x9, x18) # load rs2: x18 = 0x7fd32f04c5ca5844
+  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rs1: x4 = 0xb9b78bc3662c22be
+  .p2align 4
+  nop # alignment
+  nop # alignment
+I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d2:
+  slti x13, x4, -285 # perform operation
+  addi x27, x0, 1 # delay: independent of both instructions
+  addi x27, x0, 2 # delay: independent of both instructions
+  rem x28, x13, x18 # perform operation
+  # Check if x28 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x28, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d2, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
+  # Check if x13 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x13, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d2, I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
@@ -4041,38 +4111,39 @@ I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d1:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs1: x13 = 0xb5c5fa2623a2e2c7
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0xbe8fa5307672a3e3
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x9, x19) # load rs1: x19 = 0x50d308e700780de9
+  RVTEST_TESTDATA_LOAD_INT(x9, x28) # load rs1: x28 = 0xaabf9b299321654b
+  .p2align 4
 I_slti_cg_cp_hazard_rd_raw_float_iut_first_d0:
-  slti x13, x19, 1941 # perform operation
-  fmv.w.x f16, x13 # perform operation
-  # Check if f16 contains the expected result. Also checks fflags. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x12, x8, x7, f4, f16, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
-  # Check if x13 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x13, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
+  slti x14, x28, -531 # perform operation
+  fmv.w.x f29, x14 # perform operation
+  # Check if f29 contains the expected result. Also checks fflags. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x12, x8, x7, f4, f29, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
+  # Check if x14 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x14, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d0, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
   .option pop
 #else
   addi x9, x9, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner fmv.w.x rs1, IUT slti rd, delay 3
+# Testcase cp_hazard_rd RAW: IUT first; partner fmv.w.x rs1, IUT slti rd, delay 1
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs1: x3 = 0xcd6092e966e4dab3
+  RVTEST_TESTDATA_LOAD_INT(x9, x19) # load rs1: x19 = 0x95b07ae9c897375e
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0x7acbfa0798694d17
-I_slti_cg_cp_hazard_rd_raw_float_iut_first_d3:
-  slti x3, x14, -1551 # perform operation
-  addi x24, x0, 1 # delay: independent of both instructions
-  addi x24, x0, 2 # delay: independent of both instructions
-  addi x24, x0, 3 # delay: independent of both instructions
-  fmv.w.x f12, x3 # perform operation
-  # Check if f12 contains the expected result. Also checks fflags. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x12, x8, x7, f4, f12, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d3, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d3_str)
-  # Check if x3 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x3, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d3, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d3_str)
+  RVTEST_TESTDATA_LOAD_INT(x9, x18) # load rs1: x18 = 0x69dac1f9e302719f
+  .p2align 4
+  nop # alignment
+I_slti_cg_cp_hazard_rd_raw_float_iut_first_d1:
+  slti x19, x18, 74 # perform operation
+  addi x17, x0, 1 # delay: independent of both instructions
+  fmv.w.x f8, x19 # perform operation
+  # Check if f8 contains the expected result. Also checks fflags. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x12, x8, x7, f4, f8, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d1, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
+  # Check if x19 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x19, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d1, I_slti_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
   .option pop
 #else
   addi x9, x9, 2*SIG_STRIDE # skip test data
@@ -4082,48 +4153,51 @@ I_slti_cg_cp_hazard_rd_raw_float_iut_first_d3:
 #if defined(ZAAMO_SUPPORTED)
   .option push
   .option arch, +zaamo
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load value in memory: x15 = 0x49c5759f3ad59f62
-  RVTEST_TESTDATA_LOAD_INT(x9, x6) # load rs2: x6 = 0xe79996063db6648f
-  LA(x16, scratch) # load base address into rs1
-  SREG x15, 0(x16) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0xaabf9b299321654b
+  RVTEST_TESTDATA_LOAD_INT(x9, x16) # load value in memory: x16 = 0x20c50ac19628a98f
+  RVTEST_TESTDATA_LOAD_INT(x9, x19) # load rs2: x19 = 0xd2d0dbfacd8769f3
+  LA(x23, scratch) # load base address into rs1
+  SREG x16, 0(x23) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs1: x3 = 0xb9861ad881338be8
+  .p2align 4
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rd_war_memory_d0:
-  amoswap.w x23, x6, (x16) # perform operation
-  slti x6, x10, -531 # perform operation
-  # Check if x6 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x6, I_slti_cg_cp_hazard_rd_war_memory_d0, I_slti_cg_cp_hazard_rd_war_memory_d0_str)
+  amoswap.w x20, x19, (x23) # perform operation
+  slti x19, x3, -412 # perform operation
+  # Check if x19 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x19, I_slti_cg_cp_hazard_rd_war_memory_d0, I_slti_cg_cp_hazard_rd_war_memory_d0_str)
+  # Check if x20 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x20, I_slti_cg_cp_hazard_rd_war_memory_d0, I_slti_cg_cp_hazard_rd_war_memory_d0_str)
+  LREG x23, 0(x23) # Load the updated value from memory
   # Check if x23 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x12, x8, x7, x23, I_slti_cg_cp_hazard_rd_war_memory_d0, I_slti_cg_cp_hazard_rd_war_memory_d0_str)
-  LREG x16, 0(x16) # Load the updated value from memory
-  # Check if x16 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x16, I_slti_cg_cp_hazard_rd_war_memory_d0, I_slti_cg_cp_hazard_rd_war_memory_d0_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
 #endif // defined(ZAAMO_SUPPORTED)
 
-# Testcase cp_hazard_rd WAR: partner first; partner amoswap.w rs2, IUT slti rd, delay 3
+# Testcase cp_hazard_rd WAR: partner first; partner amoswap.w rs2, IUT slti rd, delay 1
 #if defined(ZAAMO_SUPPORTED)
   .option push
   .option arch, +zaamo
-  RVTEST_TESTDATA_LOAD_INT(x9, x24) # load value in memory: x24 = 0xc24dd4d8b3e8b7e4
-  RVTEST_TESTDATA_LOAD_INT(x9, x16) # load rs2: x16 = 0x01338be805196336
+  RVTEST_TESTDATA_LOAD_INT(x9, x31) # load value in memory: x31 = 0x0a2b418204ccd6a8
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs2: x3 = 0xf3c39aa5dd23028b
   LA(x11, scratch) # load base address into rs1
-  SREG x24, 0(x11) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs1: x29 = 0x95b07ae9c897375e
-I_slti_cg_cp_hazard_rd_war_memory_d3:
-  amoswap.w x18, x16, (x11) # perform operation
-  addi x14, x0, 1 # delay: independent of both instructions
-  addi x14, x0, 2 # delay: independent of both instructions
-  addi x14, x0, 3 # delay: independent of both instructions
-  slti x16, x29, -975 # perform operation
-  # Check if x16 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x16, I_slti_cg_cp_hazard_rd_war_memory_d3, I_slti_cg_cp_hazard_rd_war_memory_d3_str)
-  # Check if x18 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x18, I_slti_cg_cp_hazard_rd_war_memory_d3, I_slti_cg_cp_hazard_rd_war_memory_d3_str)
+  SREG x31, 0(x11) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x9, x20) # load rs1: x20 = 0xd82f62ed9f8b9e96
+  .p2align 4
+  nop # alignment
+I_slti_cg_cp_hazard_rd_war_memory_d1:
+  amoswap.w x24, x3, (x11) # perform operation
+  addi x22, x0, 1 # delay: independent of both instructions
+  slti x3, x20, -1669 # perform operation
+  # Check if x3 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x3, I_slti_cg_cp_hazard_rd_war_memory_d1, I_slti_cg_cp_hazard_rd_war_memory_d1_str)
+  # Check if x24 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x24, I_slti_cg_cp_hazard_rd_war_memory_d1, I_slti_cg_cp_hazard_rd_war_memory_d1_str)
   LREG x11, 0(x11) # Load the updated value from memory
   # Check if x11 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x11, I_slti_cg_cp_hazard_rd_war_memory_d3, I_slti_cg_cp_hazard_rd_war_memory_d3_str)
+  RVTEST_SIGUPD(x12, x8, x7, x11, I_slti_cg_cp_hazard_rd_war_memory_d1, I_slti_cg_cp_hazard_rd_war_memory_d1_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
@@ -4133,15 +4207,18 @@ I_slti_cg_cp_hazard_rd_war_memory_d3:
 #if defined(ZKNH_SUPPORTED)
   .option push
   .option arch, +zknh
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs1: x15 = 0xa277af5f528c3ead
-  RVTEST_TESTDATA_LOAD_INT(x9, x28) # load rs1: x28 = 0x4d8769f3c75fedfe
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs1: x3 = 0xb3f3b12ab87cd174
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0xe6b5bfb3d00bb03b
+  .p2align 4
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d0:
-  slti x25, x28, 1358 # perform operation
-  sha256sig0 x25, x15 # perform operation
-  # Check if x25 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x25, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d0, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
-  # Check if x25 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x25, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d0, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
+  slti x23, x10, 1869 # perform operation
+  sha256sig0 x23, x3 # perform operation
+  # Check if x23 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x23, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d0, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
+  # Check if x23 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x23, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d0, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
   .option pop
 #else
   addi x9, x9, 2*SIG_STRIDE # skip test data
@@ -4151,17 +4228,21 @@ I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d0:
 #if defined(ZKNH_SUPPORTED)
   .option push
   .option arch, +zknh
-  RVTEST_TESTDATA_LOAD_INT(x9, x24) # load rs1: x24 = 0x48eb8dc6920d398a
-  RVTEST_TESTDATA_LOAD_INT(x9, x26) # load rs1: x26 = 0x1f8b9e96f30a97f4
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0x1265422bb09b44df
+  RVTEST_TESTDATA_LOAD_INT(x9, x6) # load rs1: x6 = 0x34ddee04228e0ad1
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d2:
-  slti x21, x26, -711 # perform operation
-  addi x23, x0, 1 # delay: independent of both instructions
-  addi x23, x0, 2 # delay: independent of both instructions
-  sha256sig0 x21, x24 # perform operation
-  # Check if x21 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x21, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d2, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d2_str)
-  # Check if x21 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x21, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d2, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d2_str)
+  slti x5, x6, 1438 # perform operation
+  addi x11, x0, 1 # delay: independent of both instructions
+  addi x11, x0, 2 # delay: independent of both instructions
+  sha256sig0 x5, x10 # perform operation
+  # Check if x5 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x5, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d2, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d2_str)
+  # Check if x5 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x5, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d2, I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d2_str)
   .option pop
 #else
   addi x9, x9, 2*SIG_STRIDE # skip test data
@@ -4171,38 +4252,43 @@ I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d2:
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
-  RVTEST_TESTDATA_LOAD_INT(x9, x16) # load rs1: x16 = 0x43068750ba43070c
-  RVTEST_TESTDATA_LOAD_INT(x9, x28) # load rs2: x28 = 0xb2428e1cad547a0d
-  RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs1: x25 = 0x8962da372b161dc1
+  RVTEST_TESTDATA_LOAD_INT(x9, x16) # load rs1: x16 = 0x8331fc027c1105a1
+  RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs2: x25 = 0xfc6890f279b98f2a
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs1: x3 = 0xa9b96009371cfd84
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 I_slti_cg_cp_hazard_rd_waw_complex_d0:
-  clmul x3, x16, x28 # perform operation
-  slti x3, x25, 98 # perform operation
-  # Check if x3 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x3, I_slti_cg_cp_hazard_rd_waw_complex_d0, I_slti_cg_cp_hazard_rd_waw_complex_d0_str)
-  # Check if x3 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x3, I_slti_cg_cp_hazard_rd_waw_complex_d0, I_slti_cg_cp_hazard_rd_waw_complex_d0_str)
+  clmul x29, x16, x25 # perform operation
+  slti x29, x3, 1539 # perform operation
+  # Check if x29 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x29, I_slti_cg_cp_hazard_rd_waw_complex_d0, I_slti_cg_cp_hazard_rd_waw_complex_d0_str)
+  # Check if x29 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x29, I_slti_cg_cp_hazard_rd_waw_complex_d0, I_slti_cg_cp_hazard_rd_waw_complex_d0_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
 
-# Testcase cp_hazard_rd WAW: partner first; partner clmul rd, IUT slti rd, delay 3
+# Testcase cp_hazard_rd WAW: partner first; partner clmul rd, IUT slti rd, delay 1
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
-  RVTEST_TESTDATA_LOAD_INT(x9, x31) # load rs1: x31 = 0x77e10dd307a1e1bc
-  RVTEST_TESTDATA_LOAD_INT(x9, x27) # load rs2: x27 = 0x965c6bb14fa9b69c
-  RVTEST_TESTDATA_LOAD_INT(x9, x28) # load rs1: x28 = 0xd390fd8a28aa5538
-I_slti_cg_cp_hazard_rd_waw_complex_d3:
-  clmul x13, x31, x27 # perform operation
-  addi x5, x0, 1 # delay: independent of both instructions
-  addi x5, x0, 2 # delay: independent of both instructions
-  addi x5, x0, 3 # delay: independent of both instructions
-  slti x13, x28, -924 # perform operation
-  # Check if x13 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x13, I_slti_cg_cp_hazard_rd_waw_complex_d3, I_slti_cg_cp_hazard_rd_waw_complex_d3_str)
-  # Check if x13 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x12, x8, x7, x13, I_slti_cg_cp_hazard_rd_waw_complex_d3, I_slti_cg_cp_hazard_rd_waw_complex_d3_str)
+  RVTEST_TESTDATA_LOAD_INT(x9, x23) # load rs1: x23 = 0xf05d77f3dd869a5d
+  RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs2: x25 = 0x1e5611ceda8a5b84
+  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs1: x5 = 0xee24a0193a68279d
+  .p2align 4
+  nop # alignment
+  nop # alignment
+I_slti_cg_cp_hazard_rd_waw_complex_d1:
+  clmul x16, x23, x25 # perform operation
+  addi x24, x0, 1 # delay: independent of both instructions
+  slti x16, x5, -1284 # perform operation
+  # Check if x16 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x16, I_slti_cg_cp_hazard_rd_waw_complex_d1, I_slti_cg_cp_hazard_rd_waw_complex_d1_str)
+  # Check if x16 contains the expected result. x12 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x12, x8, x7, x16, I_slti_cg_cp_hazard_rd_waw_complex_d1, I_slti_cg_cp_hazard_rd_waw_complex_d1_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
@@ -4710,89 +4796,89 @@ RVTEST_DATA_BEGIN
 .dword 0xba4b50596c9225cb
 .dword 0x9950d12b00890469
 .dword 0xe0573db86ff2b503
-.dword 0x493b8cf0543d8c3a
-.dword 0x3e3f0ad7e29860b7
-.dword 0x08c248f6eb6f5930
-.dword 0x96b60c3e08a319df
+.dword 0xce17019fc93b8cf0
 .dword 0x3d6540605bf60b38
-.dword 0x9992385f1472bffc
-.dword 0xb982448d0daeb09e
-.dword 0x7b8a908b928741e8
-.dword 0x6cedb9d7135d9e8d
-.dword 0x164001b1106c3081
-.dword 0x794d885ed4b173d9
+.dword 0x3e3f0ad7e29860b7
+.dword 0xd7340a47992e2b1c
+.dword 0x96b60c3e08a319df
+.dword 0x63f143f7c539caab
+.dword 0x203107d5b3a5d04a
+.dword 0xb6e955effb8a908b
+.dword 0xa8b9a08381276d6d
+.dword 0x8535bff864faf7c4
 .dword 0xc33195fadbb9d40a
-.dword 0x1d0ba4e123550e71
-.dword 0xdc3428113fce9388
+.dword 0x9de745df7ba0eb0a
+.dword 0x54b7830486e3fc62
+.dword 0xe95f100a8a53f23a
 .dword 0x1fd2ef50a3157b38
-.dword 0xb49ac0553318dc26
-.dword 0xc1b1b3744ac4f346
-.dword 0x67a7abcb7c5047bd
-.dword 0x44b7d3ea9a47d14c
+.dword 0x3a0b289cf1057ef3
+.dword 0x44d5d1b952f634cd
+.dword 0x58a383c5617b03ea
+.dword 0x1e24656c24d5a5f6
 .dword 0x000000003aefda91
 .dword 0x9b8b06c74ba7edcd
-.dword 0x00000000713f23d6
-.dword 0x6702470df4263f86
+.dword 0x0000000079e13b72
+.dword 0xe05f1248e702470d
 .dword 0x3962ace154c85e71
 .dword 0x1587499a95d83b09
 .dword 0x9bd07aaffbee61a2
-.dword 0x352b85d003890dce
-.dword 0xe906e1343f35da13
 .dword 0xce3476269a5a2f77
+.dword 0xab9ab9ebbbbe32dd
+.dword 0x0987a589e80ae0e4
 .dword 0x093fee945d11dd26
 .dword 0x62e4050e2fd78fe7
 .dword 0xe24d3c07852a632f
-.dword 0xb25b2f4af77442c0
-.dword 0xaa33e716145444c8
-.dword 0x9db4944fab1e3eec
+.dword 0x5136026bdab57fef
+.dword 0x87c925912a33e716
+.dword 0x9d56e3d400528ce9
 .dword 0x99db525b5787e344
-.dword 0x8064f360fd9fec44
-.dword 0x60b109f1d37bd760
-.dword 0xbac47b3e2de6774d
-.dword 0xafb2fafa27312ae6
-.dword 0xe4c40826da164edb
+.dword 0x8591f5411ce073c2
+.dword 0xe7ad230de0b109f1
+.dword 0xa7312ae6a69fea3d
+.dword 0x10352db9743239a0
+.dword 0xade6774d43d9c88b
+.dword 0x03e91bc14380b3c0
+.dword 0x2f0761a3afef99dc
 .dword 0x5b59f6a71bbd34ac
-.dword 0xd4f44c35ee7543f8
-.dword 0x8606a595c26e189d
-.dword 0x5e32ee89998eb3e8
 .dword 0x511f31c36787f326
-.dword 0x09145f312610156f
-.dword 0x9458a4a456e5e951
-.dword 0xe4137dc6ad51e5a4
+.dword 0x006459ade8cf9b7b
+.dword 0x5e32ee89998eb3e8
 .dword 0x849facc3ec5ba36f
-.dword 0xc749920b609b89b0
-.dword 0x74e2b004285fbe45
-.dword 0x0e51a81557500e22
-.dword 0x9d1f0b4527048124
-.dword 0x4ed3986f0fe52cd7
+.dword 0xdcc6c0683891ec62
+.dword 0x206415945793d01f
+.dword 0xe4137dc6ad51e5a4
 .dword 0xd4419fde453c83e0
-.dword 0x1d8e22c4be65ac6d
-.dword 0xb84d1455706afc8c
-.dword 0x71abf30bad9a9278
-.dword 0x1fa63c0b457317e3
-.dword 0x2830ba613be1cc7c
-.dword 0x7a2807717304c463
-.dword 0x406e9e051631b658
-.dword 0xb5c5fa2623a2e2c7
+.dword 0xb22229e9acaec7bd
+.dword 0xdeb2422c926dbf35
+.dword 0x836fa83b21ba5dd3
+.dword 0xdf22d72c9fa63c0b
+.dword 0x91108adaf1abf30b
+.dword 0xcc67779a8acb07b1
 .dword 0x50d308e700780de9
-.dword 0xcd6092e966e4dab3
-.dword 0x7acbfa0798694d17
-.dword 0x49c5759f3ad59f62
-.dword 0xe79996063db6648f
+.dword 0x4384f34cb03ba929
+.dword 0x8f8f1913814df7d8
+.dword 0x7fd32f04c5ca5844
+.dword 0xb9b78bc3662c22be
+.dword 0xbe8fa5307672a3e3
 .dword 0xaabf9b299321654b
-.dword 0xc24dd4d8b3e8b7e4
-.dword 0x01338be805196336
 .dword 0x95b07ae9c897375e
-.dword 0xa277af5f528c3ead
-.dword 0x4d8769f3c75fedfe
-.dword 0x48eb8dc6920d398a
-.dword 0x1f8b9e96f30a97f4
-.dword 0x43068750ba43070c
-.dword 0xb2428e1cad547a0d
-.dword 0x8962da372b161dc1
-.dword 0x77e10dd307a1e1bc
-.dword 0x965c6bb14fa9b69c
-.dword 0xd390fd8a28aa5538
+.dword 0x69dac1f9e302719f
+.dword 0x20c50ac19628a98f
+.dword 0xd2d0dbfacd8769f3
+.dword 0xb9861ad881338be8
+.dword 0x0a2b418204ccd6a8
+.dword 0xf3c39aa5dd23028b
+.dword 0xd82f62ed9f8b9e96
+.dword 0xb3f3b12ab87cd174
+.dword 0xe6b5bfb3d00bb03b
+.dword 0x1265422bb09b44df
+.dword 0x34ddee04228e0ad1
+.dword 0x8331fc027c1105a1
+.dword 0xfc6890f279b98f2a
+.dword 0xa9b96009371cfd84
+.dword 0xf05d77f3dd869a5d
+.dword 0x1e5611ceda8a5b84
+.dword 0xee24a0193a68279d
 
 // Testcase strings
 I_slti_cg_cp_rs1_b0_str: .string "\"test: 1; cg: I_slti_cg; cp: cp_rs1; bin: b0\""
@@ -5290,15 +5376,15 @@ I_slti_cg_cp_imm_edges_m0x1_str: .string "\"test: 492; cg: I_slti_cg; cp: cp_imm
 I_slti_cg_cp_hazard_rs1_raw_alu_d0_str: .string "\"test: 493; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_alu_d0\""
 I_slti_cg_cp_hazard_rs1_raw_alu_d1_str: .string "\"test: 494; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_alu_d1\""
 I_slti_cg_cp_hazard_rs1_raw_complex_d0_str: .string "\"test: 495; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_complex_d0\""
-I_slti_cg_cp_hazard_rs1_raw_complex_d3_str: .string "\"test: 496; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_complex_d3\""
+I_slti_cg_cp_hazard_rs1_raw_complex_d1_str: .string "\"test: 496; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_complex_d1\""
 I_slti_cg_cp_hazard_rs1_raw_memory_d0_str: .string "\"test: 497; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_memory_d0\""
 I_slti_cg_cp_hazard_rs1_raw_memory_d2_str: .string "\"test: 498; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_memory_d2\""
 I_slti_cg_cp_hazard_rs1_raw_control_d0_str: .string "\"test: 499; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_control_d0\""
-I_slti_cg_cp_hazard_rs1_raw_control_d2_str: .string "\"test: 500; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_control_d2\""
+I_slti_cg_cp_hazard_rs1_raw_control_d1_str: .string "\"test: 500; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_control_d1\""
 I_slti_cg_cp_hazard_rs1_raw_csr_d0_str: .string "\"test: 501; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_csr_d0\""
-I_slti_cg_cp_hazard_rs1_raw_csr_d2_str: .string "\"test: 502; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_csr_d2\""
+I_slti_cg_cp_hazard_rs1_raw_csr_d3_str: .string "\"test: 502; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_csr_d3\""
 I_slti_cg_cp_hazard_rs1_raw_mult_d0_str: .string "\"test: 503; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_mult_d0\""
-I_slti_cg_cp_hazard_rs1_raw_mult_d3_str: .string "\"test: 504; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_mult_d3\""
+I_slti_cg_cp_hazard_rs1_raw_mult_d2_str: .string "\"test: 504; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_mult_d2\""
 I_slti_cg_cp_hazard_rs1_raw_float_d0_str: .string "\"test: 505; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_float_d0\""
 I_slti_cg_cp_hazard_rs1_raw_float_d3_str: .string "\"test: 506; cg: I_slti_cg; cp: cp_hazard_rs1; bin: raw_float_d3\""
 I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d0_str: .string "\"test: 507; cg: I_slti_cg; cp: cp_hazard_rs1; bin: war_memory_iut_first_d0\""
@@ -5306,23 +5392,23 @@ I_slti_cg_cp_hazard_rs1_war_memory_iut_first_d3_str: .string "\"test: 508; cg: I
 I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d0_str: .string "\"test: 509; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_alu_iut_first_d0\""
 I_slti_cg_cp_hazard_rd_raw_alu_iut_first_d3_str: .string "\"test: 510; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_alu_iut_first_d3\""
 I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d0_str: .string "\"test: 511; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_complex_iut_first_d0\""
-I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d2_str: .string "\"test: 512; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_complex_iut_first_d2\""
+I_slti_cg_cp_hazard_rd_raw_complex_iut_first_d1_str: .string "\"test: 512; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_complex_iut_first_d1\""
 I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d0_str: .string "\"test: 513; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_memory_iut_first_d0\""
-I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d1_str: .string "\"test: 514; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_memory_iut_first_d1\""
+I_slti_cg_cp_hazard_rd_raw_memory_iut_first_d2_str: .string "\"test: 514; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_memory_iut_first_d2\""
 I_slti_cg_cp_hazard_rd_raw_control_iut_first_d0_str: .string "\"test: 515; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_control_iut_first_d0\""
-I_slti_cg_cp_hazard_rd_raw_control_iut_first_d3_str: .string "\"test: 516; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_control_iut_first_d3\""
+I_slti_cg_cp_hazard_rd_raw_control_iut_first_d2_str: .string "\"test: 516; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_control_iut_first_d2\""
 I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d0_str: .string "\"test: 517; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_csr_iut_first_d0\""
-I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d3_str: .string "\"test: 518; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_csr_iut_first_d3\""
+I_slti_cg_cp_hazard_rd_raw_csr_iut_first_d2_str: .string "\"test: 518; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_csr_iut_first_d2\""
 I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d0_str: .string "\"test: 519; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_mult_iut_first_d0\""
-I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d1_str: .string "\"test: 520; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_mult_iut_first_d1\""
+I_slti_cg_cp_hazard_rd_raw_mult_iut_first_d2_str: .string "\"test: 520; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_mult_iut_first_d2\""
 I_slti_cg_cp_hazard_rd_raw_float_iut_first_d0_str: .string "\"test: 521; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_float_iut_first_d0\""
-I_slti_cg_cp_hazard_rd_raw_float_iut_first_d3_str: .string "\"test: 522; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_float_iut_first_d3\""
+I_slti_cg_cp_hazard_rd_raw_float_iut_first_d1_str: .string "\"test: 522; cg: I_slti_cg; cp: cp_hazard_rd; bin: raw_float_iut_first_d1\""
 I_slti_cg_cp_hazard_rd_war_memory_d0_str: .string "\"test: 523; cg: I_slti_cg; cp: cp_hazard_rd; bin: war_memory_d0\""
-I_slti_cg_cp_hazard_rd_war_memory_d3_str: .string "\"test: 524; cg: I_slti_cg; cp: cp_hazard_rd; bin: war_memory_d3\""
+I_slti_cg_cp_hazard_rd_war_memory_d1_str: .string "\"test: 524; cg: I_slti_cg; cp: cp_hazard_rd; bin: war_memory_d1\""
 I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d0_str: .string "\"test: 525; cg: I_slti_cg; cp: cp_hazard_rd; bin: waw_complex_iut_first_d0\""
 I_slti_cg_cp_hazard_rd_waw_complex_iut_first_d2_str: .string "\"test: 526; cg: I_slti_cg; cp: cp_hazard_rd; bin: waw_complex_iut_first_d2\""
 I_slti_cg_cp_hazard_rd_waw_complex_d0_str: .string "\"test: 527; cg: I_slti_cg; cp: cp_hazard_rd; bin: waw_complex_d0\""
-I_slti_cg_cp_hazard_rd_waw_complex_d3_str: .string "\"test: 528; cg: I_slti_cg; cp: cp_hazard_rd; bin: waw_complex_d3\""
+I_slti_cg_cp_hazard_rd_waw_complex_d1_str: .string "\"test: 528; cg: I_slti_cg; cp: cp_hazard_rd; bin: waw_complex_d1\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

@@ -872,6 +872,10 @@ Zknh_sha256sum1_cg_cmp_rd_rs1_b31:
 # Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT sha256sum1 rs1, delay 0
   RVTEST_TESTDATA_LOAD_INT(x18, x7) # load rs1: x7 = 0xa74bc4ee84cbc180
   RVTEST_TESTDATA_LOAD_INT(x18, x19) # load rs1: x19 = 0x4276dd1d391e7ef8
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_alu_d0:
   addi x19, x7, -752 # perform operation
   sha256sum1 x21, x19 # perform operation
@@ -881,14 +885,18 @@ Zknh_sha256sum1_cg_cp_hazard_rs1_raw_alu_d0:
   RVTEST_SIGUPD(x20, x5, x4, x19, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_alu_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_alu_d0_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT sha256sum1 rs1, delay 1
-  RVTEST_TESTDATA_LOAD_INT(x18, x11) # load rs1: x11 = 0x50f52f521dc69100
-  RVTEST_TESTDATA_LOAD_INT(x18, x15) # load rs1: x15 = 0xfafff2ebdd10792e
+  RVTEST_TESTDATA_LOAD_INT(x18, x8) # load rs1: x8 = 0xa5947c80d0f52f52
+  RVTEST_TESTDATA_LOAD_INT(x18, x15) # load rs1: x15 = 0x8a9d242a7afff2eb
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_alu_d1:
-  addi x15, x11, 342 # perform operation
-  addi x23, x0, 1 # delay: independent of both instructions
-  sha256sum1 x24, x15 # perform operation
-  # Check if x24 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x24, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_alu_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_alu_d1_str)
+  addi x15, x8, 1719 # perform operation
+  addi x13, x0, 1 # delay: independent of both instructions
+  sha256sum1 x23, x15 # perform operation
+  # Check if x23 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x23, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_alu_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_alu_d1_str)
   # Check if x15 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x20, x5, x4, x15, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_alu_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_alu_d1_str)
 
@@ -896,16 +904,18 @@ Zknh_sha256sum1_cg_cp_hazard_rs1_raw_alu_d1:
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
-  RVTEST_TESTDATA_LOAD_INT(x18, x16) # load rs1: x16 = 0x03a3302f06c3c286
-  RVTEST_TESTDATA_LOAD_INT(x18, x22) # load rs2: x22 = 0x64f469ed33e06136
-  RVTEST_TESTDATA_LOAD_INT(x18, x23) # load rs1: x23 = 0x37df6e5b6bad438f
+  RVTEST_TESTDATA_LOAD_INT(x18, x24) # load rs1: x24 = 0x5f7f95a9f8272335
+  RVTEST_TESTDATA_LOAD_INT(x18, x13) # load rs2: x13 = 0x85cb4ada4c3bfe14
+  RVTEST_TESTDATA_LOAD_INT(x18, x27) # load rs1: x27 = 0xd2ef48e36741774a
+  .p2align 4
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d0:
-  clmul x23, x16, x22 # perform operation
-  sha256sum1 x7, x23 # perform operation
-  # Check if x7 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x7, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d0_str)
-  # Check if x23 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x23, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d0_str)
+  clmul x27, x24, x13 # perform operation
+  sha256sum1 x8, x27 # perform operation
+  # Check if x8 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x8, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d0_str)
+  # Check if x27 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x27, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d0_str)
   .option pop
 #else
   addi x18, x18, 3*SIG_STRIDE # skip test data
@@ -915,17 +925,18 @@ Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d0:
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
-  RVTEST_TESTDATA_LOAD_INT(x18, x26) # load rs1: x26 = 0xf25b817ab90d84e6
-  RVTEST_TESTDATA_LOAD_INT(x18, x31) # load rs2: x31 = 0x05a6a6a9cccfe867
-  RVTEST_TESTDATA_LOAD_INT(x18, x23) # load rs1: x23 = 0x85cb4ada4c3bfe14
+  RVTEST_TESTDATA_LOAD_INT(x18, x12) # load rs1: x12 = 0x123da197f624c75d
+  RVTEST_TESTDATA_LOAD_INT(x18, x23) # load rs2: x23 = 0xd7b44f2034625b4c
+  RVTEST_TESTDATA_LOAD_INT(x18, x29) # load rs1: x29 = 0x05a6a6a9cccfe867
+  .p2align 4
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d1:
-  clmul x23, x26, x31 # perform operation
-  addi x11, x0, 1 # delay: independent of both instructions
-  sha256sum1 x29, x23 # perform operation
+  clmul x29, x12, x23 # perform operation
+  addi x26, x0, 1 # delay: independent of both instructions
+  sha256sum1 x3, x29 # perform operation
+  # Check if x3 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x3, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d1_str)
   # Check if x29 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x20, x5, x4, x29, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d1_str)
-  # Check if x23 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x23, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d1_str)
   .option pop
 #else
   addi x18, x18, 3*SIG_STRIDE # skip test data
@@ -935,21 +946,22 @@ Zknh_sha256sum1_cg_cp_hazard_rs1_raw_complex_d1:
 #if defined(ZAAMO_SUPPORTED)
   .option push
   .option arch, +zaamo
-  RVTEST_TESTDATA_LOAD_INT(x18, x11) # load value in memory: x11 = 0xd7b44f2034625b4c
-  RVTEST_TESTDATA_LOAD_INT(x18, x24) # load rs2: x24 = 0x421de803a159032e
-  LA(x21, scratch) # load base address into rs1
-  SREG x11, 0(x21) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x18, x26) # load rs1: x26 = 0x123da197f624c75d
+  RVTEST_TESTDATA_LOAD_INT(x18, x21) # load value in memory: x21 = 0xa94a60205d52d71e
+  RVTEST_TESTDATA_LOAD_INT(x18, x6) # load rs2: x6 = 0xb508d09b43180fc7
+  LA(x12, scratch) # load base address into rs1
+  SREG x21, 0(x12) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x18, x26) # load rs1: x26 = 0x065f148d708e0da7
+  .p2align 4
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d0:
-  amoswap.w x26, x24, (x21) # perform operation
-  sha256sum1 x29, x26 # perform operation
-  # Check if x29 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x29, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d0_str)
+  amoswap.w x26, x6, (x12) # perform operation
+  sha256sum1 x7, x26 # perform operation
+  # Check if x7 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x7, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d0_str)
   # Check if x26 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x20, x5, x4, x26, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d0_str)
-  LREG x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x21, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d0_str)
+  LREG x12, 0(x12) # Load the updated value from memory
+  # Check if x12 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x12, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d0_str)
   .option pop
 #else
   addi x18, x18, 3*SIG_STRIDE # skip test data
@@ -959,19 +971,23 @@ Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d0:
 #if defined(ZAAMO_SUPPORTED)
   .option push
   .option arch, +zaamo
-  RVTEST_TESTDATA_LOAD_INT(x18, x21) # load value in memory: x21 = 0xa94a60205d52d71e
-  RVTEST_TESTDATA_LOAD_INT(x18, x6) # load rs2: x6 = 0xb508d09b43180fc7
+  RVTEST_TESTDATA_LOAD_INT(x18, x7) # load value in memory: x7 = 0xc0d5f362cc80db46
+  RVTEST_TESTDATA_LOAD_INT(x18, x31) # load rs2: x31 = 0xa259d90ea2fb42be
   LA(x12, scratch) # load base address into rs1
-  SREG x21, 0(x12) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x18, x26) # load rs1: x26 = 0x065f148d708e0da7
+  SREG x7, 0(x12) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x18, x28) # load rs1: x28 = 0x4f8795f9c95d1dee
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d1:
-  amoswap.w x26, x6, (x12) # perform operation
-  addi x10, x0, 1 # delay: independent of both instructions
-  sha256sum1 x7, x26 # perform operation
-  # Check if x7 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x7, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d1_str)
-  # Check if x26 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x26, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d1_str)
+  amoswap.w x28, x31, (x12) # perform operation
+  addi x6, x0, 1 # delay: independent of both instructions
+  sha256sum1 x25, x28 # perform operation
+  # Check if x25 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x25, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d1_str)
+  # Check if x28 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x28, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d1_str)
   LREG x12, 0(x12) # Load the updated value from memory
   # Check if x12 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x20, x5, x4, x12, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d1_str)
@@ -981,70 +997,77 @@ Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d1:
 #endif // defined(ZAAMO_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT sha256sum1 rs1, delay 0
-  LI(x14, 1) # initialize indicator to 1 (jump taken)
-  RVTEST_TESTDATA_LOAD_INT(x18, x22) # load rs1: x22 = 0x4c80db463e774eb5
+  LI(x8, 1) # initialize indicator to 1 (jump taken)
+  RVTEST_TESTDATA_LOAD_INT(x18, x23) # load rs1: x23 = 0xd406f65e7c506248
+  .p2align 4
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0:
-  jal x22, 9f # perform jump
-  LI(x14, -1) # should not execute (jump not taken)
+  jal x23, 9f # perform jump
+  LI(x8, -1) # should not execute (jump not taken)
 9:
-  sha256sum1 x25, x22 # perform operation
-  # Check if x25 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x25, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0_str)
-  # Check if x22 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x22, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0_str)
-  # Check if x14 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x14, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0_str)
+  sha256sum1 x29, x23 # perform operation
+  # Check if x29 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x29, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0_str)
+  # Check if x23 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x23, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0_str)
+  # Check if x8 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x8, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT sha256sum1 rs1, delay 2
-  LI(x9, 1) # initialize indicator to 1 (jump taken)
-  RVTEST_TESTDATA_LOAD_INT(x18, x7) # load rs1: x7 = 0xd406f65e7c506248
+  LI(x25, 1) # initialize indicator to 1 (jump taken)
+  RVTEST_TESTDATA_LOAD_INT(x18, x14) # load rs1: x14 = 0xe26bc6b61db3380e
+  .p2align 4
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2:
-  jal x7, 9f # perform jump
-  LI(x9, -1) # should not execute (jump not taken)
+  jal x14, 9f # perform jump
+  LI(x25, -1) # should not execute (jump not taken)
 9:
-  addi x13, x0, 1 # delay: independent of both instructions
-  addi x13, x0, 2 # delay: independent of both instructions
-  sha256sum1 x21, x7 # perform operation
-  # Check if x21 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x21, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2_str)
-  # Check if x7 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x7, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2_str)
-  # Check if x9 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x9, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2_str)
+  addi x15, x0, 1 # delay: independent of both instructions
+  addi x15, x0, 2 # delay: independent of both instructions
+  sha256sum1 x31, x14 # perform operation
+  # Check if x31 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x31, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2_str)
+  # Check if x14 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x14, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2_str)
+  # Check if x25 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x25, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner fcsr rd, IUT sha256sum1 rs1, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fsflagsi 22 # nonzero flags for the producer to read
-  RVTEST_TESTDATA_LOAD_INT(x18, x19) # load rs1: x19 = 0x8bc2566f4ddddade
+  fsflagsi 28 # nonzero flags for the producer to read
+  RVTEST_TESTDATA_LOAD_INT(x18, x3) # load rs1: x3 = 0xf9a2185ba7d2c39d
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d0:
-  csrr x19, fcsr # read fcsr
-  sha256sum1 x8, x19 # perform operation
-  # Check if x8 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x8, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d0_str)
-  # Check if x19 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x19, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d0_str)
+  csrr x3, fcsr # read fcsr
+  sha256sum1 x7, x3 # perform operation
+  # Check if x7 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x7, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d0_str)
+  # Check if x3 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x3, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d0_str)
   .option pop
 #else
   addi x18, x18, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner fcsr rd, IUT sha256sum1 rs1, delay 2
+# Testcase cp_hazard_rs1 RAW: partner first; partner fcsr rd, IUT sha256sum1 rs1, delay 1
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fsflagsi 28 # nonzero flags for the producer to read
-  RVTEST_TESTDATA_LOAD_INT(x18, x3) # load rs1: x3 = 0xf9a2185ba7d2c39d
-Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d2:
-  csrr x3, fcsr # read fcsr
-  addi x28, x0, 1 # delay: independent of both instructions
-  addi x28, x0, 2 # delay: independent of both instructions
-  sha256sum1 x7, x3 # perform operation
-  # Check if x7 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x7, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d2_str)
+  fsflagsi 21 # nonzero flags for the producer to read
+  RVTEST_TESTDATA_LOAD_INT(x18, x25) # load rs1: x25 = 0xe6c9847cc6dcc4a4
+  .p2align 4
+  nop # alignment
+Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d1:
+  csrr x25, fcsr # read fcsr
+  addi x30, x0, 1 # delay: independent of both instructions
+  sha256sum1 x3, x25 # perform operation
   # Check if x3 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x3, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d2_str)
+  RVTEST_SIGUPD(x20, x5, x4, x3, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d1_str)
+  # Check if x25 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x25, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d1_str)
   .option pop
 #else
   addi x18, x18, 1*SIG_STRIDE # skip test data
@@ -1054,37 +1077,40 @@ Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d2:
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x18, x29) # load rs1: x29 = 0x63b2569bb9407cd8
-  RVTEST_TESTDATA_LOAD_INT(x18, x23) # load rs2: x23 = 0xf1b9be4827235bc7
-  RVTEST_TESTDATA_LOAD_INT(x18, x25) # load rs1: x25 = 0xe6c9847cc6dcc4a4
+  RVTEST_TESTDATA_LOAD_INT(x18, x21) # load rs1: x21 = 0x662790dd08869599
+  RVTEST_TESTDATA_LOAD_INT(x18, x11) # load rs2: x11 = 0x05dae2e054421bb1
+  RVTEST_TESTDATA_LOAD_INT(x18, x26) # load rs1: x26 = 0x471b165df1374d8f
+  .p2align 4
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d0:
-  div x25, x29, x23 # perform operation
-  sha256sum1 x3, x25 # perform operation
-  # Check if x3 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x3, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d0_str)
-  # Check if x25 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x25, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d0_str)
+  div x26, x21, x11 # perform operation
+  sha256sum1 x22, x26 # perform operation
+  # Check if x22 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x22, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d0_str)
+  # Check if x26 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x26, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d0_str)
   .option pop
 #else
   addi x18, x18, 3*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner div rd, IUT sha256sum1 rs1, delay 2
+# Testcase cp_hazard_rs1 RAW: partner first; partner div rd, IUT sha256sum1 rs1, delay 3
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x18, x23) # load rs1: x23 = 0xe5436e010244ffa5
-  RVTEST_TESTDATA_LOAD_INT(x18, x24) # load rs2: x24 = 0x62b4f304b506d198
-  RVTEST_TESTDATA_LOAD_INT(x18, x16) # load rs1: x16 = 0x871a7be085dae2e0
-Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d2:
-  div x16, x23, x24 # perform operation
-  addi x15, x0, 1 # delay: independent of both instructions
-  addi x15, x0, 2 # delay: independent of both instructions
-  sha256sum1 x11, x16 # perform operation
-  # Check if x11 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x11, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d2_str)
+  RVTEST_TESTDATA_LOAD_INT(x18, x22) # load rs1: x22 = 0x62b4f304b506d198
+  RVTEST_TESTDATA_LOAD_INT(x18, x14) # load rs2: x14 = 0xcac558d12856fdea
+  RVTEST_TESTDATA_LOAD_INT(x18, x30) # load rs1: x30 = 0xe5436e010244ffa5
+  .p2align 4
+Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d3:
+  div x30, x22, x14 # perform operation
+  addi x11, x0, 1 # delay: independent of both instructions
+  addi x11, x0, 2 # delay: independent of both instructions
+  addi x11, x0, 3 # delay: independent of both instructions
+  sha256sum1 x16, x30 # perform operation
   # Check if x16 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x16, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d2_str)
+  RVTEST_SIGUPD(x20, x5, x4, x16, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d3, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d3_str)
+  # Check if x30 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x30, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d3, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d3_str)
   .option pop
 #else
   addi x18, x18, 3*SIG_STRIDE # skip test data
@@ -1094,14 +1120,15 @@ Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d2:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x18, f14) # load fs1: f14 = 0x503cece3
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x18, f17) # load fs1: f17 = 0xe005ec7a
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x18, x21) # load rs1: x21 = 0xe91b969837cb3b1c
+  RVTEST_TESTDATA_LOAD_INT(x18, x21) # load rs1: x21 = 0x626300bf5d20e565
+  .p2align 4
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d0:
-  fcvt.w.s x21, f14 # perform operation
-  sha256sum1 x14, x21 # perform operation
-  # Check if x14 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x14, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d0_str)
+  fcvt.w.s x21, f17 # perform operation
+  sha256sum1 x29, x21 # perform operation
+  # Check if x29 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x29, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d0_str)
   # Check if x21 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x20, x5, x4, x21, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d0_str)
   # Check fflags. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
@@ -1111,23 +1138,27 @@ Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d0:
   addi x18, x18, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner fcvt.w.s rd, IUT sha256sum1 rs1, delay 1
+# Testcase cp_hazard_rs1 RAW: partner first; partner fcvt.w.s rd, IUT sha256sum1 rs1, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x18, f9) # load fs1: f9 = 0xe782fae4
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x18, x28) # load rs1: x28 = 0xdee8fc9a008c3c81
-Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d1:
+  .p2align 4
+  nop # alignment
+  nop # alignment
+Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d2:
   fcvt.w.s x28, f9 # perform operation
   addi x6, x0, 1 # delay: independent of both instructions
+  addi x6, x0, 2 # delay: independent of both instructions
   sha256sum1 x29, x28 # perform operation
   # Check if x29 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x29, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d1_str)
+  RVTEST_SIGUPD(x20, x5, x4, x29, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d2_str)
   # Check if x28 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x28, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d1_str)
+  RVTEST_SIGUPD(x20, x5, x4, x28, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d2_str)
   # Check fflags. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x20, x5, x4, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d1_str)
+  RVTEST_SIGUPD_FFLAGS(x20, x5, x4, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d2_str)
   .option pop
 #else
   addi x18, x18, 2*SIG_STRIDE # skip test data
@@ -1137,43 +1168,47 @@ Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d1:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x18, f25) # load fs1: f25 = 0x35833e56
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x18, f6) # load fs2: f6 = 0x1780841a
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x18, f22) # load fs1: f22 = 0x6e936c9e
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x18, f21) # load fs2: f21 = 0xdd089acf
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x18, x29) # load rs1: x29 = 0xef34c06d50de4cf9
+  RVTEST_TESTDATA_LOAD_INT(x18, x15) # load rs1: x15 = 0x22b563672e403eb7
+  .p2align 4
 Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d0:
-  sha256sum1 x6, x29 # perform operation
-  feq.s x29, f25, f6 # perform operation
-  # Check if x29 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x29, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d0_str)
+  sha256sum1 x28, x15 # perform operation
+  feq.s x15, f22, f21 # perform operation
+  # Check if x15 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x15, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d0_str)
   # Check fflags. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x20, x5, x4, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d0_str)
-  # Check if x6 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x6, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d0_str)
+  # Check if x28 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x28, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d0_str)
   .option pop
 #else
   addi x18, x18, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rs1 WAR: IUT first; partner feq.s rd, IUT sha256sum1 rs1, delay 2
+# Testcase cp_hazard_rs1 WAR: IUT first; partner feq.s rd, IUT sha256sum1 rs1, delay 1
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x18, f21) # load fs1: f21 = 0xdd089acf
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x18, f26) # load fs2: f26 = 0x88f75530
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x18, f7) # load fs1: f7 = 0x0e2b977b
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x18, f18) # load fs2: f18 = 0x4f3ec390
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x18, x30) # load rs1: x30 = 0x6e936c9e94a73bfa
-Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d2:
-  sha256sum1 x29, x30 # perform operation
-  addi x15, x0, 1 # delay: independent of both instructions
-  addi x15, x0, 2 # delay: independent of both instructions
-  feq.s x30, f21, f26 # perform operation
-  # Check if x30 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x30, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d2_str)
+  RVTEST_TESTDATA_LOAD_INT(x18, x26) # load rs1: x26 = 0x4cc8269ecfefaaaf
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
+Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d1:
+  sha256sum1 x15, x26 # perform operation
+  addi x24, x0, 1 # delay: independent of both instructions
+  feq.s x26, f7, f18 # perform operation
+  # Check if x26 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x26, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d1_str)
   # Check fflags. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x20, x5, x4, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d2_str)
-  # Check if x29 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x29, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d2_str)
+  RVTEST_SIGUPD_FFLAGS(x20, x5, x4, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d1_str)
+  # Check if x15 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x15, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d1, Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d1_str)
   .option pop
 #else
   addi x18, x18, 3*SIG_STRIDE # skip test data
@@ -1187,6 +1222,10 @@ Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x18, x16) # load rs1: x16 = 0x2c9590eb664122dd
   RVTEST_TESTDATA_LOAD_INT(x18, x24) # load rs2: x24 = 0x60c2d10cb009a9f3
   RVTEST_TESTDATA_LOAD_INT(x18, x14) # load rs1: x14 = 0x2778934b3be1663e
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   sha256sum1 x24, x14 # perform operation
   add x8, x16, x24 # perform operation
@@ -1195,164 +1234,178 @@ Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   # Check if x24 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x20, x5, x4, x24, Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d0_str)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner add rs2, IUT sha256sum1 rd, delay 1
-  RVTEST_TESTDATA_LOAD_INT(x18, x8) # load rs1: x8 = 0x7e55d3479e832faf
-  RVTEST_TESTDATA_LOAD_INT(x18, x10) # load rs2: x10 = 0x236a3f0384c4d786
-  RVTEST_TESTDATA_LOAD_INT(x18, x23) # load rs1: x23 = 0x88ac72c6ce64edc9
+# Testcase cp_hazard_rd RAW: IUT first; partner add rs1, IUT sha256sum1 rd, delay 1
+  RVTEST_TESTDATA_LOAD_INT(x18, x22) # load rs1: x22 = 0x8088d57dd2f861d6
+  RVTEST_TESTDATA_LOAD_INT(x18, x16) # load rs2: x16 = 0x30dde1f6ee052464
+  RVTEST_TESTDATA_LOAD_INT(x18, x23) # load rs1: x23 = 0xc60cea813c81915e
+  .p2align 4
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d1:
-  sha256sum1 x10, x23 # perform operation
-  addi x15, x0, 1 # delay: independent of both instructions
-  add x27, x8, x10 # perform operation
-  # Check if x27 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x27, Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d1, Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d1_str)
-  # Check if x10 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x10, Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d1, Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d1_str)
+  sha256sum1 x22, x23 # perform operation
+  addi x31, x0, 1 # delay: independent of both instructions
+  add x17, x22, x16 # perform operation
+  # Check if x17 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x17, Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d1, Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d1_str)
+  # Check if x22 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x22, Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d1, Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d1_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner sh1add rs2, IUT sha256sum1 rd, delay 0
 #if defined(ZBA_SUPPORTED)
   .option push
   .option arch, +zba
-  RVTEST_TESTDATA_LOAD_INT(x18, x10) # load rs1: x10 = 0x2d15df84b795bb5a
-  RVTEST_TESTDATA_LOAD_INT(x18, x24) # load rs2: x24 = 0x68a4f4655793ea69
-  RVTEST_TESTDATA_LOAD_INT(x18, x31) # load rs1: x31 = 0x7e58a689f48e89c8
+  RVTEST_TESTDATA_LOAD_INT(x18, x31) # load rs1: x31 = 0xb252f774091dc878
+  RVTEST_TESTDATA_LOAD_INT(x18, x17) # load rs2: x17 = 0x37abd1b93072a517
+  RVTEST_TESTDATA_LOAD_INT(x18, x25) # load rs1: x25 = 0x57379324c713b2f6
+  .p2align 4
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d0:
-  sha256sum1 x24, x31 # perform operation
-  sh1add x29, x10, x24 # perform operation
-  # Check if x29 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x29, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
-  # Check if x24 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x24, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
+  sha256sum1 x17, x25 # perform operation
+  sh1add x10, x31, x17 # perform operation
+  # Check if x10 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x10, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
+  # Check if x17 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x17, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
   .option pop
 #else
   addi x18, x18, 3*SIG_STRIDE # skip test data
 #endif // defined(ZBA_SUPPORTED)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner sh1add rs1, IUT sha256sum1 rd, delay 2
+# Testcase cp_hazard_rd RAW: IUT first; partner sh1add rs2, IUT sha256sum1 rd, delay 2
 #if defined(ZBA_SUPPORTED)
   .option push
   .option arch, +zba
-  RVTEST_TESTDATA_LOAD_INT(x18, x31) # load rs1: x31 = 0x2540c32816084ebf
-  RVTEST_TESTDATA_LOAD_INT(x18, x22) # load rs2: x22 = 0xde7ab3fb856e2cc0
-  RVTEST_TESTDATA_LOAD_INT(x18, x19) # load rs1: x19 = 0x52f861d6f9d24f39
+  RVTEST_TESTDATA_LOAD_INT(x18, x11) # load rs1: x11 = 0x003755353ce5e3a5
+  RVTEST_TESTDATA_LOAD_INT(x18, x17) # load rs2: x17 = 0xf4c040d49867c1e9
+  RVTEST_TESTDATA_LOAD_INT(x18, x23) # load rs1: x23 = 0x5508fa18bcbdae38
+  .p2align 4
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d2:
-  sha256sum1 x31, x19 # perform operation
-  addi x27, x0, 1 # delay: independent of both instructions
-  addi x27, x0, 2 # delay: independent of both instructions
-  sh1add x7, x31, x22 # perform operation
-  # Check if x7 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x7, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d2_str)
-  # Check if x31 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x31, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d2_str)
+  sha256sum1 x17, x23 # perform operation
+  addi x29, x0, 1 # delay: independent of both instructions
+  addi x29, x0, 2 # delay: independent of both instructions
+  sh1add x8, x11, x17 # perform operation
+  # Check if x8 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x8, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d2_str)
+  # Check if x17 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x17, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d2_str)
   .option pop
 #else
   addi x18, x18, 3*SIG_STRIDE # skip test data
 #endif // defined(ZBA_SUPPORTED)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner sw rs2, IUT sha256sum1 rd, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x18, x30) # load rs2: x30 = 0x70fb58edc5939a0f
-  LA(x12, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x18, x21) # load store canary: x21 = 0xd2691ea74db836e5
-  SREG x21, 0(x12) # fill store target with canary
-  addi x12, x12, -1930 # adjust base address for offset
-  RVTEST_TESTDATA_LOAD_INT(x18, x9) # load rs1: x9 = 0x7c5ec849e4ffa64f
+  RVTEST_TESTDATA_LOAD_INT(x18, x25) # load rs2: x25 = 0x882b98e49c4fbfb7
+  LA(x26, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x18, x22) # load store canary: x22 = 0xd2691ea74db836e5
+  SREG x22, 0(x26) # fill store target with canary
+  addi x26, x26, -1180 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x18, x17) # load rs1: x17 = 0x5ba8504c54f4b6bd
+  .p2align 4
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d0:
-  sha256sum1 x30, x9 # perform operation
-  sw x30, 1930(x12) # perform store
-  addi x12, x12, 1930 # restore base address
-  LREG x21, 0(x12) # load store target for checking
-  # Check if x21 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x21, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
-  # Check if x30 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x30, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
+  sha256sum1 x25, x17 # perform operation
+  sw x25, 1180(x26) # perform store
+  addi x26, x26, 1180 # restore base address
+  LREG x22, 0(x26) # load store target for checking
+  # Check if x22 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x22, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
+  # Check if x25 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x25, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d0_str)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner sw rs2, IUT sha256sum1 rd, delay 3
-  RVTEST_TESTDATA_LOAD_INT(x18, x8) # load rs2: x8 = 0x1867c1e996e40e40
-  LA(x14, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x18, x13) # load store canary: x13 = 0xd2691ea74db836e5
-  SREG x13, 0(x14) # fill store target with canary
-  addi x14, x14, 547 # adjust base address for offset
-  RVTEST_TESTDATA_LOAD_INT(x18, x11) # load rs1: x11 = 0x003755353ce5e3a5
-Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d3:
-  sha256sum1 x8, x11 # perform operation
-  addi x7, x0, 1 # delay: independent of both instructions
-  addi x7, x0, 2 # delay: independent of both instructions
-  addi x7, x0, 3 # delay: independent of both instructions
-  sw x8, -547(x14) # perform store
-  addi x14, x14, -547 # restore base address
-  LREG x13, 0(x14) # load store target for checking
-  # Check if x13 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x13, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d3, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d3_str)
-  # Check if x8 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x8, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d3, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d3_str)
+# Testcase cp_hazard_rd RAW: IUT first; partner sw rs2, IUT sha256sum1 rd, delay 1
+  RVTEST_TESTDATA_LOAD_INT(x18, x26) # load rs2: x26 = 0x799e5f46b38bec97
+  LA(x10, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x18, x28) # load store canary: x28 = 0xd2691ea74db836e5
+  SREG x28, 0(x10) # fill store target with canary
+  addi x10, x10, 1328 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x18, x27) # load rs1: x27 = 0xb1da1d421236082a
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
+Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d1:
+  sha256sum1 x26, x27 # perform operation
+  addi x29, x0, 1 # delay: independent of both instructions
+  sw x26, -1328(x10) # perform store
+  addi x10, x10, -1328 # restore base address
+  LREG x28, 0(x10) # load store target for checking
+  # Check if x28 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x28, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d1, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d1_str)
+  # Check if x26 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x26, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d1, Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d1_str)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner beq rs2, IUT sha256sum1 rd, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x18, x12) # load rs1: x12 = 0x58941cfae3717c47
-  RVTEST_TESTDATA_LOAD_INT(x18, x15) # load rs2: x15 = 0xb1da1d421236082a
-  RVTEST_TESTDATA_LOAD_INT(x18, x10) # load branch taken value: x10 = 0xeebdc28f6599ee21
-  RVTEST_TESTDATA_LOAD_INT(x18, x23) # load rs1: x23 = 0x1c4fbfb72bcace5f
-  mv x12, x15 # the branch's other source is the stale value
+# Testcase cp_hazard_rd RAW: IUT first; partner beq rs1, IUT sha256sum1 rd, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x18, x16) # load rs1: x16 = 0x3eec43c199c4675c
+  RVTEST_TESTDATA_LOAD_INT(x18, x25) # load rs2: x25 = 0x3e20155c883c7d4c
+  RVTEST_TESTDATA_LOAD_INT(x18, x21) # load branch taken value: x21 = 0xbce75e14d1e1ef45
+  RVTEST_TESTDATA_LOAD_INT(x18, x8) # load rs1: x8 = 0xbec6bde373b782a4
+  mv x25, x16 # the branch's other source is the stale value
+  .p2align 4
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d0:
-  sha256sum1 x15, x23 # perform operation
-  beq x12, x15, 9f # perform operation
-  LI(x10, -1) # branch not taken, set temp_reg to 0
+  sha256sum1 x16, x8 # perform operation
+  beq x16, x25, 9f # perform operation
+  LI(x21, -1) # branch not taken, set temp_reg to 0
 9:
-  # Check if x10 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x10, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
-  # Check if x15 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x15, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
+  # Check if x21 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x21, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
+  # Check if x16 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x16, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner beq rs1, IUT sha256sum1 rd, delay 2
-  RVTEST_TESTDATA_LOAD_INT(x18, x10) # load rs1: x10 = 0xfa05ae96de4ed88d
-  RVTEST_TESTDATA_LOAD_INT(x18, x14) # load rs2: x14 = 0x7b98f59a1086de15
-  RVTEST_TESTDATA_LOAD_INT(x18, x17) # load branch taken value: x17 = 0xf3b782a4aff5df8e
-  RVTEST_TESTDATA_LOAD_INT(x18, x6) # load rs1: x6 = 0x15e905a7c3432f5f
-  mv x14, x10 # the branch's other source is the stale value
+  RVTEST_TESTDATA_LOAD_INT(x18, x15) # load rs1: x15 = 0x53adc9ae966e1bbf
+  RVTEST_TESTDATA_LOAD_INT(x18, x29) # load rs2: x29 = 0x7b049e4d078f9a56
+  RVTEST_TESTDATA_LOAD_INT(x18, x3) # load branch taken value: x3 = 0xd97b6fe84cbd2e03
+  RVTEST_TESTDATA_LOAD_INT(x18, x19) # load rs1: x19 = 0xfb9e4cd14b001b3c
+  mv x29, x15 # the branch's other source is the stale value
+  .p2align 4
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d2:
-  sha256sum1 x10, x6 # perform operation
-  addi x3, x0, 1 # delay: independent of both instructions
-  addi x3, x0, 2 # delay: independent of both instructions
-  beq x10, x14, 9f # perform operation
-  LI(x17, -1) # branch not taken, set temp_reg to 0
+  sha256sum1 x15, x19 # perform operation
+  addi x12, x0, 1 # delay: independent of both instructions
+  addi x12, x0, 2 # delay: independent of both instructions
+  beq x15, x29, 9f # perform operation
+  LI(x3, -1) # branch not taken, set temp_reg to 0
 9:
-  # Check if x17 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x17, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
-  # Check if x10 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x10, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
+  # Check if x3 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x3, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
+  # Check if x15 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x15, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner fflags rs1, IUT sha256sum1 rd, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x18, x25) # load rs1: x25 = 0x4b8d926b646cbd43
+  RVTEST_TESTDATA_LOAD_INT(x18, x6) # load rs1: x6 = 0x4163a1e71c150b93
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d0:
-  sha256sum1 x23, x25 # perform operation
-  csrw fflags, x23 # write fflags
-  csrr x12, fflags # read back fflags
+  sha256sum1 x12, x6 # perform operation
+  csrw fflags, x12 # write fflags
+  csrr x25, fflags # read back fflags
+  # Check if x25 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x25, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
   # Check if x12 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x20, x5, x4, x12, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
-  # Check if x23 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x23, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
   .option pop
 #else
   addi x18, x18, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner fflags rs1, IUT sha256sum1 rd, delay 3
+# Testcase cp_hazard_rd RAW: IUT first; partner fflags rs1, IUT sha256sum1 rd, delay 1
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x18, x31) # load rs1: x31 = 0x74f6ce6eeba882a8
-Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d3:
-  sha256sum1 x11, x31 # perform operation
-  addi x7, x0, 1 # delay: independent of both instructions
-  addi x7, x0, 2 # delay: independent of both instructions
-  addi x7, x0, 3 # delay: independent of both instructions
-  csrw fflags, x11 # write fflags
-  csrr x23, fflags # read back fflags
-  # Check if x23 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x23, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d3, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d3_str)
+  RVTEST_TESTDATA_LOAD_INT(x18, x27) # load rs1: x27 = 0x11ab3e0ca0e9824e
+  .p2align 4
+Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d1:
+  sha256sum1 x19, x27 # perform operation
+  addi x16, x0, 1 # delay: independent of both instructions
+  csrw fflags, x19 # write fflags
+  csrr x11, fflags # read back fflags
   # Check if x11 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x11, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d3, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d3_str)
+  RVTEST_SIGUPD(x20, x5, x4, x11, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d1, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d1_str)
+  # Check if x19 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x19, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d1, Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d1_str)
   .option pop
 #else
   addi x18, x18, 1*SIG_STRIDE # skip test data
@@ -1362,38 +1415,42 @@ Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d3:
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x18, x27) # load rs1: x27 = 0xccbd2e03ae997ac8
-  RVTEST_TESTDATA_LOAD_INT(x18, x19) # load rs2: x19 = 0xb5310fdbc196b092
-  RVTEST_TESTDATA_LOAD_INT(x18, x15) # load rs1: x15 = 0x0869c9aa107529dd
+  RVTEST_TESTDATA_LOAD_INT(x18, x15) # load rs1: x15 = 0x81bf6090a9331725
+  RVTEST_TESTDATA_LOAD_INT(x18, x13) # load rs2: x13 = 0x47620e340c3f146d
+  RVTEST_TESTDATA_LOAD_INT(x18, x19) # load rs1: x19 = 0x5470c177c55560ca
+  .p2align 4
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d0:
-  sha256sum1 x27, x15 # perform operation
-  rem x17, x27, x19 # perform operation
-  # Check if x17 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x17, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
-  # Check if x27 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x27, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
+  sha256sum1 x15, x19 # perform operation
+  rem x12, x15, x13 # perform operation
+  # Check if x12 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x12, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
+  # Check if x15 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x15, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
   .option pop
 #else
   addi x18, x18, 3*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner rem rs1, IUT sha256sum1 rd, delay 3
+# Testcase cp_hazard_rd RAW: IUT first; partner rem rs1, IUT sha256sum1 rd, delay 2
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x18, x3) # load rs1: x3 = 0x4163a1e71c150b93
-  RVTEST_TESTDATA_LOAD_INT(x18, x25) # load rs2: x25 = 0x11ab3e0ca0e9824e
-  RVTEST_TESTDATA_LOAD_INT(x18, x13) # load rs1: x13 = 0x5a3c0c6c9badc875
-Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d3:
-  sha256sum1 x3, x13 # perform operation
-  addi x12, x0, 1 # delay: independent of both instructions
-  addi x12, x0, 2 # delay: independent of both instructions
-  addi x12, x0, 3 # delay: independent of both instructions
-  rem x27, x3, x25 # perform operation
-  # Check if x27 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x27, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d3, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d3_str)
+  RVTEST_TESTDATA_LOAD_INT(x18, x8) # load rs1: x8 = 0x22cb5201d33c2894
+  RVTEST_TESTDATA_LOAD_INT(x18, x12) # load rs2: x12 = 0xba85fedc8e2d34fb
+  RVTEST_TESTDATA_LOAD_INT(x18, x17) # load rs1: x17 = 0xcdec2d215bfb19c0
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
+Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d2:
+  sha256sum1 x8, x17 # perform operation
+  addi x16, x0, 1 # delay: independent of both instructions
+  addi x16, x0, 2 # delay: independent of both instructions
+  rem x3, x8, x12 # perform operation
   # Check if x3 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x3, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d3, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d3_str)
+  RVTEST_SIGUPD(x20, x5, x4, x3, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
+  # Check if x8 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x8, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
   .option pop
 #else
   addi x18, x18, 3*SIG_STRIDE # skip test data
@@ -1403,16 +1460,19 @@ Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d3:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x18, x17) # load rs1: x17 = 0x293317253f4a266f
+  RVTEST_TESTDATA_LOAD_INT(x18, x15) # load rs1: x15 = 0xfb25c804faf17725
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x18, x13) # load rs1: x13 = 0xe689c61154980296
+  RVTEST_TESTDATA_LOAD_INT(x18, x29) # load rs1: x29 = 0x984a896fb15826f7
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d0:
-  sha256sum1 x17, x13 # perform operation
-  fcvt.s.w f13, x17 # perform operation
-  # Check if f13 contains the expected result. Also checks fflags. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x20, x5, x4, f4, f13, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
-  # Check if x17 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x17, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
+  sha256sum1 x15, x29 # perform operation
+  fcvt.s.w f5, x15 # perform operation
+  # Check if f5 contains the expected result. Also checks fflags. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x20, x5, x4, f4, f5, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
+  # Check if x15 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x15, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
   .option pop
 #else
   addi x18, x18, 2*SIG_STRIDE # skip test data
@@ -1422,18 +1482,20 @@ Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x18, x8) # load rs1: x8 = 0xdbe7bcc91e6d4bc4
+  RVTEST_TESTDATA_LOAD_INT(x18, x13) # load rs1: x13 = 0x9d7a5e7bb36e6a30
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x18, x6) # load rs1: x6 = 0x8268e5a79ac3ef24
+  RVTEST_TESTDATA_LOAD_INT(x18, x17) # load rs1: x17 = 0x5bfceeffd36478b5
+  .p2align 4
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d2:
-  sha256sum1 x8, x6 # perform operation
-  addi x16, x0, 1 # delay: independent of both instructions
-  addi x16, x0, 2 # delay: independent of both instructions
-  fcvt.s.w f15, x8 # perform operation
-  # Check if f15 contains the expected result. Also checks fflags. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x20, x5, x4, f4, f15, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d2_str)
-  # Check if x8 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x8, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d2_str)
+  sha256sum1 x13, x17 # perform operation
+  addi x25, x0, 1 # delay: independent of both instructions
+  addi x25, x0, 2 # delay: independent of both instructions
+  fcvt.s.w f7, x13 # perform operation
+  # Check if f7 contains the expected result. Also checks fflags. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x20, x5, x4, f4, f7, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d2_str)
+  # Check if x13 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x13, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d2, Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d2_str)
   .option pop
 #else
   addi x18, x18, 2*SIG_STRIDE # skip test data
@@ -1443,16 +1505,19 @@ Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d2:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x18, x27) # load rs1: x27 = 0x7bc78854bb53ed44
+  RVTEST_TESTDATA_LOAD_INT(x18, x27) # load rs1: x27 = 0xd9824ea03599465a
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x18, x15) # load rs1: x15 = 0x0e2d34fb2d9ce9e6
+  RVTEST_TESTDATA_LOAD_INT(x18, x12) # load rs1: x12 = 0x24e8ce3d9d0ae1fc
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d0:
-  fcvt.s.w f18, x27 # perform operation
-  sha256sum1 x27, x15 # perform operation
+  fcvt.s.w f7, x27 # perform operation
+  sha256sum1 x27, x12 # perform operation
   # Check if x27 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x20, x5, x4, x27, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d0, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d0_str)
-  # Check if f18 contains the expected result. Also checks fflags. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x20, x5, x4, f4, f18, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d0, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d0_str)
+  # Check if f7 contains the expected result. Also checks fflags. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x20, x5, x4, f4, f7, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d0, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d0_str)
   .option pop
 #else
   addi x18, x18, 2*SIG_STRIDE # skip test data
@@ -1462,69 +1527,79 @@ Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x18, x15) # load rs1: x15 = 0xfb25c804faf17725
+  RVTEST_TESTDATA_LOAD_INT(x18, x27) # load rs1: x27 = 0x6e44804ccfbb3449
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x18, x29) # load rs1: x29 = 0x984a896fb15826f7
+  RVTEST_TESTDATA_LOAD_INT(x18, x26) # load rs1: x26 = 0x380076b3b276b68d
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d1:
-  fcvt.s.w f5, x15 # perform operation
-  addi x14, x0, 1 # delay: independent of both instructions
-  sha256sum1 x15, x29 # perform operation
-  # Check if x15 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x15, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d1, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d1_str)
-  # Check if f5 contains the expected result. Also checks fflags. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x20, x5, x4, f4, f5, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d1, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d1_str)
+  fcvt.s.w f25, x27 # perform operation
+  addi x21, x0, 1 # delay: independent of both instructions
+  sha256sum1 x27, x26 # perform operation
+  # Check if x27 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x27, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d1, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d1_str)
+  # Check if f25 contains the expected result. Also checks fflags. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x20, x5, x4, f4, f25, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d1, Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d1_str)
   .option pop
 #else
   addi x18, x18, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rd WAW: IUT first; partner auipc rd, IUT sha256sum1 rd, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x18, x17) # load rs1: x17 = 0x5bfceeffd36478b5
+  RVTEST_TESTDATA_LOAD_INT(x18, x25) # load rs1: x25 = 0x6ca4ff078d408611
+  .p2align 4
 Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d0:
-  sha256sum1 x13, x17 # perform operation
-  auipc x13, 241483 # perform operation
-  # Check if x13 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x13, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d0_str)
-  # Check if x13 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x13, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d0_str)
+  sha256sum1 x22, x25 # perform operation
+  auipc x22, 168993 # perform operation
+  # Check if x22 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x22, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d0_str)
+  # Check if x22 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x22, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d0, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d0_str)
 
 # Testcase cp_hazard_rd WAW: IUT first; partner auipc rd, IUT sha256sum1 rd, delay 3
-  RVTEST_TESTDATA_LOAD_INT(x18, x24) # load rs1: x24 = 0xbaac35f3379e926a
+  RVTEST_TESTDATA_LOAD_INT(x18, x16) # load rs1: x16 = 0x86be5015b0a8f531
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d3:
-  sha256sum1 x8, x24 # perform operation
-  addi x28, x0, 1 # delay: independent of both instructions
-  addi x28, x0, 2 # delay: independent of both instructions
-  addi x28, x0, 3 # delay: independent of both instructions
-  auipc x8, 501119 # perform operation
-  # Check if x8 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x8, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d3, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d3_str)
-  # Check if x8 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x8, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d3, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d3_str)
+  sha256sum1 x6, x16 # perform operation
+  addi x15, x0, 1 # delay: independent of both instructions
+  addi x15, x0, 2 # delay: independent of both instructions
+  addi x15, x0, 3 # delay: independent of both instructions
+  auipc x6, 250848 # perform operation
+  # Check if x6 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x6, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d3, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d3_str)
+  # Check if x6 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x6, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d3, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d3_str)
 
 # Testcase cp_hazard_rd WAW: partner first; partner addi rd, IUT sha256sum1 rd, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x18, x27) # load rs1: x27 = 0x380076b3b276b68d
-  RVTEST_TESTDATA_LOAD_INT(x18, x17) # load rs1: x17 = 0x9f5b45ed32b07ff1
+  RVTEST_TESTDATA_LOAD_INT(x18, x23) # load rs1: x23 = 0x56d3709de9951078
+  RVTEST_TESTDATA_LOAD_INT(x18, x25) # load rs1: x25 = 0x8172c1144ff8a02f
+  .p2align 4
+  nop # alignment
 Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d0:
-  addi x11, x27, -105 # perform operation
-  sha256sum1 x11, x17 # perform operation
-  # Check if x11 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x11, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d0, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d0_str)
-  # Check if x11 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x11, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d0, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d0_str)
+  addi x16, x23, 1012 # perform operation
+  sha256sum1 x16, x25 # perform operation
+  # Check if x16 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x16, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d0, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d0_str)
+  # Check if x16 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x16, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d0, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d0_str)
 
-# Testcase cp_hazard_rd WAW: partner first; partner addi rd, IUT sha256sum1 rd, delay 3
-  RVTEST_TESTDATA_LOAD_INT(x18, x25) # load rs1: x25 = 0x6ca4ff078d408611
-  RVTEST_TESTDATA_LOAD_INT(x18, x21) # load rs1: x21 = 0xe406b240c4636dcb
-Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d3:
-  addi x28, x25, -1388 # perform operation
-  addi x6, x0, 1 # delay: independent of both instructions
-  addi x6, x0, 2 # delay: independent of both instructions
-  addi x6, x0, 3 # delay: independent of both instructions
-  sha256sum1 x28, x21 # perform operation
-  # Check if x28 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x28, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d3, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d3_str)
-  # Check if x28 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x20, x5, x4, x28, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d3, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d3_str)
+# Testcase cp_hazard_rd WAW: partner first; partner addi rd, IUT sha256sum1 rd, delay 1
+  RVTEST_TESTDATA_LOAD_INT(x18, x31) # load rs1: x31 = 0x0d54a088d9854371
+  RVTEST_TESTDATA_LOAD_INT(x18, x16) # load rs1: x16 = 0x39cbc502821b9245
+  .p2align 4
+  nop # alignment
+Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d1:
+  addi x29, x31, -824 # perform operation
+  addi x22, x0, 1 # delay: independent of both instructions
+  sha256sum1 x29, x16 # perform operation
+  # Check if x29 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x29, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d1, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d1_str)
+  # Check if x29 contains the expected result. x20 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x20, x5, x4, x29, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d1, Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d1_str)
 
   mv x2, x20 # restore signature pointer to default register for teardown
 
@@ -1651,88 +1726,88 @@ RVTEST_DATA_BEGIN
 .dword 0x9a0bc1ec4fa22a55
 .dword 0xa74bc4ee84cbc180
 .dword 0x4276dd1d391e7ef8
-.dword 0x50f52f521dc69100
-.dword 0xfafff2ebdd10792e
-.dword 0x03a3302f06c3c286
-.dword 0x64f469ed33e06136
-.dword 0x37df6e5b6bad438f
-.dword 0xf25b817ab90d84e6
-.dword 0x05a6a6a9cccfe867
+.dword 0xa5947c80d0f52f52
+.dword 0x8a9d242a7afff2eb
+.dword 0x5f7f95a9f8272335
 .dword 0x85cb4ada4c3bfe14
-.dword 0xd7b44f2034625b4c
-.dword 0x421de803a159032e
+.dword 0xd2ef48e36741774a
 .dword 0x123da197f624c75d
+.dword 0xd7b44f2034625b4c
+.dword 0x05a6a6a9cccfe867
 .dword 0xa94a60205d52d71e
 .dword 0xb508d09b43180fc7
 .dword 0x065f148d708e0da7
-.dword 0x4c80db463e774eb5
+.dword 0xc0d5f362cc80db46
+.dword 0xa259d90ea2fb42be
+.dword 0x4f8795f9c95d1dee
 .dword 0xd406f65e7c506248
-.dword 0x8bc2566f4ddddade
+.dword 0xe26bc6b61db3380e
 .dword 0xf9a2185ba7d2c39d
-.dword 0x63b2569bb9407cd8
-.dword 0xf1b9be4827235bc7
 .dword 0xe6c9847cc6dcc4a4
-.dword 0xe5436e010244ffa5
+.dword 0x662790dd08869599
+.dword 0x05dae2e054421bb1
+.dword 0x471b165df1374d8f
 .dword 0x62b4f304b506d198
-.dword 0x871a7be085dae2e0
-.dword 0x00000000503cece3
-.dword 0xe91b969837cb3b1c
+.dword 0xcac558d12856fdea
+.dword 0xe5436e010244ffa5
+.dword 0xffffffffe005ec7a
+.dword 0x626300bf5d20e565
 .dword 0xffffffffe782fae4
 .dword 0xdee8fc9a008c3c81
-.dword 0x0000000035833e56
-.dword 0x000000001780841a
-.dword 0xef34c06d50de4cf9
+.dword 0x000000006e936c9e
 .dword 0xffffffffdd089acf
-.dword 0xffffffff88f75530
-.dword 0x6e936c9e94a73bfa
+.dword 0x22b563672e403eb7
+.dword 0x000000000e2b977b
+.dword 0x000000004f3ec390
+.dword 0x4cc8269ecfefaaaf
 .dword 0x2c9590eb664122dd
 .dword 0x60c2d10cb009a9f3
 .dword 0x2778934b3be1663e
-.dword 0x7e55d3479e832faf
-.dword 0x236a3f0384c4d786
-.dword 0x88ac72c6ce64edc9
-.dword 0x2d15df84b795bb5a
-.dword 0x68a4f4655793ea69
-.dword 0x7e58a689f48e89c8
-.dword 0x2540c32816084ebf
-.dword 0xde7ab3fb856e2cc0
-.dword 0x52f861d6f9d24f39
-.dword 0x70fb58edc5939a0f
-.dword 0xd2691ea74db836e5
-.dword 0x7c5ec849e4ffa64f
-.dword 0x1867c1e996e40e40
-.dword 0xd2691ea74db836e5
+.dword 0x8088d57dd2f861d6
+.dword 0x30dde1f6ee052464
+.dword 0xc60cea813c81915e
+.dword 0xb252f774091dc878
+.dword 0x37abd1b93072a517
+.dword 0x57379324c713b2f6
 .dword 0x003755353ce5e3a5
-.dword 0x58941cfae3717c47
+.dword 0xf4c040d49867c1e9
+.dword 0x5508fa18bcbdae38
+.dword 0x882b98e49c4fbfb7
+.dword 0xd2691ea74db836e5
+.dword 0x5ba8504c54f4b6bd
+.dword 0x799e5f46b38bec97
+.dword 0xd2691ea74db836e5
 .dword 0xb1da1d421236082a
-.dword 0xeebdc28f6599ee21
-.dword 0x1c4fbfb72bcace5f
-.dword 0xfa05ae96de4ed88d
-.dword 0x7b98f59a1086de15
-.dword 0xf3b782a4aff5df8e
-.dword 0x15e905a7c3432f5f
-.dword 0x4b8d926b646cbd43
-.dword 0x74f6ce6eeba882a8
-.dword 0xccbd2e03ae997ac8
-.dword 0xb5310fdbc196b092
-.dword 0x0869c9aa107529dd
+.dword 0x3eec43c199c4675c
+.dword 0x3e20155c883c7d4c
+.dword 0xbce75e14d1e1ef45
+.dword 0xbec6bde373b782a4
+.dword 0x53adc9ae966e1bbf
+.dword 0x7b049e4d078f9a56
+.dword 0xd97b6fe84cbd2e03
+.dword 0xfb9e4cd14b001b3c
 .dword 0x4163a1e71c150b93
 .dword 0x11ab3e0ca0e9824e
-.dword 0x5a3c0c6c9badc875
-.dword 0x293317253f4a266f
-.dword 0xe689c61154980296
-.dword 0xdbe7bcc91e6d4bc4
-.dword 0x8268e5a79ac3ef24
-.dword 0x7bc78854bb53ed44
-.dword 0x0e2d34fb2d9ce9e6
+.dword 0x81bf6090a9331725
+.dword 0x47620e340c3f146d
+.dword 0x5470c177c55560ca
+.dword 0x22cb5201d33c2894
+.dword 0xba85fedc8e2d34fb
+.dword 0xcdec2d215bfb19c0
 .dword 0xfb25c804faf17725
 .dword 0x984a896fb15826f7
+.dword 0x9d7a5e7bb36e6a30
 .dword 0x5bfceeffd36478b5
-.dword 0xbaac35f3379e926a
+.dword 0xd9824ea03599465a
+.dword 0x24e8ce3d9d0ae1fc
+.dword 0x6e44804ccfbb3449
 .dword 0x380076b3b276b68d
-.dword 0x9f5b45ed32b07ff1
 .dword 0x6ca4ff078d408611
-.dword 0xe406b240c4636dcb
+.dword 0x86be5015b0a8f531
+.dword 0x56d3709de9951078
+.dword 0x8172c1144ff8a02f
+.dword 0x0d54a088d9854371
+.dword 0x39cbc502821b9245
 
 // Testcase strings
 Zknh_sha256sum1_cg_cp_rs1_b0_str: .string "\"test: 1; cg: Zknh_sha256sum1_cg; cp: cp_rs1; bin: b0\""
@@ -1858,25 +1933,25 @@ Zknh_sha256sum1_cg_cp_hazard_rs1_raw_memory_d1_str: .string "\"test: 120; cg: Zk
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d0_str: .string "\"test: 121; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: raw_control_d0\""
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_control_d2_str: .string "\"test: 122; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: raw_control_d2\""
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d0_str: .string "\"test: 123; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: raw_csr_d0\""
-Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d2_str: .string "\"test: 124; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: raw_csr_d2\""
+Zknh_sha256sum1_cg_cp_hazard_rs1_raw_csr_d1_str: .string "\"test: 124; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: raw_csr_d1\""
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d0_str: .string "\"test: 125; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: raw_mult_d0\""
-Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d2_str: .string "\"test: 126; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: raw_mult_d2\""
+Zknh_sha256sum1_cg_cp_hazard_rs1_raw_mult_d3_str: .string "\"test: 126; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: raw_mult_d3\""
 Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d0_str: .string "\"test: 127; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: raw_float_d0\""
-Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d1_str: .string "\"test: 128; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: raw_float_d1\""
+Zknh_sha256sum1_cg_cp_hazard_rs1_raw_float_d2_str: .string "\"test: 128; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: raw_float_d2\""
 Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d0_str: .string "\"test: 129; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: war_float_iut_first_d0\""
-Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d2_str: .string "\"test: 130; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: war_float_iut_first_d2\""
+Zknh_sha256sum1_cg_cp_hazard_rs1_war_float_iut_first_d1_str: .string "\"test: 130; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rs1; bin: war_float_iut_first_d1\""
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d0_str: .string "\"test: 131; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_alu_iut_first_d0\""
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_alu_iut_first_d1_str: .string "\"test: 132; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_alu_iut_first_d1\""
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d0_str: .string "\"test: 133; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_complex_iut_first_d0\""
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_complex_iut_first_d2_str: .string "\"test: 134; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_complex_iut_first_d2\""
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d0_str: .string "\"test: 135; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_memory_iut_first_d0\""
-Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d3_str: .string "\"test: 136; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_memory_iut_first_d3\""
+Zknh_sha256sum1_cg_cp_hazard_rd_raw_memory_iut_first_d1_str: .string "\"test: 136; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_memory_iut_first_d1\""
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d0_str: .string "\"test: 137; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_control_iut_first_d0\""
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_control_iut_first_d2_str: .string "\"test: 138; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_control_iut_first_d2\""
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d0_str: .string "\"test: 139; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_csr_iut_first_d0\""
-Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d3_str: .string "\"test: 140; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_csr_iut_first_d3\""
+Zknh_sha256sum1_cg_cp_hazard_rd_raw_csr_iut_first_d1_str: .string "\"test: 140; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_csr_iut_first_d1\""
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d0_str: .string "\"test: 141; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_mult_iut_first_d0\""
-Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d3_str: .string "\"test: 142; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_mult_iut_first_d3\""
+Zknh_sha256sum1_cg_cp_hazard_rd_raw_mult_iut_first_d2_str: .string "\"test: 142; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_mult_iut_first_d2\""
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d0_str: .string "\"test: 143; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_float_iut_first_d0\""
 Zknh_sha256sum1_cg_cp_hazard_rd_raw_float_iut_first_d2_str: .string "\"test: 144; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: raw_float_iut_first_d2\""
 Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d0_str: .string "\"test: 145; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: war_float_d0\""
@@ -1884,7 +1959,7 @@ Zknh_sha256sum1_cg_cp_hazard_rd_war_float_d1_str: .string "\"test: 146; cg: Zknh
 Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d0_str: .string "\"test: 147; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: waw_alu_iut_first_d0\""
 Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_iut_first_d3_str: .string "\"test: 148; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: waw_alu_iut_first_d3\""
 Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d0_str: .string "\"test: 149; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: waw_alu_d0\""
-Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d3_str: .string "\"test: 150; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: waw_alu_d3\""
+Zknh_sha256sum1_cg_cp_hazard_rd_waw_alu_d1_str: .string "\"test: 150; cg: Zknh_sha256sum1_cg; cp: cp_hazard_rd; bin: waw_alu_d1\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

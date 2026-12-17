@@ -10383,6 +10383,7 @@ Zfa_fleq_s_cg_cr_fs1_fs2_edges_fs1val_0x813d9ab0_fs2val_0x813d9ab0_frm_None:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f3) # load fs1: f3 = 0xe5c7f003
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f9) # load fs2: f9 = 0x33828ac5
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
 Zfa_fleq_s_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   fleq.s x17, f3, f9 # perform operation
   add x19, x17, x18 # perform operation
@@ -10393,40 +10394,48 @@ Zfa_fleq_s_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_alu_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_alu_iut_first_d0_str)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner add rs1, IUT fleq.s rd, delay 2
-  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs1: x17 = 0x9a308958
-  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs2: x25 = 0x6b10a5d6
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f18) # load fs1: f18 = 0xe5b67943
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f27) # load fs2: f27 = 0x9804a38b
+# Testcase cp_hazard_rd RAW: IUT first; partner add rs2, IUT fleq.s rd, delay 2
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs1: x9 = 0x7ed84ec6
+  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs2: x20 = 0x544dd4db
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f16) # load fs1: f16 = 0x9804a38b
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f18) # load fs2: f18 = 0x9a308958
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_rd_raw_alu_iut_first_d2:
-  fleq.s x17, f18, f27 # perform operation
-  addi x27, x0, 1 # delay: independent of both instructions
-  addi x27, x0, 2 # delay: independent of both instructions
-  add x20, x17, x25 # perform operation
+  fleq.s x20, f16, f18 # perform operation
+  addi x11, x0, 1 # delay: independent of both instructions
+  addi x11, x0, 2 # delay: independent of both instructions
+  add x24, x9, x20 # perform operation
+  # Check if x24 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x24, Zfa_fleq_s_cg_cp_hazard_rd_raw_alu_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_rd_raw_alu_iut_first_d2_str)
   # Check if x20 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x30, x5, x4, x20, Zfa_fleq_s_cg_cp_hazard_rd_raw_alu_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_rd_raw_alu_iut_first_d2_str)
-  # Check if x17 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x17, Zfa_fleq_s_cg_cp_hazard_rd_raw_alu_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_rd_raw_alu_iut_first_d2_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_alu_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_rd_raw_alu_iut_first_d2_str)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner aes32dsmi rs1, IUT fleq.s rd, delay 0
+# Testcase cp_hazard_rd RAW: IUT first; partner aes32dsmi rs2, IUT fleq.s rd, delay 0
 #if defined(ZKND_SUPPORTED)
   .option push
   .option arch, +zknd
-  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs1: x9 = 0x91ff4aa9
-  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs2: x8 = 0xd12fd180
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f17) # load fs1: f17 = 0x049b58be
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs2: f11 = 0xdde9d242
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs1: x7 = 0xe73710f2
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs2: x13 = 0xd12fd180
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f9) # load fs1: f9 = 0x2681b068
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f6) # load fs2: f6 = 0x046e0b89
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d0:
-  fleq.s x9, f17, f11 # perform operation
-  aes32dsmi x23, x9, x8, 1 # perform operation
-  # Check if x23 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x23, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
-  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
+  fleq.s x13, f9, f6 # perform operation
+  aes32dsmi x28, x7, x13, 1 # perform operation
+  # Check if x28 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x28, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
+  # Check if x13 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x13, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
   .option pop
@@ -10438,19 +10447,23 @@ Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d0:
 #if defined(ZKND_SUPPORTED)
   .option push
   .option arch, +zknd
-  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs1: x13 = 0x11498284
-  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load rs2: x23 = 0xbb49546c
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f21) # load fs1: f21 = 0x760fa22f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f26) # load fs2: f26 = 0x62d8a292
+  RVTEST_TESTDATA_LOAD_INT(x10, x29) # load rs1: x29 = 0x29097afc
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs2: x27 = 0x314a045c
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f12) # load fs1: f12 = 0xb2beef8f
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f6) # load fs2: f6 = 0x3c2112ad
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d1:
-  fleq.s x23, f21, f26 # perform operation
-  addi x22, x0, 1 # delay: independent of both instructions
-  aes32dsmi x12, x13, x23, 1 # perform operation
-  # Check if x12 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x12, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d1_str)
-  # Check if x23 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x23, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d1_str)
+  fleq.s x27, f12, f6 # perform operation
+  addi x9, x0, 1 # delay: independent of both instructions
+  aes32dsmi x28, x29, x27, 3 # perform operation
+  # Check if x28 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x28, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d1_str)
+  # Check if x27 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x27, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d1_str)
   .option pop
@@ -10469,6 +10482,9 @@ Zfa_fleq_s_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f25) # load fs1: f25 = 0x7cd205f9
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f19) # load fs2: f19 = 0x9daec84e
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   fleq.s x20, f25, f19 # perform operation
   amoswap.w x7, x20, (x16) # perform operation
@@ -10490,24 +10506,27 @@ Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d0:
 #if defined(ZAAMO_SUPPORTED)
   .option push
   .option arch, +zaamo
-  RVTEST_TESTDATA_LOAD_INT(x10, x19) # load value in memory: x19 = 0xb72cade8
-  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load rs2: x16 = 0xdab260ae
-  LA(x22, scratch) # load base address into rs1
-  SREG x19, 0(x22) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f21) # load fs1: f21 = 0x99485835
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f8) # load fs2: f8 = 0xf2f5ba64
+  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load value in memory: x31 = 0xd0365791
+  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load rs2: x23 = 0xfe2bfa83
+  LA(x12, scratch) # load base address into rs1
+  SREG x31, 0(x12) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f6) # load fs1: f6 = 0xfcb32d4d
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f19) # load fs2: f19 = 0xc571c8ab
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1:
-  fleq.s x16, f21, f8 # perform operation
-  addi x28, x0, 1 # delay: independent of both instructions
-  amoswap.w x14, x16, (x22) # perform operation
-  # Check if x14 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x14, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1_str)
-  LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x22, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1_str)
-  # Check if x16 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x16, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1_str)
+  fleq.s x23, f6, f19 # perform operation
+  addi x13, x0, 1 # delay: independent of both instructions
+  amoswap.w x20, x23, (x12) # perform operation
+  # Check if x20 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x20, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1_str)
+  LREG x12, 0(x12) # Load the updated value from memory
+  # Check if x12 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x12, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1_str)
+  # Check if x23 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x23, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1_str)
   .option pop
@@ -10516,44 +10535,51 @@ Zfa_fleq_s_cg_cp_hazard_rd_raw_memory_iut_first_d1:
 #endif // defined(ZAAMO_SUPPORTED)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner beq rs1, IUT fleq.s rd, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs1: x27 = 0xd10f0290
-  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs2: x9 = 0xac45cebb
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load branch taken value: x28 = 0x0f1e8291
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f30) # load fs1: f30 = 0x33deaaed
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f23) # load fs2: f23 = 0x4166b0f5
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs1: x9 = 0x16d1dc1e
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs2: x27 = 0x5a7f4332
+  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load branch taken value: x21 = 0x95ab62ed
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f9) # load fs1: f9 = 0x0f1e8291
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f4) # load fs2: f4 = 0xc8c9d1c1
   fsflagsi 0b00000 # clear all fflags
-  mv x9, x27 # the branch's other source is the stale value
+  mv x27, x9 # the branch's other source is the stale value
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d0:
-  fleq.s x27, f30, f23 # perform operation
-  beq x27, x9, 9f # perform operation
-  LI(x28, -1) # branch not taken, set temp_reg to 0
+  fleq.s x9, f9, f4 # perform operation
+  beq x9, x27, 9f # perform operation
+  LI(x21, -1) # branch not taken, set temp_reg to 0
 9:
-  # Check if x28 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x28, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
-  # Check if x27 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x27, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
+  # Check if x21 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x21, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
+  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d0_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner beq rs1, IUT fleq.s rd, delay 2
-  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs1: x15 = 0x3bd50654
-  RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs2: x3 = 0x0e14f43f
-  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load branch taken value: x7 = 0x7a0cca88
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f6) # load fs1: f6 = 0x16d1dc1e
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f25) # load fs2: f25 = 0x5a7f4332
+  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs1: x7 = 0x8fcc1821
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs2: x18 = 0xca1931fc
+  RVTEST_TESTDATA_LOAD_INT(x10, x19) # load branch taken value: x19 = 0xed63393f
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f22) # load fs1: f22 = 0xd51114c8
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs2: f11 = 0x34580c39
   fsflagsi 0b00000 # clear all fflags
-  mv x3, x15 # the branch's other source is the stale value
+  mv x18, x7 # the branch's other source is the stale value
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d2:
-  fleq.s x15, f6, f25 # perform operation
-  addi x9, x0, 1 # delay: independent of both instructions
-  addi x9, x0, 2 # delay: independent of both instructions
-  beq x15, x3, 9f # perform operation
-  LI(x7, -1) # branch not taken, set temp_reg to 0
+  fleq.s x7, f22, f11 # perform operation
+  addi x21, x0, 1 # delay: independent of both instructions
+  addi x21, x0, 2 # delay: independent of both instructions
+  beq x7, x18, 9f # perform operation
+  LI(x19, -1) # branch not taken, set temp_reg to 0
 9:
+  # Check if x19 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x19, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
   # Check if x7 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x30, x5, x4, x7, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
-  # Check if x15 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x15, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
 
@@ -10561,17 +10587,20 @@ Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d2:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f5) # load fs1: f5 = 0xd51114c8
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f12) # load fs2: f12 = 0x34580c39
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs1: f24 = 0x45675343
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f29) # load fs2: f29 = 0x35e8a1b6
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d0:
-  fleq.s x8, f5, f12 # perform operation
-  csrw fflags, x8 # write fflags
-  csrr x6, fflags # read back fflags
-  # Check if x6 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x6, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
-  # Check if x8 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x8, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
+  fleq.s x16, f24, f29 # perform operation
+  csrw fflags, x16 # write fflags
+  csrr x27, fflags # read back fflags
+  # Check if x27 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x27, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
+  # Check if x16 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x16, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
   .option pop
@@ -10583,18 +10612,21 @@ Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f13) # load fs1: f13 = 0xda68df5f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f18) # load fs2: f18 = 0x971730cc
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f5) # load fs1: f5 = 0xbbd8116f
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f22) # load fs2: f22 = 0x37b85328
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d1:
-  fleq.s x17, f13, f18 # perform operation
-  addi x3, x0, 1 # delay: independent of both instructions
-  csrw fflags, x17 # write fflags
+  fleq.s x9, f5, f22 # perform operation
+  addi x20, x0, 1 # delay: independent of both instructions
+  csrw fflags, x9 # write fflags
   csrr x16, fflags # read back fflags
   # Check if x16 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x30, x5, x4, x16, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d1_str)
-  # Check if x17 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x17, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d1_str)
+  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d1_str)
   .option pop
@@ -10606,18 +10638,21 @@ Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d1:
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs1: x18 = 0x5f0947cd
-  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load rs2: x16 = 0xa74d40dc
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs1: f24 = 0x45675343
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f29) # load fs2: f29 = 0x35e8a1b6
+  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load rs1: x24 = 0x602803d0
+  RVTEST_TESTDATA_LOAD_INT(x10, x19) # load rs2: x19 = 0x15359e35
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f21) # load fs1: f21 = 0x1469b1dd
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs2: f11 = 0x50e2de28
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d0:
-  fleq.s x16, f24, f29 # perform operation
-  mul x27, x18, x16 # perform operation
-  # Check if x27 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x27, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
-  # Check if x16 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x16, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
+  fleq.s x19, f21, f11 # perform operation
+  mul x11, x24, x19 # perform operation
+  # Check if x11 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x11, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
+  # Check if x19 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x19, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
   .option pop
@@ -10625,27 +10660,29 @@ Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   addi x10, x10, 4*SIG_STRIDE # skip test data
 #endif // defined(ZMMUL_SUPPORTED)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner mul rs1, IUT fleq.s rd, delay 3
+# Testcase cp_hazard_rd RAW: IUT first; partner mul rs1, IUT fleq.s rd, delay 1
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x10, x6) # load rs1: x6 = 0x5ed698dc
-  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs2: x25 = 0x1469b1dd
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f21) # load fs1: f21 = 0x37b85328
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f13) # load fs2: f13 = 0xe2e7d737
+  RVTEST_TESTDATA_LOAD_INT(x10, x25) # load rs1: x25 = 0xd3c53b1d
+  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load rs2: x16 = 0x9e18efd1
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs1: f28 = 0xc158ab34
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f29) # load fs2: f29 = 0x9455ab59
   fsflagsi 0b00000 # clear all fflags
-Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d3:
-  fleq.s x6, f21, f13 # perform operation
-  addi x15, x0, 1 # delay: independent of both instructions
-  addi x15, x0, 2 # delay: independent of both instructions
-  addi x15, x0, 3 # delay: independent of both instructions
-  mul x12, x6, x25 # perform operation
-  # Check if x12 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x12, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d3, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d3_str)
-  # Check if x6 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x6, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d3, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d3_str)
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
+Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d1:
+  fleq.s x25, f28, f29 # perform operation
+  addi x14, x0, 1 # delay: independent of both instructions
+  mul x3, x25, x16 # perform operation
+  # Check if x3 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x3, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d1_str)
+  # Check if x25 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x25, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d3, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d3_str)
+  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d1_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -10655,18 +10692,22 @@ Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d3:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x10, x22) # load rs1: x22 = 0x2e83fde7
+  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs1: x20 = 0x275db071
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs1: f28 = 0xf557ce08
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f20) # load fs2: f20 = 0x15359e35
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs1: f11 = 0xf3f66fa2
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f5) # load fs2: f5 = 0x23dbe0a6
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d0:
-  fleq.s x22, f28, f20 # perform operation
-  fcvt.s.w f6, x22 # perform operation
-  # Check if f6 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x30, x5, x4, f7, f6, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
-  # Check if x22 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x22, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
+  fleq.s x20, f11, f5 # perform operation
+  fcvt.s.w f8, x20 # perform operation
+  # Check if f8 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x30, x5, x4, f7, f8, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
+  # Check if x20 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x20, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
   .option pop
@@ -10674,25 +10715,29 @@ Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d0:
   addi x10, x10, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner fcvt.s.w rs1, IUT fleq.s rd, delay 1
+# Testcase cp_hazard_rd RAW: IUT first; partner fcvt.s.w rs1, IUT fleq.s rd, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs1: x14 = 0xcf27031c
+  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load rs1: x26 = 0x39b49d5b
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs1: f28 = 0x9455ab59
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f3) # load fs2: f3 = 0xd3c53b1d
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs1: f28 = 0x305f94b4
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f27) # load fs2: f27 = 0x6d88afad
   fsflagsi 0b00000 # clear all fflags
-Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d1:
-  fleq.s x14, f28, f3 # perform operation
-  addi x13, x0, 1 # delay: independent of both instructions
-  fcvt.s.w f19, x14 # perform operation
-  # Check if f19 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x30, x5, x4, f7, f19, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
-  # Check if x14 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x14, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
+  .p2align 4
+  nop # alignment
+  nop # alignment
+Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d2:
+  fleq.s x26, f28, f27 # perform operation
+  addi x24, x0, 1 # delay: independent of both instructions
+  addi x24, x0, 2 # delay: independent of both instructions
+  fcvt.s.w f25, x26 # perform operation
+  # Check if f25 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x30, x5, x4, f7, f25, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d2_str)
+  # Check if x26 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x26, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d2_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d1_str)
+  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d2_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
@@ -10702,45 +10747,48 @@ Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d1:
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x10, x26) # load rs1: x26 = 0x23dbe0a6
-  RVTEST_TESTDATA_LOAD_INT(x10, x21) # load rs2: x21 = 0xf55cc201
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f21) # load fs1: f21 = 0x9fc84419
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs2: f11 = 0xf3f66fa2
+  RVTEST_TESTDATA_LOAD_INT(x10, x17) # load rs1: x17 = 0x67b356d0
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs2: x28 = 0xff7ccdc7
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f13) # load fs1: f13 = 0x145c8285
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f21) # load fs2: f21 = 0x4e6f635e
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
 Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d0:
-  rem x7, x26, x21 # perform operation
-  fleq.s x26, f21, f11 # perform operation
-  # Check if x26 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x26, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d0, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d0_str)
+  rem x12, x17, x28 # perform operation
+  fleq.s x17, f13, f21 # perform operation
+  # Check if x17 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x17, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d0, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d0, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d0_str)
-  # Check if x7 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x7, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d0, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d0_str)
+  # Check if x12 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x12, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d0, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d0_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
 
-# Testcase cp_hazard_rd WAR: partner first; partner rem rs1, IUT fleq.s rd, delay 2
+# Testcase cp_hazard_rd WAR: partner first; partner rem rs1, IUT fleq.s rd, delay 3
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs1: x31 = 0x145c8285
-  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load rs2: x23 = 0x4e6f635e
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f20) # load fs1: f20 = 0x6d88afad
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f25) # load fs2: f25 = 0xa497e10c
+  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load rs1: x24 = 0xf9b5aaa9
+  RVTEST_TESTDATA_LOAD_INT(x10, x15) # load rs2: x15 = 0x47cafe33
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f9) # load fs1: f9 = 0xe6dfff0a
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f27) # load fs2: f27 = 0xa9649b7a
   fsflagsi 0b00000 # clear all fflags
-Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d2:
-  rem x15, x31, x23 # perform operation
-  addi x12, x0, 1 # delay: independent of both instructions
-  addi x12, x0, 2 # delay: independent of both instructions
-  fleq.s x31, f20, f25 # perform operation
-  # Check if x31 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x31, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d2, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d2_str)
+  .p2align 4
+Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d3:
+  rem x16, x24, x15 # perform operation
+  addi x31, x0, 1 # delay: independent of both instructions
+  addi x31, x0, 2 # delay: independent of both instructions
+  addi x31, x0, 3 # delay: independent of both instructions
+  fleq.s x24, f9, f27 # perform operation
+  # Check if x24 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x24, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d3, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d3_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d2, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d2_str)
-  # Check if x15 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x15, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d2, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d2_str)
+  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d3, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d3_str)
+  # Check if x16 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x16, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d3, Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d3_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -10750,18 +10798,19 @@ Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d2:
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
-  RVTEST_TESTDATA_LOAD_INT(x10, x24) # load rs1: x24 = 0x7162d3ad
-  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs2: x18 = 0xa9649b7a
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs1: f24 = 0xff7ccdc7
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f26) # load fs2: f26 = 0x7a087719
+  RVTEST_TESTDATA_LOAD_INT(x10, x9) # load rs1: x9 = 0xa0b129d9
+  RVTEST_TESTDATA_LOAD_INT(x10, x6) # load rs2: x6 = 0x15ab4073
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs1: f24 = 0xdbfed1c5
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f3) # load fs2: f3 = 0xf3554c13
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
 Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d0:
-  fleq.s x31, f24, f26 # perform operation
-  clmul x31, x24, x18 # perform operation
-  # Check if x31 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x31, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
-  # Check if x31 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x31, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
+  fleq.s x22, f24, f3 # perform operation
+  clmul x22, x9, x6 # perform operation
+  # Check if x22 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x22, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
+  # Check if x22 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x22, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
   .option pop
@@ -10769,64 +10818,69 @@ Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d0:
   addi x10, x10, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
 
-# Testcase cp_hazard_rd WAW: IUT first; partner clmul rd, IUT fleq.s rd, delay 3
+# Testcase cp_hazard_rd WAW: IUT first; partner clmul rd, IUT fleq.s rd, delay 1
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
-  RVTEST_TESTDATA_LOAD_INT(x10, x23) # load rs1: x23 = 0x21fdf6ae
-  RVTEST_TESTDATA_LOAD_INT(x10, x20) # load rs2: x20 = 0x1f68918b
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f10) # load fs1: f10 = 0x75e43294
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f29) # load fs2: f29 = 0x8a5af75b
+  RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs1: x18 = 0xf4666bd9
+  RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs2: x8 = 0x6c3adf3f
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f27) # load fs1: f27 = 0x497202c0
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f5) # load fs2: f5 = 0xca3abd5a
   fsflagsi 0b00000 # clear all fflags
-Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d3:
-  fleq.s x21, f10, f29 # perform operation
-  addi x3, x0, 1 # delay: independent of both instructions
-  addi x3, x0, 2 # delay: independent of both instructions
-  addi x3, x0, 3 # delay: independent of both instructions
-  clmul x21, x23, x20 # perform operation
-  # Check if x21 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x21, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d3, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d3_str)
-  # Check if x21 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x21, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d3, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d3_str)
+  .p2align 4
+Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d1:
+  fleq.s x22, f27, f5 # perform operation
+  addi x31, x0, 1 # delay: independent of both instructions
+  clmul x22, x18, x8 # perform operation
+  # Check if x22 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x22, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d1_str)
+  # Check if x22 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x22, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d3, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d3_str)
+  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d1_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
 
 # Testcase cp_hazard_rd WAW: partner first; partner sll rd, IUT fleq.s rd, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x10, x7) # load rs1: x7 = 0x3bfccb16
-  RVTEST_TESTDATA_LOAD_INT(x10, x16) # load rs2: x16 = 0xb38199f7
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f8) # load fs1: f8 = 0xa0b129d9
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f4) # load fs2: f4 = 0x15ab4073
+  RVTEST_TESTDATA_LOAD_INT(x10, x14) # load rs1: x14 = 0x3ca0fb4b
+  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs2: x28 = 0x43c65e6d
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs1: f11 = 0x8b728b88
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f6) # load fs2: f6 = 0x3075d333
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d0:
-  sll x12, x7, x16 # perform operation
-  fleq.s x12, f8, f4 # perform operation
-  # Check if x12 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x12, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d0, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d0_str)
+  sll x9, x14, x28 # perform operation
+  fleq.s x9, f11, f6 # perform operation
+  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d0, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d0, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d0_str)
-  # Check if x12 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x12, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d0, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d0_str)
+  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d0, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d0_str)
 
 # Testcase cp_hazard_rd WAW: partner first; partner sll rd, IUT fleq.s rd, delay 1
-  RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs1: x28 = 0x0023a24f
-  RVTEST_TESTDATA_LOAD_INT(x10, x12) # load rs2: x12 = 0x5985307e
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f16) # load fs1: f16 = 0xf4666bd9
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f6) # load fs2: f6 = 0x6c3adf3f
+  RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs1: x13 = 0x7d07217e
+  RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs2: x27 = 0x2e79bfba
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f8) # load fs1: f8 = 0x8775c7c8
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f14) # load fs2: f14 = 0x13a575a9
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d1:
-  sll x18, x28, x12 # perform operation
-  addi x9, x0, 1 # delay: independent of both instructions
-  fleq.s x18, f16, f6 # perform operation
-  # Check if x18 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x18, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d1, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d1_str)
+  sll x9, x13, x27 # perform operation
+  addi x11, x0, 1 # delay: independent of both instructions
+  fleq.s x9, f8, f14 # perform operation
+  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d1, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d1, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d1_str)
-  # Check if x18 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x18, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d1, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d1_str)
+  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d1, Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d1_str)
 
 /////////////////////////////////
 // cp_hazard_fs1
@@ -10842,6 +10896,7 @@ Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d1:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f6) # load fs1: f6 = 0xff800000
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs2: f11 = 0xff800000
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
 Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d0:
   flw f6, 655(x27) # perform load (0x93220ba4)
   fleq.s x23, f6, f11 # perform operation
@@ -10861,22 +10916,25 @@ Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d0:
   .option push
   .option arch, +f
   fsflagsi 0b00000 # clear all fflags
-  addi x12, x10, 1428 # copy data_ptr to rs1 and adjust for offset
+  addi x16, x10, 658 # copy data_ptr to rs1 and adjust for offset
   addi x10, x10, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f3) # load fs1: f3 = 0xff800000
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f21) # load fs2: f21 = 0xff800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f8) # load fs1: f8 = 0xff800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs2: f11 = 0xff800000
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d2:
-  flw f3, -1428(x12) # perform load (0x96270cb2)
-  addi x3, x0, 1 # delay: independent of both instructions
-  addi x3, x0, 2 # delay: independent of both instructions
-  fleq.s x16, f3, f21 # perform operation
-  # Check if x16 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x16, Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d2, Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d2_str)
+  flw f8, -658(x16) # perform load (0x015861bf)
+  addi x17, x0, 1 # delay: independent of both instructions
+  addi x17, x0, 2 # delay: independent of both instructions
+  fleq.s x3, f8, f11 # perform operation
+  # Check if x3 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x3, Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d2, Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d2_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d2, Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d2_str)
-  # Check if f3 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x30, x5, x4, f7, f3, Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d2, Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d2_str)
+  # Check if f8 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x30, x5, x4, f7, f8, Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d2, Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d2_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
@@ -10886,21 +10944,22 @@ Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d2:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f4) # load fs1: f4 = 0xb735cd5c
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs2: f11 = 0x81133ccb
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f6) # load fs1: f6 = 0xb2b4ab4f
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f12) # load fs2: f12 = 0x42088901
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f12) # load fs1: f12 = 0xff800000
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f26) # load fs2: f26 = 0xff800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f31) # load fs1: f31 = 0xff800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f21) # load fs2: f21 = 0xff800000
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
 Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d0:
-  fdiv.s f12, f4, f11 # perform operation
-  fleq.s x11, f12, f26 # perform operation
-  # Check if x11 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x11, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d0, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d0_str)
+  fdiv.s f31, f6, f12 # perform operation
+  fleq.s x27, f31, f21 # perform operation
+  # Check if x27 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x27, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d0, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d0, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d0_str)
-  # Check if f12 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x30, x5, x4, f7, f12, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d0, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d0_str)
+  # Check if f31 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x30, x5, x4, f7, f31, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d0, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d0_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -10910,24 +10969,27 @@ Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs1: f28 = 0x502c4a43
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f20) # load fs2: f20 = 0x697ba698
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f19) # load fs1: f19 = 0x697ba698
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f18) # load fs2: f18 = 0xab232b97
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs1: f11 = 0xff800000
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f25) # load fs2: f25 = 0xff800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs1: f24 = 0xff800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f27) # load fs2: f27 = 0xff800000
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d3:
-  fdiv.s f11, f28, f20 # perform operation
-  addi x20, x0, 1 # delay: independent of both instructions
-  addi x20, x0, 2 # delay: independent of both instructions
-  addi x20, x0, 3 # delay: independent of both instructions
-  fleq.s x31, f11, f25 # perform operation
-  # Check if x31 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x31, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d3, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d3_str)
+  fdiv.s f24, f19, f18 # perform operation
+  addi x28, x0, 1 # delay: independent of both instructions
+  addi x28, x0, 2 # delay: independent of both instructions
+  addi x28, x0, 3 # delay: independent of both instructions
+  fleq.s x19, f24, f27 # perform operation
+  # Check if x19 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x19, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d3, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d3_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d3, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d3_str)
-  # Check if f11 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x30, x5, x4, f7, f11, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d3, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d3_str)
+  # Check if f24 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x30, x5, x4, f7, f24, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d3, Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d3_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -10938,18 +11000,22 @@ Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d3:
   .option push
   .option arch, +f
   fsflagsi 0b00000 # clear all fflags
-  addi x24, x10, -1553 # copy data_ptr to rs1 and adjust for offset
+  addi x11, x10, 996 # copy data_ptr to rs1 and adjust for offset
   addi x10, x10, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f21) # load fs1: f21 = 0xff800000
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f8) # load fs2: f8 = 0xff800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f17) # load fs1: f17 = 0xff800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f26) # load fs2: f26 = 0xff800000
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d0:
-  fleq.s x27, f21, f8 # perform operation
-  flw f21, 1553(x24) # perform load (0x5f75e504)
-  # Check if f21 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x30, x5, x4, f7, f21, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d0_str)
-  # Check if x27 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x27, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d0_str)
+  fleq.s x18, f17, f26 # perform operation
+  flw f17, -996(x11) # perform load (0x1c71e01b)
+  # Check if f17 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x30, x5, x4, f7, f17, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d0_str)
+  # Check if x18 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x18, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d0_str)
   .option pop
@@ -10957,26 +11023,31 @@ Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d0:
   addi x10, x10, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_fs1 WAR: IUT first; partner flw fd, IUT fleq.s fs1, delay 1
+# Testcase cp_hazard_fs1 WAR: IUT first; partner flw fd, IUT fleq.s fs1, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
   fsflagsi 0b00000 # clear all fflags
-  addi x27, x10, 434 # copy data_ptr to rs1 and adjust for offset
+  addi x23, x10, 1900 # copy data_ptr to rs1 and adjust for offset
   addi x10, x10, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f18) # load fs1: f18 = 0xff800000
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f14) # load fs2: f14 = 0xff800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f14) # load fs1: f14 = 0xff800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f31) # load fs2: f31 = 0xff800000
   fsflagsi 0b00000 # clear all fflags
-Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d1:
-  fleq.s x9, f18, f14 # perform operation
-  addi x25, x0, 1 # delay: independent of both instructions
-  flw f18, -434(x27) # perform load (0x0076e7ab)
-  # Check if f18 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x30, x5, x4, f7, f18, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d1_str)
-  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d1_str)
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
+Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d2:
+  fleq.s x6, f14, f31 # perform operation
+  addi x8, x0, 1 # delay: independent of both instructions
+  addi x8, x0, 2 # delay: independent of both instructions
+  flw f14, -1900(x23) # perform load (0xbfb21153)
+  # Check if f14 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x30, x5, x4, f7, f14, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d2_str)
+  # Check if x6 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x6, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d2_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d1_str)
+  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d2_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
@@ -10996,6 +11067,8 @@ Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d1:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f27) # load fs1: f27 = 0x7f800000
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f12) # load fs2: f12 = 0x7f800000
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d0:
   flw f12, -1967(x11) # perform load (0x50fd4172)
   fleq.s x14, f27, f12 # perform operation
@@ -11015,21 +11088,22 @@ Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d0:
   .option push
   .option arch, +f
   fsflagsi 0b00000 # clear all fflags
-  addi x14, x10, 1248 # copy data_ptr to rs1 and adjust for offset
+  addi x8, x10, -1868 # copy data_ptr to rs1 and adjust for offset
   addi x10, x10, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f21) # load fs1: f21 = 0x7f800000
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f6) # load fs2: f6 = 0x7f800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f17) # load fs1: f17 = 0x7f800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f23) # load fs2: f23 = 0x7f800000
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
 Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d1:
-  flw f6, -1248(x14) # perform load (0x71dec8bc)
-  addi x12, x0, 1 # delay: independent of both instructions
-  fleq.s x9, f21, f6 # perform operation
-  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d1, Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d1_str)
+  flw f23, 1868(x8) # perform load (0xc42a78d1)
+  addi x11, x0, 1 # delay: independent of both instructions
+  fleq.s x23, f17, f23 # perform operation
+  # Check if x23 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x23, Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d1, Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d1, Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d1_str)
-  # Check if f6 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x30, x5, x4, f7, f6, Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d1, Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d1_str)
+  # Check if f23 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x30, x5, x4, f7, f23, Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d1, Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d1_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
@@ -11039,45 +11113,52 @@ Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d1:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f18) # load fs1: f18 = 0x158d9d16
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs1: f24 = 0x158d9d16
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f5) # load fs1: f5 = 0x7f800000
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f12) # load fs2: f12 = 0x7f800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f27) # load fs1: f27 = 0x7f800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f4) # load fs2: f4 = 0x7f800000
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d0:
-  fsqrt.s f12, f18 # perform operation
-  fleq.s x29, f5, f12 # perform operation
-  # Check if x29 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x29, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d0, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d0_str)
+  fsqrt.s f4, f24 # perform operation
+  fleq.s x6, f27, f4 # perform operation
+  # Check if x6 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x6, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d0, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d0, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d0_str)
-  # Check if f12 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x30, x5, x4, f7, f12, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d0, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d0_str)
+  # Check if f4 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x30, x5, x4, f7, f4, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d0, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d0_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_fs2 RAW: partner first; partner fsqrt.s fd, IUT fleq.s fs2, delay 2
+# Testcase cp_hazard_fs2 RAW: partner first; partner fsqrt.s fd, IUT fleq.s fs2, delay 1
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f20) # load fs1: f20 = 0x23548fba
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f22) # load fs1: f22 = 0x56787ccf
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f23) # load fs1: f23 = 0x7f800000
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f8) # load fs2: f8 = 0x7f800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs1: f24 = 0x7f800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f21) # load fs2: f21 = 0x7f800000
   fsflagsi 0b00000 # clear all fflags
-Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d2:
-  fsqrt.s f8, f20 # perform operation
-  addi x6, x0, 1 # delay: independent of both instructions
-  addi x6, x0, 2 # delay: independent of both instructions
-  fleq.s x9, f23, f8 # perform operation
-  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d2, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d2_str)
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
+Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d1:
+  fsqrt.s f21, f22 # perform operation
+  addi x21, x0, 1 # delay: independent of both instructions
+  fleq.s x25, f24, f21 # perform operation
+  # Check if x25 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x25, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d1, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d2, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d2_str)
-  # Check if f8 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x30, x5, x4, f7, f8, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d2, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d2_str)
+  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d1, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d1_str)
+  # Check if f21 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x30, x5, x4, f7, f21, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d1, Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d1_str)
   .option pop
 #else
   addi x10, x10, 3*SIG_STRIDE # skip test data
@@ -11087,20 +11168,21 @@ Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d2:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs1: f24 = 0x9db9b744
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f17) # load fs2: f17 = 0x33acbb04
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f4) # load fs3: f4 = 0x137d86bc
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f10) # load fs1: f10 = 0x18bcbec9
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f23) # load fs2: f23 = 0x9db9b744
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f16) # load fs3: f16 = 0x33acbb04
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f3) # load fs1: f3 = 0x7f800000
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs2: f11 = 0x7f800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f27) # load fs1: f27 = 0x7f800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs2: f28 = 0x7f800000
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
 Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d0:
-  fleq.s x29, f3, f11 # perform operation
-  fmadd.s f11, f24, f17, f4 # perform operation
-  # Check if f11 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x30, x5, x4, f7, f11, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d0_str)
-  # Check if x29 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x29, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d0_str)
+  fleq.s x14, f27, f28 # perform operation
+  fmadd.s f28, f10, f23, f16 # perform operation
+  # Check if f28 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x30, x5, x4, f7, f28, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d0_str)
+  # Check if x14 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x14, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d0_str)
   .option pop
@@ -11112,21 +11194,22 @@ Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs1: f28 = 0xf11114ff
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f31) # load fs2: f31 = 0xf24d9734
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f17) # load fs3: f17 = 0x616c79f3
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f30) # load fs1: f30 = 0xf24d9734
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f17) # load fs2: f17 = 0x616c79f3
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs3: f28 = 0x027a3b57
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f10) # load fs1: f10 = 0x7f800000
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f25) # load fs2: f25 = 0x7f800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f3) # load fs1: f3 = 0x7f800000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f27) # load fs2: f27 = 0x7f800000
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
 Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d1:
-  fleq.s x3, f10, f25 # perform operation
-  addi x28, x0, 1 # delay: independent of both instructions
-  fmadd.s f25, f28, f31, f17 # perform operation
-  # Check if f25 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x30, x5, x4, f7, f25, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d1_str)
-  # Check if x3 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x3, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d1_str)
+  fleq.s x21, f3, f27 # perform operation
+  addi x3, x0, 1 # delay: independent of both instructions
+  fmadd.s f27, f30, f17, f28 # perform operation
+  # Check if f27 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x30, x5, x4, f7, f27, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d1_str)
+  # Check if x21 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x21, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d1_str)
   .option pop
@@ -11146,6 +11229,9 @@ Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d1:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs1: f11 = 0x7f800001
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f17) # load fs2: f17 = 0x2f742c8c
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_d0:
   csrw fcsr, x18
   fleq.s x13, f11, f17 # perform operation
@@ -11162,16 +11248,18 @@ Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x6, 8) # new fcsr value
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f8) # load fs1: f8 = 0x7f800001
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs2: f11 = 0xf74df569
+  LI(x20, 8) # new fcsr value
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f17) # load fs1: f17 = 0x7f800001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs2: f24 = 0x589410c4
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_d1:
-  csrw fcsr, x6
-  addi x12, x0, 1 # delay: independent of both instructions
-  fleq.s x19, f8, f11 # perform operation
-  # Check if x19 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x19, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_d1, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_d1_str)
+  csrw fcsr, x20
+  addi x6, x0, 1 # delay: independent of both instructions
+  fleq.s x9, f17, f24 # perform operation
+  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_d1, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_d1, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_d1_str)
   .option pop
@@ -11189,6 +11277,10 @@ Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_d1:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f6) # load fs1: f6 = 0x7f800001
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f14) # load fs2: f14 = 0x6d51071f
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d0:
   fdiv.s f24, f8, f9 # perform operation
   fleq.s x21, f6, f14 # perform operation
@@ -11207,22 +11299,26 @@ Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f3) # load fs1: f3 = 0x00000001
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f15) # load fs2: f15 = 0x00000000
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f13) # load fs1: f13 = 0x00000001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f26) # load fs2: f26 = 0x00000000
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f13) # load fs1: f13 = 0x7f800001
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs2: f28 = 0xa29ae6d6
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f23) # load fs1: f23 = 0x7f800001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f16) # load fs2: f16 = 0x50c5728c
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d1:
-  fdiv.s f22, f3, f15 # perform operation
+  fdiv.s f30, f13, f26 # perform operation
   addi x26, x0, 1 # delay: independent of both instructions
-  fleq.s x7, f13, f28 # perform operation
-  # Check if x7 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x7, Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d1, Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d1_str)
+  fleq.s x15, f23, f16 # perform operation
+  # Check if x15 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x15, Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d1, Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d1, Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d1_str)
-  # Check if f22 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x30, x5, x4, f7, f22, Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d1, Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d1_str)
+  # Check if f30 contains the expected result. Also checks fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f7 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x30, x5, x4, f7, f30, Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d1, Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d1_str)
   .option pop
 #else
   addi x10, x10, 4*SIG_STRIDE # skip test data
@@ -11232,15 +11328,18 @@ Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d1:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x17, 8) # new fflags value
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f13) # load fs1: f13 = 0x7f800001
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f23) # load fs2: f23 = 0x0bcb292e
+  LI(x9, 8) # new fflags value
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f5) # load fs1: f5 = 0x7f800001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f13) # load fs2: f13 = 0x1d23d0e9
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d0:
-  fleq.s x9, f13, f23 # perform operation
-  csrw fflags, x17
-  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d0_str)
+  fleq.s x18, f5, f13 # perform operation
+  csrw fflags, x9
+  # Check if x18 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x18, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d0_str)
   .option pop
@@ -11248,24 +11347,25 @@ Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d0:
   addi x10, x10, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_fflags WAR: IUT first; partner fflags , IUT fleq.s fflags, delay 3
+# Testcase cp_hazard_fflags WAR: IUT first; partner fflags , IUT fleq.s fflags, delay 1
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x14, 8) # new fflags value
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f13) # load fs1: f13 = 0x7f800001
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f29) # load fs2: f29 = 0xfdf4810b
+  LI(x26, 8) # new fflags value
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs1: f28 = 0x7f800001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f16) # load fs2: f16 = 0xfacf011b
   fsflagsi 0b00000 # clear all fflags
-Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d3:
-  fleq.s x25, f13, f29 # perform operation
-  addi x6, x0, 1 # delay: independent of both instructions
-  addi x6, x0, 2 # delay: independent of both instructions
-  addi x6, x0, 3 # delay: independent of both instructions
-  csrw fflags, x14
-  # Check if x25 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x25, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d3, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d3_str)
+  .p2align 4
+  nop # alignment
+  nop # alignment
+Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d1:
+  fleq.s x17, f28, f16 # perform operation
+  addi x8, x0, 1 # delay: independent of both instructions
+  csrw fflags, x26
+  # Check if x17 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x17, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d3, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d3_str)
+  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d1_str)
   .option pop
 #else
   addi x10, x10, 2*SIG_STRIDE # skip test data
@@ -11275,16 +11375,18 @@ Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d3:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f30) # load fs1: f30 = 0x7f800001
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f13) # load fs2: f13 = 0xb10074ae
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f27) # load fs1: f27 = 0x7f800001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f20) # load fs2: f20 = 0x40b0b395
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d0:
-  fleq.s x16, f30, f13 # perform operation
-  csrr x14, fflags # read fflags
+  fleq.s x14, f27, f20 # perform operation
+  csrr x13, fflags # read fflags
+  # Check if x13 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x13, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d0_str)
   # Check if x14 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x30, x5, x4, x14, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d0_str)
-  # Check if x16 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x16, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d0_str)
   .option pop
@@ -11292,24 +11394,25 @@ Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d0:
   addi x10, x10, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_fflags RAW: IUT first; partner fflags , IUT fleq.s fflags, delay 2
+# Testcase cp_hazard_fflags RAW: IUT first; partner fflags , IUT fleq.s fflags, delay 1
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f20) # load fs1: f20 = 0x7f800001
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f11) # load fs2: f11 = 0x6184090a
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f17) # load fs1: f17 = 0x7f800001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f23) # load fs2: f23 = 0x520eef37
   fsflagsi 0b00000 # clear all fflags
-Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d2:
-  fleq.s x3, f20, f11 # perform operation
-  addi x20, x0, 1 # delay: independent of both instructions
-  addi x20, x0, 2 # delay: independent of both instructions
-  csrr x25, fflags # read fflags
-  # Check if x25 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x25, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d2_str)
-  # Check if x3 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x3, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d2_str)
+  .p2align 4
+  nop # alignment
+Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d1:
+  fleq.s x24, f17, f23 # perform operation
+  addi x29, x0, 1 # delay: independent of both instructions
+  csrr x9, fflags # read fflags
+  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d1_str)
+  # Check if x24 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x24, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d2_str)
+  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d1, Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d1_str)
   .option pop
 #else
   addi x10, x10, 2*SIG_STRIDE # skip test data
@@ -11319,42 +11422,48 @@ Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d2:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f22) # load fs1: f22 = 0x7f800001
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f8) # load fs2: f8 = 0xabcf1e30
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs1: f28 = 0x7f800001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs2: f24 = 0xbc84ac96
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
+  nop # alignment
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d0:
-  csrr x15, fflags # read fflags
-  fleq.s x21, f22, f8 # perform operation
-  # Check if x21 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x21, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d0, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d0_str)
-  # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d0, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d0_str)
+  csrr x16, fflags # read fflags
+  fleq.s x15, f28, f24 # perform operation
   # Check if x15 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x30, x5, x4, x15, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d0, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d0_str)
+  # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d0, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d0_str)
+  # Check if x16 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x16, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d0, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d0_str)
   .option pop
 #else
   addi x10, x10, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_fflags WAR: partner first; partner fflags , IUT fleq.s fflags, delay 3
+# Testcase cp_hazard_fflags WAR: partner first; partner fflags , IUT fleq.s fflags, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs1: f28 = 0x7f800001
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f13) # load fs2: f13 = 0xf4ff09c4
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f18) # load fs1: f18 = 0x7f800001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f12) # load fs2: f12 = 0xd0dbea8b
   fsflagsi 0b00000 # clear all fflags
-Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d3:
-  csrr x7, fflags # read fflags
-  addi x21, x0, 1 # delay: independent of both instructions
-  addi x21, x0, 2 # delay: independent of both instructions
-  addi x21, x0, 3 # delay: independent of both instructions
-  fleq.s x31, f28, f13 # perform operation
-  # Check if x31 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x31, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d3, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d3_str)
-  # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d3, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d3_str)
+  .p2align 4
+  nop # alignment
+  nop # alignment
+Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d2:
+  csrr x21, fflags # read fflags
+  addi x16, x0, 1 # delay: independent of both instructions
+  addi x16, x0, 2 # delay: independent of both instructions
+  fleq.s x7, f18, f12 # perform operation
   # Check if x7 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x7, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d3, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d3_str)
+  RVTEST_SIGUPD(x30, x5, x4, x7, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d2, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d2_str)
+  # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d2, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d2_str)
+  # Check if x21 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x21, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d2, Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d2_str)
   .option pop
 #else
   addi x10, x10, 2*SIG_STRIDE # skip test data
@@ -11364,15 +11473,17 @@ Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d3:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x23, 8) # new fflags value
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f12) # load fs1: f12 = 0x7f800001
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f28) # load fs2: f28 = 0xcba1753a
+  LI(x8, 8) # new fflags value
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f14) # load fs1: f14 = 0x7f800001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs2: f24 = 0x2c4c031b
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
+  nop # alignment
 Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d0:
-  fleq.s x16, f12, f28 # perform operation
-  csrw fflags, x23
-  # Check if x16 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x16, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d0_str)
+  fleq.s x9, f14, f24 # perform operation
+  csrw fflags, x8
+  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d0, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d0_str)
   .option pop
@@ -11380,23 +11491,27 @@ Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d0:
   addi x10, x10, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_fflags WAW: IUT first; partner fflags , IUT fleq.s fflags, delay 2
+# Testcase cp_hazard_fflags WAW: IUT first; partner fflags , IUT fleq.s fflags, delay 3
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x8, 8) # new fflags value
+  LI(x17, 8) # new fflags value
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f14) # load fs1: f14 = 0x7f800001
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs2: f24 = 0x2c4c031b
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f9) # load fs2: f9 = 0xa28fb313
   fsflagsi 0b00000 # clear all fflags
-Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d2:
-  fleq.s x9, f14, f24 # perform operation
-  addi x15, x0, 1 # delay: independent of both instructions
-  addi x15, x0, 2 # delay: independent of both instructions
-  csrw fflags, x8
-  # Check if x9 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x9, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d2_str)
+  .p2align 4
+  nop # alignment
+  nop # alignment
+Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d3:
+  fleq.s x27, f14, f9 # perform operation
+  addi x9, x0, 1 # delay: independent of both instructions
+  addi x9, x0, 2 # delay: independent of both instructions
+  addi x9, x0, 3 # delay: independent of both instructions
+  csrw fflags, x17
+  # Check if x27 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x27, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d3, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d3_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d2, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d2_str)
+  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d3, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d3_str)
   .option pop
 #else
   addi x10, x10, 2*SIG_STRIDE # skip test data
@@ -11406,15 +11521,16 @@ Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d2:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x17, 8) # new fflags value
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f14) # load fs1: f14 = 0x7f800001
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f9) # load fs2: f9 = 0xa28fb313
+  LI(x26, 8) # new fflags value
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f6) # load fs1: f6 = 0x7f800001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f22) # load fs2: f22 = 0x6fab0cb9
   fsflagsi 0b00000 # clear all fflags
+  .p2align 4
 Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d0:
-  csrw fflags, x17
-  fleq.s x27, f14, f9 # perform operation
-  # Check if x27 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x27, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d0, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d0_str)
+  csrw fflags, x26
+  fleq.s x25, f6, f22 # perform operation
+  # Check if x25 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x25, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d0, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d0_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d0, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d0_str)
   .option pop
@@ -11422,24 +11538,25 @@ Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d0:
   addi x10, x10, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_fflags WAW: partner first; partner fflags , IUT fleq.s fflags, delay 3
+# Testcase cp_hazard_fflags WAW: partner first; partner fflags , IUT fleq.s fflags, delay 1
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x22, 8) # new fflags value
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f8) # load fs1: f8 = 0x7f800001
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f24) # load fs2: f24 = 0x12ca55d9
+  LI(x11, 8) # new fflags value
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f4) # load fs1: f4 = 0x7f800001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f20) # load fs2: f20 = 0x71b4c6c0
   fsflagsi 0b00000 # clear all fflags
-Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d3:
-  csrw fflags, x22
-  addi x3, x0, 1 # delay: independent of both instructions
-  addi x3, x0, 2 # delay: independent of both instructions
-  addi x3, x0, 3 # delay: independent of both instructions
-  fleq.s x17, f8, f24 # perform operation
-  # Check if x17 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x17, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d3, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d3_str)
+  .p2align 4
+  nop # alignment
+  nop # alignment
+Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d1:
+  csrw fflags, x11
+  addi x22, x0, 1 # delay: independent of both instructions
+  fleq.s x23, f4, f20 # perform operation
+  # Check if x23 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x30, x5, x4, x23, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d1, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d1_str)
   # Check fflags. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d3, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d3_str)
+  RVTEST_SIGUPD_FFLAGS(x30, x5, x4, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d1, Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d1_str)
   .option pop
 #else
   addi x10, x10, 2*SIG_STRIDE # skip test data
@@ -13332,124 +13449,124 @@ RVTEST_DATA_BEGIN
 .word 0x7cd07f89
 .word 0xe5c7f003
 .word 0x33828ac5
-.word 0x9a308958
-.word 0x6b10a5d6
-.word 0xe5b67943
+.word 0x7ed84ec6
+.word 0x544dd4db
 .word 0x9804a38b
-.word 0x91ff4aa9
+.word 0x9a308958
+.word 0xe73710f2
 .word 0xd12fd180
-.word 0x049b58be
-.word 0xdde9d242
-.word 0x11498284
-.word 0xbb49546c
-.word 0x760fa22f
-.word 0x62d8a292
+.word 0x2681b068
+.word 0x046e0b89
+.word 0x29097afc
+.word 0x314a045c
+.word 0xb2beef8f
+.word 0x3c2112ad
 .word 0xa02d5fe0
 .word 0x45e17f7c
 .word 0x7cd205f9
 .word 0x9daec84e
-.word 0xb72cade8
-.word 0xdab260ae
-.word 0x99485835
-.word 0xf2f5ba64
-.word 0xd10f0290
-.word 0xac45cebb
-.word 0x0f1e8291
-.word 0x33deaaed
-.word 0x4166b0f5
-.word 0x3bd50654
-.word 0x0e14f43f
-.word 0x7a0cca88
+.word 0xd0365791
+.word 0xfe2bfa83
+.word 0xfcb32d4d
+.word 0xc571c8ab
 .word 0x16d1dc1e
 .word 0x5a7f4332
+.word 0x95ab62ed
+.word 0x0f1e8291
+.word 0xc8c9d1c1
+.word 0x8fcc1821
+.word 0xca1931fc
+.word 0xed63393f
 .word 0xd51114c8
 .word 0x34580c39
-.word 0xda68df5f
-.word 0x971730cc
-.word 0x5f0947cd
-.word 0xa74d40dc
 .word 0x45675343
 .word 0x35e8a1b6
-.word 0x5ed698dc
-.word 0x1469b1dd
+.word 0xbbd8116f
 .word 0x37b85328
-.word 0xe2e7d737
-.word 0x2e83fde7
-.word 0xf557ce08
+.word 0x602803d0
 .word 0x15359e35
-.word 0xcf27031c
-.word 0x9455ab59
+.word 0x1469b1dd
+.word 0x50e2de28
 .word 0xd3c53b1d
-.word 0x23dbe0a6
-.word 0xf55cc201
-.word 0x9fc84419
+.word 0x9e18efd1
+.word 0xc158ab34
+.word 0x9455ab59
+.word 0x275db071
 .word 0xf3f66fa2
+.word 0x23dbe0a6
+.word 0x39b49d5b
+.word 0x305f94b4
+.word 0x6d88afad
+.word 0x67b356d0
+.word 0xff7ccdc7
 .word 0x145c8285
 .word 0x4e6f635e
-.word 0x6d88afad
-.word 0xa497e10c
-.word 0x7162d3ad
+.word 0xf9b5aaa9
+.word 0x47cafe33
+.word 0xe6dfff0a
 .word 0xa9649b7a
-.word 0xff7ccdc7
-.word 0x7a087719
-.word 0x21fdf6ae
-.word 0x1f68918b
-.word 0x75e43294
-.word 0x8a5af75b
-.word 0x3bfccb16
-.word 0xb38199f7
 .word 0xa0b129d9
 .word 0x15ab4073
-.word 0x0023a24f
-.word 0x5985307e
+.word 0xdbfed1c5
+.word 0xf3554c13
 .word 0xf4666bd9
 .word 0x6c3adf3f
+.word 0x497202c0
+.word 0xca3abd5a
+.word 0x3ca0fb4b
+.word 0x43c65e6d
+.word 0x8b728b88
+.word 0x3075d333
+.word 0x7d07217e
+.word 0x2e79bfba
+.word 0x8775c7c8
+.word 0x13a575a9
 .word 0x93220ba4
 .word 0xff800000
 .word 0xff800000
-.word 0x96270cb2
+.word 0x015861bf
 .word 0xff800000
 .word 0xff800000
-.word 0xb735cd5c
-.word 0x81133ccb
+.word 0xb2b4ab4f
+.word 0x42088901
 .word 0xff800000
 .word 0xff800000
-.word 0x502c4a43
 .word 0x697ba698
+.word 0xab232b97
 .word 0xff800000
 .word 0xff800000
-.word 0x5f75e504
+.word 0x1c71e01b
 .word 0xff800000
 .word 0xff800000
-.word 0x0076e7ab
+.word 0xbfb21153
 .word 0xff800000
 .word 0xff800000
 .word 0x50fd4172
 .word 0x7f800000
 .word 0x7f800000
-.word 0x71dec8bc
+.word 0xc42a78d1
 .word 0x7f800000
 .word 0x7f800000
 .word 0x158d9d16
 .word 0x7f800000
 .word 0x7f800000
-.word 0x23548fba
+.word 0x56787ccf
 .word 0x7f800000
 .word 0x7f800000
+.word 0x18bcbec9
 .word 0x9db9b744
 .word 0x33acbb04
-.word 0x137d86bc
 .word 0x7f800000
 .word 0x7f800000
-.word 0xf11114ff
 .word 0xf24d9734
 .word 0x616c79f3
+.word 0x027a3b57
 .word 0x7f800000
 .word 0x7f800000
 .word 0x7f800001
 .word 0x2f742c8c
 .word 0x7f800001
-.word 0xf74df569
+.word 0x589410c4
 .word 0x00000001
 .word 0x00000000
 .word 0x7f800001
@@ -13457,27 +13574,27 @@ RVTEST_DATA_BEGIN
 .word 0x00000001
 .word 0x00000000
 .word 0x7f800001
-.word 0xa29ae6d6
+.word 0x50c5728c
 .word 0x7f800001
-.word 0x0bcb292e
+.word 0x1d23d0e9
 .word 0x7f800001
-.word 0xfdf4810b
+.word 0xfacf011b
 .word 0x7f800001
-.word 0xb10074ae
+.word 0x40b0b395
 .word 0x7f800001
-.word 0x6184090a
+.word 0x520eef37
 .word 0x7f800001
-.word 0xabcf1e30
+.word 0xbc84ac96
 .word 0x7f800001
-.word 0xf4ff09c4
-.word 0x7f800001
-.word 0xcba1753a
+.word 0xd0dbea8b
 .word 0x7f800001
 .word 0x2c4c031b
 .word 0x7f800001
 .word 0xa28fb313
 .word 0x7f800001
-.word 0x12ca55d9
+.word 0x6fab0cb9
+.word 0x7f800001
+.word 0x71b4c6c0
 
 // Testcase strings
 Zfa_fleq_s_cg_cp_rd_b0_str: .string "\"test: 1; cg: Zfa_fleq.s_cg; cp: cp_rd; bin: b0\""
@@ -14428,13 +14545,13 @@ Zfa_fleq_s_cg_cp_hazard_rd_raw_control_iut_first_d2_str: .string "\"test: 945; c
 Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d0_str: .string "\"test: 946; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: raw_csr_iut_first_d0\""
 Zfa_fleq_s_cg_cp_hazard_rd_raw_csr_iut_first_d1_str: .string "\"test: 947; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: raw_csr_iut_first_d1\""
 Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d0_str: .string "\"test: 948; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: raw_mult_iut_first_d0\""
-Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d3_str: .string "\"test: 949; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: raw_mult_iut_first_d3\""
+Zfa_fleq_s_cg_cp_hazard_rd_raw_mult_iut_first_d1_str: .string "\"test: 949; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: raw_mult_iut_first_d1\""
 Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d0_str: .string "\"test: 950; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: raw_float_iut_first_d0\""
-Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d1_str: .string "\"test: 951; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: raw_float_iut_first_d1\""
+Zfa_fleq_s_cg_cp_hazard_rd_raw_float_iut_first_d2_str: .string "\"test: 951; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: raw_float_iut_first_d2\""
 Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d0_str: .string "\"test: 952; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: war_mult_d0\""
-Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d2_str: .string "\"test: 953; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: war_mult_d2\""
+Zfa_fleq_s_cg_cp_hazard_rd_war_mult_d3_str: .string "\"test: 953; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: war_mult_d3\""
 Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d0_str: .string "\"test: 954; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: waw_complex_iut_first_d0\""
-Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d3_str: .string "\"test: 955; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: waw_complex_iut_first_d3\""
+Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_iut_first_d1_str: .string "\"test: 955; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: waw_complex_iut_first_d1\""
 Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d0_str: .string "\"test: 956; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: waw_complex_d0\""
 Zfa_fleq_s_cg_cp_hazard_rd_waw_complex_d1_str: .string "\"test: 957; cg: Zfa_fleq.s_cg; cp: cp_hazard_rd; bin: waw_complex_d1\""
 Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d0_str: .string "\"test: 958; cg: Zfa_fleq.s_cg; cp: cp_hazard_fs1; bin: raw_memory_d0\""
@@ -14442,11 +14559,11 @@ Zfa_fleq_s_cg_cp_hazard_fs1_raw_memory_d2_str: .string "\"test: 959; cg: Zfa_fle
 Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d0_str: .string "\"test: 960; cg: Zfa_fleq.s_cg; cp: cp_hazard_fs1; bin: raw_float_d0\""
 Zfa_fleq_s_cg_cp_hazard_fs1_raw_float_d3_str: .string "\"test: 961; cg: Zfa_fleq.s_cg; cp: cp_hazard_fs1; bin: raw_float_d3\""
 Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d0_str: .string "\"test: 962; cg: Zfa_fleq.s_cg; cp: cp_hazard_fs1; bin: war_memory_iut_first_d0\""
-Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d1_str: .string "\"test: 963; cg: Zfa_fleq.s_cg; cp: cp_hazard_fs1; bin: war_memory_iut_first_d1\""
+Zfa_fleq_s_cg_cp_hazard_fs1_war_memory_iut_first_d2_str: .string "\"test: 963; cg: Zfa_fleq.s_cg; cp: cp_hazard_fs1; bin: war_memory_iut_first_d2\""
 Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d0_str: .string "\"test: 964; cg: Zfa_fleq.s_cg; cp: cp_hazard_fs2; bin: raw_memory_d0\""
 Zfa_fleq_s_cg_cp_hazard_fs2_raw_memory_d1_str: .string "\"test: 965; cg: Zfa_fleq.s_cg; cp: cp_hazard_fs2; bin: raw_memory_d1\""
 Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d0_str: .string "\"test: 966; cg: Zfa_fleq.s_cg; cp: cp_hazard_fs2; bin: raw_float_d0\""
-Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d2_str: .string "\"test: 967; cg: Zfa_fleq.s_cg; cp: cp_hazard_fs2; bin: raw_float_d2\""
+Zfa_fleq_s_cg_cp_hazard_fs2_raw_float_d1_str: .string "\"test: 967; cg: Zfa_fleq.s_cg; cp: cp_hazard_fs2; bin: raw_float_d1\""
 Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d0_str: .string "\"test: 968; cg: Zfa_fleq.s_cg; cp: cp_hazard_fs2; bin: war_float_iut_first_d0\""
 Zfa_fleq_s_cg_cp_hazard_fs2_war_float_iut_first_d1_str: .string "\"test: 969; cg: Zfa_fleq.s_cg; cp: cp_hazard_fs2; bin: war_float_iut_first_d1\""
 Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_d0_str: .string "\"test: 970; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: raw_csr_d0\""
@@ -14454,15 +14571,15 @@ Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_d1_str: .string "\"test: 971; cg: Zfa_fle
 Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d0_str: .string "\"test: 972; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: raw_float_d0\""
 Zfa_fleq_s_cg_cp_hazard_fflags_raw_float_d1_str: .string "\"test: 973; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: raw_float_d1\""
 Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d0_str: .string "\"test: 974; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: war_csr_iut_first_d0\""
-Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d3_str: .string "\"test: 975; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: war_csr_iut_first_d3\""
+Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_iut_first_d1_str: .string "\"test: 975; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: war_csr_iut_first_d1\""
 Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d0_str: .string "\"test: 976; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: raw_csr_iut_first_d0\""
-Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d2_str: .string "\"test: 977; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: raw_csr_iut_first_d2\""
+Zfa_fleq_s_cg_cp_hazard_fflags_raw_csr_iut_first_d1_str: .string "\"test: 977; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: raw_csr_iut_first_d1\""
 Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d0_str: .string "\"test: 978; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: war_csr_d0\""
-Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d3_str: .string "\"test: 979; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: war_csr_d3\""
+Zfa_fleq_s_cg_cp_hazard_fflags_war_csr_d2_str: .string "\"test: 979; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: war_csr_d2\""
 Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d0_str: .string "\"test: 980; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: waw_csr_iut_first_d0\""
-Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d2_str: .string "\"test: 981; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: waw_csr_iut_first_d2\""
+Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_iut_first_d3_str: .string "\"test: 981; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: waw_csr_iut_first_d3\""
 Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d0_str: .string "\"test: 982; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: waw_csr_d0\""
-Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d3_str: .string "\"test: 983; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: waw_csr_d3\""
+Zfa_fleq_s_cg_cp_hazard_fflags_waw_csr_d1_str: .string "\"test: 983; cg: Zfa_fleq.s_cg; cp: cp_hazard_fflags; bin: waw_csr_d1\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

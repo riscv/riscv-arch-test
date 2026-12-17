@@ -212,6 +212,11 @@ covergroup Zca_c_addi16sp_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
+    }
+
     cp_imm_mul_addi16sp : coverpoint signed'(ins.current.imm) iff (ins.trap == 0) {
         // Immediate Multiples of 16
         bins offset[] = {[-512:496]} with (item % 16 == 0);
@@ -231,6 +236,11 @@ covergroup Zca_c_addi4spn_cg with function sample(ins_t ins);
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
     }
 
     cp_imm_mul_addi4spn : coverpoint ins.current.imm iff (ins.trap == 0) {
@@ -629,6 +639,12 @@ covergroup Zca_c_jalr_cg with function sample(ins_t ins);
         bins redirect = {1};
     }
 
+    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
+        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
+        bins waw = {2'b10, 2'b11};
+        bins war = {2'b01, 2'b11};
+    }
+
     cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
         // RAW: the previous instruction wrote rs1
         bins raw = {1};
@@ -811,6 +827,11 @@ covergroup Zca_c_lwsp_cg with function sample(ins_t ins);
         // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
         bins waw = {2'b10, 2'b11};
         bins war = {2'b01, 2'b11};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
     }
 
     cp_imm_mul_4sp : coverpoint ins.current.imm iff (ins.trap == 0) {
@@ -1460,6 +1481,11 @@ covergroup Zca_c_swsp_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
+    }
+
     cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
         // RAW: the previous instruction wrote rs2
         bins raw = {1};
@@ -1905,6 +1931,11 @@ covergroup Zca_c_ldsp_cg with function sample(ins_t ins);
         bins war = {2'b01, 2'b11};
     }
 
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
+    }
+
     cp_imm_mul_8sp : coverpoint ins.current.imm iff (ins.trap == 0) {
         // Immediate Multiples of 8
         bins offset[] = {[0:504]} with (item % 8 == 0);
@@ -2004,6 +2035,11 @@ covergroup Zca_c_sdsp_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "c.sdsp"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
+    }
+
+    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RAW: the previous instruction wrote rs1
+        bins raw = {1};
     }
 
     cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {

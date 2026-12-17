@@ -3276,116 +3276,140 @@ Zabha_amoand_b_cg_cmp_rd_rs1_rs2_nx0_b31:
 /////////////////////////////////
 
 # Testcase: cp_align_byte (address[2:0] = 000)
+  LA(x2, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x12) # load store canary: x12 = 0xd2691ea74db836e5
+  SREG x12, 0(x2) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x17, x12) # load value in memory: x12 = 0x3637a16309f8c8db
   RVTEST_TESTDATA_LOAD_INT(x17, x5) # load rs2: x5 = 0x93f081854cab5654
-  LA(x2, scratch) # load base address into rs1
+  sb x12, 0(x2) # initialize the target lane
   addi x2, x2, 0 # adjust for alignment
-  sb x12, 0(x2) # store value into memory at address in rs1
 Zabha_amoand_b_cg_cp_align_byte_b0:
   amoand.b x11, x5, (x2) # perform operation
   # Check if x11 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x3, x8, x7, x11, Zabha_amoand_b_cg_cp_align_byte_b0, Zabha_amoand_b_cg_cp_align_byte_b0_str)
-  lb x2, 0(x2) # Load the updated value from memory
-  # Check if x2 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x3, x8, x7, x2, Zabha_amoand_b_cg_cp_align_byte_b0, Zabha_amoand_b_cg_cp_align_byte_b0_str)
+  LA(x2, scratch) # check all eight bytes, including neighboring lanes
+  LREG x12, 0(x2) # load store target for checking
+  # Check if x12 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x3, x8, x7, x12, Zabha_amoand_b_cg_cp_align_byte_b0, Zabha_amoand_b_cg_cp_align_byte_b0_str)
 
 # Testcase: cp_align_byte (address[2:0] = 001)
+  LA(x4, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x6) # load store canary: x6 = 0xd2691ea74db836e5
+  SREG x6, 0(x4) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x17, x6) # load value in memory: x6 = 0x3dd8464a2c2ead95
   RVTEST_TESTDATA_LOAD_INT(x17, x25) # load rs2: x25 = 0x91ce74fdb658f67d
-  LA(x4, scratch) # load base address into rs1
+  sb x6, 1(x4) # initialize the target lane
   addi x4, x4, 1 # adjust for alignment
-  sb x6, 0(x4) # store value into memory at address in rs1
 Zabha_amoand_b_cg_cp_align_byte_b1:
   amoand.b x1, x25, (x4) # perform operation
   # Check if x1 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x3, x8, x7, x1, Zabha_amoand_b_cg_cp_align_byte_b1, Zabha_amoand_b_cg_cp_align_byte_b1_str)
-  lb x4, 0(x4) # Load the updated value from memory
-  # Check if x4 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x3, x8, x7, x4, Zabha_amoand_b_cg_cp_align_byte_b1, Zabha_amoand_b_cg_cp_align_byte_b1_str)
+  LA(x4, scratch) # check all eight bytes, including neighboring lanes
+  LREG x6, 0(x4) # load store target for checking
+  # Check if x6 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x3, x8, x7, x6, Zabha_amoand_b_cg_cp_align_byte_b1, Zabha_amoand_b_cg_cp_align_byte_b1_str)
 
 # Testcase: cp_align_byte (address[2:0] = 010)
+  LA(x29, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x13) # load store canary: x13 = 0xd2691ea74db836e5
+  SREG x13, 0(x29) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x17, x13) # load value in memory: x13 = 0x6227f2441f9c2b84
   RVTEST_TESTDATA_LOAD_INT(x17, x23) # load rs2: x23 = 0x0c31e8f1a492dc35
-  LA(x29, scratch) # load base address into rs1
+  sb x13, 2(x29) # initialize the target lane
   addi x29, x29, 2 # adjust for alignment
-  sb x13, 0(x29) # store value into memory at address in rs1
 Zabha_amoand_b_cg_cp_align_byte_b2:
   amoand.b x28, x23, (x29) # perform operation
   # Check if x28 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x3, x8, x7, x28, Zabha_amoand_b_cg_cp_align_byte_b2, Zabha_amoand_b_cg_cp_align_byte_b2_str)
-  lb x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x3, x8, x7, x29, Zabha_amoand_b_cg_cp_align_byte_b2, Zabha_amoand_b_cg_cp_align_byte_b2_str)
+  LA(x29, scratch) # check all eight bytes, including neighboring lanes
+  LREG x13, 0(x29) # load store target for checking
+  # Check if x13 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x3, x8, x7, x13, Zabha_amoand_b_cg_cp_align_byte_b2, Zabha_amoand_b_cg_cp_align_byte_b2_str)
 
 # Testcase: cp_align_byte (address[2:0] = 011)
+  LA(x12, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x27) # load store canary: x27 = 0xd2691ea74db836e5
+  SREG x27, 0(x12) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x17, x27) # load value in memory: x27 = 0x4930844601b1223a
   RVTEST_TESTDATA_LOAD_INT(x17, x25) # load rs2: x25 = 0x5a5a61fa1cc0f30e
-  LA(x12, scratch) # load base address into rs1
+  sb x27, 3(x12) # initialize the target lane
   addi x12, x12, 3 # adjust for alignment
-  sb x27, 0(x12) # store value into memory at address in rs1
 Zabha_amoand_b_cg_cp_align_byte_b3:
   amoand.b x22, x25, (x12) # perform operation
   # Check if x22 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x3, x8, x7, x22, Zabha_amoand_b_cg_cp_align_byte_b3, Zabha_amoand_b_cg_cp_align_byte_b3_str)
-  lb x12, 0(x12) # Load the updated value from memory
-  # Check if x12 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x3, x8, x7, x12, Zabha_amoand_b_cg_cp_align_byte_b3, Zabha_amoand_b_cg_cp_align_byte_b3_str)
+  LA(x12, scratch) # check all eight bytes, including neighboring lanes
+  LREG x27, 0(x12) # load store target for checking
+  # Check if x27 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x3, x8, x7, x27, Zabha_amoand_b_cg_cp_align_byte_b3, Zabha_amoand_b_cg_cp_align_byte_b3_str)
 
 # Testcase: cp_align_byte (address[2:0] = 100)
+  LA(x27, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x18) # load store canary: x18 = 0xd2691ea74db836e5
+  SREG x18, 0(x27) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x17, x18) # load value in memory: x18 = 0xe804bd48e4dc5394
   RVTEST_TESTDATA_LOAD_INT(x17, x14) # load rs2: x14 = 0x7c7adf6d6e70c59e
-  LA(x27, scratch) # load base address into rs1
+  sb x18, 4(x27) # initialize the target lane
   addi x27, x27, 4 # adjust for alignment
-  sb x18, 0(x27) # store value into memory at address in rs1
 Zabha_amoand_b_cg_cp_align_byte_b4:
   amoand.b x25, x14, (x27) # perform operation
   # Check if x25 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x3, x8, x7, x25, Zabha_amoand_b_cg_cp_align_byte_b4, Zabha_amoand_b_cg_cp_align_byte_b4_str)
-  lb x27, 0(x27) # Load the updated value from memory
-  # Check if x27 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x3, x8, x7, x27, Zabha_amoand_b_cg_cp_align_byte_b4, Zabha_amoand_b_cg_cp_align_byte_b4_str)
+  LA(x27, scratch) # check all eight bytes, including neighboring lanes
+  LREG x18, 0(x27) # load store target for checking
+  # Check if x18 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x3, x8, x7, x18, Zabha_amoand_b_cg_cp_align_byte_b4, Zabha_amoand_b_cg_cp_align_byte_b4_str)
 
 # Testcase: cp_align_byte (address[2:0] = 101)
+  LA(x25, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x31) # load store canary: x31 = 0xd2691ea74db836e5
+  SREG x31, 0(x25) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x17, x31) # load value in memory: x31 = 0x0c759b2cc9c28dfe
   RVTEST_TESTDATA_LOAD_INT(x17, x11) # load rs2: x11 = 0xaf54f24cb328182e
-  LA(x25, scratch) # load base address into rs1
+  sb x31, 5(x25) # initialize the target lane
   addi x25, x25, 5 # adjust for alignment
-  sb x31, 0(x25) # store value into memory at address in rs1
 Zabha_amoand_b_cg_cp_align_byte_b5:
   amoand.b x16, x11, (x25) # perform operation
   # Check if x16 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x3, x8, x7, x16, Zabha_amoand_b_cg_cp_align_byte_b5, Zabha_amoand_b_cg_cp_align_byte_b5_str)
-  lb x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x3, x8, x7, x25, Zabha_amoand_b_cg_cp_align_byte_b5, Zabha_amoand_b_cg_cp_align_byte_b5_str)
+  LA(x25, scratch) # check all eight bytes, including neighboring lanes
+  LREG x31, 0(x25) # load store target for checking
+  # Check if x31 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x3, x8, x7, x31, Zabha_amoand_b_cg_cp_align_byte_b5, Zabha_amoand_b_cg_cp_align_byte_b5_str)
 
 # Testcase: cp_align_byte (address[2:0] = 110)
+  LA(x19, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x21) # load store canary: x21 = 0xd2691ea74db836e5
+  SREG x21, 0(x19) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x17, x21) # load value in memory: x21 = 0x7fa349d1364d441d
   RVTEST_TESTDATA_LOAD_INT(x17, x18) # load rs2: x18 = 0x9ac3be00a23bcf46
-  LA(x19, scratch) # load base address into rs1
+  sb x21, 6(x19) # initialize the target lane
   addi x19, x19, 6 # adjust for alignment
-  sb x21, 0(x19) # store value into memory at address in rs1
 Zabha_amoand_b_cg_cp_align_byte_b6:
   amoand.b x31, x18, (x19) # perform operation
   # Check if x31 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x3, x8, x7, x31, Zabha_amoand_b_cg_cp_align_byte_b6, Zabha_amoand_b_cg_cp_align_byte_b6_str)
-  lb x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x3, x8, x7, x19, Zabha_amoand_b_cg_cp_align_byte_b6, Zabha_amoand_b_cg_cp_align_byte_b6_str)
+  LA(x19, scratch) # check all eight bytes, including neighboring lanes
+  LREG x21, 0(x19) # load store target for checking
+  # Check if x21 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x3, x8, x7, x21, Zabha_amoand_b_cg_cp_align_byte_b6, Zabha_amoand_b_cg_cp_align_byte_b6_str)
 
 # Testcase: cp_align_byte (address[2:0] = 111)
+  LA(x20, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x12) # load store canary: x12 = 0xd2691ea74db836e5
+  SREG x12, 0(x20) # fill store target with canary
   RVTEST_TESTDATA_LOAD_INT(x17, x12) # load value in memory: x12 = 0xdbf05d2c5cceef13
   RVTEST_TESTDATA_LOAD_INT(x17, x11) # load rs2: x11 = 0x4e57fdc873a85cb8
-  LA(x20, scratch) # load base address into rs1
+  sb x12, 7(x20) # initialize the target lane
   addi x20, x20, 7 # adjust for alignment
-  sb x12, 0(x20) # store value into memory at address in rs1
 Zabha_amoand_b_cg_cp_align_byte_b7:
   amoand.b x25, x11, (x20) # perform operation
   # Check if x25 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x3, x8, x7, x25, Zabha_amoand_b_cg_cp_align_byte_b7, Zabha_amoand_b_cg_cp_align_byte_b7_str)
-  lb x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x3, x8, x7, x20, Zabha_amoand_b_cg_cp_align_byte_b7, Zabha_amoand_b_cg_cp_align_byte_b7_str)
+  LA(x20, scratch) # check all eight bytes, including neighboring lanes
+  LREG x12, 0(x20) # load store target for checking
+  # Check if x12 contains the expected result. x3 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x3, x8, x7, x12, Zabha_amoand_b_cg_cp_align_byte_b7, Zabha_amoand_b_cg_cp_align_byte_b7_str)
 
 
 /////////////////////////////////
@@ -3998,20 +4022,28 @@ RVTEST_DATA_BEGIN
 .dword 0x0a2847c91e471346
 .dword 0x8d0435f0b46e4757
 .dword 0x7ff63b1a4fc74c9f
+.dword 0xd2691ea74db836e5
 .dword 0x3637a16309f8c8db
 .dword 0x93f081854cab5654
+.dword 0xd2691ea74db836e5
 .dword 0x3dd8464a2c2ead95
 .dword 0x91ce74fdb658f67d
+.dword 0xd2691ea74db836e5
 .dword 0x6227f2441f9c2b84
 .dword 0x0c31e8f1a492dc35
+.dword 0xd2691ea74db836e5
 .dword 0x4930844601b1223a
 .dword 0x5a5a61fa1cc0f30e
+.dword 0xd2691ea74db836e5
 .dword 0xe804bd48e4dc5394
 .dword 0x7c7adf6d6e70c59e
+.dword 0xd2691ea74db836e5
 .dword 0x0c759b2cc9c28dfe
 .dword 0xaf54f24cb328182e
+.dword 0xd2691ea74db836e5
 .dword 0x7fa349d1364d441d
 .dword 0x9ac3be00a23bcf46
+.dword 0xd2691ea74db836e5
 .dword 0xdbf05d2c5cceef13
 .dword 0x4e57fdc873a85cb8
 .dword 0x0000000000000000

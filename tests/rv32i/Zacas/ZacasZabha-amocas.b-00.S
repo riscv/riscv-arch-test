@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 498
+#define SIGUPD_COUNT 506
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 
@@ -3432,116 +3432,180 @@ ZacasZabha_amocas_b_cg_cmp_rd_rs1_rs2_nx0_b31:
 /////////////////////////////////
 
 # Testcase: cp_align_byte (address[2:0] = 000)
-  RVTEST_TESTDATA_LOAD_INT(x17, x20) # load value in memory: x20 = 0xe6b91bc1
-  RVTEST_TESTDATA_LOAD_INT(x17, x15) # load rs2: x15 = 0x9e3307bc
-  LA(x19, scratch) # load base address into rs1
-  addi x19, x19, 0 # adjust for alignment
-  sb x20, 0(x19) # store value into memory at address in rs1
+  LA(x3, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x1) # load store canary: x1 = 0x4db836e5
+  SREG x1, 0(x3) # fill store target with canary
+  SREG x1, 4(x3) # fill store target with canary
+  RVTEST_TESTDATA_LOAD_INT(x17, x1) # load value in memory: x1 = 0x9209bebe
+  RVTEST_TESTDATA_LOAD_INT(x17, x19) # load rs2: x19 = 0x9209bebf
+  sb x1, 0(x3) # initialize the target lane
+  mv x10, x1 # load rd compare value
+  addi x3, x3, 0 # adjust for alignment
 ZacasZabha_amocas_b_cg_cp_align_byte_b0:
-  amocas.b x2, x15, (x19) # perform operation
-  # Check if x2 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x2, ZacasZabha_amocas_b_cg_cp_align_byte_b0, ZacasZabha_amocas_b_cg_cp_align_byte_b0_str)
-  lb x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x19, ZacasZabha_amocas_b_cg_cp_align_byte_b0, ZacasZabha_amocas_b_cg_cp_align_byte_b0_str)
+  amocas.b x10, x19, (x3) # perform operation
+  # Check if x10 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x10, ZacasZabha_amocas_b_cg_cp_align_byte_b0, ZacasZabha_amocas_b_cg_cp_align_byte_b0_str)
+  LA(x3, scratch) # check all eight bytes, including neighboring lanes
+  LREG x1, 0(x3) # load store target for checking
+  # Check if x1 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x1, ZacasZabha_amocas_b_cg_cp_align_byte_b0, ZacasZabha_amocas_b_cg_cp_align_byte_b0_str)
+  LREG x1, 4(x3) # load store target for checking
+  # Check if x1 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x1, ZacasZabha_amocas_b_cg_cp_align_byte_b0, ZacasZabha_amocas_b_cg_cp_align_byte_b0_str)
 
 # Testcase: cp_align_byte (address[2:0] = 001)
-  RVTEST_TESTDATA_LOAD_INT(x17, x21) # load value in memory: x21 = 0x49ec81a3
-  RVTEST_TESTDATA_LOAD_INT(x17, x7) # load rs2: x7 = 0xa75631b4
-  LA(x24, scratch) # load base address into rs1
-  addi x24, x24, 1 # adjust for alignment
-  sb x21, 0(x24) # store value into memory at address in rs1
+  LA(x18, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x20) # load store canary: x20 = 0x4db836e5
+  SREG x20, 0(x18) # fill store target with canary
+  SREG x20, 4(x18) # fill store target with canary
+  RVTEST_TESTDATA_LOAD_INT(x17, x20) # load value in memory: x20 = 0x9e3307bd
+  RVTEST_TESTDATA_LOAD_INT(x17, x14) # load rs2: x14 = 0x9e3307bc
+  sb x20, 1(x18) # initialize the target lane
+  mv x31, x20 # load rd compare value
+  addi x18, x18, 1 # adjust for alignment
 ZacasZabha_amocas_b_cg_cp_align_byte_b1:
-  amocas.b x19, x7, (x24) # perform operation
-  # Check if x19 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x19, ZacasZabha_amocas_b_cg_cp_align_byte_b1, ZacasZabha_amocas_b_cg_cp_align_byte_b1_str)
-  lb x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x24, ZacasZabha_amocas_b_cg_cp_align_byte_b1, ZacasZabha_amocas_b_cg_cp_align_byte_b1_str)
+  amocas.b x31, x14, (x18) # perform operation
+  # Check if x31 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x31, ZacasZabha_amocas_b_cg_cp_align_byte_b1, ZacasZabha_amocas_b_cg_cp_align_byte_b1_str)
+  LA(x18, scratch) # check all eight bytes, including neighboring lanes
+  LREG x20, 0(x18) # load store target for checking
+  # Check if x20 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x20, ZacasZabha_amocas_b_cg_cp_align_byte_b1, ZacasZabha_amocas_b_cg_cp_align_byte_b1_str)
+  LREG x20, 4(x18) # load store target for checking
+  # Check if x20 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x20, ZacasZabha_amocas_b_cg_cp_align_byte_b1, ZacasZabha_amocas_b_cg_cp_align_byte_b1_str)
 
 # Testcase: cp_align_byte (address[2:0] = 010)
-  RVTEST_TESTDATA_LOAD_INT(x17, x16) # load value in memory: x16 = 0xc72cc2fa
-  RVTEST_TESTDATA_LOAD_INT(x17, x28) # load rs2: x28 = 0xa13f9900
-  LA(x1, scratch) # load base address into rs1
-  addi x1, x1, 2 # adjust for alignment
-  sb x16, 0(x1) # store value into memory at address in rs1
+  LA(x29, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x24) # load store canary: x24 = 0x4db836e5
+  SREG x24, 0(x29) # fill store target with canary
+  SREG x24, 4(x29) # fill store target with canary
+  RVTEST_TESTDATA_LOAD_INT(x17, x24) # load value in memory: x24 = 0x9d0d768f
+  RVTEST_TESTDATA_LOAD_INT(x17, x18) # load rs2: x18 = 0x9d0d768e
+  sb x24, 2(x29) # initialize the target lane
+  mv x12, x24 # load rd compare value
+  addi x29, x29, 2 # adjust for alignment
 ZacasZabha_amocas_b_cg_cp_align_byte_b2:
-  amocas.b x12, x28, (x1) # perform operation
+  amocas.b x12, x18, (x29) # perform operation
   # Check if x12 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x12, ZacasZabha_amocas_b_cg_cp_align_byte_b2, ZacasZabha_amocas_b_cg_cp_align_byte_b2_str)
-  lb x1, 0(x1) # Load the updated value from memory
-  # Check if x1 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x1, ZacasZabha_amocas_b_cg_cp_align_byte_b2, ZacasZabha_amocas_b_cg_cp_align_byte_b2_str)
+  LA(x29, scratch) # check all eight bytes, including neighboring lanes
+  LREG x24, 0(x29) # load store target for checking
+  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x24, ZacasZabha_amocas_b_cg_cp_align_byte_b2, ZacasZabha_amocas_b_cg_cp_align_byte_b2_str)
+  LREG x24, 4(x29) # load store target for checking
+  # Check if x24 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x24, ZacasZabha_amocas_b_cg_cp_align_byte_b2, ZacasZabha_amocas_b_cg_cp_align_byte_b2_str)
 
 # Testcase: cp_align_byte (address[2:0] = 011)
-  RVTEST_TESTDATA_LOAD_INT(x17, x1) # load value in memory: x1 = 0xfdfad047
-  RVTEST_TESTDATA_LOAD_INT(x17, x28) # load rs2: x28 = 0x21d03b57
-  LA(x19, scratch) # load base address into rs1
-  addi x19, x19, 3 # adjust for alignment
-  sb x1, 0(x19) # store value into memory at address in rs1
+  LA(x13, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x29) # load store canary: x29 = 0x4db836e5
+  SREG x29, 0(x13) # fill store target with canary
+  SREG x29, 4(x13) # fill store target with canary
+  RVTEST_TESTDATA_LOAD_INT(x17, x29) # load value in memory: x29 = 0xf4e63e5b
+  RVTEST_TESTDATA_LOAD_INT(x17, x2) # load rs2: x2 = 0xf4e63e5a
+  sb x29, 3(x13) # initialize the target lane
+  mv x8, x29 # load rd compare value
+  addi x13, x13, 3 # adjust for alignment
 ZacasZabha_amocas_b_cg_cp_align_byte_b3:
-  amocas.b x22, x28, (x19) # perform operation
-  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x22, ZacasZabha_amocas_b_cg_cp_align_byte_b3, ZacasZabha_amocas_b_cg_cp_align_byte_b3_str)
-  lb x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x19, ZacasZabha_amocas_b_cg_cp_align_byte_b3, ZacasZabha_amocas_b_cg_cp_align_byte_b3_str)
+  amocas.b x8, x2, (x13) # perform operation
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, ZacasZabha_amocas_b_cg_cp_align_byte_b3, ZacasZabha_amocas_b_cg_cp_align_byte_b3_str)
+  LA(x13, scratch) # check all eight bytes, including neighboring lanes
+  LREG x29, 0(x13) # load store target for checking
+  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x29, ZacasZabha_amocas_b_cg_cp_align_byte_b3, ZacasZabha_amocas_b_cg_cp_align_byte_b3_str)
+  LREG x29, 4(x13) # load store target for checking
+  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x29, ZacasZabha_amocas_b_cg_cp_align_byte_b3, ZacasZabha_amocas_b_cg_cp_align_byte_b3_str)
 
 # Testcase: cp_align_byte (address[2:0] = 100)
-  RVTEST_TESTDATA_LOAD_INT(x17, x21) # load value in memory: x21 = 0x37818710
-  RVTEST_TESTDATA_LOAD_INT(x17, x12) # load rs2: x12 = 0x4a3388da
-  LA(x15, scratch) # load base address into rs1
-  addi x15, x15, 4 # adjust for alignment
-  sb x21, 0(x15) # store value into memory at address in rs1
+  LA(x18, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x22) # load store canary: x22 = 0x4db836e5
+  SREG x22, 0(x18) # fill store target with canary
+  SREG x22, 4(x18) # fill store target with canary
+  RVTEST_TESTDATA_LOAD_INT(x17, x22) # load value in memory: x22 = 0xc199d82b
+  RVTEST_TESTDATA_LOAD_INT(x17, x24) # load rs2: x24 = 0xc199d82a
+  sb x22, 4(x18) # initialize the target lane
+  mv x8, x22 # load rd compare value
+  addi x18, x18, 4 # adjust for alignment
 ZacasZabha_amocas_b_cg_cp_align_byte_b4:
-  amocas.b x18, x12, (x15) # perform operation
-  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x18, ZacasZabha_amocas_b_cg_cp_align_byte_b4, ZacasZabha_amocas_b_cg_cp_align_byte_b4_str)
-  lb x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x15, ZacasZabha_amocas_b_cg_cp_align_byte_b4, ZacasZabha_amocas_b_cg_cp_align_byte_b4_str)
+  amocas.b x8, x24, (x18) # perform operation
+  # Check if x8 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x8, ZacasZabha_amocas_b_cg_cp_align_byte_b4, ZacasZabha_amocas_b_cg_cp_align_byte_b4_str)
+  LA(x18, scratch) # check all eight bytes, including neighboring lanes
+  LREG x22, 0(x18) # load store target for checking
+  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x22, ZacasZabha_amocas_b_cg_cp_align_byte_b4, ZacasZabha_amocas_b_cg_cp_align_byte_b4_str)
+  LREG x22, 4(x18) # load store target for checking
+  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x22, ZacasZabha_amocas_b_cg_cp_align_byte_b4, ZacasZabha_amocas_b_cg_cp_align_byte_b4_str)
 
 # Testcase: cp_align_byte (address[2:0] = 101)
-  RVTEST_TESTDATA_LOAD_INT(x17, x7) # load value in memory: x7 = 0x515a5fd6
-  RVTEST_TESTDATA_LOAD_INT(x17, x16) # load rs2: x16 = 0x5425b7bb
-  LA(x22, scratch) # load base address into rs1
-  addi x22, x22, 5 # adjust for alignment
-  sb x7, 0(x22) # store value into memory at address in rs1
+  LA(x1, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x10) # load store canary: x10 = 0x4db836e5
+  SREG x10, 0(x1) # fill store target with canary
+  SREG x10, 4(x1) # fill store target with canary
+  RVTEST_TESTDATA_LOAD_INT(x17, x10) # load value in memory: x10 = 0x8e49d5f3
+  RVTEST_TESTDATA_LOAD_INT(x17, x3) # load rs2: x3 = 0x8e49d5f2
+  sb x10, 5(x1) # initialize the target lane
+  mv x26, x10 # load rd compare value
+  addi x1, x1, 5 # adjust for alignment
 ZacasZabha_amocas_b_cg_cp_align_byte_b5:
-  amocas.b x29, x16, (x22) # perform operation
-  # Check if x29 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x29, ZacasZabha_amocas_b_cg_cp_align_byte_b5, ZacasZabha_amocas_b_cg_cp_align_byte_b5_str)
-  lb x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x22, ZacasZabha_amocas_b_cg_cp_align_byte_b5, ZacasZabha_amocas_b_cg_cp_align_byte_b5_str)
+  amocas.b x26, x3, (x1) # perform operation
+  # Check if x26 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x26, ZacasZabha_amocas_b_cg_cp_align_byte_b5, ZacasZabha_amocas_b_cg_cp_align_byte_b5_str)
+  LA(x1, scratch) # check all eight bytes, including neighboring lanes
+  LREG x10, 0(x1) # load store target for checking
+  # Check if x10 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x10, ZacasZabha_amocas_b_cg_cp_align_byte_b5, ZacasZabha_amocas_b_cg_cp_align_byte_b5_str)
+  LREG x10, 4(x1) # load store target for checking
+  # Check if x10 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x10, ZacasZabha_amocas_b_cg_cp_align_byte_b5, ZacasZabha_amocas_b_cg_cp_align_byte_b5_str)
 
 # Testcase: cp_align_byte (address[2:0] = 110)
-  RVTEST_TESTDATA_LOAD_INT(x17, x11) # load value in memory: x11 = 0xe13daed3
-  RVTEST_TESTDATA_LOAD_INT(x17, x26) # load rs2: x26 = 0x3213b35a
-  LA(x19, scratch) # load base address into rs1
-  addi x19, x19, 6 # adjust for alignment
-  sb x11, 0(x19) # store value into memory at address in rs1
+  LA(x14, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x28) # load store canary: x28 = 0x4db836e5
+  SREG x28, 0(x14) # fill store target with canary
+  SREG x28, 4(x14) # fill store target with canary
+  RVTEST_TESTDATA_LOAD_INT(x17, x28) # load value in memory: x28 = 0xc29015a6
+  RVTEST_TESTDATA_LOAD_INT(x17, x16) # load rs2: x16 = 0xc29015a7
+  sb x28, 6(x14) # initialize the target lane
+  mv x18, x28 # load rd compare value
+  addi x14, x14, 6 # adjust for alignment
 ZacasZabha_amocas_b_cg_cp_align_byte_b6:
-  amocas.b x28, x26, (x19) # perform operation
+  amocas.b x18, x16, (x14) # perform operation
+  # Check if x18 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x18, ZacasZabha_amocas_b_cg_cp_align_byte_b6, ZacasZabha_amocas_b_cg_cp_align_byte_b6_str)
+  LA(x14, scratch) # check all eight bytes, including neighboring lanes
+  LREG x28, 0(x14) # load store target for checking
   # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x6, x5, x4, x28, ZacasZabha_amocas_b_cg_cp_align_byte_b6, ZacasZabha_amocas_b_cg_cp_align_byte_b6_str)
-  lb x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x19, ZacasZabha_amocas_b_cg_cp_align_byte_b6, ZacasZabha_amocas_b_cg_cp_align_byte_b6_str)
+  LREG x28, 4(x14) # load store target for checking
+  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x28, ZacasZabha_amocas_b_cg_cp_align_byte_b6, ZacasZabha_amocas_b_cg_cp_align_byte_b6_str)
 
 # Testcase: cp_align_byte (address[2:0] = 111)
-  RVTEST_TESTDATA_LOAD_INT(x17, x12) # load value in memory: x12 = 0x6eb224db
-  RVTEST_TESTDATA_LOAD_INT(x17, x22) # load rs2: x22 = 0x6406a030
-  LA(x11, scratch) # load base address into rs1
-  addi x11, x11, 7 # adjust for alignment
-  sb x12, 0(x11) # store value into memory at address in rs1
+  LA(x9, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x17, x27) # load store canary: x27 = 0x4db836e5
+  SREG x27, 0(x9) # fill store target with canary
+  SREG x27, 4(x9) # fill store target with canary
+  RVTEST_TESTDATA_LOAD_INT(x17, x27) # load value in memory: x27 = 0x3931a5c3
+  RVTEST_TESTDATA_LOAD_INT(x17, x2) # load rs2: x2 = 0x3931a5c2
+  sb x27, 7(x9) # initialize the target lane
+  mv x30, x27 # load rd compare value
+  addi x9, x9, 7 # adjust for alignment
 ZacasZabha_amocas_b_cg_cp_align_byte_b7:
-  amocas.b x28, x22, (x11) # perform operation
-  # Check if x28 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x28, ZacasZabha_amocas_b_cg_cp_align_byte_b7, ZacasZabha_amocas_b_cg_cp_align_byte_b7_str)
-  lb x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x6, x5, x4, x11, ZacasZabha_amocas_b_cg_cp_align_byte_b7, ZacasZabha_amocas_b_cg_cp_align_byte_b7_str)
+  amocas.b x30, x2, (x9) # perform operation
+  # Check if x30 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x30, ZacasZabha_amocas_b_cg_cp_align_byte_b7, ZacasZabha_amocas_b_cg_cp_align_byte_b7_str)
+  LA(x9, scratch) # check all eight bytes, including neighboring lanes
+  LREG x27, 0(x9) # load store target for checking
+  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x27, ZacasZabha_amocas_b_cg_cp_align_byte_b7, ZacasZabha_amocas_b_cg_cp_align_byte_b7_str)
+  LREG x27, 4(x9) # load store target for checking
+  # Check if x27 contains the expected result. x6 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x6, x5, x4, x27, ZacasZabha_amocas_b_cg_cp_align_byte_b7, ZacasZabha_amocas_b_cg_cp_align_byte_b7_str)
 
 
 /////////////////////////////////
@@ -4309,22 +4373,30 @@ RVTEST_DATA_BEGIN
 .word 0x91f80cfd
 .word 0x91f80cfd
 .word 0x5a2942fd
-.word 0xe6b91bc1
+.word 0x4db836e5
+.word 0x9209bebe
+.word 0x9209bebf
+.word 0x4db836e5
+.word 0x9e3307bd
 .word 0x9e3307bc
-.word 0x49ec81a3
-.word 0xa75631b4
-.word 0xc72cc2fa
-.word 0xa13f9900
-.word 0xfdfad047
-.word 0x21d03b57
-.word 0x37818710
-.word 0x4a3388da
-.word 0x515a5fd6
-.word 0x5425b7bb
-.word 0xe13daed3
-.word 0x3213b35a
-.word 0x6eb224db
-.word 0x6406a030
+.word 0x4db836e5
+.word 0x9d0d768f
+.word 0x9d0d768e
+.word 0x4db836e5
+.word 0xf4e63e5b
+.word 0xf4e63e5a
+.word 0x4db836e5
+.word 0xc199d82b
+.word 0xc199d82a
+.word 0x4db836e5
+.word 0x8e49d5f3
+.word 0x8e49d5f2
+.word 0x4db836e5
+.word 0xc29015a6
+.word 0xc29015a7
+.word 0x4db836e5
+.word 0x3931a5c3
+.word 0x3931a5c2
 .word 0x4856dbd8
 .word 0x4856dbd8
 .word 0x2ee59f3d

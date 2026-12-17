@@ -3514,32 +3514,40 @@ Zacas_amocas_w_cg_cmp_rd_rs1_rs2_nx0_b31:
 /////////////////////////////////
 
 # Testcase: cp_align_word (address[2:0] = 000)
-  RVTEST_TESTDATA_LOAD_INT(x24, x9) # load value in memory: x9 = 0xfa3990c8fbe6bdf1
-  RVTEST_TESTDATA_LOAD_INT(x24, x31) # load rs2: x31 = 0x5c13b3d143d77bc1
-  LA(x10, scratch) # load base address into rs1
-  addi x10, x10, 0 # adjust for alignment
-  sw x9, 0(x10) # store value into memory at address in rs1
+  LA(x7, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x24, x12) # load store canary: x12 = 0xd2691ea74db836e5
+  SREG x12, 0(x7) # fill store target with canary
+  RVTEST_TESTDATA_LOAD_INT(x24, x12) # load value in memory: x12 = 0x058f936031b7af81
+  RVTEST_TESTDATA_LOAD_INT(x24, x26) # load rs2: x26 = 0x058f936031b7af80
+  sw x12, 0(x7) # initialize the target lane
+  mv x19, x12 # load rd compare value
+  addi x7, x7, 0 # adjust for alignment
 Zacas_amocas_w_cg_cp_align_word_b0:
-  amocas.w x12, x31, (x10) # perform operation
+  amocas.w x19, x26, (x7) # perform operation
+  # Check if x19 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x19, Zacas_amocas_w_cg_cp_align_word_b0, Zacas_amocas_w_cg_cp_align_word_b0_str)
+  LA(x7, scratch) # check all eight bytes, including neighboring lanes
+  LREG x12, 0(x7) # load store target for checking
   # Check if x12 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x17, x5, x4, x12, Zacas_amocas_w_cg_cp_align_word_b0, Zacas_amocas_w_cg_cp_align_word_b0_str)
-  lw x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x10, Zacas_amocas_w_cg_cp_align_word_b0, Zacas_amocas_w_cg_cp_align_word_b0_str)
 
 # Testcase: cp_align_word (address[2:0] = 100)
-  RVTEST_TESTDATA_LOAD_INT(x24, x9) # load value in memory: x9 = 0x767215f809f32b27
-  RVTEST_TESTDATA_LOAD_INT(x24, x6) # load rs2: x6 = 0x711170158a09619f
-  LA(x26, scratch) # load base address into rs1
-  addi x26, x26, 4 # adjust for alignment
-  sw x9, 0(x26) # store value into memory at address in rs1
+  LA(x8, scratch) # load base address into rs1
+  RVTEST_TESTDATA_LOAD_INT(x24, x10) # load store canary: x10 = 0xd2691ea74db836e5
+  SREG x10, 0(x8) # fill store target with canary
+  RVTEST_TESTDATA_LOAD_INT(x24, x10) # load value in memory: x10 = 0xa58a7ec7f67215f9
+  RVTEST_TESTDATA_LOAD_INT(x24, x2) # load rs2: x2 = 0xa58a7ec7f67215f8
+  sw x10, 4(x8) # initialize the target lane
+  mv x29, x10 # load rd compare value
+  addi x8, x8, 4 # adjust for alignment
 Zacas_amocas_w_cg_cp_align_word_b4:
-  amocas.w x19, x6, (x26) # perform operation
-  # Check if x19 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x19, Zacas_amocas_w_cg_cp_align_word_b4, Zacas_amocas_w_cg_cp_align_word_b4_str)
-  lw x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x26, Zacas_amocas_w_cg_cp_align_word_b4, Zacas_amocas_w_cg_cp_align_word_b4_str)
+  amocas.w x29, x2, (x8) # perform operation
+  # Check if x29 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x29, Zacas_amocas_w_cg_cp_align_word_b4, Zacas_amocas_w_cg_cp_align_word_b4_str)
+  LA(x8, scratch) # check all eight bytes, including neighboring lanes
+  LREG x10, 0(x8) # load store target for checking
+  # Check if x10 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x10, Zacas_amocas_w_cg_cp_align_word_b4, Zacas_amocas_w_cg_cp_align_word_b4_str)
 
 
 /////////////////////////////////
@@ -4481,10 +4489,12 @@ RVTEST_DATA_BEGIN
 .dword 0xa0229e987dff3585
 .dword 0xa0229e987dff3585
 .dword 0xcf3b12abc00a69fb
-.dword 0xfa3990c8fbe6bdf1
-.dword 0x5c13b3d143d77bc1
-.dword 0x767215f809f32b27
-.dword 0x711170158a09619f
+.dword 0xd2691ea74db836e5
+.dword 0x058f936031b7af81
+.dword 0x058f936031b7af80
+.dword 0xd2691ea74db836e5
+.dword 0xa58a7ec7f67215f9
+.dword 0xa58a7ec7f67215f8
 .dword 0x29156d208bb185da
 .dword 0x29156d208bb185da
 .dword 0x8646c310e09a8531

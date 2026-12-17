@@ -7561,9 +7561,7 @@ F_fmsub_s_cg_cr_fs1_fs3_edges_frm4_fs1val_0x813d9ab0_fs3val_0x813d9ab0_frm_rup:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f14) # load fs2: f14 = 0x138496de
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f13) # load fs3: f13 = 0xd8002cd3
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fs1_raw_memory_d0:
   flw f5, -331(x15) # perform load (0xb0618b72)
   fmsub.s f22, f5, f14, f13 # perform operation
@@ -7580,7 +7578,6 @@ F_fmsub_s_cg_cp_hazard_fs1_raw_memory_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f3) # load fs2: f3 = 0xae2a4e99
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f25) # load fs3: f25 = 0x884179ca
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 F_fmsub_s_cg_cp_hazard_fs1_raw_memory_d3:
   flw f10, -1379(x14) # perform load (0x4cc1ad61)
   addi x19, x0, 1 # delay: independent of both instructions
@@ -7601,10 +7598,7 @@ F_fmsub_s_cg_cp_hazard_fs1_raw_memory_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f6) # load fs2: f6 = 0x617d5792
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f16) # load fs3: f16 = 0xdf4490f1
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fs1_raw_float_d0:
   fli.s f20, 128.0 # perform operation
   fmsub.s f13, f20, f6, f16 # perform operation
@@ -7626,9 +7620,7 @@ F_fmsub_s_cg_cp_hazard_fs1_raw_float_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f22) # load fs2: f22 = 0xf842c106
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f29) # load fs3: f29 = 0x5400cfd3
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fs1_raw_float_d2:
   fli.s f21, 0.125 # perform operation
   addi x22, x0, 1 # delay: independent of both instructions
@@ -7651,10 +7643,7 @@ F_fmsub_s_cg_cp_hazard_fs1_raw_float_d2:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f22) # load fs2: f22 = 0xc7737f24
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f4) # load fs3: f4 = 0x15d6b6ba
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fs1_war_float_iut_first_d0:
   fmsub.s f11, f19, f22, f4 # perform operation
   fdiv.s f19, f5, f20 # perform operation
@@ -7671,8 +7660,6 @@ F_fmsub_s_cg_cp_hazard_fs1_war_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f26) # load fs2: f26 = 0x6ea6b17f
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f6) # load fs3: f6 = 0x7f91fdea
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 F_fmsub_s_cg_cp_hazard_fs1_war_float_iut_first_d3:
   fmsub.s f21, f9, f26, f6 # perform operation
   addi x28, x0, 1 # delay: independent of both instructions
@@ -7696,8 +7683,6 @@ F_fmsub_s_cg_cp_hazard_fs1_war_float_iut_first_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f20) # load fs2: f20 = 0x16261f3d
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f11) # load fs3: f11 = 0x48a25e6a
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 F_fmsub_s_cg_cp_hazard_fs2_raw_memory_d0:
   flw f20, 1643(x18) # perform load (0x69af4a3f)
   fmsub.s f26, f3, f20, f11 # perform operation
@@ -7714,7 +7699,6 @@ F_fmsub_s_cg_cp_hazard_fs2_raw_memory_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f20) # load fs2: f20 = 0x91137e2f
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f9) # load fs3: f9 = 0x2b901518
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 F_fmsub_s_cg_cp_hazard_fs2_raw_memory_d2:
   flw f20, 1388(x20) # perform load (0xb2b1f881)
   addi x27, x0, 1 # delay: independent of both instructions
@@ -7734,10 +7718,7 @@ F_fmsub_s_cg_cp_hazard_fs2_raw_memory_d2:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f21) # load fs2: f21 = 0x888be73c
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f13) # load fs3: f13 = 0xe8ea4e97
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fs2_raw_float_d0:
   fli.s f21, 16.0 # perform operation
   fmsub.s f23, f12, f21, f13 # perform operation
@@ -7759,10 +7740,7 @@ F_fmsub_s_cg_cp_hazard_fs2_raw_float_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f18) # load fs2: f18 = 0x0b9a882f
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f16) # load fs3: f16 = 0xc9689da3
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fs2_raw_float_d1:
   fli.s f18, 0.5 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions
@@ -7785,9 +7763,7 @@ F_fmsub_s_cg_cp_hazard_fs2_raw_float_d1:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f8) # load fs2: f8 = 0xf2b7ebf8
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f24) # load fs3: f24 = 0xa30296e6
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fs2_war_float_iut_first_d0:
   fmsub.s f6, f20, f8, f24 # perform operation
   fmadd.s f8, f17, f26, f19 # perform operation
@@ -7805,9 +7781,7 @@ F_fmsub_s_cg_cp_hazard_fs2_war_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f19) # load fs2: f19 = 0xce4ff346
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f11) # load fs3: f11 = 0x54cd7ed4
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fs2_war_float_iut_first_d3:
   fmsub.s f20, f25, f19, f11 # perform operation
   addi x10, x0, 1 # delay: independent of both instructions
@@ -7831,9 +7805,7 @@ F_fmsub_s_cg_cp_hazard_fs2_war_float_iut_first_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f20) # load fs2: f20 = 0x478c8c0e
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f3) # load fs3: f3 = 0xddd6c97a
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fs3_raw_memory_d0:
   flw f3, -686(x28) # perform load (0x41015066)
   fmsub.s f9, f5, f20, f3 # perform operation
@@ -7850,7 +7822,6 @@ F_fmsub_s_cg_cp_hazard_fs3_raw_memory_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f14) # load fs2: f14 = 0x3ccedb6a
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f5) # load fs3: f5 = 0x12716644
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 F_fmsub_s_cg_cp_hazard_fs3_raw_memory_d3:
   flw f5, 763(x31) # perform load (0xe36d06f4)
   addi x14, x0, 1 # delay: independent of both instructions
@@ -7871,9 +7842,7 @@ F_fmsub_s_cg_cp_hazard_fs3_raw_memory_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f8) # load fs2: f8 = 0x32f102f5
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f3) # load fs3: f3 = 0x91ee9c14
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fs3_raw_float_d0:
   fmadd.s f3, f21, f28, f13 # perform operation
   fmsub.s f31, f27, f8, f3 # perform operation
@@ -7891,8 +7860,6 @@ F_fmsub_s_cg_cp_hazard_fs3_raw_float_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f17) # load fs2: f17 = 0xeebd2a8e
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f28) # load fs3: f28 = 0xc9825052
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 F_fmsub_s_cg_cp_hazard_fs3_raw_float_d3:
   fmadd.s f28, f14, f29, f13 # perform operation
   addi x14, x0, 1 # delay: independent of both instructions
@@ -7911,9 +7878,7 @@ F_fmsub_s_cg_cp_hazard_fs3_raw_float_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f26) # load fs2: f26 = 0x64bb2df2
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f15) # load fs3: f15 = 0xa740af4a
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fs3_war_float_iut_first_d0:
   fmsub.s f9, f8, f26, f15 # perform operation
   fsqrt.s f15, f25 # perform operation
@@ -7929,7 +7894,6 @@ F_fmsub_s_cg_cp_hazard_fs3_war_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f16) # load fs2: f16 = 0xcf3a2eda
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f15) # load fs3: f15 = 0xd56c6a27
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 F_fmsub_s_cg_cp_hazard_fs3_war_float_iut_first_d2:
   fmsub.s f4, f13, f16, f15 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -7955,10 +7919,7 @@ F_fmsub_s_cg_cp_hazard_fs3_war_float_iut_first_d2:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f18) # load fs2: f18 = 0xc21ad6c3
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f27) # load fs3: f27 = 0xe4bc3a45
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fd_raw_memory_iut_first_d0:
   fmsub.s f9, f29, f18, f27 # perform operation
   fsw f9, 298(x22) # perform store
@@ -7982,9 +7943,7 @@ F_fmsub_s_cg_cp_hazard_fd_raw_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f21) # load fs2: f21 = 0x3194db30
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f5) # load fs3: f5 = 0xe3f29736
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fd_raw_memory_iut_first_d3:
   fmsub.s f28, f17, f21, f5 # perform operation
   addi x20, x0, 1 # delay: independent of both instructions
@@ -8008,9 +7967,7 @@ F_fmsub_s_cg_cp_hazard_fd_raw_memory_iut_first_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f11) # load fs2: f11 = 0x8860dda1
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f9) # load fs3: f9 = 0x3ac068b9
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fd_raw_float_iut_first_d0:
   fmsub.s f27, f22, f11, f9 # perform operation
   fsgnj.s f17, f27, f15 # perform operation
@@ -8027,9 +7984,7 @@ F_fmsub_s_cg_cp_hazard_fd_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f19) # load fs2: f19 = 0x0717a9a1
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f5) # load fs3: f5 = 0xee54bf25
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fd_raw_float_iut_first_d3:
   fmsub.s f3, f26, f19, f5 # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -8055,10 +8010,7 @@ F_fmsub_s_cg_cp_hazard_fd_raw_float_iut_first_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f14) # load fs2: f14 = 0xb4f2befd
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f21) # load fs3: f21 = 0x081c91b1
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fd_raw_nanbox_iut_first_d0:
   fmsub.s f11, f19, f14, f21 # perform operation
   fsd f11, -907(x18) # perform store
@@ -8089,7 +8041,6 @@ F_fmsub_s_cg_cp_hazard_fd_raw_nanbox_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f29) # load fs2: f29 = 0x12562610
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f14) # load fs3: f14 = 0x4f7b64b3
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 F_fmsub_s_cg_cp_hazard_fd_raw_nanbox_iut_first_d2:
   fmsub.s f26, f27, f29, f14 # perform operation
   addi x16, x0, 1 # delay: independent of both instructions
@@ -8116,7 +8067,6 @@ F_fmsub_s_cg_cp_hazard_fd_raw_nanbox_iut_first_d2:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f4) # load fs2: f4 = 0xb5cf0726
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f12) # load fs3: f12 = 0xb295d4ad
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 F_fmsub_s_cg_cp_hazard_fd_war_float_d0:
   fdiv.s f6, f22, f16 # perform operation
   fmsub.s f22, f20, f4, f12 # perform operation
@@ -8133,10 +8083,7 @@ F_fmsub_s_cg_cp_hazard_fd_war_float_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f12) # load fs2: f12 = 0x423bee54
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f17) # load fs3: f17 = 0xa972b936
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fd_war_float_d3:
   fdiv.s f31, f23, f18 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -8156,7 +8103,6 @@ F_fmsub_s_cg_cp_hazard_fd_war_float_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f4) # load fs2: f4 = 0x23f79249
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f23) # load fs3: f23 = 0x294cf8fd
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 F_fmsub_s_cg_cp_hazard_fd_waw_float_iut_first_d0:
   fmsub.s f30, f16, f4, f23 # perform operation
   fdiv.s f30, f25, f22 # perform operation
@@ -8173,8 +8119,6 @@ F_fmsub_s_cg_cp_hazard_fd_waw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f22) # load fs2: f22 = 0xba324d8b
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f10) # load fs3: f10 = 0x0073eb99
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 F_fmsub_s_cg_cp_hazard_fd_waw_float_iut_first_d1:
   fmsub.s f29, f15, f22, f10 # perform operation
   addi x29, x0, 1 # delay: independent of both instructions
@@ -8193,10 +8137,7 @@ F_fmsub_s_cg_cp_hazard_fd_waw_float_iut_first_d1:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f16) # load fs2: f16 = 0x9b8bd770
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f31) # load fs3: f31 = 0x9da0e96c
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fd_waw_float_d0:
   fmadd.s f24, f28, f26, f15 # perform operation
   fmsub.s f24, f20, f16, f31 # perform operation
@@ -8214,9 +8155,7 @@ F_fmsub_s_cg_cp_hazard_fd_waw_float_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f16) # load fs2: f16 = 0x471ea8b5
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f27) # load fs3: f27 = 0x7c736e02
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fd_waw_float_d3:
   fmadd.s f15, f26, f10, f31 # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -8238,7 +8177,6 @@ F_fmsub_s_cg_cp_hazard_fd_waw_float_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f3) # load fs2: f3 = 0xb891ae3a
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f19) # load fs3: f19 = 0xb4b0aa56
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 F_fmsub_s_cg_cp_hazard_fflags_raw_csr_d0:
   csrw fflags, x21
   fmsub.s f31, f10, f3, f19 # perform operation
@@ -8251,8 +8189,6 @@ F_fmsub_s_cg_cp_hazard_fflags_raw_csr_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f13) # load fs2: f13 = 0xbb409f55
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f21) # load fs3: f21 = 0xb46b8e15
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 F_fmsub_s_cg_cp_hazard_fflags_raw_csr_d3:
   csrw fflags, x7
   addi x24, x0, 1 # delay: independent of both instructions
@@ -8270,7 +8206,6 @@ F_fmsub_s_cg_cp_hazard_fflags_raw_csr_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f30) # load fs2: f30 = 0x72e55f36
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f20) # load fs3: f20 = 0xd8ae43e5
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 F_fmsub_s_cg_cp_hazard_fflags_raw_float_d0:
   fdiv.s f19, f28, f21 # perform operation
   fmsub.s f11, f15, f30, f20 # perform operation
@@ -8287,8 +8222,6 @@ F_fmsub_s_cg_cp_hazard_fflags_raw_float_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f13) # load fs2: f13 = 0xafd8f8f3
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f25) # load fs3: f25 = 0x46d37471
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 F_fmsub_s_cg_cp_hazard_fflags_raw_float_d2:
   fdiv.s f30, f22, f3 # perform operation
   addi x23, x0, 1 # delay: independent of both instructions
@@ -8305,8 +8238,6 @@ F_fmsub_s_cg_cp_hazard_fflags_raw_float_d2:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f24) # load fs2: f24 = 0x07833649
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f12) # load fs3: f12 = 0x9618c3e8
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 F_fmsub_s_cg_cp_hazard_fflags_war_csr_iut_first_d0:
   fmsub.s f5, f25, f24, f12 # perform operation
   csrw fflags, x14
@@ -8319,9 +8250,7 @@ F_fmsub_s_cg_cp_hazard_fflags_war_csr_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f29) # load fs2: f29 = 0x23b7834a
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f28) # load fs3: f28 = 0x666c35a7
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fflags_war_csr_iut_first_d2:
   fmsub.s f22, f18, f29, f28 # perform operation
   addi x26, x0, 1 # delay: independent of both instructions
@@ -8335,10 +8264,7 @@ F_fmsub_s_cg_cp_hazard_fflags_war_csr_iut_first_d2:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f10) # load fs2: f10 = 0x82b0022b
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f14) # load fs3: f14 = 0xc9c38fbd
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fflags_raw_csr_iut_first_d0:
   fmsub.s f3, f21, f10, f14 # perform operation
   csrr x24, fcsr # read fcsr
@@ -8352,8 +8278,6 @@ F_fmsub_s_cg_cp_hazard_fflags_raw_csr_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f22) # load fs2: f22 = 0x5a5e31f4
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f18) # load fs3: f18 = 0x3931fc1a
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 F_fmsub_s_cg_cp_hazard_fflags_raw_csr_iut_first_d2:
   fmsub.s f3, f13, f22, f18 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -8369,7 +8293,6 @@ F_fmsub_s_cg_cp_hazard_fflags_raw_csr_iut_first_d2:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f16) # load fs2: f16 = 0x4db928ba
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f22) # load fs3: f22 = 0xdfbed6a4
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 F_fmsub_s_cg_cp_hazard_fflags_war_csr_d0:
   csrr x10, fcsr # read fcsr
   fmsub.s f23, f29, f16, f22 # perform operation
@@ -8383,7 +8306,6 @@ F_fmsub_s_cg_cp_hazard_fflags_war_csr_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f3) # load fs2: f3 = 0x0fdbe698
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f27) # load fs3: f27 = 0x62b75769
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 F_fmsub_s_cg_cp_hazard_fflags_war_csr_d3:
   csrr x7, fcsr # read fcsr
   addi x27, x0, 1 # delay: independent of both instructions
@@ -8401,9 +8323,7 @@ F_fmsub_s_cg_cp_hazard_fflags_war_csr_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f25) # load fs2: f25 = 0xdfb461f8
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f10) # load fs3: f10 = 0xe61889d7
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fflags_waw_csr_iut_first_d0:
   fmsub.s f20, f31, f25, f10 # perform operation
   csrw fflags, x22
@@ -8416,10 +8336,7 @@ F_fmsub_s_cg_cp_hazard_fflags_waw_csr_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f28) # load fs2: f28 = 0xa508ff9e
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f5) # load fs3: f5 = 0x8a1d9231
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fflags_waw_csr_iut_first_d3:
   fmsub.s f30, f31, f28, f5 # perform operation
   addi x20, x0, 1 # delay: independent of both instructions
@@ -8435,10 +8352,7 @@ F_fmsub_s_cg_cp_hazard_fflags_waw_csr_iut_first_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f31) # load fs2: f31 = 0x95843d25
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f24) # load fs3: f24 = 0x53ff7ad3
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_fflags_waw_csr_d0:
   csrw fcsr, x11
   fmsub.s f6, f28, f31, f24 # perform operation
@@ -8451,8 +8365,6 @@ F_fmsub_s_cg_cp_hazard_fflags_waw_csr_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f9) # load fs2: f9 = 0x913ad344
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f23) # load fs3: f23 = 0x01d8f07f
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 F_fmsub_s_cg_cp_hazard_fflags_waw_csr_d3:
   csrw fcsr, x12
   addi x14, x0, 1 # delay: independent of both instructions
@@ -8473,9 +8385,7 @@ F_fmsub_s_cg_cp_hazard_fflags_waw_csr_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f14) # load fs3: f14 = 0xb6baab4b
   fsflagsi 0b00000 # clear all fflags
   fsrmi 3
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_frm_raw_csr_d0:
   csrw frm, x12
   fmsub.s f20, f15, f5, f14, dyn # perform operation
@@ -8490,8 +8400,6 @@ F_fmsub_s_cg_cp_hazard_frm_raw_csr_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f17) # load fs3: f17 = 0xb8f8d8ad
   fsflagsi 0b00000 # clear all fflags
   fsrmi 2
-  .p2align 4
-  nop # alignment
 F_fmsub_s_cg_cp_hazard_frm_raw_csr_d1:
   csrw frm, x28
   addi x16, x0, 1 # delay: independent of both instructions
@@ -8507,7 +8415,6 @@ F_fmsub_s_cg_cp_hazard_frm_raw_csr_d1:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f28) # load fs3: f28 = 0x3969bb50
   fsflagsi 0b00000 # clear all fflags
   fsrmi 3
-  .p2align 4
 F_fmsub_s_cg_cp_hazard_frm_war_csr_iut_first_d0:
   fmsub.s f5, f24, f23, f28, dyn # perform operation
   csrw frm, x29
@@ -8522,9 +8429,7 @@ F_fmsub_s_cg_cp_hazard_frm_war_csr_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f28) # load fs3: f28 = 0x1eaf8ce8
   fsflagsi 0b00000 # clear all fflags
   fsrmi 2
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fmsub_s_cg_cp_hazard_frm_war_csr_iut_first_d1:
   fmsub.s f4, f13, f20, f28, dyn # perform operation
   addi x30, x0, 1 # delay: independent of both instructions

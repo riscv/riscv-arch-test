@@ -6858,10 +6858,7 @@ Zkne_aes64esm_cg_cp_sbox_b255:
   RVTEST_TESTDATA_LOAD_INT(x12, x24) # load rs1: x24 = 0xffaa35c66b1bf82b
   RVTEST_TESTDATA_LOAD_INT(x12, x11) # load rs1: x11 = 0xf9f6f26dba367c29
   RVTEST_TESTDATA_LOAD_INT(x12, x10) # load rs2: x10 = 0x0041c5798e85951d
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_alu_d0:
   addi x11, x24, 1923 # perform operation
   aes64esm x6, x11, x10 # perform operation
@@ -6874,9 +6871,7 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x12, x22) # load rs1: x22 = 0x5a64f556f80e218e
   RVTEST_TESTDATA_LOAD_INT(x12, x4) # load rs1: x4 = 0xb000755dd3f9acba
   RVTEST_TESTDATA_LOAD_INT(x12, x29) # load rs2: x29 = 0xbbd118a156d104bc
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_alu_d2:
   addi x4, x22, -816 # perform operation
   addi x25, x0, 1 # delay: independent of both instructions
@@ -6892,8 +6887,6 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_alu_d2:
   RVTEST_TESTDATA_LOAD_INT(x12, x22) # load rs2: x22 = 0x07dc2eb715af120d
   RVTEST_TESTDATA_LOAD_INT(x12, x6) # load rs1: x6 = 0x44b756d71d62026f
   RVTEST_TESTDATA_LOAD_INT(x12, x4) # load rs2: x4 = 0x95a46f5b6e873c2c
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_complex_d0:
   sll x6, x16, x22 # perform operation
   aes64esm x23, x6, x4 # perform operation
@@ -6907,7 +6900,6 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x12, x17) # load rs2: x17 = 0x5aa83bd719fd6ebd
   RVTEST_TESTDATA_LOAD_INT(x12, x23) # load rs1: x23 = 0x9c8ae777e7bc56c3
   RVTEST_TESTDATA_LOAD_INT(x12, x10) # load rs2: x10 = 0x81279a02a3c9471b
-  .p2align 4
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_complex_d3:
   sll x23, x14, x17 # perform operation
   addi x21, x0, 1 # delay: independent of both instructions
@@ -6929,7 +6921,6 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_complex_d3:
   SREG x10, 0(x26) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x12, x3) # load rs1: x3 = 0xe3dc9d4ab073d3f1
   RVTEST_TESTDATA_LOAD_INT(x12, x30) # load rs2: x30 = 0xd5217b901432611b
-  .p2align 4
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_memory_d0:
   amoswap.w x3, x5, (x26) # perform operation
   aes64esm x11, x3, x30 # perform operation
@@ -6955,10 +6946,7 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_memory_d0:
   SREG x28, 0(x27) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x12, x4) # load rs1: x4 = 0x4f1b2067788b9d69
   RVTEST_TESTDATA_LOAD_INT(x12, x11) # load rs2: x11 = 0xf7ba5bfdfb7ba46a
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_memory_d2:
   amoswap.w x4, x26, (x27) # perform operation
   addi x10, x0, 1 # delay: independent of both instructions
@@ -6980,10 +6968,7 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_memory_d2:
   LI(x4, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x12, x9) # load rs1: x9 = 0xf35264d7d5328474
   RVTEST_TESTDATA_LOAD_INT(x12, x3) # load rs2: x3 = 0x677d49fd244feecf
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_control_d0:
   jal x9, 9f # perform jump
   LI(x4, -1) # should not execute (jump not taken)
@@ -7000,8 +6985,6 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_control_d0:
   LI(x10, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x12, x16) # load rs1: x16 = 0x42ba83188da70c4a
   RVTEST_TESTDATA_LOAD_INT(x12, x24) # load rs2: x24 = 0x98c3357418d03175
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_control_d1:
   jal x16, 9f # perform jump
   LI(x10, -1) # should not execute (jump not taken)
@@ -7022,7 +7005,6 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_control_d1:
   fsflagsi 4 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x12, x14) # load rs1: x14 = 0xc99967f87fff9b1c
   RVTEST_TESTDATA_LOAD_INT(x12, x16) # load rs2: x16 = 0x868c951a81d897dd
-  .p2align 4
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_csr_d0:
   csrr x14, fcsr # read fcsr
   aes64esm x23, x14, x16 # perform operation
@@ -7042,9 +7024,7 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_csr_d0:
   fsflagsi 8 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x12, x4) # load rs1: x4 = 0xd61ba19edf5612f9
   RVTEST_TESTDATA_LOAD_INT(x12, x30) # load rs2: x30 = 0xbdaa836454a3d50c
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_csr_d3:
   csrr x4, fcsr # read fcsr
   addi x13, x0, 1 # delay: independent of both instructions
@@ -7068,10 +7048,7 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_csr_d3:
   RVTEST_TESTDATA_LOAD_INT(x12, x5) # load rs2: x5 = 0x4abc844e2efc1799
   RVTEST_TESTDATA_LOAD_INT(x12, x25) # load rs1: x25 = 0x9ccf7155e3117a8c
   RVTEST_TESTDATA_LOAD_INT(x12, x31) # load rs2: x31 = 0x7ddec94fd936ba48
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_mult_d0:
   div x25, x28, x5 # perform operation
   aes64esm x13, x25, x31 # perform operation
@@ -7092,8 +7069,6 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x12, x27) # load rs2: x27 = 0xd28447c0ddbd84e9
   RVTEST_TESTDATA_LOAD_INT(x12, x4) # load rs1: x4 = 0x2d10ec1a75c5f246
   RVTEST_TESTDATA_LOAD_INT(x12, x22) # load rs2: x22 = 0x6789bb852d3c5559
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_mult_d1:
   div x4, x26, x27 # perform operation
   addi x28, x0, 1 # delay: independent of both instructions
@@ -7115,9 +7090,7 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_mult_d1:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x12, x6) # load rs1: x6 = 0x26a27be32e7349e7
   RVTEST_TESTDATA_LOAD_INT(x12, x19) # load rs2: x19 = 0x945e237e20518adf
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_float_d0:
   fcvt.w.s x6, f14 # perform operation
   aes64esm x22, x6, x19 # perform operation
@@ -7140,7 +7113,6 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_float_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x12, x16) # load rs1: x16 = 0xf0f38e4d55958c5e
   RVTEST_TESTDATA_LOAD_INT(x12, x9) # load rs2: x9 = 0x24ca4b13fbb0002b
-  .p2align 4
 Zkne_aes64esm_cg_cp_hazard_rs1_raw_float_d2:
   fcvt.w.s x16, f28 # perform operation
   addi x29, x0, 1 # delay: independent of both instructions
@@ -7165,8 +7137,6 @@ Zkne_aes64esm_cg_cp_hazard_rs1_raw_float_d2:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x12, x14) # load rs1: x14 = 0x0ccfa9a2af69f671
   RVTEST_TESTDATA_LOAD_INT(x12, x4) # load rs2: x4 = 0x5a506fbede7e4f56
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rs1_war_float_iut_first_d0:
   aes64esm x25, x14, x4 # perform operation
   fcvt.w.s x14, f19 # perform operation
@@ -7189,8 +7159,6 @@ Zkne_aes64esm_cg_cp_hazard_rs1_war_float_iut_first_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x12, x22) # load rs1: x22 = 0x7e3389c8dd655148
   RVTEST_TESTDATA_LOAD_INT(x12, x29) # load rs2: x29 = 0xdf3020a83c6675e4
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rs1_war_float_iut_first_d1:
   aes64esm x31, x22, x29 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions
@@ -7214,7 +7182,6 @@ Zkne_aes64esm_cg_cp_hazard_rs1_war_float_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x12, x9) # load rs1: x9 = 0x6703db10cf6a574b
   RVTEST_TESTDATA_LOAD_INT(x12, x13) # load rs1: x13 = 0x6c69685bb3405419
   RVTEST_TESTDATA_LOAD_INT(x12, x24) # load rs2: x24 = 0x11885df154a7c738
-  .p2align 4
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_alu_d0:
   addi x24, x9, -112 # perform operation
   aes64esm x23, x13, x24 # perform operation
@@ -7227,10 +7194,7 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x12, x11) # load rs1: x11 = 0x2812acb76fb720df
   RVTEST_TESTDATA_LOAD_INT(x12, x14) # load rs1: x14 = 0xb5cd388db1d070b8
   RVTEST_TESTDATA_LOAD_INT(x12, x4) # load rs2: x4 = 0x6fe810748f7b9e86
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_alu_d2:
   addi x4, x11, -975 # perform operation
   addi x27, x0, 1 # delay: independent of both instructions
@@ -7248,9 +7212,7 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_alu_d2:
   RVTEST_TESTDATA_LOAD_INT(x12, x23) # load rs1: x23 = 0xdfe874b56af718a5
   RVTEST_TESTDATA_LOAD_INT(x12, x19) # load rs1: x19 = 0xde998a94c93a3174
   RVTEST_TESTDATA_LOAD_INT(x12, x13) # load rs2: x13 = 0xb1ecb1e308f86da2
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_complex_d0:
   cpop x13, x23 # perform operation
   aes64esm x9, x19, x13 # perform operation
@@ -7270,8 +7232,6 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x12, x29) # load rs1: x29 = 0xb168d01749ee093d
   RVTEST_TESTDATA_LOAD_INT(x12, x30) # load rs1: x30 = 0x7eed5a5fa256dce1
   RVTEST_TESTDATA_LOAD_INT(x12, x4) # load rs2: x4 = 0x682ac4917d15bbba
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_complex_d2:
   cpop x4, x29 # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -7291,10 +7251,7 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_complex_d2:
   addi x12, x12, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x12, x20) # load rs1: x20 = 0x04fd10a997201437
   RVTEST_TESTDATA_LOAD_INT(x12, x24) # load rs2: x24 = 0xd5b85c87bd1a7f19
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_memory_d0:
   lw x24, 444(x6) # perform load (0xd3a2077105bb14d0)
   aes64esm x19, x20, x24 # perform operation
@@ -7308,10 +7265,7 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_memory_d0:
   addi x12, x12, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x12, x14) # load rs1: x14 = 0x080b3baf83f6e88b
   RVTEST_TESTDATA_LOAD_INT(x12, x24) # load rs2: x24 = 0x96f0bef9817228d8
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_memory_d1:
   lw x24, -278(x18) # perform load (0x40de304b02e41d00)
   addi x16, x0, 1 # delay: independent of both instructions
@@ -7325,8 +7279,6 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_memory_d1:
   LI(x17, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x12, x13) # load rs1: x13 = 0x9fc3c3ccfba7f8e0
   RVTEST_TESTDATA_LOAD_INT(x12, x6) # load rs2: x6 = 0xcd6e413baab91243
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_control_d0:
   jal x6, 9f # perform jump
   LI(x17, -1) # should not execute (jump not taken)
@@ -7343,9 +7295,7 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_control_d0:
   LI(x16, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x12, x13) # load rs1: x13 = 0x4664a9541ab4146c
   RVTEST_TESTDATA_LOAD_INT(x12, x5) # load rs2: x5 = 0xd9c7417cb3343691
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_control_d1:
   jal x5, 9f # perform jump
   LI(x16, -1) # should not execute (jump not taken)
@@ -7366,9 +7316,7 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_control_d1:
   fsflagsi 23 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x12, x29) # load rs1: x29 = 0xd3ae2a638c2c72b0
   RVTEST_TESTDATA_LOAD_INT(x12, x28) # load rs2: x28 = 0xbb6954c3f8eef989
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_csr_d0:
   csrr x28, fcsr # read fcsr
   aes64esm x14, x29, x28 # perform operation
@@ -7388,9 +7336,7 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_csr_d0:
   fsflagsi 4 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x12, x24) # load rs1: x24 = 0x1806c38bfdf58304
   RVTEST_TESTDATA_LOAD_INT(x12, x21) # load rs2: x21 = 0x505d08b91c1f9b4f
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_csr_d3:
   csrr x21, fcsr # read fcsr
   addi x23, x0, 1 # delay: independent of both instructions
@@ -7414,8 +7360,6 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_csr_d3:
   RVTEST_TESTDATA_LOAD_INT(x12, x6) # load rs2: x6 = 0xd996feae488131cc
   RVTEST_TESTDATA_LOAD_INT(x12, x23) # load rs1: x23 = 0x247f093b3a0981df
   RVTEST_TESTDATA_LOAD_INT(x12, x18) # load rs2: x18 = 0xf204cb0b9062c8f0
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_mult_d0:
   mul x18, x24, x6 # perform operation
   aes64esm x16, x23, x18 # perform operation
@@ -7436,7 +7380,6 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x12, x6) # load rs2: x6 = 0x26b724ffc8e7c706
   RVTEST_TESTDATA_LOAD_INT(x12, x28) # load rs1: x28 = 0xae44400b56ef6a3c
   RVTEST_TESTDATA_LOAD_INT(x12, x20) # load rs2: x20 = 0x71a18a78d11007eb
-  .p2align 4
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_mult_d3:
   mul x20, x29, x6 # perform operation
   addi x30, x0, 1 # delay: independent of both instructions
@@ -7461,8 +7404,6 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_mult_d3:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x12, x6) # load rs1: x6 = 0xb7645691ab3f3acf
   RVTEST_TESTDATA_LOAD_INT(x12, x21) # load rs2: x21 = 0x6c19c5232a7bbbe7
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_float_d0:
   feq.s x21, f6, f18 # perform operation
   aes64esm x13, x6, x21 # perform operation
@@ -7486,10 +7427,7 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_float_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x12, x19) # load rs1: x19 = 0x9b2da01428ae6aa1
   RVTEST_TESTDATA_LOAD_INT(x12, x25) # load rs2: x25 = 0xf6b541e4beb2ecb3
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_raw_float_d1:
   feq.s x25, f7, f15 # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -7513,10 +7451,7 @@ Zkne_aes64esm_cg_cp_hazard_rs2_raw_float_d1:
   RVTEST_TESTDATA_LOAD_INT(x12, x30) # load rs2: x30 = 0x08c0bd25b47146a9
   RVTEST_TESTDATA_LOAD_INT(x12, x22) # load rs1: x22 = 0x34f307819f48d114
   RVTEST_TESTDATA_LOAD_INT(x12, x15) # load rs2: x15 = 0x7a61cf39d008ab9f
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_war_mult_iut_first_d0:
   aes64esm x17, x22, x15 # perform operation
   div x15, x23, x30 # perform operation
@@ -7537,10 +7472,7 @@ Zkne_aes64esm_cg_cp_hazard_rs2_war_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x12, x21) # load rs2: x21 = 0x341c46d0c5289a89
   RVTEST_TESTDATA_LOAD_INT(x12, x6) # load rs1: x6 = 0xd630c90604ee9121
   RVTEST_TESTDATA_LOAD_INT(x12, x5) # load rs2: x5 = 0x421e64bfd7daec2d
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rs2_war_mult_iut_first_d3:
   aes64esm x9, x6, x5 # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -7565,9 +7497,7 @@ Zkne_aes64esm_cg_cp_hazard_rs2_war_mult_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x12, x9) # load rs2: x9 = 0xc7d180025b89fdd8
   RVTEST_TESTDATA_LOAD_INT(x12, x31) # load rs1: x31 = 0x04bb556340caa460
   RVTEST_TESTDATA_LOAD_INT(x12, x5) # load rs2: x5 = 0xb6018ae3a6de9579
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   aes64esm x9, x31, x5 # perform operation
   add x17, x6, x9 # perform operation
@@ -7581,7 +7511,6 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x12, x9) # load rs2: x9 = 0xbbe237378d8559bd
   RVTEST_TESTDATA_LOAD_INT(x12, x22) # load rs1: x22 = 0x2efbf1e95bfd1468
   RVTEST_TESTDATA_LOAD_INT(x12, x14) # load rs2: x14 = 0x56b87f2ca18effe6
-  .p2align 4
 Zkne_aes64esm_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   aes64esm x25, x22, x14 # perform operation
   addi x4, x0, 1 # delay: independent of both instructions
@@ -7599,8 +7528,6 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x12, x25) # load rs2: x25 = 0xa6e357a9d84dd17d
   RVTEST_TESTDATA_LOAD_INT(x12, x9) # load rs1: x9 = 0x882a8ae6bed3e7d2
   RVTEST_TESTDATA_LOAD_INT(x12, x26) # load rs2: x26 = 0xac114cde0e3f827a
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   aes64esm x25, x9, x26 # perform operation
   binv x19, x29, x25 # perform operation
@@ -7621,7 +7548,6 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x12, x17) # load rs2: x17 = 0x089a5ac790c379b3
   RVTEST_TESTDATA_LOAD_INT(x12, x10) # load rs1: x10 = 0x73ea3dcdb12a08ec
   RVTEST_TESTDATA_LOAD_INT(x12, x26) # load rs2: x26 = 0x857c77ae42bfa162
-  .p2align 4
 Zkne_aes64esm_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   aes64esm x17, x10, x26 # perform operation
   addi x29, x0, 1 # delay: independent of both instructions
@@ -7645,10 +7571,7 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   SREG x10, 0(x16) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x12, x11) # load rs1: x11 = 0x25dc9a461181f712
   RVTEST_TESTDATA_LOAD_INT(x12, x20) # load rs2: x20 = 0x1cee14f3fc12b02e
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   aes64esm x24, x11, x20 # perform operation
   amoswap.w x28, x24, (x16) # perform operation
@@ -7674,10 +7597,7 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   SREG x10, 0(x14) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x12, x6) # load rs1: x6 = 0xeb0530e6041ad7b9
   RVTEST_TESTDATA_LOAD_INT(x12, x5) # load rs2: x5 = 0x8b7b36d6118e419e
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rd_raw_memory_iut_first_d1:
   aes64esm x28, x6, x5 # perform operation
   addi x16, x0, 1 # delay: independent of both instructions
@@ -7701,9 +7621,7 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_memory_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x12, x19) # load rs1: x19 = 0x2da1657ca3292d1b
   RVTEST_TESTDATA_LOAD_INT(x12, x11) # load rs2: x11 = 0xfe94b822c7b9536a
   mv x24, x22 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rd_raw_control_iut_first_d0:
   aes64esm x22, x19, x11 # perform operation
   beq x24, x22, 9f # perform operation
@@ -7721,10 +7639,7 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_control_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x12, x16) # load rs1: x16 = 0x7c183235de262b51
   RVTEST_TESTDATA_LOAD_INT(x12, x30) # load rs2: x30 = 0x0de871599dc2281d
   mv x9, x15 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rd_raw_control_iut_first_d3:
   aes64esm x15, x16, x30 # perform operation
   addi x20, x0, 1 # delay: independent of both instructions
@@ -7744,9 +7659,7 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_control_iut_first_d3:
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x12, x17) # load rs1: x17 = 0x793f9b1ff7d53392
   RVTEST_TESTDATA_LOAD_INT(x12, x30) # load rs2: x30 = 0x9208c12352e9dc32
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   aes64esm x27, x17, x30 # perform operation
   csrw fflags, x27 # write fflags
@@ -7766,7 +7679,6 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x12, x17) # load rs1: x17 = 0xaff0e729e0e57902
   RVTEST_TESTDATA_LOAD_INT(x12, x30) # load rs2: x30 = 0x679e85aa479ab2ad
-  .p2align 4
 Zkne_aes64esm_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   aes64esm x21, x17, x30 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions
@@ -7789,8 +7701,6 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x12, x20) # load rs2: x20 = 0x23c1ed5322d2e053
   RVTEST_TESTDATA_LOAD_INT(x12, x25) # load rs1: x25 = 0x42fdb64b19137344
   RVTEST_TESTDATA_LOAD_INT(x12, x10) # load rs2: x10 = 0xccf9e139bc93ab33
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   aes64esm x20, x25, x10 # perform operation
   mul x17, x27, x20 # perform operation
@@ -7811,7 +7721,6 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x12, x31) # load rs2: x31 = 0x61ac8f08359931a6
   RVTEST_TESTDATA_LOAD_INT(x12, x15) # load rs1: x15 = 0x615a2e4bbbd38dcc
   RVTEST_TESTDATA_LOAD_INT(x12, x24) # load rs2: x24 = 0x3838d71adfbc76e1
-  .p2align 4
 Zkne_aes64esm_cg_cp_hazard_rd_raw_mult_iut_first_d2:
   aes64esm x21, x15, x24 # perform operation
   addi x6, x0, 1 # delay: independent of both instructions
@@ -7834,7 +7743,6 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_mult_iut_first_d2:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x12, x27) # load rs1: x27 = 0xdf95f096eebd0595
   RVTEST_TESTDATA_LOAD_INT(x12, x18) # load rs2: x18 = 0x45d7c1645204808f
-  .p2align 4
 Zkne_aes64esm_cg_cp_hazard_rd_raw_float_iut_first_d0:
   aes64esm x26, x27, x18 # perform operation
   fmv.w.x f23, x26 # perform operation
@@ -7855,7 +7763,6 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_float_iut_first_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x12, x16) # load rs1: x16 = 0x453adbdd34601636
   RVTEST_TESTDATA_LOAD_INT(x12, x29) # load rs2: x29 = 0x5dab50d41bca15c5
-  .p2align 4
 Zkne_aes64esm_cg_cp_hazard_rd_raw_float_iut_first_d1:
   aes64esm x21, x16, x29 # perform operation
   addi x23, x0, 1 # delay: independent of both instructions
@@ -7874,7 +7781,6 @@ Zkne_aes64esm_cg_cp_hazard_rd_raw_float_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x12, x16) # load rs2: x16 = 0x2562ab55dca1c90b
   RVTEST_TESTDATA_LOAD_INT(x12, x5) # load rs1: x5 = 0xe0d50670483ea0cf
   RVTEST_TESTDATA_LOAD_INT(x12, x29) # load rs2: x29 = 0xefc8795a5ba9b742
-  .p2align 4
 Zkne_aes64esm_cg_cp_hazard_rd_war_complex_d0:
   srl x24, x19, x16 # perform operation
   aes64esm x16, x5, x29 # perform operation
@@ -7888,9 +7794,7 @@ Zkne_aes64esm_cg_cp_hazard_rd_war_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x12, x18) # load rs2: x18 = 0x5e470bba439bf44b
   RVTEST_TESTDATA_LOAD_INT(x12, x10) # load rs1: x10 = 0xed8e00f18cf991f3
   RVTEST_TESTDATA_LOAD_INT(x12, x11) # load rs2: x11 = 0xa8880b54002a13af
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rd_war_complex_d2:
   srl x29, x20, x18 # perform operation
   addi x6, x0, 1 # delay: independent of both instructions
@@ -7910,8 +7814,6 @@ Zkne_aes64esm_cg_cp_hazard_rd_war_complex_d2:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x12, x23) # load rs1: x23 = 0x53ce037b37e786c1
   RVTEST_TESTDATA_LOAD_INT(x12, x22) # load rs2: x22 = 0xfb510d8591ce2e10
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rd_waw_float_iut_first_d0:
   aes64esm x18, x23, x22 # perform operation
   feq.s x18, f11, f6 # perform operation
@@ -7935,8 +7837,6 @@ Zkne_aes64esm_cg_cp_hazard_rd_waw_float_iut_first_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x12, x18) # load rs1: x18 = 0x21f83c5941ded360
   RVTEST_TESTDATA_LOAD_INT(x12, x5) # load rs2: x5 = 0x5341acdcdf0a75a4
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rd_waw_float_iut_first_d3:
   aes64esm x13, x18, x5 # perform operation
   addi x20, x0, 1 # delay: independent of both instructions
@@ -7959,10 +7859,7 @@ Zkne_aes64esm_cg_cp_hazard_rd_waw_float_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x12, x27) # load rs2: x27 = 0xf66904266f0b0ab5
   RVTEST_TESTDATA_LOAD_INT(x12, x10) # load rs1: x10 = 0xe50fbfec8e1db280
   RVTEST_TESTDATA_LOAD_INT(x12, x23) # load rs2: x23 = 0xe66b67073cad027a
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zkne_aes64esm_cg_cp_hazard_rd_waw_complex_d0:
   sll x9, x11, x27 # perform operation
   aes64esm x9, x10, x23 # perform operation
@@ -7976,8 +7873,6 @@ Zkne_aes64esm_cg_cp_hazard_rd_waw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x12, x10) # load rs2: x10 = 0xcbe4e51a67a70a33
   RVTEST_TESTDATA_LOAD_INT(x12, x20) # load rs1: x20 = 0xc02cec3f72da7e5b
   RVTEST_TESTDATA_LOAD_INT(x12, x26) # load rs2: x26 = 0xc64db7c414072754
-  .p2align 4
-  nop # alignment
 Zkne_aes64esm_cg_cp_hazard_rd_waw_complex_d2:
   sll x4, x18, x10 # perform operation
   addi x23, x0, 1 # delay: independent of both instructions

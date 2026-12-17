@@ -498,9 +498,7 @@ ZfaD_fli_d_cg_cp_fd_b31:
   SREG x31, 4(x8) # fill store target with canary
   addi x8, x8, 670 # adjust base address for offset
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 ZfaD_fli_d_cg_cp_hazard_fd_raw_memory_iut_first_d0:
   fli.d f20, 1.0 # perform operation
   fsd f20, -670(x8) # perform store
@@ -525,7 +523,6 @@ ZfaD_fli_d_cg_cp_hazard_fd_raw_memory_iut_first_d0:
   SREG x11, 4(x25) # fill store target with canary
   addi x25, x25, -225 # adjust base address for offset
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 ZfaD_fli_d_cg_cp_hazard_fd_raw_memory_iut_first_d3:
   fli.d f15, 0x1p15 # perform operation
   addi x8, x0, 1 # delay: independent of both instructions
@@ -548,7 +545,6 @@ ZfaD_fli_d_cg_cp_hazard_fd_raw_memory_iut_first_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x3, f16) # load fs1: f16 = 0x03321825be7d03f2
   fsflagsi 0b00000 # clear all fflags
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 ZfaD_fli_d_cg_cp_hazard_fd_raw_float_iut_first_d0:
   fli.d f16, 3.0 # perform operation
   fsqrt.d f12, f16 # perform operation
@@ -561,8 +557,6 @@ ZfaD_fli_d_cg_cp_hazard_fd_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x3, f28) # load fs1: f28 = 0x541422c2b1e270c7
   fsflagsi 0b00000 # clear all fflags
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 ZfaD_fli_d_cg_cp_hazard_fd_raw_float_iut_first_d3:
   fli.d f28, 0.4375 # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -579,10 +573,7 @@ ZfaD_fli_d_cg_cp_hazard_fd_raw_float_iut_first_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x3, f11) # load fs2: f11 = 0xd6fa591306b49e82
   fsflagsi 0b00000 # clear all fflags
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 ZfaD_fli_d_cg_cp_hazard_fd_war_float_d0:
   fdiv.d f16, f21, f11 # perform operation
   fli.d f11, inf # perform operation
@@ -596,8 +587,6 @@ ZfaD_fli_d_cg_cp_hazard_fd_war_float_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x3, f9) # load fs2: f9 = 0x22287b66d1886cd6
   fsflagsi 0b00000 # clear all fflags
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 ZfaD_fli_d_cg_cp_hazard_fd_war_float_d3:
   fdiv.d f26, f14, f9 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -614,9 +603,7 @@ ZfaD_fli_d_cg_cp_hazard_fd_war_float_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x3, f29) # load fs2: f29 = 0xb6c6ddc3e3a4708a
   fsflagsi 0b00000 # clear all fflags
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 ZfaD_fli_d_cg_cp_hazard_fd_waw_float_iut_first_d0:
   fli.d f21, 0.75 # perform operation
   fdiv.d f21, f26, f29 # perform operation
@@ -630,10 +617,7 @@ ZfaD_fli_d_cg_cp_hazard_fd_waw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x3, f31) # load fs2: f31 = 0xfbbf1a5c17e29096
   fsflagsi 0b00000 # clear all fflags
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 ZfaD_fli_d_cg_cp_hazard_fd_waw_float_iut_first_d1:
   fli.d f17, 0.75 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -646,8 +630,6 @@ ZfaD_fli_d_cg_cp_hazard_fd_waw_float_iut_first_d1:
 # Testcase cp_hazard_fd WAW: partner first; partner fli.d fd, IUT fli.d fd, delay 0
   fsflagsi 0b00000 # clear all fflags
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 ZfaD_fli_d_cg_cp_hazard_fd_waw_float_d0:
   fli.d f6, 8.0 # perform operation
   fli.d f6, 2.0 # perform operation
@@ -659,8 +641,6 @@ ZfaD_fli_d_cg_cp_hazard_fd_waw_float_d0:
 # Testcase cp_hazard_fd WAW: partner first; partner fli.d fd, IUT fli.d fd, delay 1
   fsflagsi 0b00000 # clear all fflags
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 ZfaD_fli_d_cg_cp_hazard_fd_waw_float_d1:
   fli.d f22, 0.375 # perform operation
   addi x29, x0, 1 # delay: independent of both instructions

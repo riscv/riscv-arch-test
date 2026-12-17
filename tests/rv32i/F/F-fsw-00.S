@@ -2289,8 +2289,6 @@ F_fsw_cg_cp_fs2_edges_b0x813d9ab0:
   addi x23, x23, 1482 # adjust base address for offset
   mv x25, x23 # producer copies the pointer
   xori x23, x23, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 F_fsw_cg_cp_hazard_rs1_raw_alu_d0:
   addi x23, x25, 0 # perform operation
   fsw f6, -1482(x23) # perform store
@@ -2317,7 +2315,6 @@ F_fsw_cg_cp_hazard_rs1_raw_alu_d0:
   addi x16, x16, 1673 # adjust base address for offset
   mv x20, x16 # producer copies the pointer
   xori x16, x16, 8 # stale pointer
-  .p2align 4
 F_fsw_cg_cp_hazard_rs1_raw_alu_d3:
   addi x16, x20, 0 # perform operation
   addi x8, x0, 1 # delay: independent of both instructions
@@ -2348,8 +2345,6 @@ F_fsw_cg_cp_hazard_rs1_raw_alu_d3:
   addi x14, x14, 1820 # adjust base address for offset
   mv x22, x14 # producer copies the pointer
   xori x14, x14, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 F_fsw_cg_cp_hazard_rs1_raw_complex_d0:
   sll x14, x22, x0 # perform operation
   fsw f27, -1820(x14) # perform store
@@ -2377,9 +2372,7 @@ F_fsw_cg_cp_hazard_rs1_raw_complex_d0:
   addi x22, x22, 521 # adjust base address for offset
   mv x12, x22 # producer copies the pointer
   xori x22, x22, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_rs1_raw_complex_d3:
   sll x22, x12, x0 # perform operation
   addi x16, x0, 1 # delay: independent of both instructions
@@ -2413,9 +2406,7 @@ F_fsw_cg_cp_hazard_rs1_raw_complex_d3:
   addi x26, x26, -914 # adjust base address for offset
   mv x19, x26 # producer copies the pointer
   xori x26, x26, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_rs1_raw_mult_d0:
   mul x26, x19, x28 # perform operation
   fsw f25, 914(x26) # perform store
@@ -2450,9 +2441,7 @@ F_fsw_cg_cp_hazard_rs1_raw_mult_d0:
   addi x29, x29, 1927 # adjust base address for offset
   mv x11, x29 # producer copies the pointer
   xori x29, x29, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_rs1_raw_mult_d1:
   mul x29, x11, x23 # perform operation
   addi x15, x0, 1 # delay: independent of both instructions
@@ -2485,10 +2474,7 @@ F_fsw_cg_cp_hazard_rs1_raw_mult_d1:
   addi x16, x16, 862 # adjust base address for offset
   SREG x16, 0(x29) # put the pointer in the load's data slot
   xori x16, x16, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_rs1_raw_memory_d0:
   lw x16, 0(x29) # perform load (0xdc6db6ab)
   fsw f18, -862(x16) # perform store
@@ -2516,8 +2502,6 @@ F_fsw_cg_cp_hazard_rs1_raw_memory_d0:
   addi x28, x28, -1774 # adjust base address for offset
   SREG x28, 0(x15) # put the pointer in the load's data slot
   xori x28, x28, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 F_fsw_cg_cp_hazard_rs1_raw_memory_d3:
   lw x28, 0(x15) # perform load (0xec2b5f95)
   addi x20, x0, 1 # delay: independent of both instructions
@@ -2548,9 +2532,7 @@ F_fsw_cg_cp_hazard_rs1_raw_memory_d3:
   addi x25, x25, -1238 # adjust base address for offset
   fmv.w.x f28, x25 # the producer's source holds the pointer
   xori x25, x25, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.w x25, f28 # perform operation
   fsw f3, 1238(x25) # perform store
@@ -2580,8 +2562,6 @@ F_fsw_cg_cp_hazard_rs1_raw_float_d0:
   addi x13, x13, -1839 # adjust base address for offset
   fmv.w.x f8, x13 # the producer's source holds the pointer
   xori x13, x13, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 F_fsw_cg_cp_hazard_rs1_raw_float_d1:
   fmv.x.w x13, f8 # perform operation
   addi x21, x0, 1 # delay: independent of both instructions
@@ -2614,9 +2594,7 @@ F_fsw_cg_cp_hazard_rs1_raw_float_d1:
   SREG x30, 0(x21) # fill store target with canary
   SREG x30, 4(x21) # fill store target with canary
   addi x21, x21, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
   fsw f10, 0(x21) # perform store
   lw x8, 0(x21) # perform load (0xf6058347)
@@ -2643,10 +2621,7 @@ F_fsw_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
   SREG x18, 0(x9) # fill store target with canary
   SREG x18, 4(x9) # fill store target with canary
   addi x9, x9, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_mem_store_raw_memory_iut_first_d2:
   fsw f13, 0(x9) # perform store
   addi x25, x0, 1 # delay: independent of both instructions
@@ -2676,9 +2651,7 @@ F_fsw_cg_cp_hazard_mem_store_raw_memory_iut_first_d2:
   SREG x12, 0(x16) # fill store target with canary
   SREG x12, 4(x16) # fill store target with canary
   addi x16, x16, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
   fsw f31, 0(x16) # perform store
   flw f24, 0(x16) # perform load (0x9ad9ca6d)
@@ -2706,8 +2679,6 @@ F_fsw_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
   SREG x23, 0(x31) # fill store target with canary
   SREG x23, 4(x31) # fill store target with canary
   addi x31, x31, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 F_fsw_cg_cp_hazard_mem_store_raw_float_iut_first_d1:
   fsw f20, 0(x31) # perform store
   addi x25, x0, 1 # delay: independent of both instructions
@@ -2736,10 +2707,7 @@ F_fsw_cg_cp_hazard_mem_store_raw_float_iut_first_d1:
   SREG x18, 0(x31) # fill store target with canary
   SREG x18, 4(x31) # fill store target with canary
   addi x31, x31, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_mem_store_war_float_d0:
   flw f5, 0(x31) # perform load (0xb94eec34)
   fsw f19, 0(x31) # perform store
@@ -2767,8 +2735,6 @@ F_fsw_cg_cp_hazard_mem_store_war_float_d0:
   SREG x18, 0(x17) # fill store target with canary
   SREG x18, 4(x17) # fill store target with canary
   addi x17, x17, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 F_fsw_cg_cp_hazard_mem_store_war_float_d2:
   flw f31, 0(x17) # perform load (0xfc53c785)
   addi x28, x0, 1 # delay: independent of both instructions
@@ -2802,10 +2768,7 @@ F_fsw_cg_cp_hazard_mem_store_war_float_d2:
   SREG x7, 0(x28) # fill store target with canary
   SREG x7, 4(x28) # fill store target with canary
   addi x28, x28, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_mem_store_waw_float_iut_first_d0:
   fsw f30, 0(x28) # perform store
   fsw f9, 0(x28) # perform store
@@ -2844,10 +2807,7 @@ F_fsw_cg_cp_hazard_mem_store_waw_float_iut_first_d0:
   SREG x3, 0(x12) # fill store target with canary
   SREG x3, 4(x12) # fill store target with canary
   addi x12, x12, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_mem_store_waw_float_iut_first_d1:
   fsw f10, 0(x12) # perform store
   addi x31, x0, 1 # delay: independent of both instructions
@@ -2886,7 +2846,6 @@ F_fsw_cg_cp_hazard_mem_store_waw_float_iut_first_d1:
   LA(x25, scratch) # load address of scratch into rs1
   addi x25, x25, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x25, 0(x25) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
 F_fsw_cg_cp_hazard_mem_store_waw_memory_d0:
   cbo.zero (x25) # perform operation
   fsw f8, 0(x25) # perform store
@@ -2922,7 +2881,6 @@ F_fsw_cg_cp_hazard_mem_store_waw_memory_d0:
   LA(x29, scratch) # load address of scratch into rs1
   addi x29, x29, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x29, 0(x29) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
 F_fsw_cg_cp_hazard_mem_store_waw_memory_d2:
   cbo.zero (x29) # perform operation
   addi x27, x0, 1 # delay: independent of both instructions
@@ -2961,10 +2919,7 @@ F_fsw_cg_cp_hazard_mem_store_waw_memory_d2:
   SREG x15, 0(x19) # fill store target with canary
   SREG x15, 4(x19) # fill store target with canary
   addi x19, x19, -203 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_fs2_raw_memory_d0:
   flw f17, -277(x13) # perform load (0x4713b118)
   fsw f17, 203(x19) # perform store
@@ -2991,8 +2946,6 @@ F_fsw_cg_cp_hazard_fs2_raw_memory_d0:
   SREG x23, 0(x24) # fill store target with canary
   SREG x23, 4(x24) # fill store target with canary
   addi x24, x24, 794 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 F_fsw_cg_cp_hazard_fs2_raw_memory_d1:
   flw f21, -1868(x18) # perform load (0xaa18dba6)
   addi x16, x0, 1 # delay: independent of both instructions
@@ -3020,9 +2973,7 @@ F_fsw_cg_cp_hazard_fs2_raw_memory_d1:
   SREG x13, 0(x11) # fill store target with canary
   SREG x13, 4(x11) # fill store target with canary
   addi x11, x11, 539 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_fs2_raw_float_d0:
   fdiv.s f16, f5, f26 # perform operation
   fsw f16, -539(x11) # perform store
@@ -3049,10 +3000,7 @@ F_fsw_cg_cp_hazard_fs2_raw_float_d0:
   SREG x16, 0(x21) # fill store target with canary
   SREG x16, 4(x21) # fill store target with canary
   addi x21, x21, -729 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_fs2_raw_float_d2:
   fdiv.s f23, f13, f24 # perform operation
   addi x13, x0, 1 # delay: independent of both instructions
@@ -3082,7 +3030,6 @@ F_fsw_cg_cp_hazard_fs2_raw_float_d2:
   SREG x7, 0(x26) # fill store target with canary
   SREG x7, 4(x26) # fill store target with canary
   addi x26, x26, 1426 # adjust base address for offset
-  .p2align 4
 F_fsw_cg_cp_hazard_fs2_war_float_iut_first_d0:
   fsw f27, -1426(x26) # perform store
   fmadd.s f27, f6, f9, f10 # perform operation
@@ -3110,10 +3057,7 @@ F_fsw_cg_cp_hazard_fs2_war_float_iut_first_d0:
   SREG x22, 0(x18) # fill store target with canary
   SREG x22, 4(x18) # fill store target with canary
   addi x18, x18, -1914 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 F_fsw_cg_cp_hazard_fs2_war_float_iut_first_d3:
   fsw f20, 1914(x18) # perform store
   addi x10, x0, 1 # delay: independent of both instructions

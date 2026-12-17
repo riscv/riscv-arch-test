@@ -299,10 +299,7 @@ jalrlsb_3: c.addi x6, 1 # reached only if rs1[1] was dropped
   LA(x12, 1f) # set up jump target
   mv x14, x12 # producer copies the pointer
   LA(x12, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jr_cg_cp_hazard_rs1_raw_alu_d0:
   addi x12, x14, 0 # perform operation
   c.jr x12 # perform operation
@@ -320,9 +317,7 @@ Zca_c_jr_cg_cp_hazard_rs1_raw_alu_d0:
   LA(x14, 1f) # set up jump target
   mv x9, x14 # producer copies the pointer
   LA(x14, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jr_cg_cp_hazard_rs1_raw_alu_d1:
   addi x14, x9, 0 # perform operation
   addi x8, x0, 1 # delay: independent of both instructions
@@ -342,10 +337,7 @@ Zca_c_jr_cg_cp_hazard_rs1_raw_alu_d1:
   LA(x9, 1f) # set up jump target
   mv x12, x9 # producer copies the pointer
   LA(x9, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jr_cg_cp_hazard_rs1_raw_complex_d0:
   sll x9, x12, x0 # perform operation
   c.jr x9 # perform operation
@@ -364,9 +356,7 @@ Zca_c_jr_cg_cp_hazard_rs1_raw_complex_d0:
   LA(x13, 1f) # set up jump target
   mv x15, x13 # producer copies the pointer
   LA(x13, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jr_cg_cp_hazard_rs1_raw_complex_d3:
   sll x13, x15, x0 # perform operation
   addi x12, x0, 1 # delay: independent of both instructions
@@ -391,9 +381,7 @@ Zca_c_jr_cg_cp_hazard_rs1_raw_complex_d3:
   LA(x9, 1f) # set up jump target
   mv x7, x9 # producer copies the pointer
   LA(x9, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jr_cg_cp_hazard_rs1_raw_mult_d0:
   mul x9, x7, x12 # perform operation
   c.jr x9 # perform operation
@@ -419,9 +407,7 @@ Zca_c_jr_cg_cp_hazard_rs1_raw_mult_d0:
   LA(x7, 1f) # set up jump target
   mv x13, x7 # producer copies the pointer
   LA(x7, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jr_cg_cp_hazard_rs1_raw_mult_d1:
   mul x7, x13, x11 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -445,10 +431,7 @@ Zca_c_jr_cg_cp_hazard_rs1_raw_mult_d1:
   LA(x12, 1f) # set up jump target
   SREG x12, 0(x8) # put the pointer in the load's data slot
   LA(x12, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jr_cg_cp_hazard_rs1_raw_memory_d0:
   ld x12, 0(x8) # perform load (0xa3d7922201fc66f2)
   c.jr x12 # perform operation
@@ -467,10 +450,7 @@ Zca_c_jr_cg_cp_hazard_rs1_raw_memory_d0:
   LA(x7, 1f) # set up jump target
   SREG x7, 0(x11) # put the pointer in the load's data slot
   LA(x7, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jr_cg_cp_hazard_rs1_raw_memory_d3:
   ld x7, 0(x11) # perform load (0x7841c1e82bb149b1)
   addi x15, x0, 1 # delay: independent of both instructions
@@ -495,10 +475,7 @@ Zca_c_jr_cg_cp_hazard_rs1_raw_memory_d3:
   LA(x8, 1f) # set up jump target
   fmv.d.x f9, x8 # the producer's source holds the pointer
   LA(x8, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jr_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.d x8, f9 # perform operation
   c.jr x8 # perform operation
@@ -526,8 +503,6 @@ Zca_c_jr_cg_cp_hazard_rs1_raw_float_d0:
   LA(x11, 1f) # set up jump target
   fmv.d.x f12, x11 # the producer's source holds the pointer
   LA(x11, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
 Zca_c_jr_cg_cp_hazard_rs1_raw_float_d3:
   fmv.x.d x11, f12 # perform operation
   addi x13, x0, 1 # delay: independent of both instructions
@@ -555,10 +530,7 @@ Zca_c_jr_cg_cp_hazard_rs1_raw_float_d3:
   LA(x1, 1f) # set up jump target
   SREG x1, 0(x8) # put the pointer in the load's data slot
   LA(x1, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jr_cg_cp_hazard_rs1_raw_memory_ra_d0:
   ld x1, 0(x8) # perform load (0xf893283fa2e54869)
   c.jr x1 # perform operation
@@ -577,8 +549,6 @@ Zca_c_jr_cg_cp_hazard_rs1_raw_memory_ra_d0:
   LA(x1, 1f) # set up jump target
   SREG x1, 0(x12) # put the pointer in the load's data slot
   LA(x1, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
 Zca_c_jr_cg_cp_hazard_rs1_raw_memory_ra_d1:
   ld x1, 0(x12) # perform load (0xeea25bd1812dcdb9)
   addi x11, x0, 1 # delay: independent of both instructions
@@ -599,9 +569,7 @@ Zca_c_jr_cg_cp_hazard_rs1_raw_memory_ra_d1:
   LI(x10, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x2, x13) # load value to check if jump is taken: x13 = 0xa2690dfaa19328bb
   LA(x9, 1f) # set up jump target
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jr_cg_cp_hazard_pc_raw_control_d0:
   jal x12, 9f # perform jump
   LI(x10, -1) # should not execute (jump not taken)
@@ -620,7 +588,6 @@ Zca_c_jr_cg_cp_hazard_pc_raw_control_d0:
   LI(x12, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x2, x8) # load value to check if jump is taken: x8 = 0x9422ab1bb97f86c9
   LA(x7, 1f) # set up jump target
-  .p2align 4
 Zca_c_jr_cg_cp_hazard_pc_raw_control_d1:
   jal x14, 9f # perform jump
   LI(x12, -1) # should not execute (jump not taken)

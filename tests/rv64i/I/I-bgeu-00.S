@@ -8128,9 +8128,7 @@ I_bgeu_cg_cp_imm_edges_branch_all:
   RVTEST_TESTDATA_LOAD_INT(x9, x16) # load rs1: x16 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs2: x10 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x20) # load branch taken value: x20 = 0xd3c553b47dbc82dd
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs1_raw_alu_d0:
   addi x16, x27, 1608 # perform operation
   bgeu x16, x10, 1f # perform operation
@@ -8146,9 +8144,7 @@ I_bgeu_cg_cp_hazard_rs1_raw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x23) # load rs1: x23 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x17) # load branch taken value: x17 = 0x9b576ff63ea465b7
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs1_raw_alu_d2:
   addi x23, x24, 929 # perform operation
   addi x14, x0, 1 # delay: independent of both instructions
@@ -8169,7 +8165,6 @@ I_bgeu_cg_cp_hazard_rs1_raw_alu_d2:
   RVTEST_TESTDATA_LOAD_INT(x9, x28) # load rs1: x28 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x31) # load rs2: x31 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x11) # load branch taken value: x11 = 0x1da6f5bf1c7bf6e5
-  .p2align 4
 I_bgeu_cg_cp_hazard_rs1_raw_complex_d0:
   cpop x28, x23 # perform operation
   bgeu x28, x31, 1f # perform operation
@@ -8192,8 +8187,6 @@ I_bgeu_cg_cp_hazard_rs1_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x27) # load rs2: x27 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x20) # load branch taken value: x20 = 0xa2b45a31b4c0a32c
-  .p2align 4
-  nop # alignment
 I_bgeu_cg_cp_hazard_rs1_raw_complex_d3:
   cpop x14, x10 # perform operation
   addi x25, x0, 1 # delay: independent of both instructions
@@ -8222,9 +8215,7 @@ I_bgeu_cg_cp_hazard_rs1_raw_complex_d3:
   RVTEST_TESTDATA_LOAD_INT(x9, x24) # load rs1: x24 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x27) # load rs2: x27 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x10) # load branch taken value: x10 = 0x6e8e6656c8eac722
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs1_raw_memory_d0:
   amoswap.w x24, x29, (x28) # perform operation
   bgeu x24, x27, 1f # perform operation
@@ -8253,9 +8244,7 @@ I_bgeu_cg_cp_hazard_rs1_raw_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x30) # load rs1: x30 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs2: x11 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x12) # load branch taken value: x12 = 0x9263d80355bfdc72
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs1_raw_memory_d2:
   amoswap.w x30, x6, (x23) # perform operation
   addi x13, x0, 1 # delay: independent of both instructions
@@ -8280,10 +8269,7 @@ I_bgeu_cg_cp_hazard_rs1_raw_memory_d2:
   RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs1: x25 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x24) # load rs2: x24 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x15) # load branch taken value: x15 = 0x9dfe8dca21020817
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs1_raw_control_d0:
   jal x25, 9f # perform jump
   LI(x11, -1) # should not execute (jump not taken)
@@ -8303,7 +8289,6 @@ I_bgeu_cg_cp_hazard_rs1_raw_control_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x21) # load rs1: x21 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x19) # load rs2: x19 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x28) # load branch taken value: x28 = 0x44763daf74100754
-  .p2align 4
 I_bgeu_cg_cp_hazard_rs1_raw_control_d2:
   jal x21, 9f # perform jump
   LI(x30, -1) # should not execute (jump not taken)
@@ -8328,7 +8313,6 @@ I_bgeu_cg_cp_hazard_rs1_raw_control_d2:
   RVTEST_TESTDATA_LOAD_INT(x9, x21) # load rs1: x21 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs2: x25 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x13) # load branch taken value: x13 = 0x9858ecea7d34ad91
-  .p2align 4
 I_bgeu_cg_cp_hazard_rs1_raw_csr_d0:
   csrr x21, fcsr # read fcsr
   bgeu x21, x25, 1f # perform operation
@@ -8351,9 +8335,7 @@ I_bgeu_cg_cp_hazard_rs1_raw_csr_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x16) # load rs1: x16 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x6) # load rs2: x6 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x28) # load branch taken value: x28 = 0x18de7a3f52252e99
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs1_raw_csr_d2:
   csrr x16, fcsr # read fcsr
   addi x10, x0, 1 # delay: independent of both instructions
@@ -8379,9 +8361,7 @@ I_bgeu_cg_cp_hazard_rs1_raw_csr_d2:
   RVTEST_TESTDATA_LOAD_INT(x9, x20) # load rs1: x20 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x21) # load rs2: x21 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x7) # load branch taken value: x7 = 0xddd01c3a2621a5ae
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs1_raw_mult_d0:
   div x20, x15, x13 # perform operation
   bgeu x20, x21, 1f # perform operation
@@ -8405,8 +8385,6 @@ I_bgeu_cg_cp_hazard_rs1_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x22) # load rs1: x22 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x27) # load rs2: x27 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x24) # load branch taken value: x24 = 0x33a7e06632718fdd
-  .p2align 4
-  nop # alignment
 I_bgeu_cg_cp_hazard_rs1_raw_mult_d1:
   div x22, x10, x18 # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -8431,10 +8409,7 @@ I_bgeu_cg_cp_hazard_rs1_raw_mult_d1:
   RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs1: x11 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x7) # load rs2: x7 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x26) # load branch taken value: x26 = 0xa2987596e8206eef
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs1_raw_float_d0:
   fcvt.w.s x11, f19 # perform operation
   bgeu x11, x7, 1f # perform operation
@@ -8460,8 +8435,6 @@ I_bgeu_cg_cp_hazard_rs1_raw_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x28) # load rs1: x28 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x8) # load branch taken value: x8 = 0x482803f6fa8a7e0d
-  .p2align 4
-  nop # alignment
 I_bgeu_cg_cp_hazard_rs1_raw_float_d1:
   fcvt.w.s x28, f3 # perform operation
   addi x25, x0, 1 # delay: independent of both instructions
@@ -8488,8 +8461,6 @@ I_bgeu_cg_cp_hazard_rs1_raw_float_d1:
   RVTEST_TESTDATA_LOAD_INT(x9, x22) # load rs1: x22 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x17) # load rs2: x17 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x14) # load branch taken value: x14 = 0x3d919fa32a4e3dd0
-  .p2align 4
-  nop # alignment
 I_bgeu_cg_cp_hazard_rs1_war_float_iut_first_d0:
   bgeu x22, x17, 1f # perform operation
   LI(x14, -1) # branch not taken, set temp_reg to 0
@@ -8515,8 +8486,6 @@ I_bgeu_cg_cp_hazard_rs1_war_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs1: x12 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x8) # load rs2: x8 = 0xffffffffffffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x15) # load branch taken value: x15 = 0x9a0db08903171190
-  .p2align 4
-  nop # alignment
 I_bgeu_cg_cp_hazard_rs1_war_float_iut_first_d2:
   bgeu x12, x8, 1f # perform operation
   LI(x15, -1) # branch not taken, set temp_reg to 0
@@ -8543,10 +8512,7 @@ I_bgeu_cg_cp_hazard_rs1_war_float_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x9, x8) # load rs1: x8 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x17) # load rs2: x17 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x13) # load branch taken value: x13 = 0x479730a6f9d88712
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs2_raw_alu_d0:
   auipc x17, 985651 # perform operation
   bgeu x8, x17, 1f # perform operation
@@ -8561,7 +8527,6 @@ I_bgeu_cg_cp_hazard_rs2_raw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x16) # load rs1: x16 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x31) # load branch taken value: x31 = 0x58b2e812090b923b
-  .p2align 4
 I_bgeu_cg_cp_hazard_rs2_raw_alu_d1:
   auipc x15, 785937 # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -8581,9 +8546,7 @@ I_bgeu_cg_cp_hazard_rs2_raw_alu_d1:
   RVTEST_TESTDATA_LOAD_INT(x9, x7) # load rs1: x7 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs2: x12 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x22) # load branch taken value: x22 = 0xb3dee82e96369572
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs2_raw_complex_d0:
   sha256sig0 x12, x23 # perform operation
   bgeu x7, x12, 1f # perform operation
@@ -8606,9 +8569,7 @@ I_bgeu_cg_cp_hazard_rs2_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs1: x11 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x31) # load rs2: x31 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x29) # load branch taken value: x29 = 0x0d6732ad47345b71
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs2_raw_complex_d3:
   sha256sig0 x31, x6 # perform operation
   addi x26, x0, 1 # delay: independent of both instructions
@@ -8632,9 +8593,7 @@ I_bgeu_cg_cp_hazard_rs2_raw_complex_d3:
   RVTEST_TESTDATA_LOAD_INT(x9, x27) # load rs1: x27 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x18) # load rs2: x18 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x26) # load branch taken value: x26 = 0xeaa5058671f14ac1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs2_raw_memory_d0:
   lw x18, 1406(x7) # perform load (0x41928649c14993bb)
   bgeu x27, x18, 1f # perform operation
@@ -8651,9 +8610,7 @@ I_bgeu_cg_cp_hazard_rs2_raw_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs1: x11 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x6) # load rs2: x6 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x29) # load branch taken value: x29 = 0x5d7a8cb3145d7d6f
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs2_raw_memory_d3:
   lw x6, 338(x23) # perform load (0x866e659a16cc24c3)
   addi x10, x0, 1 # delay: independent of both instructions
@@ -8672,8 +8629,6 @@ I_bgeu_cg_cp_hazard_rs2_raw_memory_d3:
   RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs2: x29 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x18) # load branch taken value: x18 = 0xd1d223a32402052f
-  .p2align 4
-  nop # alignment
 I_bgeu_cg_cp_hazard_rs2_raw_control_d0:
   jal x29, 9f # perform jump
   LI(x24, -1) # should not execute (jump not taken)
@@ -8693,10 +8648,7 @@ I_bgeu_cg_cp_hazard_rs2_raw_control_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x17) # load rs1: x17 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs2: x25 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x22) # load branch taken value: x22 = 0xe127a13863a3d7c4
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs2_raw_control_d2:
   jal x25, 9f # perform jump
   LI(x14, -1) # should not execute (jump not taken)
@@ -8721,7 +8673,6 @@ I_bgeu_cg_cp_hazard_rs2_raw_control_d2:
   RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs1: x11 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x23) # load rs2: x23 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x24) # load branch taken value: x24 = 0x76314b32de972bec
-  .p2align 4
 I_bgeu_cg_cp_hazard_rs2_raw_csr_d0:
   csrr x23, fcsr # read fcsr
   bgeu x11, x23, 1f # perform operation
@@ -8744,8 +8695,6 @@ I_bgeu_cg_cp_hazard_rs2_raw_csr_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs1: x25 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x19) # load rs2: x19 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x10) # load branch taken value: x10 = 0x91c395440f784aeb
-  .p2align 4
-  nop # alignment
 I_bgeu_cg_cp_hazard_rs2_raw_csr_d1:
   csrr x19, fcsr # read fcsr
   addi x28, x0, 1 # delay: independent of both instructions
@@ -8770,10 +8719,7 @@ I_bgeu_cg_cp_hazard_rs2_raw_csr_d1:
   RVTEST_TESTDATA_LOAD_INT(x9, x27) # load rs1: x27 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x26) # load rs2: x26 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x30) # load branch taken value: x30 = 0x41703ecca52c2f31
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs2_raw_mult_d0:
   div x26, x17, x14 # perform operation
   bgeu x27, x26, 1f # perform operation
@@ -8797,10 +8743,7 @@ I_bgeu_cg_cp_hazard_rs2_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x6) # load rs1: x6 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x27) # load rs2: x27 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x19) # load branch taken value: x19 = 0x0cb57532c52dceeb
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_bgeu_cg_cp_hazard_rs2_raw_mult_d1:
   div x27, x12, x31 # perform operation
   addi x29, x0, 1 # delay: independent of both instructions
@@ -8825,7 +8768,6 @@ I_bgeu_cg_cp_hazard_rs2_raw_mult_d1:
   RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs1: x13 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x22) # load rs2: x22 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x18) # load branch taken value: x18 = 0xff112099efe69318
-  .p2align 4
 I_bgeu_cg_cp_hazard_rs2_raw_float_d0:
   fcvt.w.s x22, f26 # perform operation
   bgeu x13, x22, 1f # perform operation
@@ -8851,7 +8793,6 @@ I_bgeu_cg_cp_hazard_rs2_raw_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x7) # load rs1: x7 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x29) # load branch taken value: x29 = 0xe8b003ed7888649f
-  .p2align 4
 I_bgeu_cg_cp_hazard_rs2_raw_float_d2:
   fcvt.w.s x15, f26 # perform operation
   addi x8, x0, 1 # delay: independent of both instructions
@@ -8878,7 +8819,6 @@ I_bgeu_cg_cp_hazard_rs2_raw_float_d2:
   RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs1: x15 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs2: x29 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x25) # load branch taken value: x25 = 0x171ef1c00b06087d
-  .p2align 4
 I_bgeu_cg_cp_hazard_rs2_war_complex_iut_first_d0:
   bgeu x15, x29, 1f # perform operation
   LI(x25, -1) # branch not taken, set temp_reg to 0
@@ -8901,7 +8841,6 @@ I_bgeu_cg_cp_hazard_rs2_war_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs1: x25 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x23) # load rs2: x23 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x9, x16) # load branch taken value: x16 = 0x2666aeff691824d7
-  .p2align 4
 I_bgeu_cg_cp_hazard_rs2_war_complex_iut_first_d1:
   bgeu x25, x23, 1f # perform operation
   LI(x16, -1) # branch not taken, set temp_reg to 0
@@ -8928,7 +8867,6 @@ I_bgeu_cg_cp_hazard_rs2_war_complex_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x9, x23) # load rs1: x23 = 0x0000000000000001
   RVTEST_TESTDATA_LOAD_INT(x9, x24) # load rs2: x24 = 0x0000000000000001
   RVTEST_TESTDATA_LOAD_INT(x9, x26) # load branch taken value: x26 = 0x68d79f99abbf7b7e
-  .p2align 4
 I_bgeu_cg_cp_hazard_pc_raw_control_d0:
   beq x19, x16, 9f # perform operation
   LI(x17, -1) # branch not taken, set temp_reg to 0
@@ -8949,8 +8887,6 @@ I_bgeu_cg_cp_hazard_pc_raw_control_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x17) # load rs1: x17 = 0x0000000000000001
   RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs2: x10 = 0x0000000000000001
   RVTEST_TESTDATA_LOAD_INT(x9, x14) # load branch taken value: x14 = 0x36a9856844b2917b
-  .p2align 4
-  nop # alignment
 I_bgeu_cg_cp_hazard_pc_raw_control_d1:
   beq x27, x29, 9f # perform operation
   LI(x19, -1) # branch not taken, set temp_reg to 0

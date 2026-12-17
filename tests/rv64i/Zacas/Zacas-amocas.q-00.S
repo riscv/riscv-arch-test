@@ -3905,9 +3905,7 @@ Zacas_amocas_q_cg_cp_custom_aqrl_aqrl:
   SREG x18, 8(x20)
   mv x15, x20 # producer copies the pointer
   xori x20, x20, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs1_raw_alu_d0:
   addi x20, x15, 0 # perform operation
   amocas.q x22, x28, (x20)
@@ -3938,7 +3936,6 @@ Zacas_amocas_q_cg_cp_hazard_rs1_raw_alu_d0:
   SREG x10, 8(x17)
   mv x15, x17 # producer copies the pointer
   xori x17, x17, 8 # stale pointer
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs1_raw_alu_d1:
   addi x17, x15, 0 # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -3971,7 +3968,6 @@ Zacas_amocas_q_cg_cp_hazard_rs1_raw_alu_d1:
   SREG x22, 8(x13)
   mv x18, x13 # producer copies the pointer
   xori x13, x13, 8 # stale pointer
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs1_raw_complex_d0:
   sll x13, x18, x0 # perform operation
   amocas.q x28, x26, (x13)
@@ -4003,10 +3999,7 @@ Zacas_amocas_q_cg_cp_hazard_rs1_raw_complex_d0:
   SREG x20, 8(x23)
   mv x25, x23 # producer copies the pointer
   xori x23, x23, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs1_raw_complex_d3:
   sll x23, x25, x0 # perform operation
   addi x10, x0, 1 # delay: independent of both instructions
@@ -4044,7 +4037,6 @@ Zacas_amocas_q_cg_cp_hazard_rs1_raw_complex_d3:
   SREG x7, 8(x6)
   mv x11, x6 # producer copies the pointer
   xori x6, x6, 8 # stale pointer
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs1_raw_mult_d0:
   div x6, x11, x28 # perform operation
   amocas.q x30, x8, (x6)
@@ -4083,8 +4075,6 @@ Zacas_amocas_q_cg_cp_hazard_rs1_raw_mult_d0:
   SREG x22, 8(x25)
   mv x6, x25 # producer copies the pointer
   xori x25, x25, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rs1_raw_mult_d1:
   div x25, x6, x3 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -4121,8 +4111,6 @@ Zacas_amocas_q_cg_cp_hazard_rs1_raw_mult_d1:
   SREG x7, 8(x31)
   SREG x31, 0(x6) # put the pointer in the load's data slot
   xori x31, x31, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rs1_raw_memory_d0:
   ld x31, 0(x6) # perform load (0x06a974c5bc5281ad)
   amocas.q x26, x18, (x31)
@@ -4154,9 +4142,7 @@ Zacas_amocas_q_cg_cp_hazard_rs1_raw_memory_d0:
   SREG x10, 8(x13)
   SREG x13, 0(x6) # put the pointer in the load's data slot
   xori x13, x13, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs1_raw_memory_d3:
   ld x13, 0(x6) # perform load (0x2394f44cb060a820)
   addi x24, x0, 1 # delay: independent of both instructions
@@ -4194,8 +4180,6 @@ Zacas_amocas_q_cg_cp_hazard_rs1_raw_memory_d3:
   SREG x28, 8(x6)
   fmv.d.x f23, x6 # the producer's source holds the pointer
   xori x6, x6, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.d x6, f23 # perform operation
   amocas.q x26, x14, (x6)
@@ -4236,10 +4220,7 @@ Zacas_amocas_q_cg_cp_hazard_rs1_raw_float_d0:
   SREG x10, 8(x6)
   fmv.d.x f31, x6 # the producer's source holds the pointer
   xori x6, x6, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs1_raw_float_d2:
   fmv.x.d x6, f31 # perform operation
   addi x8, x0, 1 # delay: independent of both instructions
@@ -4279,8 +4260,6 @@ Zacas_amocas_q_cg_cp_hazard_rs1_raw_float_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x31) # load rd compare value upper: x31 = 0xb5ad41cc3e365938
   RVTEST_TESTDATA_LOAD_INT(x16, x8) # load value in memory upper: x8 = 0xb5ad41cc3e365938
   SREG x8, 8(x15)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_alu_d0:
   auipc x26, 241720 # perform operation
   amocas.q x30, x26, (x15)
@@ -4308,7 +4287,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x25) # load rd compare value upper: x25 = 0x943c15931d3b4e45
   RVTEST_TESTDATA_LOAD_INT(x16, x28) # load value in memory upper: x28 = 0x943c15931d3b4e45
   SREG x28, 8(x8)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_alu_d2:
   auipc x22, 412680 # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -4340,9 +4318,7 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_alu_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x15) # load rd compare value upper: x15 = 0xb16f8b949571e482
   RVTEST_TESTDATA_LOAD_INT(x16, x25) # load value in memory upper: x25 = 0xb16f8b949571e482
   SREG x25, 8(x6)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_complex_d0:
   sll x18, x20, x10 # perform operation
   amocas.q x14, x18, (x6)
@@ -4372,9 +4348,7 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load rd compare value upper: x19 = 0x5cb303f58d4f6502
   RVTEST_TESTDATA_LOAD_INT(x16, x3) # load value in memory upper: x3 = 0x5cb303f58d4f6502
   SREG x3, 8(x10)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_complex_d1:
   sll x26, x29, x20 # perform operation
   addi x17, x0, 1 # delay: independent of both instructions
@@ -4410,10 +4384,7 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_complex_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x7) # load rd compare value upper: x7 = 0x00d86831bd552097
   RVTEST_TESTDATA_LOAD_INT(x16, x17) # load value in memory upper: x17 = 0x00d86831bd552097
   SREG x17, 8(x29)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_memory_d0:
   amoswap.w x10, x20, (x13) # perform operation
   amocas.q x6, x10, (x29)
@@ -4455,9 +4426,7 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load rd compare value upper: x13 = 0x4dcc8eabba9d056a
   RVTEST_TESTDATA_LOAD_INT(x16, x14) # load value in memory upper: x14 = 0x4dcc8eabba9d056a
   SREG x14, 8(x3)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_memory_d2:
   amoswap.w x8, x19, (x6) # perform operation
   addi x20, x0, 1 # delay: independent of both instructions
@@ -4495,10 +4464,7 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_memory_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x7) # load rd compare value upper: x7 = 0x612f03dc708250c2
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load value in memory upper: x13 = 0x612f03dc708250c2
   SREG x13, 8(x29)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_control_d0:
   jal x26, 9f # perform jump
   LI(x30, -1) # should not execute (jump not taken)
@@ -4531,8 +4497,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_control_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x23) # load rd compare value upper: x23 = 0xc27ec9fde0d62b7b
   RVTEST_TESTDATA_LOAD_INT(x16, x25) # load value in memory upper: x25 = 0xc27ec9fde0d62b7b
   SREG x25, 8(x31)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_control_d3:
   jal x18, 9f # perform jump
   LI(x9, -1) # should not execute (jump not taken)
@@ -4571,9 +4535,7 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_control_d3:
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load rd compare value upper: x11 = 0xf600a241d07d2166
   RVTEST_TESTDATA_LOAD_INT(x16, x30) # load value in memory upper: x30 = 0xf600a241d07d2166
   SREG x30, 8(x8)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_csr_d0:
   csrr x18, fcsr # read fcsr
   amocas.q x10, x18, (x8)
@@ -4609,7 +4571,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_csr_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rd compare value upper: x9 = 0x5a3d98c328f8ea08
   RVTEST_TESTDATA_LOAD_INT(x16, x23) # load value in memory upper: x23 = 0x5a3d98c328f8ea08
   SREG x23, 8(x22)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_csr_d1:
   csrr x18, fcsr # read fcsr
   addi x3, x0, 1 # delay: independent of both instructions
@@ -4647,7 +4608,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_csr_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load rd compare value upper: x19 = 0x058afce543f844e5
   RVTEST_TESTDATA_LOAD_INT(x16, x30) # load value in memory upper: x30 = 0x058afce543f844e5
   SREG x30, 8(x20)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_mult_d0:
   mul x10, x9, x14 # perform operation
   amocas.q x18, x10, (x20)
@@ -4684,8 +4644,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load rd compare value upper: x13 = 0xab89dbcb1438f8e3
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load value in memory upper: x11 = 0xab89dbcb1438f8e3
   SREG x11, 8(x9)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_mult_d2:
   mul x30, x19, x6 # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -4724,8 +4682,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_mult_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x23) # load rd compare value upper: x23 = 0x95db3c49b4dc81e0
   RVTEST_TESTDATA_LOAD_INT(x16, x8) # load value in memory upper: x8 = 0x95db3c49b4dc81e0
   SREG x8, 8(x30)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_float_d0:
   fcvt.w.s x28, f11 # perform operation
   amocas.q x22, x28, (x30)
@@ -4764,9 +4720,7 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rd compare value upper: x9 = 0xae7d605d3c58f6be
   RVTEST_TESTDATA_LOAD_INT(x16, x29) # load value in memory upper: x29 = 0xae7d605d3c58f6be
   SREG x29, 8(x25)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_float_d1:
   fcvt.w.s x14, f5 # perform operation
   addi x7, x0, 1 # delay: independent of both instructions
@@ -4808,7 +4762,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_float_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x27) # load rd compare value upper: x27 = 0x1ba8520f646e0b1e
   RVTEST_TESTDATA_LOAD_INT(x16, x7) # load value in memory upper: x7 = 0x1ba8520f646e0b1e
   SREG x7, 8(x25)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs2_war_memory_iut_first_d0:
   amocas.q x26, x28, (x25)
   amoswap.w x28, x12, (x31) # perform operation
@@ -4850,7 +4803,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_war_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rd compare value upper: x9 = 0x8071b36093557ac9
   RVTEST_TESTDATA_LOAD_INT(x16, x24) # load value in memory upper: x24 = 0x8071b36093557ac9
   SREG x24, 8(x20)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs2_war_memory_iut_first_d3:
   amocas.q x8, x10, (x20)
   addi x22, x0, 1 # delay: independent of both instructions
@@ -4888,9 +4840,7 @@ Zacas_amocas_q_cg_cp_hazard_rs2_war_memory_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load rd compare value upper: x11 = 0xe59627c09ac8a61e
   RVTEST_TESTDATA_LOAD_INT(x16, x31) # load value in memory upper: x31 = 0xe59627c09ac8a61e
   SREG x31, 8(x6)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_alu_hi_d0:
   auipc x27, 443188 # perform operation
   amocas.q x10, x26, (x6)
@@ -4918,7 +4868,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_alu_hi_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x27) # load rd compare value upper: x27 = 0xc6997dcba9930020
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load value in memory upper: x9 = 0xc6997dcba9930020
   SREG x9, 8(x23)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_alu_hi_d2:
   auipc x13, 576103 # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -4950,8 +4899,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_alu_hi_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load rd compare value upper: x19 = 0xbdca5e183451cb81
   RVTEST_TESTDATA_LOAD_INT(x16, x20) # load value in memory upper: x20 = 0xbdca5e183451cb81
   SREG x20, 8(x24)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_complex_hi_d0:
   sll x29, x13, x9 # perform operation
   amocas.q x18, x28, (x24)
@@ -4981,10 +4928,7 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_complex_hi_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load rd compare value upper: x11 = 0x1e615e4b002d1c9c
   RVTEST_TESTDATA_LOAD_INT(x16, x25) # load value in memory upper: x25 = 0x1e615e4b002d1c9c
   SREG x25, 8(x6)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_complex_hi_d1:
   sll x13, x30, x31 # perform operation
   addi x20, x0, 1 # delay: independent of both instructions
@@ -5020,8 +4964,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_complex_hi_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load rd compare value upper: x19 = 0x6162a6b5cc58eccb
   RVTEST_TESTDATA_LOAD_INT(x16, x14) # load value in memory upper: x14 = 0x6162a6b5cc58eccb
   SREG x14, 8(x10)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_memory_hi_d0:
   amoswap.w x13, x7, (x17) # perform operation
   amocas.q x18, x12, (x10)
@@ -5063,8 +5005,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_memory_hi_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x7) # load rd compare value upper: x7 = 0x12723594f3ae04e8
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load value in memory upper: x13 = 0x12723594f3ae04e8
   SREG x13, 8(x11)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_memory_hi_d1:
   amoswap.w x29, x26, (x15) # perform operation
   addi x22, x0, 1 # delay: independent of both instructions
@@ -5101,10 +5041,7 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_memory_hi_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rd compare value upper: x9 = 0xb237e72d36cf9464
   RVTEST_TESTDATA_LOAD_INT(x16, x18) # load value in memory upper: x18 = 0xb237e72d36cf9464
   SREG x18, 8(x7)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_control_hi_d0:
   jal x25, 9f # perform jump
   LI(x23, -1) # should not execute (jump not taken)
@@ -5137,7 +5074,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_control_hi_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load rd compare value upper: x13 = 0xdbedd7f5ad44c987
   RVTEST_TESTDATA_LOAD_INT(x16, x6) # load value in memory upper: x6 = 0xdbedd7f5ad44c987
   SREG x6, 8(x15)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_control_hi_d1:
   jal x27, 9f # perform jump
   LI(x31, -1) # should not execute (jump not taken)
@@ -5174,7 +5110,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_control_hi_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load rd compare value upper: x19 = 0xc58190956a536135
   RVTEST_TESTDATA_LOAD_INT(x16, x14) # load value in memory upper: x14 = 0xc58190956a536135
   SREG x14, 8(x13)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_csr_hi_d0:
   csrr x29, fcsr # read fcsr
   amocas.q x18, x28, (x13)
@@ -5210,9 +5145,7 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_csr_hi_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rd compare value upper: x9 = 0x6b9649d66cfb0050
   RVTEST_TESTDATA_LOAD_INT(x16, x23) # load value in memory upper: x23 = 0x6b9649d66cfb0050
   SREG x23, 8(x20)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_csr_hi_d1:
   csrr x25, fcsr # read fcsr
   addi x28, x0, 1 # delay: independent of both instructions
@@ -5250,8 +5183,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_csr_hi_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rd compare value upper: x9 = 0x38633b76598891a8
   RVTEST_TESTDATA_LOAD_INT(x16, x26) # load value in memory upper: x26 = 0x38633b76598891a8
   SREG x26, 8(x20)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_mult_hi_d0:
   mul x11, x31, x24 # perform operation
   amocas.q x8, x10, (x20)
@@ -5288,9 +5219,7 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_mult_hi_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x27) # load rd compare value upper: x27 = 0x92bab9725195b91f
   RVTEST_TESTDATA_LOAD_INT(x16, x15) # load value in memory upper: x15 = 0x92bab9725195b91f
   SREG x15, 8(x30)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_mult_hi_d2:
   mul x11, x9, x29 # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -5329,7 +5258,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_mult_hi_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x25) # load rd compare value upper: x25 = 0x06f3b7898d1cf130
   RVTEST_TESTDATA_LOAD_INT(x16, x6) # load value in memory upper: x6 = 0x06f3b7898d1cf130
   SREG x6, 8(x30)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_float_hi_d0:
   fcvt.w.s x15, f26 # perform operation
   amocas.q x24, x14, (x30)
@@ -5368,7 +5296,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_float_hi_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x27) # load rd compare value upper: x27 = 0x350f82cf0dc6b7c7
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load value in memory upper: x13 = 0x350f82cf0dc6b7c7
   SREG x13, 8(x10)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs2_raw_float_hi_d1:
   fcvt.w.s x31, f17 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions
@@ -5410,7 +5337,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_raw_float_hi_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load rd compare value upper: x11 = 0x4b0e973293ef5c54
   RVTEST_TESTDATA_LOAD_INT(x16, x17) # load value in memory upper: x17 = 0x4b0e973293ef5c54
   SREG x17, 8(x29)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs2_war_memory_hi_iut_first_d0:
   amocas.q x10, x30, (x29)
   amoswap.w x31, x7, (x26) # perform operation
@@ -5452,7 +5378,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_war_memory_hi_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load rd compare value upper: x13 = 0x71e3d93cd540dd71
   RVTEST_TESTDATA_LOAD_INT(x16, x28) # load value in memory upper: x28 = 0x71e3d93cd540dd71
   SREG x28, 8(x15)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rs2_war_memory_hi_iut_first_d3:
   amocas.q x12, x24, (x15)
   addi x14, x0, 1 # delay: independent of both instructions
@@ -5495,8 +5420,6 @@ Zacas_amocas_q_cg_cp_hazard_rs2_war_memory_hi_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load rd compare value upper: x13 = 0xe3eb29284b43f454
   RVTEST_TESTDATA_LOAD_INT(x16, x17) # load value in memory upper: x17 = 0xe3eb29284b43f455
   SREG x17, 8(x30)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   amocas.q x12, x28, (x30)
   addi x27, x12, 211 # perform operation
@@ -5525,7 +5448,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rd compare value upper: x9 = 0x034f9fa0b4939664
   RVTEST_TESTDATA_LOAD_INT(x16, x17) # load value in memory upper: x17 = 0x034f9fa0b4939665
   SREG x17, 8(x23)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   amocas.q x8, x10, (x23)
   addi x24, x0, 1 # delay: independent of both instructions
@@ -5559,7 +5481,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x31) # load rd compare value upper: x31 = 0x4856dd4f68fa39b2
   RVTEST_TESTDATA_LOAD_INT(x16, x24) # load value in memory upper: x24 = 0x4856dd4f68fa39b3
   SREG x24, 8(x12)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   amocas.q x30, x26, (x12)
   binv x14, x30, x9 # perform operation
@@ -5596,8 +5517,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load rd compare value upper: x11 = 0xc791201c69dc3113
   RVTEST_TESTDATA_LOAD_INT(x16, x23) # load value in memory upper: x23 = 0xc791201c69dc3112
   SREG x23, 8(x25)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_complex_iut_first_d3:
   amocas.q x10, x6, (x25)
   addi x9, x0, 1 # delay: independent of both instructions
@@ -5639,8 +5558,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_complex_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x16, x27) # load rd compare value upper: x27 = 0xe2848da6df9d97d9
   RVTEST_TESTDATA_LOAD_INT(x16, x14) # load value in memory upper: x14 = 0xe2848da6df9d97d8
   SREG x14, 8(x6)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   amocas.q x26, x30, (x6)
   amoswap.w x29, x26, (x25) # perform operation
@@ -5682,8 +5599,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x7) # load rd compare value upper: x7 = 0x04b0f72f6838f14b
   RVTEST_TESTDATA_LOAD_INT(x16, x15) # load value in memory upper: x15 = 0x04b0f72f6838f14a
   SREG x15, 8(x25)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_memory_iut_first_d2:
   amocas.q x6, x8, (x25)
   addi x22, x0, 1 # delay: independent of both instructions
@@ -5724,10 +5639,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_memory_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x24) # load value in memory upper: x24 = 0xe8f621312bb78ad4
   SREG x24, 8(x8)
   mv x20, x12 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_control_iut_first_d0:
   amocas.q x12, x10, (x8)
   beq x20, x12, 9f # perform operation
@@ -5761,8 +5673,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_control_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x30) # load value in memory upper: x30 = 0xf88475ba4bc557f2
   SREG x30, 8(x25)
   mv x24, x26 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_control_iut_first_d3:
   amocas.q x26, x6, (x25)
   addi x13, x0, 1 # delay: independent of both instructions
@@ -5798,9 +5708,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_control_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load rd compare value upper: x11 = 0x689e57e83359b054
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load value in memory upper: x13 = 0x689e57e83359b055
   SREG x13, 8(x25)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   amocas.q x10, x30, (x25)
   csrw fflags, x10 # write fflags
@@ -5836,10 +5744,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x29) # load rd compare value upper: x29 = 0x543d84c5dc9429ab
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load value in memory upper: x11 = 0x543d84c5dc9429aa
   SREG x11, 8(x13)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   amocas.q x28, x22, (x13)
   addi x26, x0, 1 # delay: independent of both instructions
@@ -5878,7 +5783,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rd compare value upper: x9 = 0x9c1017e22ea9026f
   RVTEST_TESTDATA_LOAD_INT(x16, x31) # load value in memory upper: x31 = 0x9c1017e22ea9026e
   SREG x31, 8(x13)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   amocas.q x8, x24, (x13)
   mul x29, x8, x23 # perform operation
@@ -5915,10 +5819,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x7) # load rd compare value upper: x7 = 0xef16e6d65ca8a237
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load value in memory upper: x9 = 0xef16e6d65ca8a236
   SREG x9, 8(x27)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_mult_iut_first_d3:
   amocas.q x6, x30, (x27)
   addi x10, x0, 1 # delay: independent of both instructions
@@ -5958,10 +5859,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_mult_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x16, x25) # load rd compare value upper: x25 = 0x774ba8b09dfc6399
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load value in memory upper: x13 = 0x774ba8b09dfc6398
   SREG x13, 8(x11)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_float_iut_first_d0:
   amocas.q x24, x18, (x11)
   fcvt.s.w f30, x24 # perform operation
@@ -5998,8 +5896,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x27) # load rd compare value upper: x27 = 0xe61de28e4d98bfd7
   RVTEST_TESTDATA_LOAD_INT(x16, x14) # load value in memory upper: x14 = 0xe61de28e4d98bfd6
   SREG x14, 8(x22)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_float_iut_first_d1:
   amocas.q x26, x18, (x22)
   addi x11, x0, 1 # delay: independent of both instructions
@@ -6033,9 +5929,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_float_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rd compare value upper: x9 = 0x5e2e3b030906c6bf
   RVTEST_TESTDATA_LOAD_INT(x16, x20) # load value in memory upper: x20 = 0x5e2e3b030906c6be
   SREG x20, 8(x13)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_war_alu_d0:
   addi x28, x8, 305 # perform operation
   amocas.q x8, x6, (x13)
@@ -6064,7 +5958,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_war_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load rd compare value upper: x11 = 0x08fdf4bc9f984af6
   RVTEST_TESTDATA_LOAD_INT(x16, x15) # load value in memory upper: x15 = 0x08fdf4bc9f984af7
   SREG x15, 8(x23)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rd_war_alu_d2:
   addi x19, x10, 210 # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -6096,8 +5989,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_war_alu_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x7) # load rd compare value upper: x7 = 0x036c9fec699fb9c0
   RVTEST_TESTDATA_LOAD_INT(x16, x23) # load value in memory upper: x23 = 0x036c9fec699fb9c1
   SREG x23, 8(x10)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rd_waw_complex_iut_first_d0:
   amocas.q x6, x18, (x10)
   sll x6, x13, x15 # perform operation
@@ -6127,7 +6018,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_waw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x15) # load rd compare value upper: x15 = 0x24731dc9b38ba906
   RVTEST_TESTDATA_LOAD_INT(x16, x30) # load value in memory upper: x30 = 0x24731dc9b38ba907
   SREG x30, 8(x31)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rd_waw_complex_iut_first_d1:
   amocas.q x14, x24, (x31)
   addi x13, x0, 1 # delay: independent of both instructions
@@ -6156,9 +6046,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_waw_complex_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x25) # load rd compare value upper: x25 = 0xff15153172c76975
   RVTEST_TESTDATA_LOAD_INT(x16, x28) # load value in memory upper: x28 = 0xff15153172c76974
   SREG x28, 8(x13)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_waw_alu_d0:
   auipc x24, 655777 # perform operation
   amocas.q x24, x26, (x13)
@@ -6186,8 +6074,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_waw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x31) # load rd compare value upper: x31 = 0x0c3edbc5da0e40a9
   RVTEST_TESTDATA_LOAD_INT(x16, x25) # load value in memory upper: x25 = 0x0c3edbc5da0e40a8
   SREG x25, 8(x19)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rd_waw_alu_d2:
   auipc x30, 545779 # perform operation
   addi x26, x0, 1 # delay: independent of both instructions
@@ -6218,7 +6104,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_waw_alu_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x31) # load rd compare value upper: x31 = 0x4fcfdd54de3e89be
   RVTEST_TESTDATA_LOAD_INT(x16, x12) # load value in memory upper: x12 = 0x4fcfdd54de3e89bf
   SREG x12, 8(x6)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rd_raw_alu_hi_iut_first_d0:
   amocas.q x30, x26, (x6)
   addi x15, x31, 1455 # perform operation
@@ -6247,10 +6132,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_alu_hi_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rd compare value upper: x9 = 0x2cd013fab4590a83
   RVTEST_TESTDATA_LOAD_INT(x16, x29) # load value in memory upper: x29 = 0x2cd013fab4590a82
   SREG x29, 8(x26)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_alu_hi_iut_first_d3:
   amocas.q x8, x10, (x26)
   addi x15, x0, 1 # delay: independent of both instructions
@@ -6286,10 +6168,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_alu_hi_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x16, x29) # load rd compare value upper: x29 = 0xdad2476c73199b10
   RVTEST_TESTDATA_LOAD_INT(x16, x6) # load value in memory upper: x6 = 0xdad2476c73199b11
   SREG x6, 8(x18)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_complex_hi_iut_first_d0:
   amocas.q x28, x26, (x18)
   binv x11, x10, x29 # perform operation
@@ -6326,7 +6205,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_complex_hi_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x25) # load rd compare value upper: x25 = 0x3fb4b3431dc6addc
   RVTEST_TESTDATA_LOAD_INT(x16, x18) # load value in memory upper: x18 = 0x3fb4b3431dc6addd
   SREG x18, 8(x31)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rd_raw_complex_hi_iut_first_d1:
   amocas.q x24, x12, (x31)
   addi x10, x0, 1 # delay: independent of both instructions
@@ -6366,7 +6244,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_complex_hi_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x31) # load rd compare value upper: x31 = 0xa758085109ddecf5
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load value in memory upper: x13 = 0xa758085109ddecf4
   SREG x13, 8(x7)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rd_raw_memory_hi_iut_first_d0:
   amocas.q x30, x18, (x7)
   amoswap.w x17, x31, (x3) # perform operation
@@ -6408,8 +6285,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_memory_hi_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x27) # load rd compare value upper: x27 = 0x336e85fe0a9d9feb
   RVTEST_TESTDATA_LOAD_INT(x16, x3) # load value in memory upper: x3 = 0x336e85fe0a9d9fea
   SREG x3, 8(x9)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_memory_hi_iut_first_d1:
   amocas.q x26, x6, (x9)
   addi x28, x0, 1 # delay: independent of both instructions
@@ -6449,7 +6324,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_memory_hi_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x3) # load value in memory upper: x3 = 0xce0ae3c8f70015dc
   SREG x3, 8(x28)
   mv x22, x19 # the branch's other source is the stale value
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rd_raw_control_hi_iut_first_d0:
   amocas.q x18, x10, (x28)
   beq x22, x19, 9f # perform operation
@@ -6483,7 +6357,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_control_hi_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load value in memory upper: x19 = 0xbaf5aca51498651d
   SREG x19, 8(x18)
   mv x27, x29 # the branch's other source is the stale value
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rd_raw_control_hi_iut_first_d2:
   amocas.q x28, x24, (x18)
   addi x20, x0, 1 # delay: independent of both instructions
@@ -6518,7 +6391,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_control_hi_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load rd compare value upper: x19 = 0x08c84917f7a168ce
   RVTEST_TESTDATA_LOAD_INT(x16, x23) # load value in memory upper: x23 = 0x08c84917f7a168cf
   SREG x23, 8(x24)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rd_raw_csr_hi_iut_first_d0:
   amocas.q x18, x30, (x24)
   csrw fflags, x19 # write fflags
@@ -6554,7 +6426,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_csr_hi_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load rd compare value upper: x19 = 0x26fe99d22ce789c0
   RVTEST_TESTDATA_LOAD_INT(x16, x12) # load value in memory upper: x12 = 0x26fe99d22ce789c1
   SREG x12, 8(x9)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rd_raw_csr_hi_iut_first_d1:
   amocas.q x18, x28, (x9)
   addi x30, x0, 1 # delay: independent of both instructions
@@ -6593,8 +6464,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_csr_hi_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load rd compare value upper: x11 = 0xd1adda70ca904245
   RVTEST_TESTDATA_LOAD_INT(x16, x23) # load value in memory upper: x23 = 0xd1adda70ca904244
   SREG x23, 8(x19)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_mult_hi_iut_first_d0:
   amocas.q x10, x8, (x19)
   mul x27, x11, x24 # perform operation
@@ -6631,10 +6500,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_mult_hi_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x15) # load rd compare value upper: x15 = 0x91ac67f8892a4433
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load value in memory upper: x19 = 0x91ac67f8892a4432
   SREG x19, 8(x17)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_mult_hi_iut_first_d2:
   amocas.q x14, x10, (x17)
   addi x23, x0, 1 # delay: independent of both instructions
@@ -6673,9 +6539,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_mult_hi_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load rd compare value upper: x11 = 0xd5e5b57e6c746a7c
   RVTEST_TESTDATA_LOAD_INT(x16, x3) # load value in memory upper: x3 = 0xd5e5b57e6c746a7d
   SREG x3, 8(x19)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_float_hi_iut_first_d0:
   amocas.q x10, x26, (x19)
   fcvt.s.w f18, x11 # perform operation
@@ -6712,9 +6576,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_float_hi_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x29) # load rd compare value upper: x29 = 0xa06ecdf54212b409
   RVTEST_TESTDATA_LOAD_INT(x16, x25) # load value in memory upper: x25 = 0xa06ecdf54212b408
   SREG x25, 8(x9)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_raw_float_hi_iut_first_d3:
   amocas.q x28, x18, (x9)
   addi x17, x0, 1 # delay: independent of both instructions
@@ -6750,10 +6612,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_raw_float_hi_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x16, x27) # load rd compare value upper: x27 = 0x2e5fcb1397e3ecff
   RVTEST_TESTDATA_LOAD_INT(x16, x22) # load value in memory upper: x22 = 0x2e5fcb1397e3ecfe
   SREG x22, 8(x25)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_war_alu_hi_d0:
   addi x29, x27, 469 # perform operation
   amocas.q x26, x8, (x25)
@@ -6782,7 +6641,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_war_alu_hi_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load rd compare value upper: x11 = 0x90c383b96f0fcf4b
   RVTEST_TESTDATA_LOAD_INT(x16, x28) # load value in memory upper: x28 = 0x90c383b96f0fcf4a
   SREG x28, 8(x29)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_rd_war_alu_hi_d1:
   addi x23, x11, -503 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -6813,10 +6671,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_war_alu_hi_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load rd compare value upper: x19 = 0x6b28da1497f20547
   RVTEST_TESTDATA_LOAD_INT(x16, x3) # load value in memory upper: x3 = 0x6b28da1497f20546
   SREG x3, 8(x27)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_waw_complex_hi_iut_first_d0:
   amocas.q x18, x28, (x27)
   sll x19, x22, x7 # perform operation
@@ -6846,9 +6701,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_waw_complex_hi_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x23) # load rd compare value upper: x23 = 0xb9fe119ee165aecb
   RVTEST_TESTDATA_LOAD_INT(x16, x15) # load value in memory upper: x15 = 0xb9fe119ee165aeca
   SREG x15, 8(x30)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_waw_complex_hi_iut_first_d1:
   amocas.q x22, x26, (x30)
   addi x28, x0, 1 # delay: independent of both instructions
@@ -6877,8 +6730,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_waw_complex_hi_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load rd compare value upper: x13 = 0x916ff55e455b88dd
   RVTEST_TESTDATA_LOAD_INT(x16, x10) # load value in memory upper: x10 = 0x916ff55e455b88dc
   SREG x10, 8(x25)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_rd_waw_alu_hi_d0:
   auipc x13, 850824 # perform operation
   amocas.q x12, x30, (x25)
@@ -6906,9 +6757,7 @@ Zacas_amocas_q_cg_cp_hazard_rd_waw_alu_hi_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x25) # load rd compare value upper: x25 = 0x73307dc17da539c8
   RVTEST_TESTDATA_LOAD_INT(x16, x10) # load value in memory upper: x10 = 0x73307dc17da539c9
   SREG x10, 8(x19)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_rd_waw_alu_hi_d1:
   auipc x25, 958193 # perform operation
   addi x3, x0, 1 # delay: independent of both instructions
@@ -6946,8 +6795,6 @@ Zacas_amocas_q_cg_cp_hazard_rd_waw_alu_hi_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load store canary: x11 = 0xd2691ea74db836e5
   SREG x11, 0(x29) # fill store target with canary
   addi x29, x29, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_memory_d0:
   sd x10, 0(x29) # perform store
   amocas.q x6, x8, (x29)
@@ -6983,9 +6830,7 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x17) # load store canary: x17 = 0xd2691ea74db836e5
   SREG x17, 0(x9) # fill store target with canary
   addi x9, x9, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_memory_d3:
   sd x12, 0(x9) # perform store
   addi x13, x0, 1 # delay: independent of both instructions
@@ -7028,10 +6873,7 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_memory_d3:
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load store canary: x19 = 0xd2691ea74db836e5
   SREG x19, 0(x24) # fill store target with canary
   addi x24, x24, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_float_d0:
   fsw f29, 0(x24) # perform store
   amocas.q x6, x26, (x24)
@@ -7077,10 +6919,7 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x20) # load store canary: x20 = 0xd2691ea74db836e5
   SREG x20, 0(x14) # fill store target with canary
   addi x14, x14, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_float_d2:
   fsw f5, 0(x14) # perform store
   addi x30, x0, 1 # delay: independent of both instructions
@@ -7125,9 +6964,7 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_float_d2:
   LA(x9, scratch) # load address of scratch into rs1
   addi x9, x9, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x9, 0(x9) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_mem_amo_war_memory_iut_first_d0:
   amocas.q x12, x22, (x9)
   cbo.zero (x9) # perform operation
@@ -7167,8 +7004,6 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_war_memory_iut_first_d0:
   LA(x20, scratch) # load address of scratch into rs1
   addi x20, x20, 16 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x20, 0(x20) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_mem_amo_war_memory_iut_first_d2:
   amocas.q x30, x12, (x20)
   addi x27, x0, 1 # delay: independent of both instructions
@@ -7216,8 +7051,6 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_war_memory_iut_first_d2:
   mv x11, x27 # the load's address is ready early
   divu x27, x27, x17 # the store's address arrives late
   divu x9, x9, x17 # and so does its data
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_memory_slow_d0:
   sd x9, 0(x27) # perform store
   amocas.q x12, x14, (x11)
@@ -7264,8 +7097,6 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_memory_slow_d0:
   mv x23, x12 # the load's address is ready early
   divu x12, x12, x19 # the store's address arrives late
   divu x9, x9, x19 # and so does its data
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_memory_slow_d2:
   sd x9, 0(x12) # perform store
   addi x15, x0, 1 # delay: independent of both instructions
@@ -7304,7 +7135,6 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_memory_slow_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load rd compare value upper: x19 = 0x7f7e655be793f66d
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load value in memory upper: x9 = 0x7f7e655be793f66d
   SREG x9, 8(x17)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0:
   amocas.q x18, x10, (x17)
   ld x12, 8(x17) # perform load (0x0329404cd058ce9b)
@@ -7335,8 +7165,6 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x29) # load rd compare value upper: x29 = 0x89912b7520790e35
   RVTEST_TESTDATA_LOAD_INT(x16, x7) # load value in memory upper: x7 = 0x89912b7520790e35
   SREG x7, 8(x18)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_memory_iut_first_d2:
   amocas.q x28, x22, (x18)
   addi x11, x0, 1 # delay: independent of both instructions
@@ -7373,9 +7201,7 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_memory_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x7) # load rd compare value upper: x7 = 0x2b18e3716ae2969c
   RVTEST_TESTDATA_LOAD_INT(x16, x31) # load value in memory upper: x31 = 0x2b18e3716ae2969c
   SREG x31, 8(x11)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_float_iut_first_d0:
   amocas.q x6, x26, (x11)
   flw f17, 8(x11) # perform load (0x75442682)
@@ -7414,7 +7240,6 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load rd compare value upper: x19 = 0x4e926150021249b0
   RVTEST_TESTDATA_LOAD_INT(x16, x23) # load value in memory upper: x23 = 0x4e926150021249b0
   SREG x23, 8(x12)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_float_iut_first_d2:
   amocas.q x18, x6, (x12)
   addi x28, x0, 1 # delay: independent of both instructions
@@ -7455,7 +7280,6 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_raw_float_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x19) # load rd compare value upper: x19 = 0x4350aa9f7b7b18e3
   RVTEST_TESTDATA_LOAD_INT(x16, x3) # load value in memory upper: x3 = 0x4350aa9f7b7b18e3
   SREG x3, 8(x6)
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_mem_amo_war_float_d0:
   flw f5, 8(x6) # perform load (0xb359ceaf)
   amocas.q x18, x26, (x6)
@@ -7494,8 +7318,6 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_war_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x23) # load rd compare value upper: x23 = 0xf503000fb4e6472a
   RVTEST_TESTDATA_LOAD_INT(x16, x17) # load value in memory upper: x17 = 0xf503000fb4e6472a
   SREG x17, 8(x27)
-  .p2align 4
-  nop # alignment
 Zacas_amocas_q_cg_cp_hazard_mem_amo_war_float_d1:
   flw f26, 8(x27) # perform load (0x18af3eb4)
   addi x19, x0, 1 # delay: independent of both instructions
@@ -7535,7 +7357,6 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_war_float_d1:
   LA(x14, scratch) # load address of scratch into rs1
   addi x14, x14, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x14, 0(x14) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0:
   amocas.q x26, x12, (x14)
   cbo.zero (x14) # perform operation
@@ -7575,7 +7396,6 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0:
   LA(x19, scratch) # load address of scratch into rs1
   addi x19, x19, 48 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x19, 0(x19) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
 Zacas_amocas_q_cg_cp_hazard_mem_amo_waw_memory_iut_first_d1:
   amocas.q x8, x28, (x19)
   addi x17, x0, 1 # delay: independent of both instructions
@@ -7615,10 +7435,7 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_waw_memory_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x10) # load store canary: x10 = 0xd2691ea74db836e5
   SREG x10, 0(x22) # fill store target with canary
   addi x22, x22, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_mem_amo_waw_memory_d0:
   sd x23, 0(x22) # perform store
   amocas.q x18, x14, (x22)
@@ -7654,9 +7471,7 @@ Zacas_amocas_q_cg_cp_hazard_mem_amo_waw_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x12) # load store canary: x12 = 0xd2691ea74db836e5
   SREG x12, 0(x26) # fill store target with canary
   addi x26, x26, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zacas_amocas_q_cg_cp_hazard_mem_amo_waw_memory_d3:
   sd x30, 0(x26) # perform store
   addi x15, x0, 1 # delay: independent of both instructions

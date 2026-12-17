@@ -270,8 +270,6 @@ D_fsw_cg_cp_fs2_badNB_D_S_b0xfffffeff7fbfffff:
   RVTEST_TESTDATA_LOAD_INT(x3, x12) # load store canary: x12 = 0xd2691ea74db836e5
   SREG x12, 0(x21) # fill store target with canary
   addi x21, x21, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 D_fsw_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
   fsw f21, 0(x21) # perform store
   ld x17, 0(x21) # perform load (0xc2ae52b0a211838c)
@@ -294,8 +292,6 @@ D_fsw_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x9) # load store canary: x9 = 0xd2691ea74db836e5
   SREG x9, 0(x15) # fill store target with canary
   addi x15, x15, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 D_fsw_cg_cp_hazard_mem_store_raw_memory_iut_first_d2:
   fsw f15, 0(x15) # perform store
   addi x25, x0, 1 # delay: independent of both instructions
@@ -324,9 +320,7 @@ D_fsw_cg_cp_hazard_mem_store_raw_memory_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x3, x21) # load store canary: x21 = 0xd2691ea74db836e5
   SREG x21, 0(x22) # fill store target with canary
   addi x22, x22, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
   fsw f26, 0(x22) # perform store
   flw f29, 0(x22) # perform load (0x0dcc81204f196b4d)
@@ -357,10 +351,7 @@ D_fsw_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x13) # load store canary: x13 = 0xd2691ea74db836e5
   SREG x13, 0(x31) # fill store target with canary
   addi x31, x31, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_raw_float_iut_first_d3:
   fsw f26, 0(x31) # perform store
   addi x20, x0, 1 # delay: independent of both instructions
@@ -394,10 +385,7 @@ D_fsw_cg_cp_hazard_mem_store_raw_float_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x3, x21) # load store canary: x21 = 0xd2691ea74db836e5
   SREG x21, 0(x17) # fill store target with canary
   addi x17, x17, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_war_float_d0:
   flw f8, 0(x17) # perform load (0xb663f85fc83015c8)
   fsw f13, 0(x17) # perform store
@@ -428,10 +416,7 @@ D_fsw_cg_cp_hazard_mem_store_war_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x12) # load store canary: x12 = 0xd2691ea74db836e5
   SREG x12, 0(x10) # fill store target with canary
   addi x10, x10, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_war_float_d3:
   flw f10, 0(x10) # perform load (0x9ff4f8e5ddb91086)
   addi x14, x0, 1 # delay: independent of both instructions
@@ -468,10 +453,7 @@ D_fsw_cg_cp_hazard_mem_store_war_float_d3:
   RVTEST_TESTDATA_LOAD_INT(x3, x24) # load store canary: x24 = 0xd2691ea74db836e5
   SREG x24, 0(x6) # fill store target with canary
   addi x6, x6, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_waw_float_iut_first_d0:
   fsw f9, 0(x6) # perform store
   fsw f30, 0(x6) # perform store
@@ -509,10 +491,7 @@ D_fsw_cg_cp_hazard_mem_store_waw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x22) # load store canary: x22 = 0xd2691ea74db836e5
   SREG x22, 0(x17) # fill store target with canary
   addi x17, x17, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_waw_float_iut_first_d3:
   fsw f28, 0(x17) # perform store
   addi x15, x0, 1 # delay: independent of both instructions
@@ -550,7 +529,6 @@ D_fsw_cg_cp_hazard_mem_store_waw_float_iut_first_d3:
   LA(x29, scratch) # load address of scratch into rs1
   addi x29, x29, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x29, 0(x29) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
 D_fsw_cg_cp_hazard_mem_store_waw_memory_d0:
   cbo.zero (x29) # perform operation
   fsw f3, 0(x29) # perform store
@@ -582,8 +560,6 @@ D_fsw_cg_cp_hazard_mem_store_waw_memory_d0:
   LA(x8, scratch) # load address of scratch into rs1
   addi x8, x8, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x8, 0(x8) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
-  nop # alignment
 D_fsw_cg_cp_hazard_mem_store_waw_memory_d3:
   cbo.zero (x8) # perform operation
   addi x11, x0, 1 # delay: independent of both instructions

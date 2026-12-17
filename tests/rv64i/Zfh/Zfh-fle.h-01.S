@@ -38,7 +38,6 @@ RVTEST_BEGIN
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f24) # load fs1: f24 = 0x7c01
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f31) # load fs2: f31 = 0xf08f
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 Zfh_fle_h_cg_cp_hazard_fflags_raw_float_d2:
   fdiv.h f26, f30, f27 # perform operation
   addi x17, x0, 1 # delay: independent of both instructions
@@ -59,10 +58,7 @@ Zfh_fle_h_cg_cp_hazard_fflags_raw_float_d2:
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f23) # load fs1: f23 = 0x7c01
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f29) # load fs2: f29 = 0x136c
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zfh_fle_h_cg_cp_hazard_fflags_war_csr_iut_first_d0:
   fle.h x6, f23, f29 # perform operation
   csrw fcsr, x25
@@ -83,9 +79,7 @@ Zfh_fle_h_cg_cp_hazard_fflags_war_csr_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f21) # load fs1: f21 = 0x7c01
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f15) # load fs2: f15 = 0x7c79
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zfh_fle_h_cg_cp_hazard_fflags_war_csr_iut_first_d3:
   fle.h x4, f21, f15 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -108,7 +102,6 @@ Zfh_fle_h_cg_cp_hazard_fflags_war_csr_iut_first_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f30) # load fs1: f30 = 0x7c01
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f6) # load fs2: f6 = 0xbf58
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 Zfh_fle_h_cg_cp_hazard_fflags_raw_csr_iut_first_d0:
   fle.h x29, f30, f6 # perform operation
   csrr x14, fflags # read fflags
@@ -130,9 +123,7 @@ Zfh_fle_h_cg_cp_hazard_fflags_raw_csr_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f29) # load fs1: f29 = 0x7c01
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f15) # load fs2: f15 = 0xf36b
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zfh_fle_h_cg_cp_hazard_fflags_raw_csr_iut_first_d1:
   fle.h x24, f29, f15 # perform operation
   addi x16, x0, 1 # delay: independent of both instructions
@@ -155,9 +146,7 @@ Zfh_fle_h_cg_cp_hazard_fflags_raw_csr_iut_first_d1:
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f31) # load fs1: f31 = 0x7c01
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f9) # load fs2: f9 = 0xe628
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zfh_fle_h_cg_cp_hazard_fflags_war_csr_d0:
   csrr x15, fcsr # read fcsr
   fle.h x31, f31, f9 # perform operation
@@ -179,7 +168,6 @@ Zfh_fle_h_cg_cp_hazard_fflags_war_csr_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f10) # load fs1: f10 = 0x7c01
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f19) # load fs2: f19 = 0xe126
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 Zfh_fle_h_cg_cp_hazard_fflags_war_csr_d1:
   csrr x5, fcsr # read fcsr
   addi x27, x0, 1 # delay: independent of both instructions
@@ -203,10 +191,7 @@ Zfh_fle_h_cg_cp_hazard_fflags_war_csr_d1:
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f31) # load fs1: f31 = 0x7c01
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f5) # load fs2: f5 = 0x0c66
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zfh_fle_h_cg_cp_hazard_fflags_waw_csr_iut_first_d0:
   fle.h x13, f31, f5 # perform operation
   csrw fflags, x9
@@ -227,8 +212,6 @@ Zfh_fle_h_cg_cp_hazard_fflags_waw_csr_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f19) # load fs1: f19 = 0x7c01
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f28) # load fs2: f28 = 0xfde2
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
 Zfh_fle_h_cg_cp_hazard_fflags_waw_csr_iut_first_d3:
   fle.h x31, f19, f28 # perform operation
   addi x13, x0, 1 # delay: independent of both instructions
@@ -252,9 +235,7 @@ Zfh_fle_h_cg_cp_hazard_fflags_waw_csr_iut_first_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f10) # load fs1: f10 = 0x7c01
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f11) # load fs2: f11 = 0xcb75
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zfh_fle_h_cg_cp_hazard_fflags_waw_csr_d0:
   csrw fcsr, x4
   fle.h x6, f10, f11 # perform operation
@@ -275,7 +256,6 @@ Zfh_fle_h_cg_cp_hazard_fflags_waw_csr_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f6) # load fs1: f6 = 0x7c01
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x10, f10) # load fs2: f10 = 0x8163
   fsflagsi 0b00000 # clear all fflags
-  .p2align 4
 Zfh_fle_h_cg_cp_hazard_fflags_waw_csr_d2:
   csrw fcsr, x19
   addi x12, x0, 1 # delay: independent of both instructions

@@ -1020,9 +1020,7 @@ E_sh_cg_cp_align_hword_b6:
   addi x9, x9, -1507 # adjust base address for offset
   mv x13, x9 # producer copies the pointer
   xori x9, x9, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs1_raw_alu_d0:
   addi x9, x13, 0 # perform operation
   sh x14, 1507(x9) # perform store
@@ -1042,9 +1040,7 @@ E_sh_cg_cp_hazard_rs1_raw_alu_d0:
   addi x10, x10, 909 # adjust base address for offset
   mv x8, x10 # producer copies the pointer
   xori x10, x10, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs1_raw_alu_d1:
   addi x10, x8, 0 # perform operation
   addi x15, x0, 1 # delay: independent of both instructions
@@ -1066,9 +1062,7 @@ E_sh_cg_cp_hazard_rs1_raw_alu_d1:
   addi x15, x15, 1213 # adjust base address for offset
   mv x8, x15 # producer copies the pointer
   xori x15, x15, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs1_raw_complex_d0:
   sll x15, x8, x0 # perform operation
   sh x14, -1213(x15) # perform store
@@ -1089,7 +1083,6 @@ E_sh_cg_cp_hazard_rs1_raw_complex_d0:
   addi x8, x8, -40 # adjust base address for offset
   mv x13, x8 # producer copies the pointer
   xori x8, x8, 8 # stale pointer
-  .p2align 4
 E_sh_cg_cp_hazard_rs1_raw_complex_d1:
   sll x8, x13, x0 # perform operation
   addi x3, x0, 1 # delay: independent of both instructions
@@ -1114,8 +1107,6 @@ E_sh_cg_cp_hazard_rs1_raw_complex_d1:
   addi x15, x15, -524 # adjust base address for offset
   mv x6, x15 # producer copies the pointer
   xori x15, x15, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 E_sh_cg_cp_hazard_rs1_raw_mult_d0:
   mul x15, x6, x13 # perform operation
   sh x3, 524(x15) # perform store
@@ -1143,9 +1134,7 @@ E_sh_cg_cp_hazard_rs1_raw_mult_d0:
   addi x13, x13, -1732 # adjust base address for offset
   mv x8, x13 # producer copies the pointer
   xori x13, x13, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs1_raw_mult_d3:
   mul x13, x8, x3 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -1173,10 +1162,7 @@ E_sh_cg_cp_hazard_rs1_raw_mult_d3:
   addi x12, x12, -444 # adjust base address for offset
   SREG x12, 0(x13) # put the pointer in the load's data slot
   xori x12, x12, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs1_raw_memory_d0:
   ld x12, 0(x13) # perform load (0x4f0f022fd5832dce)
   sh x7, 444(x12) # perform store
@@ -1197,7 +1183,6 @@ E_sh_cg_cp_hazard_rs1_raw_memory_d0:
   addi x6, x6, -1170 # adjust base address for offset
   SREG x6, 0(x14) # put the pointer in the load's data slot
   xori x6, x6, 8 # stale pointer
-  .p2align 4
 E_sh_cg_cp_hazard_rs1_raw_memory_d2:
   ld x6, 0(x14) # perform load (0x04de7f80fbbe12a5)
   addi x8, x0, 1 # delay: independent of both instructions
@@ -1223,10 +1208,7 @@ E_sh_cg_cp_hazard_rs1_raw_memory_d2:
   addi x15, x15, 1953 # adjust base address for offset
   fmv.d.x f9, x15 # the producer's source holds the pointer
   xori x15, x15, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.d x15, f9 # perform operation
   sh x13, -1953(x15) # perform store
@@ -1256,10 +1238,7 @@ E_sh_cg_cp_hazard_rs1_raw_float_d0:
   addi x13, x13, 1532 # adjust base address for offset
   fmv.d.x f3, x13 # the producer's source holds the pointer
   xori x13, x13, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs1_raw_float_d1:
   fmv.x.d x13, f3 # perform operation
   addi x14, x0, 1 # delay: independent of both instructions
@@ -1288,10 +1267,7 @@ E_sh_cg_cp_hazard_rs1_raw_float_d1:
   RVTEST_TESTDATA_LOAD_INT(x2, x9) # load store canary: x9 = 0xd2691ea74db836e5
   SREG x9, 0(x15) # fill store target with canary
   addi x15, x15, 405 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs2_raw_alu_d0:
   addi x7, x13, -1151 # perform operation
   sh x7, -405(x15) # perform store
@@ -1309,9 +1285,7 @@ E_sh_cg_cp_hazard_rs2_raw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x2, x10) # load store canary: x10 = 0xd2691ea74db836e5
   SREG x10, 0(x8) # fill store target with canary
   addi x8, x8, -659 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs2_raw_alu_d2:
   addi x13, x6, 456 # perform operation
   addi x14, x0, 1 # delay: independent of both instructions
@@ -1335,9 +1309,7 @@ E_sh_cg_cp_hazard_rs2_raw_alu_d2:
   RVTEST_TESTDATA_LOAD_INT(x2, x14) # load store canary: x14 = 0xd2691ea74db836e5
   SREG x14, 0(x8) # fill store target with canary
   addi x8, x8, -709 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs2_raw_complex_d0:
   clmul x10, x3, x15 # perform operation
   sh x10, 709(x8) # perform store
@@ -1363,8 +1335,6 @@ E_sh_cg_cp_hazard_rs2_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x2, x14) # load store canary: x14 = 0xd2691ea74db836e5
   SREG x14, 0(x7) # fill store target with canary
   addi x7, x7, -117 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 E_sh_cg_cp_hazard_rs2_raw_complex_d3:
   clmul x10, x13, x8 # perform operation
   addi x12, x0, 1 # delay: independent of both instructions
@@ -1390,10 +1360,7 @@ E_sh_cg_cp_hazard_rs2_raw_complex_d3:
   RVTEST_TESTDATA_LOAD_INT(x2, x10) # load store canary: x10 = 0xd2691ea74db836e5
   SREG x10, 0(x13) # fill store target with canary
   addi x13, x13, -474 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs2_raw_memory_d0:
   lw x15, 1334(x9) # perform load (0x3d21a1e84670f88b)
   sh x15, 474(x13) # perform store
@@ -1412,10 +1379,7 @@ E_sh_cg_cp_hazard_rs2_raw_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x2, x3) # load store canary: x3 = 0xd2691ea74db836e5
   SREG x3, 0(x7) # fill store target with canary
   addi x7, x7, -1697 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs2_raw_memory_d2:
   lw x9, -1364(x6) # perform load (0x462d82a702d91f35)
   addi x13, x0, 1 # delay: independent of both instructions
@@ -1435,9 +1399,7 @@ E_sh_cg_cp_hazard_rs2_raw_memory_d2:
   RVTEST_TESTDATA_LOAD_INT(x2, x6) # load store canary: x6 = 0xd2691ea74db836e5
   SREG x6, 0(x10) # fill store target with canary
   addi x10, x10, 119 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs2_raw_control_d0:
   jal x3, 9f # perform jump
   LI(x13, -1) # should not execute (jump not taken)
@@ -1459,9 +1421,7 @@ E_sh_cg_cp_hazard_rs2_raw_control_d0:
   RVTEST_TESTDATA_LOAD_INT(x2, x6) # load store canary: x6 = 0xd2691ea74db836e5
   SREG x6, 0(x10) # fill store target with canary
   addi x10, x10, -1169 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs2_raw_control_d3:
   jal x15, 9f # perform jump
   LI(x7, -1) # should not execute (jump not taken)
@@ -1489,8 +1449,6 @@ E_sh_cg_cp_hazard_rs2_raw_control_d3:
   RVTEST_TESTDATA_LOAD_INT(x2, x15) # load store canary: x15 = 0xd2691ea74db836e5
   SREG x15, 0(x12) # fill store target with canary
   addi x12, x12, -1167 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 E_sh_cg_cp_hazard_rs2_raw_csr_d0:
   csrr x14, fcsr # read fcsr
   sh x14, 1167(x12) # perform store
@@ -1515,7 +1473,6 @@ E_sh_cg_cp_hazard_rs2_raw_csr_d0:
   RVTEST_TESTDATA_LOAD_INT(x2, x6) # load store canary: x6 = 0xd2691ea74db836e5
   SREG x6, 0(x12) # fill store target with canary
   addi x12, x12, 130 # adjust base address for offset
-  .p2align 4
 E_sh_cg_cp_hazard_rs2_raw_csr_d2:
   csrr x8, fcsr # read fcsr
   addi x9, x0, 1 # delay: independent of both instructions
@@ -1543,7 +1500,6 @@ E_sh_cg_cp_hazard_rs2_raw_csr_d2:
   RVTEST_TESTDATA_LOAD_INT(x2, x9) # load store canary: x9 = 0xd2691ea74db836e5
   SREG x9, 0(x7) # fill store target with canary
   addi x7, x7, 1446 # adjust base address for offset
-  .p2align 4
 E_sh_cg_cp_hazard_rs2_raw_mult_d0:
   div x14, x15, x8 # perform operation
   sh x14, -1446(x7) # perform store
@@ -1569,7 +1525,6 @@ E_sh_cg_cp_hazard_rs2_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x2, x8) # load store canary: x8 = 0xd2691ea74db836e5
   SREG x8, 0(x10) # fill store target with canary
   addi x10, x10, 1795 # adjust base address for offset
-  .p2align 4
 E_sh_cg_cp_hazard_rs2_raw_mult_d1:
   div x9, x6, x14 # perform operation
   addi x3, x0, 1 # delay: independent of both instructions
@@ -1596,7 +1551,6 @@ E_sh_cg_cp_hazard_rs2_raw_mult_d1:
   RVTEST_TESTDATA_LOAD_INT(x2, x6) # load store canary: x6 = 0xd2691ea74db836e5
   SREG x6, 0(x8) # fill store target with canary
   addi x8, x8, -146 # adjust base address for offset
-  .p2align 4
 E_sh_cg_cp_hazard_rs2_raw_float_d0:
   fmv.x.w x12, f19 # perform operation
   sh x12, 146(x8) # perform store
@@ -1624,9 +1578,7 @@ E_sh_cg_cp_hazard_rs2_raw_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x2, x13) # load store canary: x13 = 0xd2691ea74db836e5
   SREG x13, 0(x12) # fill store target with canary
   addi x12, x12, -1184 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs2_raw_float_d2:
   fmv.x.w x7, f30 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -1656,9 +1608,7 @@ E_sh_cg_cp_hazard_rs2_raw_float_d2:
   RVTEST_TESTDATA_LOAD_INT(x2, x13) # load store canary: x13 = 0xd2691ea74db836e5
   SREG x13, 0(x14) # fill store target with canary
   addi x14, x14, -134 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs2_war_float_iut_first_d0:
   sh x15, 134(x14) # perform store
   fclass.s x15, f25 # perform operation
@@ -1686,9 +1636,7 @@ E_sh_cg_cp_hazard_rs2_war_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x2, x14) # load store canary: x14 = 0xd2691ea74db836e5
   SREG x14, 0(x7) # fill store target with canary
   addi x7, x7, -504 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_rs2_war_float_iut_first_d2:
   sh x10, 504(x7) # perform store
   addi x15, x0, 1 # delay: independent of both instructions
@@ -1724,9 +1672,7 @@ E_sh_cg_cp_hazard_rs2_war_float_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x2, x3) # load rs2: x3 = 0x33fea0c0f700ee5e
   LA(x6, scratch) # load base address into rs1
   SREG x15, 0(x6) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
   sh x9, 0(x6) # perform store
   amoswap.d x12, x3, (x6) # perform operation
@@ -1758,7 +1704,6 @@ E_sh_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x2, x3) # load rs2: x3 = 0xbc5867419a6cba70
   LA(x7, scratch) # load base address into rs1
   SREG x10, 0(x7) # store value into memory at address in rs1
-  .p2align 4
 E_sh_cg_cp_hazard_mem_store_raw_memory_iut_first_d1:
   sh x8, 0(x7) # perform store
   addi x9, x0, 1 # delay: independent of both instructions
@@ -1790,10 +1735,7 @@ E_sh_cg_cp_hazard_mem_store_raw_memory_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x2, x6) # load store canary: x6 = 0xd2691ea74db836e5
   SREG x6, 0(x8) # fill store target with canary
   addi x8, x8, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
   sh x12, 0(x8) # perform store
   flw f31, 0(x8) # perform load (0xfdf6723b)
@@ -1821,7 +1763,6 @@ E_sh_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x2, x7) # load store canary: x7 = 0xd2691ea74db836e5
   SREG x7, 0(x3) # fill store target with canary
   addi x3, x3, 0 # adjust base address for offset
-  .p2align 4
 E_sh_cg_cp_hazard_mem_store_raw_float_iut_first_d3:
   sh x6, 0(x3) # perform store
   addi x8, x0, 1 # delay: independent of both instructions
@@ -1848,9 +1789,7 @@ E_sh_cg_cp_hazard_mem_store_raw_float_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x2, x8) # load store canary: x8 = 0xd2691ea74db836e5
   SREG x8, 0(x12) # fill store target with canary
   addi x12, x12, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_mem_store_war_memory_d0:
   ld x3, 0(x12) # perform load (0x698e4cd880eec2d1)
   sh x15, 0(x12) # perform store
@@ -1870,8 +1809,6 @@ E_sh_cg_cp_hazard_mem_store_war_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x2, x3) # load store canary: x3 = 0xd2691ea74db836e5
   SREG x3, 0(x12) # fill store target with canary
   addi x12, x12, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 E_sh_cg_cp_hazard_mem_store_war_memory_d1:
   ld x6, 0(x12) # perform load (0xfeeae26612b85cdd)
   addi x9, x0, 1 # delay: independent of both instructions
@@ -1899,8 +1836,6 @@ E_sh_cg_cp_hazard_mem_store_war_memory_d1:
   RVTEST_TESTDATA_LOAD_INT(x2, x3) # load store canary: x3 = 0xd2691ea74db836e5
   SREG x3, 0(x7) # fill store target with canary
   addi x7, x7, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 E_sh_cg_cp_hazard_mem_store_waw_float_iut_first_d0:
   sh x13, 0(x7) # perform store
   fsw f8, 0(x7) # perform store
@@ -1935,10 +1870,7 @@ E_sh_cg_cp_hazard_mem_store_waw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x2, x9) # load store canary: x9 = 0xd2691ea74db836e5
   SREG x9, 0(x3) # fill store target with canary
   addi x3, x3, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_mem_store_waw_float_iut_first_d1:
   sh x6, 0(x3) # perform store
   addi x13, x0, 1 # delay: independent of both instructions
@@ -1972,7 +1904,6 @@ E_sh_cg_cp_hazard_mem_store_waw_float_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x2, x13) # load rs2: x13 = 0x09b22fafac0a5d0c
   LA(x12, scratch) # load base address into rs1
   SREG x14, 0(x12) # store value into memory at address in rs1
-  .p2align 4
 E_sh_cg_cp_hazard_mem_store_waw_memory_d0:
   amoswap.d x10, x13, (x12) # perform operation
   sh x6, 0(x12) # perform store
@@ -2004,10 +1935,7 @@ E_sh_cg_cp_hazard_mem_store_waw_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x2, x6) # load rs2: x6 = 0xfdbe70d1ff1a152a
   LA(x12, scratch) # load base address into rs1
   SREG x3, 0(x12) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_sh_cg_cp_hazard_mem_store_waw_memory_d1:
   amoswap.d x7, x6, (x12) # perform operation
   addi x8, x0, 1 # delay: independent of both instructions

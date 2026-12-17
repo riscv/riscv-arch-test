@@ -1973,10 +1973,7 @@ Zcd_c_fsdsp_cg_cp_imm_mul_8sp_b0x1f8:
   addi sp, sp, -448  # adjust for offset
   mv x10, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_alu_d0:
   addi x2, x10, 0 # perform operation
   c.fsdsp f29, 448(sp) # perform store
@@ -2003,7 +2000,6 @@ Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_alu_d0:
   addi sp, sp, -432  # adjust for offset
   mv x30, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
 Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_alu_d1:
   addi x2, x30, 0 # perform operation
   addi x10, x0, 1 # delay: independent of both instructions
@@ -2032,8 +2028,6 @@ Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_alu_d1:
   addi sp, sp, -264  # adjust for offset
   mv x8, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_complex_d0:
   sll x2, x8, x0 # perform operation
   c.fsdsp f25, 264(sp) # perform store
@@ -2061,8 +2055,6 @@ Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_complex_d0:
   addi sp, sp, 0  # adjust for offset
   mv x25, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_complex_d2:
   sll x2, x25, x0 # perform operation
   addi x29, x0, 1 # delay: independent of both instructions
@@ -2095,10 +2087,7 @@ Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_complex_d2:
   addi sp, sp, -328  # adjust for offset
   mv x6, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_mult_d0:
   mul x2, x6, x8 # perform operation
   c.fsdsp f26, 328(sp) # perform store
@@ -2133,8 +2122,6 @@ Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_mult_d0:
   addi sp, sp, -120  # adjust for offset
   mv x6, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_mult_d2:
   mul x2, x6, x26 # perform operation
   addi x15, x0, 1 # delay: independent of both instructions
@@ -2168,9 +2155,7 @@ Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_mult_d2:
   addi sp, sp, -248  # adjust for offset
   SREG x2, 0(x14) # put the pointer in the load's data slot
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_memory_d0:
   lw x2, 0(x14) # perform load (0x3e5ada48)
   c.fsdsp f16, 248(sp) # perform store
@@ -2198,7 +2183,6 @@ Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_memory_d0:
   addi sp, sp, -32  # adjust for offset
   SREG x2, 0(x12) # put the pointer in the load's data slot
   xori x2, x2, 8 # stale pointer
-  .p2align 4
 Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_memory_d1:
   lw x2, 0(x12) # perform load (0x1a01fb0a)
   addi x25, x0, 1 # delay: independent of both instructions
@@ -2230,8 +2214,6 @@ Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_memory_d1:
   addi sp, sp, -328  # adjust for offset
   fmv.w.x f21, x2 # the producer's source holds the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.w x2, f21 # perform operation
   c.fsdsp f24, 328(sp) # perform store
@@ -2268,8 +2250,6 @@ Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_float_d0:
   addi sp, sp, -72  # adjust for offset
   fmv.w.x f24, x2 # the producer's source holds the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_float_d2:
   fmv.x.w x2, f24 # perform operation
   addi x20, x0, 1 # delay: independent of both instructions
@@ -2311,8 +2291,6 @@ Zcd_c_fsdsp_cg_cp_hazard_rs1_raw_float_d2:
   SREG x19, 0(x2) # fill store target with canary
   SREG x19, 4(x2) # fill store target with canary
   addi sp, sp, -64  # adjust for offset
-  .p2align 4
-  nop # alignment
 Zcd_c_fsdsp_cg_cp_hazard_fs2_raw_memory_d0:
   fld f7, -1892(x16) # perform load (0x687eb8e7cef211ac)
   c.fsdsp f7, 64(sp) # perform store
@@ -2346,10 +2324,7 @@ Zcd_c_fsdsp_cg_cp_hazard_fs2_raw_memory_d0:
   SREG x24, 0(x2) # fill store target with canary
   SREG x24, 4(x2) # fill store target with canary
   addi sp, sp, -192  # adjust for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fsdsp_cg_cp_hazard_fs2_raw_memory_d1:
   fld f15, -1932(x31) # perform load (0x8a9fa15b564d3e8e)
   addi x9, x0, 1 # delay: independent of both instructions
@@ -2385,8 +2360,6 @@ Zcd_c_fsdsp_cg_cp_hazard_fs2_raw_memory_d1:
   SREG x17, 0(x2) # fill store target with canary
   SREG x17, 4(x2) # fill store target with canary
   addi sp, sp, -32  # adjust for offset
-  .p2align 4
-  nop # alignment
 Zcd_c_fsdsp_cg_cp_hazard_fs2_raw_float_d0:
   fmadd.d f12, f26, f9, f28 # perform operation
   c.fsdsp f12, 32(sp) # perform store
@@ -2421,9 +2394,7 @@ Zcd_c_fsdsp_cg_cp_hazard_fs2_raw_float_d0:
   SREG x18, 0(x2) # fill store target with canary
   SREG x18, 4(x2) # fill store target with canary
   addi sp, sp, -104  # adjust for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fsdsp_cg_cp_hazard_fs2_raw_float_d1:
   fmadd.d f21, f15, f3, f23 # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -2456,9 +2427,7 @@ Zcd_c_fsdsp_cg_cp_hazard_fs2_raw_float_d1:
   SREG x26, 0(x2) # fill store target with canary
   SREG x26, 4(x2) # fill store target with canary
   addi sp, sp, -136  # adjust for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fsdsp_cg_cp_hazard_fs2_war_float_iut_first_d0:
   c.fsdsp f23, 136(sp) # perform store
   fli.d f23, 0.375 # perform operation
@@ -2490,9 +2459,7 @@ Zcd_c_fsdsp_cg_cp_hazard_fs2_war_float_iut_first_d0:
   SREG x23, 0(x2) # fill store target with canary
   SREG x23, 4(x2) # fill store target with canary
   addi sp, sp, -64  # adjust for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fsdsp_cg_cp_hazard_fs2_war_float_iut_first_d3:
   c.fsdsp f13, 64(sp) # perform store
   addi x30, x0, 1 # delay: independent of both instructions

@@ -65,7 +65,7 @@ The `#else` branch advances the test data pointer past the testcase's data, so l
 |Memory|`lw`, `amoswap.w` (Zaamo)|`l{w\|d} rd, 0(p)`|`fl{w\|d\|h\|q}`||`s{w\|d}`, `amoswap.{w\|d}` (Zaamo), `cbo.zero` (Zicboz)||
 |Control|`jal`||||| `jal`, `jalr`, taken `beq`|
 |CSR|`csrr fcsr` (F)||||||`csrw` fflags/fcsr, frm/fcsr, vxrm/vcsr, vxsat/vcsr
-|Mult|`mul` (Zmmul or M), `div` (M)|`mul rd, s, 1`, `div rd, s, 1`|||||
+|Mult|`mul` (Zmmul), `div` (M)|`mul rd, s, 1`, `div rd, s, 1`|||||
 |Float|`fcvt.w.s`, `fmv.x.w`, `fclass.s`, `feq.s` (F)|`fmv.x.{w\|d}` (FLEN ≥ XLEN)|`fmadd`, `fdiv`, `fsqrt`, `fli` (Zfa)||`fsw` (F)||`fdiv` by zero (fflags)
 |VectorInt|`vmv.x.s`|`vmv.x.s` (SEW = XLEN)||`vadd.vi`|||`vsetivli` (vtype), `vmnot.m v0, v0` (v0)
 |VectorFloat|||`vfmv.f.s`|`vfadd.vf`|||`vfdiv.vf` by zero (fflags)
@@ -185,6 +185,8 @@ For each operand of each IUT (and each SEW of a vector IUT):
 * The frm WAR partner writes frm, not fcsr: an fcsr write after the IUT would also clear the flags that the IUT's
   check reads.
 * Each case runs at delay 0 and at a random delay of 1 to 3 instructions.
+* Registers other than the shared one are random. No test uses x0, ra or sp, except where an instruction names ra or
+  sp implicitly and in the return case.
 
 A testcase is laid out as follows:
 
@@ -193,8 +195,9 @@ A testcase is laid out as follows:
   scalar partner.
 . For pointer hazards, the pointer copy and the stale value; for a `beq` consumer, the copy of the stale value; for a
   vxsat RAW case, `csrwi vxsat, 1`; for the slow-store case, the `divu` instructions.
-. The first instruction, the delay, and the second instruction, starting at a random word of a 16-byte block, so that
-  the pair shares a fetch block in some tests and straddles one in others.
+. The first instruction, the delay, and the second instruction.
+  A random `nop` before the pair shifts it and every later pair, so across a suite pairs fall at every offset in a
+  fetch block: some share a block and some straddle two.
   When the first instruction is a taken jump or branch, the second instruction is its target.
   A partner branch that runs first is always taken.
 . The check of the second instruction, then the check of the first.
@@ -248,25 +251,28 @@ The slow-store case, the second register of a pair and the return case share the
 ==== Example
 
 A RAW hazard on rd of `add`, read by a Mult-category partner, with the IUT first and no delay.
-The partner needs Zmmul or M, so the testcase is gated, and the data pointer (here x3) skips its four data values
-when the extension is absent:
+The partner needs Zmmul (which M requires), so the testcase is gated, and the data pointer (here x2) skips its four
+data values when Zmmul is absent.
+The partner's rs1 (x16) starts with a random value, which the IUT replaces.
+The label arguments of `RVTEST_SIGUPD` are shortened:
 
 [source,asm]
 ----
-#if defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+# Testcase cp_hazard_rd RAW: IUT first; partner mul rs1, IUT add rd, delay 0
+#if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x3, x29) # load rs1: x29 = 0x3c3ef89974b93132
-  RVTEST_TESTDATA_LOAD_INT(x3, x16) # load rs2: x16 = 0xa74756e6185e4e4f
-  RVTEST_TESTDATA_LOAD_INT(x3, x19) # load rs1: x19 = 0x10a5fb8080d7a648
-  RVTEST_TESTDATA_LOAD_INT(x3, x6) # load rs2: x6 = 0xfdb736074f54f220
+  RVTEST_TESTDATA_LOAD_INT(x2, x16) # load rs1: x16 = 0x16b28a860ca8f8ec
+  RVTEST_TESTDATA_LOAD_INT(x2, x15) # load rs2: x15 = 0xf59c08f34f38955b
+  RVTEST_TESTDATA_LOAD_INT(x2, x13) # load rs1: x13 = 0x8f41e00e002c7b9e
+  RVTEST_TESTDATA_LOAD_INT(x2, x22) # load rs2: x22 = 0x2402ebd55ae5216f
 I_add_cg_cp_hazard_rd_raw_mult_iut_first_d0:
-  add x16, x19, x6 # IUT writes x16
-  mul x11, x29, x16 # partner reads x16
-  RVTEST_SIGUPD(x2, x5, x4, x11, ...) # check the partner result
-  RVTEST_SIGUPD(x2, x5, x4, x16, ...) # check the IUT result
+  add x16, x13, x22 # perform operation
+  mul x14, x16, x15 # perform operation
+  RVTEST_SIGUPD(x11, x8, x7, x14, ...)
+  RVTEST_SIGUPD(x11, x8, x7, x16, ...)
   .option pop
 #else
-  addi x3, x3, 4*SIG_STRIDE # skip test data
-#endif // defined(M_SUPPORTED) || defined(ZMMUL_SUPPORTED)
+  addi x2, x2, 4*SIG_STRIDE # skip test data
+#endif // defined(ZMMUL_SUPPORTED)
 ----

@@ -3266,9 +3266,7 @@ Zicond_czero_eqz_cg_cmp_rd_rs1_rs2_b31:
 # Testcase cp_hazard_rs1 RAW: partner first; partner auipc rd, IUT czero.eqz rs1, delay 0
   RVTEST_TESTDATA_LOAD_INT(x1, x17) # load rs1: x17 = 0xc1c8ccbf
   RVTEST_TESTDATA_LOAD_INT(x1, x9) # load rs2: x9 = 0xacd1e623
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_alu_d0:
   auipc x17, 719598 # perform operation
   czero.eqz x13, x17, x9 # perform operation
@@ -3280,8 +3278,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_alu_d0:
 # Testcase cp_hazard_rs1 RAW: partner first; partner auipc rd, IUT czero.eqz rs1, delay 3
   RVTEST_TESTDATA_LOAD_INT(x1, x26) # load rs1: x26 = 0xcad870e5
   RVTEST_TESTDATA_LOAD_INT(x1, x8) # load rs2: x8 = 0x56fe3876
-  .p2align 4
-  nop # alignment
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_alu_d3:
   auipc x26, 311094 # perform operation
   addi x25, x0, 1 # delay: independent of both instructions
@@ -3301,9 +3297,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_alu_d3:
   RVTEST_TESTDATA_LOAD_INT(x1, x17) # load rs2: x17 = 0xfeb6b249
   RVTEST_TESTDATA_LOAD_INT(x1, x30) # load rs1: x30 = 0x75950c7a
   RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rs2: x28 = 0x15e43e3b
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_complex_d0:
   clmul x30, x11, x17 # perform operation
   czero.eqz x6, x30, x28 # perform operation
@@ -3324,7 +3318,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rs2: x28 = 0x26569926
   RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rs1: x20 = 0x7b556be2
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load rs2: x14 = 0xed0f97a3
-  .p2align 4
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_complex_d1:
   clmul x20, x24, x28 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -3348,7 +3341,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_complex_d1:
   SREG x14, 0(x29) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x1, x21) # load rs1: x21 = 0xa07f3d7f
   RVTEST_TESTDATA_LOAD_INT(x1, x25) # load rs2: x25 = 0x90872d5e
-  .p2align 4
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_memory_d0:
   amoswap.w x21, x3, (x29) # perform operation
   czero.eqz x8, x21, x25 # perform operation
@@ -3374,7 +3366,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_memory_d0:
   SREG x7, 0(x31) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x1, x9) # load rs1: x9 = 0x59ea8a27
   RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rs2: x20 = 0x0b5f0d78
-  .p2align 4
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_memory_d2:
   amoswap.w x9, x22, (x31) # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -3396,7 +3387,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_memory_d2:
   LI(x11, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x1, x31) # load rs1: x31 = 0x4fad49fb
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load rs2: x14 = 0xd5e561bf
-  .p2align 4
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_control_d0:
   jal x31, 9f # perform jump
   LI(x11, -1) # should not execute (jump not taken)
@@ -3413,9 +3403,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_control_d0:
   LI(x31, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x1, x27) # load rs1: x27 = 0x2536fd0d
   RVTEST_TESTDATA_LOAD_INT(x1, x7) # load rs2: x7 = 0xd69e2af7
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_control_d1:
   jal x27, 9f # perform jump
   LI(x31, -1) # should not execute (jump not taken)
@@ -3436,10 +3424,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_control_d1:
   fsflagsi 29 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x1, x9) # load rs1: x9 = 0x277ce192
   RVTEST_TESTDATA_LOAD_INT(x1, x29) # load rs2: x29 = 0xb8117b26
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_csr_d0:
   csrr x9, fcsr # read fcsr
   czero.eqz x20, x9, x29 # perform operation
@@ -3459,9 +3444,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_csr_d0:
   fsflagsi 10 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load rs1: x14 = 0x2d6723b8
   RVTEST_TESTDATA_LOAD_INT(x1, x3) # load rs2: x3 = 0x06000b22
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_csr_d3:
   csrr x14, fcsr # read fcsr
   addi x7, x0, 1 # delay: independent of both instructions
@@ -3485,8 +3468,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_csr_d3:
   RVTEST_TESTDATA_LOAD_INT(x1, x9) # load rs2: x9 = 0x77f76b91
   RVTEST_TESTDATA_LOAD_INT(x1, x26) # load rs1: x26 = 0x5a9e200c
   RVTEST_TESTDATA_LOAD_INT(x1, x19) # load rs2: x19 = 0xc251e7c3
-  .p2align 4
-  nop # alignment
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_mult_d0:
   div x26, x12, x9 # perform operation
   czero.eqz x25, x26, x19 # perform operation
@@ -3507,10 +3488,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x23) # load rs2: x23 = 0x6b88f493
   RVTEST_TESTDATA_LOAD_INT(x1, x24) # load rs1: x24 = 0x01718287
   RVTEST_TESTDATA_LOAD_INT(x1, x11) # load rs2: x11 = 0xa6dba42b
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_mult_d1:
   div x24, x26, x23 # perform operation
   addi x30, x0, 1 # delay: independent of both instructions
@@ -3532,7 +3510,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_mult_d1:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x1, x31) # load rs1: x31 = 0x67b1ce98
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load rs2: x14 = 0x461b9b30
-  .p2align 4
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.w x31, f25 # perform operation
   czero.eqz x6, x31, x14 # perform operation
@@ -3555,8 +3532,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_float_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load rs1: x6 = 0x87cb1121
   RVTEST_TESTDATA_LOAD_INT(x1, x25) # load rs2: x25 = 0x0742ac86
-  .p2align 4
-  nop # alignment
 Zicond_czero_eqz_cg_cp_hazard_rs1_raw_float_d1:
   fmv.x.w x6, f9 # perform operation
   addi x28, x0, 1 # delay: independent of both instructions
@@ -3579,8 +3554,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_raw_float_d1:
   RVTEST_TESTDATA_LOAD_INT(x1, x16) # load rs1: x16 = 0x965ca55f
   RVTEST_TESTDATA_LOAD_INT(x1, x7) # load rs1: x7 = 0xf749ae85
   RVTEST_TESTDATA_LOAD_INT(x1, x10) # load rs2: x10 = 0x128cf444
-  .p2align 4
-  nop # alignment
 Zicond_czero_eqz_cg_cp_hazard_rs1_war_complex_iut_first_d0:
   czero.eqz x12, x7, x10 # perform operation
   cpop x7, x16 # perform operation
@@ -3600,9 +3573,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_war_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x24) # load rs1: x24 = 0xe69feaa2
   RVTEST_TESTDATA_LOAD_INT(x1, x12) # load rs1: x12 = 0x0422416a
   RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rs2: x20 = 0x2525421c
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs1_war_complex_iut_first_d3:
   czero.eqz x8, x12, x20 # perform operation
   addi x10, x0, 1 # delay: independent of both instructions
@@ -3625,9 +3596,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs1_war_complex_iut_first_d3:
 # Testcase cp_hazard_rs2 RAW: partner first; partner auipc rd, IUT czero.eqz rs2, delay 0
   RVTEST_TESTDATA_LOAD_INT(x1, x27) # load rs1: x27 = 0x9bc20be5
   RVTEST_TESTDATA_LOAD_INT(x1, x16) # load rs2: x16 = 0x00000000
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_alu_d0:
   auipc x16, 628575 # perform operation
   czero.eqz x12, x27, x16 # perform operation
@@ -3639,8 +3608,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_alu_d0:
 # Testcase cp_hazard_rs2 RAW: partner first; partner auipc rd, IUT czero.eqz rs2, delay 1
   RVTEST_TESTDATA_LOAD_INT(x1, x18) # load rs1: x18 = 0x0c396773
   RVTEST_TESTDATA_LOAD_INT(x1, x21) # load rs2: x21 = 0x00000000
-  .p2align 4
-  nop # alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_alu_d1:
   auipc x21, 616527 # perform operation
   addi x13, x0, 1 # delay: independent of both instructions
@@ -3657,9 +3624,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_alu_d1:
   RVTEST_TESTDATA_LOAD_INT(x1, x11) # load rs1: x11 = 0xdd4a115f
   RVTEST_TESTDATA_LOAD_INT(x1, x31) # load rs1: x31 = 0x42156cb4
   RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rs2: x28 = 0x00000000
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_complex_d0:
   cpop x28, x11 # perform operation
   czero.eqz x9, x31, x28 # perform operation
@@ -3679,8 +3644,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x25) # load rs1: x25 = 0x05dd8477
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load rs1: x13 = 0x8f41f663
   RVTEST_TESTDATA_LOAD_INT(x1, x12) # load rs2: x12 = 0x00000000
-  .p2align 4
-  nop # alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_complex_d1:
   cpop x12, x25 # perform operation
   addi x29, x0, 1 # delay: independent of both instructions
@@ -3704,8 +3667,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_complex_d1:
   SREG x6, 0(x26) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x1, x23) # load rs1: x23 = 0xe5b313dd
   RVTEST_TESTDATA_LOAD_INT(x1, x8) # load rs2: x8 = 0x00000000
-  .p2align 4
-  nop # alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_memory_d0:
   amoswap.w x8, x7, (x26) # perform operation
   czero.eqz x19, x23, x8 # perform operation
@@ -3731,8 +3692,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_memory_d0:
   SREG x9, 0(x30) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rs1: x28 = 0xf76caf53
   RVTEST_TESTDATA_LOAD_INT(x1, x16) # load rs2: x16 = 0x00000000
-  .p2align 4
-  nop # alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_memory_d3:
   amoswap.w x16, x22, (x30) # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -3755,10 +3714,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_memory_d3:
   LI(x19, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load rs1: x6 = 0x53794072
   RVTEST_TESTDATA_LOAD_INT(x1, x12) # load rs2: x12 = 0x00000000
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_control_d0:
   jal x12, 9f # perform jump
   LI(x19, -1) # should not execute (jump not taken)
@@ -3775,10 +3731,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_control_d0:
   LI(x18, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x1, x24) # load rs1: x24 = 0x5dd58b5f
   RVTEST_TESTDATA_LOAD_INT(x1, x3) # load rs2: x3 = 0x00000000
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_control_d1:
   jal x3, 9f # perform jump
   LI(x18, -1) # should not execute (jump not taken)
@@ -3799,7 +3752,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_control_d1:
   fsflagsi 24 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x1, x8) # load rs1: x8 = 0xbd7e38b1
   RVTEST_TESTDATA_LOAD_INT(x1, x19) # load rs2: x19 = 0x00000000
-  .p2align 4
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_csr_d0:
   csrr x19, fcsr # read fcsr
   czero.eqz x21, x8, x19 # perform operation
@@ -3819,7 +3771,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_csr_d0:
   fsflagsi 2 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x1, x24) # load rs1: x24 = 0x890895e3
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load rs2: x6 = 0x00000000
-  .p2align 4
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_csr_d3:
   csrr x6, fcsr # read fcsr
   addi x16, x0, 1 # delay: independent of both instructions
@@ -3843,8 +3794,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_csr_d3:
   RVTEST_TESTDATA_LOAD_INT(x1, x26) # load rs2: x26 = 0x22ea889c
   RVTEST_TESTDATA_LOAD_INT(x1, x3) # load rs1: x3 = 0x08aaa1fc
   RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rs2: x20 = 0x00000000
-  .p2align 4
-  nop # alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_mult_d0:
   mul x20, x7, x26 # perform operation
   czero.eqz x30, x3, x20 # perform operation
@@ -3865,9 +3814,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x12) # load rs2: x12 = 0x8d3605b4
   RVTEST_TESTDATA_LOAD_INT(x1, x8) # load rs1: x8 = 0xf3870331
   RVTEST_TESTDATA_LOAD_INT(x1, x23) # load rs2: x23 = 0x00000000
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_mult_d3:
   mul x23, x25, x12 # perform operation
   addi x28, x0, 1 # delay: independent of both instructions
@@ -3892,10 +3839,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_mult_d3:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load rs1: x13 = 0x18bce5a3
   RVTEST_TESTDATA_LOAD_INT(x1, x12) # load rs2: x12 = 0x00000000
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_float_d0:
   feq.s x12, f8, f12 # perform operation
   czero.eqz x9, x13, x12 # perform operation
@@ -3919,9 +3863,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_float_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rs1: x20 = 0x8688dee7
   RVTEST_TESTDATA_LOAD_INT(x1, x27) # load rs2: x27 = 0x00000000
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_raw_float_d2:
   feq.s x27, f11, f13 # perform operation
   addi x8, x0, 1 # delay: independent of both instructions
@@ -3946,10 +3888,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_raw_float_d2:
   RVTEST_TESTDATA_LOAD_INT(x1, x7) # load rs2: x7 = 0xc2e777f6
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load rs1: x14 = 0x049e2648
   RVTEST_TESTDATA_LOAD_INT(x1, x17) # load rs2: x17 = 0x00000000
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_war_complex_iut_first_d0:
   czero.eqz x3, x14, x17 # perform operation
   clmul x17, x29, x7 # perform operation
@@ -3970,9 +3909,7 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_war_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x29) # load rs2: x29 = 0x160009a6
   RVTEST_TESTDATA_LOAD_INT(x1, x17) # load rs1: x17 = 0x0d9a8a3b
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load rs2: x6 = 0x00000000
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rs2_war_complex_iut_first_d3:
   czero.eqz x19, x17, x6 # perform operation
   addi x12, x0, 1 # delay: independent of both instructions
@@ -3997,7 +3934,6 @@ Zicond_czero_eqz_cg_cp_hazard_rs2_war_complex_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x1, x8) # load rs2: x8 = 0x7c2a7971
   RVTEST_TESTDATA_LOAD_INT(x1, x23) # load rs1: x23 = 0xf01fef54
   RVTEST_TESTDATA_LOAD_INT(x1, x11) # load rs2: x11 = 0x98e8452f
-  .p2align 4
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   czero.eqz x8, x23, x11 # perform operation
   add x9, x31, x8 # perform operation
@@ -4011,10 +3947,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x7) # load rs2: x7 = 0x2133b25f
   RVTEST_TESTDATA_LOAD_INT(x1, x12) # load rs1: x12 = 0xf4725701
   RVTEST_TESTDATA_LOAD_INT(x1, x27) # load rs2: x27 = 0x8a5b2052
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   czero.eqz x8, x12, x27 # perform operation
   addi x17, x0, 1 # delay: independent of both instructions
@@ -4032,9 +3965,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x1, x3) # load rs2: x3 = 0x100a2314
   RVTEST_TESTDATA_LOAD_INT(x1, x11) # load rs1: x11 = 0xd46eace5
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load rs2: x6 = 0x90cfcdf0
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   czero.eqz x3, x11, x6 # perform operation
   aes32dsmi x26, x7, x3, 3 # perform operation
@@ -4055,10 +3986,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x10) # load rs2: x10 = 0x63d88969
   RVTEST_TESTDATA_LOAD_INT(x1, x19) # load rs1: x19 = 0x34dbdb52
   RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rs2: x20 = 0xeb9f781c
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   czero.eqz x10, x19, x20 # perform operation
   addi x25, x0, 1 # delay: independent of both instructions
@@ -4080,8 +4008,6 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   addi x13, x13, 349 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x1, x24) # load rs1: x24 = 0xefa0ead3
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load rs2: x14 = 0xe0a243f7
-  .p2align 4
-  nop # alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   czero.eqz x31, x24, x14 # perform operation
   sw x31, -349(x13) # perform store
@@ -4100,9 +4026,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   addi x26, x26, 1402 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load rs1: x6 = 0x5773cfc0
   RVTEST_TESTDATA_LOAD_INT(x1, x25) # load rs2: x25 = 0xd10fccb3
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_memory_iut_first_d1:
   czero.eqz x22, x6, x25 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions
@@ -4121,9 +4045,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_memory_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x1, x10) # load rs1: x10 = 0x9a83e187
   RVTEST_TESTDATA_LOAD_INT(x1, x31) # load rs2: x31 = 0x1c581352
   mv x30, x24 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_control_iut_first_d0:
   czero.eqz x24, x10, x31 # perform operation
   beq x30, x24, 9f # perform operation
@@ -4141,9 +4063,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_control_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x29) # load rs1: x29 = 0x81ab63f2
   RVTEST_TESTDATA_LOAD_INT(x1, x21) # load rs2: x21 = 0xb9fa710b
   mv x30, x23 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_control_iut_first_d2:
   czero.eqz x23, x29, x21 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -4162,10 +4082,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_control_iut_first_d2:
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x1, x23) # load rs1: x23 = 0xe64634b1
   RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rs2: x20 = 0x4a70e01f
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   czero.eqz x18, x23, x20 # perform operation
   csrw fflags, x18 # write fflags
@@ -4185,9 +4102,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x1, x7) # load rs1: x7 = 0xdce6ddb4
   RVTEST_TESTDATA_LOAD_INT(x1, x11) # load rs2: x11 = 0xb23ade95
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   czero.eqz x16, x7, x11 # perform operation
   addi x22, x0, 1 # delay: independent of both instructions
@@ -4210,10 +4125,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x1, x23) # load rs2: x23 = 0x2985c14e
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load rs1: x13 = 0xf004f5e6
   RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rs2: x28 = 0x6180e6a8
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   czero.eqz x20, x13, x28 # perform operation
   rem x3, x20, x23 # perform operation
@@ -4234,8 +4146,6 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x26) # load rs2: x26 = 0x6cbf66f4
   RVTEST_TESTDATA_LOAD_INT(x1, x29) # load rs1: x29 = 0x35790891
   RVTEST_TESTDATA_LOAD_INT(x1, x10) # load rs2: x10 = 0x91ff8788
-  .p2align 4
-  nop # alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_mult_iut_first_d2:
   czero.eqz x22, x29, x10 # perform operation
   addi x8, x0, 1 # delay: independent of both instructions
@@ -4258,9 +4168,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_mult_iut_first_d2:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x1, x31) # load rs1: x31 = 0x894f127c
   RVTEST_TESTDATA_LOAD_INT(x1, x9) # load rs2: x9 = 0xc6245236
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_float_iut_first_d0:
   czero.eqz x19, x31, x9 # perform operation
   fmv.w.x f30, x19 # perform operation
@@ -4281,9 +4189,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_float_iut_first_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x1, x10) # load rs1: x10 = 0xc1586603
   RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rs2: x28 = 0x54b11bec
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_raw_float_iut_first_d1:
   czero.eqz x22, x10, x28 # perform operation
   addi x30, x0, 1 # delay: independent of both instructions
@@ -4305,9 +4211,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_raw_float_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x1, x24) # load rs2: x24 = 0xb6d5cbae
   RVTEST_TESTDATA_LOAD_INT(x1, x19) # load rs1: x19 = 0x7d2ee2d9
   RVTEST_TESTDATA_LOAD_INT(x1, x7) # load rs2: x7 = 0xa8ddf735
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_war_mult_d0:
   rem x12, x26, x24 # perform operation
   czero.eqz x26, x19, x7 # perform operation
@@ -4328,8 +4232,6 @@ Zicond_czero_eqz_cg_cp_hazard_rd_war_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load rs2: x6 = 0xd4edc539
   RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rs1: x28 = 0x3983efb3
   RVTEST_TESTDATA_LOAD_INT(x1, x9) # load rs2: x9 = 0x114dcbe9
-  .p2align 4
-  nop # alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_war_mult_d3:
   rem x12, x18, x6 # perform operation
   addi x17, x0, 1 # delay: independent of both instructions
@@ -4353,10 +4255,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_war_mult_d3:
   RVTEST_TESTDATA_LOAD_INT(x1, x26) # load rs2: x26 = 0x341018ef
   RVTEST_TESTDATA_LOAD_INT(x1, x22) # load rs1: x22 = 0xd73805fd
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load rs2: x13 = 0x8d6f7a7d
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_waw_mult_iut_first_d0:
   czero.eqz x12, x22, x13 # perform operation
   mul x12, x31, x26 # perform operation
@@ -4377,7 +4276,6 @@ Zicond_czero_eqz_cg_cp_hazard_rd_waw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x3) # load rs2: x3 = 0x75386b2c
   RVTEST_TESTDATA_LOAD_INT(x1, x30) # load rs1: x30 = 0x68629911
   RVTEST_TESTDATA_LOAD_INT(x1, x18) # load rs2: x18 = 0x26702079
-  .p2align 4
 Zicond_czero_eqz_cg_cp_hazard_rd_waw_mult_iut_first_d2:
   czero.eqz x28, x30, x18 # perform operation
   addi x27, x0, 1 # delay: independent of both instructions
@@ -4400,8 +4298,6 @@ Zicond_czero_eqz_cg_cp_hazard_rd_waw_mult_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rs2: x20 = 0xa755ad50
   RVTEST_TESTDATA_LOAD_INT(x1, x8) # load rs1: x8 = 0x8c43cb89
   RVTEST_TESTDATA_LOAD_INT(x1, x27) # load rs2: x27 = 0xe5baf46c
-  .p2align 4
-  nop # alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_waw_mult_d0:
   div x6, x21, x20 # perform operation
   czero.eqz x6, x8, x27 # perform operation
@@ -4422,9 +4318,7 @@ Zicond_czero_eqz_cg_cp_hazard_rd_waw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x31) # load rs2: x31 = 0xf26c03dc
   RVTEST_TESTDATA_LOAD_INT(x1, x3) # load rs1: x3 = 0xb044d22f
   RVTEST_TESTDATA_LOAD_INT(x1, x11) # load rs2: x11 = 0x07eb71f0
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicond_czero_eqz_cg_cp_hazard_rd_waw_mult_d3:
   div x13, x29, x31 # perform operation
   addi x12, x0, 1 # delay: independent of both instructions

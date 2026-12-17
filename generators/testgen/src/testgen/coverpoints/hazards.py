@@ -936,9 +936,9 @@ def _hazard_testcase(
     if vector_iut and first_rest:
         # The second check may change vtype (mask-producing checks use e8, m8); both instructions ran at the IUT's.
         restore.append(f"{load_test_vtype(iut, '')} # restore the vtype for the first instruction's check")
-    # The pair starts at a random word of a 16-byte block, so it shares a fetch block in some tests and straddles one
-    # in others.
-    body += [".p2align 4", *["nop # alignment"] * randint(0, 3)]
+    # A random nop shifts this pair and every later one, so across a suite pairs fall at every offset in a fetch block:
+    # some share a block and some straddle two.
+    body += ["nop # vary the pair's fetch alignment"] * randint(0, 1)
     body += [label, *first_test, *target, *delays, *second_block.test]
     body += [*second_block.check, *restore, *first_rest, *pad]
 

@@ -835,9 +835,7 @@ Zbkb_unzip_cg_cmp_rd_rs1_b31:
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner auipc rd, IUT unzip rs1, delay 0
   RVTEST_TESTDATA_LOAD_INT(x25, x9) # load rs1: x9 = 0x19df8bb2
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rs1_raw_alu_d0:
   auipc x9, 155824 # perform operation
   unzip x29, x9 # perform operation
@@ -848,7 +846,6 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_alu_d0:
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner auipc rd, IUT unzip rs1, delay 3
   RVTEST_TESTDATA_LOAD_INT(x25, x11) # load rs1: x11 = 0x3b5cf42b
-  .p2align 4
 Zbkb_unzip_cg_cp_hazard_rs1_raw_alu_d3:
   auipc x11, 568207 # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -864,10 +861,7 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_alu_d3:
   RVTEST_TESTDATA_LOAD_INT(x25, x23) # load rs1: x23 = 0xabc84adf
   RVTEST_TESTDATA_LOAD_INT(x25, x6) # load rs2: x6 = 0x6c7506ef
   RVTEST_TESTDATA_LOAD_INT(x25, x31) # load rs1: x31 = 0x577341a1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rs1_raw_complex_d0:
   sll x31, x23, x6 # perform operation
   unzip x27, x31 # perform operation
@@ -880,10 +874,7 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x21) # load rs1: x21 = 0x2accfae3
   RVTEST_TESTDATA_LOAD_INT(x25, x15) # load rs2: x15 = 0x027a58f6
   RVTEST_TESTDATA_LOAD_INT(x25, x31) # load rs1: x31 = 0x688c9f24
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rs1_raw_complex_d2:
   sll x31, x21, x15 # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -903,8 +894,6 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_complex_d2:
   LA(x18, scratch) # load base address into rs1
   SREG x13, 0(x18) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x25, x19) # load rs1: x19 = 0xce435df3
-  .p2align 4
-  nop # alignment
 Zbkb_unzip_cg_cp_hazard_rs1_raw_memory_d0:
   amoswap.w x19, x22, (x18) # perform operation
   unzip x24, x19 # perform operation
@@ -929,8 +918,6 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_memory_d0:
   LA(x5, scratch) # load base address into rs1
   SREG x26, 0(x5) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x25, x30) # load rs1: x30 = 0xad067849
-  .p2align 4
-  nop # alignment
 Zbkb_unzip_cg_cp_hazard_rs1_raw_memory_d1:
   amoswap.w x30, x31, (x5) # perform operation
   addi x22, x0, 1 # delay: independent of both instructions
@@ -950,10 +937,7 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_memory_d1:
 # Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT unzip rs1, delay 0
   LI(x3, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x25, x31) # load rs1: x31 = 0xb8edda5a
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rs1_raw_control_d0:
   jal x31, 9f # perform jump
   LI(x3, -1) # should not execute (jump not taken)
@@ -969,10 +953,7 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_control_d0:
 # Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT unzip rs1, delay 1
   LI(x27, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x25, x17) # load rs1: x17 = 0xf34651b4
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rs1_raw_control_d1:
   jal x17, 9f # perform jump
   LI(x27, -1) # should not execute (jump not taken)
@@ -992,7 +973,6 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_control_d1:
   .option arch, +f
   fsflagsi 8 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x25, x4) # load rs1: x4 = 0x105fee10
-  .p2align 4
 Zbkb_unzip_cg_cp_hazard_rs1_raw_csr_d0:
   csrr x4, fcsr # read fcsr
   unzip x6, x4 # perform operation
@@ -1011,9 +991,7 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_csr_d0:
   .option arch, +f
   fsflagsi 5 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x25, x19) # load rs1: x19 = 0x22f7e57a
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rs1_raw_csr_d3:
   csrr x19, fcsr # read fcsr
   addi x22, x0, 1 # delay: independent of both instructions
@@ -1036,10 +1014,7 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_csr_d3:
   RVTEST_TESTDATA_LOAD_INT(x25, x9) # load rs1: x9 = 0x5987e2d9
   RVTEST_TESTDATA_LOAD_INT(x25, x21) # load rs2: x21 = 0x428f4bea
   RVTEST_TESTDATA_LOAD_INT(x25, x3) # load rs1: x3 = 0xb59c3a36
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rs1_raw_mult_d0:
   div x3, x9, x21 # perform operation
   unzip x30, x3 # perform operation
@@ -1059,8 +1034,6 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x19) # load rs1: x19 = 0x634bdaf8
   RVTEST_TESTDATA_LOAD_INT(x25, x12) # load rs2: x12 = 0x10b59726
   RVTEST_TESTDATA_LOAD_INT(x25, x16) # load rs1: x16 = 0x2b56b51a
-  .p2align 4
-  nop # alignment
 Zbkb_unzip_cg_cp_hazard_rs1_raw_mult_d2:
   div x16, x19, x12 # perform operation
   addi x29, x0, 1 # delay: independent of both instructions
@@ -1083,8 +1056,6 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_mult_d2:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x25, f18) # load fs2: f18 = 0x9748abcc
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x26) # load rs1: x26 = 0x5aa18c7e
-  .p2align 4
-  nop # alignment
 Zbkb_unzip_cg_cp_hazard_rs1_raw_float_d0:
   feq.s x26, f20, f18 # perform operation
   unzip x21, x26 # perform operation
@@ -1107,8 +1078,6 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_float_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x25, f22) # load fs2: f22 = 0xccfa9020
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x14) # load rs1: x14 = 0x9fc9e44f
-  .p2align 4
-  nop # alignment
 Zbkb_unzip_cg_cp_hazard_rs1_raw_float_d3:
   feq.s x14, f12, f22 # perform operation
   addi x30, x0, 1 # delay: independent of both instructions
@@ -1133,9 +1102,7 @@ Zbkb_unzip_cg_cp_hazard_rs1_raw_float_d3:
   RVTEST_TESTDATA_LOAD_INT(x25, x14) # load rs1: x14 = 0x42f77b6e
   RVTEST_TESTDATA_LOAD_INT(x25, x20) # load rs2: x20 = 0x285bdfad
   RVTEST_TESTDATA_LOAD_INT(x25, x16) # load rs1: x16 = 0x8f6528e9
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rs1_war_mult_iut_first_d0:
   unzip x26, x16 # perform operation
   div x16, x14, x20 # perform operation
@@ -1155,9 +1122,7 @@ Zbkb_unzip_cg_cp_hazard_rs1_war_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x19) # load rs1: x19 = 0xb3b6419a
   RVTEST_TESTDATA_LOAD_INT(x25, x11) # load rs2: x11 = 0x654e2f62
   RVTEST_TESTDATA_LOAD_INT(x25, x18) # load rs1: x18 = 0xa4062ba7
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rs1_war_mult_iut_first_d3:
   unzip x14, x18 # perform operation
   addi x21, x0, 1 # delay: independent of both instructions
@@ -1181,7 +1146,6 @@ Zbkb_unzip_cg_cp_hazard_rs1_war_mult_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x25, x17) # load rs1: x17 = 0xda8d464b
   RVTEST_TESTDATA_LOAD_INT(x25, x20) # load rs2: x20 = 0x0001a72a
   RVTEST_TESTDATA_LOAD_INT(x25, x16) # load rs1: x16 = 0x3fe60543
-  .p2align 4
 Zbkb_unzip_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   unzip x17, x16 # perform operation
   add x21, x17, x20 # perform operation
@@ -1194,8 +1158,6 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x6) # load rs1: x6 = 0xf2750ef7
   RVTEST_TESTDATA_LOAD_INT(x25, x4) # load rs2: x4 = 0x42e36329
   RVTEST_TESTDATA_LOAD_INT(x25, x16) # load rs1: x16 = 0x1af76e55
-  .p2align 4
-  nop # alignment
 Zbkb_unzip_cg_cp_hazard_rd_raw_alu_iut_first_d3:
   unzip x4, x16 # perform operation
   addi x28, x0, 1 # delay: independent of both instructions
@@ -1214,9 +1176,7 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_alu_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x25, x29) # load rs1: x29 = 0x0b863814
   RVTEST_TESTDATA_LOAD_INT(x25, x4) # load rs2: x4 = 0xae4e3e29
   RVTEST_TESTDATA_LOAD_INT(x25, x12) # load rs1: x12 = 0xfaaf8c1c
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   unzip x29, x12 # perform operation
   aes32dsmi x9, x29, x4, 1 # perform operation
@@ -1236,10 +1196,7 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x28) # load rs1: x28 = 0x949c4262
   RVTEST_TESTDATA_LOAD_INT(x25, x14) # load rs2: x14 = 0x86d599e1
   RVTEST_TESTDATA_LOAD_INT(x25, x26) # load rs1: x26 = 0x8ee5cec9
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   unzip x28, x26 # perform operation
   addi x23, x0, 1 # delay: independent of both instructions
@@ -1260,10 +1217,7 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   SREG x27, 0(x20) # fill store target with canary
   addi x20, x20, 705 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x25, x24) # load rs1: x24 = 0x2b282071
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   unzip x11, x24 # perform operation
   sw x11, -705(x20) # perform store
@@ -1281,10 +1235,7 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   SREG x17, 0(x27) # fill store target with canary
   addi x27, x27, 1118 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x25, x13) # load rs1: x13 = 0xae0854ed
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rd_raw_memory_iut_first_d3:
   unzip x12, x13 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -1304,9 +1255,7 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_memory_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x25, x31) # load branch taken value: x31 = 0xc36dc926
   RVTEST_TESTDATA_LOAD_INT(x25, x27) # load rs1: x27 = 0x9eb2d327
   mv x18, x3 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rd_raw_control_iut_first_d0:
   unzip x3, x27 # perform operation
   beq x3, x18, 9f # perform operation
@@ -1323,7 +1272,6 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_control_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x13) # load branch taken value: x13 = 0x970c4b8d
   RVTEST_TESTDATA_LOAD_INT(x25, x16) # load rs1: x16 = 0x3e743dc9
   mv x27, x24 # the branch's other source is the stale value
-  .p2align 4
 Zbkb_unzip_cg_cp_hazard_rd_raw_control_iut_first_d1:
   unzip x24, x16 # perform operation
   addi x17, x0, 1 # delay: independent of both instructions
@@ -1340,10 +1288,7 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_control_iut_first_d1:
   .option push
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x25, x23) # load rs1: x23 = 0xf68cc4e6
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   unzip x26, x23 # perform operation
   csrw fflags, x26 # write fflags
@@ -1362,7 +1307,6 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   .option push
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x25, x26) # load rs1: x26 = 0x5383adfc
-  .p2align 4
 Zbkb_unzip_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   unzip x18, x26 # perform operation
   addi x21, x0, 1 # delay: independent of both instructions
@@ -1384,8 +1328,6 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x25, x16) # load rs1: x16 = 0xef1e087c
   RVTEST_TESTDATA_LOAD_INT(x25, x17) # load rs2: x17 = 0x1209e1e9
   RVTEST_TESTDATA_LOAD_INT(x25, x20) # load rs1: x20 = 0x08c36901
-  .p2align 4
-  nop # alignment
 Zbkb_unzip_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   unzip x16, x20 # perform operation
   rem x24, x16, x17 # perform operation
@@ -1405,8 +1347,6 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x3) # load rs1: x3 = 0x71e626e2
   RVTEST_TESTDATA_LOAD_INT(x25, x30) # load rs2: x30 = 0xa36c694e
   RVTEST_TESTDATA_LOAD_INT(x25, x27) # load rs1: x27 = 0xd7f08a37
-  .p2align 4
-  nop # alignment
 Zbkb_unzip_cg_cp_hazard_rd_raw_mult_iut_first_d2:
   unzip x3, x27 # perform operation
   addi x23, x0, 1 # delay: independent of both instructions
@@ -1428,9 +1368,7 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_mult_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x25, x14) # load rs1: x14 = 0xafd77247
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x21) # load rs1: x21 = 0x3b907226
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rd_raw_float_iut_first_d0:
   unzip x14, x21 # perform operation
   fmv.w.x f23, x14 # perform operation
@@ -1450,8 +1388,6 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x15) # load rs1: x15 = 0x1db0a977
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x4) # load rs1: x4 = 0x1cde3b29
-  .p2align 4
-  nop # alignment
 Zbkb_unzip_cg_cp_hazard_rd_raw_float_iut_first_d1:
   unzip x15, x4 # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -1472,10 +1408,7 @@ Zbkb_unzip_cg_cp_hazard_rd_raw_float_iut_first_d1:
   SREG x3, 0(x14) # fill store target with canary
   addi x14, x14, -1118 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x25, x28) # load rs1: x28 = 0xa075e42c
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rd_war_memory_d0:
   sw x24, 1118(x14) # perform store
   unzip x24, x28 # perform operation
@@ -1493,9 +1426,7 @@ Zbkb_unzip_cg_cp_hazard_rd_war_memory_d0:
   SREG x11, 0(x24) # fill store target with canary
   addi x24, x24, 1517 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x25, x14) # load rs1: x14 = 0x0441b37c
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rd_war_memory_d3:
   sw x22, -1517(x24) # perform store
   addi x19, x0, 1 # delay: independent of both instructions
@@ -1516,8 +1447,6 @@ Zbkb_unzip_cg_cp_hazard_rd_war_memory_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x25, f10) # load fs1: f10 = 0xec7a70eb
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x15) # load rs1: x15 = 0x73312b1f
-  .p2align 4
-  nop # alignment
 Zbkb_unzip_cg_cp_hazard_rd_waw_float_iut_first_d0:
   unzip x23, x15 # perform operation
   fmv.x.w x23, f10 # perform operation
@@ -1539,8 +1468,6 @@ Zbkb_unzip_cg_cp_hazard_rd_waw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x25, f11) # load fs1: f11 = 0xe883451b
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x30) # load rs1: x30 = 0xcec5afd4
-  .p2align 4
-  nop # alignment
 Zbkb_unzip_cg_cp_hazard_rd_waw_float_iut_first_d1:
   unzip x6, x30 # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -1563,9 +1490,7 @@ Zbkb_unzip_cg_cp_hazard_rd_waw_float_iut_first_d1:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x25, f22) # load fs1: f22 = 0xc2833c41
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x23) # load rs1: x23 = 0x6521eb67
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rd_waw_float_d0:
   fcvt.w.s x18, f22 # perform operation
   unzip x18, x23 # perform operation
@@ -1587,9 +1512,7 @@ Zbkb_unzip_cg_cp_hazard_rd_waw_float_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x25, f21) # load fs1: f21 = 0x39ea5418
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x28) # load rs1: x28 = 0x33be4082
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zbkb_unzip_cg_cp_hazard_rd_waw_float_d3:
   fcvt.w.s x17, f21 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions

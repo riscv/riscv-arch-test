@@ -1229,7 +1229,6 @@ E_jalr_cg_cp_imm_edges_m0x1:
   addi x8, x8, -127 # adjust base address for offset
   mv x13, x8 # producer copies the pointer
   LA(x8, 8f-127) # stale target, less the offset
-  .p2align 4
 E_jalr_cg_cp_hazard_rs1_raw_alu_d0:
   addi x8, x13, 0 # perform operation
   jalr x14, x8, 127 # perform jump with offset
@@ -1253,7 +1252,6 @@ E_jalr_cg_cp_hazard_rs1_raw_alu_d0:
   addi x9, x9, -1312 # adjust base address for offset
   mv x3, x9 # producer copies the pointer
   LA(x9, 8f-1312) # stale target, less the offset
-  .p2align 4
 E_jalr_cg_cp_hazard_rs1_raw_alu_d3:
   addi x9, x3, 0 # perform operation
   addi x12, x0, 1 # delay: independent of both instructions
@@ -1281,7 +1279,6 @@ E_jalr_cg_cp_hazard_rs1_raw_alu_d3:
   addi x7, x7, -1588 # adjust base address for offset
   mv x14, x7 # producer copies the pointer
   LA(x7, 8f-1588) # stale target, less the offset
-  .p2align 4
 E_jalr_cg_cp_hazard_rs1_raw_complex_d0:
   sll x7, x14, x0 # perform operation
   jalr x13, x7, 1588 # perform jump with offset
@@ -1306,8 +1303,6 @@ E_jalr_cg_cp_hazard_rs1_raw_complex_d0:
   addi x12, x12, 1764 # adjust base address for offset
   mv x15, x12 # producer copies the pointer
   LA(x12, 8f+1764) # stale target, less the offset
-  .p2align 4
-  nop # alignment
 E_jalr_cg_cp_hazard_rs1_raw_complex_d1:
   sll x12, x15, x0 # perform operation
   addi x3, x0, 1 # delay: independent of both instructions
@@ -1336,8 +1331,6 @@ E_jalr_cg_cp_hazard_rs1_raw_complex_d1:
   addi x8, x8, -2002 # adjust base address for offset
   mv x15, x8 # producer copies the pointer
   LA(x8, 8f-2002) # stale target, less the offset
-  .p2align 4
-  nop # alignment
 E_jalr_cg_cp_hazard_rs1_raw_mult_d0:
   div x8, x15, x14 # perform operation
   jalr x12, x8, 2002 # perform jump with offset
@@ -1369,10 +1362,7 @@ E_jalr_cg_cp_hazard_rs1_raw_mult_d0:
   addi x9, x9, 1643 # adjust base address for offset
   mv x6, x9 # producer copies the pointer
   LA(x9, 8f+1643) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rs1_raw_mult_d1:
   div x9, x6, x8 # perform operation
   addi x10, x0, 1 # delay: independent of both instructions
@@ -1402,8 +1392,6 @@ E_jalr_cg_cp_hazard_rs1_raw_mult_d1:
   addi x13, x13, -1132 # adjust base address for offset
   SREG x13, 0(x9) # put the pointer in the load's data slot
   LA(x13, 8f-1132) # stale target, less the offset
-  .p2align 4
-  nop # alignment
 E_jalr_cg_cp_hazard_rs1_raw_memory_d0:
   lw x13, 0(x9) # perform load (0x1ada9cfd)
   jalr x8, x13, 1132 # perform jump with offset
@@ -1428,8 +1416,6 @@ E_jalr_cg_cp_hazard_rs1_raw_memory_d0:
   addi x6, x6, 742 # adjust base address for offset
   SREG x6, 0(x12) # put the pointer in the load's data slot
   LA(x6, 8f+742) # stale target, less the offset
-  .p2align 4
-  nop # alignment
 E_jalr_cg_cp_hazard_rs1_raw_memory_d2:
   lw x6, 0(x12) # perform load (0xa146d6a5)
   addi x8, x0, 1 # delay: independent of both instructions
@@ -1459,10 +1445,7 @@ E_jalr_cg_cp_hazard_rs1_raw_memory_d2:
   addi x10, x10, 895 # adjust base address for offset
   fmv.w.x f17, x10 # the producer's source holds the pointer
   LA(x10, 8f+895) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.w x10, f17 # perform operation
   jalr x6, x10, -895 # perform jump with offset
@@ -1496,7 +1479,6 @@ E_jalr_cg_cp_hazard_rs1_raw_float_d0:
   addi x7, x7, -347 # adjust base address for offset
   fmv.w.x f31, x7 # the producer's source holds the pointer
   LA(x7, 8f-347) # stale target, less the offset
-  .p2align 4
 E_jalr_cg_cp_hazard_rs1_raw_float_d2:
   fmv.x.w x7, f31 # perform operation
   addi x3, x0, 1 # delay: independent of both instructions
@@ -1529,7 +1511,6 @@ E_jalr_cg_cp_hazard_rs1_raw_float_d2:
   addi x1, x1, 994 # adjust base address for offset
   mv x15, x1 # producer copies the pointer
   LA(x1, 8f+994) # stale target, less the offset
-  .p2align 4
 E_jalr_cg_cp_hazard_rs1_raw_alu_ra_d0:
   addi x1, x15, 0 # perform operation
   jalr x7, x1, -994 # perform jump with offset
@@ -1553,9 +1534,7 @@ E_jalr_cg_cp_hazard_rs1_raw_alu_ra_d0:
   addi x1, x1, 974 # adjust base address for offset
   mv x3, x1 # producer copies the pointer
   LA(x1, 8f+974) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rs1_raw_alu_ra_d2:
   addi x1, x3, 0 # perform operation
   addi x13, x0, 1 # delay: independent of both instructions
@@ -1584,9 +1563,7 @@ E_jalr_cg_cp_hazard_rs1_raw_alu_ra_d2:
   LA(x9, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x7) # load jump check value: x7 = 0x5c5ce418
   addi x9, x9, 74 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   jalr x14, x9, -74 # perform jump with offset
   addi x7, x7, -4 # should not execute
@@ -1608,8 +1585,6 @@ E_jalr_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   LA(x8, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x7) # load jump check value: x7 = 0xdebf27ae
   addi x8, x8, 176 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 E_jalr_cg_cp_hazard_rd_raw_alu_iut_first_d3:
   jalr x13, x8, -176 # perform jump with offset
   addi x7, x7, -4 # should not execute
@@ -1637,10 +1612,7 @@ E_jalr_cg_cp_hazard_rd_raw_alu_iut_first_d3:
   LA(x9, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x10) # load jump check value: x10 = 0xe31f1d0f
   addi x9, x9, 1618 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   jalr x8, x9, -1618 # perform jump with offset
   addi x10, x10, -4 # should not execute
@@ -1669,10 +1641,7 @@ E_jalr_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   LA(x9, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x10) # load jump check value: x10 = 0x428f05f0
   addi x9, x9, 339 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   jalr x3, x9, -339 # perform jump with offset
   addi x10, x10, -4 # should not execute
@@ -1704,9 +1673,7 @@ E_jalr_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   LA(x9, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x14) # load jump check value: x14 = 0xf6874dd6
   addi x9, x9, -614 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   jalr x15, x9, 614 # perform jump with offset
   addi x14, x14, -4 # should not execute
@@ -1740,8 +1707,6 @@ E_jalr_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   LA(x9, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x3) # load jump check value: x3 = 0xf4f0485e
   addi x9, x9, 962 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 E_jalr_cg_cp_hazard_rd_raw_memory_iut_first_d2:
   jalr x13, x9, -962 # perform jump with offset
   addi x3, x3, -4 # should not execute
@@ -1774,10 +1739,7 @@ E_jalr_cg_cp_hazard_rd_raw_memory_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x6, x10) # load jump check value: x10 = 0xb3ad302e
   addi x8, x8, -1867 # adjust base address for offset
   mv x3, x9 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_raw_control_iut_first_d0:
   jalr x9, x8, 1867 # perform jump with offset
   addi x10, x10, -4 # should not execute
@@ -1803,8 +1765,6 @@ E_jalr_cg_cp_hazard_rd_raw_control_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x6, x8) # load jump check value: x8 = 0xe93d4c60
   addi x3, x3, -1939 # adjust base address for offset
   mv x15, x9 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
 E_jalr_cg_cp_hazard_rd_raw_control_iut_first_d3:
   jalr x9, x3, 1939 # perform jump with offset
   addi x8, x8, -4 # should not execute
@@ -1832,9 +1792,7 @@ E_jalr_cg_cp_hazard_rd_raw_control_iut_first_d3:
   LA(x3, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x14) # load jump check value: x14 = 0x14fec4c2
   addi x3, x3, 226 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   jalr x7, x3, -226 # perform jump with offset
   addi x14, x14, -4 # should not execute
@@ -1862,9 +1820,7 @@ E_jalr_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   LA(x8, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x12) # load jump check value: x12 = 0x70acd446
   addi x8, x8, -651 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   jalr x3, x8, 651 # perform jump with offset
   addi x12, x12, -4 # should not execute
@@ -1895,10 +1851,7 @@ E_jalr_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   LA(x8, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x10) # load jump check value: x10 = 0xbea9a4a2
   addi x8, x8, -915 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   jalr x3, x8, 915 # perform jump with offset
   addi x10, x10, -4 # should not execute
@@ -1927,8 +1880,6 @@ E_jalr_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   LA(x9, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x14) # load jump check value: x14 = 0x43d13278
   addi x9, x9, 1972 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 E_jalr_cg_cp_hazard_rd_raw_mult_iut_first_d1:
   jalr x3, x9, -1972 # perform jump with offset
   addi x14, x14, -4 # should not execute
@@ -1958,10 +1909,7 @@ E_jalr_cg_cp_hazard_rd_raw_mult_iut_first_d1:
   LA(x10, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x7) # load jump check value: x7 = 0x8e2b4559
   addi x10, x10, 1363 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_raw_float_iut_first_d0:
   jalr x15, x10, -1363 # perform jump with offset
   addi x7, x7, -4 # should not execute
@@ -1990,10 +1938,7 @@ E_jalr_cg_cp_hazard_rd_raw_float_iut_first_d0:
   LA(x15, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x8) # load jump check value: x8 = 0x0f46ec37
   addi x15, x15, -855 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_raw_float_iut_first_d3:
   jalr x7, x15, 855 # perform jump with offset
   addi x8, x8, -4 # should not execute
@@ -2025,10 +1970,7 @@ E_jalr_cg_cp_hazard_rd_raw_float_iut_first_d3:
   LA(x7, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x9) # load jump check value: x9 = 0x84fda030
   addi x7, x7, 287 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_war_float_d0:
   fcvt.s.w f5, x3 # perform operation
   jalr x3, x7, -287 # perform jump with offset
@@ -2057,9 +1999,7 @@ E_jalr_cg_cp_hazard_rd_war_float_d0:
   LA(x7, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x14) # load jump check value: x14 = 0x55f7e593
   addi x7, x7, 1038 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_war_float_d3:
   fcvt.s.w f5, x15 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -2093,8 +2033,6 @@ E_jalr_cg_cp_hazard_rd_war_float_d3:
   LA(x7, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x15) # load jump check value: x15 = 0xf91146fb
   addi x7, x7, -347 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 E_jalr_cg_cp_hazard_rd_waw_memory_iut_first_d0:
   jalr x13, x7, 347 # perform jump with offset
   addi x15, x15, -4 # should not execute
@@ -2128,9 +2066,7 @@ E_jalr_cg_cp_hazard_rd_waw_memory_iut_first_d0:
   LA(x3, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x10) # load jump check value: x10 = 0xa51b8f75
   addi x3, x3, -954 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_waw_memory_iut_first_d2:
   jalr x15, x3, 954 # perform jump with offset
   addi x10, x10, -4 # should not execute
@@ -2160,7 +2096,6 @@ E_jalr_cg_cp_hazard_rd_waw_memory_iut_first_d2:
   LA(x12, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x3) # load jump check value: x3 = 0x283bc811
   addi x12, x12, 1047 # adjust base address for offset
-  .p2align 4
 E_jalr_cg_cp_hazard_rd_waw_alu_d0:
   addi x10, x9, 499 # perform operation
   jalr x10, x12, -1047 # perform jump with offset
@@ -2181,9 +2116,7 @@ E_jalr_cg_cp_hazard_rd_waw_alu_d0:
   LA(x12, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x14) # load jump check value: x14 = 0x4213fbf2
   addi x12, x12, 1376 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 E_jalr_cg_cp_hazard_rd_waw_alu_d2:
   addi x15, x3, 1820 # perform operation
   addi x10, x0, 1 # delay: independent of both instructions
@@ -2210,7 +2143,6 @@ E_jalr_cg_cp_hazard_rd_waw_alu_d2:
   LA(x14, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x12) # load jump check value: x12 = 0x5d49e0ba
   addi x14, x14, 1019 # adjust base address for offset
-  .p2align 4
 E_jalr_cg_cp_hazard_pc_raw_control_d0:
   jal x8, 9f # perform jump
   LI(x9, -1) # should not execute (jump not taken)
@@ -2235,8 +2167,6 @@ E_jalr_cg_cp_hazard_pc_raw_control_d0:
   LA(x14, 1f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x6, x8) # load jump check value: x8 = 0x704d1e73
   addi x14, x14, -1623 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 E_jalr_cg_cp_hazard_pc_raw_control_d1:
   jal x15, 9f # perform jump
   LI(x3, -1) # should not execute (jump not taken)

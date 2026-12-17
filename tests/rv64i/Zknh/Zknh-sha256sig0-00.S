@@ -875,8 +875,6 @@ Zknh_sha256sig0_cg_cmp_rd_rs1_b31:
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner auipc rd, IUT sha256sig0 rs1, delay 0
   RVTEST_TESTDATA_LOAD_INT(x15, x25) # load rs1: x25 = 0x641ea094de320830
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_alu_d0:
   auipc x25, 145512 # perform operation
   sha256sig0 x28, x25 # perform operation
@@ -887,8 +885,6 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_alu_d0:
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner auipc rd, IUT sha256sig0 rs1, delay 3
   RVTEST_TESTDATA_LOAD_INT(x15, x11) # load rs1: x11 = 0x82e0c29827278a9d
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_alu_d3:
   auipc x11, 180811 # perform operation
   addi x25, x0, 1 # delay: independent of both instructions
@@ -903,8 +899,6 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_alu_d3:
 # Testcase cp_hazard_rs1 RAW: partner first; partner sha256sig0 rd, IUT sha256sig0 rs1, delay 0
   RVTEST_TESTDATA_LOAD_INT(x15, x12) # load rs1: x12 = 0xe4d5918ce1d32437
   RVTEST_TESTDATA_LOAD_INT(x15, x27) # load rs1: x27 = 0x4b4b3e8967a5ab3f
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_complex_d0:
   sha256sig0 x27, x12 # perform operation
   sha256sig0 x21, x27 # perform operation
@@ -916,8 +910,6 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_complex_d0:
 # Testcase cp_hazard_rs1 RAW: partner first; partner sha256sig0 rd, IUT sha256sig0 rs1, delay 3
   RVTEST_TESTDATA_LOAD_INT(x15, x19) # load rs1: x19 = 0xc7d00bd5a73096de
   RVTEST_TESTDATA_LOAD_INT(x15, x10) # load rs1: x10 = 0x2ce669c198965b4f
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_complex_d3:
   sha256sig0 x10, x19 # perform operation
   addi x29, x0, 1 # delay: independent of both instructions
@@ -933,10 +925,7 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_complex_d3:
   addi x26, x15, -1630 # copy data_ptr to rs1 and adjust for offset
   addi x15, x15, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x15, x29) # load rs1: x29 = 0xc126fbda9d497c14
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_memory_d0:
   lw x29, 1630(x26) # perform load (0x088af7e513549d43)
   sha256sig0 x27, x29 # perform operation
@@ -949,9 +938,7 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_memory_d0:
   addi x20, x15, -960 # copy data_ptr to rs1 and adjust for offset
   addi x15, x15, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x15, x17) # load rs1: x17 = 0x35f043041deb36b3
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_memory_d2:
   lw x17, 960(x20) # perform load (0xb295b5bcb741ffbb)
   addi x23, x0, 1 # delay: independent of both instructions
@@ -965,7 +952,6 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_memory_d2:
 # Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT sha256sig0 rs1, delay 0
   LI(x29, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x15, x19) # load rs1: x19 = 0x6a233bafa0c6b051
-  .p2align 4
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_control_d0:
   jal x19, 9f # perform jump
   LI(x29, -1) # should not execute (jump not taken)
@@ -981,8 +967,6 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_control_d0:
 # Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT sha256sig0 rs1, delay 1
   LI(x26, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x15, x14) # load rs1: x14 = 0x38a96b654fa57e65
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_control_d1:
   jal x14, 9f # perform jump
   LI(x26, -1) # should not execute (jump not taken)
@@ -1002,9 +986,7 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_control_d1:
   .option arch, +f
   fsflagsi 10 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x15, x13) # load rs1: x13 = 0x196ccc2e5f926296
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_csr_d0:
   csrr x13, fcsr # read fcsr
   sha256sig0 x29, x13 # perform operation
@@ -1023,8 +1005,6 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_csr_d0:
   .option arch, +f
   fsflagsi 30 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x15, x17) # load rs1: x17 = 0xd8e1c97f35f9e277
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_csr_d3:
   csrr x17, fcsr # read fcsr
   addi x23, x0, 1 # delay: independent of both instructions
@@ -1047,8 +1027,6 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_csr_d3:
   RVTEST_TESTDATA_LOAD_INT(x15, x31) # load rs1: x31 = 0x107eb7c6c949322a
   RVTEST_TESTDATA_LOAD_INT(x15, x7) # load rs2: x7 = 0x8ff2379c051332ce
   RVTEST_TESTDATA_LOAD_INT(x15, x24) # load rs1: x24 = 0x5dac71026e5a3586
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_mult_d0:
   div x24, x31, x7 # perform operation
   sha256sig0 x9, x24 # perform operation
@@ -1068,7 +1046,6 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x18) # load rs1: x18 = 0x90fc26002e673b59
   RVTEST_TESTDATA_LOAD_INT(x15, x12) # load rs2: x12 = 0x0e37eef49458ddc2
   RVTEST_TESTDATA_LOAD_INT(x15, x11) # load rs1: x11 = 0x0107a8032744f612
-  .p2align 4
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_mult_d2:
   div x11, x18, x12 # perform operation
   addi x28, x0, 1 # delay: independent of both instructions
@@ -1090,10 +1067,7 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_mult_d2:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x15, f31) # load fs1: f31 = 0x2c452355
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x15, x28) # load rs1: x28 = 0xdfda84fad7864787
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_float_d0:
   fcvt.w.s x28, f31 # perform operation
   sha256sig0 x30, x28 # perform operation
@@ -1115,9 +1089,7 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_float_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x15, f15) # load fs1: f15 = 0xc6921f3d
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x15, x27) # load rs1: x27 = 0x9b0cf0173ab893c6
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rs1_raw_float_d3:
   fcvt.w.s x27, f15 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -1141,7 +1113,6 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_raw_float_d3:
   .option arch, +zbb
   RVTEST_TESTDATA_LOAD_INT(x15, x20) # load rs1: x20 = 0x7f75ec718ff558cb
   RVTEST_TESTDATA_LOAD_INT(x15, x14) # load rs1: x14 = 0xe43639fcfd9ab2f9
-  .p2align 4
 Zknh_sha256sig0_cg_cp_hazard_rs1_war_complex_iut_first_d0:
   sha256sig0 x3, x14 # perform operation
   cpop x14, x20 # perform operation
@@ -1160,7 +1131,6 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_war_complex_iut_first_d0:
   .option arch, +zbb
   RVTEST_TESTDATA_LOAD_INT(x15, x22) # load rs1: x22 = 0xd364f52d5f45ea6c
   RVTEST_TESTDATA_LOAD_INT(x15, x17) # load rs1: x17 = 0x6a71af32204fe1bc
-  .p2align 4
 Zknh_sha256sig0_cg_cp_hazard_rs1_war_complex_iut_first_d2:
   sha256sig0 x19, x17 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -1183,9 +1153,7 @@ Zknh_sha256sig0_cg_cp_hazard_rs1_war_complex_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x15, x26) # load rs1: x26 = 0x60b926644b30e6de
   RVTEST_TESTDATA_LOAD_INT(x15, x14) # load rs2: x14 = 0x24d5fac7745c011a
   RVTEST_TESTDATA_LOAD_INT(x15, x22) # load rs1: x22 = 0x7a47162600c7c07b
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   sha256sig0 x14, x22 # perform operation
   add x25, x26, x14 # perform operation
@@ -1198,7 +1166,6 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x9) # load rs1: x9 = 0x58c2330700844dfa
   RVTEST_TESTDATA_LOAD_INT(x15, x20) # load rs2: x20 = 0x5175a0b5ad3da070
   RVTEST_TESTDATA_LOAD_INT(x15, x21) # load rs1: x21 = 0x1b67606d62115020
-  .p2align 4
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   sha256sig0 x9, x21 # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -1215,8 +1182,6 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x15, x24) # load rs1: x24 = 0x1148948f5cdea0c8
   RVTEST_TESTDATA_LOAD_INT(x15, x3) # load rs2: x3 = 0xd6db4388ccb2e8d3
   RVTEST_TESTDATA_LOAD_INT(x15, x13) # load rs1: x13 = 0xe3c4f12b2c32ec44
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   sha256sig0 x24, x13 # perform operation
   sh1add x29, x24, x3 # perform operation
@@ -1236,8 +1201,6 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x24) # load rs1: x24 = 0x32775424413e4d9b
   RVTEST_TESTDATA_LOAD_INT(x15, x20) # load rs2: x20 = 0xad945b8002b1c96e
   RVTEST_TESTDATA_LOAD_INT(x15, x25) # load rs1: x25 = 0x4143a17077e12326
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_complex_iut_first_d2:
   sha256sig0 x24, x25 # perform operation
   addi x8, x0, 1 # delay: independent of both instructions
@@ -1259,9 +1222,7 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_complex_iut_first_d2:
   SREG x8, 0(x28) # fill store target with canary
   addi x28, x28, 771 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x15, x12) # load rs1: x12 = 0x6a5586f2a9715274
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   sha256sig0 x10, x12 # perform operation
   sw x10, -771(x28) # perform store
@@ -1279,10 +1240,7 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   SREG x6, 0(x20) # fill store target with canary
   addi x20, x20, -761 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x15, x3) # load rs1: x3 = 0xda9a213ae533fbdb
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_memory_iut_first_d2:
   sha256sig0 x9, x3 # perform operation
   addi x14, x0, 1 # delay: independent of both instructions
@@ -1301,7 +1259,6 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_memory_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x15, x9) # load branch taken value: x9 = 0x527f253e53950880
   RVTEST_TESTDATA_LOAD_INT(x15, x30) # load rs1: x30 = 0x39d59122f2bed76c
   mv x22, x19 # the branch's other source is the stale value
-  .p2align 4
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_control_iut_first_d0:
   sha256sig0 x19, x30 # perform operation
   beq x22, x19, 9f # perform operation
@@ -1318,10 +1275,7 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_control_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x12) # load branch taken value: x12 = 0xc74a45812b67cb2e
   RVTEST_TESTDATA_LOAD_INT(x15, x10) # load rs1: x10 = 0xf33e3d5856ac4b67
   mv x11, x26 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_control_iut_first_d1:
   sha256sig0 x26, x10 # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -1338,9 +1292,7 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_control_iut_first_d1:
   .option push
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x15, x14) # load rs1: x14 = 0x0c96d2663413db73
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   sha256sig0 x11, x14 # perform operation
   csrw fflags, x11 # write fflags
@@ -1359,8 +1311,6 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   .option push
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x15, x19) # load rs1: x19 = 0x99ee6d425485cf15
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_csr_iut_first_d3:
   sha256sig0 x23, x19 # perform operation
   addi x28, x0, 1 # delay: independent of both instructions
@@ -1384,9 +1334,7 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_csr_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x15, x8) # load rs1: x8 = 0x0ec162b478684d67
   RVTEST_TESTDATA_LOAD_INT(x15, x6) # load rs2: x6 = 0x63a063ef6034782a
   RVTEST_TESTDATA_LOAD_INT(x15, x23) # load rs1: x23 = 0xf2d93b64f80b2819
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   sha256sig0 x6, x23 # perform operation
   mul x25, x8, x6 # perform operation
@@ -1406,7 +1354,6 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x27) # load rs1: x27 = 0x0b46a8a0e73794ad
   RVTEST_TESTDATA_LOAD_INT(x15, x12) # load rs2: x12 = 0xeb8a5a4d9750a9b9
   RVTEST_TESTDATA_LOAD_INT(x15, x26) # load rs1: x26 = 0xbc4df8de0aa81f30
-  .p2align 4
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_mult_iut_first_d2:
   sha256sig0 x27, x26 # perform operation
   addi x23, x0, 1 # delay: independent of both instructions
@@ -1428,8 +1375,6 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_mult_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x15, x20) # load rs1: x20 = 0x02d6083dda95f645
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x15, x11) # load rs1: x11 = 0x525130e9f739479b
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_float_iut_first_d0:
   sha256sig0 x20, x11 # perform operation
   fcvt.s.w f15, x20 # perform operation
@@ -1449,8 +1394,6 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x22) # load rs1: x22 = 0xd082c8bd24bd1102
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x15, x20) # load rs1: x20 = 0x0717fbb719f98510
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_raw_float_iut_first_d3:
   sha256sig0 x22, x20 # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -1473,9 +1416,7 @@ Zknh_sha256sig0_cg_cp_hazard_rd_raw_float_iut_first_d3:
   SREG x20, 0(x29) # fill store target with canary
   addi x29, x29, -1828 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x15, x22) # load rs1: x22 = 0x2c3be3f7d18e06e5
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_war_memory_d0:
   sw x7, 1828(x29) # perform store
   sha256sig0 x7, x22 # perform operation
@@ -1493,10 +1434,7 @@ Zknh_sha256sig0_cg_cp_hazard_rd_war_memory_d0:
   SREG x8, 0(x13) # fill store target with canary
   addi x13, x13, 1688 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x15, x20) # load rs1: x20 = 0x06c8373c07620252
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_war_memory_d2:
   sw x30, -1688(x13) # perform store
   addi x3, x0, 1 # delay: independent of both instructions
@@ -1516,9 +1454,7 @@ Zknh_sha256sig0_cg_cp_hazard_rd_war_memory_d2:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x15, f11) # load fs1: f11 = 0xca40905d
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x15, x9) # load rs1: x9 = 0xa310a80679f614bf
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_waw_float_iut_first_d0:
   sha256sig0 x31, x9 # perform operation
   fclass.s x31, f11 # perform operation
@@ -1540,7 +1476,6 @@ Zknh_sha256sig0_cg_cp_hazard_rd_waw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x15, f25) # load fs1: f25 = 0x0f090adf
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x15, x11) # load rs1: x11 = 0x100eb5f7e8867793
-  .p2align 4
 Zknh_sha256sig0_cg_cp_hazard_rd_waw_float_iut_first_d3:
   sha256sig0 x29, x11 # perform operation
   addi x10, x0, 1 # delay: independent of both instructions
@@ -1561,8 +1496,6 @@ Zknh_sha256sig0_cg_cp_hazard_rd_waw_float_iut_first_d3:
 # Testcase cp_hazard_rd WAW: partner first; partner jal rd, IUT sha256sig0 rd, delay 0
   LI(x9, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x15, x31) # load rs1: x31 = 0xedb3dbd251ab3e0b
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_waw_control_d0:
   jal x19, 9f # perform jump
   LI(x9, -1) # should not execute (jump not taken)
@@ -1578,8 +1511,6 @@ Zknh_sha256sig0_cg_cp_hazard_rd_waw_control_d0:
 # Testcase cp_hazard_rd WAW: partner first; partner jal rd, IUT sha256sig0 rd, delay 3
   LI(x13, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x15, x26) # load rs1: x26 = 0xbffcc3d18f346437
-  .p2align 4
-  nop # alignment
 Zknh_sha256sig0_cg_cp_hazard_rd_waw_control_d3:
   jal x28, 9f # perform jump
   LI(x13, -1) # should not execute (jump not taken)

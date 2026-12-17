@@ -36,8 +36,6 @@ RVTEST_BEGIN
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f27) # load fs2: f27 = 0x4818
   fsflagsi 0b00000 # clear all fflags
   fsrmi 3
-  .p2align 4
-  nop # alignment
 Zfh_fadd_h_cg_cp_hazard_frm_raw_csr_d3:
   csrw frm, x30
   addi x17, x0, 1 # delay: independent of both instructions
@@ -61,8 +59,6 @@ Zfh_fadd_h_cg_cp_hazard_frm_raw_csr_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f9) # load fs2: f9 = 0xdafa
   fsflagsi 0b00000 # clear all fflags
   fsrmi 2
-  .p2align 4
-  nop # alignment
 Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d0:
   fadd.h f16, f12, f9, dyn # perform operation
   csrw frm, x20
@@ -83,7 +79,6 @@ Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f18) # load fs2: f18 = 0x31bb
   fsflagsi 0b00000 # clear all fflags
   fsrmi 2
-  .p2align 4
 Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d1:
   fadd.h f20, f6, f18, dyn # perform operation
   addi x29, x0, 1 # delay: independent of both instructions

@@ -522,7 +522,6 @@ jalrlsb_3: c.addi x9, 1 # reached only if rs1[1] was dropped
   LA(x20, 1f) # set up jump target
   mv x15, x20 # producer copies the pointer
   LA(x20, 8f+0) # stale target, less the offset
-  .p2align 4
 Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d0:
   addi x20, x15, 0 # perform operation
   c.jalr x20 # perform operation
@@ -542,7 +541,6 @@ Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d0:
   LA(x20, 1f) # set up jump target
   mv x13, x20 # producer copies the pointer
   LA(x20, 8f+0) # stale target, less the offset
-  .p2align 4
 Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d3:
   addi x20, x13, 0 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -566,10 +564,7 @@ Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_d3:
   LA(x16, 1f) # set up jump target
   mv x18, x16 # producer copies the pointer
   LA(x16, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d0:
   sll x16, x18, x0 # perform operation
   c.jalr x16 # perform operation
@@ -590,10 +585,7 @@ Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d0:
   LA(x6, 1f) # set up jump target
   mv x9, x6 # producer copies the pointer
   LA(x6, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d3:
   sll x6, x9, x0 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions
@@ -620,7 +612,6 @@ Zca_c_jalr_cg_cp_hazard_rs1_raw_complex_d3:
   LA(x24, 1f) # set up jump target
   mv x23, x24 # producer copies the pointer
   LA(x24, 8f+0) # stale target, less the offset
-  .p2align 4
 Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d0:
   mul x24, x23, x26 # perform operation
   c.jalr x24 # perform operation
@@ -648,9 +639,7 @@ Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d0:
   LA(x9, 1f) # set up jump target
   mv x11, x9 # producer copies the pointer
   LA(x9, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d3:
   mul x9, x11, x18 # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -678,10 +667,7 @@ Zca_c_jalr_cg_cp_hazard_rs1_raw_mult_d3:
   LA(x21, 1f) # set up jump target
   SREG x21, 0(x28) # put the pointer in the load's data slot
   LA(x21, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d0:
   ld x21, 0(x28) # perform load (0x9a5872fa8b5b80f5)
   c.jalr x21 # perform operation
@@ -702,10 +688,7 @@ Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d0:
   LA(x24, 1f) # set up jump target
   SREG x24, 0(x21) # put the pointer in the load's data slot
   LA(x24, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d3:
   ld x24, 0(x21) # perform load (0x655b6a3844b2b402)
   addi x13, x0, 1 # delay: independent of both instructions
@@ -732,10 +715,7 @@ Zca_c_jalr_cg_cp_hazard_rs1_raw_memory_d3:
   LA(x15, 1f) # set up jump target
   fmv.d.x f19, x15 # the producer's source holds the pointer
   LA(x15, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.d x15, f19 # perform operation
   c.jalr x15 # perform operation
@@ -765,8 +745,6 @@ Zca_c_jalr_cg_cp_hazard_rs1_raw_float_d0:
   LA(x12, 1f) # set up jump target
   fmv.d.x f14, x12 # the producer's source holds the pointer
   LA(x12, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
 Zca_c_jalr_cg_cp_hazard_rs1_raw_float_d1:
   fmv.x.d x12, f14 # perform operation
   addi x22, x0, 1 # delay: independent of both instructions
@@ -793,9 +771,7 @@ Zca_c_jalr_cg_cp_hazard_rs1_raw_float_d1:
   LA(x1, 1f) # set up jump target
   mv x13, x1 # producer copies the pointer
   LA(x1, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_ra_d0:
   addi x1, x13, 0 # perform operation
   c.jalr x1 # perform operation
@@ -815,9 +791,7 @@ Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_ra_d0:
   LA(x1, 1f) # set up jump target
   mv x29, x1 # producer copies the pointer
   LA(x1, 8f+0) # stale target, less the offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_ra_d3:
   addi x1, x29, 0 # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -842,10 +816,7 @@ Zca_c_jalr_cg_cp_hazard_rs1_raw_alu_ra_d3:
   RVTEST_TESTDATA_LOAD_INT(x10, x1) # load rs1: x1 = 0xdd5d9f4bb39cb100
   RVTEST_TESTDATA_LOAD_INT(x10, x23) # load value to check if jump is taken: x23 = 0x31baf3a0cadcaccb
   LA(x28, 1f) # set up jump target
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   c.jalr x28 # perform operation
   LI(x23, 0) # jump is not taken
@@ -862,9 +833,7 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x10, x1) # load rs1: x1 = 0x144de4d72f33b0bd
   RVTEST_TESTDATA_LOAD_INT(x10, x12) # load value to check if jump is taken: x12 = 0x9d84c851e8bf831b
   LA(x20, 1f) # set up jump target
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rd_raw_alu_iut_first_d2:
   c.jalr x20 # perform operation
   LI(x12, 0) # jump is not taken
@@ -884,8 +853,6 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_alu_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x10, x18) # load rs2: x18 = 0xf4d3638310735f0a
   RVTEST_TESTDATA_LOAD_INT(x10, x13) # load value to check if jump is taken: x13 = 0xc50bb012dd7922a8
   LA(x23, 1f) # set up jump target
-  .p2align 4
-  nop # alignment
 Zca_c_jalr_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   c.jalr x23 # perform operation
   LI(x13, 0) # jump is not taken
@@ -903,9 +870,7 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs2: x31 = 0x270f638dc906cc60
   RVTEST_TESTDATA_LOAD_INT(x10, x18) # load value to check if jump is taken: x18 = 0xb98d3b60be72fd65
   LA(x16, 1f) # set up jump target
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   c.jalr x16 # perform operation
   LI(x18, 0) # jump is not taken
@@ -929,7 +894,6 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   SREG x9, 0(x18) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x10, x27) # load value to check if jump is taken: x27 = 0xf31549e5f47e9539
   LA(x6, 1f) # set up jump target
-  .p2align 4
 Zca_c_jalr_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   c.jalr x6 # perform operation
   LI(x27, 0) # jump is not taken
@@ -959,8 +923,6 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   SREG x27, 0(x11) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x10, x13) # load value to check if jump is taken: x13 = 0x62f62b584c0eeb3a
   LA(x30, 1f) # set up jump target
-  .p2align 4
-  nop # alignment
 Zca_c_jalr_cg_cp_hazard_rd_raw_memory_iut_first_d3:
   c.jalr x30 # perform operation
   LI(x13, 0) # jump is not taken
@@ -990,9 +952,7 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_memory_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x10, x11) # load value to check if jump is taken: x11 = 0x48288417d1ed1940
   LA(x28, 1f) # set up jump target
   mv x9, x1 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rd_raw_control_iut_first_d0:
   c.jalr x28 # perform operation
   LI(x11, 0) # jump is not taken
@@ -1014,7 +974,6 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_control_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x10, x29) # load value to check if jump is taken: x29 = 0xc86be9e9f41f7aaa
   LA(x12, 1f) # set up jump target
   mv x16, x1 # the branch's other source is the stale value
-  .p2align 4
 Zca_c_jalr_cg_cp_hazard_rd_raw_control_iut_first_d2:
   c.jalr x12 # perform operation
   LI(x29, 0) # jump is not taken
@@ -1037,8 +996,6 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_control_iut_first_d2:
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x10, x4) # load value to check if jump is taken: x4 = 0xc915163e519d75c1
   LA(x21, 1f) # set up jump target
-  .p2align 4
-  nop # alignment
 Zca_c_jalr_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   c.jalr x21 # perform operation
   LI(x4, 0) # jump is not taken
@@ -1062,7 +1019,6 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x10, x4) # load value to check if jump is taken: x4 = 0xc79c3dd016855a3d
   LA(x17, 1f) # set up jump target
-  .p2align 4
 Zca_c_jalr_cg_cp_hazard_rd_raw_csr_iut_first_d3:
   c.jalr x17 # perform operation
   LI(x4, 0) # jump is not taken
@@ -1091,10 +1047,7 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_csr_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x10, x31) # load rs2: x31 = 0x57b45cd99a8b6595
   RVTEST_TESTDATA_LOAD_INT(x10, x18) # load value to check if jump is taken: x18 = 0x76de282d563795f2
   LA(x3, 1f) # set up jump target
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   c.jalr x3 # perform operation
   LI(x18, 0) # jump is not taken
@@ -1119,7 +1072,6 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x10, x27) # load rs2: x27 = 0xce9a7315cb346259
   RVTEST_TESTDATA_LOAD_INT(x10, x5) # load value to check if jump is taken: x5 = 0x142c3eb34219d06a
   LA(x13, 1f) # set up jump target
-  .p2align 4
 Zca_c_jalr_cg_cp_hazard_rd_raw_mult_iut_first_d3:
   c.jalr x13 # perform operation
   LI(x5, 0) # jump is not taken
@@ -1147,8 +1099,6 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_mult_iut_first_d3:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x10, x24) # load value to check if jump is taken: x24 = 0xcadb418c8cc2a899
   LA(x6, 1f) # set up jump target
-  .p2align 4
-  nop # alignment
 Zca_c_jalr_cg_cp_hazard_rd_raw_float_iut_first_d0:
   c.jalr x6 # perform operation
   LI(x24, 0) # jump is not taken
@@ -1173,8 +1123,6 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_float_iut_first_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x10, x31) # load value to check if jump is taken: x31 = 0x80509101da9767e9
   LA(x20, 1f) # set up jump target
-  .p2align 4
-  nop # alignment
 Zca_c_jalr_cg_cp_hazard_rd_raw_float_iut_first_d2:
   c.jalr x20 # perform operation
   LI(x31, 0) # jump is not taken
@@ -1200,8 +1148,6 @@ Zca_c_jalr_cg_cp_hazard_rd_raw_float_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x10, x9) # load value to check if jump is taken: x9 = 0xd3334b642cd3826c
   LA(x30, 1f) # set up jump target
   mv x4, x1 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
 Zca_c_jalr_cg_cp_hazard_rd_war_control_d0:
   beq x4, x1, 9f # perform operation
   LI(x22, -1) # branch not taken, set temp_reg to 0
@@ -1223,7 +1169,6 @@ Zca_c_jalr_cg_cp_hazard_rd_war_control_d0:
   RVTEST_TESTDATA_LOAD_INT(x10, x24) # load value to check if jump is taken: x24 = 0xea967e2dcaadec3c
   LA(x20, 1f) # set up jump target
   mv x31, x1 # the branch's other source is the stale value
-  .p2align 4
 Zca_c_jalr_cg_cp_hazard_rd_war_control_d3:
   beq x31, x1, 9f # perform operation
   LI(x27, -1) # branch not taken, set temp_reg to 0
@@ -1246,7 +1191,6 @@ Zca_c_jalr_cg_cp_hazard_rd_war_control_d3:
   addi x10, x10, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x10, x24) # load value to check if jump is taken: x24 = 0xb2cc0fed85db7b72
   LA(x12, 1f) # set up jump target
-  .p2align 4
 Zca_c_jalr_cg_cp_hazard_rd_waw_memory_iut_first_d0:
   c.jalr x12 # perform operation
   LI(x24, 0) # jump is not taken
@@ -1264,10 +1208,7 @@ Zca_c_jalr_cg_cp_hazard_rd_waw_memory_iut_first_d0:
   addi x10, x10, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x10, x24) # load value to check if jump is taken: x24 = 0x3e39a39db23dbc9a
   LA(x29, 1f) # set up jump target
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rd_waw_memory_iut_first_d1:
   c.jalr x29 # perform operation
   LI(x24, 0) # jump is not taken
@@ -1285,10 +1226,7 @@ Zca_c_jalr_cg_cp_hazard_rd_waw_memory_iut_first_d1:
   LI(x3, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x10, x14) # load value to check if jump is taken: x14 = 0xa79a7f1e1d742e58
   LA(x16, 1f) # set up jump target
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_jalr_cg_cp_hazard_rd_waw_control_d0:
   jal x1, 9f # perform jump
   LI(x3, -1) # should not execute (jump not taken)
@@ -1309,8 +1247,6 @@ Zca_c_jalr_cg_cp_hazard_rd_waw_control_d0:
   LI(x22, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x10, x16) # load value to check if jump is taken: x16 = 0x72a4b3d4dc23397b
   LA(x30, 1f) # set up jump target
-  .p2align 4
-  nop # alignment
 Zca_c_jalr_cg_cp_hazard_rd_waw_control_d1:
   jal x1, 9f # perform jump
   LI(x22, -1) # should not execute (jump not taken)
@@ -1338,7 +1274,6 @@ Zca_c_jalr_cg_cp_hazard_rd_waw_control_d1:
   addi x9, x9, 714 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x10, x17) # load value to check if jump is taken: x17 = 0x2c48bb537632fe0b
   LA(x27, 1f) # set up jump target
-  .p2align 4
 Zca_c_jalr_cg_cp_hazard_pc_raw_control_d0:
   jalr x20, x9, -714 # perform jump with offset
   addi x12, x12, -4 # should not execute
@@ -1364,7 +1299,6 @@ Zca_c_jalr_cg_cp_hazard_pc_raw_control_d0:
   addi x19, x19, -620 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x10, x24) # load value to check if jump is taken: x24 = 0xd61dfd87b857a33f
   LA(x18, 1f) # set up jump target
-  .p2align 4
 Zca_c_jalr_cg_cp_hazard_pc_raw_control_d3:
   jalr x15, x19, 620 # perform jump with offset
   addi x23, x23, -4 # should not execute

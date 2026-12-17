@@ -263,10 +263,7 @@ Zcb_c_lh_cg_cp_uimm_2h_uimm2:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x23, x12 # producer copies the pointer
   xori x12, x12, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rs1_raw_alu_d0:
   addi x12, x23, 0 # perform operation
   c.lh x11, 2(x12) # perform operation
@@ -281,9 +278,7 @@ Zcb_c_lh_cg_cp_hazard_rs1_raw_alu_d0:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x28, x15 # producer copies the pointer
   xori x15, x15, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rs1_raw_alu_d1:
   addi x15, x28, 0 # perform operation
   addi x6, x0, 1 # delay: independent of both instructions
@@ -300,9 +295,7 @@ Zcb_c_lh_cg_cp_hazard_rs1_raw_alu_d1:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x7, x8 # producer copies the pointer
   xori x8, x8, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rs1_raw_complex_d0:
   sll x8, x7, x0 # perform operation
   c.lh x14, 2(x8) # perform operation
@@ -318,8 +311,6 @@ Zcb_c_lh_cg_cp_hazard_rs1_raw_complex_d0:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x21, x12 # producer copies the pointer
   xori x12, x12, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zcb_c_lh_cg_cp_hazard_rs1_raw_complex_d1:
   sll x12, x21, x0 # perform operation
   addi x20, x0, 1 # delay: independent of both instructions
@@ -339,10 +330,7 @@ Zcb_c_lh_cg_cp_hazard_rs1_raw_complex_d1:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x19, x9 # producer copies the pointer
   xori x9, x9, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rs1_raw_mult_d0:
   mul x9, x19, x7 # perform operation
   c.lh x14, 0(x9) # perform operation
@@ -365,8 +353,6 @@ Zcb_c_lh_cg_cp_hazard_rs1_raw_mult_d0:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x16, x10 # producer copies the pointer
   xori x10, x10, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zcb_c_lh_cg_cp_hazard_rs1_raw_mult_d1:
   mul x10, x16, x22 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -387,10 +373,7 @@ Zcb_c_lh_cg_cp_hazard_rs1_raw_mult_d1:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   SREG x13, 0(x12) # put the pointer in the load's data slot
   xori x13, x13, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rs1_raw_memory_d0:
   lw x13, 0(x12) # perform load (0xf102dc20)
   c.lh x9, 0(x13) # perform operation
@@ -406,9 +389,7 @@ Zcb_c_lh_cg_cp_hazard_rs1_raw_memory_d0:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   SREG x10, 0(x6) # put the pointer in the load's data slot
   xori x10, x10, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rs1_raw_memory_d2:
   lw x10, 0(x6) # perform load (0x14869121)
   addi x28, x0, 1 # delay: independent of both instructions
@@ -429,9 +410,7 @@ Zcb_c_lh_cg_cp_hazard_rs1_raw_memory_d2:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   fmv.w.x f19, x8 # the producer's source holds the pointer
   xori x8, x8, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.w x8, f19 # perform operation
   c.lh x11, 2(x8) # perform operation
@@ -456,7 +435,6 @@ Zcb_c_lh_cg_cp_hazard_rs1_raw_float_d0:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   fmv.w.x f18, x10 # the producer's source holds the pointer
   xori x10, x10, 8 # stale pointer
-  .p2align 4
 Zcb_c_lh_cg_cp_hazard_rs1_raw_float_d2:
   fmv.x.w x10, f18 # perform operation
   addi x21, x0, 1 # delay: independent of both instructions
@@ -481,10 +459,7 @@ Zcb_c_lh_cg_cp_hazard_rs1_raw_float_d2:
   RVTEST_TESTDATA_LOAD_INT(x3, x12) # load rs1: x12 = 0x2ee4e44c
   mv x10, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   c.lh x12, 2(x10) # perform operation
   addi x26, x12, 1685 # perform operation
@@ -497,9 +472,7 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x12) # load rs1: x12 = 0xbe232453
   mv x10, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   c.lh x12, 0(x10) # perform operation
   addi x8, x0, 1 # delay: independent of both instructions
@@ -517,10 +490,7 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x3, x19) # load rs2: x19 = 0x7e140482
   mv x9, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   c.lh x11, 2(x9) # perform operation
   aes32dsmi x21, x11, x19, 3 # perform operation
@@ -541,9 +511,7 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x12) # load rs2: x12 = 0x343198b6
   mv x14, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   c.lh x12, 0(x14) # perform operation
   addi x30, x0, 1 # delay: independent of both instructions
@@ -565,9 +533,7 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   addi x24, x24, -1786 # adjust base address for offset
   mv x13, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   c.lh x10, 2(x13) # perform operation
   sw x10, 1786(x24) # perform store
@@ -586,10 +552,7 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   addi x18, x18, 1552 # adjust base address for offset
   mv x14, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_raw_memory_iut_first_d2:
   c.lh x15, 0(x14) # perform operation
   addi x25, x0, 1 # delay: independent of both instructions
@@ -609,7 +572,6 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_memory_iut_first_d2:
   mv x14, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x15, x10 # the branch's other source is the stale value
-  .p2align 4
 Zcb_c_lh_cg_cp_hazard_rd_raw_control_iut_first_d0:
   c.lh x10, 2(x14) # perform operation
   beq x15, x10, 9f # perform operation
@@ -627,8 +589,6 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_control_iut_first_d0:
   mv x13, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x24, x10 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
 Zcb_c_lh_cg_cp_hazard_rd_raw_control_iut_first_d3:
   c.lh x10, 2(x13) # perform operation
   addi x21, x0, 1 # delay: independent of both instructions
@@ -648,9 +608,7 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_control_iut_first_d3:
   .option arch, +f
   mv x15, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   c.lh x14, 2(x15) # perform operation
   csrw fflags, x14 # write fflags
@@ -670,10 +628,7 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   .option arch, +f
   mv x12, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   c.lh x11, 2(x12) # perform operation
   addi x6, x0, 1 # delay: independent of both instructions
@@ -696,10 +651,7 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x3, x27) # load rs2: x27 = 0xfe4f70bc
   mv x8, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   c.lh x9, 2(x8) # perform operation
   mul x6, x9, x27 # perform operation
@@ -720,9 +672,7 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x9) # load rs2: x9 = 0x4e597f24
   mv x10, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_raw_mult_iut_first_d3:
   c.lh x9, 0(x10) # perform operation
   addi x29, x0, 1 # delay: independent of both instructions
@@ -746,7 +696,6 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_mult_iut_first_d3:
   fsflagsi 0b00000 # clear all fflags
   mv x9, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
 Zcb_c_lh_cg_cp_hazard_rd_raw_float_iut_first_d0:
   c.lh x12, 0(x9) # perform operation
   fcvt.s.w f20, x12 # perform operation
@@ -767,9 +716,7 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_float_iut_first_d0:
   fsflagsi 0b00000 # clear all fflags
   mv x14, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_raw_float_iut_first_d2:
   c.lh x11, 0(x14) # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -792,10 +739,7 @@ Zcb_c_lh_cg_cp_hazard_rd_raw_float_iut_first_d2:
   addi x31, x31, 301 # adjust base address for offset
   mv x12, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_war_memory_d0:
   sw x8, -301(x31) # perform store
   c.lh x8, 0(x12) # perform operation
@@ -814,8 +758,6 @@ Zcb_c_lh_cg_cp_hazard_rd_war_memory_d0:
   addi x23, x23, -1852 # adjust base address for offset
   mv x15, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
 Zcb_c_lh_cg_cp_hazard_rd_war_memory_d1:
   sw x9, 1852(x23) # perform store
   addi x24, x0, 1 # delay: independent of both instructions
@@ -835,9 +777,7 @@ Zcb_c_lh_cg_cp_hazard_rd_war_memory_d1:
   fsflagsi 0b00000 # clear all fflags
   mv x14, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_waw_float_iut_first_d0:
   c.lh x8, 2(x14) # perform operation
   fmv.x.w x8, f8 # perform operation
@@ -860,9 +800,7 @@ Zcb_c_lh_cg_cp_hazard_rd_waw_float_iut_first_d0:
   fsflagsi 0b00000 # clear all fflags
   mv x9, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_waw_float_iut_first_d3:
   c.lh x8, 2(x9) # perform operation
   addi x10, x0, 1 # delay: independent of both instructions
@@ -884,10 +822,7 @@ Zcb_c_lh_cg_cp_hazard_rd_waw_float_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x3, x24) # load rs1: x24 = 0xc3ae1c92
   mv x12, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_rd_waw_alu_d0:
   addi x9, x24, -139 # perform operation
   c.lh x9, 0(x12) # perform operation
@@ -900,8 +835,6 @@ Zcb_c_lh_cg_cp_hazard_rd_waw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x17) # load rs1: x17 = 0x6463c54f
   mv x13, x3 # base address is the data slot
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
 Zcb_c_lh_cg_cp_hazard_rd_waw_alu_d2:
   addi x14, x17, 1010 # perform operation
   addi x21, x0, 1 # delay: independent of both instructions
@@ -925,10 +858,7 @@ Zcb_c_lh_cg_cp_hazard_rd_waw_alu_d2:
   LA(x15, scratch) # load address of scratch into rs1
   addi x15, x15, 16 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x15, 0(x15) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_mem_load_raw_memory_d0:
   cbo.zero (x15) # perform operation
   c.lh x8, 0(x15) # perform operation
@@ -952,7 +882,6 @@ Zcb_c_lh_cg_cp_hazard_mem_load_raw_memory_d0:
   LA(x12, scratch) # load address of scratch into rs1
   addi x12, x12, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x12, 0(x12) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
 Zcb_c_lh_cg_cp_hazard_mem_load_raw_memory_d1:
   cbo.zero (x12) # perform operation
   addi x28, x0, 1 # delay: independent of both instructions
@@ -981,10 +910,7 @@ Zcb_c_lh_cg_cp_hazard_mem_load_raw_memory_d1:
   SREG x30, 0(x11) # fill store target with canary
   SREG x30, 4(x11) # fill store target with canary
   addi x11, x11, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_mem_load_raw_float_d0:
   fsw f29, 0(x11) # perform store
   c.lh x12, 2(x11) # perform operation
@@ -1018,9 +944,7 @@ Zcb_c_lh_cg_cp_hazard_mem_load_raw_float_d0:
   SREG x24, 0(x14) # fill store target with canary
   SREG x24, 4(x14) # fill store target with canary
   addi x14, x14, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_mem_load_raw_float_d2:
   fsw f23, 0(x14) # perform store
   addi x30, x0, 1 # delay: independent of both instructions
@@ -1053,9 +977,7 @@ Zcb_c_lh_cg_cp_hazard_mem_load_raw_float_d2:
   RVTEST_TESTDATA_LOAD_INT(x3, x11) # load rs2: x11 = 0x8a457760
   LA(x12, scratch) # load base address into rs1
   SREG x22, 0(x12) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_mem_load_war_memory_iut_first_d0:
   c.lh x10, 0(x12) # perform operation
   amoswap.w x8, x11, (x12) # perform operation
@@ -1082,10 +1004,7 @@ Zcb_c_lh_cg_cp_hazard_mem_load_war_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x20) # load rs2: x20 = 0xaf010c4e
   LA(x12, scratch) # load base address into rs1
   SREG x11, 0(x12) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_mem_load_war_memory_iut_first_d1:
   c.lh x10, 2(x12) # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -1118,10 +1037,7 @@ Zcb_c_lh_cg_cp_hazard_mem_load_war_memory_iut_first_d1:
   mv x12, x7 # the load's address is ready early
   divu x7, x7, x25 # the store's address arrives late
   divu x15, x15, x25 # and so does its data
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcb_c_lh_cg_cp_hazard_mem_load_raw_memory_slow_d0:
   sw x15, 0(x7) # perform store
   c.lh x11, 2(x12) # perform operation
@@ -1152,8 +1068,6 @@ Zcb_c_lh_cg_cp_hazard_mem_load_raw_memory_slow_d0:
   mv x15, x29 # the load's address is ready early
   divu x29, x29, x24 # the store's address arrives late
   divu x25, x25, x24 # and so does its data
-  .p2align 4
-  nop # alignment
 Zcb_c_lh_cg_cp_hazard_mem_load_raw_memory_slow_d1:
   sw x25, 0(x29) # perform store
   addi x30, x0, 1 # delay: independent of both instructions

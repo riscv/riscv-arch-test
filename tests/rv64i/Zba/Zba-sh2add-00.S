@@ -4802,7 +4802,6 @@ Zba_sh2add_cg_cmp_rd_rs1_rs2_b31:
   RVTEST_TESTDATA_LOAD_INT(x25, x16) # load rs1: x16 = 0x80fd9d01d80359e7
   RVTEST_TESTDATA_LOAD_INT(x25, x12) # load rs1: x12 = 0xde819919e620c199
   RVTEST_TESTDATA_LOAD_INT(x25, x17) # load rs2: x17 = 0x730c57e5b841de58
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs1_raw_alu_d0:
   addi x12, x16, -1332 # perform operation
   sh2add x22, x12, x17 # perform operation
@@ -4815,7 +4814,6 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x12) # load rs1: x12 = 0x279c7996b646bbe3
   RVTEST_TESTDATA_LOAD_INT(x25, x23) # load rs1: x23 = 0x014775b24ac2de12
   RVTEST_TESTDATA_LOAD_INT(x25, x14) # load rs2: x14 = 0x6cf6528b25007cd3
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs1_raw_alu_d1:
   addi x23, x12, -513 # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -4832,7 +4830,6 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_alu_d1:
   RVTEST_TESTDATA_LOAD_INT(x25, x18) # load rs1: x18 = 0x85a15e9449d36f1d
   RVTEST_TESTDATA_LOAD_INT(x25, x16) # load rs1: x16 = 0x883b1647b6326981
   RVTEST_TESTDATA_LOAD_INT(x25, x24) # load rs2: x24 = 0x42d54a8d140a3d33
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs1_raw_complex_d0:
   sha256sig0 x16, x18 # perform operation
   sh2add x28, x16, x24 # perform operation
@@ -4852,10 +4849,7 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x29) # load rs1: x29 = 0x92e637cc85f2a270
   RVTEST_TESTDATA_LOAD_INT(x25, x8) # load rs1: x8 = 0x5588b4d75fb2b94c
   RVTEST_TESTDATA_LOAD_INT(x25, x3) # load rs2: x3 = 0x992c238e2ab7fa0c
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rs1_raw_complex_d1:
   sha256sig0 x8, x29 # perform operation
   addi x23, x0, 1 # delay: independent of both instructions
@@ -4874,7 +4868,6 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_complex_d1:
   addi x25, x25, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x25, x22) # load rs1: x22 = 0xb3d8dece05ab5261
   RVTEST_TESTDATA_LOAD_INT(x25, x7) # load rs2: x7 = 0xaf26ece45895c982
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs1_raw_memory_d0:
   lw x22, 693(x28) # perform load (0xcb519d2164a3ff0d)
   sh2add x9, x22, x7 # perform operation
@@ -4888,7 +4881,6 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_memory_d0:
   addi x25, x25, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x25, x21) # load rs1: x21 = 0x3232ea1285d01c3c
   RVTEST_TESTDATA_LOAD_INT(x25, x26) # load rs2: x26 = 0x0f6d6cce3c2971eb
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs1_raw_memory_d3:
   lw x21, -960(x12) # perform load (0x4219dc4c75cd1487)
   addi x8, x0, 1 # delay: independent of both instructions
@@ -4904,10 +4896,7 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_memory_d3:
   LI(x29, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x25, x11) # load rs1: x11 = 0xa4d8a362507dc909
   RVTEST_TESTDATA_LOAD_INT(x25, x21) # load rs2: x21 = 0x2d5ff52db19dd2fc
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rs1_raw_control_d0:
   jal x11, 9f # perform jump
   LI(x29, -1) # should not execute (jump not taken)
@@ -4924,7 +4913,6 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_control_d0:
   LI(x6, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x25, x18) # load rs1: x18 = 0x7fe76395bca2f396
   RVTEST_TESTDATA_LOAD_INT(x25, x8) # load rs2: x8 = 0x2fe1aab295683d15
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs1_raw_control_d2:
   jal x18, 9f # perform jump
   LI(x6, -1) # should not execute (jump not taken)
@@ -4946,8 +4934,6 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_control_d2:
   fsflagsi 26 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x25, x9) # load rs1: x9 = 0xc5f8b9cd708d4724
   RVTEST_TESTDATA_LOAD_INT(x25, x13) # load rs2: x13 = 0x24ec612c0521f263
-  .p2align 4
-  nop # alignment
 Zba_sh2add_cg_cp_hazard_rs1_raw_csr_d0:
   csrr x9, fcsr # read fcsr
   sh2add x15, x9, x13 # perform operation
@@ -4967,9 +4953,7 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_csr_d0:
   fsflagsi 23 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x25, x30) # load rs1: x30 = 0x26028401f5bd278c
   RVTEST_TESTDATA_LOAD_INT(x25, x3) # load rs2: x3 = 0x48359e09a4116d80
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rs1_raw_csr_d2:
   csrr x30, fcsr # read fcsr
   addi x15, x0, 1 # delay: independent of both instructions
@@ -4992,8 +4976,6 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_csr_d2:
   RVTEST_TESTDATA_LOAD_INT(x25, x18) # load rs2: x18 = 0x6f0632d36d72db96
   RVTEST_TESTDATA_LOAD_INT(x25, x21) # load rs1: x21 = 0x1a6244ea5a33c02a
   RVTEST_TESTDATA_LOAD_INT(x25, x8) # load rs2: x8 = 0xcd308dd6e4c2b429
-  .p2align 4
-  nop # alignment
 Zba_sh2add_cg_cp_hazard_rs1_raw_mult_d0:
   mul x21, x24, x18 # perform operation
   sh2add x22, x21, x8 # perform operation
@@ -5014,7 +4996,6 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x9) # load rs2: x9 = 0xfc686f7d10de604c
   RVTEST_TESTDATA_LOAD_INT(x25, x13) # load rs1: x13 = 0x669a39bba3184ef6
   RVTEST_TESTDATA_LOAD_INT(x25, x18) # load rs2: x18 = 0x2fd19d68fdd8d3e6
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs1_raw_mult_d3:
   mul x13, x31, x9 # perform operation
   addi x7, x0, 1 # delay: independent of both instructions
@@ -5038,8 +5019,6 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_mult_d3:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x27) # load rs1: x27 = 0x50cffdd369fc3330
   RVTEST_TESTDATA_LOAD_INT(x25, x26) # load rs2: x26 = 0xfac434e8023ca32e
-  .p2align 4
-  nop # alignment
 Zba_sh2add_cg_cp_hazard_rs1_raw_float_d0:
   fclass.s x27, f12 # perform operation
   sh2add x9, x27, x26 # perform operation
@@ -5062,10 +5041,7 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_float_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x9) # load rs1: x9 = 0x5205ac7769d9d4cb
   RVTEST_TESTDATA_LOAD_INT(x25, x6) # load rs2: x6 = 0xfb6358b323548a20
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rs1_raw_float_d2:
   fclass.s x9, f3 # perform operation
   addi x22, x0, 1 # delay: independent of both instructions
@@ -5085,9 +5061,7 @@ Zba_sh2add_cg_cp_hazard_rs1_raw_float_d2:
 # Testcase cp_hazard_rs1 WAR: IUT first; partner auipc rd, IUT sh2add rs1, delay 0
   RVTEST_TESTDATA_LOAD_INT(x25, x14) # load rs1: x14 = 0x2c6faf9daf2fb8de
   RVTEST_TESTDATA_LOAD_INT(x25, x9) # load rs2: x9 = 0x8c1968c4fc57f900
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rs1_war_alu_iut_first_d0:
   sh2add x22, x14, x9 # perform operation
   auipc x14, 177425 # perform operation
@@ -5099,9 +5073,7 @@ Zba_sh2add_cg_cp_hazard_rs1_war_alu_iut_first_d0:
 # Testcase cp_hazard_rs1 WAR: IUT first; partner auipc rd, IUT sh2add rs1, delay 2
   RVTEST_TESTDATA_LOAD_INT(x25, x9) # load rs1: x9 = 0x60a618b4f6311573
   RVTEST_TESTDATA_LOAD_INT(x25, x30) # load rs2: x30 = 0xb8dd3e5b6173b1e1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rs1_war_alu_iut_first_d2:
   sh2add x29, x9, x30 # perform operation
   addi x26, x0, 1 # delay: independent of both instructions
@@ -5120,10 +5092,7 @@ Zba_sh2add_cg_cp_hazard_rs1_war_alu_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x25, x14) # load rs1: x14 = 0x02ded49cbcc25337
   RVTEST_TESTDATA_LOAD_INT(x25, x9) # load rs1: x9 = 0xeff2ecfd8646bbc9
   RVTEST_TESTDATA_LOAD_INT(x25, x21) # load rs2: x21 = 0x6958a272cd158a24
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rs2_raw_alu_d0:
   addi x21, x14, -2007 # perform operation
   sh2add x13, x9, x21 # perform operation
@@ -5136,10 +5105,7 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x26) # load rs1: x26 = 0x5a9217a6af6bff99
   RVTEST_TESTDATA_LOAD_INT(x25, x6) # load rs1: x6 = 0x4c505e27f884accc
   RVTEST_TESTDATA_LOAD_INT(x25, x19) # load rs2: x19 = 0xba8b2808965e9032
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rs2_raw_alu_d1:
   addi x19, x26, 1815 # perform operation
   addi x17, x0, 1 # delay: independent of both instructions
@@ -5156,10 +5122,7 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_alu_d1:
   RVTEST_TESTDATA_LOAD_INT(x25, x19) # load rs1: x19 = 0x702175666aa83ac1
   RVTEST_TESTDATA_LOAD_INT(x25, x28) # load rs1: x28 = 0x7508cf30299eae5f
   RVTEST_TESTDATA_LOAD_INT(x25, x24) # load rs2: x24 = 0x40ab69179fc25f25
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rs2_raw_complex_d0:
   sha256sig0 x24, x19 # perform operation
   sh2add x7, x28, x24 # perform operation
@@ -5179,9 +5142,7 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x23) # load rs1: x23 = 0x4a20c1d6fcf77d9a
   RVTEST_TESTDATA_LOAD_INT(x25, x19) # load rs1: x19 = 0xd063c1c7a150ff15
   RVTEST_TESTDATA_LOAD_INT(x25, x8) # load rs2: x8 = 0x64bbe1180e1c4e3a
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rs2_raw_complex_d3:
   sha256sig0 x8, x23 # perform operation
   addi x28, x0, 1 # delay: independent of both instructions
@@ -5202,8 +5163,6 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_complex_d3:
   addi x25, x25, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x25, x22) # load rs1: x22 = 0xeadc9b666dcad975
   RVTEST_TESTDATA_LOAD_INT(x25, x31) # load rs2: x31 = 0x7fc8908a2d1906c8
-  .p2align 4
-  nop # alignment
 Zba_sh2add_cg_cp_hazard_rs2_raw_memory_d0:
   lw x31, 220(x21) # perform load (0xcdb1cea6268d3753)
   sh2add x11, x22, x31 # perform operation
@@ -5217,7 +5176,6 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_memory_d0:
   addi x25, x25, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x25, x24) # load rs1: x24 = 0xa3c7fb17af303c1c
   RVTEST_TESTDATA_LOAD_INT(x25, x29) # load rs2: x29 = 0x267822c309a464ac
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs2_raw_memory_d1:
   lw x29, -1239(x3) # perform load (0x667ba19adecb4eb0)
   addi x15, x0, 1 # delay: independent of both instructions
@@ -5231,7 +5189,6 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_memory_d1:
   LI(x26, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x25, x6) # load rs1: x6 = 0x6d5425a444825acb
   RVTEST_TESTDATA_LOAD_INT(x25, x20) # load rs2: x20 = 0x959eda788272d0d7
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs2_raw_control_d0:
   jal x20, 9f # perform jump
   LI(x26, -1) # should not execute (jump not taken)
@@ -5248,7 +5205,6 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_control_d0:
   LI(x16, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x25, x11) # load rs1: x11 = 0x7231cb77309eb185
   RVTEST_TESTDATA_LOAD_INT(x25, x15) # load rs2: x15 = 0xcff568a2c7b049d3
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs2_raw_control_d1:
   jal x15, 9f # perform jump
   LI(x16, -1) # should not execute (jump not taken)
@@ -5269,9 +5225,7 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_control_d1:
   fsflagsi 23 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x25, x15) # load rs1: x15 = 0xd9c09997c2456f83
   RVTEST_TESTDATA_LOAD_INT(x25, x19) # load rs2: x19 = 0x900030fb5d3afeca
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rs2_raw_csr_d0:
   csrr x19, fcsr # read fcsr
   sh2add x31, x15, x19 # perform operation
@@ -5291,9 +5245,7 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_csr_d0:
   fsflagsi 31 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x25, x28) # load rs1: x28 = 0x36addc26e028ac48
   RVTEST_TESTDATA_LOAD_INT(x25, x31) # load rs2: x31 = 0xcb0e3d6c6eea1689
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rs2_raw_csr_d3:
   csrr x31, fcsr # read fcsr
   addi x23, x0, 1 # delay: independent of both instructions
@@ -5317,7 +5269,6 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_csr_d3:
   RVTEST_TESTDATA_LOAD_INT(x25, x19) # load rs2: x19 = 0xc1ebaf56310a8e69
   RVTEST_TESTDATA_LOAD_INT(x25, x20) # load rs1: x20 = 0xcd53d87bc3f55665
   RVTEST_TESTDATA_LOAD_INT(x25, x24) # load rs2: x24 = 0xb2c525b3b4113773
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs2_raw_mult_d0:
   mul x24, x29, x19 # perform operation
   sh2add x18, x20, x24 # perform operation
@@ -5338,7 +5289,6 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x28) # load rs2: x28 = 0x5eb807ca005ef058
   RVTEST_TESTDATA_LOAD_INT(x25, x24) # load rs1: x24 = 0x02ba01d0c07b0a41
   RVTEST_TESTDATA_LOAD_INT(x25, x20) # load rs2: x20 = 0x3978f715db0a6d9d
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs2_raw_mult_d3:
   mul x20, x19, x28 # perform operation
   addi x30, x0, 1 # delay: independent of both instructions
@@ -5362,8 +5312,6 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_mult_d3:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x13) # load rs1: x13 = 0xdc0e7f733ae474fc
   RVTEST_TESTDATA_LOAD_INT(x25, x20) # load rs2: x20 = 0xe39df3f014e2840d
-  .p2align 4
-  nop # alignment
 Zba_sh2add_cg_cp_hazard_rs2_raw_float_d0:
   fcvt.w.s x20, f13 # perform operation
   sh2add x18, x13, x20 # perform operation
@@ -5386,7 +5334,6 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_float_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x15) # load rs1: x15 = 0x64a949dd3cc3c6d9
   RVTEST_TESTDATA_LOAD_INT(x25, x29) # load rs2: x29 = 0x9312866f4ce05972
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs2_raw_float_d2:
   fcvt.w.s x29, f30 # perform operation
   addi x3, x0, 1 # delay: independent of both instructions
@@ -5406,7 +5353,6 @@ Zba_sh2add_cg_cp_hazard_rs2_raw_float_d2:
 # Testcase cp_hazard_rs2 WAR: IUT first; partner auipc rd, IUT sh2add rs2, delay 0
   RVTEST_TESTDATA_LOAD_INT(x25, x3) # load rs1: x3 = 0xd6c6cf2f6cd1bd8d
   RVTEST_TESTDATA_LOAD_INT(x25, x9) # load rs2: x9 = 0xecdffd661b161ba8
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rs2_war_alu_iut_first_d0:
   sh2add x22, x3, x9 # perform operation
   auipc x9, 387914 # perform operation
@@ -5418,10 +5364,7 @@ Zba_sh2add_cg_cp_hazard_rs2_war_alu_iut_first_d0:
 # Testcase cp_hazard_rs2 WAR: IUT first; partner auipc rd, IUT sh2add rs2, delay 3
   RVTEST_TESTDATA_LOAD_INT(x25, x23) # load rs1: x23 = 0xce5f0f21eac5d689
   RVTEST_TESTDATA_LOAD_INT(x25, x31) # load rs2: x31 = 0x6bcdbf5a47cd365e
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rs2_war_alu_iut_first_d3:
   sh2add x28, x23, x31 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -5441,10 +5384,7 @@ Zba_sh2add_cg_cp_hazard_rs2_war_alu_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x25, x13) # load rs1: x13 = 0x9fb810441a99c251
   RVTEST_TESTDATA_LOAD_INT(x25, x20) # load rs1: x20 = 0x8e2f3283f22ff825
   RVTEST_TESTDATA_LOAD_INT(x25, x8) # load rs2: x8 = 0x0fb436514cb42378
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   sh2add x13, x20, x8 # perform operation
   addi x23, x13, 1389 # perform operation
@@ -5457,10 +5397,7 @@ Zba_sh2add_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x29) # load rs1: x29 = 0xb1096f2aa1445e92
   RVTEST_TESTDATA_LOAD_INT(x25, x28) # load rs1: x28 = 0x678708de8ba3eb96
   RVTEST_TESTDATA_LOAD_INT(x25, x13) # load rs2: x13 = 0xe4a969f98187e7e7
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rd_raw_alu_iut_first_d3:
   sh2add x29, x28, x13 # perform operation
   addi x26, x0, 1 # delay: independent of both instructions
@@ -5480,8 +5417,6 @@ Zba_sh2add_cg_cp_hazard_rd_raw_alu_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x25, x31) # load rs2: x31 = 0x6c58ffda8bd10510
   RVTEST_TESTDATA_LOAD_INT(x25, x13) # load rs1: x13 = 0xe1c393bb06405be6
   RVTEST_TESTDATA_LOAD_INT(x25, x24) # load rs2: x24 = 0x454e685f1b7c894a
-  .p2align 4
-  nop # alignment
 Zba_sh2add_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   sh2add x31, x13, x24 # perform operation
   binv x19, x9, x31 # perform operation
@@ -5502,8 +5437,6 @@ Zba_sh2add_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x17) # load rs2: x17 = 0xb442102acb2eb727
   RVTEST_TESTDATA_LOAD_INT(x25, x29) # load rs1: x29 = 0x6afcfb4985d74831
   RVTEST_TESTDATA_LOAD_INT(x25, x13) # load rs2: x13 = 0x316fd79a12bb8cd6
-  .p2align 4
-  nop # alignment
 Zba_sh2add_cg_cp_hazard_rd_raw_complex_iut_first_d3:
   sh2add x3, x29, x13 # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -5529,8 +5462,6 @@ Zba_sh2add_cg_cp_hazard_rd_raw_complex_iut_first_d3:
   SREG x9, 0(x13) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x25, x14) # load rs1: x14 = 0x0c27dd141479078d
   RVTEST_TESTDATA_LOAD_INT(x25, x30) # load rs2: x30 = 0x51ad18d265e80af3
-  .p2align 4
-  nop # alignment
 Zba_sh2add_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   sh2add x31, x14, x30 # perform operation
   amoswap.w x17, x31, (x13) # perform operation
@@ -5556,10 +5487,7 @@ Zba_sh2add_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   SREG x3, 0(x14) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x25, x7) # load rs1: x7 = 0x796d84ac90c769c5
   RVTEST_TESTDATA_LOAD_INT(x25, x13) # load rs2: x13 = 0x662a3b0814844431
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rd_raw_memory_iut_first_d1:
   sh2add x27, x7, x13 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -5583,8 +5511,6 @@ Zba_sh2add_cg_cp_hazard_rd_raw_memory_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x25, x28) # load rs1: x28 = 0x8d0c5f37a93d8b4e
   RVTEST_TESTDATA_LOAD_INT(x25, x26) # load rs2: x26 = 0x67b2b507afb40fdd
   mv x13, x24 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
 Zba_sh2add_cg_cp_hazard_rd_raw_control_iut_first_d0:
   sh2add x24, x28, x26 # perform operation
   beq x13, x24, 9f # perform operation
@@ -5602,10 +5528,7 @@ Zba_sh2add_cg_cp_hazard_rd_raw_control_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x16) # load rs1: x16 = 0x7d4f5f4052573bc1
   RVTEST_TESTDATA_LOAD_INT(x25, x27) # load rs2: x27 = 0x3f3af2f7a9f2b87b
   mv x26, x29 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rd_raw_control_iut_first_d2:
   sh2add x29, x16, x27 # perform operation
   addi x30, x0, 1 # delay: independent of both instructions
@@ -5624,10 +5547,7 @@ Zba_sh2add_cg_cp_hazard_rd_raw_control_iut_first_d2:
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x25, x23) # load rs1: x23 = 0x747ea6753f871fce
   RVTEST_TESTDATA_LOAD_INT(x25, x15) # load rs2: x15 = 0x5f7a372c816e8ba6
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   sh2add x27, x23, x15 # perform operation
   csrw fflags, x27 # write fflags
@@ -5647,7 +5567,6 @@ Zba_sh2add_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x25, x9) # load rs1: x9 = 0x982466ee9f30552d
   RVTEST_TESTDATA_LOAD_INT(x25, x31) # load rs2: x31 = 0xf4d8b035d4b27567
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   sh2add x22, x9, x31 # perform operation
   addi x26, x0, 1 # delay: independent of both instructions
@@ -5670,9 +5589,7 @@ Zba_sh2add_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x25, x30) # load rs2: x30 = 0x4fc86948f46adc11
   RVTEST_TESTDATA_LOAD_INT(x25, x24) # load rs1: x24 = 0xdf92c3231016cb5d
   RVTEST_TESTDATA_LOAD_INT(x25, x22) # load rs2: x22 = 0xe6b08bc2f5430d86
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   sh2add x16, x24, x22 # perform operation
   rem x19, x16, x30 # perform operation
@@ -5693,8 +5610,6 @@ Zba_sh2add_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x26) # load rs2: x26 = 0xed15921b833d71d0
   RVTEST_TESTDATA_LOAD_INT(x25, x7) # load rs1: x7 = 0xc757c02cbfb9f505
   RVTEST_TESTDATA_LOAD_INT(x25, x15) # load rs2: x15 = 0x319929a12812eed4
-  .p2align 4
-  nop # alignment
 Zba_sh2add_cg_cp_hazard_rd_raw_mult_iut_first_d1:
   sh2add x8, x7, x15 # perform operation
   addi x22, x0, 1 # delay: independent of both instructions
@@ -5716,7 +5631,6 @@ Zba_sh2add_cg_cp_hazard_rd_raw_mult_iut_first_d1:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x27) # load rs1: x27 = 0x5af12307e2a93f9f
   RVTEST_TESTDATA_LOAD_INT(x25, x20) # load rs2: x20 = 0x28bc35ef4a600584
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rd_raw_float_iut_first_d0:
   sh2add x23, x27, x20 # perform operation
   fmv.w.x f22, x23 # perform operation
@@ -5737,9 +5651,7 @@ Zba_sh2add_cg_cp_hazard_rd_raw_float_iut_first_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x11) # load rs1: x11 = 0x861c18fb8e758244
   RVTEST_TESTDATA_LOAD_INT(x25, x20) # load rs2: x20 = 0xc63f936508527f49
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rd_raw_float_iut_first_d1:
   sh2add x17, x11, x20 # perform operation
   addi x12, x0, 1 # delay: independent of both instructions
@@ -5761,7 +5673,6 @@ Zba_sh2add_cg_cp_hazard_rd_raw_float_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x25, x21) # load rs2: x21 = 0x69a9ea05f7e977da
   RVTEST_TESTDATA_LOAD_INT(x25, x24) # load rs1: x24 = 0xb2aacc60ec9fae28
   RVTEST_TESTDATA_LOAD_INT(x25, x12) # load rs2: x12 = 0xcb58a880d112411b
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rd_war_complex_d0:
   binv x3, x31, x21 # perform operation
   sh2add x21, x24, x12 # perform operation
@@ -5782,9 +5693,7 @@ Zba_sh2add_cg_cp_hazard_rd_war_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x22) # load rs2: x22 = 0x07d37473be023c0d
   RVTEST_TESTDATA_LOAD_INT(x25, x29) # load rs1: x29 = 0x5ea00ca01f58e3d6
   RVTEST_TESTDATA_LOAD_INT(x25, x6) # load rs2: x6 = 0x102edc460c4e0444
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rd_war_complex_d3:
   binv x30, x8, x22 # perform operation
   addi x12, x0, 1 # delay: independent of both instructions
@@ -5808,8 +5717,6 @@ Zba_sh2add_cg_cp_hazard_rd_war_complex_d3:
   RVTEST_TESTDATA_LOAD_INT(x25, x6) # load rs2: x6 = 0x3485d75f31a16e79
   RVTEST_TESTDATA_LOAD_INT(x25, x12) # load rs1: x12 = 0xeaea9046254d76c1
   RVTEST_TESTDATA_LOAD_INT(x25, x13) # load rs2: x13 = 0xf5b69ee3ce1cda2b
-  .p2align 4
-  nop # alignment
 Zba_sh2add_cg_cp_hazard_rd_waw_mult_iut_first_d0:
   sh2add x27, x12, x13 # perform operation
   div x27, x11, x6 # perform operation
@@ -5830,9 +5737,7 @@ Zba_sh2add_cg_cp_hazard_rd_waw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x25, x11) # load rs2: x11 = 0xe23a7bb0f371c597
   RVTEST_TESTDATA_LOAD_INT(x25, x6) # load rs1: x6 = 0x3f1d8a741b890dd3
   RVTEST_TESTDATA_LOAD_INT(x25, x13) # load rs2: x13 = 0x127fe5c1e506fe66
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rd_waw_mult_iut_first_d3:
   sh2add x24, x6, x13 # perform operation
   addi x3, x0, 1 # delay: independent of both instructions
@@ -5856,9 +5761,7 @@ Zba_sh2add_cg_cp_hazard_rd_waw_mult_iut_first_d3:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x12) # load rs1: x12 = 0x0f0fb378de70c850
   RVTEST_TESTDATA_LOAD_INT(x25, x9) # load rs2: x9 = 0x14adea93017a81bc
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zba_sh2add_cg_cp_hazard_rd_waw_float_d0:
   fmv.x.w x6, f23 # perform operation
   sh2add x6, x12, x9 # perform operation
@@ -5881,7 +5784,6 @@ Zba_sh2add_cg_cp_hazard_rd_waw_float_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x25, x11) # load rs1: x11 = 0x9a8ea0c24d5753d9
   RVTEST_TESTDATA_LOAD_INT(x25, x15) # load rs2: x15 = 0xe68e8c4e081c3901
-  .p2align 4
 Zba_sh2add_cg_cp_hazard_rd_waw_float_d3:
   fmv.x.w x22, f27 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions

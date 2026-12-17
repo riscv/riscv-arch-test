@@ -1973,8 +1973,6 @@ Zcf_c_fswsp_cg_cp_imm_mul_4sp_b0xfc:
   addi sp, sp, -132  # adjust for offset
   mv x7, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zcf_c_fswsp_cg_cp_hazard_rs1_raw_alu_d0:
   addi x2, x7, 0 # perform operation
   c.fswsp f30, 132(sp) # perform store
@@ -2001,10 +1999,7 @@ Zcf_c_fswsp_cg_cp_hazard_rs1_raw_alu_d0:
   addi sp, sp, -4  # adjust for offset
   mv x13, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcf_c_fswsp_cg_cp_hazard_rs1_raw_alu_d3:
   addi x2, x13, 0 # perform operation
   addi x26, x0, 1 # delay: independent of both instructions
@@ -2035,9 +2030,7 @@ Zcf_c_fswsp_cg_cp_hazard_rs1_raw_alu_d3:
   addi sp, sp, -176  # adjust for offset
   mv x6, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcf_c_fswsp_cg_cp_hazard_rs1_raw_complex_d0:
   sll x2, x6, x0 # perform operation
   c.fswsp f26, 176(sp) # perform store
@@ -2065,10 +2058,7 @@ Zcf_c_fswsp_cg_cp_hazard_rs1_raw_complex_d0:
   addi sp, sp, -40  # adjust for offset
   mv x16, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcf_c_fswsp_cg_cp_hazard_rs1_raw_complex_d1:
   sll x2, x16, x0 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions
@@ -2100,7 +2090,6 @@ Zcf_c_fswsp_cg_cp_hazard_rs1_raw_complex_d1:
   addi sp, sp, -136  # adjust for offset
   mv x9, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
 Zcf_c_fswsp_cg_cp_hazard_rs1_raw_mult_d0:
   div x2, x9, x8 # perform operation
   c.fswsp f13, 136(sp) # perform store
@@ -2135,8 +2124,6 @@ Zcf_c_fswsp_cg_cp_hazard_rs1_raw_mult_d0:
   addi sp, sp, -12  # adjust for offset
   mv x10, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zcf_c_fswsp_cg_cp_hazard_rs1_raw_mult_d2:
   div x2, x10, x23 # perform operation
   addi x27, x0, 1 # delay: independent of both instructions
@@ -2170,10 +2157,7 @@ Zcf_c_fswsp_cg_cp_hazard_rs1_raw_mult_d2:
   addi sp, sp, -44  # adjust for offset
   SREG x2, 0(x26) # put the pointer in the load's data slot
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcf_c_fswsp_cg_cp_hazard_rs1_raw_memory_d0:
   lw x2, 0(x26) # perform load (0xed90f73b)
   c.fswsp f8, 44(sp) # perform store
@@ -2201,7 +2185,6 @@ Zcf_c_fswsp_cg_cp_hazard_rs1_raw_memory_d0:
   addi sp, sp, -44  # adjust for offset
   SREG x2, 0(x19) # put the pointer in the load's data slot
   xori x2, x2, 8 # stale pointer
-  .p2align 4
 Zcf_c_fswsp_cg_cp_hazard_rs1_raw_memory_d1:
   lw x2, 0(x19) # perform load (0x825336fd)
   addi x15, x0, 1 # delay: independent of both instructions
@@ -2233,8 +2216,6 @@ Zcf_c_fswsp_cg_cp_hazard_rs1_raw_memory_d1:
   addi sp, sp, -156  # adjust for offset
   fmv.w.x f28, x2 # the producer's source holds the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zcf_c_fswsp_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.w x2, f28 # perform operation
   c.fswsp f26, 156(sp) # perform store
@@ -2271,8 +2252,6 @@ Zcf_c_fswsp_cg_cp_hazard_rs1_raw_float_d0:
   addi sp, sp, -244  # adjust for offset
   fmv.w.x f31, x2 # the producer's source holds the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zcf_c_fswsp_cg_cp_hazard_rs1_raw_float_d1:
   fmv.x.w x2, f31 # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -2313,10 +2292,7 @@ Zcf_c_fswsp_cg_cp_hazard_rs1_raw_float_d1:
   SREG x7, 0(x2) # fill store target with canary
   SREG x7, 4(x2) # fill store target with canary
   addi sp, sp, -180  # adjust for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d0:
   flw f21, -1078(x26) # perform load (0x7fb88967)
   c.fswsp f21, 180(sp) # perform store
@@ -2350,7 +2326,6 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d0:
   SREG x18, 0(x2) # fill store target with canary
   SREG x18, 4(x2) # fill store target with canary
   addi sp, sp, -28  # adjust for offset
-  .p2align 4
 Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d1:
   flw f11, -683(x30) # perform load (0xbd61ee8b)
   addi x13, x0, 1 # delay: independent of both instructions
@@ -2383,9 +2358,7 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d1:
   SREG x22, 0(x2) # fill store target with canary
   SREG x22, 4(x2) # fill store target with canary
   addi sp, sp, -220  # adjust for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d0:
   fli.s f31, 0.375 # perform operation
   c.fswsp f31, 220(sp) # perform store
@@ -2417,7 +2390,6 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d0:
   SREG x8, 0(x2) # fill store target with canary
   SREG x8, 4(x2) # fill store target with canary
   addi sp, sp, -176  # adjust for offset
-  .p2align 4
 Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d2:
   fli.s f14, 0.3125 # perform operation
   addi x10, x0, 1 # delay: independent of both instructions
@@ -2451,8 +2423,6 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d2:
   SREG x18, 0(x2) # fill store target with canary
   SREG x18, 4(x2) # fill store target with canary
   addi sp, sp, -176  # adjust for offset
-  .p2align 4
-  nop # alignment
 Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d0:
   c.fswsp f26, 176(sp) # perform store
   fli.s f26, 0.625 # perform operation
@@ -2484,8 +2454,6 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d0:
   SREG x30, 0(x2) # fill store target with canary
   SREG x30, 4(x2) # fill store target with canary
   addi sp, sp, -36  # adjust for offset
-  .p2align 4
-  nop # alignment
 Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d3:
   c.fswsp f27, 36(sp) # perform store
   addi x25, x0, 1 # delay: independent of both instructions

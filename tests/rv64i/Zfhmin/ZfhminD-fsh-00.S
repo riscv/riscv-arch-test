@@ -275,7 +275,6 @@ ZfhminD_fsh_cg_cp_fs2_badNB_D_H_b0xfffffffcffff7dff:
   RVTEST_TESTDATA_LOAD_INT(x3, x10) # load rs2: x10 = 0xf9a1f283fa292443
   LA(x20, scratch) # load base address into rs1
   SREG x27, 0(x20) # store value into memory at address in rs1
-  .p2align 4
 ZfhminD_fsh_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
   fsh f17, 0(x20) # perform store
   amoswap.d x12, x10, (x20) # perform operation
@@ -310,7 +309,6 @@ ZfhminD_fsh_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x18) # load rs2: x18 = 0x5e41b3b4f664a8b1
   LA(x6, scratch) # load base address into rs1
   SREG x28, 0(x6) # store value into memory at address in rs1
-  .p2align 4
 ZfhminD_fsh_cg_cp_hazard_mem_store_raw_memory_iut_first_d2:
   fsh f26, 0(x6) # perform store
   addi x24, x0, 1 # delay: independent of both instructions
@@ -346,7 +344,6 @@ ZfhminD_fsh_cg_cp_hazard_mem_store_raw_memory_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x3, x18) # load store canary: x18 = 0xd2691ea74db836e5
   SREG x18, 0(x15) # fill store target with canary
   addi x15, x15, 0 # adjust base address for offset
-  .p2align 4
 ZfhminD_fsh_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
   fsh f19, 0(x15) # perform store
   flw f7, 0(x15) # perform load (0x7d4bbc1c1dcd7f2d)
@@ -377,8 +374,6 @@ ZfhminD_fsh_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x20) # load store canary: x20 = 0xd2691ea74db836e5
   SREG x20, 0(x29) # fill store target with canary
   addi x29, x29, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 ZfhminD_fsh_cg_cp_hazard_mem_store_raw_float_iut_first_d1:
   fsh f8, 0(x29) # perform store
   addi x30, x0, 1 # delay: independent of both instructions
@@ -410,8 +405,6 @@ ZfhminD_fsh_cg_cp_hazard_mem_store_raw_float_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x3, x6) # load store canary: x6 = 0xd2691ea74db836e5
   SREG x6, 0(x14) # fill store target with canary
   addi x14, x14, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 ZfhminD_fsh_cg_cp_hazard_mem_store_war_float_d0:
   flw f6, 0(x14) # perform load (0x502cde70ba8ea58f)
   fsh f16, 0(x14) # perform store
@@ -442,9 +435,7 @@ ZfhminD_fsh_cg_cp_hazard_mem_store_war_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x19) # load store canary: x19 = 0xd2691ea74db836e5
   SREG x19, 0(x10) # fill store target with canary
   addi x10, x10, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 ZfhminD_fsh_cg_cp_hazard_mem_store_war_float_d1:
   flw f3, 0(x10) # perform load (0x584744c4c956d2af)
   addi x23, x0, 1 # delay: independent of both instructions
@@ -477,10 +468,7 @@ ZfhminD_fsh_cg_cp_hazard_mem_store_war_float_d1:
   RVTEST_TESTDATA_LOAD_INT(x3, x15) # load rs2: x15 = 0x54d5e93dbb332ef7
   LA(x24, scratch) # load base address into rs1
   SREG x10, 0(x24) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 ZfhminD_fsh_cg_cp_hazard_mem_store_waw_memory_iut_first_d0:
   fsh f6, 0(x24) # perform store
   amoswap.d x17, x15, (x24) # perform operation
@@ -515,7 +503,6 @@ ZfhminD_fsh_cg_cp_hazard_mem_store_waw_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x23) # load rs2: x23 = 0x2ba0950fa3c59f0b
   LA(x14, scratch) # load base address into rs1
   SREG x28, 0(x14) # store value into memory at address in rs1
-  .p2align 4
 ZfhminD_fsh_cg_cp_hazard_mem_store_waw_memory_iut_first_d3:
   fsh f9, 0(x14) # perform store
   addi x12, x0, 1 # delay: independent of both instructions
@@ -553,8 +540,6 @@ ZfhminD_fsh_cg_cp_hazard_mem_store_waw_memory_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x3, x19) # load rs2: x19 = 0xc501d625539cefe5
   LA(x15, scratch) # load base address into rs1
   SREG x25, 0(x15) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
 ZfhminD_fsh_cg_cp_hazard_mem_store_waw_memory_d0:
   amoswap.d x16, x19, (x15) # perform operation
   fsh f14, 0(x15) # perform store
@@ -589,8 +574,6 @@ ZfhminD_fsh_cg_cp_hazard_mem_store_waw_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x30) # load rs2: x30 = 0x334d7b6194625547
   LA(x31, scratch) # load base address into rs1
   SREG x6, 0(x31) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
 ZfhminD_fsh_cg_cp_hazard_mem_store_waw_memory_d2:
   amoswap.d x18, x30, (x31) # perform operation
   addi x16, x0, 1 # delay: independent of both instructions

@@ -57,7 +57,6 @@ D_flw_cg_cp_NaNBox_D_S_NaNBox:
   LA(x22, scratch) # load address of scratch into rs1
   addi x22, x22, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x22, 0(x22) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
 D_flw_cg_cp_hazard_mem_load_raw_memory_d0:
   cbo.zero (x22) # perform operation
   flw f22, 0(x22) # perform load (0xb1c1743cedabb098)
@@ -82,10 +81,7 @@ D_flw_cg_cp_hazard_mem_load_raw_memory_d0:
   LA(x10, scratch) # load address of scratch into rs1
   addi x10, x10, 16 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x10, 0(x10) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_flw_cg_cp_hazard_mem_load_raw_memory_d1:
   cbo.zero (x10) # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -114,8 +110,6 @@ D_flw_cg_cp_hazard_mem_load_raw_memory_d1:
   RVTEST_TESTDATA_LOAD_INT(x3, x27) # load store canary: x27 = 0xd2691ea74db836e5
   SREG x27, 0(x28) # fill store target with canary
   addi x28, x28, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 D_flw_cg_cp_hazard_mem_load_raw_float_d0:
   fsw f5, 0(x28) # perform store
   flw f24, 0(x28) # perform load (0xebfd87746292302e)
@@ -146,9 +140,7 @@ D_flw_cg_cp_hazard_mem_load_raw_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x3, x29) # load store canary: x29 = 0xd2691ea74db836e5
   SREG x29, 0(x15) # fill store target with canary
   addi x15, x15, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_flw_cg_cp_hazard_mem_load_raw_float_d1:
   fsw f3, 0(x15) # perform store
   addi x11, x0, 1 # delay: independent of both instructions
@@ -177,10 +169,7 @@ D_flw_cg_cp_hazard_mem_load_raw_float_d1:
   LA(x16, scratch) # load address of scratch into rs1
   addi x16, x16, 16 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x16, 0(x16) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_flw_cg_cp_hazard_mem_load_war_memory_iut_first_d0:
   flw f24, 0(x16) # perform load (0x63dbf5fa3e7acb14)
   cbo.zero (x16) # perform operation
@@ -205,10 +194,7 @@ D_flw_cg_cp_hazard_mem_load_war_memory_iut_first_d0:
   LA(x17, scratch) # load address of scratch into rs1
   addi x17, x17, 16 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x17, 0(x17) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_flw_cg_cp_hazard_mem_load_war_memory_iut_first_d3:
   flw f15, 0(x17) # perform load (0xe2e4f2cef3dc80f5)
   addi x29, x0, 1 # delay: independent of both instructions
@@ -241,9 +227,7 @@ D_flw_cg_cp_hazard_mem_load_war_memory_iut_first_d3:
   mv x21, x29 # the load's address is ready early
   divu x29, x29, x11 # the store's address arrives late
   divu x18, x18, x11 # and so does its data
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_flw_cg_cp_hazard_mem_load_raw_memory_slow_d0:
   amoswap.d x28, x18, (x29) # perform operation
   flw f3, 4(x21) # perform load (0x3140bdc332b5c277)
@@ -275,9 +259,7 @@ D_flw_cg_cp_hazard_mem_load_raw_memory_slow_d0:
   mv x21, x28 # the load's address is ready early
   divu x28, x28, x11 # the store's address arrives late
   divu x27, x27, x11 # and so does its data
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_flw_cg_cp_hazard_mem_load_raw_memory_slow_d1:
   amoswap.d x26, x27, (x28) # perform operation
   addi x16, x0, 1 # delay: independent of both instructions

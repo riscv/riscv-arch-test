@@ -1468,8 +1468,6 @@ Zca_c_swsp_cg_cp_imm_mul_4sp_b0xfc:
   addi sp, sp, -24  # adjust for offset
   mv x29, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zca_c_swsp_cg_cp_hazard_rs1_raw_alu_d0:
   addi x2, x29, 0 # perform operation
   c.swsp x14, 24(sp) # perform store
@@ -1489,8 +1487,6 @@ Zca_c_swsp_cg_cp_hazard_rs1_raw_alu_d0:
   addi sp, sp, -100  # adjust for offset
   mv x21, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zca_c_swsp_cg_cp_hazard_rs1_raw_alu_d1:
   addi x2, x21, 0 # perform operation
   addi x16, x0, 1 # delay: independent of both instructions
@@ -1512,9 +1508,7 @@ Zca_c_swsp_cg_cp_hazard_rs1_raw_alu_d1:
   addi sp, sp, -212  # adjust for offset
   mv x21, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_swsp_cg_cp_hazard_rs1_raw_complex_d0:
   sll x2, x21, x0 # perform operation
   c.swsp x27, 212(sp) # perform store
@@ -1535,7 +1529,6 @@ Zca_c_swsp_cg_cp_hazard_rs1_raw_complex_d0:
   addi sp, sp, -148  # adjust for offset
   mv x26, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
 Zca_c_swsp_cg_cp_hazard_rs1_raw_complex_d1:
   sll x2, x26, x0 # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -1560,9 +1553,7 @@ Zca_c_swsp_cg_cp_hazard_rs1_raw_complex_d1:
   addi sp, sp, -204  # adjust for offset
   mv x24, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_swsp_cg_cp_hazard_rs1_raw_mult_d0:
   mul x2, x24, x31 # perform operation
   c.swsp x14, 204(sp) # perform store
@@ -1590,8 +1581,6 @@ Zca_c_swsp_cg_cp_hazard_rs1_raw_mult_d0:
   addi sp, sp, -72  # adjust for offset
   mv x19, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zca_c_swsp_cg_cp_hazard_rs1_raw_mult_d2:
   mul x2, x19, x7 # perform operation
   addi x21, x0, 1 # delay: independent of both instructions
@@ -1618,10 +1607,7 @@ Zca_c_swsp_cg_cp_hazard_rs1_raw_mult_d2:
   addi sp, sp, -100  # adjust for offset
   SREG x2, 0(x9) # put the pointer in the load's data slot
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_swsp_cg_cp_hazard_rs1_raw_memory_d0:
   lw x2, 0(x9) # perform load (0xa07764f9)
   c.swsp x28, 100(sp) # perform store
@@ -1642,9 +1628,7 @@ Zca_c_swsp_cg_cp_hazard_rs1_raw_memory_d0:
   addi sp, sp, -168  # adjust for offset
   SREG x2, 0(x10) # put the pointer in the load's data slot
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_swsp_cg_cp_hazard_rs1_raw_memory_d1:
   lw x2, 0(x10) # perform load (0x193b1a60)
   addi x13, x0, 1 # delay: independent of both instructions
@@ -1669,7 +1653,6 @@ Zca_c_swsp_cg_cp_hazard_rs1_raw_memory_d1:
   addi sp, sp, -40  # adjust for offset
   fmv.w.x f13, x2 # the producer's source holds the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
 Zca_c_swsp_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.w x2, f13 # perform operation
   c.swsp x26, 40(sp) # perform store
@@ -1699,9 +1682,7 @@ Zca_c_swsp_cg_cp_hazard_rs1_raw_float_d0:
   addi sp, sp, -64  # adjust for offset
   fmv.w.x f10, x2 # the producer's source holds the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_swsp_cg_cp_hazard_rs1_raw_float_d1:
   fmv.x.w x2, f10 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions
@@ -1730,8 +1711,6 @@ Zca_c_swsp_cg_cp_hazard_rs1_raw_float_d1:
   RVTEST_TESTDATA_LOAD_INT(x1, x11) # load store canary: x11 = 0x4db836e5
   SREG x11, 0(x2) # fill store target with canary
   addi sp, sp, -204  # adjust for offset
-  .p2align 4
-  nop # alignment
 Zca_c_swsp_cg_cp_hazard_rs2_raw_alu_d0:
   addi x14, x29, -1579 # perform operation
   c.swsp x14, 204(sp) # perform store
@@ -1749,8 +1728,6 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x9) # load store canary: x9 = 0x4db836e5
   SREG x9, 0(x2) # fill store target with canary
   addi sp, sp, -240  # adjust for offset
-  .p2align 4
-  nop # alignment
 Zca_c_swsp_cg_cp_hazard_rs2_raw_alu_d1:
   addi x21, x26, -1427 # perform operation
   addi x8, x0, 1 # delay: independent of both instructions
@@ -1773,8 +1750,6 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_alu_d1:
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load store canary: x13 = 0x4db836e5
   SREG x13, 0(x2) # fill store target with canary
   addi sp, sp, -24  # adjust for offset
-  .p2align 4
-  nop # alignment
 Zca_c_swsp_cg_cp_hazard_rs2_raw_complex_d0:
   clmul x20, x24, x19 # perform operation
   c.swsp x20, 24(sp) # perform store
@@ -1800,7 +1775,6 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x30) # load store canary: x30 = 0x4db836e5
   SREG x30, 0(x2) # fill store target with canary
   addi sp, sp, -40  # adjust for offset
-  .p2align 4
 Zca_c_swsp_cg_cp_hazard_rs2_raw_complex_d2:
   clmul x27, x22, x23 # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -1825,7 +1799,6 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_complex_d2:
   RVTEST_TESTDATA_LOAD_INT(x1, x12) # load store canary: x12 = 0x4db836e5
   SREG x12, 0(x2) # fill store target with canary
   addi sp, sp, -36  # adjust for offset
-  .p2align 4
 Zca_c_swsp_cg_cp_hazard_rs2_raw_memory_d0:
   lw x11, -1036(x15) # perform load (0x0696ddd0)
   c.swsp x11, 36(sp) # perform store
@@ -1844,10 +1817,7 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x22) # load store canary: x22 = 0x4db836e5
   SREG x22, 0(x2) # fill store target with canary
   addi sp, sp, -68  # adjust for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_swsp_cg_cp_hazard_rs2_raw_memory_d3:
   lw x11, 53(x29) # perform load (0xff4909f6)
   addi x15, x0, 1 # delay: independent of both instructions
@@ -1868,10 +1838,7 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_memory_d3:
   RVTEST_TESTDATA_LOAD_INT(x1, x23) # load store canary: x23 = 0x4db836e5
   SREG x23, 0(x2) # fill store target with canary
   addi sp, sp, -68  # adjust for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_swsp_cg_cp_hazard_rs2_raw_control_d0:
   jal x10, 9f # perform jump
   LI(x14, -1) # should not execute (jump not taken)
@@ -1893,7 +1860,6 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_control_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x26) # load store canary: x26 = 0x4db836e5
   SREG x26, 0(x2) # fill store target with canary
   addi sp, sp, -28  # adjust for offset
-  .p2align 4
 Zca_c_swsp_cg_cp_hazard_rs2_raw_control_d2:
   jal x8, 9f # perform jump
   LI(x22, -1) # should not execute (jump not taken)
@@ -1920,10 +1886,7 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_control_d2:
   RVTEST_TESTDATA_LOAD_INT(x1, x31) # load store canary: x31 = 0x4db836e5
   SREG x31, 0(x2) # fill store target with canary
   addi sp, sp, -32  # adjust for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_swsp_cg_cp_hazard_rs2_raw_csr_d0:
   csrr x20, fcsr # read fcsr
   c.swsp x20, 32(sp) # perform store
@@ -1948,8 +1911,6 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_csr_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x21) # load store canary: x21 = 0x4db836e5
   SREG x21, 0(x2) # fill store target with canary
   addi sp, sp, -88  # adjust for offset
-  .p2align 4
-  nop # alignment
 Zca_c_swsp_cg_cp_hazard_rs2_raw_csr_d3:
   csrr x29, fcsr # read fcsr
   addi x20, x0, 1 # delay: independent of both instructions
@@ -1978,9 +1939,7 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_csr_d3:
   RVTEST_TESTDATA_LOAD_INT(x1, x9) # load store canary: x9 = 0x4db836e5
   SREG x9, 0(x2) # fill store target with canary
   addi sp, sp, -36  # adjust for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_swsp_cg_cp_hazard_rs2_raw_mult_d0:
   mul x16, x30, x13 # perform operation
   c.swsp x16, 36(sp) # perform store
@@ -2006,9 +1965,7 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x7) # load store canary: x7 = 0x4db836e5
   SREG x7, 0(x2) # fill store target with canary
   addi sp, sp, -76  # adjust for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_swsp_cg_cp_hazard_rs2_raw_mult_d1:
   mul x3, x13, x26 # perform operation
   addi x8, x0, 1 # delay: independent of both instructions
@@ -2036,8 +1993,6 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_mult_d1:
   RVTEST_TESTDATA_LOAD_INT(x1, x20) # load store canary: x20 = 0x4db836e5
   SREG x20, 0(x2) # fill store target with canary
   addi sp, sp, -140  # adjust for offset
-  .p2align 4
-  nop # alignment
 Zca_c_swsp_cg_cp_hazard_rs2_raw_float_d0:
   feq.s x14, f28, f15 # perform operation
   c.swsp x14, 140(sp) # perform store
@@ -2066,7 +2021,6 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x11) # load store canary: x11 = 0x4db836e5
   SREG x11, 0(x2) # fill store target with canary
   addi sp, sp, -20  # adjust for offset
-  .p2align 4
 Zca_c_swsp_cg_cp_hazard_rs2_raw_float_d3:
   feq.s x31, f3, f15 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -2097,7 +2051,6 @@ Zca_c_swsp_cg_cp_hazard_rs2_raw_float_d3:
   RVTEST_TESTDATA_LOAD_INT(x1, x7) # load store canary: x7 = 0x4db836e5
   SREG x7, 0(x2) # fill store target with canary
   addi sp, sp, -156  # adjust for offset
-  .p2align 4
 Zca_c_swsp_cg_cp_hazard_rs2_war_mult_iut_first_d0:
   c.swsp x30, 156(sp) # perform store
   mul x30, x12, x6 # perform operation
@@ -2123,10 +2076,7 @@ Zca_c_swsp_cg_cp_hazard_rs2_war_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x10) # load store canary: x10 = 0x4db836e5
   SREG x10, 0(x2) # fill store target with canary
   addi sp, sp, -228  # adjust for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zca_c_swsp_cg_cp_hazard_rs2_war_mult_iut_first_d2:
   c.swsp x22, 228(sp) # perform store
   addi x13, x0, 1 # delay: independent of both instructions

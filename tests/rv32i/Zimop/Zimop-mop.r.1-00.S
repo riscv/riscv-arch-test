@@ -834,9 +834,7 @@ Zimop_mop_r_1_cg_cmp_rd_rs1_b31:
   RVTEST_TESTDATA_LOAD_INT(x6, x13) # load rs1: x13 = 0x34d39c80
   RVTEST_TESTDATA_LOAD_INT(x6, x9) # load rs2: x9 = 0x7ad3935c
   RVTEST_TESTDATA_LOAD_INT(x6, x27) # load rs1: x27 = 0xcc14dd7b
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   mop.r.1 x9, x27 # perform operation
   add x19, x13, x9 # perform operation
@@ -849,9 +847,7 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x6, x11) # load rs1: x11 = 0x0d187441
   RVTEST_TESTDATA_LOAD_INT(x6, x4) # load rs2: x4 = 0xd9c955c5
   RVTEST_TESTDATA_LOAD_INT(x6, x21) # load rs1: x21 = 0x7c057d69
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   mop.r.1 x4, x21 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -868,10 +864,7 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x6, x18) # load rs1: x18 = 0x1b796392
   RVTEST_TESTDATA_LOAD_INT(x6, x16) # load rs2: x16 = 0x491fa5b6
   RVTEST_TESTDATA_LOAD_INT(x6, x24) # load rs1: x24 = 0x971b1b37
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   mop.r.1 x16, x24 # perform operation
   binv x11, x18, x16 # perform operation
@@ -891,8 +884,6 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x6, x24) # load rs1: x24 = 0x235aa4a9
   RVTEST_TESTDATA_LOAD_INT(x6, x22) # load rs2: x22 = 0x2d0c65ab
   RVTEST_TESTDATA_LOAD_INT(x6, x16) # load rs1: x16 = 0xa34dc8d6
-  .p2align 4
-  nop # alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_complex_iut_first_d2:
   mop.r.1 x22, x16 # perform operation
   addi x28, x0, 1 # delay: independent of both instructions
@@ -916,7 +907,6 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_complex_iut_first_d2:
   LA(x21, scratch) # load base address into rs1
   SREG x9, 0(x21) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x6, x12) # load rs1: x12 = 0x44c17542
-  .p2align 4
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   mop.r.1 x22, x12 # perform operation
   amoswap.w x25, x22, (x21) # perform operation
@@ -941,9 +931,7 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   LA(x30, scratch) # load base address into rs1
   SREG x26, 0(x30) # store value into memory at address in rs1
   RVTEST_TESTDATA_LOAD_INT(x6, x29) # load rs1: x29 = 0x8aab6e18
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_memory_iut_first_d1:
   mop.r.1 x18, x29 # perform operation
   addi x21, x0, 1 # delay: independent of both instructions
@@ -966,10 +954,7 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_memory_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x6, x23) # load branch taken value: x23 = 0xafcb7d6b
   RVTEST_TESTDATA_LOAD_INT(x6, x12) # load rs1: x12 = 0x1c323bac
   mv x3, x4 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_control_iut_first_d0:
   mop.r.1 x4, x12 # perform operation
   beq x3, x4, 9f # perform operation
@@ -986,8 +971,6 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_control_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x6, x13) # load branch taken value: x13 = 0x18bb1b3f
   RVTEST_TESTDATA_LOAD_INT(x6, x3) # load rs1: x3 = 0x23449a0f
   mv x30, x19 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_control_iut_first_d2:
   mop.r.1 x19, x3 # perform operation
   addi x23, x0, 1 # delay: independent of both instructions
@@ -1005,7 +988,6 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_control_iut_first_d2:
   .option push
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x6, x29) # load rs1: x29 = 0xe34b5b23
-  .p2align 4
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   mop.r.1 x22, x29 # perform operation
   csrw fflags, x22 # write fflags
@@ -1024,10 +1006,7 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   .option push
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x6, x14) # load rs1: x14 = 0x3b72982e
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   mop.r.1 x21, x14 # perform operation
   addi x12, x0, 1 # delay: independent of both instructions
@@ -1049,10 +1028,7 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_csr_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x6, x20) # load rs1: x20 = 0xe7296496
   RVTEST_TESTDATA_LOAD_INT(x6, x19) # load rs2: x19 = 0xbcdc6aa1
   RVTEST_TESTDATA_LOAD_INT(x6, x22) # load rs1: x22 = 0x26547c32
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   mop.r.1 x20, x22 # perform operation
   rem x16, x20, x19 # perform operation
@@ -1072,8 +1048,6 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x6, x27) # load rs1: x27 = 0xc366f236
   RVTEST_TESTDATA_LOAD_INT(x6, x26) # load rs2: x26 = 0x0d89c4c4
   RVTEST_TESTDATA_LOAD_INT(x6, x17) # load rs1: x17 = 0xc29698a5
-  .p2align 4
-  nop # alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_mult_iut_first_d2:
   mop.r.1 x27, x17 # perform operation
   addi x4, x0, 1 # delay: independent of both instructions
@@ -1095,10 +1069,7 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_mult_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x6, x24) # load rs1: x24 = 0x58b98163
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x6, x22) # load rs1: x22 = 0x1cf39e7f
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_float_iut_first_d0:
   mop.r.1 x24, x22 # perform operation
   fmv.w.x f19, x24 # perform operation
@@ -1118,8 +1089,6 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x6, x27) # load rs1: x27 = 0x8b5d7919
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x6, x23) # load rs1: x23 = 0x269abb8b
-  .p2align 4
-  nop # alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_raw_float_iut_first_d2:
   mop.r.1 x27, x23 # perform operation
   addi x5, x0, 1 # delay: independent of both instructions
@@ -1141,10 +1110,7 @@ Zimop_mop_r_1_cg_cp_hazard_rd_raw_float_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x6, x15) # load rs1: x15 = 0xf7e7e3bd
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x6, x31) # load rs1: x31 = 0xcb23bf3d
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_war_float_d0:
   fcvt.s.w f31, x15 # perform operation
   mop.r.1 x15, x31 # perform operation
@@ -1164,7 +1130,6 @@ Zimop_mop_r_1_cg_cp_hazard_rd_war_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x6, x24) # load rs1: x24 = 0x8fd25dae
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x6, x3) # load rs1: x3 = 0x7e025ba4
-  .p2align 4
 Zimop_mop_r_1_cg_cp_hazard_rd_war_float_d2:
   fcvt.s.w f6, x24 # perform operation
   addi x15, x0, 1 # delay: independent of both instructions
@@ -1182,10 +1147,7 @@ Zimop_mop_r_1_cg_cp_hazard_rd_war_float_d2:
 # Testcase cp_hazard_rd WAW: IUT first; partner jal rd, IUT mop.r.1 rd, delay 0
   LI(x17, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x6, x19) # load rs1: x19 = 0x1e79def9
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_waw_control_iut_first_d0:
   mop.r.1 x13, x19 # perform operation
   jal x13, 9f # perform jump
@@ -1201,9 +1163,7 @@ Zimop_mop_r_1_cg_cp_hazard_rd_waw_control_iut_first_d0:
 # Testcase cp_hazard_rd WAW: IUT first; partner jal rd, IUT mop.r.1 rd, delay 3
   LI(x9, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x6, x27) # load rs1: x27 = 0x59c530a8
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_waw_control_iut_first_d3:
   mop.r.1 x28, x27 # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -1223,10 +1183,7 @@ Zimop_mop_r_1_cg_cp_hazard_rd_waw_control_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x6, x27) # load rs1: x27 = 0x70fbd879
   RVTEST_TESTDATA_LOAD_INT(x6, x23) # load rs2: x23 = 0x0b340cce
   RVTEST_TESTDATA_LOAD_INT(x6, x30) # load rs1: x30 = 0xfddddef2
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zimop_mop_r_1_cg_cp_hazard_rd_waw_complex_d0:
   sll x16, x27, x23 # perform operation
   mop.r.1 x16, x30 # perform operation
@@ -1239,7 +1196,6 @@ Zimop_mop_r_1_cg_cp_hazard_rd_waw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x6, x11) # load rs1: x11 = 0x490639bc
   RVTEST_TESTDATA_LOAD_INT(x6, x31) # load rs2: x31 = 0x66db32c0
   RVTEST_TESTDATA_LOAD_INT(x6, x26) # load rs1: x26 = 0x1b95d5bb
-  .p2align 4
 Zimop_mop_r_1_cg_cp_hazard_rd_waw_complex_d1:
   sll x28, x11, x31 # perform operation
   addi x3, x0, 1 # delay: independent of both instructions

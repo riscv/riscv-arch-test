@@ -1291,7 +1291,6 @@ Zicbom_cbo_clean_cg_cp_custom_cbo_word_64_offset_255:
   addi x24, x24, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   mv x13, x24 # producer copies the pointer
   addi x24, x24, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
 Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_alu_d0:
   addi x24, x13, 0 # perform operation
   cbo.clean (x24) # perform operation
@@ -1304,10 +1303,7 @@ Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_alu_d0:
   addi x15, x15, 16 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   mv x27, x15 # producer copies the pointer
   addi x15, x15, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_alu_d2:
   addi x15, x27, 0 # perform operation
   addi x22, x0, 1 # delay: independent of both instructions
@@ -1323,8 +1319,6 @@ Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_alu_d2:
   addi x12, x12, 16 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   mv x28, x12 # producer copies the pointer
   addi x12, x12, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
 Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_complex_d0:
   sll x12, x28, x0 # perform operation
   cbo.clean (x12) # perform operation
@@ -1338,9 +1332,7 @@ Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_complex_d0:
   addi x10, x10, 48 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   mv x6, x10 # producer copies the pointer
   addi x10, x10, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_complex_d1:
   sll x10, x6, x0 # perform operation
   addi x13, x0, 1 # delay: independent of both instructions
@@ -1358,8 +1350,6 @@ Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_complex_d1:
   addi x15, x15, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   mv x9, x15 # producer copies the pointer
   addi x15, x15, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
 Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_mult_d0:
   div x15, x9, x19 # perform operation
   cbo.clean (x15) # perform operation
@@ -1380,7 +1370,6 @@ Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_mult_d0:
   addi x7, x7, 48 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   mv x12, x7 # producer copies the pointer
   addi x7, x7, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
 Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_mult_d2:
   div x7, x12, x14 # perform operation
   addi x22, x0, 1 # delay: independent of both instructions
@@ -1400,9 +1389,7 @@ Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_mult_d2:
   addi x22, x22, 48 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   SREG x22, 0(x7) # put the pointer in the load's data slot
   addi x22, x22, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_memory_d0:
   ld x22, 0(x7) # perform load (0xc147a1acbd614b50)
   cbo.clean (x22) # perform operation
@@ -1416,7 +1403,6 @@ Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_memory_d0:
   addi x22, x22, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   SREG x22, 0(x16) # put the pointer in the load's data slot
   addi x22, x22, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
 Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_memory_d3:
   ld x22, 0(x16) # perform load (0x7dafbc56ddb664e6)
   addi x30, x0, 1 # delay: independent of both instructions
@@ -1436,8 +1422,6 @@ Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_memory_d3:
   addi x30, x30, 16 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   fmv.d.x f20, x30 # the producer's source holds the pointer
   addi x30, x30, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
 Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.d x30, f20 # perform operation
   cbo.clean (x30) # perform operation
@@ -1460,10 +1444,7 @@ Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_float_d0:
   addi x23, x23, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   fmv.d.x f10, x23 # the producer's source holds the pointer
   addi x23, x23, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicbom_cbo_clean_cg_cp_hazard_rs1_raw_float_d2:
   fmv.x.d x23, f10 # perform operation
   addi x15, x0, 1 # delay: independent of both instructions

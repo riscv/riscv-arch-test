@@ -832,9 +832,7 @@ cp_imm_edges_jal_done_b_m8192:
   RVTEST_TESTDATA_LOAD_INT(x16, x3) # load rs1: x3 = 0xe5ed0c1cc3ca3350
   RVTEST_TESTDATA_LOAD_INT(x16, x23) # load rs2: x23 = 0x5b1d3b88c103cd9d
   LI(x25, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_jal_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   jal x23, 1f # perform jump
   LI(x25, -1) # should not execute (jump not taken)
@@ -851,8 +849,6 @@ I_jal_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load rs1: x11 = 0x94cb510263acb473
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rs2: x9 = 0xbf3f61addc6b961a
   LI(x4, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
-  nop # alignment
 I_jal_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   jal x11, 1f # perform jump
   LI(x4, -1) # should not execute (jump not taken)
@@ -873,10 +869,7 @@ I_jal_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rs1: x9 = 0xbea51c136165e568
   RVTEST_TESTDATA_LOAD_INT(x16, x21) # load rs2: x21 = 0xb1a4a17916b91ed8
   LI(x31, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_jal_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   jal x9, 1f # perform jump
   LI(x31, -1) # should not execute (jump not taken)
@@ -900,7 +893,6 @@ I_jal_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x21) # load rs1: x21 = 0x7d9ee4b8d43f766a
   RVTEST_TESTDATA_LOAD_INT(x16, x29) # load rs2: x29 = 0x96ed636182211431
   LI(x23, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
 I_jal_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   jal x29, 1f # perform jump
   LI(x23, -1) # should not execute (jump not taken)
@@ -927,9 +919,7 @@ I_jal_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   LA(x11, scratch) # load base address into rs1
   SREG x23, 0(x11) # store value into memory at address in rs1
   LI(x3, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_jal_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   jal x30, 1f # perform jump
   LI(x3, -1) # should not execute (jump not taken)
@@ -958,10 +948,7 @@ I_jal_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   LA(x11, scratch) # load base address into rs1
   SREG x22, 0(x11) # store value into memory at address in rs1
   LI(x23, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_jal_cg_cp_hazard_rd_raw_memory_iut_first_d1:
   jal x26, 1f # perform jump
   LI(x23, -1) # should not execute (jump not taken)
@@ -988,10 +975,7 @@ I_jal_cg_cp_hazard_rd_raw_memory_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x16, x15) # load branch taken value: x15 = 0xcc9dfde66bfba28f
   LI(x21, 1) # initialize indicator to 1 (jump taken)
   mv x13, x10 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_jal_cg_cp_hazard_rd_raw_control_iut_first_d0:
   jal x10, 1f # perform jump
   LI(x21, -1) # should not execute (jump not taken)
@@ -1012,8 +996,6 @@ I_jal_cg_cp_hazard_rd_raw_control_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load branch taken value: x13 = 0xf2bf6d297746e4ac
   LI(x24, 1) # initialize indicator to 1 (jump taken)
   mv x21, x3 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
 I_jal_cg_cp_hazard_rd_raw_control_iut_first_d3:
   jal x3, 1f # perform jump
   LI(x24, -1) # should not execute (jump not taken)
@@ -1036,7 +1018,6 @@ I_jal_cg_cp_hazard_rd_raw_control_iut_first_d3:
   .option push
   .option arch, +f
   LI(x5, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
 I_jal_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   jal x24, 1f # perform jump
   LI(x5, -1) # should not execute (jump not taken)
@@ -1057,7 +1038,6 @@ I_jal_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   .option push
   .option arch, +f
   LI(x6, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
 I_jal_cg_cp_hazard_rd_raw_csr_iut_first_d2:
   jal x21, 1f # perform jump
   LI(x6, -1) # should not execute (jump not taken)
@@ -1082,8 +1062,6 @@ I_jal_cg_cp_hazard_rd_raw_csr_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x5) # load rs1: x5 = 0xf55724c0334ab6bd
   RVTEST_TESTDATA_LOAD_INT(x16, x11) # load rs2: x11 = 0x160a8f027587f018
   LI(x19, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
-  nop # alignment
 I_jal_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   jal x5, 1f # perform jump
   LI(x19, -1) # should not execute (jump not taken)
@@ -1107,9 +1085,7 @@ I_jal_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x30) # load rs1: x30 = 0x017863a04ac22674
   RVTEST_TESTDATA_LOAD_INT(x16, x22) # load rs2: x22 = 0x018e70121f860025
   LI(x13, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_jal_cg_cp_hazard_rd_raw_mult_iut_first_d2:
   jal x30, 1f # perform jump
   LI(x13, -1) # should not execute (jump not taken)
@@ -1135,8 +1111,6 @@ I_jal_cg_cp_hazard_rd_raw_mult_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rs1: x9 = 0xe5103046c0efae0f
   fsflagsi 0b00000 # clear all fflags
   LI(x28, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
-  nop # alignment
 I_jal_cg_cp_hazard_rd_raw_float_iut_first_d0:
   jal x9, 1f # perform jump
   LI(x28, -1) # should not execute (jump not taken)
@@ -1160,7 +1134,6 @@ I_jal_cg_cp_hazard_rd_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x28) # load rs1: x28 = 0xbf1efb66dca67249
   fsflagsi 0b00000 # clear all fflags
   LI(x22, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
 I_jal_cg_cp_hazard_rd_raw_float_iut_first_d2:
   jal x28, 1f # perform jump
   LI(x22, -1) # should not execute (jump not taken)
@@ -1186,10 +1159,7 @@ I_jal_cg_cp_hazard_rd_raw_float_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x6) # load rs1: x6 = 0x0de04b7120496310
   RVTEST_TESTDATA_LOAD_INT(x16, x10) # load rs2: x10 = 0xe76871e6ea3213f7
   LI(x19, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_jal_cg_cp_hazard_rd_war_complex_d0:
   aes64dsm x29, x6, x10 # perform operation
   jal x10, 1f # perform jump
@@ -1213,10 +1183,7 @@ I_jal_cg_cp_hazard_rd_war_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x14) # load rs1: x14 = 0x1d18479d03c060fc
   RVTEST_TESTDATA_LOAD_INT(x16, x21) # load rs2: x21 = 0xec604cce92fbb68a
   LI(x10, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_jal_cg_cp_hazard_rd_war_complex_d3:
   aes64dsm x3, x14, x21 # perform operation
   addi x4, x0, 1 # delay: independent of both instructions
@@ -1240,7 +1207,6 @@ I_jal_cg_cp_hazard_rd_war_complex_d3:
   addi x25, x16, -989 # copy data_ptr to rs1 and adjust for offset
   addi x16, x16, SIG_STRIDE # increment data_ptr
   LI(x13, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
 I_jal_cg_cp_hazard_rd_waw_memory_iut_first_d0:
   jal x5, 1f # perform jump
   LI(x13, -1) # should not execute (jump not taken)
@@ -1257,10 +1223,7 @@ I_jal_cg_cp_hazard_rd_waw_memory_iut_first_d0:
   addi x25, x16, 492 # copy data_ptr to rs1 and adjust for offset
   addi x16, x16, SIG_STRIDE # increment data_ptr
   LI(x23, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_jal_cg_cp_hazard_rd_waw_memory_iut_first_d2:
   jal x20, 1f # perform jump
   LI(x23, -1) # should not execute (jump not taken)
@@ -1278,10 +1241,7 @@ I_jal_cg_cp_hazard_rd_waw_memory_iut_first_d2:
 # Testcase cp_hazard_rd WAW: partner first; partner jal rd, IUT jal rd, delay 0
   LI(x29, 1) # initialize indicator to 1 (jump taken)
   LI(x3, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_jal_cg_cp_hazard_rd_waw_control_d0:
   jal x24, 9f # perform jump
   LI(x29, -1) # should not execute (jump not taken)
@@ -1301,8 +1261,6 @@ I_jal_cg_cp_hazard_rd_waw_control_d0:
 # Testcase cp_hazard_rd WAW: partner first; partner jal rd, IUT jal rd, delay 2
   LI(x3, 1) # initialize indicator to 1 (jump taken)
   LI(x15, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
-  nop # alignment
 I_jal_cg_cp_hazard_rd_waw_control_d2:
   jal x22, 9f # perform jump
   LI(x3, -1) # should not execute (jump not taken)
@@ -1330,7 +1288,6 @@ I_jal_cg_cp_hazard_rd_waw_control_d2:
   RVTEST_TESTDATA_LOAD_INT(x16, x13) # load rs2: x13 = 0xc3218b527b7dff31
   RVTEST_TESTDATA_LOAD_INT(x16, x12) # load branch taken value: x12 = 0x4a73a79c8e514d3e
   LI(x15, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
 I_jal_cg_cp_hazard_pc_raw_control_d0:
   beq x3, x13, 9f # perform operation
   LI(x12, -1) # branch not taken, set temp_reg to 0
@@ -1350,7 +1307,6 @@ I_jal_cg_cp_hazard_pc_raw_control_d0:
   RVTEST_TESTDATA_LOAD_INT(x16, x20) # load rs2: x20 = 0x116d5ca618f549d2
   RVTEST_TESTDATA_LOAD_INT(x16, x3) # load branch taken value: x3 = 0x2854c16316fa07ea
   LI(x9, 1) # initialize indicator to 1 (jump taken)
-  .p2align 4
 I_jal_cg_cp_hazard_pc_raw_control_d2:
   beq x11, x20, 9f # perform operation
   LI(x3, -1) # branch not taken, set temp_reg to 0

@@ -2502,10 +2502,7 @@ Zibi_bnei_cg_cr_imm_edges_5bit_u_n0_rs1_rel_0x1f_minus1:
 # Testcase cp_hazard_rs1 RAW: partner first; partner auipc rd, IUT bnei rs1, delay 0
   RVTEST_TESTDATA_LOAD_INT(x1, x19) # load rs1: x19 = 0x00000019
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load branch taken value: x14 = 0x9b265f77
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d0:
   auipc x19, 417241 # perform operation
   bnei x19, 25, 1f # perform operation
@@ -2519,10 +2516,7 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d0:
 # Testcase cp_hazard_rs1 RAW: partner first; partner auipc rd, IUT bnei rs1, delay 1
   RVTEST_TESTDATA_LOAD_INT(x1, x17) # load rs1: x17 = 0x00000018
   RVTEST_TESTDATA_LOAD_INT(x1, x21) # load branch taken value: x21 = 0x49569c7e
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d1:
   auipc x17, 335900 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -2542,7 +2536,6 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_alu_d1:
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load rs2: x14 = 0x0f4b788d
   RVTEST_TESTDATA_LOAD_INT(x1, x27) # load rs1: x27 = 0x00000005
   RVTEST_TESTDATA_LOAD_INT(x1, x30) # load branch taken value: x30 = 0x96552d83
-  .p2align 4
 Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d0:
   clmul x27, x28, x14 # perform operation
   bnei x27, 5, 1f # perform operation
@@ -2565,9 +2558,7 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x21) # load rs2: x21 = 0xb45cdd9e
   RVTEST_TESTDATA_LOAD_INT(x1, x24) # load rs1: x24 = 0x0000000a
   RVTEST_TESTDATA_LOAD_INT(x1, x3) # load branch taken value: x3 = 0xf3418a44
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d2:
   clmul x24, x26, x21 # perform operation
   addi x17, x0, 1 # delay: independent of both instructions
@@ -2589,7 +2580,6 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_complex_d2:
   addi x1, x1, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load rs1: x14 = 0x0000000a
   RVTEST_TESTDATA_LOAD_INT(x1, x10) # load branch taken value: x10 = 0x2c83b6bd
-  .p2align 4
 Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d0:
   lw x14, -466(x25) # perform load (0xbc1cf131)
   bnei x14, 10, 1f # perform operation
@@ -2605,9 +2595,7 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d0:
   addi x1, x1, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x1, x22) # load rs1: x22 = 0x00000013
   RVTEST_TESTDATA_LOAD_INT(x1, x28) # load branch taken value: x28 = 0xe3f56efd
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d2:
   lw x22, 1598(x21) # perform load (0x237e8e20)
   addi x18, x0, 1 # delay: independent of both instructions
@@ -2624,9 +2612,7 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_memory_d2:
   LI(x10, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load rs1: x13 = 0x00000012
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load branch taken value: x6 = 0xaa5b2b6f
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zibi_bnei_cg_cp_hazard_rs1_raw_control_d0:
   jal x13, 9f # perform jump
   LI(x10, -1) # should not execute (jump not taken)
@@ -2645,7 +2631,6 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_control_d0:
   LI(x11, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x1, x31) # load rs1: x31 = 0x00000010
   RVTEST_TESTDATA_LOAD_INT(x1, x17) # load branch taken value: x17 = 0x066b9d33
-  .p2align 4
 Zibi_bnei_cg_cp_hazard_rs1_raw_control_d2:
   jal x31, 9f # perform jump
   LI(x11, -1) # should not execute (jump not taken)
@@ -2669,8 +2654,6 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_control_d2:
   fsflagsi 27 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x1, x11) # load rs1: x11 = 0x0000000a
   RVTEST_TESTDATA_LOAD_INT(x1, x30) # load branch taken value: x30 = 0x3a342838
-  .p2align 4
-  nop # alignment
 Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d0:
   csrr x11, fcsr # read fcsr
   bnei x11, 10, 1f # perform operation
@@ -2692,10 +2675,7 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d0:
   fsflagsi 31 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x1, x10) # load rs1: x10 = 0x0000001c
   RVTEST_TESTDATA_LOAD_INT(x1, x3) # load branch taken value: x3 = 0x4a1ca7f5
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d3:
   csrr x10, fcsr # read fcsr
   addi x24, x0, 1 # delay: independent of both instructions
@@ -2721,9 +2701,7 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_csr_d3:
   RVTEST_TESTDATA_LOAD_INT(x1, x17) # load rs2: x17 = 0x49a02bad
   RVTEST_TESTDATA_LOAD_INT(x1, x29) # load rs1: x29 = 0x00000003
   RVTEST_TESTDATA_LOAD_INT(x1, x16) # load branch taken value: x16 = 0x89830a8e
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d0:
   mul x29, x23, x17 # perform operation
   bnei x29, 3, 1f # perform operation
@@ -2746,7 +2724,6 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rs2: x28 = 0xe01df789
   RVTEST_TESTDATA_LOAD_INT(x1, x15) # load rs1: x15 = 0x0000000d
   RVTEST_TESTDATA_LOAD_INT(x1, x23) # load branch taken value: x23 = 0x3657188f
-  .p2align 4
 Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d2:
   mul x15, x31, x28 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -2772,8 +2749,6 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_mult_d2:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x1, x20) # load rs1: x20 = 0x0000000a
   RVTEST_TESTDATA_LOAD_INT(x1, x14) # load branch taken value: x14 = 0xc63d6973
-  .p2align 4
-  nop # alignment
 Zibi_bnei_cg_cp_hazard_rs1_raw_float_d0:
   feq.s x20, f21, f8 # perform operation
   bnei x20, 10, 1f # perform operation
@@ -2799,7 +2774,6 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_float_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x1, x12) # load rs1: x12 = 0x00000005
   RVTEST_TESTDATA_LOAD_INT(x1, x19) # load branch taken value: x19 = 0xd66ff878
-  .p2align 4
 Zibi_bnei_cg_cp_hazard_rs1_raw_float_d3:
   feq.s x12, f7, f31 # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -2827,10 +2801,7 @@ Zibi_bnei_cg_cp_hazard_rs1_raw_float_d3:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x1, x26) # load rs1: x26 = 0x0000001c
   RVTEST_TESTDATA_LOAD_INT(x1, x7) # load branch taken value: x7 = 0x9cc4d3a1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d0:
   bnei x26, 28, 1f # perform operation
   LI(x7, -1) # branch not taken, set temp_reg to -1
@@ -2855,7 +2826,6 @@ Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d0:
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x1, x3) # load rs1: x3 = 0x0000000f
   RVTEST_TESTDATA_LOAD_INT(x1, x11) # load branch taken value: x11 = 0xfc4fbf2e
-  .p2align 4
 Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d3:
   bnei x3, 15, 1f # perform operation
   LI(x11, -1) # branch not taken, set temp_reg to -1
@@ -2883,8 +2853,6 @@ Zibi_bnei_cg_cp_hazard_rs1_war_float_iut_first_d3:
   LI(x28, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x1, x13) # load rs1: x13 = 0x00000003
   RVTEST_TESTDATA_LOAD_INT(x1, x23) # load branch taken value: x23 = 0x35040792
-  .p2align 4
-  nop # alignment
 Zibi_bnei_cg_cp_hazard_pc_raw_control_d0:
   jal x26, 9f # perform jump
   LI(x28, -1) # should not execute (jump not taken)
@@ -2904,8 +2872,6 @@ Zibi_bnei_cg_cp_hazard_pc_raw_control_d0:
   LI(x25, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x1, x19) # load rs1: x19 = 0x00000005
   RVTEST_TESTDATA_LOAD_INT(x1, x6) # load branch taken value: x6 = 0x3443867d
-  .p2align 4
-  nop # alignment
 Zibi_bnei_cg_cp_hazard_pc_raw_control_d2:
   jal x12, 9f # perform jump
   LI(x25, -1) # should not execute (jump not taken)

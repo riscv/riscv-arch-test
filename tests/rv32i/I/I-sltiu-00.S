@@ -2648,10 +2648,7 @@ I_sltiu_cg_cp_imm_edges_m0x1:
 # Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT sltiu rs1, delay 0
   RVTEST_TESTDATA_LOAD_INT(x29, x21) # load rs1: x21 = 0x76e669f5
   RVTEST_TESTDATA_LOAD_INT(x29, x10) # load rs1: x10 = 0xf9031f10
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rs1_raw_alu_d0:
   addi x10, x21, 1915 # perform operation
   sltiu x4, x10, 1082 # perform operation
@@ -2663,7 +2660,6 @@ I_sltiu_cg_cp_hazard_rs1_raw_alu_d0:
 # Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT sltiu rs1, delay 1
   RVTEST_TESTDATA_LOAD_INT(x29, x5) # load rs1: x5 = 0x8fbf88ee
   RVTEST_TESTDATA_LOAD_INT(x29, x15) # load rs1: x15 = 0x223b88b1
-  .p2align 4
 I_sltiu_cg_cp_hazard_rs1_raw_alu_d1:
   addi x15, x5, -874 # perform operation
   addi x26, x0, 1 # delay: independent of both instructions
@@ -2677,7 +2673,6 @@ I_sltiu_cg_cp_hazard_rs1_raw_alu_d1:
   RVTEST_TESTDATA_LOAD_INT(x29, x16) # load rs1: x16 = 0x28790417
   RVTEST_TESTDATA_LOAD_INT(x29, x26) # load rs2: x26 = 0x0b057bbd
   RVTEST_TESTDATA_LOAD_INT(x29, x11) # load rs1: x11 = 0xeabd97b7
-  .p2align 4
 I_sltiu_cg_cp_hazard_rs1_raw_complex_d0:
   sll x11, x16, x26 # perform operation
   sltiu x28, x11, -1885 # perform operation
@@ -2690,10 +2685,7 @@ I_sltiu_cg_cp_hazard_rs1_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x29, x21) # load rs1: x21 = 0x8270860d
   RVTEST_TESTDATA_LOAD_INT(x29, x30) # load rs2: x30 = 0xd410a1c5
   RVTEST_TESTDATA_LOAD_INT(x29, x5) # load rs1: x5 = 0x5da10edb
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rs1_raw_complex_d1:
   sll x5, x21, x30 # perform operation
   addi x15, x0, 1 # delay: independent of both instructions
@@ -2707,7 +2699,6 @@ I_sltiu_cg_cp_hazard_rs1_raw_complex_d1:
   addi x30, x29, -1036 # copy data_ptr to rs1 and adjust for offset
   addi x29, x29, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x29, x22) # load rs1: x22 = 0x3e03959a
-  .p2align 4
 I_sltiu_cg_cp_hazard_rs1_raw_memory_d0:
   lw x22, 1036(x30) # perform load (0x1a700d7b)
   sltiu x25, x22, 1111 # perform operation
@@ -2720,8 +2711,6 @@ I_sltiu_cg_cp_hazard_rs1_raw_memory_d0:
   addi x25, x29, -1741 # copy data_ptr to rs1 and adjust for offset
   addi x29, x29, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x29, x14) # load rs1: x14 = 0xbca307e8
-  .p2align 4
-  nop # alignment
 I_sltiu_cg_cp_hazard_rs1_raw_memory_d2:
   lw x14, 1741(x25) # perform load (0x55e468c4)
   addi x21, x0, 1 # delay: independent of both instructions
@@ -2735,7 +2724,6 @@ I_sltiu_cg_cp_hazard_rs1_raw_memory_d2:
 # Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT sltiu rs1, delay 0
   LI(x18, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x29, x14) # load rs1: x14 = 0xcc1c9235
-  .p2align 4
 I_sltiu_cg_cp_hazard_rs1_raw_control_d0:
   jal x14, 9f # perform jump
   LI(x18, -1) # should not execute (jump not taken)
@@ -2751,8 +2739,6 @@ I_sltiu_cg_cp_hazard_rs1_raw_control_d0:
 # Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT sltiu rs1, delay 3
   LI(x31, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x29, x14) # load rs1: x14 = 0x5d8e5442
-  .p2align 4
-  nop # alignment
 I_sltiu_cg_cp_hazard_rs1_raw_control_d3:
   jal x14, 9f # perform jump
   LI(x31, -1) # should not execute (jump not taken)
@@ -2774,8 +2760,6 @@ I_sltiu_cg_cp_hazard_rs1_raw_control_d3:
   .option arch, +f
   fsflagsi 8 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x29, x11) # load rs1: x11 = 0x7f919570
-  .p2align 4
-  nop # alignment
 I_sltiu_cg_cp_hazard_rs1_raw_csr_d0:
   csrr x11, fcsr # read fcsr
   sltiu x28, x11, 660 # perform operation
@@ -2794,9 +2778,7 @@ I_sltiu_cg_cp_hazard_rs1_raw_csr_d0:
   .option arch, +f
   fsflagsi 7 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x29, x10) # load rs1: x10 = 0x28cfa579
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rs1_raw_csr_d3:
   csrr x10, fcsr # read fcsr
   addi x20, x0, 1 # delay: independent of both instructions
@@ -2819,7 +2801,6 @@ I_sltiu_cg_cp_hazard_rs1_raw_csr_d3:
   RVTEST_TESTDATA_LOAD_INT(x29, x30) # load rs1: x30 = 0xd37cb4bf
   RVTEST_TESTDATA_LOAD_INT(x29, x3) # load rs2: x3 = 0x9aa4440f
   RVTEST_TESTDATA_LOAD_INT(x29, x27) # load rs1: x27 = 0xcb726e7f
-  .p2align 4
 I_sltiu_cg_cp_hazard_rs1_raw_mult_d0:
   div x27, x30, x3 # perform operation
   sltiu x26, x27, 733 # perform operation
@@ -2839,9 +2820,7 @@ I_sltiu_cg_cp_hazard_rs1_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x29, x17) # load rs1: x17 = 0x52d90eb5
   RVTEST_TESTDATA_LOAD_INT(x29, x19) # load rs2: x19 = 0x4e980ae3
   RVTEST_TESTDATA_LOAD_INT(x29, x20) # load rs1: x20 = 0x9ec44173
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rs1_raw_mult_d2:
   div x20, x17, x19 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -2863,9 +2842,7 @@ I_sltiu_cg_cp_hazard_rs1_raw_mult_d2:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x29, f28) # load fs1: f28 = 0x81b5e7f2
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x29, x22) # load rs1: x22 = 0xef4f7c14
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rs1_raw_float_d0:
   fclass.s x22, f28 # perform operation
   sltiu x30, x22, -935 # perform operation
@@ -2887,10 +2864,7 @@ I_sltiu_cg_cp_hazard_rs1_raw_float_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x29, f19) # load fs1: f19 = 0xb429afad
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x29, x10) # load rs1: x10 = 0x3d65edc8
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rs1_raw_float_d3:
   fclass.s x10, f19 # perform operation
   addi x23, x0, 1 # delay: independent of both instructions
@@ -2916,10 +2890,7 @@ I_sltiu_cg_cp_hazard_rs1_raw_float_d3:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x29, f10) # load fs2: f10 = 0x54591ef7
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x29, x18) # load rs1: x18 = 0xcb174626
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rs1_war_float_iut_first_d0:
   sltiu x19, x18, 1059 # perform operation
   feq.s x18, f11, f10 # perform operation
@@ -2942,8 +2913,6 @@ I_sltiu_cg_cp_hazard_rs1_war_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x29, f11) # load fs2: f11 = 0xf87ee860
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x29, x31) # load rs1: x31 = 0x86fc18b2
-  .p2align 4
-  nop # alignment
 I_sltiu_cg_cp_hazard_rs1_war_float_iut_first_d1:
   sltiu x10, x31, 492 # perform operation
   addi x26, x0, 1 # delay: independent of both instructions
@@ -2966,8 +2935,6 @@ I_sltiu_cg_cp_hazard_rs1_war_float_iut_first_d1:
 # Testcase cp_hazard_rd RAW: IUT first; partner addi rs1, IUT sltiu rd, delay 0
   RVTEST_TESTDATA_LOAD_INT(x29, x15) # load rs1: x15 = 0xa9b14baa
   RVTEST_TESTDATA_LOAD_INT(x29, x22) # load rs1: x22 = 0xfa764850
-  .p2align 4
-  nop # alignment
 I_sltiu_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   sltiu x15, x22, -818 # perform operation
   addi x25, x15, -26 # perform operation
@@ -2979,9 +2946,7 @@ I_sltiu_cg_cp_hazard_rd_raw_alu_iut_first_d0:
 # Testcase cp_hazard_rd RAW: IUT first; partner addi rs1, IUT sltiu rd, delay 2
   RVTEST_TESTDATA_LOAD_INT(x29, x18) # load rs1: x18 = 0x42be1cb4
   RVTEST_TESTDATA_LOAD_INT(x29, x13) # load rs1: x13 = 0xfd813dbe
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rd_raw_alu_iut_first_d2:
   sltiu x18, x13, -890 # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -2999,8 +2964,6 @@ I_sltiu_cg_cp_hazard_rd_raw_alu_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x29, x25) # load rs1: x25 = 0xf0657542
   RVTEST_TESTDATA_LOAD_INT(x29, x22) # load rs2: x22 = 0x72cad273
   RVTEST_TESTDATA_LOAD_INT(x29, x24) # load rs1: x24 = 0x5cf88f81
-  .p2align 4
-  nop # alignment
 I_sltiu_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   sltiu x22, x24, -56 # perform operation
   sh1add x21, x25, x22 # perform operation
@@ -3020,10 +2983,7 @@ I_sltiu_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x29, x15) # load rs1: x15 = 0x81b9ac41
   RVTEST_TESTDATA_LOAD_INT(x29, x16) # load rs2: x16 = 0x9f98eb77
   RVTEST_TESTDATA_LOAD_INT(x29, x5) # load rs1: x5 = 0x14ffa0f8
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   sltiu x15, x5, 1825 # perform operation
   addi x3, x0, 1 # delay: independent of both instructions
@@ -3044,10 +3004,7 @@ I_sltiu_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   SREG x20, 0(x9) # fill store target with canary
   addi x9, x9, 970 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x29, x17) # load rs1: x17 = 0x9ba9df45
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   sltiu x15, x17, 872 # perform operation
   sw x15, -970(x9) # perform store
@@ -3065,8 +3022,6 @@ I_sltiu_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   SREG x18, 0(x27) # fill store target with canary
   addi x27, x27, -1376 # adjust base address for offset
   RVTEST_TESTDATA_LOAD_INT(x29, x22) # load rs1: x22 = 0x4d57f5c0
-  .p2align 4
-  nop # alignment
 I_sltiu_cg_cp_hazard_rd_raw_memory_iut_first_d1:
   sltiu x6, x22, -1636 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -3084,8 +3039,6 @@ I_sltiu_cg_cp_hazard_rd_raw_memory_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x29, x19) # load branch taken value: x19 = 0xe5f8b244
   RVTEST_TESTDATA_LOAD_INT(x29, x25) # load rs1: x25 = 0xafc42189
   mv x4, x6 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
 I_sltiu_cg_cp_hazard_rd_raw_control_iut_first_d0:
   sltiu x6, x25, -48 # perform operation
   beq x4, x6, 9f # perform operation
@@ -3102,7 +3055,6 @@ I_sltiu_cg_cp_hazard_rd_raw_control_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x29, x16) # load branch taken value: x16 = 0x3ac2c47c
   RVTEST_TESTDATA_LOAD_INT(x29, x24) # load rs1: x24 = 0xa958c7e8
   mv x25, x26 # the branch's other source is the stale value
-  .p2align 4
 I_sltiu_cg_cp_hazard_rd_raw_control_iut_first_d1:
   sltiu x26, x24, 530 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions
@@ -3119,9 +3071,7 @@ I_sltiu_cg_cp_hazard_rd_raw_control_iut_first_d1:
   .option push
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x29, x4) # load rs1: x4 = 0x0e58b60b
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   sltiu x11, x4, 1705 # perform operation
   csrw fflags, x11 # write fflags
@@ -3140,9 +3090,7 @@ I_sltiu_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   .option push
   .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x29, x14) # load rs1: x14 = 0x2e8eb4f2
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rd_raw_csr_iut_first_d2:
   sltiu x9, x14, 1101 # perform operation
   addi x5, x0, 1 # delay: independent of both instructions
@@ -3165,9 +3113,7 @@ I_sltiu_cg_cp_hazard_rd_raw_csr_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x29, x19) # load rs1: x19 = 0x408da9ae
   RVTEST_TESTDATA_LOAD_INT(x29, x15) # load rs2: x15 = 0x55510a93
   RVTEST_TESTDATA_LOAD_INT(x29, x24) # load rs1: x24 = 0x970bdae7
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   sltiu x15, x24, 141 # perform operation
   mul x3, x19, x15 # perform operation
@@ -3187,8 +3133,6 @@ I_sltiu_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x29, x24) # load rs1: x24 = 0xaaf124a6
   RVTEST_TESTDATA_LOAD_INT(x29, x30) # load rs2: x30 = 0xb1368825
   RVTEST_TESTDATA_LOAD_INT(x29, x3) # load rs1: x3 = 0x0f049118
-  .p2align 4
-  nop # alignment
 I_sltiu_cg_cp_hazard_rd_raw_mult_iut_first_d1:
   sltiu x24, x3, 104 # perform operation
   addi x27, x0, 1 # delay: independent of both instructions
@@ -3209,7 +3153,6 @@ I_sltiu_cg_cp_hazard_rd_raw_mult_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x29, x20) # load rs1: x20 = 0xe94a1d75
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x29, x31) # load rs1: x31 = 0x0aa62c5c
-  .p2align 4
 I_sltiu_cg_cp_hazard_rd_raw_float_iut_first_d0:
   sltiu x20, x31, 1618 # perform operation
   fmv.w.x f18, x20 # perform operation
@@ -3229,7 +3172,6 @@ I_sltiu_cg_cp_hazard_rd_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x29, x26) # load rs1: x26 = 0x8ff58140
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x29, x30) # load rs1: x30 = 0x32664242
-  .p2align 4
 I_sltiu_cg_cp_hazard_rd_raw_float_iut_first_d3:
   sltiu x26, x30, -1195 # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -3252,10 +3194,7 @@ I_sltiu_cg_cp_hazard_rd_raw_float_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x29, x21) # load rs1: x21 = 0x71967385
   RVTEST_TESTDATA_LOAD_INT(x29, x26) # load rs2: x26 = 0xe86df78a
   RVTEST_TESTDATA_LOAD_INT(x29, x20) # load rs1: x20 = 0x0f8af2f5
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rd_war_complex_d0:
   binv x15, x21, x26 # perform operation
   sltiu x21, x20, -1614 # perform operation
@@ -3275,10 +3214,7 @@ I_sltiu_cg_cp_hazard_rd_war_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x29, x6) # load rs1: x6 = 0x0bbd4467
   RVTEST_TESTDATA_LOAD_INT(x29, x4) # load rs2: x4 = 0x05d27a9b
   RVTEST_TESTDATA_LOAD_INT(x29, x23) # load rs1: x23 = 0x6ad4a6fe
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rd_war_complex_d3:
   binv x20, x6, x4 # perform operation
   addi x15, x0, 1 # delay: independent of both instructions
@@ -3297,8 +3233,6 @@ I_sltiu_cg_cp_hazard_rd_war_complex_d3:
 # Testcase cp_hazard_rd WAW: IUT first; partner addi rd, IUT sltiu rd, delay 0
   RVTEST_TESTDATA_LOAD_INT(x29, x25) # load rs1: x25 = 0xd8b31800
   RVTEST_TESTDATA_LOAD_INT(x29, x14) # load rs1: x14 = 0x681998a7
-  .p2align 4
-  nop # alignment
 I_sltiu_cg_cp_hazard_rd_waw_alu_iut_first_d0:
   sltiu x19, x14, 1753 # perform operation
   addi x19, x25, 360 # perform operation
@@ -3310,8 +3244,6 @@ I_sltiu_cg_cp_hazard_rd_waw_alu_iut_first_d0:
 # Testcase cp_hazard_rd WAW: IUT first; partner addi rd, IUT sltiu rd, delay 3
   RVTEST_TESTDATA_LOAD_INT(x29, x13) # load rs1: x13 = 0x6e16a3fc
   RVTEST_TESTDATA_LOAD_INT(x29, x15) # load rs1: x15 = 0x10b82e27
-  .p2align 4
-  nop # alignment
 I_sltiu_cg_cp_hazard_rd_waw_alu_iut_first_d3:
   sltiu x6, x15, 1351 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions
@@ -3329,9 +3261,7 @@ I_sltiu_cg_cp_hazard_rd_waw_alu_iut_first_d3:
   .option arch, +zknh
   RVTEST_TESTDATA_LOAD_INT(x29, x22) # load rs1: x22 = 0x258d54b7
   RVTEST_TESTDATA_LOAD_INT(x29, x21) # load rs1: x21 = 0x9c1d2527
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rd_waw_complex_d0:
   sha256sig0 x31, x22 # perform operation
   sltiu x31, x21, -1785 # perform operation
@@ -3350,10 +3280,7 @@ I_sltiu_cg_cp_hazard_rd_waw_complex_d0:
   .option arch, +zknh
   RVTEST_TESTDATA_LOAD_INT(x29, x15) # load rs1: x15 = 0x6bd3fc61
   RVTEST_TESTDATA_LOAD_INT(x29, x11) # load rs1: x11 = 0x054ad31f
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 I_sltiu_cg_cp_hazard_rd_waw_complex_d1:
   sha256sig0 x26, x15 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions

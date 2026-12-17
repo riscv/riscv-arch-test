@@ -327,10 +327,7 @@ D_fsw_cg_cp_fs2_badNB_D_S_b0xfffffeff7fbfffff:
   SREG x30, 0(x21) # fill store target with canary
   SREG x30, 4(x21) # fill store target with canary
   addi x21, x21, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
   fsw f10, 0(x21) # perform store
   lw x23, 0(x21) # perform load (0x74b61798)
@@ -357,10 +354,7 @@ D_fsw_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
   SREG x13, 0(x26) # fill store target with canary
   SREG x13, 4(x26) # fill store target with canary
   addi x26, x26, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_raw_memory_iut_first_d2:
   fsw f30, 0(x26) # perform store
   addi x29, x0, 1 # delay: independent of both instructions
@@ -393,10 +387,7 @@ D_fsw_cg_cp_hazard_mem_store_raw_memory_iut_first_d2:
   SREG x6, 0(x12) # fill store target with canary
   SREG x6, 4(x12) # fill store target with canary
   addi x12, x12, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
   fsw f20, 0(x12) # perform store
   flw f7, 0(x12) # perform load (0xc63cc04f5f7cc1af)
@@ -431,10 +422,7 @@ D_fsw_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
   SREG x24, 0(x23) # fill store target with canary
   SREG x24, 4(x23) # fill store target with canary
   addi x23, x23, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_raw_float_iut_first_d2:
   fsw f20, 0(x23) # perform store
   addi x20, x0, 1 # delay: independent of both instructions
@@ -471,9 +459,7 @@ D_fsw_cg_cp_hazard_mem_store_raw_float_iut_first_d2:
   SREG x23, 0(x14) # fill store target with canary
   SREG x23, 4(x14) # fill store target with canary
   addi x14, x14, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_war_float_d0:
   flw f9, 0(x14) # perform load (0x4659f015ab6f9d27)
   fsw f5, 0(x14) # perform store
@@ -508,10 +494,7 @@ D_fsw_cg_cp_hazard_mem_store_war_float_d0:
   SREG x22, 0(x20) # fill store target with canary
   SREG x22, 4(x20) # fill store target with canary
   addi x20, x20, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_war_float_d2:
   flw f11, 0(x20) # perform load (0x6a733aca7945c152)
   addi x25, x0, 1 # delay: independent of both instructions
@@ -552,9 +535,7 @@ D_fsw_cg_cp_hazard_mem_store_war_float_d2:
   SREG x24, 0(x11) # fill store target with canary
   SREG x24, 4(x11) # fill store target with canary
   addi x11, x11, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_waw_float_iut_first_d0:
   fsw f6, 0(x11) # perform store
   fsw f27, 0(x11) # perform store
@@ -600,10 +581,7 @@ D_fsw_cg_cp_hazard_mem_store_waw_float_iut_first_d0:
   SREG x15, 0(x7) # fill store target with canary
   SREG x15, 4(x7) # fill store target with canary
   addi x7, x7, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_waw_float_iut_first_d2:
   fsw f9, 0(x7) # perform store
   addi x20, x0, 1 # delay: independent of both instructions
@@ -647,10 +625,7 @@ D_fsw_cg_cp_hazard_mem_store_waw_float_iut_first_d2:
   LA(x22, scratch) # load address of scratch into rs1
   addi x22, x22, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x22, 0(x22) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_waw_memory_d0:
   cbo.zero (x22) # perform operation
   fsw f12, 0(x22) # perform store
@@ -686,9 +661,7 @@ D_fsw_cg_cp_hazard_mem_store_waw_memory_d0:
   LA(x27, scratch) # load address of scratch into rs1
   addi x27, x27, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x27, 0(x27) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 D_fsw_cg_cp_hazard_mem_store_waw_memory_d3:
   cbo.zero (x27) # perform operation
   addi x31, x0, 1 # delay: independent of both instructions

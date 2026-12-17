@@ -3473,7 +3473,6 @@ Zabha_amomaxu_h_cg_cp_custom_aqrl_aqrl:
   SREG x10, 0(x20) # store value into memory at address in rs1
   mv x28, x20 # producer copies the pointer
   xori x20, x20, 8 # stale pointer
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_alu_d0:
   addi x20, x28, 0 # perform operation
   amomaxu.h x23, x8, (x20) # perform operation
@@ -3493,10 +3492,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_alu_d0:
   SREG x10, 0(x12) # store value into memory at address in rs1
   mv x11, x12 # producer copies the pointer
   xori x12, x12, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_alu_d3:
   addi x12, x11, 0 # perform operation
   addi x25, x0, 1 # delay: independent of both instructions
@@ -3520,7 +3516,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_alu_d3:
   SREG x19, 0(x28) # store value into memory at address in rs1
   mv x16, x28 # producer copies the pointer
   xori x28, x28, 8 # stale pointer
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_complex_d0:
   sll x28, x16, x0 # perform operation
   amomaxu.h x30, x23, (x28) # perform operation
@@ -3541,8 +3536,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_complex_d0:
   SREG x18, 0(x22) # store value into memory at address in rs1
   mv x31, x22 # producer copies the pointer
   xori x22, x22, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_complex_d2:
   sll x22, x31, x0 # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -3568,8 +3561,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_complex_d2:
   SREG x31, 0(x16) # store value into memory at address in rs1
   mv x30, x16 # producer copies the pointer
   xori x16, x16, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_mult_d0:
   mul x16, x30, x8 # perform operation
   amomaxu.h x29, x20, (x16) # perform operation
@@ -3597,8 +3588,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_mult_d0:
   SREG x14, 0(x28) # store value into memory at address in rs1
   mv x7, x28 # producer copies the pointer
   xori x28, x28, 8 # stale pointer
-  .p2align 4
-  nop # alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_mult_d3:
   mul x28, x7, x30 # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -3626,7 +3615,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_mult_d3:
   SREG x14, 0(x9) # store value into memory at address in rs1
   SREG x9, 0(x16) # put the pointer in the load's data slot
   xori x9, x9, 8 # stale pointer
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_memory_d0:
   ld x9, 0(x16) # perform load (0xcafc28168f8292e6)
   amomaxu.h x18, x17, (x9) # perform operation
@@ -3647,10 +3635,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_memory_d0:
   SREG x26, 0(x14) # store value into memory at address in rs1
   SREG x14, 0(x24) # put the pointer in the load's data slot
   xori x14, x14, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_memory_d3:
   ld x14, 0(x24) # perform load (0x4f4f6618e41c4456)
   addi x23, x0, 1 # delay: independent of both instructions
@@ -3677,7 +3662,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_memory_d3:
   SREG x16, 0(x7) # store value into memory at address in rs1
   fmv.d.x f23, x7 # the producer's source holds the pointer
   xori x7, x7, 8 # stale pointer
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.d x7, f23 # perform operation
   amomaxu.h x18, x25, (x7) # perform operation
@@ -3707,10 +3691,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_float_d0:
   SREG x25, 0(x21) # store value into memory at address in rs1
   fmv.d.x f29, x21 # the producer's source holds the pointer
   xori x21, x21, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_float_d3:
   fmv.x.d x21, f29 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -3741,10 +3722,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rs1_raw_float_d3:
   RVTEST_TESTDATA_LOAD_INT(x15, x21) # load rs2: x21 = 0xafd8eee63ddf59f2
   LA(x27, scratch) # load base address into rs1
   SREG x26, 0(x27) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_alu_d0:
   addi x21, x24, -773 # perform operation
   amomaxu.h x13, x21, (x27) # perform operation
@@ -3762,10 +3740,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x6) # load rs2: x6 = 0x1ed5c73e27145aec
   LA(x29, scratch) # load base address into rs1
   SREG x28, 0(x29) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_alu_d2:
   addi x6, x12, 1547 # perform operation
   addi x22, x0, 1 # delay: independent of both instructions
@@ -3786,7 +3761,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_alu_d2:
   RVTEST_TESTDATA_LOAD_INT(x15, x24) # load rs2: x24 = 0x9bef7f7e90cf8906
   LA(x28, scratch) # load base address into rs1
   SREG x29, 0(x28) # store value into memory at address in rs1
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_complex_d0:
   sll x24, x12, x17 # perform operation
   amomaxu.h x16, x24, (x28) # perform operation
@@ -3805,10 +3779,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x30) # load rs2: x30 = 0x747843b0d0dcbc45
   LA(x29, scratch) # load base address into rs1
   SREG x11, 0(x29) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_complex_d1:
   sll x30, x8, x23 # perform operation
   addi x28, x0, 1 # delay: independent of both instructions
@@ -3833,10 +3804,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_complex_d1:
   RVTEST_TESTDATA_LOAD_INT(x15, x9) # load rs2: x9 = 0x211d64fe3ec30b74
   LA(x7, scratch) # load base address into rs1
   SREG x8, 0(x7) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_memory_d0:
   amoswap.w x9, x18, (x11) # perform operation
   amomaxu.h x24, x9, (x7) # perform operation
@@ -3867,8 +3835,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x24) # load rs2: x24 = 0x53a05f30ad72af44
   LA(x21, scratch) # load base address into rs1
   SREG x9, 0(x21) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_memory_d2:
   amoswap.w x24, x12, (x14) # perform operation
   addi x28, x0, 1 # delay: independent of both instructions
@@ -3895,9 +3861,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_memory_d2:
   RVTEST_TESTDATA_LOAD_INT(x15, x20) # load rs2: x20 = 0x95c7fbb619855d1c
   LA(x14, scratch) # load base address into rs1
   SREG x23, 0(x14) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_control_d0:
   jal x20, 9f # perform jump
   LI(x10, -1) # should not execute (jump not taken)
@@ -3919,9 +3883,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_control_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x31) # load rs2: x31 = 0x85e51a83cabb47ab
   LA(x13, scratch) # load base address into rs1
   SREG x11, 0(x13) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_control_d3:
   jal x31, 9f # perform jump
   LI(x30, -1) # should not execute (jump not taken)
@@ -3949,10 +3911,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_control_d3:
   RVTEST_TESTDATA_LOAD_INT(x15, x8) # load rs2: x8 = 0xf3b483e9f856c47d
   LA(x14, scratch) # load base address into rs1
   SREG x24, 0(x14) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_csr_d0:
   csrr x8, fcsr # read fcsr
   amomaxu.h x13, x8, (x14) # perform operation
@@ -3977,7 +3936,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_csr_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x7) # load rs2: x7 = 0x05bc766b1d621a2c
   LA(x13, scratch) # load base address into rs1
   SREG x22, 0(x13) # store value into memory at address in rs1
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_csr_d1:
   csrr x7, fcsr # read fcsr
   addi x27, x0, 1 # delay: independent of both instructions
@@ -4004,10 +3962,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_csr_d1:
   RVTEST_TESTDATA_LOAD_INT(x15, x26) # load rs2: x26 = 0x727fda495af61a2c
   LA(x20, scratch) # load base address into rs1
   SREG x24, 0(x20) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_mult_d0:
   div x26, x17, x23 # perform operation
   amomaxu.h x30, x26, (x20) # perform operation
@@ -4033,9 +3988,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_mult_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x19) # load rs2: x19 = 0x68f0b9d3eb75cc96
   LA(x11, scratch) # load base address into rs1
   SREG x22, 0(x11) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_mult_d1:
   div x19, x26, x14 # perform operation
   addi x7, x0, 1 # delay: independent of both instructions
@@ -4062,7 +4015,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_mult_d1:
   RVTEST_TESTDATA_LOAD_INT(x15, x24) # load rs2: x24 = 0xc50efc1574a72460
   LA(x8, scratch) # load base address into rs1
   SREG x20, 0(x8) # store value into memory at address in rs1
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_float_d0:
   fmv.x.w x24, f18 # perform operation
   amomaxu.h x27, x24, (x8) # perform operation
@@ -4090,8 +4042,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x26) # load rs2: x26 = 0xd214cd0fb59cf090
   LA(x16, scratch) # load base address into rs1
   SREG x6, 0(x16) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_float_d2:
   fmv.x.w x26, f5 # perform operation
   addi x25, x0, 1 # delay: independent of both instructions
@@ -4121,7 +4071,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_raw_float_d2:
   RVTEST_TESTDATA_LOAD_INT(x15, x24) # load rs2: x24 = 0x24adb4ab507f7ae4
   LA(x22, scratch) # load base address into rs1
   SREG x29, 0(x22) # store value into memory at address in rs1
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_rs2_war_float_iut_first_d0:
   amomaxu.h x25, x24, (x22) # perform operation
   fcvt.w.s x24, f24 # perform operation
@@ -4149,10 +4098,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_war_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x6) # load rs2: x6 = 0xf13752d824f03f96
   LA(x8, scratch) # load base address into rs1
   SREG x16, 0(x8) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rs2_war_float_iut_first_d1:
   amomaxu.h x18, x6, (x8) # perform operation
   addi x29, x0, 1 # delay: independent of both instructions
@@ -4182,7 +4128,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rs2_war_float_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x15, x10) # load rs2: x10 = 0x41eeedf5f96c9116
   LA(x31, scratch) # load base address into rs1
   SREG x6, 0(x31) # store value into memory at address in rs1
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   amomaxu.h x17, x10, (x31) # perform operation
   add x13, x16, x17 # perform operation
@@ -4201,9 +4146,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_alu_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x26) # load rs2: x26 = 0x66346fe4c2fdbecf
   LA(x6, scratch) # load base address into rs1
   SREG x28, 0(x6) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   amomaxu.h x21, x26, (x6) # perform operation
   addi x16, x0, 1 # delay: independent of both instructions
@@ -4226,8 +4169,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x15, x18) # load rs2: x18 = 0x0be48bc5fb843845
   LA(x6, scratch) # load base address into rs1
   SREG x19, 0(x6) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   amomaxu.h x25, x18, (x6) # perform operation
   sh1add x16, x25, x13 # perform operation
@@ -4253,9 +4194,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x8) # load rs2: x8 = 0x18bd0d21b5e9fd6c
   LA(x10, scratch) # load base address into rs1
   SREG x29, 0(x10) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   amomaxu.h x31, x8, (x10) # perform operation
   addi x26, x0, 1 # delay: independent of both instructions
@@ -4284,9 +4223,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x15, x22) # load rs2: x22 = 0x22f787a1c886c016
   LA(x8, scratch) # load base address into rs1
   SREG x11, 0(x8) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   amomaxu.h x24, x22, (x8) # perform operation
   amoswap.w x23, x24, (x20) # perform operation
@@ -4317,8 +4254,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x16) # load rs2: x16 = 0x3d049a24755a05f5
   LA(x22, scratch) # load base address into rs1
   SREG x18, 0(x22) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_memory_iut_first_d3:
   amomaxu.h x11, x16, (x22) # perform operation
   addi x8, x0, 1 # delay: independent of both instructions
@@ -4349,7 +4284,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_memory_iut_first_d3:
   LA(x16, scratch) # load base address into rs1
   SREG x12, 0(x16) # store value into memory at address in rs1
   mv x11, x19 # the branch's other source is the stale value
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_control_iut_first_d0:
   amomaxu.h x19, x22, (x16) # perform operation
   beq x11, x19, 9f # perform operation
@@ -4372,10 +4306,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_control_iut_first_d0:
   LA(x17, scratch) # load base address into rs1
   SREG x29, 0(x17) # store value into memory at address in rs1
   mv x18, x24 # the branch's other source is the stale value
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_control_iut_first_d1:
   amomaxu.h x24, x28, (x17) # perform operation
   addi x9, x0, 1 # delay: independent of both instructions
@@ -4398,9 +4329,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_control_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x15, x22) # load rs2: x22 = 0xb627bd92ee2918f0
   LA(x18, scratch) # load base address into rs1
   SREG x25, 0(x18) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   amomaxu.h x13, x22, (x18) # perform operation
   csrw fflags, x13 # write fflags
@@ -4425,9 +4354,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x9) # load rs2: x9 = 0x82c0668f2ab6e844
   LA(x31, scratch) # load base address into rs1
   SREG x20, 0(x31) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_csr_iut_first_d2:
   amomaxu.h x25, x9, (x31) # perform operation
   addi x8, x0, 1 # delay: independent of both instructions
@@ -4456,10 +4383,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_csr_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x15, x25) # load rs2: x25 = 0xb942df86b6d6a5d9
   LA(x19, scratch) # load base address into rs1
   SREG x20, 0(x19) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   amomaxu.h x7, x25, (x19) # perform operation
   mul x18, x7, x6 # perform operation
@@ -4485,7 +4409,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x17) # load rs2: x17 = 0x083c8d474b0fe95b
   LA(x31, scratch) # load base address into rs1
   SREG x10, 0(x31) # store value into memory at address in rs1
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_mult_iut_first_d1:
   amomaxu.h x30, x17, (x31) # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -4512,9 +4435,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_mult_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x15, x19) # load rs2: x19 = 0xccf689f4da9034a2
   LA(x10, scratch) # load base address into rs1
   SREG x21, 0(x10) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_float_iut_first_d0:
   amomaxu.h x14, x19, (x10) # perform operation
   fcvt.s.w f17, x14 # perform operation
@@ -4540,10 +4461,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x7) # load rs2: x7 = 0xeccea36bad0e3766
   LA(x17, scratch) # load base address into rs1
   SREG x19, 0(x17) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_raw_float_iut_first_d3:
   amomaxu.h x24, x7, (x17) # perform operation
   addi x20, x0, 1 # delay: independent of both instructions
@@ -4574,9 +4492,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_raw_float_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x15, x22) # load rs2: x22 = 0x2d9bda2a6fdd2eac
   LA(x26, scratch) # load base address into rs1
   SREG x7, 0(x26) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_war_memory_d0:
   amoswap.w x6, x24, (x23) # perform operation
   amomaxu.h x24, x22, (x26) # perform operation
@@ -4607,9 +4523,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_war_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x7) # load rs2: x7 = 0x96a3d2faac2a0939
   LA(x27, scratch) # load base address into rs1
   SREG x30, 0(x27) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_war_memory_d2:
   amoswap.w x16, x28, (x22) # perform operation
   addi x24, x0, 1 # delay: independent of both instructions
@@ -4639,8 +4553,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_war_memory_d2:
   RVTEST_TESTDATA_LOAD_INT(x15, x16) # load rs2: x16 = 0x57f41443c320e231
   LA(x19, scratch) # load base address into rs1
   SREG x23, 0(x19) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_waw_complex_iut_first_d0:
   amomaxu.h x27, x16, (x19) # perform operation
   cpop x27, x22 # perform operation
@@ -4665,9 +4577,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_waw_complex_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x23) # load rs2: x23 = 0x29e091dd37d2c431
   LA(x28, scratch) # load base address into rs1
   SREG x21, 0(x28) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_rd_waw_complex_iut_first_d2:
   amomaxu.h x11, x23, (x28) # perform operation
   addi x13, x0, 1 # delay: independent of both instructions
@@ -4690,7 +4600,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_waw_complex_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x15, x7) # load rs2: x7 = 0x4bdf3b861de59ed6
   LA(x11, scratch) # load base address into rs1
   SREG x20, 0(x11) # store value into memory at address in rs1
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_rd_waw_alu_d0:
   auipc x17, 997800 # perform operation
   amomaxu.h x17, x7, (x11) # perform operation
@@ -4707,7 +4616,6 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_waw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x29) # load rs2: x29 = 0xde78aa87165810b0
   LA(x12, scratch) # load base address into rs1
   SREG x13, 0(x12) # store value into memory at address in rs1
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_rd_waw_alu_d1:
   auipc x31, 604436 # perform operation
   addi x18, x0, 1 # delay: independent of both instructions
@@ -4734,10 +4642,7 @@ Zabha_amomaxu_h_cg_cp_hazard_rd_waw_alu_d1:
   RVTEST_TESTDATA_LOAD_INT(x15, x7) # load store canary: x7 = 0xd2691ea74db836e5
   SREG x7, 0(x17) # fill store target with canary
   addi x17, x17, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_memory_d0:
   sd x16, 0(x17) # perform store
   amomaxu.h x21, x18, (x17) # perform operation
@@ -4762,8 +4667,6 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x18) # load store canary: x18 = 0xd2691ea74db836e5
   SREG x18, 0(x28) # fill store target with canary
   addi x28, x28, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_memory_d1:
   sd x29, 0(x28) # perform store
   addi x11, x0, 1 # delay: independent of both instructions
@@ -4793,9 +4696,7 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_memory_d1:
   RVTEST_TESTDATA_LOAD_INT(x15, x30) # load store canary: x30 = 0xd2691ea74db836e5
   SREG x30, 0(x21) # fill store target with canary
   addi x21, x21, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_float_d0:
   fsw f15, 0(x21) # perform store
   amomaxu.h x29, x18, (x21) # perform operation
@@ -4830,9 +4731,7 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x17) # load store canary: x17 = 0xd2691ea74db836e5
   SREG x17, 0(x31) # fill store target with canary
   addi x31, x31, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_float_d2:
   fsw f7, 0(x31) # perform store
   addi x8, x0, 1 # delay: independent of both instructions
@@ -4865,8 +4764,6 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_float_d2:
   RVTEST_TESTDATA_LOAD_INT(x15, x25) # load store canary: x25 = 0xd2691ea74db836e5
   SREG x25, 0(x6) # fill store target with canary
   addi x6, x6, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_war_memory_iut_first_d0:
   amomaxu.h x13, x31, (x6) # perform operation
   sd x12, 0(x6) # perform store
@@ -4891,9 +4788,7 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_war_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x7) # load store canary: x7 = 0xd2691ea74db836e5
   SREG x7, 0(x10) # fill store target with canary
   addi x10, x10, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_war_memory_iut_first_d2:
   amomaxu.h x20, x24, (x10) # perform operation
   addi x14, x0, 1 # delay: independent of both instructions
@@ -4927,9 +4822,7 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_war_memory_iut_first_d2:
   mv x27, x20 # the load's address is ready early
   divu x20, x20, x14 # the store's address arrives late
   divu x25, x25, x14 # and so does its data
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_memory_slow_d0:
   sd x25, 0(x20) # perform store
   amomaxu.h x18, x29, (x27) # perform operation
@@ -4965,7 +4858,6 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_memory_slow_d0:
   mv x18, x25 # the load's address is ready early
   divu x25, x25, x20 # the store's address arrives late
   divu x31, x31, x20 # and so does its data
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_memory_slow_d2:
   sd x31, 0(x25) # perform store
   addi x22, x0, 1 # delay: independent of both instructions
@@ -4993,9 +4885,7 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_memory_slow_d2:
   RVTEST_TESTDATA_LOAD_INT(x15, x23) # load rs2: x23 = 0xffffffffffffffff
   LA(x14, scratch) # load base address into rs1
   SREG x17, 0(x14) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0:
   amomaxu.h x16, x23, (x14) # perform operation
   ld x25, 0(x14) # perform load (0x97b39d44b4141f4c)
@@ -5015,7 +4905,6 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x27) # load rs2: x27 = 0xffffffffffffffff
   LA(x9, scratch) # load base address into rs1
   SREG x11, 0(x9) # store value into memory at address in rs1
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_memory_iut_first_d3:
   amomaxu.h x14, x27, (x9) # perform operation
   addi x6, x0, 1 # delay: independent of both instructions
@@ -5042,7 +4931,6 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_memory_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x15, x25) # load rs2: x25 = 0xffffffffffffffff
   LA(x27, scratch) # load base address into rs1
   SREG x12, 0(x27) # store value into memory at address in rs1
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_float_iut_first_d0:
   amomaxu.h x14, x25, (x27) # perform operation
   flw f22, 0(x27) # perform load (0x1a655dae)
@@ -5070,7 +4958,6 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_float_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x14) # load rs2: x14 = 0xffffffffffffffff
   LA(x12, scratch) # load base address into rs1
   SREG x27, 0(x12) # store value into memory at address in rs1
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_float_iut_first_d2:
   amomaxu.h x18, x14, (x12) # perform operation
   addi x30, x0, 1 # delay: independent of both instructions
@@ -5096,7 +4983,6 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_raw_float_iut_first_d2:
   RVTEST_TESTDATA_LOAD_INT(x15, x31) # load rs2: x31 = 0xffffffffffffffff
   LA(x28, scratch) # load base address into rs1
   SREG x17, 0(x28) # store value into memory at address in rs1
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_war_memory_d0:
   ld x13, 0(x28) # perform load (0x7e6aa520d3f18f08)
   amomaxu.h x21, x31, (x28) # perform operation
@@ -5116,10 +5002,7 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_war_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x16) # load rs2: x16 = 0xffffffffffffffff
   LA(x20, scratch) # load base address into rs1
   SREG x12, 0(x20) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_war_memory_d3:
   ld x10, 0(x20) # perform load (0xfb95ccbe432acdcb)
   addi x24, x0, 1 # delay: independent of both instructions
@@ -5145,7 +5028,6 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_war_memory_d3:
   RVTEST_TESTDATA_LOAD_INT(x15, x28) # load store canary: x28 = 0xd2691ea74db836e5
   SREG x28, 0(x27) # fill store target with canary
   addi x27, x27, 0 # adjust base address for offset
-  .p2align 4
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0:
   amomaxu.h x12, x19, (x27) # perform operation
   sd x17, 0(x27) # perform store
@@ -5170,9 +5052,7 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_waw_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x22) # load store canary: x22 = 0xd2691ea74db836e5
   SREG x22, 0(x9) # fill store target with canary
   addi x9, x9, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_waw_memory_iut_first_d3:
   amomaxu.h x20, x14, (x9) # perform operation
   addi x30, x0, 1 # delay: independent of both instructions
@@ -5204,8 +5084,6 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_waw_memory_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x15, x12) # load store canary: x12 = 0xd2691ea74db836e5
   SREG x12, 0(x30) # fill store target with canary
   addi x30, x30, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_waw_float_d0:
   fsw f22, 0(x30) # perform store
   amomaxu.h x29, x7, (x30) # perform operation
@@ -5240,9 +5118,7 @@ Zabha_amomaxu_h_cg_cp_hazard_mem_amo_waw_float_d0:
   RVTEST_TESTDATA_LOAD_INT(x15, x13) # load store canary: x13 = 0xd2691ea74db836e5
   SREG x13, 0(x18) # fill store target with canary
   addi x18, x18, 0 # adjust base address for offset
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zabha_amomaxu_h_cg_cp_hazard_mem_amo_waw_float_d2:
   fsw f3, 0(x18) # perform store
   addi x7, x0, 1 # delay: independent of both instructions

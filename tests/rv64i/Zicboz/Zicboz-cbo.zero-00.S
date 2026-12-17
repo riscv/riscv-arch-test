@@ -1416,8 +1416,6 @@ Zicboz_cbo_zero_cg_cp_custom_cbo_word_64_offset_255:
   sb x13, 0(x13) # dirty a byte inside the block so zeroing it is observable
   mv x3, x13 # producer copies the pointer
   addi x13, x13, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
 Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d0:
   addi x13, x3, 0 # perform operation
   cbo.zero (x13) # perform operation
@@ -1434,10 +1432,7 @@ Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d0:
   sb x10, 0(x10) # dirty a byte inside the block so zeroing it is observable
   mv x23, x10 # producer copies the pointer
   addi x10, x10, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d1:
   addi x10, x23, 0 # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -1456,7 +1451,6 @@ Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_alu_d1:
   sb x9, 0(x9) # dirty a byte inside the block so zeroing it is observable
   mv x25, x9 # producer copies the pointer
   addi x9, x9, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
 Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d0:
   sll x9, x25, x0 # perform operation
   cbo.zero (x9) # perform operation
@@ -1474,9 +1468,7 @@ Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d0:
   sb x12, 0(x12) # dirty a byte inside the block so zeroing it is observable
   mv x17, x12 # producer copies the pointer
   addi x12, x12, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d1:
   sll x12, x17, x0 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions
@@ -1498,10 +1490,7 @@ Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_complex_d1:
   sb x27, 0(x27) # dirty a byte inside the block so zeroing it is observable
   mv x23, x27 # producer copies the pointer
   addi x27, x27, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d0:
   mul x27, x23, x28 # perform operation
   cbo.zero (x27) # perform operation
@@ -1526,8 +1515,6 @@ Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d0:
   sb x3, 0(x3) # dirty a byte inside the block so zeroing it is observable
   mv x14, x3 # producer copies the pointer
   addi x3, x3, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
 Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d1:
   mul x3, x14, x10 # perform operation
   addi x27, x0, 1 # delay: independent of both instructions
@@ -1550,9 +1537,7 @@ Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_mult_d1:
   sb x10, 0(x10) # dirty a byte inside the block so zeroing it is observable
   SREG x10, 0(x22) # put the pointer in the load's data slot
   addi x10, x10, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d0:
   ld x10, 0(x22) # perform load (0x1d40f9085c0ce69e)
   cbo.zero (x10) # perform operation
@@ -1570,8 +1555,6 @@ Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d0:
   sb x31, 0(x31) # dirty a byte inside the block so zeroing it is observable
   SREG x31, 0(x24) # put the pointer in the load's data slot
   addi x31, x31, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
 Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d1:
   ld x31, 0(x24) # perform load (0xb2244acb19374615)
   addi x25, x0, 1 # delay: independent of both instructions
@@ -1593,7 +1576,6 @@ Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_memory_d1:
   sb x4, 0(x4) # dirty a byte inside the block so zeroing it is observable
   fmv.d.x f17, x4 # the producer's source holds the pointer
   addi x4, x4, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
 Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.d x4, f17 # perform operation
   cbo.zero (x4) # perform operation
@@ -1620,9 +1602,7 @@ Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_float_d0:
   sb x5, 0(x5) # dirty a byte inside the block so zeroing it is observable
   fmv.d.x f10, x5 # the producer's source holds the pointer
   addi x5, x5, UDB_CACHE_BLOCK_SIZE # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_float_d1:
   fmv.x.d x5, f10 # perform operation
   addi x10, x0, 1 # delay: independent of both instructions
@@ -1654,8 +1634,6 @@ Zicboz_cbo_zero_cg_cp_hazard_rs1_raw_float_d1:
   RVTEST_TESTDATA_LOAD_INT(x20, x23) # load rs2: x23 = 0x3fe1d3165e6299e4
   LA(x18, scratch) # load base address into rs1
   SREG x26, 0(x18) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
 Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
   cbo.zero (x18) # perform operation
   amoswap.d x13, x23, (x18) # perform operation
@@ -1684,10 +1662,7 @@ Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x20, x15) # load rs2: x15 = 0x7722ceb817c7275a
   LA(x23, scratch) # load base address into rs1
   SREG x27, 0(x23) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d2:
   cbo.zero (x23) # perform operation
   addi x31, x0, 1 # delay: independent of both instructions
@@ -1717,7 +1692,6 @@ Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_memory_iut_first_d2:
   LA(x12, scratch) # load address of scratch into rs1
   addi x12, x12, 48 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x12, 0(x12) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
 Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
   cbo.zero (x12) # perform operation
   flw f12, 0(x12) # perform load (0x6c8138f0)
@@ -1742,9 +1716,7 @@ Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
   LA(x25, scratch) # load address of scratch into rs1
   addi x25, x25, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   sb x25, 0(x25) # dirty a byte inside the block so zeroing it is observable
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d1:
   cbo.zero (x25) # perform operation
   addi x14, x0, 1 # delay: independent of both instructions
@@ -1771,8 +1743,6 @@ Zicboz_cbo_zero_cg_cp_hazard_mem_store_raw_float_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x20, x26) # load rs2: x26 = 0x4271595eba3fcf57
   LA(x15, scratch) # load base address into rs1
   SREG x22, 0(x15) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
 Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d0:
   amoswap.d x12, x26, (x15) # perform operation
   cbo.zero (x15) # perform operation
@@ -1801,9 +1771,7 @@ Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x20, x28) # load rs2: x28 = 0x828ecdadfa534227
   LA(x15, scratch) # load base address into rs1
   SREG x13, 0(x15) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d1:
   amoswap.d x14, x28, (x15) # perform operation
   addi x11, x0, 1 # delay: independent of both instructions
@@ -1833,8 +1801,6 @@ Zicboz_cbo_zero_cg_cp_hazard_mem_store_war_memory_d1:
   RVTEST_TESTDATA_LOAD_INT(x20, x23) # load rs2: x23 = 0x9faa2ac9d149599f
   LA(x17, scratch) # load base address into rs1
   SREG x3, 0(x17) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
 Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d0:
   cbo.zero (x17) # perform operation
   amoswap.d x18, x23, (x17) # perform operation
@@ -1863,7 +1829,6 @@ Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x20, x24) # load rs2: x24 = 0x1a9bd13af19f690e
   LA(x5, scratch) # load base address into rs1
   SREG x17, 0(x5) # store value into memory at address in rs1
-  .p2align 4
 Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d1:
   cbo.zero (x5) # perform operation
   addi x27, x0, 1 # delay: independent of both instructions
@@ -1893,8 +1858,6 @@ Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x20, x29) # load rs2: x29 = 0xa3be469d63260e2f
   LA(x10, scratch) # load base address into rs1
   SREG x5, 0(x10) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
 Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d0:
   amoswap.d x12, x29, (x10) # perform operation
   cbo.zero (x10) # perform operation
@@ -1923,8 +1886,6 @@ Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x20, x24) # load rs2: x24 = 0x0212457a01818b6b
   LA(x17, scratch) # load base address into rs1
   SREG x9, 0(x17) # store value into memory at address in rs1
-  .p2align 4
-  nop # alignment
 Zicboz_cbo_zero_cg_cp_hazard_mem_store_waw_memory_d1:
   amoswap.d x27, x24, (x17) # perform operation
   addi x15, x0, 1 # delay: independent of both instructions

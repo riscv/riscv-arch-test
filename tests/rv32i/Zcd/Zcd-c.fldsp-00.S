@@ -1294,9 +1294,7 @@ Zcd_c_fldsp_cg_cp_memval_fp_double_0xa6e895993737426c:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x20, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fldsp_cg_cp_hazard_rs1_raw_alu_d0:
   addi x2, x20, 0 # perform operation
   c.fldsp f18, 232(sp) # perform load (0x7281f0d4439dae74)
@@ -1313,7 +1311,6 @@ Zcd_c_fldsp_cg_cp_hazard_rs1_raw_alu_d0:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x30, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
 Zcd_c_fldsp_cg_cp_hazard_rs1_raw_alu_d3:
   addi x2, x30, 0 # perform operation
   addi x23, x0, 1 # delay: independent of both instructions
@@ -1334,10 +1331,7 @@ Zcd_c_fldsp_cg_cp_hazard_rs1_raw_alu_d3:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x27, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fldsp_cg_cp_hazard_rs1_raw_complex_d0:
   sll x2, x27, x0 # perform operation
   c.fldsp f24, 304(sp) # perform load (0x62ee8cf3b661d571)
@@ -1355,7 +1349,6 @@ Zcd_c_fldsp_cg_cp_hazard_rs1_raw_complex_d0:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x11, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
 Zcd_c_fldsp_cg_cp_hazard_rs1_raw_complex_d1:
   sll x2, x11, x0 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions
@@ -1377,7 +1370,6 @@ Zcd_c_fldsp_cg_cp_hazard_rs1_raw_complex_d1:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x7, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
 Zcd_c_fldsp_cg_cp_hazard_rs1_raw_mult_d0:
   mul x2, x7, x23 # perform operation
   c.fldsp f4, 24(sp) # perform load (0x4311d96490a7528e)
@@ -1402,10 +1394,7 @@ Zcd_c_fldsp_cg_cp_hazard_rs1_raw_mult_d0:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   mv x9, x2 # producer copies the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fldsp_cg_cp_hazard_rs1_raw_mult_d2:
   mul x2, x9, x12 # perform operation
   addi x19, x0, 1 # delay: independent of both instructions
@@ -1429,9 +1418,7 @@ Zcd_c_fldsp_cg_cp_hazard_rs1_raw_mult_d2:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   SREG x2, 0(x19) # put the pointer in the load's data slot
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fldsp_cg_cp_hazard_rs1_raw_memory_d0:
   lw x2, 0(x19) # perform load (0xfdab2957)
   c.fldsp f11, 152(sp) # perform load (0x7478c7895aebf69c)
@@ -1449,7 +1436,6 @@ Zcd_c_fldsp_cg_cp_hazard_rs1_raw_memory_d0:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   SREG x2, 0(x24) # put the pointer in the load's data slot
   xori x2, x2, 8 # stale pointer
-  .p2align 4
 Zcd_c_fldsp_cg_cp_hazard_rs1_raw_memory_d2:
   lw x2, 0(x24) # perform load (0x6bbaeedf)
   addi x15, x0, 1 # delay: independent of both instructions
@@ -1472,7 +1458,6 @@ Zcd_c_fldsp_cg_cp_hazard_rs1_raw_memory_d2:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   fmv.w.x f15, x2 # the producer's source holds the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
 Zcd_c_fldsp_cg_cp_hazard_rs1_raw_float_d0:
   fmv.x.w x2, f15 # perform operation
   c.fldsp f25, 352(sp) # perform load (0x21f3474a81aa8c7d)
@@ -1499,9 +1484,7 @@ Zcd_c_fldsp_cg_cp_hazard_rs1_raw_float_d0:
   addi x3, x3, SIG_STRIDE # increment data_ptr
   fmv.w.x f22, x2 # the producer's source holds the pointer
   xori x2, x2, 8 # stale pointer
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fldsp_cg_cp_hazard_rs1_raw_float_d1:
   fmv.x.w x2, f22 # perform operation
   addi x12, x0, 1 # delay: independent of both instructions
@@ -1536,8 +1519,6 @@ Zcd_c_fldsp_cg_cp_hazard_rs1_raw_float_d1:
   mv sp, x3 # move data_ptr to sp
   addi sp, sp, -232 # adjust base address for load
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
 Zcd_c_fldsp_cg_cp_hazard_fd_raw_memory_iut_first_d0:
   c.fldsp f8, 232(sp) # perform load (0xefe63082d2da81d0)
   fsd f8, 1956(x6) # perform store
@@ -1572,9 +1553,7 @@ Zcd_c_fldsp_cg_cp_hazard_fd_raw_memory_iut_first_d0:
   mv sp, x3 # move data_ptr to sp
   addi sp, sp, -288 # adjust base address for load
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fldsp_cg_cp_hazard_fd_raw_memory_iut_first_d1:
   c.fldsp f21, 288(sp) # perform load (0x7a1acaef2d5b9ea6)
   addi x24, x0, 1 # delay: independent of both instructions
@@ -1606,8 +1585,6 @@ Zcd_c_fldsp_cg_cp_hazard_fd_raw_memory_iut_first_d1:
   mv sp, x3 # move data_ptr to sp
   addi sp, sp, -392 # adjust base address for load
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
 Zcd_c_fldsp_cg_cp_hazard_fd_raw_float_iut_first_d0:
   c.fldsp f25, 392(sp) # perform load (0x3418926a50e7eb39)
   fsgnj.d f17, f25, f9 # perform operation
@@ -1631,10 +1608,7 @@ Zcd_c_fldsp_cg_cp_hazard_fd_raw_float_iut_first_d0:
   mv sp, x3 # move data_ptr to sp
   addi sp, sp, -352 # adjust base address for load
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fldsp_cg_cp_hazard_fd_raw_float_iut_first_d2:
   c.fldsp f15, 352(sp) # perform load (0xd57e890230ac2116)
   addi x18, x0, 1 # delay: independent of both instructions
@@ -1660,9 +1634,7 @@ Zcd_c_fldsp_cg_cp_hazard_fd_raw_float_iut_first_d2:
   mv sp, x3 # move data_ptr to sp
   addi sp, sp, -192 # adjust base address for load
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fldsp_cg_cp_hazard_fd_war_float_d0:
   fdiv.d f30, f31, f14 # perform operation
   c.fldsp f14, 192(sp) # perform load (0x97fec7aa69daa283)
@@ -1686,10 +1658,7 @@ Zcd_c_fldsp_cg_cp_hazard_fd_war_float_d0:
   mv sp, x3 # move data_ptr to sp
   addi sp, sp, -152 # adjust base address for load
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
-  nop # alignment
-  nop # alignment
-  nop # alignment
+  nop # vary the pair's fetch alignment
 Zcd_c_fldsp_cg_cp_hazard_fd_war_float_d1:
   fdiv.d f5, f12, f23 # perform operation
   addi x29, x0, 1 # delay: independent of both instructions
@@ -1714,7 +1683,6 @@ Zcd_c_fldsp_cg_cp_hazard_fd_war_float_d1:
   mv sp, x3 # move data_ptr to sp
   addi sp, sp, -432 # adjust base address for load
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
 Zcd_c_fldsp_cg_cp_hazard_fd_waw_float_iut_first_d0:
   c.fldsp f22, 432(sp) # perform load (0x8c9eb07bb6d7a4f2)
   fdiv.d f22, f30, f14 # perform operation
@@ -1738,7 +1706,6 @@ Zcd_c_fldsp_cg_cp_hazard_fd_waw_float_iut_first_d0:
   mv sp, x3 # move data_ptr to sp
   addi sp, sp, -408 # adjust base address for load
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
 Zcd_c_fldsp_cg_cp_hazard_fd_waw_float_iut_first_d2:
   c.fldsp f3, 408(sp) # perform load (0x5bc73ecce96747e9)
   addi x29, x0, 1 # delay: independent of both instructions
@@ -1764,7 +1731,6 @@ Zcd_c_fldsp_cg_cp_hazard_fd_waw_float_iut_first_d2:
   mv sp, x3 # move data_ptr to sp
   addi sp, sp, -152 # adjust base address for load
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
 Zcd_c_fldsp_cg_cp_hazard_fd_waw_memory_d0:
   fld f3, -1724(x19) # perform load (0x6d905c03e544c64f)
   c.fldsp f3, 152(sp) # perform load (0xb4aa6f5f3fa909d4)
@@ -1788,7 +1754,6 @@ Zcd_c_fldsp_cg_cp_hazard_fd_waw_memory_d0:
   mv sp, x3 # move data_ptr to sp
   addi sp, sp, -368 # adjust base address for load
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .p2align 4
 Zcd_c_fldsp_cg_cp_hazard_fd_waw_memory_d3:
   fld f8, 436(x15) # perform load (0x1d70538e45156df7)
   addi x29, x0, 1 # delay: independent of both instructions

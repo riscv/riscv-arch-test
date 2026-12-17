@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Interrupts
 title: Interrupts Coverpoints (Interrupts_cg)
-source: https://docs.google.com/spreadsheets/d/1gBymMadMSRy4SW_nYUmglFAe1-LtjaqOA6aXcrxCAsk/edit?gid=1560685057#gid=1560685057
 description: |
   The Interrupts suite has one covergroup per group of tests.  Interrupts_cg, below, boots to S-mode; Interrupts_Sm boots to M-mode.
   Interrupts_Sgei and Interrupts_SgeiSm cover guest external interrupts, and Interrupts_Shlcofideleg and Interrupts_SmShlcofideleg cover Shlcofideleg.
@@ -63,12 +62,18 @@ coverpoints:
       SIE should not affect result in lower modes
       A VS-level interrupt delegated to VS-mode is never taken in HS-mode or U-mode.  VS-mode takes it, as the S-level interrupt one below (cause 9, 5 or 1), when vsstatus.SIE = 1, and VU-mode always takes it.
     bins: 4 priv * (7 int + 3 delegated) * 2 SIE * 2 vecMODE
-    rules:
-      - mstatus_xie_intr_en_dis
-      - mstatus_xpie_op
+  - name: |-
+      cp_trigger_tsbi_other_sie
+      cp_trigger_tsbi_vs_other_sie
+    goal: The SIE bit of the mode that does not take a VS-level interrupt has no effect
+    description: |-
+      As cp_trigger, for VSEI, VSTI and VSSI in {VS, VU} mode with hideleg = {0, 1 in type}.
+      Also set the SIE bit of the mode that does not take the interrupt to {0/1}. This bit is vsstatus.SIE when hideleg = 0, and sstatus.SIE when hideleg = 1.
+    expectation: As cp_trigger.  When hideleg = 0, HS-mode takes the interrupt, and vsstatus.SIE has no effect (cp_trigger_tsbi_other_sie).  When hideleg = 1, VS-mode takes the interrupt, and sstatus.SIE has no effect (cp_trigger_tsbi_vs_other_sie).
+    bins: 2 priv * 3 int * 2 sstatus.SIE * 2 vsstatus.SIE in each cross
   - name: cp_trigger_reg
     description: Same as cp_trigger, but use mip.SEIP, mip.SSIP, and sip.SSIP rather than macros.
-    expectation: same as above
+    expectation: Same as cp_trigger.
     bins: 4 priv * 3 int * 2 SIE * 2 vecMODE
   - name: cp_trigger_sti_sstc
     goal: STI with SSTC
@@ -103,6 +108,14 @@ coverpoints:
       With menvcfg.STCE = henvcfg.STCE = 1, hie.VSTIE = 1, vsstatus.SIE = 1 and hideleg.VSTI = {0/1}, in HS-mode write vstimecmp = 0 and change to {U, VU} mode through the T-SBI mret
     expectation: HS-mode takes VSTI (cause 6) on entry when hideleg.VSTI = 0.  When hideleg.VSTI = 1, VS-mode takes STI (cause 5) on entry to VU-mode, and U-mode does not take it
     bins: 2 modes (U, VU) * 2 hideleg
+  - name: cp_trigger_vsti_htimedelta
+    goal: VSTI occurs because htimedelta is not zero
+    description: |-
+      if H_SUPPORTED and SSTC_SUPPORTED, in HS-mode with menvcfg.STCE = henvcfg.STCE = 1 and vsstatus.SIE = 1:
+      Case 1: hideleg.VSTI = 0, htimedelta = 2^60, vstimecmp = 2^60. Set hie.VSTIE, then set sstatus.SIE.
+      Case 2: hideleg.VSTI = 1, htimedelta = -2^60, vstimecmp = 2^63. Set hie.VSTIE, then change to VS-mode.
+    expectation: time < vstimecmp, but (time + htimedelta) mod 2^64 >= vstimecmp. This is true while time < 2^60.  Case 1, HS-mode takes VSTI (cause 6).  Case 2, VS-mode takes STI (cause 5).
+    bins: 2 (htimedelta, vstimecmp) pairs
   - name: cp_enable
     goal: Enables control interrupts
     description: |-
@@ -114,6 +127,18 @@ coverpoints:
       RVTEST_CLR_<type>_INT
     expectation: Interrupt if sie and sip match.  With H, sie and hie are written together, so hie also enables or disables the VS-level interrupts.
     bins: 4 priv * 2 sie * 7 int
+  - name: cp_enable_zero_vs
+    goal: A delegated VS-level interrupt is not taken while its vsie bit is clear
+    description: |-
+      In {VS, VU} mode, for <type> in VSEI, VSTI, VSSI:
+      hideleg = 1 in type, vsstatus.SIE = 1, sstatus.SIE = 1
+      sie = hie = all 1s, except the bit of type
+      RVTEST_SET_<type>_INT
+      RVTEST_IDLE_FOR_INT
+      read vsip in HS-mode
+      RVTEST_CLR_<type>_INT
+    expectation: No interrupt.  The interrupt is pending in vsip.
+    bins: 2 priv * 3 int
   - name: cp_priority_sip
     goal: Priority of pending interrupts
     description: |-
@@ -126,8 +151,6 @@ coverpoints:
       With H, repeat each pair with hideleg delegating each nonempty subset of its VS-level members to VS-mode, with vsstatus.SIE = 1
     expectation: highest priority pending interrupt will fire.  An interrupt delegated to VS-mode is taken only in VS and VU modes, after the interrupts that go to HS-mode.
     bins: (21 pairs + 21 delegated) * 4 priv
-    rules:
-      - s_interrupt_priority
   - name: cp_priority_sie
     goal: Priority of enabled interrupts
     description: |-
@@ -167,8 +190,22 @@ coverpoints:
       As cp_wfi, in VS-mode, with mstatus.TW = 0 and hstatus.VTW = 0
     expectation: Wait for timer interrupt.  sstatus.SIE does not affect results.
     bins: 2 SIE
-    rules:
-      - hstatus_vtw_op
+  - name: |-
+      cp_wfi_vsti
+      cp_wfi_vsti_vs
+    goal: WFI wakes up for VSTI, for all values of hideleg.VSTI and SIE
+    description: |-
+      If SSTC_SUPPORTED: menvcfg.STCE = henvcfg.STCE = 1, mstatus.TW = 0, hstatus.VTW = 0, sie = 0, hie.VSTIE = 1, hideleg.VSTI = {0/1}
+      In HS-mode with sstatus.SIE = {0/1}, or in VS-mode with vsstatus.SIE = {0/1}:
+      RVTEST_SET_VSSTC_INT_SOON_S
+      do {
+        WFI instruction
+      } until VSTI is taken, or until VSTI is pending in cases that do not take it
+      RVTEST_CLR_VSSTC_INT_S
+    expectation: |-
+      WFI wakes up in all cases.  In HS-mode, VSTI is taken (cause 6) only when hideleg.VSTI = 0 and sstatus.SIE = 1.
+      In VS-mode, VSTI is taken by HS-mode (cause 6) when hideleg.VSTI = 0, and by VS-mode (cause 5) when hideleg.VSTI = 1 and vsstatus.SIE = 1.
+    bins: 2 priv * 2 hideleg * 2 SIE
   - name: |-
       cp_wfi_timeout_vs
       cp_wfi_timeout_vs_vtw_one
@@ -177,27 +214,18 @@ coverpoints:
       As cp_wfi_timeout, in VS-mode, with (mstatus.TW, hstatus.VTW) = (1, 0), (1, 1), (0, 1)
     expectation: TW = 1 raises illegal instruction.  TW = 0, VTW = 1 raises virtual instruction.  Either may instead complete within a bounded time.
     bins: 3 TW/VTW * 2 SIE * 2 sie.STIE
-    rules:
-      - hstatus_vtw_op
-      - H_virtinst_wfi_vtw1_tw0
-      - vtw_virtinstr
   - name: cp_wfi_vs_tw_vtw
     goal: WFI in VS-mode with every mstatus.TW and hstatus.VTW
     description: |-
       The full cross of mstatus.TW and hstatus.VTW for VS-mode WFI with SIE = {0/1}: the waiting WFI of cp_wfi_vs (TW = VTW = 0) and the trapping WFIs of cp_wfi_timeout_vs and cp_wfi_timeout_vs_vtw_one.  Needs Sstc, as cp_wfi_vs does.
     expectation: As cp_wfi_vs, cp_wfi_timeout_vs and cp_wfi_timeout_vs_vtw_one
     bins: 2 TW * 2 VTW * 2 SIE
-    rules:
-      - mstatus_tw_op
-      - hstatus_vtw_op
   - name: cp_wfi_timeout_vu
     goal: WFI in VU-mode follows mstatus.TW, not hstatus.VTW
     description: |-
       As cp_wfi_timeout, in VU-mode, with mstatus.TW = {0/1} and hstatus.VTW = {0/1}
     expectation: TW = 1 raises illegal instruction (or completes within a bounded time).  TW = 0 raises virtual instruction whatever VTW is.
     bins: 2 TW * 2 VTW * 2 SIE * 2 sie.STIE
-    rules:
-      - H_virtinst_vu_wfi_tw0
   - heading: Hypervisor interrupt CSRs (H implemented), done in HS-mode unless noted
   - name: cp_trigger_htinst
     goal: htinst = 0 on an interrupt

@@ -1,0 +1,12 @@
+
+=== User-Level ISA
+
+==== U User-Mode CSRs and Instructions
+
+These test additional CSRs that exist in user mode, and privileged instructions in user mode.
+The U suite also contains the U_F, U_V, and U_VF tests, which repeat the Sm_F, Sm_V, and Sm_VF tests from user mode when F, Zve32x, or Zve32f is also supported, setting and reading `sstatus.FS` and `sstatus.VS` through T-SBI calls (`mstatus` when S-mode is not supported).
+The U_Zicntr group runs when Zicntr is also supported. It reads the counters from U-mode under walking `mcounteren` values, and checks `instret` across retiring instructions, exceptions and interrupts.
+
+include::{testplansdir}/priv/U.adoc[]
+
+include::norm/U_norm_rules.adoc[]

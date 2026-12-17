@@ -40,9 +40,10 @@ exclude_extensions:
   # mstatus.MPP and menvcfg.CBIE keep the reserved 0b10: csr:csr_bsc.sv#L1653-L1656, #L1723 (https://github.com/bsc-loca/sargantana/issues/113
   # items 15 and 8). Sm_mcsr_walk-01 also hits the mie.SGEIE difference below.
   - Sm_mcsr_walk-
-  # Not the core: mideleg.SGEI is read-only one with GEILEN = 0 (csr:csr_bsc.sv#L1687-L1688), which is legal
-  # (norm:mideleg_rd1_lower_level) but Sail cannot model (https://github.com/riscv/sail-riscv/issues/2049), and mie.SGEIE
-  # is writable, which norm:hie_acc allows but Sail 0.16 makes read-only zero when GEILEN = 0.
+  # Not the core: mie.SGEIE is writable with GEILEN = 0. mideleg.SGEI is read-only one (csr:csr_bsc.sv#L1687-L1688,
+  # legal by norm:mideleg_rd1_lower_level and set in sail.json), so norm:mideleg_hroz does not force SGEIE to zero, and
+  # norm:hie_acc allows it to be writable. Sail 0.17.1 makes SGEIE read-only zero whenever GEILEN = 0
+  # (model/core/interrupt_regs.sail#L67); with SGEIE writable when mideleg.SGEI is read-only one, both groups pass.
   - Sm_mcsr_access-
   - Sm_shadow-
   # senvcfg.CBIE keeps the reserved 0b10: csr:csr_bsc.sv#L1344-L1345 (https://github.com/bsc-loca/sargantana/issues/113 item 8)
@@ -102,13 +103,21 @@ exclude_extensions:
   - Sv_H_sv39x4_ldst_straddle
   - Sv_H_sv39x4_two_stage_vu
   # With hgatp = Bare, a VS-stage superpage translates every address to its first page: mmu:tlb/tlb.sv#L521-L524
-  # (https://github.com/bsc-loca/sargantana/issues/136)
-  - Sv_H_sv39x4_atp_mode
+  # (https://github.com/bsc-loca/sargantana/issues/136).  Each test maps its guest code through such a superpage.
+  - Sv_H_sv39_atp_mode
+  - Sv_H_sv39_v_isolation
   # The GVA (#135) and hgatp = Bare superpage (#136) bugs, and VS-stage page-fault checks are enabled by the G-stage
   # enable, so with hgatp = Bare no VS-stage permission is checked: mmu:tlb/tlb.sv#L481-L492
   # (https://github.com/bsc-loca/sargantana/issues/137)
   - Sv_H_sv39_vs_perm
   - Sv_H_sv39_vs_pte
+  - Sv_H_sv39_hlv
+  - Sv_H_sv39_hedeleg
+  - Sv_H_sv39_fence
+  - Sv_HSm_sv39_mprv_sum_mxr
+  - Sv_HZicbo_sv39_zicbom_vs
+  - Sv_HZicbo_sv39_zicboz_vs
+  - Svinval_H_sv39_inval
   # The same check with vsatp = Bare: user-level accesses (VU, HLV with SPVP = 0, MPRV with MPP = U and MPV = 1) take a
   # spurious page fault (https://github.com/bsc-loca/sargantana/issues/137). Sv_HSm_sv39_mprv_vsatp also hits the
   # GVA bug (#135), and Sv_HSm_sv39x4_mprv_hgatp translates M-mode MPRV accesses with MPP = M when MPV = 1:
@@ -255,13 +264,12 @@ exclude_extensions:
   - Ssnpm_H_pmm10_vs_masking
   - Ssnpm_H_pmm11_vs_masking
   # henvcfg.PBMTE is writable while menvcfg.PBMTE is 0, where it must be read-only zero: csr:csr_bsc.sv#L657 (NEW-7).
-  # Only Smstateen-00 and Ssstateen-01 fail, but a numbered part cannot be excluded alone.
-  - Smstateen-
-  - Ssstateen-
   - Svpbmt_H_sv39_vs_pbmt
   # With hgatp = Bare, a 64 KiB VS-stage NAPOT page translates every address to its first 4 KiB page, as for
   # superpages (https://github.com/bsc-loca/sargantana/issues/136)
-  - Svnapot_H_sv39x4_napot
+  - Svnapot_H_sv39_napot
+  # With vsatp = Bare, VU-mode accesses take a spurious page fault (https://github.com/bsc-loca/sargantana/issues/137)
+  - Svnapot_H_sv39x4_napot_vu
   # A VS-level interrupt delegated to VS-mode by hideleg is taken in HS-mode (SIE = 1) and U-mode while V = 0
   # (https://github.com/bsc-loca/sargantana/issues/122)
   - Interrupts_trigger_S_vs
@@ -271,7 +279,6 @@ exclude_extensions:
   - Interrupts_trigger_vsti_sstc_VS
   - Interrupts_trigger_vsti_sstc_VU
   - Interrupts_Sm_trigger_vsti_sstc_M
-  - Interrupts_h_vs
   - Interrupts_Sm_h_priority_levels
 
 apt_packages: "autoconf flex bison help2man libfl-dev ccache device-tree-compiler libboost-dev libboost-regex-dev libboost-system-dev"

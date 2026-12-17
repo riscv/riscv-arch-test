@@ -29,10 +29,12 @@ exclude_extensions:
   - Zawrs_U-
   # menvcfg.PMM is writable (csr:csr_bsc.sv#L1735-L1740) but never applied, so Smnpm is not implemented and the field
   # must read 0 (csr:csr_bsc.sv#L3143-L3144 passes only senvcfg.PMM and henvcfg.PMM to the core)
+  # (https://github.com/bsc-loca/csr/issues/18)
   - Sm_mcsr_access-
   - Sm_mcsr_walk-
   # sstatus.MXR makes an execute-only G-stage leaf readable for an implicit VS-stage page-table read, where MXR applies
   # only to explicit loads (norm:vsstatus_mxr_vm): mmu:ptw/ptw.sv#L611-L614
+  # (https://github.com/bsc-loca/sargantana/issues/184)
   - Sv_H_sv39x4_implicit_mxr
 
 apt_packages: "autoconf flex bison help2man libfl-dev ccache device-tree-compiler libboost-dev libboost-regex-dev libboost-system-dev"

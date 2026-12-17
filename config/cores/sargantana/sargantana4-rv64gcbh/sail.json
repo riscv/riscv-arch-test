@@ -155,7 +155,7 @@
       "delegatable_bits": {
         "len": "xlen",
         // "mask = riscv_pkg::MIP_SSIP | riscv_pkg::MIP_STIP | riscv_pkg::MIP_SEIP
-        //         | ... | riscv_pkg::MIP_LCOFIP;"  (csr_bsc.sv#L1686-L1691)
+        //         | ... | riscv_pkg::MIP_LCOFIP;"  (csr_bsc.sv#L1697-L1702)
         "value": "0x0000_0000_0000_2222"
       },
       // A bit set to 1 in this value specifies that the corresponding
@@ -169,8 +169,10 @@
       // interrupts that are mandated by the H extension are handled
       // separately and must not be set here. This value is ignored when
       // the `mideleg` CSR does not exist.
-      // Sargantana: every mideleg write sets SGEI, so it is read-only one with GEILEN = 0 (csr_bsc.sv#L1685-L1691).
-      "read_only_one_bits": { "len": "xlen", "value": "0x0000_0000_0000_1000" }
+      // Sargantana: SGEI is not delegated with GEILEN = 0. A write sets only the VS-level bits
+      // ("VS_DELEG_INTERRUPTS = riscv_pkg::MIP_VSSIP | riscv_pkg::MIP_VSTIP | riscv_pkg::MIP_VSEIP;",
+      // https://github.com/bsc-loca/sargantana/blob/47291ebf59d229c7eedbb8e83b9df61262bd69f7/includes/def_pkg.sv#L133-L135).
+      "read_only_one_bits": { "len": "xlen", "value": "0x0000_0000_0000_0000" }
     },
     // These settings control whether the specified exceptions
     // cause information to be written into the appropriate

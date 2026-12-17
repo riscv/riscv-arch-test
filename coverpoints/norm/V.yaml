@@ -1,5 +1,5 @@
-# Normative rule to coverpoint mappings
-# Generated from riscv-isa-manual normative rule definitions
+# Normative rules of the vector extension and its Zve* subsets, and the coverpoints
+# that test them. The rules apply to the V, Zve*, and Zvfh suites.
 
 normative_rule_definitions:
   # The maximum size in bits of a vector element that any operation can produce or
@@ -33,7 +33,7 @@ normative_rule_definitions:
   # The vector extension adds 32 architectural vector registers, v0-v31 to the base
   # scalar RISC-V ISA.
   - name: vreg_count
-    coverpoint: ["Vf16_vfmv_f_s_cg/cp_custom_fmv_fs_vs2_all_lmul_regs"]
+    coverpoint: ["Zve32x_vmv_x_s_sew16_cg/cp_vs2"]
 
   # The csr::[vs] field encodes the status of the vector extension state, including the
   # vector registers v0&amp;#8205;&amp;#8211;&amp;#8205;v31 and the CSRs csr:vcsr[],
@@ -185,14 +185,14 @@ normative_rule_definitions:
         "U_V_cg/cp_sew_lmul_vset_i_vli",
         "S_V_cg/cp_sew_lmul_vset_i_vli",
         "H_V_cg/cp_sew_lmul_vset_i_vli",
-        "Vf16_vfadd_vf_cg/cr_vl_lmul_sew16",
+        "Zvfh_vfadd_vf_sew16_cg/cr_vl_lmul_sew16",
       ]
 
   # Implementations must support LMUL integer values of 1, 2, 4, and 8.
   - name: vtype_lmul_val
     coverpoint:
       [
-        "Vf16_vfadd_vf_cg/cr_vl_lmul_sew16",
+        "Zvfh_vfadd_vf_sew16_cg/cr_vl_lmul_sew16",
         "Sm_V_cg/cp_sew_lmul_vset_i_vli",
         "U_V_cg/cp_sew_lmul_vset_i_vli",
         "S_V_cg/cp_sew_lmul_vset_i_vli",
@@ -211,7 +211,7 @@ normative_rule_definitions:
   - name: vtype_lmul_fval
     coverpoint:
       [
-        "Vf16_vfadd_vf_cg/cr_vl_lmul_sew16",
+        "Zvfh_vfadd_vf_sew16_cg/cr_vl_lmul_sew16",
         "Sm_V_cg/cp_sew_lmul_vset_i_vli",
         "U_V_cg/cp_sew_lmul_vset_i_vli",
         "S_V_cg/cp_sew_lmul_vset_i_vli",
@@ -242,7 +242,7 @@ normative_rule_definitions:
 
   # LMUL is set by the signed vlmul field in vtype (i.e., LMUL = 2vlmul[2:0]).
   - name: lmul
-    coverpoint: ["Vf16_vfadd_vf_cg/cr_vl_lmul_sew16"]
+    coverpoint: ["Zvfh_vfadd_vf_sew16_cg/cr_vl_lmul_sew16"]
 
   # The derived value VLMAX = LMUL*VLEN/SEW represents the maximum number of
   # elements that can be operated on with a single vector instruction given the
@@ -250,8 +250,8 @@ normative_rule_definitions:
   - name: vlmax
     coverpoint:
       [
-        "Vx16_vrgather_vv_cg/cp_custom_vindexCorners_index_ge_vlmax",
-        "Vx16_vrgather_vv_cg/cp_custom_vindexCorners_index_gt_vl_lt_vlmax",
+        "Zve32x_vrgather_vv_sew16_cg/cp_custom_vindexCorners_index_ge_vlmax",
+        "Zve32x_vrgather_vv_sew16_cg/cp_custom_vindexCorners_index_gt_vl_lt_vlmax",
       ]
 
   # Instructions specifying an LMUL=2 vector register group with an odd-numbered
@@ -283,8 +283,8 @@ normative_rule_definitions:
   - name: vreg_mask_lmul_indp
     coverpoint:
       [
-        "Vls16_vlm_v_cg/cp_custom_maskLS_emul_ge_16",
-        "Vx16_vmadc_vi_cg/cp_custom_vmask_write_lmulge1",
+        "Zve32x_vlm_v_sew16_cg/cp_custom_maskLS_emul_ge_16",
+        "Zve32x_vmadc_vi_sew16_cg/cp_custom_vmask_write_lmulge1",
       ]
 
   # These two bits modify the behavior of destination tail elements and destination
@@ -292,21 +292,21 @@ normative_rule_definitions:
   # The tail and inactive sets contain element positions that are not receiving new
   # results during a vector operation, as defined in .
   - name: vtype_vta_vma_op
-    coverpoint: ["Vf16_vfadd_vf_cg/cr_vtype_agnostic"]
+    coverpoint: ["Zvfh_vfadd_vf_sew16_cg/cr_vtype_agnostic"]
 
   # All systems must support all four options:
   - name: vtype_vta_vma_val
-    coverpoint: ["Vf16_vfadd_vf_cg/cr_vtype_agnostic"]
+    coverpoint: ["Zvfh_vfadd_vf_sew16_cg/cr_vtype_agnostic"]
 
   # Mask destination tail elements are always treated as tail-agnostic, regardless
   # of the setting of vta.
   - name: vreg_mask_tail_agn
-    coverpoint: ["Vx8_vmor_mm_cg/cr_vtype_agnostic_nomask"]
+    coverpoint: ["Zve32x_vmor_mm_sew8_cg/cr_vtype_agnostic_nomask"]
 
   # When a set is marked undisturbed, the corresponding set of destination elements
   # in a vector register group retain the value they previously held.
   - name: vreg_mask_op
-    coverpoint: ["Vf16_vfadd_vf_cg/cp_masking_edges"]
+    coverpoint: ["Zvfh_vfadd_vf_sew16_cg/cp_masking_edges"]
 
   # When a set is marked agnostic, the corresponding set of destination elements in
   # any vector destination operand can either retain the value they previously held,
@@ -316,7 +316,7 @@ normative_rule_definitions:
   # required to be deterministic when the instruction is executed with the same
   # inputs.
   - name: vreg_agnostic_op
-    coverpoint: ["Vf16_vfadd_vf_cg/cp_masking_edges"]
+    coverpoint: ["Zvfh_vfadd_vf_sew16_cg/cp_masking_edges"]
 
   # In addition, except for mask load instructions, any element in the tail of a
   # mask result can also be written with the value the mask-producing operation
@@ -326,12 +326,12 @@ normative_rule_definitions:
   # would have calculated with vl=VLEN, SEW=8, and LMUL=8 (i.e., all bits of the
   # mask register can be overwritten).
   - name: vreg_mask_tail_op
-    coverpoint: ["Vx16_vmseq_vv_cg/cr_vtype_agnostic"]
+    coverpoint: ["Zve32x_vmseq_vv_sew16_cg/cr_vtype_agnostic"]
 
   # If the vill bit is set, then any attempt to execute a vector instruction that
   # depends upon vtype will raise an illegal-instruction exception.
   - name: vtype_vill_op
-    coverpoint: ["ExceptionsVx_vsaddu_vv_cg/cp_vill"]
+    coverpoint: ["ExceptionsZve32x_vsaddu_vv_sew8_cg/cp_vill"]
 
   # The XLEN-bit-wide read-only vl CSR can only be updated by the vset{i}vl{i}
   # instructions, and the fault-only-first vector load instruction variants.
@@ -342,14 +342,17 @@ normative_rule_definitions:
         "U_V_cg/cp_vsetvl_i_rd_nx0_rs1_x0",
         "S_V_cg/cp_vsetvl_i_rd_nx0_rs1_x0",
         "H_V_cg/cp_vsetvl_i_rd_nx0_rs1_x0",
-        "Vls16_vle16ff_v_cg/cp_custom_ffLS_update_vl",
+        "Zve32x_vle16ff_v_sew16_cg/cp_custom_ffLS_update_vl",
       ]
 
   # The vl register holds an unsigned integer specifying the number of elements to
   # be updated with results from a vector instruction, as further detailed in .
   - name: vl_op
     coverpoint:
-      ["Vf16_vfadd_vf_cg/cr_vl_lmul_sew16", "Vf16_vfadd_vf_cg/cp_vl_0"]
+      [
+        "Zvfh_vfadd_vf_sew16_cg/cr_vl_lmul_sew16",
+        "Zvfh_vfadd_vf_sew16_cg/cp_vl_0",
+      ]
 
   # The XLEN-bit-wide read-only CSR csr:vlenb[] holds the value VLEN/8, i.e., the vector
   # register length in bytes.
@@ -383,8 +386,8 @@ normative_rule_definitions:
   - name: vstart_op
     coverpoint:
       [
-        "Vx16_vcpop_m_cg/cp_custom_gprWriting_vstart_eq_vl",
-        "ExceptionsVls_vle8_v_cg/cp_vstart",
+        "Zve32x_vcpop_m_sew16_cg/cp_custom_gprWriting_vstart_eq_vl",
+        "ExceptionsZve32x_vle8_v_sew8_cg/cp_vstart",
       ]
 
   # reset the vstart CSR to zero at the end of execution.
@@ -416,7 +419,7 @@ normative_rule_definitions:
   # The use of vstart values greater than the largest element index for the current
   # vtype setting is reserved.
   - name: vstart_val_rsv
-    coverpoint: ["ExceptionsVx_vsaddu_vv_cg/cp_vstart_gt_vl"]
+    coverpoint: ["ExceptionsZve32x_vsaddu_vv_sew8_cg/cp_vstart_gt_vl"]
 
   # Implementations are permitted to raise illegal-instruction exceptions when
   # attempting to execute a vector instruction with a value of vstart that the
@@ -435,9 +438,9 @@ normative_rule_definitions:
         "U_V_cg/cp_vcsrs_walking1s",
         "S_V_cg/cp_vcsrs_walking1s",
         "H_V_cg/cp_vcsrs_walking1s",
-        "Vx16_vaadd_vv_cg/cr_vxrm_vs2_vs1_edges",
-        "Vx16_vaadd_vx_cg/cr_vxrm_vs2_rs1_edges",
-        "Vx16_vssra_vi_cg/cr_vxrm_vs2_imm_edges",
+        "Zve32x_vaadd_vv_sew16_cg/cr_vxrm_vs2_vs1_edges",
+        "Zve32x_vaadd_vx_sew16_cg/cr_vxrm_vs2_rs1_edges",
+        "Zve32x_vssra_vi_sew16_cg/cr_vxrm_vs2_imm_edges",
       ]
 
   # The vector fixed-point rounding-mode is given a separate CSR address to allow
@@ -458,9 +461,9 @@ normative_rule_definitions:
   - name: vxrm_op
     coverpoint:
       [
-        "Vx16_vaadd_vx_cg/cr_vxrm_vs2_rs1_edges",
-        "Vx16_vssra_vi_cg/cr_vxrm_vs2_imm_edges",
-        "Vx16_vaadd_vv_cg/cr_vxrm_vs2_vs1_edges",
+        "Zve32x_vaadd_vx_sew16_cg/cr_vxrm_vs2_rs1_edges",
+        "Zve32x_vssra_vi_sew16_cg/cr_vxrm_vs2_imm_edges",
+        "Zve32x_vaadd_vv_sew16_cg/cr_vxrm_vs2_vs1_edges",
       ]
 
   # The csr:vxsat[] CSR has a single read-write least-significant bit (csr:vxsat[][0])
@@ -474,7 +477,7 @@ normative_rule_definitions:
         "U_V_cg/cp_vcsrs_walking1s",
         "S_V_cg/cp_vcsrs_walking1s",
         "H_V_cg/cp_vcsrs_walking1s",
-        "Vx16_vsaddu_vv_cg/cp_csr_vxsat",
+        "Zve32x_vsaddu_vv_sew16_cg/cp_csr_vxsat",
       ]
 
   # The vxsat bit is mirrored in vcsr.
@@ -501,13 +504,13 @@ normative_rule_definitions:
   # When LMUL=1, elements are simply packed in order from the least-significant to
   # most-significant bits of the vector register.
   - name: vreg_lmul1_op
-    coverpoint: ["Vx16_vadd_vv_cg/cp_vd"]
+    coverpoint: ["Zve32x_vadd_vv_sew16_cg/cp_vd"]
 
   # When LMUL &lt; 1, only the first LMUL*VLEN/SEW elements in the vector register
   # are used. The remaining space in the vector register is treated as part of the
   # tail, and hence must obey the vta setting.
   - name: vreg_flmul_op
-    coverpoint: ["Vf16_vfadd_vf_cg/cr_vl_lmul_sew16"]
+    coverpoint: ["Zvfh_vfadd_vf_sew16_cg/cr_vl_lmul_sew16"]
 
   # When vector registers are grouped, the elements of the vector register group are
   # packed contiguously in element order beginning with the lowest-numbered vector
@@ -516,42 +519,42 @@ normative_rule_definitions:
   - name: vreg_lmulge2_op
     coverpoint:
       [
-        "Vx16_vsext_vf2_cg/cp_custom_vext2_overlapping_vd_vs2_lmul4",
-        "Vx16_vsext_vf2_cg/cp_custom_vext2_overlapping_vd_vs2_lmul8",
-        "Vx64_vsext_vf8_cg/cp_custom_vext8_overlapping_vd_vs2_lmul8",
-        "Vx16_vwaddu_vv_cg/cp_custom_vdOverlapTopVs1_vd_vs1_lmul4",
-        "Vx16_vwaddu_vv_cg/cp_custom_vdOverlapTopVs2_vd_vs2_lmul4",
-        "Vx16_vwadd_vv_cg/cp_custom_allVdOverlapTopVs2_vd_vs2_lmul2",
-        "Vf16_vfadd_vf_cg/cr_vl_lmul_sew16",
+        "Zve32x_vsext_vf2_sew16_cg/cp_custom_vext2_overlapping_vd_vs2_lmul4",
+        "Zve32x_vsext_vf2_sew16_cg/cp_custom_vext2_overlapping_vd_vs2_lmul8",
+        "Zve64x_vsext_vf8_sew64_cg/cp_custom_vext8_overlapping_vd_vs2_lmul8",
+        "Zve32x_vwaddu_vv_sew16_cg/cp_custom_vdOverlapTopVs1_vd_vs1_lmul4",
+        "Zve32x_vwaddu_vv_sew16_cg/cp_custom_vdOverlapTopVs2_vd_vs2_lmul4",
+        "Zve32x_vwadd_vv_sew16_cg/cp_custom_allVdOverlapTopVs2_vd_vs2_lmul2",
+        "Zvfh_vfadd_vf_sew16_cg/cr_vl_lmul_sew16",
       ]
 
   # A vector mask occupies only one vector register regardless of SEW and LMUL.
   - name: vreg_mask_vtype_indp
     coverpoint:
       [
-        "Vls16_vlm_v_cg/cp_custom_maskLS_emul_ge_16",
-        "Vx16_vmadc_vi_cg/cp_custom_vmask_write_lmulge1",
+        "Zve32x_vlm_v_sew16_cg/cp_custom_maskLS_emul_ge_16",
+        "Zve32x_vmadc_vi_sew16_cg/cp_custom_vmask_write_lmulge1",
       ]
 
   # Each element is allocated a single mask bit in a mask vector register. The mask
   # bit for element i is located in bit i of the mask register, independent of SEW
   # or LMUL.
   - name: vreg_mask_sz
-    coverpoint: ["Vf16_vfadd_vf_cg/cp_masking_edges"]
+    coverpoint: ["Zvfh_vfadd_vf_sew16_cg/cp_masking_edges"]
 
   # Any vector register can be used to hold a scalar regardless of the current LMUL
   # setting.
   - name: vreg_scalar_lmul_indp
     coverpoint:
       [
-        "Vf16_vfmv_s_f_cg/cp_custom_fmv_sf_vd_all_lmul_regs",
-        "Vf16_vfmv_f_s_cg/cp_custom_fmv_fs_vs2_all_lmul_regs",
-        "Vx16_vmv_s_x_cg/cp_custom_voffgroup_vd_lmul2",
-        "Vx16_vredand_vs_cg/cp_custom_voffgroup_vs1_lmul2",
-        "Vx16_vmv_x_s_cg/cp_custom_voffgroup_vs2_lmul2",
-        "Vx16_vmv_s_x_cg/cp_custom_voffgroup_vd_lmul4",
-        "Vx16_vmv_s_x_cg/cp_custom_voffgroup_vd_lmul8",
-        "Vx16_vwredsum_vs_cg/cp_custom_vreductionw_vd_vs1_emul_16",
+        "Zvfh_vfmv_s_f_sew16_cg/cp_custom_voffgroup_vd_lmul2",
+        "Zvfh_vfmv_f_s_sew16_cg/cp_custom_voffgroup_vs2_lmul2",
+        "Zve32x_vmv_s_x_sew16_cg/cp_custom_voffgroup_vd_lmul2",
+        "Zve32x_vredand_vs_sew16_cg/cp_custom_voffgroup_vs1_lmul2",
+        "Zve32x_vmv_x_s_sew16_cg/cp_custom_voffgroup_vs2_lmul2",
+        "Zve32x_vmv_s_x_sew16_cg/cp_custom_voffgroup_vd_lmul4",
+        "Zve32x_vmv_s_x_sew16_cg/cp_custom_voffgroup_vd_lmul8",
+        "Zve32x_vwredsum_vs_sew16_cg/cp_custom_vreductionw_vd_vs1_emul_16",
       ]
 
   # Each vector operand has an effective element width (EEW) and an effective LMUL (EMUL)
@@ -561,18 +564,18 @@ normative_rule_definitions:
   - name: eew_emul
     coverpoint:
       [
-        "Vx16_vaadd_vv_cg/cp_vs2_edges",
-        "Vx16_vwadd_vv_cg/cp_custom_allVdOverlapTopVs2_vd_vs2_lmul2",
-        "Vx16_vwadd_wv_cg/cr_vl_lmul_lmul4max_sew16",
-        "Vx16_vsext_vf2_cg/cp_custom_vext2_overlapping_vd_vs2_lmul4",
+        "Zve32x_vaadd_vv_sew16_cg/cp_vs2_edges",
+        "Zve32x_vwadd_vv_sew16_cg/cp_custom_allVdOverlapTopVs2_vd_vs2_lmul2",
+        "Zve32x_vwadd_wv_sew16_cg/cr_vl_lmul_lmul4max_sew16",
+        "Zve32x_vsext_vf2_sew16_cg/cp_custom_vext2_overlapping_vd_vs2_lmul4",
       ]
 
   # EEW/EMUL = SEW/LMUL.
   - name: eew_emul_sew_lmul_dep
     coverpoint:
       [
-        "Vx16_vwadd_wv_cg/cr_vl_lmul_lmul4max_sew16",
-        "Vx16_vsext_vf2_cg/cp_custom_vext2_overlapping_vd_vs2_lmul4",
+        "Zve32x_vwadd_wv_sew16_cg/cr_vl_lmul_lmul4max_sew16",
+        "Zve32x_vsext_vf2_sew16_cg/cp_custom_vext2_overlapping_vd_vs2_lmul4",
       ]
 
   # Narrowing instructions have a source operand that has EEW=2*SEW and EMUL=2*LMUL but
@@ -580,9 +583,9 @@ normative_rule_definitions:
   - name: vnarrowing_eew_emul
     coverpoint:
       [
-        "Vx16_vnclip_wi_cg/cp_custom_vdOverlapBtmVs2_vd_vs2_lmul2",
-        "Vx16_vnclip_wi_cg/cp_custom_allVdOverlapBtmVs2_vd_vs2_lmul2",
-        "Vx16_vnclip_wi_cg/cr_vl_lmul_lmul4max_sew16",
+        "Zve32x_vnclip_wi_sew16_cg/cp_custom_vdOverlapBtmVs2_vd_vs2_lmul2",
+        "Zve32x_vnclip_wi_sew16_cg/cp_custom_allVdOverlapBtmVs2_vd_vs2_lmul2",
+        "Zve32x_vnclip_wi_sew16_cg/cr_vl_lmul_lmul4max_sew16",
       ]
 
   # Using other than the lowest-numbered vector register to specify a vector
@@ -608,19 +611,19 @@ normative_rule_definitions:
   - name: vreg_overlap_legal
     coverpoint:
       [
-        "Vx16_vsext_vf2_cg/cp_custom_vext2_overlapping_vd_vs2_lmul4",
-        "Vx32_vsext_vf4_cg/cp_custom_vext4_overlapping_vd_vs2_lmul4",
-        "Vx64_vsext_vf8_cg/cp_custom_vext8_overlapping_vd_vs2_lmul8",
-        "Vx16_vwaddu_vv_cg/cp_custom_vdOverlapTopVs1_vd_vs1_lmul2",
-        "Vx16_vwaddu_vv_cg/cp_custom_vdOverlapTopVs2_vd_vs2_lmul2",
-        "Vx16_vwadd_vv_cg/cp_custom_allVdOverlapTopVs1_vd_vs1_lmul2",
-        "Vx16_vwadd_vv_cg/cp_custom_allVdOverlapTopVs2_vd_vs2_lmul2",
-        "Vx16_vnclip_wi_cg/cp_custom_vdOverlapBtmVs2_vd_vs2_lmul2",
-        "Vf16_vfadd_vf_cg/cmp_vd_vs2",
-        "Vf16_vfadd_vv_cg/cmp_vd_vs1",
-        "Vf16_vfadd_vv_cg/cmp_vs1_vs2",
-        "Vf16_vfadd_vv_cg/cmp_vd_vs1_vs2",
-        "Vls16_vsoxei16_v_cg/cmp_vs3_vs2_eew_eq_sew",
+        "Zve32x_vsext_vf2_sew16_cg/cp_custom_vext2_overlapping_vd_vs2_lmul4",
+        "Zve32x_vsext_vf4_sew32_cg/cp_custom_vext4_overlapping_vd_vs2_lmul4",
+        "Zve64x_vsext_vf8_sew64_cg/cp_custom_vext8_overlapping_vd_vs2_lmul8",
+        "Zve32x_vwaddu_vv_sew16_cg/cp_custom_vdOverlapTopVs1_vd_vs1_lmul2",
+        "Zve32x_vwaddu_vv_sew16_cg/cp_custom_vdOverlapTopVs2_vd_vs2_lmul2",
+        "Zve32x_vwadd_vv_sew16_cg/cp_custom_allVdOverlapTopVs1_vd_vs1_lmul2",
+        "Zve32x_vwadd_vv_sew16_cg/cp_custom_allVdOverlapTopVs2_vd_vs2_lmul2",
+        "Zve32x_vnclip_wi_sew16_cg/cp_custom_vdOverlapBtmVs2_vd_vs2_lmul2",
+        "Zvfh_vfadd_vf_sew16_cg/cmp_vd_vs2",
+        "Zvfh_vfadd_vv_sew16_cg/cmp_vd_vs1",
+        "Zvfh_vfadd_vv_sew16_cg/cmp_vs1_vs2",
+        "Zvfh_vfadd_vv_sew16_cg/cmp_vd_vs1_vs2",
+        "Zve32x_vsoxei16_v_sew16_cg/cmp_vs3_vs2",
         "SsstrictZve32x_vsext_vf2_cg/cp_ssstrictv_vext2_overlapping_vd_vs2",
         "SsstrictZve32x_vsext_vf4_cg/cp_ssstrictv_vext4_overlapping_vd_vs2",
         "SsstrictZve64x_vsext_vf8_cg/cp_ssstrictv_vext8_overlapping_vd_vs2",
@@ -644,7 +647,7 @@ normative_rule_definitions:
   # instruction is mask- and tail-agnostic, regardless of the setting of the vta and
   # vma bits in vtype.
   - name: vreg_overlap_agn
-    coverpoint: ["Vx16_vnclip_wi_cg/cp_masking_edges"]
+    coverpoint: ["Zve32x_vnclip_wi_sew16_cg/cp_masking_edges"]
 
   # The largest vector register group used by an instruction can not be greater than
   # 8 vector registers (i.e., EMUL≤8), and if a vector instruction would require
@@ -661,36 +664,42 @@ normative_rule_definitions:
   # Widened scalar values, e.g., input and output to a widening reduction operation,
   # are held in the first element of a vector register and have EMUL=1.
   - name: vreg_scalar_emul
-    coverpoint: ["Vx16_vwredsum_vs_cg/cp_custom_vreductionw_vd_vs1_emul_16"]
+    coverpoint:
+      ["Zve32x_vwredsum_vs_sew16_cg/cp_custom_vreductionw_vd_vs1_emul_16"]
 
   # Element operations that are masked off (inactive) never generate exceptions.
   - name: vmask_inactive_op
     coverpoint:
       [
-        "Vf16_vfrsqrt7_v_cg/cp_custom_vfp_flags_inactive_not_set",
-        "Vf16_vfadd_vf_cg/cp_masking_edges",
+        "Zvfh_vfrsqrt7_v_sew16_cg/cp_custom_vfp_flags_inactive_not_set",
+        "Zvfh_vfadd_vf_sew16_cg/cp_masking_edges",
       ]
+
   # The destination vector register elements corresponding to masked-off elements are
   # handled with either a mask-undisturbed or mask-agnostic policy depending on the
   # setting of the csr::[vma] bit in csr:vtype[]
   - name: vmask_agn_op
     coverpoint:
       [
-        "Vf16_vfrsqrt7_v_cg/cp_custom_vfp_flags_inactive_not_set",
-        "Vf16_vfadd_vf_cg/cp_masking_edges",
+        "Zvfh_vfrsqrt7_v_sew16_cg/cp_custom_vfp_flags_inactive_not_set",
+        "Zvfh_vfadd_vf_sew16_cg/cp_masking_edges",
       ]
+
   # Where available, masking is encoded in a single-bit vm field in the instruction
   # (inst[25]).
   - name: vmask_vm_enc
-    coverpoint: ["Vx{8,16,32,64}_vadd_vv_cg/cp_masking_edges"]
+    coverpoint:
+      [
+        "{Zve32x_vadd_vv_sew8_cg,Zve32x_vadd_vv_sew16_cg,Zve32x_vadd_vv_sew32_cg,Zve64x_vadd_vv_sew64_cg}/cp_masking_edges",
+      ]
 
   # The mask value used to control execution of a masked vector instruction is
   # always supplied by vector register v0.
   - name: vreg_vmask
     coverpoint:
       [
-        "Vls16_vloxei16_v_cg/cp_masking_edges",
-        "Vf16_vfadd_vf_cg/cp_masking_edges",
+        "Zve32x_vloxei16_v_sew16_cg/cp_masking_edges",
+        "Zvfh_vfadd_vf_sew16_cg/cp_masking_edges",
       ]
 
   # The destination vector register group for a masked vector instruction cannot
@@ -704,17 +713,17 @@ normative_rule_definitions:
   # destination vector register group, including that no tail elements are updated
   # with agnostic values.
   - name: vstart_vl_dep
-    coverpoint: ["ExceptionsVx_vsaddu_vv_cg/cp_vstart_gt_vl"]
+    coverpoint: ["ExceptionsZve32x_vsaddu_vv_sew8_cg/cp_vstart_gt_vl"]
 
   # Instructions that write an x register or f register do so even when vstart ≥ vl,
   # including when vl=0.
   - name: vstart_vl_scalar_indp
-    coverpoint: ["Vx16_vcpop_m_cg/cp_custom_gprWriting_vstart_eq_vl"]
+    coverpoint: ["Zve32x_vcpop_m_sew16_cg/cp_custom_gprWriting_vstart_eq_vl"]
 
   # The prestart elements do not raise exceptions and do not update the destination
   # vector register.
   - name: vector_prestart_element
-    coverpoint: ["ExceptionsVls_vle8_v_cg/cp_vstart"]
+    coverpoint: ["ExceptionsZve32x_vle8_v_sew8_cg/cp_vstart"]
 
   # The inactive elements do not raise exceptions and do not update any destination
   # vector register group unless masked agnostic is specified (vtype.vma=1), in
@@ -722,9 +731,9 @@ normative_rule_definitions:
   - name: vector_inactive_element
     coverpoint:
       [
-        "Vf16_vfadd_vf_cg/cr_vtype_agnostic",
-        "Vf16_vfrsqrt7_v_cg/cp_custom_vfp_flags_inactive_not_set",
-        "Vx16_vadd_vv_cg/cp_masking_edges",
+        "Zvfh_vfadd_vf_sew16_cg/cr_vtype_agnostic",
+        "Zvfh_vfrsqrt7_v_sew16_cg/cp_custom_vfp_flags_inactive_not_set",
+        "Zve32x_vadd_vv_sew16_cg/cp_masking_edges",
       ]
 
   # The tail elements do not raise exceptions, and do not update any destination
@@ -735,7 +744,10 @@ normative_rule_definitions:
   # same vector register.
   - name: vector_tail_element
     coverpoint:
-      ["Vf16_vfadd_vf_cg/cp_vl_0", "Vf16_vfadd_vf_cg/cp_masking_edges"]
+      [
+        "Zvfh_vfadd_vf_sew16_cg/cp_vl_0",
+        "Zvfh_vfadd_vf_sew16_cg/cp_masking_edges",
+      ]
 
   # The vset{i}vl{i} instructions set the vtype and vl CSRs based on their
   # arguments, and write the new value of vl into rd.
@@ -798,29 +810,31 @@ normative_rule_definitions:
   - name: vtype_vill_val
     coverpoint:
       [
-        "Vls16_vl1re16_v_cg/cp_custom_vwholeRegLS_vill",
+        "Zve32x_vl1re16_v_sew16_cg/cp_custom_vwholeRegLS_vill",
         "Sm_V_cg/cp_vill_vsetvl",
         "U_V_cg/cp_vill_vsetvl",
         "S_V_cg/cp_vill_vsetvl",
         "H_V_cg/cp_vill_vsetvl",
       ]
+
   # A csr:vtype[] value with csr::[vill] set is treated as an unsupported configuration.
   - name: vtype_vill_val_vill
     coverpoint:
       [
-        "Vls16_vl1re16_v_cg/cp_custom_vwholeRegLS_vill",
+        "Zve32x_vl1re16_v_sew16_cg/cp_custom_vwholeRegLS_vill",
         "Sm_V_cg/cp_vill_vsetvl",
         "U_V_cg/cp_vill_vsetvl",
         "S_V_cg/cp_vill_vsetvl",
         "H_V_cg/cp_vill_vsetvl",
       ]
+
   # Implementations must consider all bits of the csr:vtype[] value to determine if the
   # configuration is supported. An unsupported value in any location within the
   # csr:vtype[] value must result in csr::[vill] being set.
   - name: vtype_vill_all_bits
     coverpoint:
       [
-        "Vls16_vl1re16_v_cg/cp_custom_vwholeRegLS_vill",
+        "Zve32x_vl1re16_v_sew16_cg/cp_custom_vwholeRegLS_vill",
         "Sm_V_cg/cp_vill_vsetvl",
         "U_V_cg/cp_vill_vsetvl",
         "S_V_cg/cp_vill_vsetvl",
@@ -861,6 +875,7 @@ normative_rule_definitions:
         "S_V_cg/cp_vsetvl_i_avl_gt_2x_vlmax",
         "H_V_cg/cp_vsetvl_i_avl_gt_2x_vlmax",
       ]
+
   # When rs1=x0 but rd≠x0, the maximum unsigned integer value (~0) is used as the AVL, and
   # the resulting VLMAX is written to vl and also to the x register specified by rd.
   - name: vsetvl_op_rs1_x0_rd_nx0
@@ -871,6 +886,7 @@ normative_rule_definitions:
         "S_V_cg/cp_vsetvl_i_rd_nx0_rs1_x0",
         "H_V_cg/cp_vsetvl_i_rd_nx0_rs1_x0",
       ]
+
   # When rs1=x0 and rd=x0, the instructions operate as if the current vector length in
   # csr:vl[] is used as the AVL, and the resulting value is written to csr:vl[], but not
   # to a destination register. This form can only be used when VLMAX and hence csr:vl[] is
@@ -926,6 +942,7 @@ normative_rule_definitions:
         "S_V_cg/cp_vsetvl_i_avl_eq_zero",
         "H_V_cg/cp_vsetvl_i_avl_eq_zero",
       ]
+
   # csr:vl[] = AVL if AVL ≤ VLMAX ceil(AVL / 2) ≤ vl ≤ VLMAX if AVL &lt; (2 * VLMAX)
   # csr:vl[] = VLMAX if AVL ≥ (2 * VLMAX) Deterministic on any given implementation for
   # same input AVL and VLMAX values These specific properties follow from the prior rules:
@@ -956,41 +973,48 @@ normative_rule_definitions:
 
   # All vector loads and stores may generate and accept a non-zero vstart value.
   - name: vector_ls_vstart
-    coverpoint: ["ExceptionsVls_vle8_v_cg/cp_vstart"]
+    coverpoint: ["ExceptionsZve32x_vle8_v_sew8_cg/cp_vstart"]
 
   # Vector load/store base registers and strides are taken from the GPR x registers.
   - name: vector_ls_base_stride_regtype
-    coverpoint: ["Vls16_vlse16_v_cg/cp_rs1_nx0", "Vls16_vlse16_v_cg/cp_rs2"]
+    coverpoint:
+      ["Zve32x_vlse16_v_sew16_cg/cp_rs1_nx0", "Zve32x_vlse16_v_sew16_cg/cp_rs2"]
 
   # The base effective address for all vector accesses is given by the contents of
   # the x register named in rs1.
   - name: vector_ls_base
-    coverpoint: ["Vls16_vle8_v_cg/cp_rs1_nx0", "Vls16_vse8_v_cg/cp_rs1_nx0"]
+    coverpoint:
+      ["Zve32x_vle8_v_sew16_cg/cp_rs1_nx0", "Zve32x_vse8_v_sew16_cg/cp_rs1_nx0"]
 
   # Vector unit-stride operations access elements stored contiguously in memory
   # starting from the base effective address.
   - name: vector_ls_unit_stride_op
-    coverpoint: ["Vls16_vle8_v_cg/cp_vd"]
+    coverpoint: ["Zve32x_vle8_v_sew16_cg/cp_vd"]
 
   # Vector constant-stride operations access the first memory element at the base
   # effective address, and then access subsequent elements at address increments
   # given by the byte offset contained in the x register specified by rs2.
   - name: vector_ls_constant_stride_op
-    coverpoint: ["Vls16_vlse8_v_cg/cp_rs2"]
+    coverpoint: ["Zve32x_vlse8_v_sew16_cg/cp_rs2"]
 
   # Vector memory unit-stride and constant-stride operations directly encode EEW of
   # the data to be transferred statically in the instruction to reduce the number of
   # vtype changes when accessing memory in a mixed-width routine.
   - name: vector_ls_strided_eew
     coverpoint:
-      ["{Vls16_vlse16_v_cg,Vls32_vlse32_v_cg,Vls64_vlse64_v_cg}/cp_asm_count"]
+      [
+        "{Zve32x_vlse16_v_sew16_cg,Zve32x_vlse32_v_sew32_cg,Zve64x_vlse64_v_sew64_cg}/cp_asm_count",
+      ]
 
   # For loads, the vd register will hold the first field loaded from the segment.
   # For stores, the vs3 register is read to provide the first field to be stored to
   # each segment.
   - name: vector_ls_seg_unit_stride_vd_vs3
     coverpoint:
-      ["Vls16_vlseg2e8_v_cg/cp_vd_lte30", "Vls16_vsseg2e8_v_cg/cp_vs3_lte30"]
+      [
+        "Zve32x_vlseg2e8_v_sew16_cg/cp_vd_lte30",
+        "Zve32x_vsseg2e8_v_sew16_cg/cp_vs3_lte30",
+      ]
 
   # Support for misaligned vector memory accesses is independent of an
   # implementation&#8217;s support for misaligned scalar memory accesses.
@@ -1018,7 +1042,7 @@ normative_rule_definitions:
   # the vector length vl is reduced to the index of the element that would have
   # raised an exception.
   - name: vector_ff_op
-    coverpoint: ["Vls16_vle8ff_v_cg/cp_custom_ffLS_update_vl"]
+    coverpoint: ["Zve32x_vle8ff_v_sew16_cg/cp_custom_ffLS_update_vl"]
 
   # Vector indexed operations add the contents of each element of the vector offset
   # operand specified by vs2 to the base effective address to give the effective
@@ -1027,14 +1051,17 @@ normative_rule_definitions:
   # EMUL=(EEW/SEW)*LMUL.
   - name: vector_ls_indexed_op
     coverpoint:
-      ["Vls16_vloxei16_v_cg/cp_vs2", "Vls16_vloxei16_v_cg/cp_vs2_edges_ls"]
+      [
+        "Zve32x_vloxei16_v_sew16_cg/cp_vs2",
+        "Zve32x_vloxei16_v_sew16_cg/cp_vs2_edges_ls",
+      ]
 
   # Indexed operations use the explicit EEW encoding in the instruction to set the
   # size of the indices used, and use SEW/LMUL to specify the data width.
   - name: vector_ls_indexed_eew
     coverpoint:
       [
-        "{Vls8_vloxei16_v_cg,Vls16_vloxei16_v_cg,Vls32_vloxei16_v_cg,Vls64_vloxei16_v_cg}/cp_asm_count",
+        "{Zve32x_vloxei16_v_sew8_cg,Zve32x_vloxei16_v_sew16_cg,Zve32x_vloxei16_v_sew32_cg,Zve64x_vloxei16_v_sew64_cg}/cp_asm_count",
       ]
 
   # Implementations must provide vector loads and stores with EEWs corresponding to
@@ -1042,7 +1069,7 @@ normative_rule_definitions:
   - name: vector_ls_ins_req
     coverpoint:
       [
-        "{Vls8_vle8_v_cg,Vls16_vle16_v_cg,Vls32_vle32_v_cg,Vls64_vle64_v_cg}/cp_asm_count",
+        "{Zve32x_vle8_v_sew8_cg,Zve32x_vle16_v_sew16_cg,Zve32x_vle32_v_sew32_cg,Zve64x_vle64_v_sew64_cg}/cp_asm_count",
       ]
 
   # Vector load/store encodings for unsupported EEW widths are reserved.
@@ -1051,7 +1078,7 @@ normative_rule_definitions:
 
   # The vector offset operand is treated as a vector of byte-address offsets.
   - name: vector_ls_bytewise
-    coverpoint: ["Vls16_vloxei16_v_cg/cp_vs2_edges_ls"]
+    coverpoint: ["Zve32x_vloxei16_v_sew16_cg/cp_vs2_edges_ls"]
 
   # If the vector offset elements are narrower than XLEN, they are zero-extended to
   # XLEN before adding to the base effective address. If the vector offset elements
@@ -1060,21 +1087,21 @@ normative_rule_definitions:
   - name: vector_ls_xlen_dep
     coverpoint:
       [
-        "Vls16_vloxei16_v_cg/cp_vs2_edges_ls",
+        "Zve32x_vloxei16_v_sew16_cg/cp_vs2_edges_ls",
         "Second half uncovered: no vector extension supports index widths greater than XLEN",
       ]
 
   # If the implementation does not support the EEW of the offset elements, the
   # instruction is reserved.
   - name: vector_ls_eew_rsv
-    coverpoint: ["ExceptionsVls_vloxei16_v_cg/cp_exceptionsv_index_eew16"]
+    coverpoint: ["SsstrictZve32x_vloxei16_v_cg/cp_ssstrictv_ls_eew_lt_sewmin"]
 
   # Vector unit-stride and constant-stride memory accesses do not guarantee ordering
   # between individual element accesses. The vector indexed load and store memory
   # operations have two forms, ordered and unordered. The indexed-ordered variants
   # preserve element ordering on memory accesses.
   - name: vector_ls_stride_ordered_op
-    coverpoint: ["Vls16_vloxei16_v_cg/index_register_data_overlap"]
+    coverpoint: ["Zve32x_vloxei16_v_sew16_cg/index_register_data_overlap"]
 
   # For unordered instructions (mop[1:0]!=11) there is no guarantee on element
   # access order. If the accesses are to a strongly ordered IO region, the element
@@ -1086,7 +1113,8 @@ normative_rule_definitions:
   # For implementations with precise vector traps, exceptions on indexed-unordered
   # stores must also be precise.
   - name: vector_ls_stride_unordered_precise
-    coverpoint: ["ExceptionsVls_vsoxei16_v_cg/cp_exceptionsv_address_fault"]
+    coverpoint:
+      ["ExceptionsZve32x_vsoxei16_v_sew8_cg/cp_exceptionsv_address_fault"]
 
   # The nf[2:0] field encodes the number of fields in each segment. For regular
   # vector loads and stores, nf=0, indicating that a single value is moved between a
@@ -1094,14 +1122,14 @@ normative_rule_definitions:
   # nf field are used to access multiple contiguous fields within a segment as
   # described below in .
   - name: vector_ls_nf_op
-    coverpoint: ["Vls16_vlseg2e8_v_cg/cp_asm_count"]
+    coverpoint: ["Zve32x_vlseg2e8_v_sew16_cg/cp_asm_count"]
 
   # The nf[2:0] field also encodes the number of whole vector registers to transfer
   # for the whole vector register load/store instructions.
   - name: vector_wholels_nf_op
     coverpoint:
       [
-        "{Vls16_vl1re8_v_cg,Vls16_vl2re8_v_cg,Vls16_vl4re8_v_cg,Vls16_vl8re8_v_cg}/cp_asm_count",
+        "{Zve32x_vl1re8_v_sew16_cg,Zve32x_vl2re8_v_sew16_cg,Zve32x_vl4re8_v_sew16_cg,Zve32x_vl8re8_v_sew16_cg}/cp_asm_count",
       ]
 
   # Vector loads and stores have an EEW encoded directly in the instruction. The
@@ -1109,14 +1137,15 @@ normative_rule_definitions:
   - name: vector_ls_eew_emul
     coverpoint:
       [
-        "{Vls8_vle8_v_cg,Vls16_vle8_v_cg,Vls32_vle8_v_cg,Vls64_vle8_v_cg}/cp_asm_count",
-        "Vls16_vl2re8_v_cg/cp_vd_emul2",
+        "{Zve32x_vle8_v_sew8_cg,Zve32x_vle8_v_sew16_cg,Zve32x_vle8_v_sew32_cg,Zve64x_vle8_v_sew64_cg}/cp_asm_count",
+        "Zve32x_vl2re8_v_sew16_cg/cp_vd_emul2",
       ]
 
   # If the EMUL would be out of range (EMUL&gt;8 or EMUL&lt;1/8), the instruction
   # encoding is reserved.
   - name: vector_ls_emul_rsv
-    coverpoint: ["ExceptionsVls_vloxei16_v_cg/cp_exceptionsv_index_eew16"]
+    coverpoint:
+      ["Not tested yet: no coverpoint generates an EMUL out of range."]
 
   # The vector register groups must have legal register specifiers for the selected
   # EMUL, otherwise the instruction encoding is reserved.
@@ -1130,7 +1159,10 @@ normative_rule_definitions:
   # encoded in vtype for the data values.
   - name: vector_ls_indexed_eew_emul
     coverpoint:
-      ["Vls16_vloxei16_v_cg/cp_vd", "Vls16_vloxei16_v_cg/cp_vs2_edges_ls"]
+      [
+        "Zve32x_vloxei16_v_sew16_cg/cp_vd",
+        "Zve32x_vloxei16_v_sew16_cg/cp_vs2_edges_ls",
+      ]
 
   # The mew bit (inst[28]) when set is expected to be used to encode expanded memory
   # sizes of 128 bits and above, but these encodings are currently reserved.
@@ -1143,11 +1175,11 @@ normative_rule_definitions:
   # EMUL=1), and the destination register is always written with a tail-agnostic
   # policy.
   - name: vector_ls_unit_stride_mask
-    coverpoint: ["Vls16_vlm_v_cg/cp_custom_maskLS_emul_ge_16"]
+    coverpoint: ["Zve32x_vlm_v_sew16_cg/cp_custom_maskLS_emul_ge_16"]
 
   # Negative and zero strides are supported.
   - name: vector_ls_neg_zero_stride
-    coverpoint: ["Vls16_vlse8_v_cg/cp_rs2_edges_ls_e8"]
+    coverpoint: ["Zve32x_vlse8_v_sew16_cg/cp_rs2_edges_ls_e8"]
 
   # Element accesses within a constant-stride instruction are unordered with respect
   # to each other.
@@ -1160,19 +1192,19 @@ normative_rule_definitions:
   # different numbers of memory operations across different dynamic executions of
   # the same static instruction.
   - name: vector_ls_constant_stride_x0
-    coverpoint: ["Vls16_vlse8_v_cg/cp_rs2_edges_ls_e8"]
+    coverpoint: ["Zve32x_vlse8_v_sew16_cg/cp_rs2_edges_ls_e8"]
 
   # The unit-stride fault-only-first load instructions are used to vectorize loops
   # with data-dependent exit conditions ("while" loops). These instructions execute
   # as a regular load except that they will only take a trap caused by a synchronous
   # exception on element 0.
   - name: vector_ff_trigger
-    coverpoint: ["Vls16_vle8ff_v_cg/cp_custom_ffLS_fault_addr"]
+    coverpoint: ["Zve32x_vle8ff_v_sew16_cg/cp_custom_ffLS_fault_addr"]
 
   # Load instructions may overwrite active destination vector register group
   # elements past the element index at which the trap is reported.
   - name: vector_ls_overwrite_past_trap
-    coverpoint: ["ExceptionsVls_vle8_v_cg/cp_exceptionsv_address_fault"]
+    coverpoint: ["ExceptionsZve32x_vle8_v_sew8_cg/cp_exceptionsv_address_fault"]
 
   # Similarly, fault-only-first load instructions may update active destination
   # elements past the element that causes trimming of the vector length (but not
@@ -1191,7 +1223,7 @@ normative_rule_definitions:
   # fewer than vl elements and reduce vl accordingly, but if vstart=0 and vl&gt;0,
   # then at least one element must be processed.
   - name: vector_ff_no_exception
-    coverpoint: ["Vls16_vle8ff_v_cg/cp_custom_ffLS_update_vl"]
+    coverpoint: ["Zve32x_vle8ff_v_sew16_cg/cp_custom_ffLS_update_vl"]
 
   # When the fault-only-first instruction takes a trap due to an interrupt,
   # implementations should not reduce vl and should instead set a vstart value.
@@ -1203,8 +1235,9 @@ normative_rule_definitions:
   - name: nfields
     coverpoint:
       [
-        "{Vls16_vlseg2e8_v_cg,Vls16_vlseg4e8_v_cg,Vls16_vlseg8e8_v_cg}/cp_asm_count",
+        "{Zve32x_vlseg2e8_v_sew16_cg,Zve32x_vlseg4e8_v_sew16_cg,Zve32x_vlseg8e8_v_sew16_cg}/cp_asm_count",
       ]
+
   # Each field will be held in successively numbered vector register groups. When
   # EMUL&gt;1, each field will occupy a vector register group held in multiple
   # successively numbered vector registers, and the vector register group for each field
@@ -1214,7 +1247,7 @@ normative_rule_definitions:
   - name: nfields_op
     coverpoint:
       [
-        "{Vls16_vlseg2e8_v_cg,Vls16_vlseg4e8_v_cg,Vls16_vlseg8e8_v_cg}/cp_asm_count",
+        "{Zve32x_vlseg2e8_v_sew16_cg,Zve32x_vlseg4e8_v_sew16_cg,Zve32x_vlseg8e8_v_sew16_cg}/cp_asm_count",
       ]
 
   # The EMUL setting must be such that EMUL * NFIELDS ≤ 8, otherwise the instruction
@@ -1231,7 +1264,7 @@ normative_rule_definitions:
   # number of elements transferred to each vector register group. Masking is also
   # applied at the level of whole segments.
   - name: vector_ls_seg_op
-    coverpoint: ["Vls16_vlseg2e8_v_cg/cr_vl_lmul_e8_emul4max_sew16"]
+    coverpoint: ["Zve32x_vlseg2e8_v_sew16_cg/cr_vl_lmul_e8_emul4max_sew16"]
 
   # For segment loads and stores, the individual memory accesses used to access
   # fields within each segment are unordered with respect to each other even for
@@ -1242,7 +1275,7 @@ normative_rule_definitions:
 
   # The vstart value is in units of whole segments.
   - name: vector_ls_seg_vstart_dep
-    coverpoint: ["ExceptionsVls_vlseg2e8_v_cg/cp_vstart"]
+    coverpoint: ["ExceptionsZve32x_vlseg2e8_v_sew8_cg/cp_vstart"]
 
   # If a trap occurs during access to a segment, it is implementation-defined
   # whether a subset of the faulting segment's accesses are performed before the
@@ -1256,7 +1289,7 @@ normative_rule_definitions:
   # The vector unit-stride load and store segment instructions move packed
   # contiguous segments into multiple destination vector register groups.
   - name: vector_ls_seg_unit_stride_op
-    coverpoint: ["Vls16_vlseg2e8_v_cg/cp_vd_lte30"]
+    coverpoint: ["Zve32x_vlseg2e8_v_sew16_cg/cp_vd_lte30"]
 
   # For fault-only-first segment loads, if an exception is detected partway through
   # accessing the zeroth segment, the trap is taken. If an exception is detected
@@ -1264,7 +1297,9 @@ normative_rule_definitions:
   # that segment.
   - name: vector_ls_seg_ff_unit_stride_op
     coverpoint:
-      ["ExceptionsVls_vlseg2e8ff_v_cg/cp_exceptionsv_ffLS_first_elm_trap"]
+      [
+        "ExceptionsZve32x_vlseg2e8ff_v_sew8_cg/cp_exceptionsv_ffLS_first_elm_trap",
+      ]
 
   # In both cases, it is implementation-defined whether a subset of the segment is
   # loaded.
@@ -1287,7 +1322,7 @@ normative_rule_definitions:
   # each segment is separated by the byte-stride offset given in the rs2 GPR
   # argument.
   - name: vector_ls_seg_constant_stride_op
-    coverpoint: ["Vls16_vlsseg2e8_v_cg/cp_rs2"]
+    coverpoint: ["Zve32x_vlsseg2e8_v_sew16_cg/cp_rs2"]
 
   # Accesses to the fields within each segment can occur in any order, including the
   # case where the byte stride is such that segments overlap in memory.
@@ -1299,12 +1334,12 @@ normative_rule_definitions:
   # segment is located at an address given by adding the scalar base address in the
   # rs1 field to byte offsets in vector register vs2.
   - name: vector_ls_seg_indexed_op
-    coverpoint: ["Vls16_vloxseg2ei8_v_cg/cp_vs2"]
+    coverpoint: ["Zve32x_vloxseg2ei8_v_sew16_cg/cp_vs2"]
 
   # The data vector register group has EEW=SEW, EMUL=LMUL, while the index vector register
   # group has EEW encoded in the instruction with EMUL=(EEW/SEW)*LMUL.
   - name: vector_ls_seg_indexed_eew_emul_op
-    coverpoint: ["Vls16_vloxseg2ei8_v_cg/cr_vl_lmul_e8_emul4max_sew16"]
+    coverpoint: ["Zve32x_vloxseg2ei8_v_sew16_cg/cr_vl_lmul_e8_emul4max_sew16"]
 
   # The EMUL * NFIELDS ≤ 8 constraint applies to the data vector register group.
   - name: vector_ls_seg_indexed_emul_nfields_val
@@ -1322,23 +1357,23 @@ normative_rule_definitions:
   - name: vector_ls_seg_wholereg_eew
     coverpoint:
       [
-        "Vls16_vl1re16_v_cg/cp_custom_vwholeRegLS_lmul",
-        "Vls16_vl1re8_v_cg/cp_asm_count",
-        "Vls16_vl1re16_v_cg/cp_asm_count",
-        "Vls16_vl1re32_v_cg/cp_asm_count",
-        "Vls16_vl1re64_v_cg/cp_asm_count",
-        "Vls16_vl2re8_v_cg/cp_asm_count",
-        "Vls16_vl2re16_v_cg/cp_asm_count",
-        "Vls16_vl2re32_v_cg/cp_asm_count",
-        "Vls16_vl2re64_v_cg/cp_asm_count",
-        "Vls16_vl4re8_v_cg/cp_asm_count",
-        "Vls16_vl4re16_v_cg/cp_asm_count",
-        "Vls16_vl4re32_v_cg/cp_asm_count",
-        "Vls16_vl4re64_v_cg/cp_asm_count",
-        "Vls16_vl8re8_v_cg/cp_asm_count",
-        "Vls16_vl8re16_v_cg/cp_asm_count",
-        "Vls16_vl8re32_v_cg/cp_asm_count",
-        "Vls16_vl8re64_v_cg/cp_asm_count",
+        "Zve32x_vl1re16_v_sew16_cg/cp_custom_vwholeRegLS_lmul",
+        "Zve32x_vl1re8_v_sew16_cg/cp_asm_count",
+        "Zve32x_vl1re16_v_sew16_cg/cp_asm_count",
+        "Zve32x_vl1re32_v_sew16_cg/cp_asm_count",
+        "Zve64x_vl1re64_v_sew16_cg/cp_asm_count",
+        "Zve32x_vl2re8_v_sew16_cg/cp_asm_count",
+        "Zve32x_vl2re16_v_sew16_cg/cp_asm_count",
+        "Zve32x_vl2re32_v_sew16_cg/cp_asm_count",
+        "Zve64x_vl2re64_v_sew16_cg/cp_asm_count",
+        "Zve32x_vl4re8_v_sew16_cg/cp_asm_count",
+        "Zve32x_vl4re16_v_sew16_cg/cp_asm_count",
+        "Zve32x_vl4re32_v_sew16_cg/cp_asm_count",
+        "Zve64x_vl4re64_v_sew16_cg/cp_asm_count",
+        "Zve32x_vl8re8_v_sew16_cg/cp_asm_count",
+        "Zve32x_vl8re16_v_sew16_cg/cp_asm_count",
+        "Zve32x_vl8re32_v_sew16_cg/cp_asm_count",
+        "Zve64x_vl8re64_v_sew16_cg/cp_asm_count",
       ]
 
   # NFIELDS indicates the number of vector registers to transfer, numbered
@@ -1346,7 +1381,7 @@ normative_rule_definitions:
   - name: vector_ls_seg_wholereg_op
     coverpoint:
       [
-        "{Vls16_vl1re8_v_cg,Vls16_vl2re8_v_cg,Vls16_vl4re8_v_cg,Vls16_vl8re8_v_cg}/cp_asm_count",
+        "{Zve32x_vl1re8_v_sew16_cg,Zve32x_vl2re8_v_sew16_cg,Zve32x_vl4re8_v_sew16_cg,Zve32x_vl8re8_v_sew16_cg}/cp_asm_count",
       ]
 
   # Only NFIELDS values of 1, 2, 4, 8 are supported, with other values reserved.
@@ -1361,7 +1396,7 @@ normative_rule_definitions:
   # held in the lowest-numbered memory addresses and successive vector register
   # numbers are placed contiguously in memory.
   - name: vector_ls_seg_wholereg_op_cont
-    coverpoint: ["Vls16_vl2re8_v_cg/cp_custom_vwholeRegLS_lmul"]
+    coverpoint: ["Zve32x_vl2re8_v_sew16_cg/cp_custom_vwholeRegLS_lmul"]
 
   # The instructions operate with an effective vector length, evl=NFIELDS*VLEN/EEW,
   # regardless of current settings in vtype and vl. The usual property that no
@@ -1370,7 +1405,7 @@ normative_rule_definitions:
   # largest element index for the current vtype setting does not apply. Instead, the
   # instructions are reserved if vstart ≥ evl.
   - name: vector_ls_seg_wholereg_evl
-    coverpoint: ["Vls16_vl2re8_v_cg/cr_vl_lmul_lmul4max_sew16"]
+    coverpoint: ["Zve32x_vl2re8_v_sew16_cg/cr_vl_lmul_lmul4max_sew16"]
 
   # Implementations are allowed to raise a misaligned address exception on whole
   # register loads and stores if the base address is not naturally aligned to the
@@ -1379,26 +1414,26 @@ normative_rule_definitions:
   - name: vector_ls_wholereg_misaligned_exception
     coverpoint:
       [
-        "MisalignV_vl1re16_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl1re32_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl1re64_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl1re8_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl2re16_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl2re32_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl2re64_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl2re8_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl4re16_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl4re32_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl4re64_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl4re8_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl8re16_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl8re32_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl8re64_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vl8re8_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vs1r_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vs2r_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vs4r_v_cg/cp_misalignv_ls_wholereg_misaligned",
-        "MisalignV_vs8r_v_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vl1re16_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vl1re32_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve64x_vl1re64_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vl1re8_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vl2re16_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vl2re32_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve64x_vl2re64_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vl2re8_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vl4re16_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vl4re32_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve64x_vl4re64_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vl4re8_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vl8re16_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vl8re32_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve64x_vl8re64_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vl8re8_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vs1r_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vs2r_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vs4r_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
+        "ExceptionsZve32x_vs8r_v_sew8_cg/cp_misalignv_ls_wholereg_misaligned",
       ]
 
   # If an element accessed by a vector memory instruction is not naturally aligned
@@ -1407,28 +1442,28 @@ normative_rule_definitions:
   - name: vector_ls_misaligned_exception
     coverpoint:
       [
-        "MisalignV_vle16_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vle32_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vle64_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vle8_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vse16_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vse32_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vse64_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vse8_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vlm_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vlse16_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vlse32_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vlse64_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vlse8_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vsm_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vsse16_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vsse32_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vsse64_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vsse8_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vle16ff_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vle32ff_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vle64ff_v_cg/cp_misalignv_ls_element_misaligned",
-        "MisalignV_vle8ff_v_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vle16_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vle32_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve64x_vle64_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vle8_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vse16_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vse32_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve64x_vse64_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vse8_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vlm_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vlse16_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vlse32_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve64x_vlse64_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vlse8_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vsm_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vsse16_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vsse32_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve64x_vsse64_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vsse8_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vle16ff_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vle32ff_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve64x_vle64ff_v_sew8_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vle8ff_v_sew8_cg/cp_misalignv_ls_element_misaligned",
       ]
 
   # Vector memory instructions appear to execute in program order on the local hart.
@@ -1463,7 +1498,7 @@ normative_rule_definitions:
   # All vector floating-point operations use the dynamic rounding mode in the frm
   # register.
   - name: V_fp_frm
-    coverpoint: ["Vf16_vfadd_vv_cg/cp_csr_frm_v"]
+    coverpoint: ["Zvfh_vfadd_vv_sew16_cg/cp_csr_frm_v"]
 
   # Use of the frm field when it contains an invalid rounding mode by any vector
   # floating-point instruction--even those that do not depend on the rounding mode,
@@ -1477,35 +1512,35 @@ normative_rule_definitions:
   # Vector-vector operations take two vectors of operands from vector register
   # groups specified by vs2 and vs1 respectively.
   - name: vop-vv_vreg_vs2_vs1
-    coverpoint: ["Vx16_vadd_vv_cg/cr_vs2_vs1_edges"]
+    coverpoint: ["Zve32x_vadd_vv_sew16_cg/cr_vs2_vs1_edges"]
 
   # the vector register group operand is specified by vs2.
   - name: vop-vx_vop-vi_vreg_vs2
-    coverpoint: ["{Vx16_vadd_vx_cg,Vx16_vadd_vi_cg}/cp_vs2"]
+    coverpoint: ["{Zve32x_vadd_vx_sew16_cg,Zve32x_vadd_vi_sew16_cg}/cp_vs2"]
 
   # For integer operations, the scalar can be a 5-bit immediate, imm[4:0], encoded
   # in the rs1 field. The value is sign-extended to SEW bits, unless otherwise
   # specified.
   - name: vop-vi_imm_5bit
-    coverpoint: ["Vx16_vadd_vi_cg/cp_imm_edges_5bit"]
+    coverpoint: ["Zve32x_vadd_vi_sew16_cg/cp_imm_edges_5bit"]
 
   # For integer operations, the scalar can be taken from the scalar x register
   # specified by rs1.
   - name: vop-vx_xreg_rs1
-    coverpoint: ["Vx16_vadd_vx_cg/cp_rs1"]
+    coverpoint: ["Zve32x_vadd_vx_sew16_cg/cp_rs1"]
 
   # If XLEN&gt;SEW, the least-significant SEW bits of the x register are used,
   # unless otherwise specified.
   - name: vop-vx_rs1_trunc_lsb_sewbits
-    coverpoint: ["Vx16_vadd_vx_cg/cp_rs1_edges"]
+    coverpoint: ["Zve32x_vadd_vx_sew16_cg/cp_rs1_edges"]
 
   # If XLEN&lt;SEW, the value from the x register is sign-extended to SEW bits.
   - name: vop-vx_rs1_sext_sewbits
-    coverpoint: ["Vx64_vadd_vx_cg/cp_rs1_edges"]
+    coverpoint: ["Zve64x_vadd_vx_sew64_cg/cp_rs1_edges"]
 
   # For floating-point operations, the scalar can be taken from a scalar f register.
   - name: vfop_freg
-    coverpoint: ["Vf16_vfadd_vf_cg/cp_fs1"]
+    coverpoint: ["Zvfh_vfadd_vf_sew16_cg/cp_fs1"]
 
   # If FLEN &gt; SEW, the value in the f registers is checked for a valid NaN-boxed
   # value, in which case the least-significant SEW bits of the f register are used,
@@ -1520,108 +1555,114 @@ normative_rule_definitions:
   # supported floating-point type width (which includes when FLEN &lt; SEW) are
   # reserved.
   - name: V_fp_eew_rsv
-    coverpoint: ["ExceptionsVf16_vfadd_vv_cg/cp_vill"]
+    coverpoint: ["ExceptionsZvfh_vfadd_vv_sew16_cg/cp_vill"]
 
   # Vector arithmetic instructions are masked under control of the vm field.
   - name: V_masked
-    coverpoint: ["Vx16_vadd_vv_cg/cp_masking_edges"]
+    coverpoint: ["Zve32x_vadd_vv_sew16_cg/cp_masking_edges"]
 
   # A few vector arithmetic instructions are defined to be widening operations where
   # the destination vector register group has EEW=2*SEW and EMUL=2*LMUL.
   - name: vwop_vd_eew_emul
-    coverpoint: ["Vx16_vwaddu_vv_cg/cp_vd_emul2"]
+    coverpoint: ["Zve32x_vwaddu_vv_sew16_cg/cp_vd_emul2"]
 
   # A few instructions are provided to convert double-width source vectors into
   # single-width destination vectors. These instructions convert a vector register group
   # specified by vs2 with EEW/EMUL=2*SEW/2*LMUL to a vector register group with the
   # current SEW/LMUL setting.
   - name: vnop_vd_vs2_eew_emul
-    coverpoint: ["Vx16_vnsrl_wv_cg/cp_vs2_emul2"]
+    coverpoint: ["Zve32x_vnsrl_wv_sew16_cg/cp_vs2_emul2"]
 
   # Where there is a second source vector register group (specified by vs1), this
   # has the same (narrower) width as the result (i.e., EEW=SEW).
   - name: vnop_vs1_eew_emul
-    coverpoint: ["Vx16_vnsrl_wv_cg/cp_vs1_edges"]
+    coverpoint: ["Zve32x_vnsrl_wv_sew16_cg/cp_vs1_edges"]
 
   # Vector integer add and subtract are provided.
   - name: vadd_vsub_op
-    coverpoint: ["Vx16_vadd_vv_cg/cp_vd", "Vx16_vsub_vv_cg/cp_vd"]
+    coverpoint:
+      ["Zve32x_vadd_vv_sew16_cg/cp_vd", "Zve32x_vsub_vv_sew16_cg/cp_vd"]
 
   # Reverse-subtract instructions are also provided for the vector-scalar forms.
   - name: vrsub_op
-    coverpoint: ["Vx16_vrsub_vx_cg/cp_vd"]
+    coverpoint: ["Zve32x_vrsub_vx_sew16_cg/cp_vd"]
 
   # The widening add/subtract instructions are provided in both signed and unsigned
   # variants, depending on whether the narrower source operands are first sign- or
   # zero-extended before forming the double-width sum.
   - name: vwaddu_vwadd_vwsubu_vwsub_op
-    coverpoint: ["Vx16_vwaddu_vv_cg/cp_vd_emul2"]
+    coverpoint: ["Zve32x_vwaddu_vv_sew16_cg/cp_vd_emul2"]
 
   # The vector integer extension instructions zero- or sign-extend a source vector integer
   # operand with EEW less than SEW to fill SEW-sized elements in the destination.
   - name: vsext_vzext_op
-    coverpoint: ["Vx16_vsext_vf2_cg/cp_vd"]
+    coverpoint: ["Zve32x_vsext_vf2_sew16_cg/cp_vd"]
 
   # The EEW of the source is 1/2, 1/4, or 1/8 of SEW, while EMUL of the source is
   # (EEW/SEW)*LMUL.
   - name: vsext_vzext_vs_eew_emul
-    coverpoint: ["Vx16_vsext_vf2_cg/cp_vs2_edges_emulf2"]
+    coverpoint: ["Zve32x_vsext_vf2_sew16_cg/cp_vs2_edges_emulf2"]
 
   # The destination has EEW equal to SEW and EMUL equal to LMUL.
   - name: vsext_vzext_vd_eew_emul
-    coverpoint: ["Vx16_vsext_vf2_cg/cp_vd"]
+    coverpoint: ["Zve32x_vsext_vf2_sew16_cg/cp_vd"]
 
   # If the source EEW is not a supported width, or source EMUL would be below the minimum
   # legal LMUL, the instruction encoding is reserved.
   - name: vsext_vzext_ill_eew_emul_rsv
-    coverpoint: ["ExceptionsVx_vsext_vf2_cg/cp_vill"]
+    coverpoint: ["ExceptionsZve32x_vsext_vf2_sew16_cg/cp_vill"]
 
   # The carry inputs and outputs are represented using the mask register layout as
   # described in &lt;&lt;sec-mask-register-layout&gt;&gt;. Due to encoding constraints,
   # the carry input must come from the implicit v0 register,
   - name: vmadc_vmsbc_vadc_vsbc_carry_v0
-    coverpoint: ["Vx16_vadc_vvm_cg/cp_masking_edges"]
+    coverpoint: ["Zve32x_vadc_vvm_sew16_cg/cp_masking_edges"]
 
   # insn:vadc[] and insn:vsbc[] add or subtract the source operands and the carry-in or
   # borrow-in, and write the result to vector register vd.
   - name: vadc_vsbc_op
-    coverpoint: ["Vx16_vadc_vvm_cg/cp_vd_nv0"]
+    coverpoint: ["Zve32x_vadc_vvm_sew16_cg/cp_vd_nv0"]
 
   # These instructions are encoded as masked instructions (vm=0), but they operate on and
   # write back all body elements.
   - name: vadc_vsbc_masked_write_all_elem
-    coverpoint: ["Vx16_vadc_vvm_cg/cp_masking_edges"]
+    coverpoint: ["Zve32x_vadc_vvm_sew16_cg/cp_masking_edges"]
 
   # Encodings corresponding to the unmasked versions (vm=1) are reserved.
   - name: vadc_vsbc_unmasked_rsv
     coverpoint:
       [
-        "{SsstrictV_vadc_vvm_cg,SsstrictV_vsbc_vvm_cg}/cp_ssstrictv_vadc_vsbc_vm1_reserved",
+        "{SsstrictZve32x_vadc_vvm_cg,SsstrictZve32x_vsbc_vvm_cg}/cp_ssstrictv_vadc_vsbc_vm1_reserved",
       ]
 
   # insn:vmadc[] and insn:vmsbc[] add or subtract the source operands, optionally add the
   # carry-in or subtract the borrow-in if masked (vm=0), and write the resulting carry-out
   # or borrow-out back to mask register vd.
   - name: vmadc_vmsbc_op_masked
-    coverpoint: ["Vx16_vmadc_vi_cg/cp_vd", "Vx16_vmsbc_vvm_cg/cp_vd"]
+    coverpoint:
+      ["Zve32x_vmadc_vi_sew16_cg/cp_vd", "Zve32x_vmsbc_vvm_sew16_cg/cp_vd"]
+
   # If unmasked (vm=1), there is no carry-in or borrow-in.
   - name: vmadc_vmsbc_op_unmasked
     coverpoint:
-      ["Vx16_vmadc_vv_cg/cr_vs2_vs1_edges", "Vx16_vmsbc_vv_cg/cr_vs2_vs1_edges"]
+      [
+        "Zve32x_vmadc_vv_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vmsbc_vv_sew16_cg/cr_vs2_vs1_edges",
+      ]
 
   # These instructions operate on and write back all body elements, even if masked.
   - name: vmadc_vmsbc_masked_write_all_elem
-    coverpoint: ["Vx16_vmadc_vim_cg/cp_masking_edges"]
+    coverpoint: ["Zve32x_vmadc_vim_sew16_cg/cp_masking_edges"]
 
   # Because these instructions produce a mask value, they always operate with a
   # tail-agnostic policy.
   - name: vmadc_vmsbc_tail_agnostic
-    coverpoint: ["Vx16_vmadc_vim_cg/cr_vtype_agnostic"]
+    coverpoint: ["Zve32x_vmadc_vim_sew16_cg/cr_vtype_agnostic"]
 
   # For vmsbc, the borrow is defined to be 1 iff the difference, prior to
   # truncation, is negative.
   - name: vmsbc_borrow_neg
-    coverpoint: ["Vx16_vmsbc_vvm_cg/cp_vs2_edges"]
+    coverpoint: ["Zve32x_vmsbc_vvm_sew16_cg/cp_vs2_edges"]
 
   # For insn:vadc[] and insn:vsbc[], the instruction encoding is reserved if the
   # destination vector register is v0.
@@ -1634,7 +1675,7 @@ normative_rule_definitions:
   # imm, vm # vector-immediate vxor.vv vd, vs2, vs1, vm # Vector-vector vxor.vx vd, vs2,
   # rs1, vm # vector-scalar vxor.vi vd, vs2, imm, vm # vector-immediate
   - name: vand_vor_vxor_op
-    coverpoint: ["Vx16_vand_vv_cg/cp_vd"]
+    coverpoint: ["Zve32x_vand_vv_sew16_cg/cp_vd"]
 
   # A full set of vector shift instructions are provided, including logical shift left
   # (insn:sll[]), and logical (zero-extending insn:srl[]) and arithmetic (sign-extending
@@ -1642,15 +1683,15 @@ normative_rule_definitions:
   # specified by vs2 and the shift amount value can come from a vector register group vs1,
   # a scalar integer register rs1, or a zero-extended 5-bit immediate.
   - name: vsll_vsrl_vsra_op
-    coverpoint: ["Vx16_vsll_vv_cg/cp_vd"]
+    coverpoint: ["Zve32x_vsll_vv_sew16_cg/cp_vd"]
 
   # Only the low lg2(SEW) bits of the shift-amount value are used to control the shift
   # amount.
   - name: vsll_vsrl_vsra_shamt
     coverpoint:
       [
-        "Vx16_vsll_vv_cg/cp_custom_vshift_upperbits_vs1_ones",
-        "Vx16_vsll_vx_cg/cp_custom_vshift_upperbits_rs1_ones",
+        "Zve32x_vsll_vv_sew16_cg/cp_custom_vshift_upperbits_vs1_ones",
+        "Zve32x_vsll_vx_sew16_cg/cp_custom_vshift_upperbits_rs1_ones",
       ]
 
   # The narrowing right shifts extract a smaller field from a wider operand and have both
@@ -1660,38 +1701,39 @@ normative_rule_definitions:
   - name: vnsrl_vnsra_op
     coverpoint:
       [
-        "{Vx16_vnsrl_wv_cg,Vx16_vnsra_wv_cg}/cp_custom_vshiftn_upperbits_vs1_ones",
+        "{Zve32x_vnsrl_wv_sew16_cg,Zve32x_vnsra_wv_sew16_cg}/cp_custom_vshiftn_upperbits_vs1_ones",
       ]
 
   # The low lg2(2*SEW) bits of the shift-amount value are used (e.g., the low 6 bits for a
   # SEW=64-bit to SEW=32-bit narrowing operation).
   - name: vnsrl_vnsra_shamt
-    coverpoint: ["Vx16_vnsrl_wv_cg/cp_custom_vshiftn_upperbits_vs1_ones"]
+    coverpoint:
+      ["Zve32x_vnsrl_wv_sew16_cg/cp_custom_vshiftn_upperbits_vs1_ones"]
 
   # The following integer compare instructions write 1 to the destination mask register
   # element if the comparison evaluates to true, and 0 otherwise. The destination mask
   # vector is always held in a single vector register, with a layout of elements as
   # described in &lt;&lt;sec-mask-register-layout&gt;&gt;.
   - name: vmseq_vmsne_vmsltu_vmslt_vmsleu_vmsle_vmsgtu_vmsgt_op
-    coverpoint: ["Vx16_vmseq_vv_cg/cp_vd"]
+    coverpoint: ["Zve32x_vmseq_vv_sew16_cg/cp_vd"]
 
   # The destination mask vector register may be the same as the source vector mask
   # register (v0).
   - name: vmseq_vmsne_vmsltu_vmslt_vmsleu_vmsle_vmsgtu_vmsgt_vd_v0_legal
-    coverpoint: ["Vx16_vmseq_vv_cg/cp_custom_vmask_write_v0_masked"]
+    coverpoint: ["Zve32x_vmseq_vv_sew16_cg/cp_custom_vmask_write_v0_masked"]
 
   # Compares effectively AND in the mask under a mask-undisturbed policy if the
   # destination register is v0,
   - name: vmseq_vmsne_vmsltu_vmslt_vmsleu_vmsle_vmsgtu_vmsgt_maskundisturbed
-    coverpoint: ["Vx16_vmseq_vv_cg/cp_custom_vmask_write_v0_masked"]
+    coverpoint: ["Zve32x_vmseq_vv_sew16_cg/cp_custom_vmask_write_v0_masked"]
 
   # Compares write mask registers, and so always operate under a tail-agnostic policy.
   - name: vmseq_vmsne_vmsltu_vmslt_vmsleu_vmsle_vmsgtu_vmsgt_tail_agnostic
-    coverpoint: ["Vx16_vmseq_vv_cg/cr_vtype_agnostic"]
+    coverpoint: ["Zve32x_vmseq_vv_sew16_cg/cr_vtype_agnostic"]
 
   # Signed and unsigned integer minimum and maximum instructions are supported.
   - name: vminu_vmin_vmaxu_vmax_op
-    coverpoint: ["Vx16_vmin_vv_cg/cp_vd"]
+    coverpoint: ["Zve32x_vmin_vv_sew16_cg/cp_vd"]
 
   # The single-width multiply instructions perform a SEW-bit*SEW-bit multiply to generate
   # a 2*SEW-bit product, then return one half of the product in the SEW-bit-wide
@@ -1699,17 +1741,17 @@ normative_rule_definitions:
   # register, while the mulh versions write the high half of the product to the
   # destination register.
   - name: vmul_vmulh_vmulhu_vmulhsu_op
-    coverpoint: ["Vx16_vmul_vv_cg/cp_vd"]
+    coverpoint: ["Zve32x_vmul_vv_sew16_cg/cp_vd"]
 
   # The divide and remainder instructions are equivalent to the RISC-V standard scalar
   # integer multiply/divides, with the same results for extreme inputs.
   - name: vdivu_vdiv_vremu_vrem_op
-    coverpoint: ["Vx16_vdiv_vv_cg/cp_vd"]
+    coverpoint: ["Zve32x_vdiv_vv_sew16_cg/cp_vd"]
 
   # The widening integer multiply instructions return the full 2*SEW-bit product from an
   # SEW-bit*SEW-bit multiply.
   - name: vwmul_vwmulu_vwmulsu_op
-    coverpoint: ["Vx16_vwmul_vv_cg/cp_vd_emul2"]
+    coverpoint: ["Zve32x_vwmul_vv_sew16_cg/cp_vd_emul2"]
 
   # The integer multiply-add instructions are destructive and are provided in two forms,
   # one that overwrites the addend or minuend (insn:vmacc[], insn:vnmsac[]) and one that
@@ -1717,29 +1759,31 @@ normative_rule_definitions:
   - name: vmacc_vnmsac_vmadd_vnmsub_op
     coverpoint:
       [
-        "Vx16_vmacc_vv_cg/cp_vd",
-        "Vx16_vnmsac_vv_cg/cp_vd",
-        "Vx16_vmadd_vv_cg/cp_vd",
-        "Vx16_vnmsub_vv_cg/cp_vd",
+        "Zve32x_vmacc_vv_sew16_cg/cp_vd",
+        "Zve32x_vnmsac_vv_sew16_cg/cp_vd",
+        "Zve32x_vmadd_vv_sew16_cg/cp_vd",
+        "Zve32x_vnmsub_vv_sew16_cg/cp_vd",
       ]
+
   # The low half of the product is added or subtracted from the third operand.
   - name: vmacc_vnmsac_vmadd_vnmsub_op_lowhalf
     coverpoint:
       [
-        "Vx16_vmacc_vv_cg/cr_vs2_vs1_edges",
-        "Vx16_vnmsac_vv_cg/cr_vs2_vs1_edges",
-        "Vx16_vmadd_vv_cg/cr_vs2_vs1_edges",
-        "Vx16_vnmsub_vv_cg/cr_vs2_vs1_edges",
+        "Zve32x_vmacc_vv_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vnmsac_vv_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vmadd_vv_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vnmsub_vv_sew16_cg/cr_vs2_vs1_edges",
       ]
 
   # The widening integer multiply-add instructions add the full 2*SEW-bit product from a
   # SEW-bit*SEW-bit multiply to a 2*SEW-bit value and produce a 2*SEW-bit result.
   - name: vwmaccu_vwmacc_vwmaccsu_vwmaccus_op
-    coverpoint: ["Vx16_vwmaccu_vv_cg/cp_vd_emul2"]
+    coverpoint: ["Zve32x_vwmaccu_vv_sew16_cg/cp_vd_emul2"]
 
   # The vector integer merge instructions combine two source operands based on a mask.
   - name: vmerge_op
-    coverpoint: ["Vx16_vmerge_vvm_cg/cp_vd_nv0"]
+    coverpoint: ["Zve32x_vmerge_vvm_sew16_cg/cp_vd_nv0"]
+
   # The insn:vmerge[] instructions are encoded as masked instructions (vm=0). The
   # instructions combine two sources as follows. At elements where the mask value is zero,
   # the first operand is copied to the destination element, otherwise the second operand
@@ -1749,21 +1793,24 @@ normative_rule_definitions:
   - name: vmerge_op_mask
     coverpoint:
       [
-        "Vx16_vmerge_vvm_cg/cp_masking_edges",
-        "Vx16_vmerge_vvm_cg/cr_vs2_vs1_edges",
+        "Zve32x_vmerge_vvm_sew16_cg/cp_masking_edges",
+        "Zve32x_vmerge_vvm_sew16_cg/cr_vs2_vs1_edges",
       ]
 
   # Unlike regular arithmetic instructions, the merge operates on all body elements
   # (i.e., the set of elements from vstart up to the current vector length in vl).
   - name: vmerge_all_elem
-    coverpoint: ["Vx16_vmerge_vvm_cg/cp_masking_edges"]
+    coverpoint: ["Zve32x_vmerge_vvm_sew16_cg/cp_masking_edges"]
 
   # The vector integer move instructions copy a source operand to a vector register
   # group. The vmv.v.v variant copies a vector register group, whereas the vmv.v.x
   # and vmv.v.i variants splat a scalar register or immediate to all active elements
   # of the destination vector register group.
   - name: vmv_op
-    coverpoint: ["{Vx16_vmv_v_v_cg,Vx16_vmv_v_x_cg,Vx16_vmv_v_i_cg}/cp_vd"]
+    coverpoint:
+      [
+        "{Zve32x_vmv_v_v_sew16_cg,Zve32x_vmv_v_x_sew16_cg,Zve32x_vmv_v_i_sew16_cg}/cp_vd",
+      ]
 
   # The first operand specifier (vs2) must contain v0, and any other vector register
   # number in vs2 is reserved.
@@ -1780,20 +1827,21 @@ normative_rule_definitions:
   - name: vsaddu_vsadd_vssubu_vssub_op
     coverpoint:
       [
-        "Vx16_vsaddu_vv_cg/cr_vs2_vs1_edges",
-        "Vx16_vsadd_vv_cg/cr_vs2_vs1_edges",
-        "Vx16_vssubu_vv_cg/cr_vs2_vs1_edges",
-        "Vx16_vssub_vv_cg/cr_vs2_vs1_edges",
+        "Zve32x_vsaddu_vv_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vsadd_vv_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vssubu_vv_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vssub_vv_sew16_cg/cr_vs2_vs1_edges",
       ]
+
   # If the result would overflow the destination, the result is replaced with the closest
   # representable value, and the csr:vxsat[] bit is set.
   - name: vsaddu_vsadd_vssubu_vssub_op_overflow_vxsat_op_vsaddsub
     coverpoint:
       [
-        "Vx16_vsaddu_vv_cg/cp_csr_vxsat",
-        "Vx16_vsadd_vv_cg/cp_csr_vxsat",
-        "Vx16_vssubu_vv_cg/cp_csr_vxsat",
-        "Vx16_vssub_vv_cg/cp_csr_vxsat",
+        "Zve32x_vsaddu_vv_sew16_cg/cp_csr_vxsat",
+        "Zve32x_vsadd_vv_sew16_cg/cp_csr_vxsat",
+        "Zve32x_vssubu_vv_sew16_cg/cp_csr_vxsat",
+        "Zve32x_vssub_vv_sew16_cg/cp_csr_vxsat",
       ]
 
   # The averaging add and subtract instructions right shift the result by one bit and
@@ -1802,26 +1850,28 @@ normative_rule_definitions:
   - name: vaaddu_vaadd_vasubu_vasub_op
     coverpoint:
       [
-        "Vx16_vaadd_vv_cg/cr_vxrm_vs2_vs1_edges",
-        "Vx16_vasubu_vv_cg/cr_vxrm_vs2_vs1_edges",
-        "Vx16_vasub_vv_cg/cr_vxrm_vs2_vs1_edges",
+        "Zve32x_vaadd_vv_sew16_cg/cr_vxrm_vs2_vs1_edges",
+        "Zve32x_vasubu_vv_sew16_cg/cr_vxrm_vs2_vs1_edges",
+        "Zve32x_vasub_vv_sew16_cg/cr_vxrm_vs2_vs1_edges",
       ]
+
   # For insn:vasub[] and insn:vasubu[], overflow is ignored and the result wraps around.
   - name: vasub_vasubu_op_overflow
     coverpoint:
       [
-        "Vx16_vasub_vv_cg/cr_vxrm_vs2_vs1_edges",
-        "Vx16_vasubu_vv_cg/cr_vxrm_vs2_vs1_edges",
+        "Zve32x_vasub_vv_sew16_cg/cr_vxrm_vs2_vs1_edges",
+        "Zve32x_vasubu_vv_sew16_cg/cr_vxrm_vs2_vs1_edges",
       ]
 
   # The signed fractional multiply instruction produces a 2*SEW product of the two SEW
   # inputs, then shifts the result right by SEW-1 bits, rounding these bits according to
   # csr:vxrm[], then saturates the result to fit into SEW bits.
   - name: vsmul_op
-    coverpoint: ["Vx16_vsmul_vv_cg/cp_csr_vxrm"]
+    coverpoint: ["Zve32x_vsmul_vv_sew16_cg/cp_csr_vxrm"]
+
   # If the result causes saturation, the csr:vxsat[] bit is set.
   - name: vxsat_op_vsmul
-    coverpoint: ["Vx16_vsmul_vv_cg/cp_csr_vxsat"]
+    coverpoint: ["Zve32x_vsmul_vv_sew16_cg/cp_csr_vxsat"]
 
   # These instructions shift the input value right, and round off the shifted out bits
   # according to csr:vxrm[]. The scaling right shifts have both zero-extending
@@ -1830,12 +1880,12 @@ normative_rule_definitions:
   # vector register group vs1, a scalar integer register rs1, or a zero-extended 5-bit
   # immediate.
   - name: vssrl_vssra_op
-    coverpoint: ["Vx16_vssrl_vv_cg/cp_csr_vxrm"]
+    coverpoint: ["Zve32x_vssrl_vv_sew16_cg/cp_csr_vxrm"]
 
   # Only the low lg2(SEW) bits of the shift-amount value are used to control the shift
   # amount.
   - name: vssrl_vssra_shamt
-    coverpoint: ["Vx16_vssrl_vv_cg/cp_custom_vshift_upperbits_vs1_ones"]
+    coverpoint: ["Zve32x_vssrl_vv_sew16_cg/cp_custom_vshift_upperbits_vs1_ones"]
 
   # The insn:vnclip[] instructions are used to pack a fixed-point value into a narrower
   # destination. The instructions support rounding, scaling, and saturation into the final
@@ -1843,25 +1893,26 @@ normative_rule_definitions:
   # The scaling shift amount value can come from a vector register group vs1, a scalar
   # integer register rs1, or a zero-extended 5-bit immediate.
   - name: vnclipu_vnclip_op
-    coverpoint: ["Vx16_vnclipu_wv_cg/cp_vd"]
+    coverpoint: ["Zve32x_vnclipu_wv_sew16_cg/cp_vd"]
 
   # The low lg2(2*SEW) bits of the vector or scalar shift-amount value (e.g., the low 6
   # bits for a SEW=64-bit to SEW=32-bit narrowing operation) are used to control the right
   # shift amount, which provides the scaling.
   - name: vnclipu_vnclip_shamt
-    coverpoint: ["Vx16_vnclipu_wv_cg/cp_custom_vshiftn_upperbits_vs1_ones"]
+    coverpoint:
+      ["Zve32x_vnclipu_wv_sew16_cg/cp_custom_vshiftn_upperbits_vs1_ones"]
 
   # For vnclipu, the shifted rounded source value is treated as an unsigned integer
   # and saturates if the result would overflow the destination viewed as an unsigned
   # integer.
   - name: vnclipu_overflow
-    coverpoint: ["Vx16_vnclipu_wv_cg/cp_vs2_edges_emul2"]
+    coverpoint: ["Zve32x_vnclipu_wv_sew16_cg/cp_vs2_edges_emul2"]
 
   # For vnclip, the shifted rounded source value is treated as a signed integer and
   # saturates if the result would overflow the destination viewed as a signed
   # integer.
   - name: vnclip_overflow
-    coverpoint: ["Vx16_vnclip_wv_cg/cp_vs2_edges_emul2"]
+    coverpoint: ["Zve32x_vnclip_wv_sew16_cg/cp_vs2_edges_emul2"]
 
   # If any destination element is saturated, the vxsat bit is set in the vxsat
   # register.
@@ -1874,13 +1925,13 @@ normative_rule_definitions:
   # If the EEW of a vector floating-point operand does not correspond to a supported
   # IEEE floating-point type, the instruction encoding is reserved.
   - name: V_fp_eew_ieee_nsupported_rsv
-    coverpoint: ["ExceptionsVf16_vfmv_f_s_cg/cp_vill"]
+    coverpoint: ["ExceptionsZvfh_vfmv_f_s_sew16_cg/cp_vill"]
 
   # If the floating-point unit status field mstatus.FS is Off then any attempt to
   # execute a vector floating-point instruction will raise an illegal-instruction
   # exception.
   - name: mstatus_fs_off_V_fp_ill
-    coverpoint: ["ExceptionsVf16_vfadd_vv_cg/cp_mstatus_fs_off"]
+    coverpoint: ["ExceptionsZvfh_vfadd_vv_sew16_cg/cp_mstatus_fs_off"]
 
   # Any vector floating-point instruction that modifies any floating-point extension
   # state (i.e., floating-point CSRs or f registers) must set mstatus.FS to Dirty.
@@ -1913,8 +1964,8 @@ normative_rule_definitions:
   - name: fflags_op_V_fp
     coverpoint:
       [
-        "Vf16_vfadd_vv_cg/cp_csr_fflags_vdoun_set",
-        "Vf16_vfrsqrt7_v_cg/cp_custom_vfp_flags_inactive_not_set",
+        "Zvfh_vfadd_vv_sew16_cg/cp_csr_fflags_von",
+        "Zvfh_vfrsqrt7_v_sew16_cg/cp_custom_vfp_flags_inactive_not_set",
       ]
 
   # # Floating-point add vfadd.vv vd, vs2, vs1, vm # Vector-vector vfadd.vf vd, vs2, rs1,
@@ -1922,7 +1973,7 @@ normative_rule_definitions:
   # vfsub.vf vd, vs2, rs1, vm # Vector-scalar vd[i] = vs2[i] - f[rs1] vfrsub.vf vd, vs2,
   # rs1, vm # Scalar-vector vd[i] = f[rs1] - vs2[i]
   - name: vfadd_vfsub_vfrsub_op
-    coverpoint: ["Vf16_vfadd_vv_cg/cp_vd"]
+    coverpoint: ["Zvfh_vfadd_vv_sew16_cg/cp_vd"]
 
   # # Widening FP add/subtract, 2*SEW = SEW +/- SEW vfwadd.vv vd, vs2, vs1, vm #
   # vector-vector vfwadd.vf vd, vs2, rs1, vm # vector-scalar vfwsub.vv vd, vs2, vs1,
@@ -1931,7 +1982,7 @@ normative_rule_definitions:
   # vfwadd.wf vd, vs2, rs1, vm # vector-scalar vfwsub.wv vd, vs2, vs1, vm #
   # vector-vector vfwsub.wf vd, vs2, rs1, vm # vector-scalar
   - name: vfwadd_op
-    coverpoint: ["Vf16_vfwadd_vv_cg/cp_vd_emul2"]
+    coverpoint: ["Zvfh_vfwadd_vv_sew16_cg/cp_vd_emul2"]
 
   # # Floating-point multiply vfmul.vv vd, vs2, vs1, vm # Vector-vector vfmul.vf vd, vs2,
   # rs1, vm # vector-scalar # Floating-point divide vfdiv.vv vd, vs2, vs1, vm #
@@ -1939,32 +1990,34 @@ normative_rule_definitions:
   # divide vector = scalar / vector vfrdiv.vf vd, vs2, rs1, vm # scalar-vector, vd[i] =
   # f[rs1]/vs2[i]
   - name: vfmul_vfdiv_vfrdiv_op
-    coverpoint: ["Vf16_vfmul_vv_cg/cp_vd", "Vf16_vfdiv_vv_cg/cp_vd"]
+    coverpoint: ["Zvfh_vfmul_vv_sew16_cg/cp_vd", "Zvfh_vfdiv_vv_sew16_cg/cp_vd"]
 
   # # Widening floating-point multiply vfwmul.vv vd, vs2, vs1, vm # vector-vector
   # vfwmul.vf vd, vs2, rs1, vm # vector-scalar
   - name: vfwmul_op
-    coverpoint: ["Vf16_vfwmul_vv_cg/cp_vd_emul2"]
+    coverpoint: ["Zvfh_vfwmul_vv_sew16_cg/cp_vd_emul2"]
 
   # All four varieties of fused multiply-add are provided, and in two destructive forms
   # that overwrite one of the operands, either the addend or the first multiplicand.
   - name: vfmacc_vfnmacc_vfmsac_vfnmsac_vfmadd_vfnmadd_vfmsub_vfnmsub_op
-    coverpoint: ["Vf16_vfmacc_vv_cg/cp_vd", "Vf16_vfmadd_vv_cg/cp_vd"]
+    coverpoint:
+      ["Zvfh_vfmacc_vv_sew16_cg/cp_vd", "Zvfh_vfmadd_vv_sew16_cg/cp_vd"]
 
   # The widening floating-point fused multiply-add instructions all overwrite the wide
   # addend with the result. The multiplier inputs are all SEW wide, while the addend and
   # destination is 2*SEW bits wide.
   - name: vfwmacc_vfwnmacc_vfwmsac_vfwnmsac_op
-    coverpoint: ["Vf16_vfwmacc_vv_cg/cp_vd_emul2"]
+    coverpoint: ["Zvfh_vfwmacc_vv_sew16_cg/cp_vd_emul2"]
 
   # # Floating-point square root vfsqrt.v vd, vs2, vm # Vector-vector square root
   - name: vfsqrt_op
-    coverpoint: ["Vf16_vfsqrt_v_cg/cp_vd"]
+    coverpoint: ["Zvfh_vfsqrt_v_sew16_cg/cp_vd"]
 
   # This is a unary vector-vector instruction that returns an estimate of 1/sqrt(x)
   # accurate to 7 bits.
   - name: vfrsqrt7_op
-    coverpoint: ["Vf16_vfrsqrt7_v_cg/cp_custom_FpRecSqrtEst_edges"]
+    coverpoint: ["Zvfh_vfrsqrt7_v_sew16_cg/cp_custom_FpRecSqrtEst_edges"]
+
   # For the non-exceptional cases, the low bit of the exponent and the six high bits of
   # significand (after the leading one) are concatenated and used to address the following
   # table. The output of the table becomes the seven high bits of the result significand
@@ -1973,7 +2026,8 @@ normative_rule_definitions:
   # output exponent is chosen to make the result approximate the reciprocal of the square
   # root of the argument.
   - name: vfrsqrt7_op_unex
-    coverpoint: ["Vf16_vfrsqrt7_v_cg/cp_custom_FpRecSqrtEst_edges"]
+    coverpoint: ["Zvfh_vfrsqrt7_v_sew16_cg/cp_custom_FpRecSqrtEst_edges"]
+
   # More precisely, the result is computed as follows. Let the normalized input exponent
   # be equal to the input exponent if the input is normal, or 0 minus the number of
   # leading zeros in the significand otherwise. If the input is subnormal, the normalized
@@ -1982,16 +2036,17 @@ normative_rule_definitions:
   # floor((3*B - 1 - the normalized input exponent) / 2), where B is the exponent bias.
   # The output sign equals the input sign.
   - name: vfrsqrt7_op_precise
-    coverpoint: ["Vf16_vfrsqrt7_v_cg/cp_custom_FpRecSqrtEst_edges"]
+    coverpoint: ["Zvfh_vfrsqrt7_v_sew16_cg/cp_custom_FpRecSqrtEst_edges"]
 
   # This is a unary vector-vector instruction that returns an estimate of 1/x accurate to
   # 7 bits.
   - name: vfrec7_op
     coverpoint:
       [
-        "Vf16_vfrec7_v_cg/cp_custom_FpRecipEst_edges",
-        "Vf16_vfrec7_v_cg/cp_custom_FpRecipEst_flag_edges",
+        "Zvfh_vfrec7_v_sew16_cg/cp_custom_FpRecipEst_edges",
+        "Zvfh_vfrec7_v_sew16_cg/cp_custom_FpRecipEst_flag_edges",
       ]
+
   # For the non-exceptional cases, the seven high bits of significand (after the leading
   # one) are used to address the following table. The output of the table becomes the
   # seven high bits of the result significand (after the leading one); the remainder of
@@ -2000,7 +2055,8 @@ normative_rule_definitions:
   # result approximate the reciprocal of the argument, and subnormal outputs are
   # denormalized accordingly.
   - name: vfrec7_op_unex
-    coverpoint: ["Vf16_vfrec7_v_cg/cp_custom_FpRecipEst_edges"]
+    coverpoint: ["Zvfh_vfrec7_v_sew16_cg/cp_custom_FpRecipEst_edges"]
+
   # More precisely, the result is computed as follows. Let the normalized input exponent
   # be equal to the input exponent if the input is normal, or 0 minus the number of
   # leading zeros in the significand otherwise. The normalized output exponent equals (2*B
@@ -2010,9 +2066,10 @@ normative_rule_definitions:
   - name: vfrec7_op_precise
     coverpoint:
       [
-        "Vf16_vfrec7_v_cg/cp_custom_FpRecipEst_edges",
-        "Vf16_vfrec7_v_cg/cp_custom_FpRecipEst_flag_edges",
+        "Zvfh_vfrec7_v_sew16_cg/cp_custom_FpRecipEst_edges",
+        "Zvfh_vfrec7_v_sew16_cg/cp_custom_FpRecipEst_flag_edges",
       ]
+
   # If the input is subnormal, the normalized input significand is given by shifting the
   # input significand left by 1 minus the normalized input exponent, discarding the
   # leading 1 bit. Otherwise, the normalized input significand equals the input
@@ -2022,9 +2079,10 @@ normative_rule_definitions:
   - name: vfrec7_op_subnorm
     coverpoint:
       [
-        "Vf16_vfrec7_v_cg/cp_custom_FpRecipEst_edges",
-        "Vf16_vfrec7_v_cg/cp_custom_FpRecipEst_flag_edges",
+        "Zvfh_vfrec7_v_sew16_cg/cp_custom_FpRecipEst_edges",
+        "Zvfh_vfrec7_v_sew16_cg/cp_custom_FpRecipEst_flag_edges",
       ]
+
   # If the normalized output exponent is 0 or -1, the result is subnormal: the output
   # exponent is 0, and the output significand is given by concatenating a 1 bit to the
   # left of the normalized output significand, then shifting that quantity right by 1
@@ -2034,8 +2092,8 @@ normative_rule_definitions:
   - name: vfrec7_op_output
     coverpoint:
       [
-        "Vf16_vfrec7_v_cg/cp_custom_FpRecipEst_edges",
-        "Vf16_vfrec7_v_cg/cp_custom_FpRecipEst_flag_edges",
+        "Zvfh_vfrec7_v_sew16_cg/cp_custom_FpRecipEst_edges",
+        "Zvfh_vfrec7_v_sew16_cg/cp_custom_FpRecipEst_flag_edges",
       ]
 
   # The vector floating-point insn:vfmin[] and insn:vfmax[] instructions have the same
@@ -2043,25 +2101,25 @@ normative_rule_definitions:
   # ext:d[], and ext:q[] extensions: they perform the IEEE 754-2019 minimumNumber or
   # maximumNumber operation on active elements.
   - name: vfmin_vfmax_op
-    coverpoint: ["Vf16_vfmax_vv_cg/cp_vd"]
+    coverpoint: ["Zvfh_vfmax_vv_sew16_cg/cp_vd"]
 
   # Vector versions of the scalar sign-injection instructions. The result takes all bits
   # except the sign bit from the vector vs2 operands.
   - name: vfsgnj_vfsgnjn_vfsgnjx_op
-    coverpoint: ["Vf16_vfsgnj_vv_cg/cp_vd"]
+    coverpoint: ["Zvfh_vfsgnj_vv_sew16_cg/cp_vd"]
 
   # These vector FP compare instructions compare two source operands and write the
   # comparison result to a mask register.
   - name: vmfeq_vmfne_vmflt_vmfle_vmfgt_vmfge_op
-    coverpoint: ["Vf16_vmfeq_vv_cg/cp_vd"]
+    coverpoint: ["Zvfh_vmfeq_vv_sew16_cg/cp_vd"]
 
   # The destination mask vector is always held in a single vector register, with a layout
   # of elements as described in &lt;&lt;sec-mask-register-layout&gt;&gt;.
   - name: vmfeq_vmfne_vmflt_vmfle_vmfgt_vmfge_vd_single_vreg
-    # Representative coverpoints; also the vmfgt/vmfge .vf covergroups and the Vf16/Vf64 covergroups
+    # Representative coverpoints; also the vmfgt/vmfge .vf covergroups and the Zvfh/Zve64d covergroups
     coverpoint:
       [
-        "{Vf32_vmfeq_vv_cg, Vf32_vmflt_vv_cg, Vf32_vmfle_vv_cg, Vf32_vmfne_vv_cg}/cr_vl_lmul_sew32",
+        "{Zve32f_vmfeq_vv_sew32_cg, Zve32f_vmflt_vv_sew32_cg, Zve32f_vmfle_vv_sew32_cg, Zve32f_vmfne_vv_sew32_cg}/cr_vl_lmul_sew32",
       ]
 
   # The destination mask vector register may be the same as the source vector mask
@@ -2071,59 +2129,61 @@ normative_rule_definitions:
 
   # Compares write mask registers, and so always operate under a tail-agnostic policy.
   - name: vmfeq_vmfne_vmflt_vmfle_vmfgt_vmfge_tail_agnostic
-    coverpoint: ["Vf16_vmfeq_vv_cg/cr_vtype_agnostic"]
+    coverpoint: ["Zvfh_vmfeq_vv_sew16_cg/cr_vtype_agnostic"]
 
   # insn:vmfeq[] and insn:vmfne[] raise the invalid operation exception only on signaling
   # NaN inputs.
   - name: vmfeq_vmfne_snan_invalid
-    coverpoint: ["Vf16_vmfeq_vv_cg/cp_custom_vfp_NaN_input"]
+    coverpoint: ["Zvfh_vmfeq_vv_sew16_cg/cp_custom_vfp_NaN_input"]
 
   # insn:vmflt[], insn:vmfle[], insn:vmfgt[], and insn:vmfge[] raise the invalid operation
   # exception on both signaling and quiet NaN inputs.
   - name: vmflt_vmfle_vmfgt_vmfge_sqnan_invalid
-    coverpoint: ["Vf16_vmflt_vv_cg/cp_custom_vfp_flags_nv"]
+    coverpoint: ["Zvfh_vmflt_vv_sew16_cg/cp_csr_fflags_v"]
 
   # vmfne writes 1 to the destination element when either operand is NaN,
   - name: vmfne_vdval1_nan
-    coverpoint: ["Vf16_vmfeq_vv_cg/cp_custom_vfp_NaN_input"]
+    coverpoint: ["Zvfh_vmfeq_vv_sew16_cg/cp_custom_vfp_NaN_input"]
 
   # whereas the other compares write 0 when either operand is NaN.
   - name: vmfeq_vmflt_vmfle_vmfgt_vmfge_vdval0_nan
-    coverpoint: ["Vf16_vmfeq_vv_cg/cp_custom_vfp_NaN_input"]
+    coverpoint: ["Zvfh_vmfeq_vv_sew16_cg/cp_custom_vfp_NaN_input"]
 
   # This is a unary vector-vector instruction that operates in the same way as the scalar
   # classify instruction.
   - name: vfclass_op
-    coverpoint: ["Vf16_vfclass_v_cg/cp_custom_vfclass_onehot"]
+    coverpoint: ["Zvfh_vfclass_v_sew16_cg/cp_custom_vfclass_onehot"]
+
   # The 10-bit mask produced by this instruction is placed in the least-significant bits
   # of the result elements. The upper (SEW-10) bits of the result are filled with zeros.
   - name: vfclass_op_result
-    coverpoint: ["Vf16_vfclass_v_cg/cp_custom_vfclass_onehot"]
+    coverpoint: ["Zvfh_vfclass_v_sew16_cg/cp_custom_vfclass_onehot"]
 
   # The instruction is only defined for SEW=16b and above, so the result will always
   # fit in the destination elements.
   - name: vfclass_sewge16
-    coverpoint: ["Vf16_vfclass_v_cg/cp_vd"]
+    coverpoint: ["Zvfh_vfclass_v_sew16_cg/cp_vd"]
 
   # A vector-scalar floating-point merge instruction is provided,
   - name: vfmerge_op
-    coverpoint: ["Vf16_vfmerge_vfm_cg/cp_masking_edges"]
+    coverpoint: ["Zvfh_vfmerge_vfm_sew16_cg/cp_masking_edges"]
+
   # At elements where the mask value is zero, the first vector operand is copied to the
   # destination element, otherwise a scalar floating-point register value is copied to the
   # destination element.
   - name: vfmerge_op_mask
-    coverpoint: ["Vf16_vfmerge_vfm_cg/cp_masking_edges"]
+    coverpoint: ["Zvfh_vfmerge_vfm_sew16_cg/cp_masking_edges"]
 
   # operates on all body elements from vstart up to the current vector length in vl
   # regardless of mask value.
   - name: vfmerge_all_elem
-    coverpoint: ["Vf16_vfmerge_vfm_cg/cp_masking_edges"]
+    coverpoint: ["Zvfh_vfmerge_vfm_sew16_cg/cp_masking_edges"]
 
   # The vector floating-point move instruction splats a floating-point scalar
   # operand to a vector register group. The instruction copies a scalar f register
   # value to all active elements of a vector register group.
   - name: vfmv_op
-    coverpoint: ["Vf16_vfmv_v_f_cg/cp_vd"]
+    coverpoint: ["Zvfh_vfmv_v_f_sew16_cg/cp_vd"]
 
   # The instruction must have the vs2 field set to v0, with all other values for vs2
   # reserved.
@@ -2134,30 +2194,33 @@ normative_rule_definitions:
   # Conversion operations are provided to convert to and from floating-point values and
   # unsigned and signed integers, where both source and destination are SEW wide.
   - name: vfcvt_op
-    coverpoint: ["Vf16_vfcvt_x_f_v_cg/cp_vd"]
+    coverpoint: ["Zvfh_vfcvt_x_f_v_sew16_cg/cp_vd"]
+
   # The conversions follow the same rules on exceptional conditions as the scalar
   # conversion instructions.
   - name: vfcvt_op_exceptions
-    coverpoint: ["Vf16_vfcvt_x_f_v_cg/cp_custom_vfp_flags_nv_nx"]
+    coverpoint: ["Zvfh_vfcvt_x_f_v_sew16_cg/cp_csr_fflags_vn"]
+
   # The conversions use the dynamic rounding mode in csr:frm[], except for the rtz
   # variants, which round towards zero.
   - name: vfcvt_op_frm
-    coverpoint: ["Vf16_vfcvt_x_f_v_cg/cp_csr_frm_v"]
+    coverpoint: ["Zvfh_vfcvt_x_f_v_sew16_cg/cp_csr_frm_v"]
 
   # A set of conversion instructions is provided to convert between narrower integer
   # and floating-point datatypes to a type of twice the width.
   - name: vfwcvt_op
-    coverpoint: ["Vf16_vfwcvt_x_f_v_cg/cp_vd_emul2"]
+    coverpoint: ["Zvfh_vfwcvt_x_f_v_sew16_cg/cp_vd_emul2"]
 
   # These instructions have the same constraints on vector register overlap as other
   # widening instructions (see &lt;&lt;sec-widening&gt;&gt;).
   - name: vfwcvt_vreg_constr
-    coverpoint: ["Vf16_vfwadd_vv_cg/cp_custom_allVdOverlapTopVs2_vd_vs2_lmul1"]
+    coverpoint:
+      ["Zvfh_vfwadd_vv_sew16_cg/cp_custom_allVdOverlapTopVs2_vd_vs2_lmul1"]
 
   # A set of conversion instructions is provided to convert wider integer and
   # floating-point datatypes to a type of half the width.
   - name: vfncvt_op
-    coverpoint: ["Vf16_vfncvt_x_f_w_cg/cp_vd"]
+    coverpoint: ["Zve32f_vfncvt_x_f_w_sew16_cg/cp_vd"]
 
   # These instructions have the same constraints on vector register overlap as other
   # narrowing instructions (see &lt;&lt;sec-narrowing&gt;&gt;).
@@ -2171,32 +2234,34 @@ normative_rule_definitions:
   - name: vreduction_scalar_def
     coverpoint:
       [
-        "Vx16_vredsum_vs_cg/cp_custom_voffgroup_vs1_lmul2",
-        "Vx16_vredsum_vs_cg/cp_custom_element0Masked",
+        "Zve32x_vredsum_vs_sew16_cg/cp_custom_voffgroup_vs1_lmul2",
+        "Zve32x_vredsum_vs_sew16_cg/cp_custom_element0Masked",
       ]
+
   # The scalar input and output operands are held in element 0 of a group with EMUL =
   # ceil(EEW/VLEN), regardless of LMUL setting.
   - name: vreduction_scalar_disregard_lmul
-    coverpoint: ["Vx16_vredsum_vs_cg/cp_custom_voffgroup_vs1_lmul2"]
+    coverpoint: ["Zve32x_vredsum_vs_sew16_cg/cp_custom_voffgroup_vs1_lmul2"]
+
   # Inactive elements from the source vector register group are excluded from the
   # reduction, but the scalar operand is always included regardless of the mask values.
   - name: vreduction_scalar_disregard_maskval
-    coverpoint: ["Vx16_vredsum_vs_cg/cp_custom_element0Masked"]
+    coverpoint: ["Zve32x_vredsum_vs_sew16_cg/cp_custom_element0Masked"]
 
   # The destination vector register can overlap the source operands, including the
   # mask register.
   - name: vreduction_vd_overlap_vs
-    coverpoint: ["Vx16_vredsum_vs_cg/cmp_vd_vs2"]
+    coverpoint: ["Zve32x_vredsum_vs_sew16_cg/cmp_vd_vs2"]
 
   # The other elements in the destination vector register ( 0 &lt; index &lt;
   # VLEN/SEW) are considered the tail and are managed with the current tail
   # agnostic/undisturbed policy.
   - name: vreduction_tail_policy
-    coverpoint: ["Vx16_vredsum_vs_cg/cr_vtype_agnostic"]
+    coverpoint: ["Zve32x_vredsum_vs_sew16_cg/cr_vtype_agnostic"]
 
   # If vl=0, no operation is performed and the destination register is not updated.
   - name: vreduction_vl_0
-    coverpoint: ["Vx16_vredsum_vs_cg/cp_vl_0"]
+    coverpoint: ["Zve32x_vredsum_vs_sew16_cg/cp_vl_0"]
 
   # Traps on vector reduction instructions are always reported with a vstart of 0.
   - name: vreduction_trap
@@ -2208,10 +2273,10 @@ normative_rule_definitions:
   - name: vreduction_vstart_n0_ill
     coverpoint:
       [
-        "ExceptionsVx_vredsum_vs_cg/cp_vstart",
-        "ExceptionsVx_vwredsum_vs_cg/cp_vstart",
-        "ExceptionsVf32_vfredosum_vs_cg/cp_vstart",
-        "ExceptionsVf32_vfwredosum_vs_cg/cp_vstart",
+        "ExceptionsZve32x_vredsum_vs_sew8_cg/cp_vstart",
+        "ExceptionsZve32x_vwredsum_vs_sew8_cg/cp_vstart",
+        "ExceptionsZvfh_vfredosum_vs_sew16_cg/cp_vstart",
+        "ExceptionsZvfh_vfwredosum_vs_sew16_cg/cp_vstart",
       ]
 
   # All operands and results of single-width reduction instructions have the same SEW
@@ -2219,76 +2284,76 @@ normative_rule_definitions:
   - name: vredsum_vredmaxu_vredmax_vredminu_vredmin_vredand_vredor_vredxor_op
     coverpoint:
       [
-        "Vx8_vredsum_vs_cg/cp_vd",
-        "Vx16_vredsum_vs_cg/cp_vd",
-        "Vx32_vredsum_vs_cg/cp_vd",
-        "Vx64_vredsum_vs_cg/cp_vd",
-        "Vx8_vredmaxu_vs_cg/cp_vd",
-        "Vx16_vredmaxu_vs_cg/cp_vd",
-        "Vx32_vredmaxu_vs_cg/cp_vd",
-        "Vx64_vredmaxu_vs_cg/cp_vd",
-        "Vx8_vredmax_vs_cg/cp_vd",
-        "Vx16_vredmax_vs_cg/cp_vd",
-        "Vx32_vredmax_vs_cg/cp_vd",
-        "Vx64_vredmax_vs_cg/cp_vd",
-        "Vx8_vredminu_vs_cg/cp_vd",
-        "Vx16_vredminu_vs_cg/cp_vd",
-        "Vx32_vredminu_vs_cg/cp_vd",
-        "Vx64_vredminu_vs_cg/cp_vd",
-        "Vx8_vredmin_vs_cg/cp_vd",
-        "Vx16_vredmin_vs_cg/cp_vd",
-        "Vx32_vredmin_vs_cg/cp_vd",
-        "Vx64_vredmin_vs_cg/cp_vd",
-        "Vx8_vredand_vs_cg/cp_vd",
-        "Vx16_vredand_vs_cg/cp_vd",
-        "Vx32_vredand_vs_cg/cp_vd",
-        "Vx64_vredand_vs_cg/cp_vd",
-        "Vx8_vredor_vs_cg/cp_vd",
-        "Vx16_vredor_vs_cg/cp_vd",
-        "Vx32_vredor_vs_cg/cp_vd",
-        "Vx64_vredor_vs_cg/cp_vd",
-        "Vx8_vredxor_vs_cg/cp_vd",
-        "Vx16_vredxor_vs_cg/cp_vd",
-        "Vx32_vredxor_vs_cg/cp_vd",
-        "Vx64_vredxor_vs_cg/cp_vd",
+        "Zve32x_vredsum_vs_sew8_cg/cp_vd",
+        "Zve32x_vredsum_vs_sew16_cg/cp_vd",
+        "Zve32x_vredsum_vs_sew32_cg/cp_vd",
+        "Zve64x_vredsum_vs_sew64_cg/cp_vd",
+        "Zve32x_vredmaxu_vs_sew8_cg/cp_vd",
+        "Zve32x_vredmaxu_vs_sew16_cg/cp_vd",
+        "Zve32x_vredmaxu_vs_sew32_cg/cp_vd",
+        "Zve64x_vredmaxu_vs_sew64_cg/cp_vd",
+        "Zve32x_vredmax_vs_sew8_cg/cp_vd",
+        "Zve32x_vredmax_vs_sew16_cg/cp_vd",
+        "Zve32x_vredmax_vs_sew32_cg/cp_vd",
+        "Zve64x_vredmax_vs_sew64_cg/cp_vd",
+        "Zve32x_vredminu_vs_sew8_cg/cp_vd",
+        "Zve32x_vredminu_vs_sew16_cg/cp_vd",
+        "Zve32x_vredminu_vs_sew32_cg/cp_vd",
+        "Zve64x_vredminu_vs_sew64_cg/cp_vd",
+        "Zve32x_vredmin_vs_sew8_cg/cp_vd",
+        "Zve32x_vredmin_vs_sew16_cg/cp_vd",
+        "Zve32x_vredmin_vs_sew32_cg/cp_vd",
+        "Zve64x_vredmin_vs_sew64_cg/cp_vd",
+        "Zve32x_vredand_vs_sew8_cg/cp_vd",
+        "Zve32x_vredand_vs_sew16_cg/cp_vd",
+        "Zve32x_vredand_vs_sew32_cg/cp_vd",
+        "Zve64x_vredand_vs_sew64_cg/cp_vd",
+        "Zve32x_vredor_vs_sew8_cg/cp_vd",
+        "Zve32x_vredor_vs_sew16_cg/cp_vd",
+        "Zve32x_vredor_vs_sew32_cg/cp_vd",
+        "Zve64x_vredor_vs_sew64_cg/cp_vd",
+        "Zve32x_vredxor_vs_sew8_cg/cp_vd",
+        "Zve32x_vredxor_vs_sew16_cg/cp_vd",
+        "Zve32x_vredxor_vs_sew32_cg/cp_vd",
+        "Zve64x_vredxor_vs_sew64_cg/cp_vd",
       ]
 
   # Overflows wrap around on arithmetic sums.
   - name: vredsum_vredmaxu_vredmax_vredminu_vredmin_vredand_vredor_vredxor_overflow
     coverpoint:
       [
-        "Vx8_vredsum_vs_cg/cr_vs2_vs1_edges",
-        "Vx16_vredsum_vs_cg/cr_vs2_vs1_edges",
-        "Vx32_vredsum_vs_cg/cr_vs2_vs1_edges",
-        "Vx64_vredsum_vs_cg/cr_vs2_vs1_edges",
-        "Vx8_vredmaxu_vs_cg/cr_vs2_vs1_edges",
-        "Vx16_vredmaxu_vs_cg/cr_vs2_vs1_edges",
-        "Vx32_vredmaxu_vs_cg/cr_vs2_vs1_edges",
-        "Vx64_vredmaxu_vs_cg/cr_vs2_vs1_edges",
-        "Vx8_vredmax_vs_cg/cr_vs2_vs1_edges",
-        "Vx16_vredmax_vs_cg/cr_vs2_vs1_edges",
-        "Vx32_vredmax_vs_cg/cr_vs2_vs1_edges",
-        "Vx64_vredmax_vs_cg/cr_vs2_vs1_edges",
-        "Vx8_vredminu_vs_cg/cr_vs2_vs1_edges",
-        "Vx16_vredminu_vs_cg/cr_vs2_vs1_edges",
-        "Vx32_vredminu_vs_cg/cr_vs2_vs1_edges",
-        "Vx64_vredminu_vs_cg/cr_vs2_vs1_edges",
-        "Vx8_vredmin_vs_cg/cr_vs2_vs1_edges",
-        "Vx16_vredmin_vs_cg/cr_vs2_vs1_edges",
-        "Vx32_vredmin_vs_cg/cr_vs2_vs1_edges",
-        "Vx64_vredmin_vs_cg/cr_vs2_vs1_edges",
-        "Vx8_vredand_vs_cg/cr_vs2_vs1_edges",
-        "Vx16_vredand_vs_cg/cr_vs2_vs1_edges",
-        "Vx32_vredand_vs_cg/cr_vs2_vs1_edges",
-        "Vx64_vredand_vs_cg/cr_vs2_vs1_edges",
-        "Vx8_vredor_vs_cg/cr_vs2_vs1_edges",
-        "Vx16_vredor_vs_cg/cr_vs2_vs1_edges",
-        "Vx32_vredor_vs_cg/cr_vs2_vs1_edges",
-        "Vx64_vredor_vs_cg/cr_vs2_vs1_edges",
-        "Vx8_vredxor_vs_cg/cr_vs2_vs1_edges",
-        "Vx16_vredxor_vs_cg/cr_vs2_vs1_edges",
-        "Vx32_vredxor_vs_cg/cr_vs2_vs1_edges",
-        "Vx64_vredxor_vs_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredsum_vs_sew8_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredsum_vs_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredsum_vs_sew32_cg/cr_vs2_vs1_edges",
+        "Zve64x_vredsum_vs_sew64_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredmaxu_vs_sew8_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredmaxu_vs_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredmaxu_vs_sew32_cg/cr_vs2_vs1_edges",
+        "Zve64x_vredmaxu_vs_sew64_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredmax_vs_sew8_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredmax_vs_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredmax_vs_sew32_cg/cr_vs2_vs1_edges",
+        "Zve64x_vredmax_vs_sew64_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredminu_vs_sew8_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredminu_vs_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredminu_vs_sew32_cg/cr_vs2_vs1_edges",
+        "Zve64x_vredminu_vs_sew64_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredmin_vs_sew8_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredmin_vs_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredmin_vs_sew32_cg/cr_vs2_vs1_edges",
+        "Zve64x_vredmin_vs_sew64_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredand_vs_sew8_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredand_vs_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredand_vs_sew32_cg/cr_vs2_vs1_edges",
+        "Zve64x_vredand_vs_sew64_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredor_vs_sew8_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredor_vs_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredor_vs_sew32_cg/cr_vs2_vs1_edges",
+        "Zve64x_vredor_vs_sew64_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredxor_vs_sew8_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredxor_vs_sew16_cg/cr_vs2_vs1_edges",
+        "Zve32x_vredxor_vs_sew32_cg/cr_vs2_vs1_edges",
+        "Zve64x_vredxor_vs_sew64_cg/cr_vs2_vs1_edges",
       ]
 
   # The unsigned insn:vwredsumu.vs[] instruction zero-extends the SEW-wide vector elements
@@ -2297,20 +2362,21 @@ normative_rule_definitions:
   - name: vwredsumu_op
     coverpoint:
       [
-        "Vx8_vwredsumu_vs_cg/cr_vs2_vs1_edges_wred",
-        "Vx16_vwredsumu_vs_cg/cr_vs2_vs1_edges_wred",
-        "Vx32_vwredsumu_vs_cg/cr_vs2_vs1_edges_wred",
+        "Zve32x_vwredsumu_vs_sew8_cg/cr_vs2_vs1_edges_wred",
+        "Zve32x_vwredsumu_vs_sew16_cg/cr_vs2_vs1_edges_wred",
+        "Zve64x_vwredsumu_vs_sew32_cg/cr_vs2_vs1_edges_wred",
       ]
+
   # For both insn:vwredsumu.vs[] and insn:vwredsum.vs[], overflows wrap around.
   - name: vwredsumu_vwredsum_op_overflow
     coverpoint:
       [
-        "Vx8_vwredsumu_vs_cg/cr_vs2_vs1_edges_wred",
-        "Vx16_vwredsumu_vs_cg/cr_vs2_vs1_edges_wred",
-        "Vx32_vwredsumu_vs_cg/cr_vs2_vs1_edges_wred",
-        "Vx8_vwredsum_vs_cg/cr_vs2_vs1_edges_wred",
-        "Vx16_vwredsum_vs_cg/cr_vs2_vs1_edges_wred",
-        "Vx32_vwredsum_vs_cg/cr_vs2_vs1_edges_wred",
+        "Zve32x_vwredsumu_vs_sew8_cg/cr_vs2_vs1_edges_wred",
+        "Zve32x_vwredsumu_vs_sew16_cg/cr_vs2_vs1_edges_wred",
+        "Zve64x_vwredsumu_vs_sew32_cg/cr_vs2_vs1_edges_wred",
+        "Zve32x_vwredsum_vs_sew8_cg/cr_vs2_vs1_edges_wred",
+        "Zve32x_vwredsum_vs_sew16_cg/cr_vs2_vs1_edges_wred",
+        "Zve64x_vwredsum_vs_sew32_cg/cr_vs2_vs1_edges_wred",
       ]
 
   # The insn:vwredsum.vs[] instruction sign-extends the SEW-wide vector elements before
@@ -2318,23 +2384,25 @@ normative_rule_definitions:
   - name: vwredsum_op
     coverpoint:
       [
-        "Vx8_vwredsum_vs_cg/cr_vs2_vs1_edges_wred",
-        "Vx16_vwredsum_vs_cg/cr_vs2_vs1_edges_wred",
-        "Vx32_vwredsum_vs_cg/cr_vs2_vs1_edges_wred",
+        "Zve32x_vwredsum_vs_sew8_cg/cr_vs2_vs1_edges_wred",
+        "Zve32x_vwredsum_vs_sew16_cg/cr_vs2_vs1_edges_wred",
+        "Zve64x_vwredsum_vs_sew32_cg/cr_vs2_vs1_edges_wred",
       ]
 
   # The insn:vfredosum[] instruction must sum the floating-point values in element order,
   # starting with the scalar in vs1[0]
   - name: vfredosum_op
-    coverpoint: ["Vf16_vfredosum_vs_cg/cp_custom_vfredosum_ordered_sum"]
+    coverpoint: ["Zvfh_vfredosum_vs_sew16_cg/cp_custom_vfredosum_ordered_sum"]
+
   # where each addition operates identically to the scalar floating-point instructions in
   # terms of raising exception flags and generating or propagating special values.
   - name: vfredosum_op_exceptions
-    coverpoint: ["Vf16_vfredosum_vs_cg/cp_custom_vfp_flags_nv_nx"]
+    coverpoint: ["Zvfh_vfredosum_vs_sew16_cg/cp_csr_fflags_von"]
+
   # When the operation is masked (vm=0), the masked-off elements do not affect the result
   # or the exception flags.
   - name: vfredosum_maskoff
-    coverpoint: ["Vf16_vfredosum_vs_cg/cp_masking_edges"]
+    coverpoint: ["Zvfh_vfredosum_vs_sew16_cg/cp_masking_edges"]
 
   # The implementation must produce a result equivalent to a reduction tree composed
   # of binary operator nodes, with the inputs being elements from the source vector
@@ -2353,7 +2421,7 @@ normative_rule_definitions:
   # using the dynamic rounding mode) to the standard floating-point format indicated
   # by SEW.
   - name: vfredusum_op
-    coverpoint: ["Vf16_vfredusum_vs_cg/cp_vd"]
+    coverpoint: ["Zvfh_vfredusum_vs_sew16_cg/cp_vd"]
 
   # The additive identity is +0.0 when rounding down (towards -{inf}) or -0.0 for
   # all other rounding modes.
@@ -2375,40 +2443,47 @@ normative_rule_definitions:
   # vs1[0] and active elements in vs2 using the IEEE 754-2019 minimumNumber and
   # maximumNumber operations, respectively.
   - name: vfredmin_vfredmax_op
-    coverpoint: ["Vf16_vfredmin_vs_cg/cp_vd"]
+    coverpoint: ["Zvfh_vfredmin_vs_sew16_cg/cp_vd"]
 
   # Widening forms of the sum reductions are provided that read and write a double-width
   # reduction result.
   - name: vfwredosum_vfwredusum_op
     coverpoint:
-      ["Vf16_vfwredosum_vs_cg/cp_vd_emul2", "Vf16_vfwredusum_vs_cg/cp_vd_emul2"]
+      [
+        "Zvfh_vfwredosum_vs_sew16_cg/cp_vd_emul2",
+        "Zvfh_vfwredusum_vs_sew16_cg/cp_vd_emul2",
+      ]
+
   # The reduction of the SEW-width elements is performed as in the single-width reduction
   # case, with the elements in vs2 promoted to 2*SEW bits before adding to the 2*SEW-bit
   # accumulator.
   - name: vfwredosum_vfwredusum_op_reduction
     coverpoint:
-      ["Vf16_vfwredosum_vs_cg/cp_vd_emul2", "Vf16_vfwredusum_vs_cg/cp_vd_emul2"]
+      [
+        "Zvfh_vfwredosum_vs_sew16_cg/cp_vd_emul2",
+        "Zvfh_vfwredusum_vs_sew16_cg/cp_vd_emul2",
+      ]
 
   # Vector mask-register logical operations operate on mask registers. Each element
   # in a mask register is a single bit,
   - name: vmask_maskreg_def
-    coverpoint: ["Vx16_vmand_mm_cg/cp_vd"]
+    coverpoint: ["Zve32x_vmand_mm_sew16_cg/cp_vd"]
 
   # The destination vector register may be the same as either source vector
   # register.
   - name: vmask_vd_overlap_vs
-    coverpoint: ["Vx16_vmand_mm_cg/cmp_vd_vs1"]
+    coverpoint: ["Zve32x_vmand_mm_sew16_cg/cmp_vd_vs1"]
 
   # As with other vector instructions, the elements with indices less than vstart
   # are unchanged, and vstart is reset to zero after execution.
   - name: vmask_vstart
-    coverpoint: ["ExceptionsVx_vmand_mm_cg/cp_vstart"]
+    coverpoint: ["ExceptionsZve32x_vmand_mm_sew8_cg/cp_vstart"]
 
   # Vector mask logical instructions are always unmasked,
   - name: vmasklogical_unmasked
     coverpoint:
       [
-        "Vx16_vmand_mm_cg/cr_vtype_agnostic_nomask",
+        "Zve32x_vmand_mm_sew16_cg/cr_vtype_agnostic_nomask",
         "SsstrictZve32x_vmand_mm_cg/cp_ssstrictv_mask_logical_vm0_reserved",
       ]
 
@@ -2425,7 +2500,7 @@ normative_rule_definitions:
   # Mask elements past vl, the tail elements, are always updated with a
   # tail-agnostic policy.
   - name: vmasklogical_tail_agnostic
-    coverpoint: ["Vx16_vmand_mm_cg/cr_vtype_agnostic_nomask"]
+    coverpoint: ["Zve32x_vmand_mm_sew16_cg/cr_vtype_agnostic_nomask"]
 
   # vmand.mm vd, vs2, vs1 # vd.mask[i] = vs2.mask[i] &amp;&amp; vs1.mask[i] vmnand.mm vd,
   # vs2, vs1 # vd.mask[i] = !(vs2.mask[i] &amp;&amp; vs1.mask[i]) vmandn.mm vd, vs2, vs1 #
@@ -2437,35 +2512,36 @@ normative_rule_definitions:
   - name: vmand_vmnand_vmandn_vmxor_vmor_vmnor_vmorn_vmxnor_op
     coverpoint:
       [
-        "Vx16_vmand_mm_cg/cr_vs2_vs1_edges_mm",
-        "Vx16_vmnand_mm_cg/cr_vs2_vs1_edges_mm",
-        "Vx16_vmandn_mm_cg/cr_vs2_vs1_edges_mm",
-        "Vx16_vmxor_mm_cg/cr_vs2_vs1_edges_mm",
-        "Vx16_vmor_mm_cg/cr_vs2_vs1_edges_mm",
-        "Vx16_vmnor_mm_cg/cr_vs2_vs1_edges_mm",
-        "Vx16_vmorn_mm_cg/cr_vs2_vs1_edges_mm",
-        "Vx16_vmxnor_mm_cg/cr_vs2_vs1_edges_mm",
+        "Zve32x_vmand_mm_sew16_cg/cr_vs2_vs1_edges_mm",
+        "Zve32x_vmnand_mm_sew16_cg/cr_vs2_vs1_edges_mm",
+        "Zve32x_vmandn_mm_sew16_cg/cr_vs2_vs1_edges_mm",
+        "Zve32x_vmxor_mm_sew16_cg/cr_vs2_vs1_edges_mm",
+        "Zve32x_vmor_mm_sew16_cg/cr_vs2_vs1_edges_mm",
+        "Zve32x_vmnor_mm_sew16_cg/cr_vs2_vs1_edges_mm",
+        "Zve32x_vmorn_mm_sew16_cg/cr_vs2_vs1_edges_mm",
+        "Zve32x_vmxnor_mm_sew16_cg/cr_vs2_vs1_edges_mm",
       ]
 
   # The source operand is a single vector register holding mask register values as
   # described in &lt;&lt;sec-mask-register-layout&gt;&gt;.
   - name: vcpop_vs_single_vreg
-    coverpoint: ["Vx16_vcpop_m_cg/cp_vs2_edges_eew1"]
+    coverpoint: ["Zve32x_vcpop_m_sew16_cg/cp_vs2_edges_eew1"]
 
   # The insn:vcpop.m[] instruction counts the number of mask elements of the active
   # elements of the vector source mask register that have the value 1 and writes the
   # result to a scalar x register.
   - name: vcpop_op
-    coverpoint: ["Vx16_vcpop_m_cg/cp_rd"]
+    coverpoint: ["Zve32x_vcpop_m_sew16_cg/cp_rd"]
+
   # The operation can be performed under a mask, in which case only the masked elements
   # are counted.
   - name: vcpop_op_mask
-    coverpoint: ["Vx16_vcpop_m_cg/cp_masking_edges"]
+    coverpoint: ["Zve32x_vcpop_m_sew16_cg/cp_masking_edges"]
 
   # The vcpop.m instruction writes x[rd] even if vl=0 (with the value 0, since no
   # mask elements are active).
   - name: vcpop_vl0
-    coverpoint: ["Vx16_vcpop_m_cg/cp_vl_0"]
+    coverpoint: ["Zve32x_vcpop_m_sew16_cg/cp_vl_0"]
 
   # Traps on vcpop.m are always reported with a vstart of 0.
   - name: vcpop_trap
@@ -2476,20 +2552,20 @@ normative_rule_definitions:
   - name: vcpop_vstart_n0_ill
     coverpoint:
       [
-        "ExceptionsVx_vcpop_m_cg/cp_vstart_gt_vl",
-        "ExceptionsVx_vcpop_m_cg/cp_vstart",
+        "ExceptionsZve32x_vcpop_m_sew8_cg/cp_vstart_gt_vl",
+        "ExceptionsZve32x_vcpop_m_sew8_cg/cp_vstart",
       ]
 
   # The vfirst instruction finds the lowest-numbered active element of the source
   # mask vector that has the value 1 and writes that element's index to a GPR. If no
   # active element has the value 1, -1 is written to the GPR.
   - name: vfirst_op
-    coverpoint: ["Vx16_vfirst_m_cg/cp_rd"]
+    coverpoint: ["Zve32x_vfirst_m_sew16_cg/cp_rd"]
 
   # The vfirst.m instruction writes x[rd] even if vl=0 (with the value -1, since no
   # mask elements are active).
   - name: vfirst_vl0
-    coverpoint: ["Vx16_vfirst_m_cg/cp_vl_0"]
+    coverpoint: ["Zve32x_vfirst_m_sew16_cg/cp_vl_0"]
 
   # Traps on vfirst are always reported with a vstart of 0.
   - name: vfirst_trap
@@ -2500,8 +2576,8 @@ normative_rule_definitions:
   - name: vfirst_vstart_n0_ill
     coverpoint:
       [
-        "ExceptionsVx_vfirst_m_cg/cp_vstart_gt_vl",
-        "ExceptionsVx_vfirst_m_cg/cp_vstart",
+        "ExceptionsZve32x_vfirst_m_sew8_cg/cp_vstart_gt_vl",
+        "ExceptionsZve32x_vfirst_m_sew8_cg/cp_vstart",
       ]
 
   # The vmsbf.m instruction takes a mask register as input and writes results to a
@@ -2510,12 +2586,12 @@ normative_rule_definitions:
   # following active elements. If there is no set bit in the active elements of the
   # source vector, then all active elements in the destination are written with a 1.
   - name: vmsbf_op
-    coverpoint: ["Vx16_vmsbf_m_cg/cp_vd"]
+    coverpoint: ["Zve32x_vmsbf_m_sew16_cg/cp_vd"]
 
   # The tail elements in the destination mask register are updated under a
   # tail-agnostic policy.
   - name: vmsbf_tail_agnostic
-    coverpoint: ["Vx16_vmsbf_m_cg/cr_vtype_agnostic"]
+    coverpoint: ["Zve32x_vmsbf_m_sew16_cg/cr_vtype_agnostic"]
 
   # Traps on vmsbf.m are always reported with a vstart of 0.
   - name: vmsbf_trap
@@ -2526,8 +2602,8 @@ normative_rule_definitions:
   - name: vmsbf_vstart_n0_ill
     coverpoint:
       [
-        "ExceptionsVx_vmsbf_m_cg/cp_vstart_gt_vl",
-        "ExceptionsVx_vmsbf_m_cg/cp_vstart",
+        "ExceptionsZve32x_vmsbf_m_sew8_cg/cp_vstart_gt_vl",
+        "ExceptionsZve32x_vmsbf_m_sew8_cg/cp_vstart",
       ]
 
   # The destination register cannot overlap the source register and, if masked,
@@ -2541,12 +2617,12 @@ normative_rule_definitions:
   # The vector mask set-including-first instruction is similar to set-before-first,
   # except it also includes the element with a set bit.
   - name: vmsif_op
-    coverpoint: ["Vx16_vmsif_m_cg/cp_vd"]
+    coverpoint: ["Zve32x_vmsif_m_sew16_cg/cp_vd"]
 
   # The tail elements in the destination mask register are updated under a
   # tail-agnostic policy.
   - name: vmsif_tail_agnostic
-    coverpoint: ["Vx16_vmsif_m_cg/cr_vtype_agnostic"]
+    coverpoint: ["Zve32x_vmsif_m_sew16_cg/cr_vtype_agnostic"]
 
   # Traps on vmsif.m are always reported with a vstart of 0.
   - name: vmsif_trap
@@ -2557,8 +2633,8 @@ normative_rule_definitions:
   - name: vmsif_vstart_n0_ill
     coverpoint:
       [
-        "ExceptionsVx_vmsif_m_cg/cp_vstart_gt_vl",
-        "ExceptionsVx_vmsif_m_cg/cp_vstart",
+        "ExceptionsZve32x_vmsif_m_sew8_cg/cp_vstart_gt_vl",
+        "ExceptionsZve32x_vmsif_m_sew8_cg/cp_vstart",
       ]
 
   # The destination register cannot overlap the source register and, if masked,
@@ -2572,12 +2648,12 @@ normative_rule_definitions:
   # The vector mask set-only-first instruction is similar to set-before-first,
   # except it only sets the first element with a bit set, if any.
   - name: vmsof_op
-    coverpoint: ["Vx16_vmsof_m_cg/cp_vd"]
+    coverpoint: ["Zve32x_vmsof_m_sew16_cg/cp_vd"]
 
   # The tail elements in the destination mask register are updated under a
   # tail-agnostic policy.
   - name: vmsof_tail_agnostic
-    coverpoint: ["Vx16_vmsof_m_cg/cr_vtype_agnostic"]
+    coverpoint: ["Zve32x_vmsof_m_sew16_cg/cr_vtype_agnostic"]
 
   # Traps on vmsof.m are always reported with a vstart of 0.
   - name: vmsof_trap
@@ -2588,8 +2664,8 @@ normative_rule_definitions:
   - name: vmsof_vstart_n0_ill
     coverpoint:
       [
-        "ExceptionsVx_vmsof_m_cg/cp_vstart_gt_vl",
-        "ExceptionsVx_vmsof_m_cg/cp_vstart",
+        "ExceptionsZve32x_vmsof_m_sew8_cg/cp_vstart_gt_vl",
+        "ExceptionsZve32x_vmsof_m_sew8_cg/cp_vstart",
       ]
 
   # The destination register cannot overlap the source register and, if masked,
@@ -2605,24 +2681,27 @@ normative_rule_definitions:
   # in the mask register whose index is less than the element, e.g., a parallel prefix sum
   # of the mask values.
   - name: viota_op
-    coverpoint: ["Vx16_viota_m_cg/cp_vd"]
+    coverpoint: ["Zve32x_viota_m_sew16_cg/cp_vd"]
+
   # This instruction can be masked, in which case only the enabled elements contribute to
   # the sum.
   - name: viota_op_masked
-    coverpoint: ["Vx16_viota_m_cg/cp_masking_edges"]
+    coverpoint: ["Zve32x_viota_m_sew16_cg/cp_masking_edges"]
+
   # The result value is zero-extended to fill the destination element if SEW is wider than
   # the result.
   - name: viota_op_zext
     coverpoint:
       [
-        "Vx16_viota_m_cg/cr_vl_lmul_sew16",
-        "Vx32_viota_m_cg/cr_vl_lmul_sew32",
-        "Vx64_viota_m_cg/cr_vl_lmul_sew64",
+        "Zve32x_viota_m_sew16_cg/cr_vl_lmul_sew16",
+        "Zve32x_viota_m_sew32_cg/cr_vl_lmul_sew32",
+        "Zve64x_viota_m_sew64_cg/cr_vl_lmul_sew64",
       ]
+
   # If the result value would overflow the destination SEW, the least-significant SEW bits
   # are retained.
   - name: viota_op_overflow
-    coverpoint: ["Vx8_viota_m_cg/cr_vl_lmul_sew8"]
+    coverpoint: ["Zve32x_viota_m_sew8_cg/cr_vl_lmul_sew8"]
 
   # Traps on viota.m are always reported with a vstart of 0,
   - name: viota_trap
@@ -2632,8 +2711,8 @@ normative_rule_definitions:
   - name: viota_vstart_n0_ill
     coverpoint:
       [
-        "ExceptionsVx_viota_m_cg/cp_vstart_gt_vl",
-        "ExceptionsVx_viota_m_cg/cp_vstart",
+        "ExceptionsZve32x_viota_m_sew8_cg/cp_vstart_gt_vl",
+        "ExceptionsZve32x_viota_m_sew8_cg/cp_vstart",
       ]
 
   # The destination register group cannot overlap the source register and, if
@@ -2648,24 +2727,27 @@ normative_rule_definitions:
   # The insn:vid.v[] instruction writes each element's index to the destination vector
   # register group, from 0 to csr:vl[]-1.
   - name: vid_op
-    coverpoint: ["Vx16_vid_v_cg/cp_vd"]
+    coverpoint: ["Zve32x_vid_v_sew16_cg/cp_vd"]
+
   # The instruction can be masked. Masking does not change the index value written to
   # active elements.
   - name: vid_op_mask
-    coverpoint: ["Vx16_vid_v_cg/cp_masking_edges"]
+    coverpoint: ["Zve32x_vid_v_sew16_cg/cp_masking_edges"]
+
   # The result value is zero-extended to fill the destination element if SEW is wider than
   # the result.
   - name: vid_op_zext
     coverpoint:
       [
-        "Vx16_vid_v_cg/cr_vl_lmul_sew16",
-        "Vx32_vid_v_cg/cr_vl_lmul_sew32",
-        "Vx64_vid_v_cg/cr_vl_lmul_sew64",
+        "Zve32x_vid_v_sew16_cg/cr_vl_lmul_sew16",
+        "Zve32x_vid_v_sew32_cg/cr_vl_lmul_sew32",
+        "Zve64x_vid_v_sew64_cg/cr_vl_lmul_sew64",
       ]
+
   # If the result value would overflow the destination SEW, the least-significant SEW bits
   # are retained.
   - name: vid_op_overflow
-    coverpoint: ["Vx8_vid_v_cg/cr_vl_lmul_sew8"]
+    coverpoint: ["Zve32x_vid_v_sew8_cg/cr_vl_lmul_sew8"]
 
   # The vs2 field of the instruction must be set to v0, otherwise the encoding is
   # reserved.
@@ -2676,8 +2758,8 @@ normative_rule_definitions:
   - name: vmv-x-s_vmv-s-x_ignorelmul
     coverpoint:
       [
-        "Vx16_vmv_s_x_cg/cp_custom_voffgroup_vd_lmul2",
-        "Vx16_vmv_x_s_cg/cp_custom_voffgroup_vs2_lmul2",
+        "Zve32x_vmv_s_x_sew16_cg/cp_custom_voffgroup_vd_lmul2",
+        "Zve32x_vmv_x_s_sew16_cg/cp_custom_voffgroup_vs2_lmul2",
       ]
 
   # The vmv.x.s instruction copies a single SEW-wide element from index 0 of the
@@ -2687,9 +2769,9 @@ normative_rule_definitions:
   - name: vmv-x-s_op
     coverpoint:
       [
-        "Vx16_vmv_x_s_cg/cp_rd",
-        "Vx16_vmv_x_s_cg/cp_custom_gprWriting_vstart_eq_vl",
-        "Vx16_vmv_x_s_cg/cp_vl_0",
+        "Zve32x_vmv_x_s_sew16_cg/cp_rd",
+        "Zve32x_vmv_x_s_sew16_cg/cp_custom_gprWriting_vstart_eq_vl",
+        "Zve32x_vmv_x_s_sew16_cg/cp_vl_0",
       ]
 
   # The vmv.s.x instruction copies the scalar integer register to element 0 of the
@@ -2699,12 +2781,12 @@ normative_rule_definitions:
   # ( 0 &lt; index &lt; VLEN/SEW) are treated as tail elements using the current
   # tail agnostic/undisturbed policy.
   - name: vmv-s-x_op
-    coverpoint: ["Vx16_vmv_s_x_cg/cp_rs1_edges"]
+    coverpoint: ["Zve32x_vmv_s_x_sew16_cg/cp_rs1_edges"]
 
   # If vstart {ge} vl, no operation is performed and the destination register is not
   # updated.
   - name: vmv-s-x_vstart_ge_vl
-    coverpoint: ["ExceptionsVx_vmv_s_x_cg/cp_vstart_gt_vl"]
+    coverpoint: ["ExceptionsZve32x_vmv_s_x_sew8_cg/cp_vstart_gt_vl"]
 
   # The encodings corresponding to the masked versions (vm=0) of insn:vmv.x.s[] and
   # insn:vmv.s.x[] are reserved.
@@ -2716,26 +2798,26 @@ normative_rule_definitions:
   - name: vfmv-f-s_vfmv-s-f_ignorelmul
     coverpoint:
       [
-        "Vf16_vfmv_f_s_cg/cp_custom_fmv_fs_vs2_all_lmul_regs",
-        "Vf16_vfmv_s_f_cg/cp_custom_fmv_sf_vd_all_lmul_regs",
+        "Zvfh_vfmv_f_s_sew16_cg/cp_custom_voffgroup_vs2_lmul2",
+        "Zvfh_vfmv_s_f_sew16_cg/cp_custom_voffgroup_vd_lmul2",
       ]
 
   # The vfmv.f.s instruction copies a single SEW-wide element from index 0 of the
   # source vector register to a destination scalar floating-point register.
   - name: vfmv-f-s_op
-    coverpoint: ["Vf16_vfmv_f_s_cg/cp_fd"]
+    coverpoint: ["Zvfh_vfmv_f_s_sew16_cg/cp_fd"]
 
   # The vfmv.s.f instruction copies the scalar floating-point register to element 0
   # of the destination vector register. The other elements in the destination vector
   # register ( 0 &lt; index &lt; VLEN/SEW) are treated as tail elements using the
   # current tail agnostic/undisturbed policy.
   - name: vfmv-s-f_op
-    coverpoint: ["Vf16_vfmv_s_f_cg/cp_fs1"]
+    coverpoint: ["Zvfh_vfmv_s_f_sew16_cg/cp_fs1"]
 
   # If vstart {ge} vl, no operation is performed and the destination register is not
   # updated.
   - name: vfmv-s-f_vstart_ge_vl
-    coverpoint: ["ExceptionsVf16_vfmv_s_f_cg/cp_vstart_gt_vl"]
+    coverpoint: ["ExceptionsZvfh_vfmv_s_f_sew16_cg/cp_vstart_gt_vl"]
 
   # The encodings corresponding to the masked versions (vm=0) of vfmv.f.s and
   # vfmv.s.f are reserved.
@@ -2750,12 +2832,12 @@ normative_rule_definitions:
   - name: vslide_vstart_ge_vl
     coverpoint:
       [
-        "ExceptionsVx_vslideup_vx_cg/cp_vstart_gt_vl",
-        "ExceptionsVx_vslidedown_vx_cg/cp_vstart_gt_vl",
-        "ExceptionsVx_vslide1up_vx_cg/cp_vstart_gt_vl",
-        "ExceptionsVx_vslide1down_vx_cg/cp_vstart_gt_vl",
-        "ExceptionsVf16_vfslide1up_vf_cg/cp_vstart_gt_vl",
-        "ExceptionsVf16_vfslide1down_vf_cg/cp_vstart_gt_vl",
+        "ExceptionsZve32x_vslideup_vx_sew8_cg/cp_vstart_gt_vl",
+        "ExceptionsZve32x_vslidedown_vx_sew8_cg/cp_vstart_gt_vl",
+        "ExceptionsZve32x_vslide1up_vx_sew8_cg/cp_vstart_gt_vl",
+        "ExceptionsZve32x_vslide1down_vx_sew8_cg/cp_vstart_gt_vl",
+        "ExceptionsZvfh_vfslide1up_vf_sew16_cg/cp_vstart_gt_vl",
+        "ExceptionsZvfh_vfslide1down_vf_sew16_cg/cp_vstart_gt_vl",
       ]
 
   # The slide instructions may be masked, with mask element i controlling whether
@@ -2764,12 +2846,12 @@ normative_rule_definitions:
   - name: vslide_mask
     coverpoint:
       [
-        "Vx16_vslideup_vx_cg/cp_masking_edges",
-        "Vx16_vslidedown_vx_cg/cp_masking_edges",
-        "Vx16_vslide1up_vx_cg/cp_masking_edges",
-        "Vx16_vslide1down_vx_cg/cp_masking_edges",
-        "Vf16_vfslide1up_vf_cg/cp_masking_edges",
-        "Vf16_vfslide1down_vf_cg/cp_masking_edges",
+        "Zve32x_vslideup_vx_sew16_cg/cp_masking_edges",
+        "Zve32x_vslidedown_vx_sew16_cg/cp_masking_edges",
+        "Zve32x_vslide1up_vx_sew16_cg/cp_masking_edges",
+        "Zve32x_vslide1down_vx_sew16_cg/cp_masking_edges",
+        "Zvfh_vfslide1up_vf_sew16_cg/cp_masking_edges",
+        "Zvfh_vfslide1down_vf_sew16_cg/cp_masking_edges",
       ]
 
   # For vslideup, the value in vl specifies the maximum number of destination
@@ -2779,7 +2861,7 @@ normative_rule_definitions:
   # not truncated to SEW bits. Destination elements OFFSET through vl-1 are written
   # if unmasked and if OFFSET &lt; vl.
   - name: vslideup_op
-    coverpoint: ["Vx16_vslideup_vx_cg/cr_vs2_rs1_edges"]
+    coverpoint: ["Zve32x_vslideup_vx_sew16_cg/cr_vs2_rs1_edges"]
 
   # The destination vector register group for vslideup cannot overlap the source
   # vector register group, otherwise the instruction encoding is reserved.
@@ -2794,16 +2876,17 @@ normative_rule_definitions:
   # destination elements that are written. The remaining elements past csr:vl[] are
   # handled according to the current tail policy (&lt;&lt;sec-agnostic&gt;&gt;).
   - name: vslidedown_op
-    coverpoint: ["Vx16_vslidedown_vx_cg/cr_vs2_rs1_edges"]
+    coverpoint: ["Zve32x_vslidedown_vx_sew16_cg/cr_vs2_rs1_edges"]
+
   # The start index (OFFSET) for the source can be either specified using an unsigned
   # integer in the x register specified by rs1, or a 5-bit immediate, zero-extended to
   # XLEN bits. If XLEN &gt; SEW, OFFSET is not truncated to SEW bits.
   - name: vslidedown_op_src
     coverpoint:
       [
-        "Vx16_vslidedown_vx_cg/cp_rs1_edges",
-        "Vx16_vslidedown_vx_cg/cp_custom_vindexVX_rs1_not_truncated_32",
-        "Vx16_vslidedown_vx_cg/cp_custom_vindexVX_rs1_not_truncated_64",
+        "Zve32x_vslidedown_vx_sew16_cg/cp_rs1_edges",
+        "Zve32x_vslidedown_vx_sew16_cg/cp_custom_vindexVX_rs1_not_truncated_32",
+        "Zve32x_vslidedown_vx_sew16_cg/cp_custom_vindexVX_rs1_not_truncated_64",
       ]
 
   # The insn:vslide1up[] instruction places the x register argument at location 0 of the
@@ -2812,16 +2895,18 @@ normative_rule_definitions:
   # XLEN &lt; SEW, the value is sign-extended to SEW bits. If XLEN &gt; SEW, the
   # least-significant bits are copied over and the high XLEN-SEW bits are ignored.
   - name: vslide1up-vx_op
-    coverpoint: ["Vx16_vslide1up_vx_cg/cr_vs2_rs1_edges"]
+    coverpoint: ["Zve32x_vslide1up_vx_sew16_cg/cr_vs2_rs1_edges"]
+
   # The remaining active csr:vl[]-1 elements are copied over from index i in the source
   # vector register group to index i+1 in the destination vector register group.
   - name: vslide1up-vx_op_rem_elem
-    coverpoint: ["Vx16_vslide1up_vx_cg/cr_vs2_rs1_edges"]
+    coverpoint: ["Zve32x_vslide1up_vx_sew16_cg/cr_vs2_rs1_edges"]
+
   # The csr:vl[] register specifies the maximum number of destination vector register
   # elements updated with source values, and remaining elements past csr:vl[] are handled
   # according to the current tail policy (&lt;&lt;sec-agnostic&gt;&gt;).
   - name: vslide1up-vx_op_vl
-    coverpoint: ["Vx16_vslide1up_vx_cg/cp_csr_vl_edges"]
+    coverpoint: ["Zve32x_vslide1up_vx_sew16_cg/cp_csr_vl_edges"]
 
   # The vslide1up instruction requires that the destination vector register group
   # does not overlap the source vector register group. Otherwise, the instruction
@@ -2833,18 +2918,20 @@ normative_rule_definitions:
   # The vfslide1up instruction is defined analogously to vslide1up, but sources its
   # scalar argument from an f register.
   - name: vslide1up-vf_op
-    coverpoint: ["Vf16_vfslide1up_vf_cg/cr_vs2_fs1_edges_f_sew16"]
+    coverpoint: ["Zvfh_vfslide1up_vf_sew16_cg/cr_vs2_fs1_edges_f_sew16"]
 
   # The insn:vslide1down[] instruction copies the first csr:vl[]-1 active elements values
   # from index i+1 in the source vector register group to index i in the destination
   # vector register group.
   - name: vslide1down-vx_op
-    coverpoint: ["Vx16_vslide1down_vx_cg/cr_vs2_rs1_edges"]
+    coverpoint: ["Zve32x_vslide1down_vx_sew16_cg/cr_vs2_rs1_edges"]
+
   # The csr:vl[] register specifies the maximum number of destination vector register
   # elements written with source values, and remaining elements past csr:vl[] are handled
   # according to the current tail policy (&lt;&lt;sec-agnostic&gt;&gt;).
   - name: vslide1down-vx_op_vl
-    coverpoint: ["Vx16_vslide1down_vx_cg/cp_csr_vl_edges"]
+    coverpoint: ["Zve32x_vslide1down_vx_sew16_cg/cp_csr_vl_edges"]
+
   # The insn:vslide1down[] instruction places the x register argument at location
   # csr:vl[]-1 in the destination vector register, provided that element csr:vl[]-1 is
   # active, otherwise the destination element update follows the current mask
@@ -2854,29 +2941,29 @@ normative_rule_definitions:
   - name: vslide1down-vx_op_details
     coverpoint:
       [
-        "Vx16_vslide1down_vx_cg/cp_masking_edges",
-        "Vx16_vslide1down_vx_cg/cr_vl_lmul_sew16",
+        "Zve32x_vslide1down_vx_sew16_cg/cp_masking_edges",
+        "Zve32x_vslide1down_vx_sew16_cg/cr_vl_lmul_sew16",
       ]
 
   # The vfslide1down instruction is defined analogously to vslide1down, but sources
   # its scalar argument from an f register.
   - name: vslide1down-vf_op
-    coverpoint: ["Vf16_vfslide1down_vf_cg/cr_vs2_fs1_edges_f_sew16"]
+    coverpoint: ["Zvfh_vfslide1down_vf_sew16_cg/cr_vs2_fs1_edges_f_sew16"]
 
   # The index values in the second vector are treated as unsigned integers.
   - name: vrgather_vrgatherei16_vs2_uint
     coverpoint:
       [
-        "Vx16_vrgather_vv_cg/cp_vs1_edges",
-        "Vx16_vrgatherei16_vv_cg/cp_vs1_edges_eew16",
+        "Zve32x_vrgather_vv_sew16_cg/cp_vs1_edges",
+        "Zve32x_vrgatherei16_vv_sew16_cg/cp_vs1_edges_eew16",
       ]
 
   # The source vector can be read at any index &lt; VLMAX regardless of csr:vl[].
   - name: vrgather_vrgatherei16_vs_ignore_vl
     coverpoint:
       [
-        "Vx16_vrgather_vv_cg/cp_custom_vindexCorners_index_gt_vl_lt_vlmax",
-        "Vx16_vrgatherei16_vv_cg/cp_custom_vindexCorners_index_gt_vl_lt_vlmax",
+        "Zve32x_vrgather_vv_sew16_cg/cp_custom_vindexCorners_index_gt_vl_lt_vlmax",
+        "Zve32x_vrgatherei16_vv_sew16_cg/cp_custom_vindexCorners_index_gt_vl_lt_vlmax",
       ]
 
   # The maximum number of elements to write to the destination register is given by
@@ -2884,8 +2971,8 @@ normative_rule_definitions:
   - name: vrgather_vrgatherei16_vl
     coverpoint:
       [
-        "Vx16_vrgather_vv_cg/cr_vl_lmul_sew16",
-        "Vx16_vrgatherei16_vv_cg/cr_vl_lmul_e16_sew16",
+        "Zve32x_vrgather_vv_sew16_cg/cr_vl_lmul_sew16",
+        "Zve32x_vrgatherei16_vv_sew16_cg/cr_vl_lmul_e16_sew16",
       ]
 
   # and the remaining elements past csr:vl[] are handled according to the current tail
@@ -2893,8 +2980,8 @@ normative_rule_definitions:
   - name: vrgather_vrgatherei16_tail
     coverpoint:
       [
-        "Vx16_vrgather_vv_cg/cr_vtype_agnostic",
-        "Vx16_vrgatherei16_vv_cg/cr_vtype_agnostic_e16",
+        "Zve32x_vrgather_vv_sew16_cg/cr_vtype_agnostic",
+        "Zve32x_vrgatherei16_vv_sew16_cg/cr_vtype_agnostic_e16",
       ]
 
   # The operation can be masked, and the mask undisturbed/agnostic policy is followed for
@@ -2902,24 +2989,24 @@ normative_rule_definitions:
   - name: vrgather_vrgatherei16_mask
     coverpoint:
       [
-        "Vx16_vrgather_vv_cg/cp_masking_edges",
-        "Vx16_vrgatherei16_vv_cg/cp_masking_edges",
+        "Zve32x_vrgather_vv_sew16_cg/cp_masking_edges",
+        "Zve32x_vrgatherei16_vv_sew16_cg/cp_masking_edges",
       ]
 
   # The vrgather.vv form uses SEW/LMUL for both the data and indices.
   - name: vrgather-vv_sew_lmul
-    coverpoint: ["Vx16_vrgather_vv_cg/cr_vl_lmul_sew16"]
+    coverpoint: ["Zve32x_vrgather_vv_sew16_cg/cr_vl_lmul_sew16"]
 
   # The vrgatherei16.vv form uses SEW/LMUL for the data in vs2 but EEW=16 and EMUL =
   # (16/SEW)*LMUL for the indices in vs1.
   - name: vrgatherei16-vv_sew_lmul
     coverpoint:
       [
-        "Vx{8,16,32,64}_vrgatherei16_vv_cg/cp_vs1_edges_eew16",
-        "Vx8_vrgatherei16_vv_cg/cr_vl_lmul_e16_sew8",
-        "Vx16_vrgatherei16_vv_cg/cr_vl_lmul_e16_sew16",
-        "Vx32_vrgatherei16_vv_cg/cr_vl_lmul_e16_sew32",
-        "Vx64_vrgatherei16_vv_cg/cr_vl_lmul_e16_sew64",
+        "{Zve32x_vrgatherei16_vv_sew8_cg,Zve32x_vrgatherei16_vv_sew16_cg,Zve32x_vrgatherei16_vv_sew32_cg,Zve64x_vrgatherei16_vv_sew64_cg}/cp_vs1_edges_eew16",
+        "Zve32x_vrgatherei16_vv_sew8_cg/cr_vl_lmul_e16_sew8",
+        "Zve32x_vrgatherei16_vv_sew16_cg/cr_vl_lmul_e16_sew16",
+        "Zve32x_vrgatherei16_vv_sew32_cg/cr_vl_lmul_e16_sew32",
+        "Zve64x_vrgatherei16_vv_sew64_cg/cr_vl_lmul_e16_sew64",
       ]
 
   # If an element index is out of range ( vs1[i] ≥ VLMAX ) then zero is returned for the
@@ -2927,7 +3014,7 @@ normative_rule_definitions:
   - name: vrgather_vrgatherei16_id_ge_vlmax
     coverpoint:
       [
-        "{Vx16_vrgather_vv_cg,Vx16_vrgatherei16_vv_cg}/cp_custom_vindexCorners_index_ge_vlmax",
+        "{Zve32x_vrgather_vv_sew16_cg,Zve32x_vrgatherei16_vv_sew16_cg}/cp_custom_vindexCorners_index_ge_vlmax",
       ]
 
   # Vector-scalar and vector-immediate forms of the register gather are also provided.
@@ -2938,8 +3025,8 @@ normative_rule_definitions:
   - name: vrgather-vx_vrgather-vi_op
     coverpoint:
       [
-        "{Vx16_vrgather_vx_cg,Vx16_vrgather_vi_cg}/cp_vd",
-        "Vx16_vrgather_vx_cg/cp_custom_vindexVX_rs1_not_truncated_64",
+        "{Zve32x_vrgather_vx_sew16_cg,Zve32x_vrgather_vi_sew16_cg}/cp_vd",
+        "Zve32x_vrgather_vx_sew16_cg/cp_custom_vindexVX_rs1_not_truncated_64",
       ]
 
   # For any insn:vrgather[] instruction, the destination vector register group cannot
@@ -2948,7 +3035,7 @@ normative_rule_definitions:
   - name: vrgather_vrgatherei16_vreg_constr
     coverpoint:
       [
-        "{SsstrictV_vrgather_vv_cg,SsstrictV_vrgatherei16_vv_cg}/cp_ssstrictv_vrgather_vd_vs2_overlap",
+        "{SsstrictZve32x_vrgather_vv_cg,SsstrictZve32x_vrgatherei16_vv_cg}/cp_ssstrictv_vrgather_vd_vs2_overlap",
         "SsstrictZve32x_vrgather_vv_cg/cp_ssstrictv_vrgather_vd_vs1_eq",
         "SsstrictZve32x_vrgather_vi_cg/cp_ssstrictv_vrgather_vd_vs2_eq",
       ]
@@ -2959,16 +3046,16 @@ normative_rule_definitions:
   # elements of vd are treated as tail elements according to the current tail policy
   # (&lt;&lt;sec-agnostic&gt;&gt;).
   - name: vcompress_op
-    coverpoint: ["Vx16_vcompress_vm_cg/cr_vs2_vs1_edges"]
+    coverpoint: ["Zve32x_vcompress_vm_sew16_cg/cr_vs2_vs1_edges"]
 
   # T`vcompress` is encoded as an unmasked instruction (vm=1).
   - name: vcompress_enc
     coverpoint:
       [
-        "Vx8_vcompress_vm_cg/cp_asm_count",
-        "Vx16_vcompress_vm_cg/cp_asm_count",
-        "Vx32_vcompress_vm_cg/cp_asm_count",
-        "Vx64_vcompress_vm_cg/cp_asm_count",
+        "Zve32x_vcompress_vm_sew8_cg/cp_asm_count",
+        "Zve32x_vcompress_vm_sew16_cg/cp_asm_count",
+        "Zve32x_vcompress_vm_sew32_cg/cp_asm_count",
+        "Zve64x_vcompress_vm_sew64_cg/cp_asm_count",
         "SsstrictZve32x_vcompress_vm_cg/cp_ssstrictv_vcompress_vm0_reserved",
       ]
 
@@ -2993,8 +3080,8 @@ normative_rule_definitions:
   - name: vcompress_vstart_n0_ill
     coverpoint:
       [
-        "ExceptionsVx_vcompress_vm_cg/cp_vstart_gt_vl",
-        "ExceptionsVx_vcompress_vm_cg/cp_vstart",
+        "ExceptionsZve32x_vcompress_vm_sew8_cg/cp_vstart_gt_vl",
+        "ExceptionsZve32x_vcompress_vm_sew8_cg/cp_vstart",
       ]
 
   # The vmv&lt;nr&gt;r.v instructions copy whole vector registers (i.e., all VLEN
@@ -3004,10 +3091,10 @@ normative_rule_definitions:
   - name: vmv-nr-r_op
     coverpoint:
       [
-        "Vx8_vmv1r_v_cg/cr_vl_lmul_sew8",
-        "Vx8_vmv2r_v_cg/cr_vl_lmul_sew8",
-        "Vx8_vmv4r_v_cg/cr_vl_lmul_sew8",
-        "Vx8_vmv8r_v_cg/cr_vl_lmul_sew8",
+        "Zve32x_vmv1r_v_sew8_cg/cr_vl_lmul_sew8",
+        "Zve32x_vmv2r_v_sew8_cg/cr_vl_lmul_sew8",
+        "Zve32x_vmv4r_v_sew8_cg/cr_vl_lmul_sew8",
+        "Zve32x_vmv8r_v_sew8_cg/cr_vl_lmul_sew8",
       ]
 
   # The instruction is encoded as an OPIVI instruction. The number of vector
@@ -3018,10 +3105,10 @@ normative_rule_definitions:
     coverpoint:
       [
         "SsstrictZve32x_vmv1r_v_cg/cp_ssstrictv_vmvnr_simm_reserved",
-        "Vx8_vmv1r_v_cg/cp_asm_count",
-        "Vx8_vmv2r_v_cg/cp_asm_count",
-        "Vx8_vmv4r_v_cg/cp_asm_count",
-        "Vx8_vmv8r_v_cg/cp_asm_count",
+        "Zve32x_vmv1r_v_sew8_cg/cp_asm_count",
+        "Zve32x_vmv2r_v_sew8_cg/cp_asm_count",
+        "Zve32x_vmv4r_v_sew8_cg/cp_asm_count",
+        "Zve32x_vmv8r_v_sew8_cg/cp_asm_count",
       ]
 
   # The value of NREG must be 1, 2, 4, or 8, and values of simm[4:0] other than 0,
@@ -3043,7 +3130,7 @@ normative_rule_definitions:
   # trapping vector instruction, while the csr:vstart[] CSR contains the element index on
   # which the trap was taken.
   - name: epc_vstart_op_V_trap
-    coverpoint: ["ExceptionsVx_vsaddu_vv_cg/cp_vstart"]
+    coverpoint: ["ExceptionsZve32x_vsaddu_vv_sew8_cg/cp_vstart"]
 
   # Any of these extensions can be added to base ISAs with XLEN=32 or XLEN=64.
   - name: Zve_xlen
@@ -3079,18 +3166,20 @@ normative_rule_definitions:
 
   # ext:zve32x[] provides support for EEW of 8, 16, and 32.
   - name: Zve_eew
-    coverpoint: ["Vx{8,16,32}_vadd_vv_cg/cp_vs2_edges"]
+    coverpoint:
+      [
+        "{Zve32x_vadd_vv_sew8_cg,Zve32x_vadd_vv_sew16_cg,Zve32x_vadd_vv_sew32_cg}/cp_vs2_edges",
+      ]
 
   # ext:zve64x[] supports all vector load and store instructions (<<sec-vector-memory>>), except
   # EEW=64 for index values is not supported when XLEN=32.
   - name: Zve_nsupport_eew64_xlen32
-    # Representative coverpoints; cp_exceptionsv_index_eew64 checks that indexed accesses with
-    # EEW=64 trap when XLEN=32
+    # Representative coverpoints
     coverpoint:
       [
-        "Vls32_{vle32,vlse32,vluxei32,vloxei32,vlseg2e32,vle32ff,vl1re32,vlm}_v_cg/cp_asm_count",
-        "Vls32_{vse32,vsse32,vsuxei32,vsoxei32,vsseg2e32,vs1r,vsm}_v_cg/cp_asm_count",
-        "ExceptionsVls_v{l,s}{ux,ox}ei64_v_cg/cp_exceptionsv_index_eew64",
+        "Zve32x_{vle32,vlse32,vluxei32,vloxei32,vlseg2e32,vle32ff,vl1re32,vlm}_v_sew32_cg/cp_asm_count",
+        "Zve32x_{vse32,vsse32,vsuxei32,vsoxei32,vsseg2e32,vs1r,vsm}_v_sew32_cg/cp_asm_count",
+        "Not tested yet: no coverpoint checks that indexed accesses with EEW=64 trap when XLEN=32.",
       ]
 
   # All Zve* extensions support all vector integer instructions
@@ -3119,8 +3208,8 @@ normative_rule_definitions:
     # Representative coverpoints; also the other SEWs
     coverpoint:
       [
-        "Vx32_{vmv_x_s,vmv_s_x,vslideup_vx,vslidedown_vx,vslide1up_vx,vslide1down_vx,vrgather_vv,vrgatherei16_vv,vcompress_vm}_cg/cp_asm_count",
-        "Vx32_vmv{1,2,4,8}r_v_cg/cp_asm_count",
+        "Zve32x_{vmv_x_s,vmv_s_x,vslideup_vx,vslidedown_vx,vslide1up_vx,vslide1down_vx,vrgather_vv,vrgatherei16_vv,vcompress_vm}_sew32_cg/cp_asm_count",
+        "Zve32x_vmv{1,2,4,8}r_v_sew32_cg/cp_asm_count",
       ]
 
   # The Zve32x extension depends on the Zicsr extension.
@@ -3162,41 +3251,46 @@ normative_rule_definitions:
   - name: V_supported_eew
     coverpoint:
       [
-        "{Vx8_vadd_vv_cg,Vx16_vadd_vv_cg,Vx32_vadd_vv_cg,Vx64_vadd_vv_cg}/cp_asm_count",
+        "{Zve32x_vadd_vv_sew8_cg,Zve32x_vadd_vv_sew16_cg,Zve32x_vadd_vv_sew32_cg,Zve64x_vadd_vv_sew64_cg}/cp_asm_count",
       ]
 
   # The V extension supports the vector configuration instructions
   # (&lt;&lt;sec-vector-config&gt;&gt;).
   - name: V_instr_config
     coverpoint: ["U_V_cg/cp_sew_lmul_vset{vl,_i_vli}"]
+
   # The V extension supports all vector load and store instructions
   # (&lt;&lt;sec-vector-memory&gt;&gt;), except the V extension does not support EEW=64
   # for index values when XLEN=32.
   - name: V_instr_ls_eew64_nsupported_xlen32
-    # Representative coverpoints; cp_exceptionsv_index_eew64 checks that indexed accesses with
-    # EEW=64 trap when XLEN=32
+    # Representative coverpoints
     coverpoint:
       [
-        "Vls32_{vle32,vlse32,vluxei32,vloxei32,vlseg2e32,vle32ff,vl1re32,vlm}_v_cg/cp_asm_count",
-        "Vls32_{vse32,vsse32,vsuxei32,vsoxei32,vsseg2e32,vs1r,vsm}_v_cg/cp_asm_count",
-        "ExceptionsVls_v{l,s}{ux,ox}ei64_v_cg/cp_exceptionsv_index_eew64",
+        "Zve32x_{vle32,vlse32,vluxei32,vloxei32,vlseg2e32,vle32ff,vl1re32,vlm}_v_sew32_cg/cp_asm_count",
+        "Zve32x_{vse32,vsse32,vsuxei32,vsoxei32,vsseg2e32,vs1r,vsm}_v_sew32_cg/cp_asm_count",
+        "Not tested yet: no coverpoint checks that indexed accesses with EEW=64 trap when XLEN=32.",
       ]
+
   # The V extension supports all vector integer instructions
   # (&lt;&lt;sec-vector-integer&gt;&gt;).
   - name: V_instr_int
     # Representative coverpoints: one instruction from each kind of integer instruction
     coverpoint:
       [
-        "Vx32_{vadd_vv,vwadd_vv,vzext_vf2,vadc_vvm,vand_vv,vsll_vv,vnsrl_wv,vmseq_vv,vmin_vv,vmul_vv,vdiv_vv,vwmul_vv,vmacc_vv,vwmacc_vv,vmerge_vvm,vmv_v_v}_cg/cp_asm_count",
+        "Zve32x_{vadd_vv,vzext_vf2,vadc_vvm,vand_vv,vsll_vv,vmseq_vv,vmin_vv,vmul_vv,vdiv_vv,vmacc_vv,vmerge_vvm,vmv_v_v}_sew32_cg/cp_asm_count",
+        "Zve64x_{vwadd_vv,vnsrl_wv,vwmul_vv,vwmacc_vv}_sew32_cg/cp_asm_count",
       ]
+
   # The V extension supports all vector fixed-point arithmetic instructions
   # (&lt;&lt;sec-vector-fixed-point&gt;&gt;).
   - name: V_instr_fixedpt
     # Representative coverpoints; also the other SEWs and forms
     coverpoint:
       [
-        "Vx32_{vsaddu_vv,vsadd_vv,vssubu_vv,vssub_vv,vaaddu_vv,vaadd_vv,vasubu_vv,vasub_vv,vsmul_vv,vssrl_vv,vssra_vv,vnclipu_wv,vnclip_wv}_cg/cp_asm_count",
+        "Zve32x_{vsaddu_vv,vsadd_vv,vssubu_vv,vssub_vv,vaaddu_vv,vaadd_vv,vasubu_vv,vasub_vv,vsmul_vv,vssrl_vv,vssra_vv}_sew32_cg/cp_asm_count",
+        "Zve64x_{vnclipu_wv,vnclip_wv}_sew32_cg/cp_asm_count",
       ]
+
   # The V extension supports all vector integer single-width and widening reduction
   # operations (&lt;&lt;sec-vector-integer-reduce&gt;&gt;,
   # &lt;&lt;sec-vector-integer-reduce-widen&gt;&gt;).
@@ -3204,18 +3298,21 @@ normative_rule_definitions:
     # Representative coverpoints; also the other SEWs
     coverpoint:
       [
-        "Vx32_{vredsum,vredmaxu,vredmax,vredminu,vredmin,vredand,vredor,vredxor,vwredsumu,vwredsum}_vs_cg/cp_asm_count",
+        "Zve32x_{vredsum,vredmaxu,vredmax,vredminu,vredmin,vredand,vredor,vredxor}_vs_sew32_cg/cp_asm_count",
+        "Zve64x_{vwredsumu,vwredsum}_vs_sew32_cg/cp_asm_count",
       ]
+
   # The V extension supports all vector mask instructions
   # (&lt;&lt;sec-vector-mask&gt;&gt;).
   - name: V_instr_mask
     # Representative coverpoints; also the other SEWs
     coverpoint:
       [
-        "Vx32_{vmand,vmnand,vmandn,vmxor,vmor,vmnor,vmorn,vmxnor}_mm_cg/cp_asm_count",
-        "Vx32_{vcpop,vfirst,vmsbf,vmsif,vmsof,viota}_m_cg/cp_asm_count",
-        "Vx32_vid_v_cg/cp_asm_count",
+        "Zve32x_{vmand,vmnand,vmandn,vmxor,vmor,vmnor,vmorn,vmxnor}_mm_sew32_cg/cp_asm_count",
+        "Zve32x_{vcpop,vfirst,vmsbf,vmsif,vmsof,viota}_m_sew32_cg/cp_asm_count",
+        "Zve32x_vid_v_sew32_cg/cp_asm_count",
       ]
+
   # The V extension supports all vector permutation instructions
   # (&lt;&lt;sec-vector-integer-permute&gt;&gt;,
   # &lt;&lt;sec-vector-float-permute&gt;&gt;).
@@ -3223,9 +3320,9 @@ normative_rule_definitions:
     # Representative coverpoints; also the other SEWs
     coverpoint:
       [
-        "Vx32_{vmv_x_s,vmv_s_x,vslideup_vx,vslidedown_vx,vslide1up_vx,vslide1down_vx,vrgather_vv,vrgatherei16_vv,vcompress_vm}_cg/cp_asm_count",
-        "Vx32_vmv{1,2,4,8}r_v_cg/cp_asm_count",
-        "Vf32_{vfmv_f_s,vfmv_s_f,vfslide1up_vf,vfslide1down_vf}_cg/cp_asm_count",
+        "Zve32x_{vmv_x_s,vmv_s_x,vslideup_vx,vslidedown_vx,vslide1up_vx,vslide1down_vx,vrgather_vv,vrgatherei16_vv,vcompress_vm}_sew32_cg/cp_asm_count",
+        "Zve32x_vmv{1,2,4,8}r_v_sew32_cg/cp_asm_count",
+        "Zve32f_{vfmv_f_s,vfmv_s_f,vfslide1up_vf,vfslide1down_vf}_sew32_cg/cp_asm_count",
       ]
 
   # The V extension depends upon the F and D extensions, and implements all vector
@@ -3253,12 +3350,14 @@ normative_rule_definitions:
   # &lt;&lt;sec-vfslide1up&gt;&gt;, and &lt;&lt;sec-vfslide1down&gt;&gt; become defined
   # when SEW=16.
   - name: Zvfh_instr
-    # Representative coverpoints; also cp_asm_count of the other Vf16 covergroups
+    # Representative coverpoints; also cp_asm_count of the other Zvfh covergroups
     coverpoint:
       [
-        "Vf16_{vfadd_vv,vfwadd_vv,vfmul_vv,vfdiv_vv,vfmacc_vv,vfwmacc_vv,vfsqrt_v,vfrsqrt7_v,vfrec7_v,vfmin_vv,vfsgnj_vv,vmfeq_vv,vfclass_v,vfmerge_vfm,vfcvt_x_f_v,vfwcvt_f_f_v,vfncvt_rod_f_f_w}_cg/cp_asm_count",
-        "Vf16_{vfredusum_vs,vfwredusum_vs,vfmv_v_f,vfslide1up_vf,vfslide1down_vf}_cg/cp_asm_count",
+        "Zvfh_{vfadd_vv,vfwadd_vv,vfmul_vv,vfdiv_vv,vfmacc_vv,vfwmacc_vv,vfsqrt_v,vfrsqrt7_v,vfrec7_v,vfmin_vv,vfsgnj_vv,vmfeq_vv,vfclass_v,vfmerge_vfm,vfcvt_x_f_v,vfncvt_rod_f_f_w}_sew16_cg/cp_asm_count",
+        "Zvfhmin_vfwcvt_f_f_v_sew16_cg/cp_asm_count",
+        "Zvfh_{vfredusum_vs,vfwredusum_vs,vfmv_v_f,vfslide1up_vf,vfslide1down_vf}_sew16_cg/cp_asm_count",
       ]
+
   # Additionally, conversions between 8-bit integers and binary16 values are provided. The
   # floating-point-to-integer narrowing conversions (insn:vfncvt.x.f.w[],
   # insn:vfncvt.xu.f.w[], insn:vfncvt.rtz.x.f.w[], and insn:vfncvt.rtz.xu.f.w[]) and
@@ -3267,18 +3366,18 @@ normative_rule_definitions:
   - name: Zvfh_instr_cvt
     coverpoint:
       [
-        "Vf16_vfwcvt_f_x_v_cg/cp_asm_count",
-        "Vf16_vfwcvt_f_xu_v_cg/cp_asm_count",
-        "Vf16_vfncvt_x_f_w_cg/cp_asm_count",
-        "Vf16_vfncvt_xu_f_w_cg/cp_asm_count",
-        "Vf16_vfncvt_rtz_x_f_w_cg/cp_asm_count",
-        "Vf16_vfncvt_rtz_xu_f_w_cg/cp_asm_count",
+        "Zve32f_vfwcvt_f_x_v_sew16_cg/cp_asm_count",
+        "Zve32f_vfwcvt_f_xu_v_sew16_cg/cp_asm_count",
+        "Zve32f_vfncvt_x_f_w_sew16_cg/cp_asm_count",
+        "Zve32f_vfncvt_xu_f_w_sew16_cg/cp_asm_count",
+        "Zve32f_vfncvt_rtz_x_f_w_sew16_cg/cp_asm_count",
+        "Zve32f_vfncvt_rtz_xu_f_w_sew16_cg/cp_asm_count",
       ]
 
   # The EEW=16 floating-point operands of these instructions use the binary16
   # format.
   - name: Zvfh_eew16
-    coverpoint: ["Vf16_vfadd_vv_cg/cr_vs2_vs1_edges_f_sew16"]
+    coverpoint: ["Zvfh_vfadd_vv_sew16_cg/cr_vs2_vs1_edges_f_sew16"]
 
   # The Zvfh extension depends on the Zve32f and Zfhmin extensions.
   - name: Zvfh_dependent_Zve32f_Zfhmin
@@ -3318,7 +3417,7 @@ normative_rule_definitions:
   # is an element group, SEW and EEW refer to the number of bits in each individual
   # element within a group not the number of bits in the group as a whole.
   - name: egs_sew_eew
-    coverpoint: ["Zvknha_vsha2ch_vv_cg/cp_csr_vtype_lmul_egs4_sew32"]
+    coverpoint: ["Zvknha_vsha2ch_vv_sew32_cg/cp_csr_vtype_lmul_egs4_sew32"]
 
   # The vtype LMUL setting can be used to indicate or calculate the effective length
   # multiplier (EMUL) for one or more operands. Element group instructions tend to
@@ -3328,19 +3427,19 @@ normative_rule_definitions:
   # 1-element groups with EEW=32b. In this case, the input and output EMUL values
   # are equal even though the EEW settings differ by a factor of 4.
   - name: egs_lmul_emul
-    coverpoint: ["Zvknha_vsha2ch_vv_cg/cr_vl_lmul_egs4_sew32"]
+    coverpoint: ["Zvknha_vsha2ch_vv_sew32_cg/cr_vl_lmul_egs4_sew32"]
 
   # The element group width (EGW) is the number of bits in the element group as a
   # whole. For example, the SHA-256 instructions in the Zvknha extension operate on
   # an EGW of 128, with EGS=4 and EEW=32. It is possible to use LMUL to concatenate
   # multiple vector registers together to support larger EGW&gt;VLEN.
   - name: egs_egw
-    coverpoint: ["Zvknha_vsha2ch_vv_cg/cp_vd_egs4"]
+    coverpoint: ["Zvknha_vsha2ch_vv_sew32_cg/cp_vd_egs4"]
 
   # The active elements can raise exceptions and update the destination vector
   # register group.
   - name: vector_active_element
-    coverpoint: ["Vx16_vadd_vv_cg/cp_masking_edges"]
+    coverpoint: ["Zve32x_vadd_vv_sew16_cg/cp_masking_edges"]
 
   # If the Ztso extension is implemented, vector memory instructions additionally
   # follow RVTSO at the instruction level.
@@ -3355,7 +3454,9 @@ normative_rule_definitions:
   # saturation.
   - name: vnclipu_vnclip_rounding
     coverpoint:
-      ["{Vx16_vnclip_wv_cg,Vx16_vnclipu_wv_cg}/cr_vxrm_vs2_vs1_edges_wv"]
+      [
+        "{Zve32x_vnclip_wv_sew16_cg,Zve32x_vnclipu_wv_sew16_cg}/cr_vxrm_vs2_vs1_edges_wv",
+      ]
 
   # Vector floating-point instructions require the presence of base scalar
   # floating-point extensions corresponding to the supported vector floating-point
@@ -3369,7 +3470,7 @@ normative_rule_definitions:
   # so these instructions all operate on single vector registers regardless of the
   # setting of the vlmul field in vtype. They do not change the value of vlmul.
   - name: instrgrp_vmask_disregard_vlmul
-    coverpoint: ["Vx16_vmseq_vv_cg/cp_custom_vmask_write_lmulge1"]
+    coverpoint: ["Zve32x_vmseq_vv_sew16_cg/cp_custom_vmask_write_lmulge1"]
 
   # execution is always restarted from the beginning when resuming after a trap
   # handler.
@@ -3382,7 +3483,9 @@ normative_rule_definitions:
   # vs2[vs1[i]];
   - name: vrgather-vv_op_vrgatherei16-vv_op
     coverpoint:
-      ["Vx16_vrgather_vv_cg/cp_custom_vindexCorners_index_gt_vl_lt_vlmax"]
+      [
+        "Zve32x_vrgather_vv_sew16_cg/cp_custom_vindexCorners_index_gt_vl_lt_vlmax",
+      ]
 
   # The vector extension must have a consistent state at reset. In particular, vtype and vl
   # must have values that can be read and then restored with a single vsetvl instruction.
@@ -3398,6 +3501,10 @@ normative_rule_definitions:
     coverpoint:
       [
         "Implicit: extension-support requirement exercised implicitly by which instructions the generated suite runs at all",
+        "Zve32f_vfmv_f_s_sew32_cg/cp_asm_count",
+        "Zve32f_vfmv_s_f_sew32_cg/cp_asm_count",
+        "Zve32f_vfslide1up_vf_sew32_cg/cp_asm_count",
+        "Zve32f_vfslide1down_vf_sew32_cg/cp_asm_count",
       ]
 
   # Zve64d supports all vector floating-point permutation instructions for floating-point
@@ -3406,6 +3513,10 @@ normative_rule_definitions:
     coverpoint:
       [
         "Implicit: extension-support requirement exercised implicitly by which instructions the generated suite runs at all",
+        "Zve64d_vfmv_f_s_sew64_cg/cp_asm_count",
+        "Zve64d_vfmv_s_f_sew64_cg/cp_asm_count",
+        "Zve64d_vfslide1up_vf_sew64_cg/cp_asm_count",
+        "Zve64d_vfslide1down_vf_sew64_cg/cp_asm_count",
       ]
 
   # The configuration-setting instructions do not depend on vstart; they reset vstart to zero.
@@ -3456,17 +3567,26 @@ normative_rule_definitions:
   # csr::[vta]|csr::[vma]|Tail Elements|Inactive Elements === 0|0|undisturbed|undisturbed¶
   # 0|1|undisturbed|agnostic¶ 1|0|agnostic|undisturbed¶ 1|1|agnostic|agnostic ===
   - name: vtype_vta_vma_enc
-    coverpoint: ["Vx{8,16,32,64}_vadd_vv_cg/cr_vtype_agnostic"]
+    coverpoint:
+      [
+        "{Zve32x_vadd_vv_sew8_cg,Zve32x_vadd_vv_sew16_cg,Zve32x_vadd_vv_sew32_cg,Zve64x_vadd_vv_sew64_cg}/cr_vtype_agnostic",
+      ]
 
   # csr:vxrm[][1:0]|Abbreviation|Rounding Mode|Rounding increment, r === 0|0|rnu|round-to-nearest-up
   # (add +0.5 LSB)|v[d-1]¶ 0|1|rne|round-to-nearest-even|v[d-1] & (v[d-2:0]≠0 | v[d])¶
   # 1|0|rdn|round-down|0¶ 1|1|rod|round-to-odd (OR bits into LSB, aka jam)|!v[d] & v[d-1:0]≠0 ===
   - name: vxrm_enc
-    coverpoint: ["Vx{8,16,32,64}_vaadd_vv_cg/cr_vxrm_vs2_vs1_edges"]
+    coverpoint:
+      [
+        "{Zve32x_vaadd_vv_sew8_cg,Zve32x_vaadd_vv_sew16_cg,Zve32x_vaadd_vv_sew32_cg,Zve64x_vaadd_vv_sew64_cg}/cr_vxrm_vs2_vs1_edges",
+      ]
 
   # vm|Description === 0|vector result, only where v0.mask[i] = 1¶ 1|unmasked ===
   - name: vmask_vm_val_enc
-    coverpoint: ["Vx{8,16,32,64}_vadd_vv_cg/cp_masking_edges"]
+    coverpoint:
+      [
+        "{Zve32x_vadd_vv_sew8_cg,Zve32x_vadd_vv_sew16_cg,Zve32x_vadd_vv_sew32_cg,Zve64x_vadd_vv_sew64_cg}/cp_masking_edges",
+      ]
 
   # When the hypervisor extension is present, a vector context status field, csr::[vs], is added to
   # csr:vsstatus[][10:9]. It is defined analogously to the floating-point context status field,
@@ -3492,8 +3612,129 @@ normative_rule_definitions:
   - name: vector_funct3_enc
     coverpoint:
       [
-        "Vx16_vadd_{vv,vx,vi}_cg/cp_asm_count",
-        "Vx16_vmul_{vv,vx}_cg/cp_asm_count",
-        "Vf32_vfadd_{vv,vf}_cg/cp_asm_count",
+        "Zve32x_vadd_{vv,vx,vi}_sew16_cg/cp_asm_count",
+        "Zve32x_vmul_{vv,vx}_sew16_cg/cp_asm_count",
+        "Zve32f_vfadd_{vv,vf}_sew32_cg/cp_asm_count",
         "U_V_cg/cp_sew_lmul_vset{vl,_i_vli}",
+      ]
+
+  # Vector loads and stores move values between vector registers and memory.
+  - name: vector_load_store_semantics
+    coverpoint:
+      [
+        "Zve32x_vle8_v_sew16_cg/cp_vd",
+        "Zve32x_vle8_v_sew8_cg/cr_vl_lmul_e8_sew8",
+        "Zve32x_vse8_v_sew8_cg/cr_vl_lmul_e8_sew8",
+        "Zve64x_vle64_v_sew64_cg/cr_vl_lmul_e64_sew64",
+        "Zve64x_vse64_v_sew64_cg/cr_vl_lmul_e64_sew64",
+      ]
+
+  # Vector loads and stores can be masked, and they only access memory or raise exceptions
+  # for active elements.
+  - name: vector_masked_memory_access
+    coverpoint: ["Zve32x_vle8_v_sew16_cg/cp_masking_edges"]
+
+  # Masked vector loads do not update inactive elements in the destination vector register group,
+  # unless masked agnostic is specified (vtype.vma=1).
+  - name: vector_masked_inactive_behavior
+    # Representative coverpoints; cr_vtype_agnostic in every maskable vector load covergroup
+    coverpoint:
+      [
+        "Zve32x_vle8_v_sew8_cg/cr_vtype_agnostic_e8",
+        "Zve32x_vle16_v_sew16_cg/cr_vtype_agnostic_e16",
+        "Zve32x_vle32_v_sew32_cg/cr_vtype_agnostic_e32",
+        "Zve64x_vle64_v_sew64_cg/cr_vtype_agnostic_e64",
+      ]
+
+  # mop [1:0]|Description|Opcodes === 0|0|unit-stride|VLE<EEW>¶ 0|1|indexed-unordered|VLUXEI<EEW>¶
+  # 1|0|constant-stride|VLSE<EEW>¶ 1|1|indexed-ordered|VLOXEI<EEW> ===
+  - name: vector_ls_mop_load_enc
+    # Representative coverpoints; also the other EEWs and the segment forms
+    coverpoint:
+      ["Zve32x_{vle32,vluxei32,vlse32,vloxei32}_v_sew32_cg/cp_asm_count"]
+
+  # mop [1:0]|Description|Opcodes === 0|0|unit-stride|VSE<EEW>¶ 0|1|indexed-unordered|VSUXEI<EEW>¶
+  # 1|0|constant-stride|VSSE<EEW>¶ 1|1|indexed-ordered|VSOXEI<EEW> ===
+  - name: vector_ls_mop_store_enc
+    # Representative coverpoints; also the other EEWs and the segment forms
+    coverpoint:
+      ["Zve32x_{vse32,vsuxei32,vsse32,vsoxei32}_v_sew32_cg/cp_asm_count"]
+
+  # lumop[4:0]|Description === 0|0|0|0|0|unit-stride load¶ 0|1|0|0|0|unit-stride, whole register
+  # load¶ 0|1|0|1|1|unit-stride, mask load, EEW=8¶ 1|0|0|0|0|unit-stride fault-only-first¶
+  # x|x|x|x|x|other encodings reserved ===
+  - name: vector_ls_lumop_enc
+    # Representative coverpoints; cp_vl_lumop executes the reserved encodings
+    coverpoint:
+      [
+        "Zve32x_{vle32,vl1re32,vlm,vle32ff}_v_sew32_cg/cp_asm_count",
+        "Ssstrict_S_instr_cg/cp_vl_lumop",
+      ]
+
+  # sumop[4:0]|Description === 0|0|0|0|0|unit-stride store¶ 0|1|0|0|0|unit-stride, whole register
+  # store¶ 0|1|0|1|1|unit-stride, mask store, EEW=8¶ x|x|x|x|x|other encodings reserved ===
+  - name: vector_ls_sumop_enc
+    # Representative coverpoints; cp_vs_sumop executes the reserved encodings
+    coverpoint:
+      [
+        "Zve32x_{vse32,vs1r,vsm}_v_sew32_cg/cp_asm_count",
+        "Ssstrict_S_instr_cg/cp_vs_sumop",
+      ]
+
+  # |mew|width [2:0]|Mem bits|Data Reg bits|Index bits|Opcodes === Standard scalar
+  # FP|x|0|0|1|16|FLEN|-|FLH/FSH¶ Standard scalar FP|x|0|1|0|32|FLEN|-|FLW/FSW¶ Standard scalar
+  # FP|x|0|1|1|64|FLEN|-|FLD/FSD¶ Standard scalar FP|x|1|0|0|128|FLEN|-|FLQ/FSQ¶ Vector 8b
+  # element|0|0|0|0|8|8|-|VLxE8/VSxE8¶ Vector 16b element|0|1|0|1|16|16|-|VLxE16/VSxE16¶ Vector 32b
+  # element|0|1|1|0|32|32|-|VLxE32/VSxE32¶ Vector 64b element|0|1|1|1|64|64|-|VLxE64/VSxE64¶ Vector
+  # 8b index|0|0|0|0|SEW|SEW|8|VLxEI8/VSxEI8¶ Vector 16b index|0|1|0|1|SEW|SEW|16|VLxEI16/VSxEI16¶
+  # Vector 32b index|0|1|1|0|SEW|SEW|32|VLxEI32/VSxEI32¶ Vector 64b
+  # index|0|1|1|1|SEW|SEW|64|VLxEI64/VSxEI64¶ Reserved|1|X|X|X|-|-|-| ===
+  - name: vector_ls_width_enc
+    # Representative coverpoints; cp_vl_width and cp_vs_width execute the reserved encodings
+    coverpoint:
+      [
+        "Zve32x_{vle8,vle16,vle32,vluxei8,vluxei16,vluxei32}_v_sew32_cg/cp_asm_count",
+        "Zve64x_{vle64,vluxei64}_v_sew32_cg/cp_asm_count",
+        "{Zfh_flh,F_flw,D_fld}_cg/cp_asm_count",
+        "Ssstrict_S_instr_cg/{cp_vl_width, cp_vs_width}",
+        "Needs test: FLQ and FSQ (width=100); no Q suite exists.",
+      ]
+
+  # Vector single-width floating-point reductions for EEW=32 and EEW=64 are supported as well as
+  # widening reductions from FP32 to FP64.
+  - name: V_fp_reductions
+    # Representative coverpoints; also the Zve32f/Zve64d vfredusum, vfredmax and vfredmin covergroups
+    coverpoint:
+      [
+        "Zve32f_vfredosum_vs_sew32_cg/cp_asm_count",
+        "Zve64d_vfredosum_vs_sew64_cg/cp_asm_count",
+        "Zve64d_vfwredosum_vs_sew32_cg/cp_asm_count",
+        "Zve64d_vfwredusum_vs_sew32_cg/cp_asm_count",
+      ]
+
+  # Input|Output|Exceptions raised === -∞ ≤ x < -0.0|canonical NaN|NV¶ -0.0|-∞|DZ¶ +0.0|+∞|DZ¶ +0.0
+  # < x < +∞|estimate of 1/sqrt(x)|¶ +∞|+0.0|¶ qNaN|canonical NaN|¶ sNaN|canonical NaN|NV ===
+  - name: vfrsqrt7_special_tbl
+    coverpoint:
+      [
+        "{Zvfh_vfrsqrt7_v_sew16_cg,Zve32f_vfrsqrt7_v_sew32_cg,Zve64d_vfrsqrt7_v_sew64_cg}/{cp_custom_FpRecSqrtEst_flag_edges,cp_custom_vfp_NaN_input}",
+      ]
+
+  # Input (x)|Rounding Mode|Output (y ≈ 1/x)|Exceptions raised === -∞|any|-0.0|¶ -2B+1 < x ≤ -2B
+  # (normal)|any|-2-(B+1) ≥ y > -2-B (subnormal, sig=01…)|¶ -2B < x ≤ -2B-1 (normal)|any|-2-B ≥ y >
+  # -2-B+1 (subnormal, sig=1…)|¶ -2B-1 < x ≤ -2-B+1 (normal)|any|-2-B+1 ≥ y > -2B-1 (normal)|¶
+  # -2-B+1 < x ≤ -2-B (subnormal, sig=1…)|any|-2B-1 ≥ y > -2B (normal)|¶ -2-B < x ≤ -2-(B+1)
+  # (subnormal, sig=01…)|any|-2B ≥ y > -2B+1 (normal)|¶ -2-(B+1) < x < -0.0 (subnormal,
+  # sig=00…)|RUP, RTZ|greatest-mag. negative finite value|NX, OF¶ -2-(B+1) < x < -0.0 (subnormal,
+  # sig=00…)|RDN, RNE, RMM|-∞|NX, OF¶ -0.0|any|-∞|DZ¶ +0.0|any|+∞|DZ¶ +0.0 < x < 2-(B+1) (subnormal,
+  # sig=00…)|RUP, RNE, RMM|+∞|NX, OF¶ +0.0 < x < 2-(B+1) (subnormal, sig=00…)|RDN, RTZ|greatest
+  # finite value|NX, OF¶ 2-(B+1) ≤ x < 2-B (subnormal, sig=01…)|any|2B+1 > y ≥ 2B (normal)|¶ 2-B ≤ x
+  # < 2-B+1 (subnormal, sig=1…)|any|2B > y ≥ 2B-1 (normal)|¶ 2-B+1 ≤ x < 2B-1 (normal)|any|2B-1 > y
+  # ≥ 2-B+1 (normal)|¶ 2B-1 ≤ x < 2B (normal)|any|2-B+1 > y ≥ 2-B (subnormal, sig=1…)|¶ 2B ≤ x <
+  # 2B+1 (normal)|any|2-B > y ≥ 2-(B+1) (subnormal, sig=01…)|¶ +∞|any|+0.0|¶ qNaN|any|canonical
+  # NaN|¶ sNaN|any|canonical NaN|NV ===
+  - name: vfrec7_special_tbl
+    coverpoint:
+      [
+        "{Zvfh_vfrec7_v_sew16_cg,Zve32f_vfrec7_v_sew32_cg,Zve64d_vfrec7_v_sew64_cg}/{cp_custom_FpRecipEst_flag_edges,cp_custom_vfp_NaN_input}",
       ]

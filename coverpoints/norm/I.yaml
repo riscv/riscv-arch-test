@@ -681,7 +681,7 @@ normative_rule_definitions:
       [
         "I_{lw,fence,addi,auipc,addiw,sw,add,lui,addw,beq,jalr,jal}_cg/cp_asm_count",
         "F_{flw,fsw,fmadd_s,fmsub_s,fnmsub_s,fnmadd_s,fadd_s}_cg/cp_asm_count",
-        "{Zaamo_amoadd_w,Zicsr_csrrw,Vx32_vadd_vv,Zvkned_vaesef_vv}_cg/cp_asm_count",
+        "{Zaamo_amoadd_w,Zicsr_csrrw,Zve32x_vadd_vv_sew32,Zvkned_vaesef_vv_sew32}_cg/cp_asm_count",
         "Ssstrict_S_instr_cg/cp_illegal",
         "No independent assertion: custom-0 to custom-3 are designated for custom use.",
       ]

@@ -7,27 +7,27 @@
 normative_rule_definitions:
   # ext:zvknhb[] implies ext:zvknha[].
   - name: Zvknhb_impZvknha
-    coverpoint: ["Zvknhb32_vsha2ch_vv_cg/cp_asm_count"]
+    coverpoint: ["Zvknhb_vsha2ch_vv_sew32_cg/cp_asm_count"]
 
   # SHA-512: these instructions work on 256-bit element groups comprised of four 64-bit
   # elements.
   - name: Zvknhb_sha512_egw256b_elem64b
     coverpoint:
       [
-        "Zvknhb64_vsha2ch_vv_cg/cp_csr_vtype_lmul_egs4_sew64",
-        "Zvknhb64_vsha2ch_vv_cg/cr_vl_lmul_egs4_sew64",
-        "Zvknhb64_vsha2cl_vv_cg/cr_vl_lmul_egs4_sew64",
-        "Zvknhb64_vsha2ms_vv_cg/cr_vl_lmul_egs4_sew64",
+        "ZvknhbZve64x_vsha2ch_vv_sew64_cg/cp_csr_vtype_lmul_egs4_sew64",
+        "ZvknhbZve64x_vsha2ch_vv_sew64_cg/cr_vl_lmul_egs4_sew64",
+        "ZvknhbZve64x_vsha2cl_vv_sew64_cg/cr_vl_lmul_egs4_sew64",
+        "ZvknhbZve64x_vsha2ms_vv_sew64_cg/cr_vl_lmul_egs4_sew64",
       ]
 
   # ext:zvknhb[] supports SHA-256 and SHA-512.
   - name: Zvknhb_sha256_sha512
     coverpoint:
       [
-        "Zvknhb32_vsha2ch_vv_cg/cp_asm_count",
-        "Zvknhb32_vsha2ms_vv_cg/cp_asm_count",
-        "Zvknhb64_vsha2ch_vv_cg/cp_asm_count",
-        "Zvknhb64_vsha2ms_vv_cg/cp_asm_count",
+        "Zvknhb_vsha2ch_vv_sew32_cg/cp_asm_count",
+        "Zvknhb_vsha2ms_vv_sew32_cg/cp_asm_count",
+        "ZvknhbZve64x_vsha2ch_vv_sew64_cg/cp_asm_count",
+        "ZvknhbZve64x_vsha2ms_vv_sew64_cg/cp_asm_count",
       ]
 
   # ext:zvknha[] supports only SHA-256.
@@ -36,9 +36,9 @@ normative_rule_definitions:
     # vsha2ms-vv_Zvknha_sewn32_rsv in SsstrictV.yaml
     coverpoint:
       [
-        "Zvknha_vsha2ch_vv_cg/cp_asm_count",
-        "Zvknha_vsha2cl_vv_cg/cp_asm_count",
-        "Zvknha_vsha2ms_vv_cg/cp_asm_count",
+        "Zvknha_vsha2ch_vv_sew32_cg/cp_asm_count",
+        "Zvknha_vsha2cl_vv_sew32_cg/cp_asm_count",
+        "Zvknha_vsha2ms_vv_sew32_cg/cp_asm_count",
       ]
 
   # Likewise, csr:vstart[] must be a multiple of EGS=4.
@@ -89,11 +89,11 @@ normative_rule_definitions:
   - name: vsha2ms-vv_op
     coverpoint:
       [
-        "Zvknha_vsha2ms_vv_cg/cp_vd_egs4",
-        "Zvknha_vsha2ms_vv_cg/cr_vs2_vs1_edges_egs4",
-        "Zvknha_vsha2ms_vv_cg/cr_vs1_vd_edges_egs4",
-        "Zvknha_vsha2ms_vv_cg/cr_vs2_vd_edges_egs4",
-        "Zvknhb64_vsha2ms_vv_cg/cr_vs2_vs1_edges_egs4",
+        "Zvknha_vsha2ms_vv_sew32_cg/cp_vd_egs4",
+        "Zvknha_vsha2ms_vv_sew32_cg/cr_vs2_vs1_edges_egs4",
+        "Zvknha_vsha2ms_vv_sew32_cg/cr_vs1_vd_edges_egs4",
+        "Zvknha_vsha2ms_vv_sew32_cg/cr_vs2_vd_edges_egs4",
+        "ZvknhbZve64x_vsha2ms_vv_sew64_cg/cr_vs2_vs1_edges_egs4",
       ]
 
   # The Zvknhb, Zvkn, Zvknc, Zvkng, and Zvksc depend on Zve64x.
@@ -105,14 +105,14 @@ normative_rule_definitions:
 
   # SHA-256: these instructions work on 128-bit element groups comprised of four 32-bit elements.
   - name: Zvknha_Zvknhb_sha256_egw128b_elem32b
-    # Representative coverpoints; also the Zvknha and Zvknhb32 vsha2cl covergroups
+    # Representative coverpoints; also the Zvknha and Zvknhb SEW=32 vsha2cl covergroups
     coverpoint:
       [
-        "Zvknha_vsha2ch_vv_cg/cp_csr_vtype_lmul_egs4_sew32",
-        "Zvknha_vsha2ch_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvknha_vsha2ms_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvknhb32_vsha2ch_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvknhb32_vsha2ms_vv_cg/cr_vl_lmul_egs4_sew32",
+        "Zvknha_vsha2ch_vv_sew32_cg/cp_csr_vtype_lmul_egs4_sew32",
+        "Zvknha_vsha2ch_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvknha_vsha2ms_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvknhb_vsha2ch_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvknhb_vsha2ms_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # To help avoid side-channel timing attacks, these instructions shall be implemented with
@@ -126,9 +126,9 @@ normative_rule_definitions:
     # Representative coverpoints; also the vsha2cl and vsha2ms covergroups
     coverpoint:
       [
-        "Zvknha_vsha2ch_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvknhb32_vsha2ch_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvknhb64_vsha2ch_vv_cg/cr_vl_lmul_egs4_sew64",
+        "Zvknha_vsha2ch_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvknhb_vsha2ch_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "ZvknhbZve64x_vsha2ch_vv_sew64_cg/cr_vl_lmul_egs4_sew64",
       ]
 
   # SEW=32: 2 rounds of SHA-256 compression are performed (Zvknha and Zvknhb)
@@ -136,10 +136,10 @@ normative_rule_definitions:
     # Representative coverpoints; also cr_vs2_vs1_edges_egs4 and cr_vs1_vd_edges_egs4
     coverpoint:
       [
-        "Zvknha_vsha2ch_vv_cg/cr_vs2_vd_edges_egs4",
-        "Zvknha_vsha2cl_vv_cg/cr_vs2_vd_edges_egs4",
-        "Zvknhb32_vsha2ch_vv_cg/cr_vs2_vd_edges_egs4",
-        "Zvknhb32_vsha2cl_vv_cg/cr_vs2_vd_edges_egs4",
+        "Zvknha_vsha2ch_vv_sew32_cg/cr_vs2_vd_edges_egs4",
+        "Zvknha_vsha2cl_vv_sew32_cg/cr_vs2_vd_edges_egs4",
+        "Zvknhb_vsha2ch_vv_sew32_cg/cr_vs2_vd_edges_egs4",
+        "Zvknhb_vsha2cl_vv_sew32_cg/cr_vs2_vd_edges_egs4",
       ]
 
   # SEW=64: 2 rounds of SHA-512 compression are performed (Zvknhb)
@@ -147,19 +147,19 @@ normative_rule_definitions:
     # Representative coverpoints; also cr_vs1_vd_edges_egs4 in these covergroups
     coverpoint:
       [
-        "Zvknhb64_vsha2ch_vv_cg/{cr_vs2_vd_edges_egs4, cr_vs2_vs1_edges_egs4}",
-        "Zvknhb64_vsha2cl_vv_cg/{cr_vs2_vd_edges_egs4, cr_vs2_vs1_edges_egs4}",
+        "ZvknhbZve64x_vsha2ch_vv_sew64_cg/{cr_vs2_vd_edges_egs4, cr_vs2_vs1_edges_egs4}",
+        "ZvknhbZve64x_vsha2cl_vv_sew64_cg/{cr_vs2_vd_edges_egs4, cr_vs2_vs1_edges_egs4}",
       ]
 
   # Two words of vs1 are processed with the 8 words of current state held in vd and vs2 to perform
   # two rounds of hash computation producing four words of the next state.
   - name: vsha2chl-vv_op
-    # Representative coverpoints; also cr_vs2_vd_edges_egs4, and the Zvknhb32/Zvknhb64 crosses
+    # Representative coverpoints; also cr_vs2_vd_edges_egs4, and the Zvknhb SEW=32/Zvknhb SEW=64 crosses
     coverpoint:
       [
-        "Zvknha_vsha2ch_vv_cg/cp_vd_egs4",
-        "Zvknha_vsha2ch_vv_cg/{cr_vs2_vs1_edges_egs4, cr_vs1_vd_edges_egs4}",
-        "Zvknha_vsha2cl_vv_cg/{cr_vs2_vs1_edges_egs4, cr_vs1_vd_edges_egs4}",
+        "Zvknha_vsha2ch_vv_sew32_cg/cp_vd_egs4",
+        "Zvknha_vsha2ch_vv_sew32_cg/{cr_vs2_vs1_edges_egs4, cr_vs1_vd_edges_egs4}",
+        "Zvknha_vsha2cl_vv_sew32_cg/{cr_vs2_vs1_edges_egs4, cr_vs1_vd_edges_egs4}",
       ]
 
   # SEW=32: Four rounds of SHA-256 message schedule expansion are performed (Zvknha and Zvknhb)
@@ -167,15 +167,15 @@ normative_rule_definitions:
     # Representative coverpoints; also cr_vs2_vd_edges_egs4 in these covergroups
     coverpoint:
       [
-        "Zvknha_vsha2ms_vv_cg/{cr_vs2_vs1_edges_egs4, cr_vs1_vd_edges_egs4}",
-        "Zvknhb32_vsha2ms_vv_cg/{cr_vs2_vs1_edges_egs4, cr_vs1_vd_edges_egs4}",
+        "Zvknha_vsha2ms_vv_sew32_cg/{cr_vs2_vs1_edges_egs4, cr_vs1_vd_edges_egs4}",
+        "Zvknhb_vsha2ms_vv_sew32_cg/{cr_vs2_vs1_edges_egs4, cr_vs1_vd_edges_egs4}",
       ]
 
   # SEW=64: Four rounds of SHA-512 message schedule expansion are performed (Zvknhb)
   - name: vsha2ms-vv_op_sew64
     coverpoint:
       [
-        "Zvknhb64_vsha2ms_vv_cg/{cr_vs2_vs1_edges_egs4, cr_vs1_vd_edges_egs4, cr_vs2_vd_edges_egs4}",
+        "ZvknhbZve64x_vsha2ms_vv_sew64_cg/{cr_vs2_vs1_edges_egs4, cr_vs1_vd_edges_egs4, cr_vs2_vd_edges_egs4}",
       ]
 
   # Mnemonic|Instruction === insn:vsha2ms.vv[]|<<insns-vsha2ms>>¶ insn:vsha2c*.vv[]|<<insns-vsha2c>>
@@ -183,5 +183,6 @@ normative_rule_definitions:
   - name: Zvknha_Zvknhb_insns_tbl
     coverpoint:
       [
-        "{Zvknha,Zvknhb32,Zvknhb64}_{vsha2ms,vsha2ch,vsha2cl}_vv_cg/cp_asm_count",
+        "{Zvknha,Zvknhb}_{vsha2ms,vsha2ch,vsha2cl}_vv_sew32_cg/cp_asm_count",
+        "ZvknhbZve64x_{vsha2ms,vsha2ch,vsha2cl}_vv_sew64_cg/cp_asm_count",
       ]

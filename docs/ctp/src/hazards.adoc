@@ -96,7 +96,9 @@ Partner rules:
   one; bf16 operands use the half-precision partners), so the IUT never receives a NaN-boxing artifact in place of the
   forwarded value.
   The precision's extension gates the partner (Zfh for `fdiv.h`, Zfhmin for `flh`, Zfa as well for `fli`).
-  One exception: a single- or half-precision result also has an `fsd` consumer, which stores its 64-bit NaN-box.
+  One exception: on RV64, a single- or half-precision result also has an `fsd` consumer, which stores its 64-bit
+  NaN-box. RV32 omits it: the consumer's setup loads a double, and the test data of an F or Zfh test on RV32 has
+  4-byte slots.
 * Vector partners pair only with vector IUTs.
   The paths between the scalar and vector units are exercised from the vector side: a vector IUT reads a scalar
   producer's register (`mul` -> `vadd.vx`) and a scalar consumer reads a vector IUT's result (`vmv.x.s` -> `add`).

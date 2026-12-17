@@ -405,7 +405,9 @@ def _cases(operand: str, instr_type: str, sew: int | None, test_data: TestData) 
     if pointer and operand == "rs1" and sew != test_data.xlen:  # vmv.x.s can't produce an address
         producers = [p for p in producers if p.instr_type != "VMVXS"]
     consumers = _available(op.consumers, sew, test_data)
-    if _fp_precision(test_data.instr_name, operand, sew) not in ("s", "h"):  # no NaN-box to see
+    # fsd shows the NaN-box of a single or half result. Its setup loads a double, which needs the 8-byte data slots of
+    # RV64: an F or Zfh test on RV32 has 4-byte slots.
+    if _fp_precision(test_data.instr_name, operand, sew) not in ("s", "h") or test_data.xlen != 64:
         consumers = [p for p in consumers if p.category != "nanbox"]
     ordered = producers  # producers for the WAR and WAW cases
     if operand == "fflags":  # flags accumulate, so only a CSR write's order relative to the IUT is visible

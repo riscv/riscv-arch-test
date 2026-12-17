@@ -13,6 +13,13 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 `define COVER_ZICFISS
+`define ZICFISS_STACK_COVERAGE
+
+`ifdef SV32_SUPPORTED
+    `define ZICFISS_PTW_SUPPORTED
+`elsif SV39_SUPPORTED
+    `define ZICFISS_PTW_SUPPORTED
+`endif
 
 // The PMP test covers the 4 KiB shadow stack page with PMP entry 0 as one NAPOT region and the
 // rest of memory with entry 1. It needs NAPOT, a granularity of at most 4 KiB (G <= 12) and two
@@ -161,6 +168,24 @@ covergroup Zicfiss_Sm_cg with function sample(ins_t ins);
     // software-check exception a value mismatch would raise.
     `ifdef ZICFISS_PMP_TEST
         cp_ss_pmp_permissions:         cross priv_mode_s, ss_mem_instr, pmp0_rw;
+        ss_pmp_access_fault: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code")
+            iff (ins.current.trap && ins.current.csr_wb[CSR_MEPC] &&
+                 get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MEPC) == ins.current.pc_rdata) {
+            type_option.weight = 0;
+            bins store_access_fault = {7};
+        }
+        ss_pmp_denied: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPCFG0, "pmp0cfg_xwr")[1:0]
+            iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPCFG0, "pmp0cfg_a") == 3) {
+            type_option.weight = 0;
+            bins no_access = {2'b00};
+            bins read_only = {2'b01};
+        }
+        cp_ss_walk_pmp_fault:          cross priv_mode_s_u, ss_stack_instr, ss_pmp_denied, ss_pmp_access_fault;
+        `ifdef H_SUPPORTED
+            `ifdef SV39_SUPPORTED
+                cp_ss_guest_walk_pmp_fault: cross priv_mode_vs_vu, ss_stack_instr, ss_pmp_denied, ss_pmp_access_fault;
+            `endif
+        `endif
     `endif
 
     // Below M-mode with satp.MODE=Bare, every SS memory access raises a store/AMO access fault.
@@ -188,6 +213,11 @@ covergroup Zicfiss_Sm_cg with function sample(ins_t ins);
     // active instruction would fault on. At M-mode this holds for every SSE state; S-mode
     // is gated by menvcfg.SSE alone. The U-mode leg is cp_ss_instr_inactive_u in ZicfissU.
     cp_ss_instr_inactive_m:        cross priv_mode_m, ss_mop_instr, sse_state, ssp_state;
+    ss_recovery_trap: coverpoint ins.current.trap {
+        type_option.weight = 0;
+        bins taken = {1};
+    }
+    cp_ss_trap_recovery:           cross priv_mode_s_u, ss_stack_instr, ss_recovery_trap;
     cp_ss_instr_inactive_s:        cross priv_mode_s, ss_mop_instr, s_sse_inactive, ssp_state;
 
     // With menvcfg.SSE=0 the xwr=010 encoding is reserved below M-mode, so ordinary accesses
@@ -285,6 +315,18 @@ covergroup Zicfiss_S_cg with function sample(ins_t ins);
         ignore_bins match = binsof(sspopchk_outcome.matched);
     }
     cp_sspopchk_fault_priority_s:  cross priv_mode_s, ss_pop_instr, ssp_fault_address;
+    `ifdef ZICFISS_PTW_SUPPORTED
+        cp_ss_ptw_fault_s:         cross priv_mode_s, ss_stack_instr, ss_walk_pte, ss_walk_scause;
+        cp_ss_page_crossing_s:     cross priv_mode_s, ss_stack_instr, ssp_page_offset;
+        `ifdef SVADE_SUPPORTED
+            cp_ss_page_ad_bits_s:  cross priv_mode_s, ss_stack_instr, pte_ss_page, pte_ad;
+        `elsif SVADU_SUPPORTED
+            cp_ss_page_ad_bits_s:  cross priv_mode_s, ss_stack_instr, pte_ss_page, pte_ad;
+        `endif
+    `endif
+    `ifdef SV39_SUPPORTED
+        cp_ss_sv39_noncanonical_s: cross priv_mode_s, ss_stack_instr, ss_sv39_bad_sign, ss_walk_scause;
+    `endif
     cp_ssrdp_s:                    cross priv_mode_s, ssrdp_instr;
     cp_ssamoswap_s:                cross priv_mode_s, ssamoswap_instr, pte_ss_page;
     cp_ss_address_alignment_ssp_s: cross priv_mode_s, ss_push_instr, pte_ss_page, ssp_LSBs;
@@ -332,18 +374,6 @@ covergroup Zicfiss_U_cg with function sample(ins_t ins);
     `include "general/RISCV_coverage_standard_coverpoints.svh"
     `include "general/Zicfiss_coverpoints.svh"
 
-    // ── Instruction building blocks ───────────────────────────────────────
-    // The instructions that address memory through ssp.
-    ss_stack_instr: coverpoint ins.current.insn {
-        wildcard bins sspush_x1     = {SSPUSH_X1};
-        wildcard bins sspush_x5     = {SSPUSH_X5};
-        wildcard bins sspopchk_x1   = {SSPOPCHK_X1};
-        wildcard bins sspopchk_x5   = {SSPOPCHK_X5};
-        `ifdef ZCMOP_SUPPORTED
-            wildcard bins c_sspush_x1   = {C_SSPUSH_X1};
-            wildcard bins c_sspopchk_x5 = {C_SSPOPCHK_X5};
-        `endif
-    }
     // ── ssp CSR access building blocks ────────────────────────────────────
     ssp_write_pattern: coverpoint ins.current.rs1_val {
         bins all_zeros = {'0};
@@ -419,13 +449,6 @@ covergroup Zicfiss_U_cg with function sample(ins_t ins);
     }
 
     // ── Target page / PMA building blocks ─────────────────────────────────
-    // pte.A is bit 6 and pte.D is bit 7.
-    pte_ad: coverpoint ins.current.pte_d[7:6] {
-        bins a0_d0 = {2'b00};
-        bins a1_d0 = {2'b01};
-        bins a0_d1 = {2'b10};
-        bins a1_d1 = {2'b11};
-    }
     `ifdef SVPBMT_SUPPORTED
         // pte.PBMT is bits [62:61]: 00 PMA, 01 NC, 10 IO. IO is non-idempotent.
         pte_pbmt: coverpoint ins.current.pte_d[62:61] {
@@ -438,14 +461,6 @@ covergroup Zicfiss_U_cg with function sample(ins_t ins);
             bins enabled = {1'b1};
         }
     `endif
-    // Where ssp sits inside its page. A push decrements before storing, so a pointer
-    // at the page base writes into the preceding page.
-    ssp_page_offset: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP)[11:0] {
-        bins at_page_base = {12'h000};
-        bins near_base    = {[12'h001:12'h010]};
-        bins mid_page     = {[12'h011:12'hFEF]};
-        bins near_top     = {[12'hFF0:12'hFFF]};
-    }
 
     // ── Non-SS accessors of an SS page ────────────────────────────────────
     ordinary_loadops: coverpoint ins.current.insn {
@@ -561,6 +576,12 @@ covergroup Zicfiss_U_cg with function sample(ins_t ins);
         ignore_bins match = binsof(sspopchk_outcome.matched);
     }
     cp_sspopchk_fault_priority:    cross priv_mode_u, ss_pop_instr, ssp_fault_address;
+    `ifdef ZICFISS_PTW_SUPPORTED
+        cp_ss_ptw_fault:           cross priv_mode_u, ss_stack_instr, ss_walk_pte, ss_walk_scause;
+    `endif
+    `ifdef SV39_SUPPORTED
+        cp_ss_sv39_noncanonical:   cross priv_mode_u, ss_stack_instr, ss_sv39_bad_sign, ss_walk_scause;
+    `endif
     cp_ssrdp:                      cross priv_mode_u, ssrdp_instr, u_sse_active;
     `ifdef UDB_MXLEN_64
         cp_ssamoswap:              cross priv_mode_u, ssamoswap_instr, swap_loaded_msb, swap_rs2_upper, pte_ss_page;
@@ -824,6 +845,8 @@ covergroup Zicfiss_H_cg with function sample(ins_t ins);
 
 endgroup
 `endif
+
+`undef ZICFISS_STACK_COVERAGE
 
 function void zicfiss_sample(int hart, int issue, ins_t ins);
     `ifndef EXCLUDE_SM

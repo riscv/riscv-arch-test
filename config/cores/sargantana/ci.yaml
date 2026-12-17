@@ -15,11 +15,15 @@ exclude_extensions:
   - Zicntr
   - Interrupts_wfi_S-
   - Interrupts_wfi_VS-
+  # The same cause: cp_wfi_vsti_m waits in M-mode for a vstimecmp interrupt that never arrives
+  - Interrupts_Sm_wfi_M-
   # Not the core: in this tile WRS.NTO never waits, because the reservation-lost input is tied high outside OpenPiton
   # (tile:rtl/top_tile.sv#L411-L416), and time never advances, while Sail models WRS.NTO as a wait that expires after
-  # platform.max_time_to_wait. Tests that wait for that expiry (VU-mode with hstatus.VTW = 1, or a WRS.NTO resumed by
-  # its timeout) spin forever. Modelled as a NOP instead, Sail would miss the immediate illegal-instruction exception
-  # that Sargantana raises under mstatus.TW (csr:csr_bsc.sv#L2917-L2920), which Zawrs allows.
+  # platform.max_time_to_wait. Tests that wait for that expiry (VS-mode or VU-mode with hstatus.VTW = 1, or a WRS.NTO
+  # resumed by its timeout or a timer interrupt) spin forever. Modelled as a NOP instead, Sail would miss the immediate
+  # illegal-instruction exception that Sargantana raises under mstatus.TW (csr:csr_bsc.sv#L2917-L2920), which Zawrs
+  # allows.
+  - Zawrs_H-
   - Zawrs_S-
   - Zawrs_U-
   # minstret counts ecall, ebreak and CSR illegal-instruction traps, which raise csr_xcpt rather than
@@ -36,9 +40,10 @@ exclude_extensions:
   # mstatus.MPP and menvcfg.CBIE keep the reserved 0b10: csr:csr_bsc.sv#L1653-L1656, #L1723 (https://github.com/bsc-loca/sargantana/issues/113
   # items 15 and 8). Sm_mcsr_walk-01 also hits the mie.SGEIE difference below.
   - Sm_mcsr_walk-
-  # Not the core: mideleg.SGEI is read-only one with GEILEN = 0 (csr:csr_bsc.sv#L1687-L1688), which is legal
-  # (norm:mideleg_rd1_lower_level) but Sail cannot model (https://github.com/riscv/sail-riscv/issues/2049), and mie.SGEIE
-  # is writable, which norm:hie_acc allows but Sail 0.16 makes read-only zero when GEILEN = 0.
+  # Not the core: mie.SGEIE is writable with GEILEN = 0. mideleg.SGEI is read-only one (csr:csr_bsc.sv#L1687-L1688,
+  # legal by norm:mideleg_rd1_lower_level and set in sail.json), so norm:mideleg_hroz does not force SGEIE to zero, and
+  # norm:hie_acc allows it to be writable. Sail 0.17.1 makes SGEIE read-only zero whenever GEILEN = 0
+  # (model/core/interrupt_regs.sail#L67); with SGEIE writable when mideleg.SGEI is read-only one, both groups pass.
   - Sm_mcsr_access-
   - Sm_shadow-
   # senvcfg.CBIE keeps the reserved 0b10: csr:csr_bsc.sv#L1344-L1345 (https://github.com/bsc-loca/sargantana/issues/113 item 8)
@@ -75,6 +80,7 @@ exclude_extensions:
   # csr:csr_bsc.sv#L2564-L2567 (https://github.com/bsc-loca/csr/issues/15)
   - H_inst-
   - H_vucsr-
+  - H_vucsr_write-
   # The same virtual-instruction bug on csrrsi to CSR 0xE00 from VS-mode (https://github.com/bsc-loca/csr/issues/15)
   - H_vscsr_ro-
   # htval on a guest-page fault in the VS-stage walk (https://github.com/bsc-loca/sargantana/issues/123)
@@ -86,6 +92,10 @@ exclude_extensions:
   - Sm_H_hcsr_walk-
   - Sm_H_trap-
   - Sm_H_tvm-
+  # HS/M old-value readback also exposes writable reserved hedeleg[23:20] and hedeleg[10]
+  # (https://github.com/bsc-loca/sargantana/issues/126).
+  - H_hcsr_oldvalue-
+  - Sm_H_hcsr_oldvalue-
   # Two-stage translation. GVA is 0 on load and store page faults from VS-stage translation:
   # core:datapath/rtl/exe_stage/rtl/load_store_queue.sv#L223, #L233 (https://github.com/bsc-loca/sargantana/issues/135)
   - Sv_H_sv39x4_two_stage_vs
@@ -189,6 +199,7 @@ exclude_extensions:
   - Sstc_H_hs
   - Sstc_H_vs-
   - Sstc_H_vu
+  - H_hcsr_imm-
   # xtval on an access that crosses into a faulting page is the start address, not the address of the faulting
   # page: fetch, core:datapath/rtl/if_stage_1/rtl/if_stage_1.sv#L270; load/store,
   # core:datapath/rtl/exe_stage/rtl/load_store_queue.sv#L212-L280 (NEW-2)
@@ -238,9 +249,6 @@ exclude_extensions:
   - Ssnpm_H_pmm10_vs_masking
   - Ssnpm_H_pmm11_vs_masking
   # henvcfg.PBMTE is writable while menvcfg.PBMTE is 0, where it must be read-only zero: csr:csr_bsc.sv#L657 (NEW-7).
-  # Only Smstateen-00 and Ssstateen-01 fail, but a numbered part cannot be excluded alone.
-  - Smstateen-
-  - Ssstateen-
   - Svpbmt_H_sv39_vs_pbmt
   # With hgatp = Bare, a 64 KiB VS-stage NAPOT page translates every address to its first 4 KiB page, as for
   # superpages (https://github.com/bsc-loca/sargantana/issues/136)
@@ -254,7 +262,6 @@ exclude_extensions:
   - Interrupts_trigger_vsti_sstc_VS
   - Interrupts_trigger_vsti_sstc_VU
   - Interrupts_Sm_trigger_vsti_sstc_M
-  - Interrupts_h_vs
   - Interrupts_Sm_h_priority_levels
 
 apt_packages: "autoconf flex bison help2man libfl-dev ccache device-tree-compiler libboost-dev libboost-regex-dev libboost-system-dev"

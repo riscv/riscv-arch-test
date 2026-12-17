@@ -137,11 +137,12 @@ def _filter_testplans(
 ) -> dict[str, dict[tuple[str, str], list[str]]]:
     """Filter testplans by comma-separated include/exclude extension lists.
 
-    Matches against post-expansion keys (e.g. Vx8, not Vx).
+    Matches against post-expansion keys (e.g. Vx8, not Vx). An include entry that names a test group
+    (Sm_mcsr_walk, I-add) selects the suite named before its first _ or -. Exclude entries remove whole suites only.
     """
     include_set: set[str] | None = None
     if extensions != "all":
-        include_set = {ext.strip() for ext in extensions.split(",") if ext.strip()}
+        include_set = {re.split(r"[_-]", ext.strip(), maxsplit=1)[0] for ext in extensions.split(",") if ext.strip()}
     exclude_set: set[str] = set()
     if exclude:
         exclude_set = {ext.strip() for ext in exclude.split(",") if ext.strip()}

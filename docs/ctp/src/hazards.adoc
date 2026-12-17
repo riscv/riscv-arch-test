@@ -185,8 +185,6 @@ For each operand of each IUT (and each SEW of a vector IUT):
 * The frm WAR partner writes frm, not fcsr: an fcsr write after the IUT would also clear the flags that the IUT's
   check reads.
 * Each case runs at delay 0 and at a random delay of 1 to 3 instructions.
-* Registers other than the shared one are random. No test uses x0, ra or sp, except where an instruction names ra or
-  sp implicitly and in the return case.
 
 A testcase is laid out as follows:
 
@@ -250,29 +248,19 @@ The slow-store case, the second register of a pair and the return case share the
 
 ==== Example
 
-A RAW hazard on rd of `add`, read by a Mult-category partner, with the IUT first and no delay.
-The partner needs Zmmul (which M requires), so the testcase is gated, and the data pointer (here x2) skips its four
-data values when Zmmul is absent.
-The partner's rs1 (x16) starts with a random value, which the IUT replaces.
+A RAW hazard on rs1 of `add`, written by an ALU-category partner just before it.
+The setup loads a random value into x9, which `auipc` replaces; an `add` that reads the stale x9 writes a wrong x17.
 The label arguments of `RVTEST_SIGUPD` are shortened:
 
 [source,asm]
 ----
-# Testcase cp_hazard_rd RAW: IUT first; partner mul rs1, IUT add rd, delay 0
-#if defined(ZMMUL_SUPPORTED)
-  .option push
-  .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x2, x16) # load rs1: x16 = 0x16b28a860ca8f8ec
-  RVTEST_TESTDATA_LOAD_INT(x2, x15) # load rs2: x15 = 0xf59c08f34f38955b
-  RVTEST_TESTDATA_LOAD_INT(x2, x13) # load rs1: x13 = 0x8f41e00e002c7b9e
-  RVTEST_TESTDATA_LOAD_INT(x2, x22) # load rs2: x22 = 0x2402ebd55ae5216f
-I_add_cg_cp_hazard_rd_raw_mult_iut_first_d0:
-  add x16, x13, x22 # perform operation
-  mul x14, x16, x15 # perform operation
-  RVTEST_SIGUPD(x11, x8, x7, x14, ...)
-  RVTEST_SIGUPD(x11, x8, x7, x16, ...)
-  .option pop
-#else
-  addi x2, x2, 4*SIG_STRIDE # skip test data
-#endif // defined(ZMMUL_SUPPORTED)
+# Testcase cp_hazard_rs1 RAW: partner first; partner auipc rd, IUT add rs1, delay 0
+  RVTEST_TESTDATA_LOAD_INT(x2, x9) # load rs1: x9 = 0x5b80a51c5263b301
+  RVTEST_TESTDATA_LOAD_INT(x2, x13) # load rs2: x13 = 0x231319221aba9333
+  nop # vary the pair's fetch alignment
+I_add_cg_cp_hazard_rs1_raw_alu_d0:
+  auipc x9, 43872 # perform operation
+  add x17, x9, x13 # perform operation
+  RVTEST_SIGUPD(x11, x8, x7, x17, ...)
+  RVTEST_SIGUPD(x11, x8, x7, x9, ...)
 ----

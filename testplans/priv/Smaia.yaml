@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=testplan.schema.json
+suite: Smaia
+description: |
+  The Smaia test generator and functional coverage for the planned coverpoints below are not yet implemented.
+coverpoints:
+  - heading: CSR Access
+  - name: cp_m_csr_access
+    goal: Check legal M-mode access to miselect, mireg, mtopi, mvien, mvip, and mtopei where implemented.
+    description: |-
+      Run in M-mode with mstatus.MIE clear. Clear mie and, on RV32, mieh.
+      Read each listed CSR with CSRRS rd, csr, x0 (rd != x0).
+      For miselect, mireg, mvien, mvip, and mtopei, also test a write with CSRRW x0, csr, rs1
+      (rs1 != x0) and an atomic read/write with CSRRW rd, csr, rs1 (rd and rs1 distinct and nonzero).
+      Establish the initial state separately for each operation. For both CSRRW forms, load rs1 as follows.
+      For miselect, start at 0x30 and load 0x32 into rs1.
+      For mireg, select machine iprio0 with miselect = 0x30 and load the original value of mireg into rs1.
+      For mvien and mvip (if S-mode is implemented), keep interrupt sources stable and load the original value of the target CSR into rs1.
+      For mtopei (if an IMSIC is present), clear the machine interrupt file's eie bits so no interrupt can be claimed and load zero into rs1.
+      Restore the saved state after testing.
+    expectation: |-
+      All accesses complete without a trap. Reads and atomic read/writes return the original value.
+      For miselect, the original value is 0x30 and both write forms leave 0x32.
+      mtopi and, with an IMSIC, mtopei read zero.
+      Verify by readback that all writes except those to miselect leave the CSR unchanged.
+    bins: |-
+      3 operations x (miselect, mireg) + 1 mtopi read
+      + 3 operations x (mvien, mvip) with S-mode
+      + 3 mtopei operations with an IMSIC
+    notes: |-
+      Sm cp_mcsr_access covers basic access to mie, mip, and mideleg.
+      Separate width tests are planned for RV32 high-half CSRs and RV64 full-width accesses.
+  - name: cp_m_csr_privilege
+    goal: Check that lower privilege modes cannot access the machine CSRs listed in cp_m_csr_access.
+    description: |-
+      In M-mode, clear medeleg[2] if medeleg exists so illegal instructions trap to M-mode.
+      Keep mstatus.MIE clear, clearing mstatus.MPIE before each MRET.
+      Keep mie clear throughout each attempt. With S-mode, also clear sie.
+      With H, clear hie, vsie, and hvictl.VTI to prevent virtual interrupt injection.
+      On RV32, also clear mieh, sieh, and vsieh where implemented.
+      Use the CSR and operation pairs from cp_m_csr_access. Keep interrupt sources stable.
+      For both write forms, choose a write that would change the target in M-mode where possible.
+      For miselect, start at 0x30 and write 0x32. For mireg, select iprio0 and change a writable priority byte.
+      For mvien and mvip, toggle a writable bit, preferring bit 9.
+      If iprio0, mvien, or mvip has no writable fields, write back its original value.
+      For mtopei, make ID 1 the only pending and enabled interrupt in the machine file with eithreshold zero.
+      For both mtopei write forms, use a nonzero source register containing zero.
+      First verify the same instruction in M-mode, including any expected write or claim.
+      Reestablish and verify the initial state before each lower-mode attempt.
+      For reads and atomic read/writes, initialize rd to a value different from the expected M-mode read.
+      Execute the CSR instruction directly in each supported lower privilege mode (S or HS, U, VS, VU).
+      Record the originating mode, CSR address, and operation at the faulting instruction.
+      Check the trap record and the saved destination register, if any.
+      Read back the target CSR in M-mode before restoring state.
+      For mireg, keep miselect at 0x30 through the readback.
+    expectation: |-
+      Each attempt traps to M-mode with mcause = 2 (illegal instruction) and mepc pointing to the CSR instruction.
+      This includes VS and VU because HS-mode cannot access these machine CSRs.
+      MPP records S for S, HS, or VS and U for U or VU. With H, MPV is 1 only for VS or VU.
+      The destination register, if any, and the target CSR remain unchanged.
+      Both attempted writes to miselect leave it at 0x30. No access to mtopei claims ID 1.
+    bins: |-
+      Per supported lower privilege mode, 3 operations x (miselect, mireg) + 1 mtopi read
+      + 3 operations x (mvien, mvip) if S-mode is implemented
+      + 3 mtopei operations if an IMSIC is present

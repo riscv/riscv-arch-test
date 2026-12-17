@@ -85,7 +85,7 @@ The `#else` branch advances the test data pointer past the testcase's data, so l
 |CSR|`csrw fflags` (rs1, F)||||`csrr` fflags/fcsr, vxsat/vcsr
 |Mult|`mul` (rs1/2), `rem` (rs1)||||
 |Float|`fcvt.s.w`, `fmv.w.x` (rs1)|`fmadd` (fs1/2/3), `fdiv` (fs1/2), `fsqrt` (fs1), `fsgnj` (fs1)||`flw` (F)|
-|VectorInt|`vadd.vx`, `vmv.v.x` (rs1)||`vadd.vv` (vs1/2), `vadd.vi` (vs2), `vmacc.vv` (vs1/2)||
+|VectorInt|`vadd.vx`, `vmv.v.x` (rs1)||`vadd.vv` (vs1/2), `vadd.vi` (vs2), `vmacc.vv` (vs1/2), `vcpop.m` (vs2, mask)||
 |VectorFloat||`vfadd.vf`, `vfmv.v.f` (fs1)|`vfadd.vv` (vs1/2), `vfsqrt.v` (vs2), `vfmacc.vv` (vs1/2)||
 |VectorMemory|||`vse<SEW>.v` (vs3)|`vle<SEW>.v`|
 |===
@@ -104,6 +104,15 @@ Partner rules:
   producer's register (`mul` -> `vadd.vx`) and a scalar consumer reads a vector IUT's result (`vmv.x.s` -> `add`).
 * Vector partners run at the IUT's SEW and LMUL with vl = VLMAX, so no `vsetvli` separates them from the IUT.
   VectorFloat partners require the vector FP extension for the SEW (Zvfh, Zve32f, Zve64d) and are omitted at SEW 8.
+* A mask destination (compares, `vmadc`, `vmsbc`, the mask-logical instructions, `vmsbf`, `vmsif`, `vmsof`,
+  `vlm.v`) has the consumer `vcpop.m`, which counts only the bits below vl: the tail of a mask is always
+  agnostic, so a data consumer would read implementation-defined bits.
+  Its WAW partner that runs first is `vmnot.m` of the destination, which has no check: a check after the IUT would
+  read the same bits.
+* `vmnot.m` leaves the bits of v0 from vl up agnostic, so the v0 producer for `vmsbf.m`, `vmsif.m` and `vmsof.m` is
+  `vxor.vi v0, v0, -1`, which flips every bit at their LMUL of 1: their checks run them again with vl = VLEN.
+  The destination does not overlap the instruction's vector sources, because its check runs the instruction again
+  at VLMAX.
 * CSR partners write a value different from the one the setup wrote: the other of RDN and RUP for frm, a new
   rounding mode for vxrm, DZ for fflags, and 0 for vxsat.
   Each picks the field's CSR or its alias (fcsr, vcsr) at random; an alias write keeps the other field's value.
@@ -172,7 +181,8 @@ For each operand of each IUT (and each SEW of a vector IUT):
 
 * Source operand:
 ** RAW: one producer from each supported category, partner first.
-** WAR: one random producer, IUT first (not for pc, vtype or pointer operands).
+** WAR: one random producer, IUT first. Not for pc, vtype or pointer operands; not for v0, which the IUT's check
+   uses as its mask; and not for a mask-producing IUT, whose check runs it again.
 * Destination operand:
 ** RAW: one consumer from each supported category, IUT first.
 ** WAR: one random consumer, IUT second.
@@ -247,6 +257,8 @@ The slow-store case, the second register of a pair and the return case share the
 * The vd of `vmv8r.v` and the memory of `vs8r.v`: the instruction's groups, a partner's and the check's need more
   than 32 registers.
 * The index register of indexed vector accesses (see <<s-hazards>>).
+* `vfredusum` and `vfwredusum`: the order of the sum is up to the implementation, so with random operands correct
+  implementations round differently.
 
 ==== Example
 

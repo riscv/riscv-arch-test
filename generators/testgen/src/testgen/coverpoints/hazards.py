@@ -39,7 +39,8 @@ class Partner:
     """A secondary producer or consumer instruction (SPI/SCI in the CTP).
 
     name: mnemonic, or the CSR for CSR_READ/CSR_WRITE/CSR_SET partners. Templates: {x} is w or d for XLEN,
-        {p} the IUT operand's FP precision (s, d, h, q), {m} its load/store letter (w, d, h, q) and {e} the SEW.
+        {p} the IUT operand's FP precision (s, d, h, q), {m} its load/store letter (w, d, h, q), {e} the SEW
+        and {shared} the shared register's number.
     instr_type: formatter type, CSR_READ (csrr rd), CSR_WRITE (csrw rs1), CSR_SET (csrw of a chosen value),
         VSET (a vsetivli to another vtype, then back to the IUT's) or ASM (name is the instruction).
     roles: partner operands that may carry the shared register (one is chosen at random); "" for none.
@@ -206,6 +207,15 @@ VXSAT_PRODUCERS = [_p("vxsat", "CSR_SET", "", "csr"), _p("vcsr", "CSR_SET", "", 
 VXSAT_CONSUMERS = [_p("vxsat", "CSR_READ", "", "csr"), _p("vcsr", "CSR_READ", "", "csr")]
 VTYPE_PRODUCERS = [_p("vsetivli", "VSET", "", "vint")]
 V0_PRODUCERS = [_p("vmnot.m v0, v0", "ASM", "", "vint")]
+# vmnot.m leaves the bits of v0 from vl up agnostic. The checks of vmsbf.m, vmsif.m and vmsof.m run them again with
+# vl = VLEN under that mask, so their producer flips every bit (they run at LMUL 1).
+V0_WHOLE_PRODUCERS = [_p("vxor.vi v0, v0, -1", "ASM", "", "vint")]
+# Instructions that write a mask. Its tail is always agnostic, so a data consumer could see implementation-defined bits;
+# vcpop.m reads only the bits below vl.
+MASK_TYPES = {"MM", "MMM", "MVI", "MVIC", "MVIM", "MVV", "MVVC", "MVVM", "MVX", "MVXC", "MVXM", "FMVF", "FMVV", "VLM"}
+MASK_CONSUMERS = [_p("vcpop.m", "XV", "vs2", "vint")]
+# A producer whose result a mask then overwrites: it has no check, which would see the mask's agnostic tail.
+MASK_OVERWRITTEN = _p("vmnot.m v{shared}, v{shared}", "ASM", "", "vint")
 
 
 @dataclass(frozen=True)
@@ -355,13 +365,19 @@ def _fp_precision(instr_name: str, operand: str, sew: int | None) -> str:
 
 
 def _resolve(
-    partner: Partner, instr_name: str, operand: str, sew: int | None, test_data: TestData, *extra: str
+    partner: Partner,
+    instr_name: str,
+    operand: str,
+    sew: int | None,
+    shared: int | None,
+    test_data: TestData,
+    *extra: str,
 ) -> Resolved:
     precision = _fp_precision(instr_name, operand, sew)
     fp_ext, fpmem_ext, letter = FP_PRECISIONS[precision]
     vf_ext = VECTOR_FP[sew][1] if sew in VECTOR_FP else ""
     fill = {"x": "w" if test_data.xlen == 32 else "d", "p": precision, "m": letter, "fp": fp_ext, "fpmem": fpmem_ext}
-    fill |= {"e": sew, "vf": vf_ext, "xf": "F" if test_data.xlen == 32 else "D"}
+    fill |= {"e": sew, "vf": vf_ext, "xf": "F" if test_data.xlen == 32 else "D", "shared": shared}
     exts = (*(e.format(**fill) for e in partner.ext.split(",")), *extra) if partner.ext else extra
     gate = partner.gate or (" && ".join(f"defined({e.upper()}_SUPPORTED)" for e in exts) if exts else None)
     return Resolved(partner.name.format(**fill), exts, gate)
@@ -400,11 +416,14 @@ def _cases(operand: str, instr_type: str, sew: int | None, test_data: TestData) 
         reads, writes = "load" in _classes(instr_type), "store" in _classes(instr_type)
     pointer = _is_pointer(operand, instr_type)
     producers = _available(POINTER_PRODUCERS if pointer else op.producers, sew, test_data)
+    if operand == "v0" and instr_type == "MM":
+        producers = V0_WHOLE_PRODUCERS
     if instr_type == "CBO":  # two cbo.zero writes are indistinguishable
         producers = [p for p in producers if p.instr_type != "CBO"]
     if pointer and operand == "rs1" and sew != test_data.xlen:  # vmv.x.s can't produce an address
         producers = [p for p in producers if p.instr_type != "VMVXS"]
-    consumers = _available(op.consumers, sew, test_data)
+    mask_dest = instr_type in MASK_TYPES
+    consumers = _available(MASK_CONSUMERS if mask_dest and operand == "vd" else op.consumers, sew, test_data)
     # fsd shows the NaN-box of a single or half result. Its setup loads a double, which needs the 8-byte data slots of
     # RV64: an F or Zfh test on RV32 has 4-byte slots.
     if _fp_precision(test_data.instr_name, operand, sew) not in ("s", "h") or test_data.xlen != 64:
@@ -417,7 +436,9 @@ def _cases(operand: str, instr_type: str, sew: int | None, test_data: TestData) 
     cases: list[Case] = []
     if reads:
         cases += [Case("raw", False, p) for p in _one_per_category(producers)]
-        if operand not in ("pc", "vtype") and not pointer:
+        # A masked IUT's check reads v0, and a mask-producing IUT's check runs it again at VLMAX, so neither can follow
+        # a partner that overwrote the source.
+        if operand not in ("pc", "vtype", "v0") and not pointer and not mask_dest:
             cases.append(Case("war", True, choice(ordered)))
         if operand == "mem" and sew is None:  # a store whose address and data arrive after the load's address
             cases.append(Case("raw", False, choice([p for p in producers if p.instr_type in ("S", "A")]), "slow"))
@@ -427,7 +448,8 @@ def _cases(operand: str, instr_type: str, sew: int | None, test_data: TestData) 
         if consumers:
             cases += [Case("raw", True, p) for p in _one_per_category(consumers)]
             cases.append(Case("war", False, choice(consumers)))
-        cases += [Case("waw", True, choice(ordered)), Case("waw", False, choice(ordered))]
+        overwritten = MASK_OVERWRITTEN if mask_dest and operand == "vd" else choice(ordered)
+        cases += [Case("waw", True, choice(ordered)), Case("waw", False, overwritten)]
     if operand in get_instruction_type_config(instr_type).pair_regs:  # through each register of the pair
         cases += [replace(case, variant="hi") for case in cases]
     return cases
@@ -688,6 +710,8 @@ def _iut_params(
             test_data.register_vector_data(MASK_LABEL, 64, random_elements=VLEN_MAX // 64)
         no_overlap |= {("v0", reg) for reg in ("vs1", "vs2", "vs3", "vd")}
         vector |= {"masked": True, "maskval": MASK_LABEL}
+    if instr_type in MASK_TYPES:  # a mask written over a source would reach both checks
+        no_overlap |= {("vd", reg) for reg in ("vs1", "vs2")}
     if no_overlap:
         vector["additional_no_overlap"] = no_overlap
     if operand in ("vxrm", "vxsat"):  # a vxsat test sets vxrm too, so a vcsr partner can keep it
@@ -786,7 +810,6 @@ def _hazard_testcase(
 ) -> TestChunk:
     partner = case.partner
     slow = case.variant == "slow"
-    resolved = _resolve(partner, instr_name, operand, sew, test_data, *(("M",) if slow else ()))
     memory = operand == "mem"
     pointer = _is_pointer(operand, instr_type)
     vector_iut = sew is not None
@@ -813,6 +836,7 @@ def _hazard_testcase(
         assert shared is not None, f"{instr_name} has no {operand}"
         shared += case.variant == "hi"
         fixed[role] = shared
+    resolved = _resolve(partner, instr_name, operand, sew, shared, test_data, *(("M",) if slow else ()))
     if shared_param in test_data.vec_regs.operand_map:
         # Keep the shared group allocated when a formatter releases its own source operand of that name, so no check
         # uses it as a temporary before the other instruction's check reads it.

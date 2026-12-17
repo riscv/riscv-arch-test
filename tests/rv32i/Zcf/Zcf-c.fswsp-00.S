@@ -1969,10 +1969,6 @@ Zcf_c_fswsp_cg_cp_imm_mul_4sp_b0xfc:
   fsflagsi 0b00000 # clear all fflags
   addi x26, x3, 1078 # copy data_ptr to rs1 and adjust for offset
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .option pop
-#else
-  addi x3, x3, 1*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f21) # load fs2: f21 = 0x435806bd
   LA(sp, scratch) # point base at scratch
@@ -1981,12 +1977,7 @@ Zcf_c_fswsp_cg_cp_imm_mul_4sp_b0xfc:
   SREG x7, 4(x2) # fill store target with canary
   addi sp, sp, -180  # adjust for offset
 Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d0:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   flw f21, -1078(x26) # perform load (0x7fb88967)
-  .option pop
-#endif // defined(F_SUPPORTED)
   c.fswsp f21, 180(sp) # perform store
   addi sp, sp, 180 # remove offset from sp
   LREG x7, 0(x2) # load store target for checking
@@ -1997,12 +1988,11 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d0:
   RVTEST_SIGUPD(x1, x5, x4, x7, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d0, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d0_str)
   # Check fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x1, x5, x4, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d0, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d0_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   # Check if f21 contains the expected result. Also checks fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x1, x5, x4, f4, f21, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d0, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d0_str)
   .option pop
+#else
+  addi x3, x3, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_fs2 RAW: partner first; partner flw fd, IUT c.fswsp fs2, delay 1
@@ -2012,10 +2002,6 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d0:
   fsflagsi 0b00000 # clear all fflags
   addi x15, x3, -139 # copy data_ptr to rs1 and adjust for offset
   addi x3, x3, SIG_STRIDE # increment data_ptr
-  .option pop
-#else
-  addi x3, x3, 1*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f16) # load fs2: f16 = 0xb9fc4913
   LA(sp, scratch) # point base at scratch
@@ -2024,12 +2010,7 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d0:
   SREG x10, 4(x2) # fill store target with canary
   addi sp, sp, -192  # adjust for offset
 Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d1:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   flw f16, 139(x15) # perform load (0x081b18e7)
-  .option pop
-#endif // defined(F_SUPPORTED)
   nop # delay
   c.fswsp f16, 192(sp) # perform store
   addi sp, sp, 192 # remove offset from sp
@@ -2041,12 +2022,11 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d1:
   RVTEST_SIGUPD(x1, x5, x4, x10, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d1, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d1_str)
   # Check fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x1, x5, x4, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d1, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d1_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   # Check if f16 contains the expected result. Also checks fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x1, x5, x4, f4, f16, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d1, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d1_str)
   .option pop
+#else
+  addi x3, x3, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_fs2 RAW: partner first; partner fli.s fd, IUT c.fswsp fs2, delay 0
@@ -2054,8 +2034,6 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d1:
   .option push
   .option arch, +zfa, +f
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f5) # load fs2: f5 = 0xe75f0c69
   LA(sp, scratch) # point base at scratch
@@ -2064,12 +2042,7 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_memory_d1:
   SREG x13, 4(x2) # fill store target with canary
   addi sp, sp, -220  # adjust for offset
 Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d0:
-#if defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
-  .option push
-  .option arch, +zfa, +f
   fli.s f5, 0.375 # perform operation
-  .option pop
-#endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
   c.fswsp f5, 220(sp) # perform store
   addi sp, sp, 220 # remove offset from sp
   LREG x13, 0(x2) # load store target for checking
@@ -2080,12 +2053,11 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d0:
   RVTEST_SIGUPD(x1, x5, x4, x13, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d0, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d0_str)
   # Check fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x1, x5, x4, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d0, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d0_str)
-#if defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
-  .option push
-  .option arch, +zfa, +f
   # Check if f5 contains the expected result. Also checks fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x1, x5, x4, f4, f5, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d0, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d0_str)
   .option pop
+#else
+  addi x3, x3, 2*SIG_STRIDE # skip test data
 #endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
 
 # Testcase cp_hazard_fs2 RAW: partner first; partner fli.s fd, IUT c.fswsp fs2, delay 3
@@ -2093,8 +2065,6 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d0:
   .option push
   .option arch, +zfa, +f
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f15) # load fs2: f15 = 0x93c107b0
   LA(sp, scratch) # point base at scratch
@@ -2103,12 +2073,7 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d0:
   SREG x25, 4(x2) # fill store target with canary
   addi sp, sp, -244  # adjust for offset
 Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d3:
-#if defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
-  .option push
-  .option arch, +zfa, +f
   fli.s f15, 0.0625 # perform operation
-  .option pop
-#endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
   nop # delay
   nop # delay
   nop # delay
@@ -2122,12 +2087,11 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d3:
   RVTEST_SIGUPD(x1, x5, x4, x25, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d3, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d3_str)
   # Check fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x1, x5, x4, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d3, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d3_str)
-#if defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
-  .option push
-  .option arch, +zfa, +f
   # Check if f15 contains the expected result. Also checks fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x1, x5, x4, f4, f15, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d3, Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d3_str)
   .option pop
+#else
+  addi x3, x3, 2*SIG_STRIDE # skip test data
 #endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
 
 # Testcase cp_hazard_fs2 WAR: IUT first; partner fli.s fd, IUT c.fswsp fs2, delay 0
@@ -2135,8 +2099,6 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d3:
   .option push
   .option arch, +zfa, +f
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f6) # load fs2: f6 = 0xe9993f06
   LA(sp, scratch) # point base at scratch
@@ -2146,19 +2108,9 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_raw_float_d3:
   addi sp, sp, -140  # adjust for offset
 Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d0:
   c.fswsp f6, 140(sp) # perform store
-#if defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
-  .option push
-  .option arch, +zfa, +f
   fli.s f6, 8.0 # perform operation
-  .option pop
-#endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
-#if defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
-  .option push
-  .option arch, +zfa, +f
   # Check if f6 contains the expected result. Also checks fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x1, x5, x4, f4, f6, Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d0, Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d0_str)
-  .option pop
-#endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
   addi sp, sp, 140 # remove offset from sp
   LREG x8, 0(x2) # load store target for checking
   # Check if x8 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
@@ -2168,14 +2120,16 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d0:
   RVTEST_SIGUPD(x1, x5, x4, x8, Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d0, Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d0_str)
   # Check fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x1, x5, x4, Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d0, Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d0_str)
+  .option pop
+#else
+  addi x3, x3, 2*SIG_STRIDE # skip test data
+#endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
 
 # Testcase cp_hazard_fs2 WAR: IUT first; partner fli.s fd, IUT c.fswsp fs2, delay 1
 #if defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
   .option push
   .option arch, +zfa, +f
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x3, f17) # load fs2: f17 = 0xb8c4235b
   LA(sp, scratch) # point base at scratch
@@ -2186,19 +2140,9 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d0:
 Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d1:
   c.fswsp f17, 100(sp) # perform store
   nop # delay
-#if defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
-  .option push
-  .option arch, +zfa, +f
   fli.s f17, nan # perform operation
-  .option pop
-#endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
-#if defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
-  .option push
-  .option arch, +zfa, +f
   # Check if f17 contains the expected result. Also checks fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x1, x5, x4, f4, f17, Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d1, Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d1_str)
-  .option pop
-#endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
   addi sp, sp, 100 # remove offset from sp
   LREG x9, 0(x2) # load store target for checking
   # Check if x9 contains the expected result. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
@@ -2208,6 +2152,10 @@ Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d1:
   RVTEST_SIGUPD(x1, x5, x4, x9, Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d1, Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d1_str)
   # Check fflags. x1 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x1, x5, x4, Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d1, Zcf_c_fswsp_cg_cp_hazard_fs2_war_float_iut_first_d1_str)
+  .option pop
+#else
+  addi x3, x3, 2*SIG_STRIDE # skip test data
+#endif // defined(ZFA_SUPPORTED) && defined(F_SUPPORTED)
 
   mv x2, x1 # restore signature pointer to default register for teardown
 

@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 340
+#define SIGUPD_COUNT 336
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 
@@ -875,28 +875,18 @@ Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_alu_d3:
   .option push
   .option arch, +zknh
   RVTEST_TESTDATA_LOAD_INT(x20, x22) # load rs1: x22 = 0x5d5012bfe5dcc7d4
-  .option pop
-#else
-  addi x20, x20, 1*SIG_STRIDE # skip partner test data
-#endif // defined(ZKNH_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x20, x21) # load rs1: x21 = 0x02090f094fb82a3d
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_complex_d0:
-#if defined(ZKNH_SUPPORTED)
-  .option push
-  .option arch, +zknh
   sha256sig0 x21, x22 # perform operation
-  .option pop
-#endif // defined(ZKNH_SUPPORTED)
   fcvt.h.l f3, x21 # perform operation
   # Check if f3 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f3, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_complex_d0, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_complex_d0_str)
-#if defined(ZKNH_SUPPORTED)
-  .option push
-  .option arch, +zknh
   # Check if x21 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x21, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_complex_d0, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_complex_d0_str)
   .option pop
+#else
+  addi x20, x20, 2*SIG_STRIDE # skip test data
 #endif // defined(ZKNH_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner sha256sig0 rd, IUT fcvt.h.l rs1, delay 1
@@ -904,29 +894,19 @@ Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_complex_d0:
   .option push
   .option arch, +zknh
   RVTEST_TESTDATA_LOAD_INT(x20, x31) # load rs1: x31 = 0x2601039f2dd2117a
-  .option pop
-#else
-  addi x20, x20, 1*SIG_STRIDE # skip partner test data
-#endif // defined(ZKNH_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x20, x21) # load rs1: x21 = 0xed36500dad2b4f0b
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_complex_d1:
-#if defined(ZKNH_SUPPORTED)
-  .option push
-  .option arch, +zknh
   sha256sig0 x21, x31 # perform operation
-  .option pop
-#endif // defined(ZKNH_SUPPORTED)
   nop # delay
   fcvt.h.l f14, x21 # perform operation
   # Check if f14 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f14, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_complex_d1, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_complex_d1_str)
-#if defined(ZKNH_SUPPORTED)
-  .option push
-  .option arch, +zknh
   # Check if x21 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x21, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_complex_d1, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_complex_d1_str)
   .option pop
+#else
+  addi x20, x20, 2*SIG_STRIDE # skip test data
 #endif // defined(ZKNH_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner lw rd, IUT fcvt.h.l rs1, delay 0
@@ -992,107 +972,84 @@ Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_control_d3:
   RVTEST_SIGUPD(x3, x5, x4, x22, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_control_d3, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_control_d3_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner fcsr rd, IUT fcvt.h.l rs1, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  fsflagsi 11 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x20, x28) # load rs1: x28 = 0x4ff6f032bc8edb13
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d0:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   csrr x28, fcsr # read fcsr
-  .option pop
-#endif // defined(F_SUPPORTED)
   fcvt.h.l f25, x28 # perform operation
   # Check if f25 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f25, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d0, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d0_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   # Check if x28 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x28, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d0, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d0_str)
   .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner fcsr rd, IUT fcvt.h.l rs1, delay 1
-  RVTEST_TESTDATA_LOAD_INT(x20, x28) # load rs1: x28 = 0xf8bd1faea7a77c21
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  fsflagsi 9 # nonzero flags for the producer to read
+  RVTEST_TESTDATA_LOAD_INT(x20, x7) # load rs1: x7 = 0x671b266d6a0340ba
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d1:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrr x28, fcsr # read fcsr
-  .option pop
-#endif // defined(F_SUPPORTED)
+  csrr x7, fcsr # read fcsr
   nop # delay
-  fcvt.h.l f29, x28 # perform operation
-  # Check if f29 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f29, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d1, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d1_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if x28 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x28, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d1, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d1_str)
+  fcvt.h.l f11, x7 # perform operation
+  # Check if f11 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f11, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d1, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d1_str)
+  # Check if x7 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x7, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d1, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d1_str)
   .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner div rd, IUT fcvt.h.l rs1, delay 0
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x20, x8) # load rs1: x8 = 0x40d80701c592ced1
-  RVTEST_TESTDATA_LOAD_INT(x20, x21) # load rs2: x21 = 0x9c3492538bc3d450
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(M_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x18) # load rs1: x18 = 0xc61085803bf0939e
+  RVTEST_TESTDATA_LOAD_INT(x20, x23) # load rs1: x23 = 0x40d80701c592ced1
+  RVTEST_TESTDATA_LOAD_INT(x20, x18) # load rs2: x18 = 0x9c3492538bc3d450
+  RVTEST_TESTDATA_LOAD_INT(x20, x25) # load rs1: x25 = 0x4cc8e4aa2aee0226
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d0:
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
-  div x18, x8, x21 # perform operation
+  div x25, x23, x18 # perform operation
+  fcvt.h.l f3, x25 # perform operation
+  # Check if f3 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f3, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d0, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d0_str)
+  # Check if x25 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x25, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d0, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d0_str)
   .option pop
-#endif // defined(M_SUPPORTED)
-  fcvt.h.l f30, x18 # perform operation
-  # Check if f30 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f30, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d0, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d0_str)
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
-  # Check if x18 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x18, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d0, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d0_str)
-  .option pop
+#else
+  addi x20, x20, 3*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner div rd, IUT fcvt.h.l rs1, delay 1
+# Testcase cp_hazard_rs1 RAW: partner first; partner div rd, IUT fcvt.h.l rs1, delay 2
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
   RVTEST_TESTDATA_LOAD_INT(x20, x31) # load rs1: x31 = 0xda37a306f06d5d3f
   RVTEST_TESTDATA_LOAD_INT(x20, x8) # load rs2: x8 = 0xf94338505ff53cfa
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(M_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x20, x15) # load rs1: x15 = 0x50738887281a1d83
   fsflagsi 0b00000 # clear all fflags
-Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d1:
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
+Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d2:
   div x15, x31, x8 # perform operation
-  .option pop
-#endif // defined(M_SUPPORTED)
+  nop # delay
   nop # delay
   fcvt.h.l f15, x15 # perform operation
   # Check if f15 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f15, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d1, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d1_str)
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f15, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d2, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d2_str)
   # Check if x15 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x15, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d1, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d1_str)
+  RVTEST_SIGUPD(x3, x5, x4, x15, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d2, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d2_str)
   .option pop
+#else
+  addi x20, x20, 3*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner fmv.x.w rd, IUT fcvt.h.l rs1, delay 0
@@ -1101,30 +1058,20 @@ Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d1:
   .option arch, +f
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f12) # load fs1: f12 = 0xb2b87d50
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x20, x20, 1*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x20, x27) # load rs1: x27 = 0x3d8195764cb99bff
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d0:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   fmv.x.w x27, f12 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
   fcvt.h.l f15, x27 # perform operation
   # Check if f15 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f15, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d0, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d0_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   # Check if x27 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x27, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d0, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d0_str)
   # Check fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x3, x5, x4, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d0, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d0_str)
   .option pop
+#else
+  addi x20, x20, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner fmv.x.w rd, IUT fcvt.h.l rs1, delay 1
@@ -1133,31 +1080,21 @@ Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d0:
   .option arch, +f
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f25) # load fs1: f25 = 0xc358b152
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x20, x20, 1*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x20, x29) # load rs1: x29 = 0x2ae7f85e823762ae
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d1:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   fmv.x.w x29, f25 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
   nop # delay
   fcvt.h.l f22, x29 # perform operation
   # Check if f22 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f22, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d1, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d1_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   # Check if x29 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x29, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d1, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d1_str)
   # Check fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x3, x5, x4, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d1, Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d1_str)
   .option pop
+#else
+  addi x20, x20, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs1 WAR: IUT first; partner div rd, IUT fcvt.h.l rs1, delay 0
@@ -1166,29 +1103,19 @@ Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d1:
   .option arch, +m
   RVTEST_TESTDATA_LOAD_INT(x20, x10) # load rs1: x10 = 0xfc034268e6ebb657
   RVTEST_TESTDATA_LOAD_INT(x20, x26) # load rs2: x26 = 0x03c2c0b294670815
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(M_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x20, x17) # load rs1: x17 = 0xa0edb33d3c9f953b
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_war_mult_iut_first_d0:
   fcvt.h.l f6, x17 # perform operation
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
   div x17, x10, x26 # perform operation
-  .option pop
-#endif // defined(M_SUPPORTED)
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
   # Check if x17 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x17, Zfh_fcvt_h_l_cg_cp_hazard_rs1_war_mult_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_rs1_war_mult_iut_first_d0_str)
-  .option pop
-#endif // defined(M_SUPPORTED)
   # Check if f6 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f6, Zfh_fcvt_h_l_cg_cp_hazard_rs1_war_mult_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_rs1_war_mult_iut_first_d0_str)
+  .option pop
+#else
+  addi x20, x20, 3*SIG_STRIDE # skip test data
+#endif // defined(M_SUPPORTED)
 
 # Testcase cp_hazard_rs1 WAR: IUT first; partner div rd, IUT fcvt.h.l rs1, delay 1
 #if defined(M_SUPPORTED)
@@ -1196,30 +1123,20 @@ Zfh_fcvt_h_l_cg_cp_hazard_rs1_war_mult_iut_first_d0:
   .option arch, +m
   RVTEST_TESTDATA_LOAD_INT(x20, x29) # load rs1: x29 = 0xa13cbee0c609266a
   RVTEST_TESTDATA_LOAD_INT(x20, x31) # load rs2: x31 = 0xa1b2450b86f0eb24
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(M_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x20, x15) # load rs1: x15 = 0xa239e2590f3f8a6f
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_war_mult_iut_first_d1:
   fcvt.h.l f10, x15 # perform operation
   nop # delay
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
   div x15, x29, x31 # perform operation
-  .option pop
-#endif // defined(M_SUPPORTED)
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
   # Check if x15 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x15, Zfh_fcvt_h_l_cg_cp_hazard_rs1_war_mult_iut_first_d1, Zfh_fcvt_h_l_cg_cp_hazard_rs1_war_mult_iut_first_d1_str)
-  .option pop
-#endif // defined(M_SUPPORTED)
   # Check if f10 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f10, Zfh_fcvt_h_l_cg_cp_hazard_rs1_war_mult_iut_first_d1, Zfh_fcvt_h_l_cg_cp_hazard_rs1_war_mult_iut_first_d1_str)
+  .option pop
+#else
+  addi x20, x20, 3*SIG_STRIDE # skip test data
+#endif // defined(M_SUPPORTED)
 
 /////////////////////////////////
 // cp_hazard_fd
@@ -1235,33 +1152,23 @@ Zfh_fcvt_h_l_cg_cp_hazard_rs1_war_mult_iut_first_d1:
   RVTEST_TESTDATA_LOAD_INT(x20, x21) # load store canary: x21 = 0xd2691ea74db836e5
   SREG x21, 0(x16) # fill store target with canary
   addi x16, x16, 823 # adjust base address for offset
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZFHMIN_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x20, x12) # load rs1: x12 = 0xc8664a1176af513c
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d0:
   fcvt.h.l f17, x12 # perform operation
-#if defined(ZFHMIN_SUPPORTED)
-  .option push
-  .option arch, +zfhmin
   fsh f17, -823(x16) # perform store
-  .option pop
-#endif // defined(ZFHMIN_SUPPORTED)
-#if defined(ZFHMIN_SUPPORTED)
-  .option push
-  .option arch, +zfhmin
   addi x16, x16, -823 # restore base address
   LREG x21, 0(x16) # load store target for checking
   # Check if x21 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x21, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d0_str)
   # Check fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x3, x5, x4, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d0_str)
-  .option pop
-#endif // defined(ZFHMIN_SUPPORTED)
   # Check if f17 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f17, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d0_str)
+  .option pop
+#else
+  addi x20, x20, 3*SIG_STRIDE # skip test data
+#endif // defined(ZFHMIN_SUPPORTED)
 
 # Testcase cp_hazard_fd RAW: IUT first; partner fsh fs2, IUT fcvt.h.l fd, delay 3
 #if defined(ZFHMIN_SUPPORTED)
@@ -1273,10 +1180,6 @@ Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x20, x30) # load store canary: x30 = 0xd2691ea74db836e5
   SREG x30, 0(x18) # fill store target with canary
   addi x18, x18, 1430 # adjust base address for offset
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZFHMIN_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x20, x31) # load rs1: x31 = 0x8058b5ed49a13d2f
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d3:
@@ -1284,286 +1187,143 @@ Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d3:
   nop # delay
   nop # delay
   nop # delay
-#if defined(ZFHMIN_SUPPORTED)
-  .option push
-  .option arch, +zfhmin
   fsh f9, -1430(x18) # perform store
-  .option pop
-#endif // defined(ZFHMIN_SUPPORTED)
-#if defined(ZFHMIN_SUPPORTED)
-  .option push
-  .option arch, +zfhmin
   addi x18, x18, -1430 # restore base address
   LREG x30, 0(x18) # load store target for checking
   # Check if x30 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x30, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d3, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d3_str)
   # Check fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x3, x5, x4, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d3, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d3_str)
-  .option pop
-#endif // defined(ZFHMIN_SUPPORTED)
   # Check if f9 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f9, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d3, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_memory_iut_first_d3_str)
-
-# Testcase cp_hazard_fd RAW: IUT first; partner fclass.h fs1, IUT fcvt.h.l fd, delay 0
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f6) # load fs1: f6 = 0xa821
-  fsflagsi 0b00000 # clear all fflags
   .option pop
 #else
-  addi x20, x20, 1*SIG_STRIDE # skip partner test data
-#endif // defined(ZFH_SUPPORTED)
+  addi x20, x20, 3*SIG_STRIDE # skip test data
+#endif // defined(ZFHMIN_SUPPORTED)
+
+# Testcase cp_hazard_fd RAW: IUT first; partner fsgnj.h fs1, IUT fcvt.h.l fd, delay 0
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f6) # load fs1: f6 = 0xa821
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f20) # load fs2: f20 = 0xac68
+  fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x20, x11) # load rs1: x11 = 0xdcf8b3fb1f6934fb
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d0:
   fcvt.h.l f6, x11 # perform operation
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  fclass.h x13, f6 # perform operation
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  # Check if x13 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x13, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d0_str)
-  # Check fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x3, x5, x4, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d0_str)
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
+  fsgnj.h f11, f6, f20 # perform operation
+  # Check if f11 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f11, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d0_str)
   # Check if f6 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f6, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d0_str)
 
-# Testcase cp_hazard_fd RAW: IUT first; partner fclass.h fs1, IUT fcvt.h.l fd, delay 1
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f5) # load fs1: f5 = 0xa92b
+# Testcase cp_hazard_fd RAW: IUT first; partner fsgnj.h fs1, IUT fcvt.h.l fd, delay 1
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f19) # load fs1: f19 = 0xff8f
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f7) # load fs2: f7 = 0x8c93
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x20, x20, 1*SIG_STRIDE # skip partner test data
-#endif // defined(ZFH_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x22) # load rs1: x22 = 0x4da7d18f2110f24d
+  RVTEST_TESTDATA_LOAD_INT(x20, x23) # load rs1: x23 = 0xe56db218302910d4
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d1:
-  fcvt.h.l f5, x22 # perform operation
+  fcvt.h.l f19, x23 # perform operation
   nop # delay
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  fclass.h x27, f5 # perform operation
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  # Check if x27 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x27, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d1, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d1_str)
-  # Check fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x3, x5, x4, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d1, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d1_str)
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
-  # Check if f5 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f5, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d1, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d1_str)
+  fsgnj.h f25, f19, f7 # perform operation
+  # Check if f25 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f25, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d1, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d1_str)
+  # Check if f19 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f19, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d1, Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d1_str)
 
-# Testcase cp_hazard_fd WAR: partner first; partner fmadd.h fs3, IUT fcvt.h.l fd, delay 0
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f26) # load fs1: f26 = 0xff8f
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f7) # load fs2: f7 = 0x8c93
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f12) # load fs3: f12 = 0xcda7
+# Testcase cp_hazard_fd WAR: partner first; partner fmadd.h fs2, IUT fcvt.h.l fd, delay 0
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f28) # load fs1: f28 = 0xf20d
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f31) # load fs2: f31 = 0xf4a4
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f29) # load fs3: f29 = 0xca34
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x20, x20, 3*SIG_STRIDE # skip partner test data
-#endif // defined(ZFH_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x28) # load rs1: x28 = 0xb02910d48efa02e3
+  RVTEST_TESTDATA_LOAD_INT(x20, x6) # load rs1: x6 = 0xd8b0400c5343df2b
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d0:
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  fmadd.h f20, f26, f7, f12 # perform operation
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
-  fcvt.h.l f12, x28 # perform operation
-  # Check if f12 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f12, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d0_str)
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  # Check if f20 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f20, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d0_str)
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
+  fmadd.h f11, f28, f31, f29 # perform operation
+  fcvt.h.l f31, x6 # perform operation
+  # Check if f31 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f31, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d0_str)
+  # Check if f11 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f11, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d0_str)
 
-# Testcase cp_hazard_fd WAR: partner first; partner fmadd.h fs2, IUT fcvt.h.l fd, delay 3
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f30) # load fs1: f30 = 0xe377
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f27) # load fs2: f27 = 0xb11d
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f7) # load fs3: f7 = 0x266b
+# Testcase cp_hazard_fd WAR: partner first; partner fmadd.h fs3, IUT fcvt.h.l fd, delay 3
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f21) # load fs1: f21 = 0xa14c
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f10) # load fs2: f10 = 0xb24d
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f17) # load fs3: f17 = 0x2c81
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x20, x20, 3*SIG_STRIDE # skip partner test data
-#endif // defined(ZFH_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x17) # load rs1: x17 = 0x5b68e4c651e94c94
+  RVTEST_TESTDATA_LOAD_INT(x20, x17) # load rs1: x17 = 0x265c0e6a152b7e86
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d3:
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  fmadd.h f28, f30, f27, f7 # perform operation
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
+  fmadd.h f19, f21, f10, f17 # perform operation
   nop # delay
   nop # delay
   nop # delay
-  fcvt.h.l f27, x17 # perform operation
-  # Check if f27 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f27, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d3, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d3_str)
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  # Check if f28 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f28, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d3, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d3_str)
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
+  fcvt.h.l f17, x17 # perform operation
+  # Check if f17 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f17, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d3, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d3_str)
+  # Check if f19 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f19, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d3, Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d3_str)
 
 # Testcase cp_hazard_fd WAW: IUT first; partner fdiv.h fd, IUT fcvt.h.l fd, delay 0
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f16) # load fs1: f16 = 0xe121
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f27) # load fs2: f27 = 0xa7ee
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f14) # load fs1: f14 = 0x0f7c
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f21) # load fs2: f21 = 0x0405
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZFH_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x30) # load rs1: x30 = 0xdea024e9e3745fdd
+  RVTEST_TESTDATA_LOAD_INT(x20, x28) # load rs1: x28 = 0xc6c70072eaac1a2f
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d0:
-  fcvt.h.l f24, x30 # perform operation
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  fdiv.h f24, f16, f27 # perform operation
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  # Check if f24 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f24, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d0_str)
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
-  # Check if f24 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f24, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d0_str)
+  fcvt.h.l f28, x28 # perform operation
+  fdiv.h f28, f14, f21 # perform operation
+  # Check if f28 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f28, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d0_str)
+  # Check if f28 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f28, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d0_str)
 
-# Testcase cp_hazard_fd WAW: IUT first; partner fdiv.h fd, IUT fcvt.h.l fd, delay 2
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f12) # load fs1: f12 = 0x0405
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f9) # load fs2: f9 = 0x7ad7
+# Testcase cp_hazard_fd WAW: IUT first; partner fdiv.h fd, IUT fcvt.h.l fd, delay 3
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f27) # load fs1: f27 = 0x0740
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f19) # load fs2: f19 = 0x1a32
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZFH_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x22) # load rs1: x22 = 0x3a39e99d9debef43
+  RVTEST_TESTDATA_LOAD_INT(x20, x12) # load rs1: x12 = 0x68d94e92c88f06a7
   fsflagsi 0b00000 # clear all fflags
-Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d2:
-  fcvt.h.l f25, x22 # perform operation
+Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d3:
+  fcvt.h.l f8, x12 # perform operation
   nop # delay
   nop # delay
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  fdiv.h f25, f12, f9 # perform operation
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  # Check if f25 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f25, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d2, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d2_str)
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
-  # Check if f25 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f25, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d2, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d2_str)
+  nop # delay
+  fdiv.h f8, f27, f19 # perform operation
+  # Check if f8 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f8, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d3, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d3_str)
+  # Check if f8 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f8, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d3, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d3_str)
 
 # Testcase cp_hazard_fd WAW: partner first; partner fdiv.h fd, IUT fcvt.h.l fd, delay 0
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f13) # load fs1: f13 = 0x7ffa
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f11) # load fs2: f11 = 0x55ba
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f27) # load fs1: f27 = 0x78cb
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f21) # load fs2: f21 = 0x7807
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZFH_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x10) # load rs1: x10 = 0x199d0740b21e2cb6
+  RVTEST_TESTDATA_LOAD_INT(x20, x13) # load rs1: x13 = 0x9a875ae5623a6935
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d0:
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  fdiv.h f18, f13, f11 # perform operation
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
-  fcvt.h.l f18, x10 # perform operation
-  # Check if f18 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f18, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d0_str)
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
-  # Check if f18 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f18, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d0_str)
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
+  fdiv.h f29, f27, f21 # perform operation
+  fcvt.h.l f29, x13 # perform operation
+  # Check if f29 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f29, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d0_str)
+  # Check if f29 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f29, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d0, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d0_str)
 
 # Testcase cp_hazard_fd WAW: partner first; partner fdiv.h fd, IUT fcvt.h.l fd, delay 3
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f8) # load fs1: f8 = 0x3bfe
   RVTEST_TESTDATA_LOAD_FLOAT_HALF(x20, f12) # load fs2: f12 = 0x2070
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZFH_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x12) # load rs1: x12 = 0xda9ea00ec83144be
+  RVTEST_TESTDATA_LOAD_INT(x20, x24) # load rs1: x24 = 0xda9ea00ec83144be
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d3:
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
   fdiv.h f31, f8, f12 # perform operation
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
   nop # delay
   nop # delay
   nop # delay
-  fcvt.h.l f31, x12 # perform operation
+  fcvt.h.l f31, x24 # perform operation
   # Check if f31 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f31, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d3, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d3_str)
-#if defined(ZFH_SUPPORTED)
-  .option push
-  .option arch, +zfh
   # Check if f31 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f31, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d3, Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d3_str)
-  .option pop
-#endif // defined(ZFH_SUPPORTED)
 
 /////////////////////////////////
 // cp_hazard_fflags
@@ -1573,345 +1333,266 @@ Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d3:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x28, 31) # new fcsr value
-  .option pop
-#endif // defined(F_SUPPORTED)
+  LI(x28, 8) # new fcsr value
   RVTEST_TESTDATA_LOAD_INT(x20, x29) # load rs1: x29 = 0x4716d4d915da9c67
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_d0:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   csrw fcsr, x28
-  .option pop
-#endif // defined(F_SUPPORTED)
   fcvt.h.l f11, x29 # perform operation
   # Check if f11 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f11, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_d0_str)
+  .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_fflags RAW: partner first; partner fcsr , IUT fcvt.h.l fflags, delay 2
+# Testcase cp_hazard_fflags RAW: partner first; partner fcsr , IUT fcvt.h.l fflags, delay 3
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x11, 13) # new fcsr value
-  .option pop
-#endif // defined(F_SUPPORTED)
+  LI(x11, 8) # new fcsr value
   RVTEST_TESTDATA_LOAD_INT(x20, x29) # load rs1: x29 = 0x9fbe5bfd5cdbfebc
   fsflagsi 0b00000 # clear all fflags
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_d2:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_d3:
   csrw fcsr, x11
-  .option pop
-#endif // defined(F_SUPPORTED)
+  nop # delay
   nop # delay
   nop # delay
   fcvt.h.l f15, x29 # perform operation
   # Check if f15 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f15, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_d2, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_d2_str)
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f15, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_d3, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_d3_str)
+  .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_fflags RAW: partner first; partner fdiv.s , IUT fcvt.h.l fflags, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f13) # load fs1: f13 = 0x51c7854a
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f22) # load fs2: f22 = 0x2254377f
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f13) # load fs1: f13 = 0x00000001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f12) # load fs2: f12 = 0x00000000
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x20, x18) # load rs1: x18 = 0xc1ff36cb041ab926
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d0:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  fdiv.s f11, f13, f22 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
+  fdiv.s f11, f13, f12 # perform operation
   fcvt.h.l f28, x18 # perform operation
   # Check if f28 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f28, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d0_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   # Check if f11 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f11, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d0_str)
   .option pop
+#else
+  addi x20, x20, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_fflags RAW: partner first; partner fdiv.s , IUT fcvt.h.l fflags, delay 3
+# Testcase cp_hazard_fflags RAW: partner first; partner fdiv.s , IUT fcvt.h.l fflags, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f3) # load fs1: f3 = 0xdf9439af
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f21) # load fs2: f21 = 0xdddd9892
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f26) # load fs1: f26 = 0x00000001
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f5) # load fs2: f5 = 0x00000000
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x16) # load rs1: x16 = 0x247258d47f3cf630
+  RVTEST_TESTDATA_LOAD_INT(x20, x24) # load rs1: x24 = 0x5064c6458a505603
   fsflagsi 0b00000 # clear all fflags
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d3:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  fdiv.s f13, f3, f21 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d2:
+  fdiv.s f20, f26, f5 # perform operation
   nop # delay
   nop # delay
-  nop # delay
-  fcvt.h.l f31, x16 # perform operation
-  # Check if f31 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f31, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d3, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d3_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if f13 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f13, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d3, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d3_str)
-  .option pop
-#endif // defined(F_SUPPORTED)
-
-# Testcase cp_hazard_fflags WAR: IUT first; partner fdiv.s , IUT fcvt.h.l fflags, delay 0
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f18) # load fs1: f18 = 0x5f92bcf4
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f16) # load fs2: f16 = 0xdebd12cf
-  fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x26) # load rs1: x26 = 0x4fa91904c11a1ac6
-  fsflagsi 0b00000 # clear all fflags
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_float_iut_first_d0:
-  fcvt.h.l f27, x26 # perform operation
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  fdiv.s f13, f18, f16 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if f13 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f13, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_float_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_float_iut_first_d0_str)
-  .option pop
-#endif // defined(F_SUPPORTED)
-  # Check if f27 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f27, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_float_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_float_iut_first_d0_str)
-
-# Testcase cp_hazard_fflags WAR: IUT first; partner fdiv.s , IUT fcvt.h.l fflags, delay 1
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f28) # load fs1: f28 = 0xfb2633e1
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x20, f6) # load fs2: f6 = 0x09aedc46
-  fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x20, x20, 2*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x14) # load rs1: x14 = 0xe198f02e42d1d774
-  fsflagsi 0b00000 # clear all fflags
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_float_iut_first_d1:
-  fcvt.h.l f20, x14 # perform operation
-  nop # delay
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  fdiv.s f17, f28, f6 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if f17 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f17, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_float_iut_first_d1, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_float_iut_first_d1_str)
-  .option pop
-#endif // defined(F_SUPPORTED)
+  fcvt.h.l f14, x24 # perform operation
+  # Check if f14 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f14, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d2, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d2_str)
   # Check if f20 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f20, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_float_iut_first_d1, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_float_iut_first_d1_str)
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f20, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d2, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d2_str)
+  .option pop
+#else
+  addi x20, x20, 3*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_fflags RAW: IUT first; partner fflags , IUT fcvt.h.l fflags, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x20, x24) # load rs1: x24 = 0xb3568355d70c58f5
+# Testcase cp_hazard_fflags WAR: IUT first; partner fflags , IUT fcvt.h.l fflags, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  LI(x17, 8) # new fflags value
+  RVTEST_TESTDATA_LOAD_INT(x20, x30) # load rs1: x30 = 0xdf9439afe56eaf1d
+  fsflagsi 0b00000 # clear all fflags
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_iut_first_d0:
+  fcvt.h.l f19, x30 # perform operation
+  csrw fflags, x17
+  # Check if f19 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f19, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_iut_first_d0_str)
+  .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_fflags WAR: IUT first; partner fflags , IUT fcvt.h.l fflags, delay 2
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  LI(x10, 8) # new fflags value
+  RVTEST_TESTDATA_LOAD_INT(x20, x8) # load rs1: x8 = 0xc98df18df9385254
+  fsflagsi 0b00000 # clear all fflags
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_iut_first_d2:
+  fcvt.h.l f31, x8 # perform operation
+  nop # delay
+  nop # delay
+  csrw fflags, x10
+  # Check if f31 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f31, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_iut_first_d2, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_iut_first_d2_str)
+  .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_fflags RAW: IUT first; partner fcsr , IUT fcvt.h.l fflags, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_INT(x20, x18) # load rs1: x18 = 0xafd66399ccc85f71
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d0:
-  fcvt.h.l f3, x24 # perform operation
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrr x22, fflags # read fflags
+  fcvt.h.l f8, x18 # perform operation
+  csrr x14, fcsr # read fcsr
+  # Check if x14 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x14, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d0_str)
+  # Check if f8 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f8, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d0_str)
   .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if x22 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x22, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d0_str)
-  .option pop
-#endif // defined(F_SUPPORTED)
-  # Check if f3 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f3, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d0_str)
 
-# Testcase cp_hazard_fflags RAW: IUT first; partner fflags , IUT fcvt.h.l fflags, delay 2
-  RVTEST_TESTDATA_LOAD_INT(x20, x22) # load rs1: x22 = 0x39e11efefa2f3d92
+# Testcase cp_hazard_fflags RAW: IUT first; partner fcsr , IUT fcvt.h.l fflags, delay 2
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_INT(x20, x18) # load rs1: x18 = 0xfb2633e1b37d4612
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d2:
-  fcvt.h.l f13, x22 # perform operation
+  fcvt.h.l f6, x18 # perform operation
   nop # delay
   nop # delay
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrr x16, fflags # read fflags
+  csrr x21, fcsr # read fcsr
+  # Check if x21 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x21, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d2, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d2_str)
+  # Check if f6 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f6, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d2, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d2_str)
   .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if x16 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x16, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d2, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d2_str)
-  .option pop
-#endif // defined(F_SUPPORTED)
-  # Check if f13 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f13, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d2, Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d2_str)
 
-# Testcase cp_hazard_fflags WAR: partner first; partner fcsr , IUT fcvt.h.l fflags, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x20, x11) # load rs1: x11 = 0x31a237a4f73472fe
+# Testcase cp_hazard_fflags WAR: partner first; partner fflags , IUT fcvt.h.l fflags, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_INT(x20, x15) # load rs1: x15 = 0xb3568355d70c58f5
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d0:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrr x19, fcsr # read fcsr
+  csrr x23, fflags # read fflags
+  fcvt.h.l f3, x15 # perform operation
+  # Check if f3 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f3, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d0_str)
+  # Check if x23 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x23, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d0_str)
   .option pop
-#endif // defined(F_SUPPORTED)
-  fcvt.h.l f24, x11 # perform operation
-  # Check if f24 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f24, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d0_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if x19 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x19, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d0_str)
-  .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_fflags WAR: partner first; partner fcsr , IUT fcvt.h.l fflags, delay 3
-  RVTEST_TESTDATA_LOAD_INT(x20, x17) # load rs1: x17 = 0x18728ff03033c78f
+# Testcase cp_hazard_fflags WAR: partner first; partner fflags , IUT fcvt.h.l fflags, delay 1
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_INT(x20, x22) # load rs1: x22 = 0x39e11efefa2f3d92
   fsflagsi 0b00000 # clear all fflags
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d3:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrr x6, fcsr # read fcsr
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d1:
+  csrr x16, fflags # read fflags
+  nop # delay
+  fcvt.h.l f13, x22 # perform operation
+  # Check if f13 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f13, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d1, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d1_str)
+  # Check if x16 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x16, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d1, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d1_str)
   .option pop
-#endif // defined(F_SUPPORTED)
-  nop # delay
-  nop # delay
-  nop # delay
-  fcvt.h.l f16, x17 # perform operation
-  # Check if f16 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f16, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d3, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d3_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if x6 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x6, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d3, Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d3_str)
-  .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_fflags WAW: IUT first; partner fflags , IUT fcvt.h.l fflags, delay 0
+# Testcase cp_hazard_fflags WAW: IUT first; partner fcsr , IUT fcvt.h.l fflags, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x30, 22) # new fflags value
-  .option pop
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x12) # load rs1: x12 = 0xf7d039ad8869edb6
+  LI(x19, 8) # new fcsr value
+  RVTEST_TESTDATA_LOAD_INT(x20, x11) # load rs1: x11 = 0x31a237a4f73472fe
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d0:
-  fcvt.h.l f9, x12 # perform operation
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrw fflags, x30
+  fcvt.h.l f24, x11 # perform operation
+  csrw fcsr, x19
+  # Check if f24 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f24, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d0_str)
   .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
-  # Check if f9 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f9, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d0_str)
 
-# Testcase cp_hazard_fflags WAW: IUT first; partner fflags , IUT fcvt.h.l fflags, delay 2
+# Testcase cp_hazard_fflags WAW: IUT first; partner fcsr , IUT fcvt.h.l fflags, delay 3
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x15, 3) # new fflags value
-  .option pop
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x29) # load rs1: x29 = 0x27d40e7f3b90fa00
+  LI(x6, 8) # new fcsr value
+  RVTEST_TESTDATA_LOAD_INT(x20, x17) # load rs1: x17 = 0x18728ff03033c78f
   fsflagsi 0b00000 # clear all fflags
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d2:
-  fcvt.h.l f13, x29 # perform operation
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d3:
+  fcvt.h.l f16, x17 # perform operation
   nop # delay
   nop # delay
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrw fflags, x15
+  nop # delay
+  csrw fcsr, x6
+  # Check if f16 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f16, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d3, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d3_str)
   .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
-  # Check if f13 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f13, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d2, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d2_str)
 
 # Testcase cp_hazard_fflags WAW: partner first; partner fcsr , IUT fcvt.h.l fflags, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x10, 8) # new fcsr value
-  .option pop
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x26) # load rs1: x26 = 0xef8ccb70caafacc2
+  LI(x30, 8) # new fcsr value
+  RVTEST_TESTDATA_LOAD_INT(x20, x12) # load rs1: x12 = 0xf7d039ad8869edb6
   fsflagsi 0b00000 # clear all fflags
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d0:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrw fcsr, x10
+  csrw fcsr, x30
+  fcvt.h.l f9, x12 # perform operation
+  # Check if f9 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f9, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d0_str)
   .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
-  fcvt.h.l f20, x26 # perform operation
-  # Check if f20 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f20, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d0, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d0_str)
 
-# Testcase cp_hazard_fflags WAW: partner first; partner fcsr , IUT fcvt.h.l fflags, delay 3
+# Testcase cp_hazard_fflags WAW: partner first; partner fcsr , IUT fcvt.h.l fflags, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x31, 24) # new fcsr value
-  .option pop
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x27) # load rs1: x27 = 0xba71aa5c23e0f1e4
+  LI(x15, 8) # new fcsr value
+  RVTEST_TESTDATA_LOAD_INT(x20, x29) # load rs1: x29 = 0x27d40e7f3b90fa00
   fsflagsi 0b00000 # clear all fflags
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d3:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrw fcsr, x31
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d2:
+  csrw fcsr, x15
+  nop # delay
+  nop # delay
+  fcvt.h.l f13, x29 # perform operation
+  # Check if f13 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f13, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d2, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d2_str)
   .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
-  nop # delay
-  nop # delay
-  nop # delay
-  fcvt.h.l f5, x27 # perform operation
-  # Check if f5 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f5, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d3, Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d3_str)
 
 /////////////////////////////////
 // cp_hazard_frm
@@ -1921,95 +1602,81 @@ Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d3:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x19, 0) # new fcsr value
-  .option pop
-#endif // defined(F_SUPPORTED)
+  LI(x19, 96) # new fcsr value
   RVTEST_TESTDATA_LOAD_INT(x20, x22) # load rs1: x22 = 0x2074cbc6034df317
   fsflagsi 0b00000 # clear all fflags
-  fsrmi 1
+  fsrmi 2
 Zfh_fcvt_h_l_cg_cp_hazard_frm_raw_csr_d0:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   csrw fcsr, x19
-  .option pop
-#endif // defined(F_SUPPORTED)
   fcvt.h.l f26, x22, dyn # perform operation
   # Check if f26 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f26, Zfh_fcvt_h_l_cg_cp_hazard_frm_raw_csr_d0, Zfh_fcvt_h_l_cg_cp_hazard_frm_raw_csr_d0_str)
   fsrmi 0x0
+  .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_frm RAW: partner first; partner fcsr , IUT fcvt.h.l frm, delay 3
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x24, 0) # new fcsr value
-  .option pop
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x22) # load rs1: x22 = 0x8b6fb39f4c2e2618
-  fsflagsi 0b00000 # clear all fflags
-  fsrmi 4
-Zfh_fcvt_h_l_cg_cp_hazard_frm_raw_csr_d3:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrw fcsr, x24
-  .option pop
-#endif // defined(F_SUPPORTED)
-  nop # delay
-  nop # delay
-  nop # delay
-  fcvt.h.l f31, x22, dyn # perform operation
-  # Check if f31 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f31, Zfh_fcvt_h_l_cg_cp_hazard_frm_raw_csr_d3, Zfh_fcvt_h_l_cg_cp_hazard_frm_raw_csr_d3_str)
-  fsrmi 0x0
-
-# Testcase cp_hazard_frm WAR: IUT first; partner fcsr , IUT fcvt.h.l frm, delay 0
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  LI(x22, 32) # new fcsr value
-  .option pop
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x25) # load rs1: x25 = 0x8b6f74669c0d2b62
+  LI(x24, 96) # new fcsr value
+  RVTEST_TESTDATA_LOAD_INT(x20, x23) # load rs1: x23 = 0xcc2e26187b7ee7cf
   fsflagsi 0b00000 # clear all fflags
   fsrmi 2
-Zfh_fcvt_h_l_cg_cp_hazard_frm_war_csr_iut_first_d0:
-  fcvt.h.l f7, x25, dyn # perform operation
+Zfh_fcvt_h_l_cg_cp_hazard_frm_raw_csr_d3:
+  csrw fcsr, x24
+  nop # delay
+  nop # delay
+  nop # delay
+  fcvt.h.l f9, x23, dyn # perform operation
+  # Check if f9 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f9, Zfh_fcvt_h_l_cg_cp_hazard_frm_raw_csr_d3, Zfh_fcvt_h_l_cg_cp_hazard_frm_raw_csr_d3_str)
+  fsrmi 0x0
+  .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_frm WAR: IUT first; partner frm , IUT fcvt.h.l frm, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  csrw fcsr, x22
-  .option pop
-#endif // defined(F_SUPPORTED)
+  LI(x22, 2) # new frm value
+  RVTEST_TESTDATA_LOAD_INT(x20, x25) # load rs1: x25 = 0x8b6f74669c0d2b62
+  fsflagsi 0b00000 # clear all fflags
+  fsrmi 3
+Zfh_fcvt_h_l_cg_cp_hazard_frm_war_csr_iut_first_d0:
+  fcvt.h.l f7, x25, dyn # perform operation
+  csrw frm, x22
   # Check if f7 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x3, x5, x4, f4, f7, Zfh_fcvt_h_l_cg_cp_hazard_frm_war_csr_iut_first_d0, Zfh_fcvt_h_l_cg_cp_hazard_frm_war_csr_iut_first_d0_str)
   fsrmi 0x0
+  .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_frm WAR: IUT first; partner fcsr , IUT fcvt.h.l frm, delay 3
+# Testcase cp_hazard_frm WAR: IUT first; partner frm , IUT fcvt.h.l frm, delay 1
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x13, 32) # new fcsr value
-  .option pop
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x20, x7) # load rs1: x7 = 0xfe7b829c2f38aeaa
+  LI(x7, 3) # new frm value
+  RVTEST_TESTDATA_LOAD_INT(x20, x6) # load rs1: x6 = 0x89584e56e5b6a7af
   fsflagsi 0b00000 # clear all fflags
-  fsrmi 0
-Zfh_fcvt_h_l_cg_cp_hazard_frm_war_csr_iut_first_d3:
-  fcvt.h.l f30, x7, dyn # perform operation
+  fsrmi 2
+Zfh_fcvt_h_l_cg_cp_hazard_frm_war_csr_iut_first_d1:
+  fcvt.h.l f19, x6, dyn # perform operation
   nop # delay
-  nop # delay
-  nop # delay
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrw fcsr, x13
-  .option pop
-#endif // defined(F_SUPPORTED)
-  # Check if f30 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f30, Zfh_fcvt_h_l_cg_cp_hazard_frm_war_csr_iut_first_d3, Zfh_fcvt_h_l_cg_cp_hazard_frm_war_csr_iut_first_d3_str)
+  csrw frm, x7
+  # Check if f19 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f19, Zfh_fcvt_h_l_cg_cp_hazard_frm_war_csr_iut_first_d1, Zfh_fcvt_h_l_cg_cp_hazard_frm_war_csr_iut_first_d1_str)
   fsrmi 0x0
+  .option pop
+#else
+  addi x20, x20, 1*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
   mv x2, x3 # restore signature pointer to default register for teardown
 
@@ -2131,10 +1798,10 @@ RVTEST_DATA_BEGIN
 .dword 0x87f2eb62ba450fe3
 .dword 0xdcc35aaec25785ce
 .dword 0x4ff6f032bc8edb13
-.dword 0xf8bd1faea7a77c21
+.dword 0x671b266d6a0340ba
 .dword 0x40d80701c592ced1
 .dword 0x9c3492538bc3d450
-.dword 0xc61085803bf0939e
+.dword 0x4cc8e4aa2aee0226
 .dword 0xda37a306f06d5d3f
 .dword 0xf94338505ff53cfa
 .dword 0x50738887281a1d83
@@ -2155,55 +1822,53 @@ RVTEST_DATA_BEGIN
 .dword 0xd2691ea74db836e5
 .dword 0x8058b5ed49a13d2f
 .dword 0x00000000524ba821
+.dword 0x000000005556ac68
 .dword 0xdcf8b3fb1f6934fb
-.dword 0x000000001e11a92b
-.dword 0x4da7d18f2110f24d
 .dword 0x00000000781dff8f
 .dword 0xffffffffebf18c93
-.dword 0xfffffffffd9fcda7
-.dword 0xb02910d48efa02e3
-.dword 0xffffffffa117e377
-.dword 0x0000000072ceb11d
-.dword 0x000000003f0f266b
-.dword 0x5b68e4c651e94c94
-.dword 0xfffffffff082e121
-.dword 0xfffffffff0a4a7ee
-.dword 0xdea024e9e3745fdd
+.dword 0xe56db218302910d4
+.dword 0x000000004466f20d
+.dword 0xffffffffdc55f4a4
+.dword 0xffffffffded0ca34
+.dword 0xd8b0400c5343df2b
+.dword 0x000000006dcca14c
+.dword 0x000000006476b24d
+.dword 0xffffffffff1e2c81
+.dword 0x265c0e6a152b7e86
+.dword 0x0000000002be0f7c
 .dword 0xffffffffc81a0405
-.dword 0x000000007c167ad7
-.dword 0x3a39e99d9debef43
-.dword 0x0000000031087ffa
-.dword 0x00000000782555ba
-.dword 0x199d0740b21e2cb6
+.dword 0xc6c70072eaac1a2f
+.dword 0x00000000199d0740
+.dword 0x0000000074b01a32
+.dword 0x68d94e92c88f06a7
+.dword 0xffffffffd1b678cb
+.dword 0xffffffffc7ce7807
+.dword 0x9a875ae5623a6935
 .dword 0xffffffff9a603bfe
 .dword 0x0000000021692070
 .dword 0xda9ea00ec83144be
 .dword 0x4716d4d915da9c67
 .dword 0x9fbe5bfd5cdbfebc
-.dword 0x0000000051c7854a
-.dword 0x000000002254377f
+.dword 0x0000000000000001
+.dword 0x0000000000000000
 .dword 0xc1ff36cb041ab926
-.dword 0xffffffffdf9439af
-.dword 0xffffffffdddd9892
-.dword 0x247258d47f3cf630
-.dword 0x000000005f92bcf4
-.dword 0xffffffffdebd12cf
-.dword 0x4fa91904c11a1ac6
-.dword 0xfffffffffb2633e1
-.dword 0x0000000009aedc46
-.dword 0xe198f02e42d1d774
+.dword 0x0000000000000001
+.dword 0x0000000000000000
+.dword 0x5064c6458a505603
+.dword 0xdf9439afe56eaf1d
+.dword 0xc98df18df9385254
+.dword 0xafd66399ccc85f71
+.dword 0xfb2633e1b37d4612
 .dword 0xb3568355d70c58f5
 .dword 0x39e11efefa2f3d92
 .dword 0x31a237a4f73472fe
 .dword 0x18728ff03033c78f
 .dword 0xf7d039ad8869edb6
 .dword 0x27d40e7f3b90fa00
-.dword 0xef8ccb70caafacc2
-.dword 0xba71aa5c23e0f1e4
 .dword 0x2074cbc6034df317
-.dword 0x8b6fb39f4c2e2618
+.dword 0xcc2e26187b7ee7cf
 .dword 0x8b6f74669c0d2b62
-.dword 0xfe7b829c2f38aeaa
+.dword 0x89584e56e5b6a7af
 
 // Testcase strings
 Zfh_fcvt_h_l_cg_cp_rs1_b0_str: .string "\"test: 1; cg: Zfh_fcvt.h.l_cg; cp: cp_rs1; bin: b0\""
@@ -2312,7 +1977,7 @@ Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_control_d3_str: .string "\"test: 103; cg: Zfh_
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d0_str: .string "\"test: 104; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_rs1; bin: raw_csr_d0\""
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_csr_d1_str: .string "\"test: 105; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_rs1; bin: raw_csr_d1\""
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d0_str: .string "\"test: 106; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_rs1; bin: raw_mult_d0\""
-Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d1_str: .string "\"test: 107; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_rs1; bin: raw_mult_d1\""
+Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_mult_d2_str: .string "\"test: 107; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_rs1; bin: raw_mult_d2\""
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d0_str: .string "\"test: 108; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_rs1; bin: raw_float_d0\""
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_raw_float_d1_str: .string "\"test: 109; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_rs1; bin: raw_float_d1\""
 Zfh_fcvt_h_l_cg_cp_hazard_rs1_war_mult_iut_first_d0_str: .string "\"test: 110; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_rs1; bin: war_mult_iut_first_d0\""
@@ -2324,27 +1989,27 @@ Zfh_fcvt_h_l_cg_cp_hazard_fd_raw_float_iut_first_d1_str: .string "\"test: 115; c
 Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d0_str: .string "\"test: 116; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fd; bin: war_float_d0\""
 Zfh_fcvt_h_l_cg_cp_hazard_fd_war_float_d3_str: .string "\"test: 117; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fd; bin: war_float_d3\""
 Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d0_str: .string "\"test: 118; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fd; bin: waw_float_iut_first_d0\""
-Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d2_str: .string "\"test: 119; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fd; bin: waw_float_iut_first_d2\""
+Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_iut_first_d3_str: .string "\"test: 119; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fd; bin: waw_float_iut_first_d3\""
 Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d0_str: .string "\"test: 120; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fd; bin: waw_float_d0\""
 Zfh_fcvt_h_l_cg_cp_hazard_fd_waw_float_d3_str: .string "\"test: 121; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fd; bin: waw_float_d3\""
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_d0_str: .string "\"test: 122; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: raw_csr_d0\""
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_d2_str: .string "\"test: 123; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: raw_csr_d2\""
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_d3_str: .string "\"test: 123; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: raw_csr_d3\""
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d0_str: .string "\"test: 124; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: raw_float_d0\""
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d3_str: .string "\"test: 125; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: raw_float_d3\""
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_float_iut_first_d0_str: .string "\"test: 126; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: war_float_iut_first_d0\""
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_float_iut_first_d1_str: .string "\"test: 127; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: war_float_iut_first_d1\""
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_float_d2_str: .string "\"test: 125; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: raw_float_d2\""
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_iut_first_d0_str: .string "\"test: 126; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: war_csr_iut_first_d0\""
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_iut_first_d2_str: .string "\"test: 127; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: war_csr_iut_first_d2\""
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d0_str: .string "\"test: 128; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: raw_csr_iut_first_d0\""
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_raw_csr_iut_first_d2_str: .string "\"test: 129; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: raw_csr_iut_first_d2\""
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d0_str: .string "\"test: 130; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: war_csr_d0\""
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d3_str: .string "\"test: 131; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: war_csr_d3\""
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_war_csr_d1_str: .string "\"test: 131; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: war_csr_d1\""
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d0_str: .string "\"test: 132; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: waw_csr_iut_first_d0\""
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d2_str: .string "\"test: 133; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: waw_csr_iut_first_d2\""
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_iut_first_d3_str: .string "\"test: 133; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: waw_csr_iut_first_d3\""
 Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d0_str: .string "\"test: 134; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: waw_csr_d0\""
-Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d3_str: .string "\"test: 135; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: waw_csr_d3\""
+Zfh_fcvt_h_l_cg_cp_hazard_fflags_waw_csr_d2_str: .string "\"test: 135; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_fflags; bin: waw_csr_d2\""
 Zfh_fcvt_h_l_cg_cp_hazard_frm_raw_csr_d0_str: .string "\"test: 136; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_frm; bin: raw_csr_d0\""
 Zfh_fcvt_h_l_cg_cp_hazard_frm_raw_csr_d3_str: .string "\"test: 137; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_frm; bin: raw_csr_d3\""
 Zfh_fcvt_h_l_cg_cp_hazard_frm_war_csr_iut_first_d0_str: .string "\"test: 138; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_frm; bin: war_csr_iut_first_d0\""
-Zfh_fcvt_h_l_cg_cp_hazard_frm_war_csr_iut_first_d3_str: .string "\"test: 139; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_frm; bin: war_csr_iut_first_d3\""
+Zfh_fcvt_h_l_cg_cp_hazard_frm_war_csr_iut_first_d1_str: .string "\"test: 139; cg: Zfh_fcvt.h.l_cg; cp: cp_hazard_frm; bin: war_csr_iut_first_d1\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

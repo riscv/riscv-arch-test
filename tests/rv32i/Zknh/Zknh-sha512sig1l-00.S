@@ -3296,28 +3296,18 @@ Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_alu_d2:
   .option arch, +zbc
   RVTEST_TESTDATA_LOAD_INT(x22, x8) # load rs1: x8 = 0x2e5e26b6
   RVTEST_TESTDATA_LOAD_INT(x22, x27) # load rs2: x27 = 0xf5118b85
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZBC_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x28) # load rs1: x28 = 0x08fac6cf
   RVTEST_TESTDATA_LOAD_INT(x22, x30) # load rs2: x30 = 0xcab858f6
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_complex_d0:
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   clmul x28, x8, x27 # perform operation
-  .option pop
-#endif // defined(ZBC_SUPPORTED)
   sha512sig1l x19, x28, x30 # perform operation
   # Check if x19 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x19, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_complex_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_complex_d0_str)
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   # Check if x28 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x28, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_complex_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_complex_d0_str)
   .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner clmul rd, IUT sha512sig1l rs1, delay 1
@@ -3326,29 +3316,19 @@ Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_complex_d0:
   .option arch, +zbc
   RVTEST_TESTDATA_LOAD_INT(x22, x9) # load rs1: x9 = 0x41a1cb56
   RVTEST_TESTDATA_LOAD_INT(x22, x11) # load rs2: x11 = 0xa9deb868
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZBC_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x17) # load rs1: x17 = 0xd1b0db03
   RVTEST_TESTDATA_LOAD_INT(x22, x18) # load rs2: x18 = 0x1377ba08
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_complex_d1:
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   clmul x17, x9, x11 # perform operation
-  .option pop
-#endif // defined(ZBC_SUPPORTED)
   nop # delay
   sha512sig1l x20, x17, x18 # perform operation
   # Check if x20 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x20, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_complex_d1, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_complex_d1_str)
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   # Check if x17 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x17, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_complex_d1, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_complex_d1_str)
   .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner amoswap.w rd, IUT sha512sig1l rs1, delay 0
@@ -3359,31 +3339,21 @@ Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_complex_d1:
   RVTEST_TESTDATA_LOAD_INT(x22, x21) # load rs2: x21 = 0x0fa9491b
   LA(x6, scratch) # load base address into rs1
   SREG x10, 0(x6) # store value into memory at address in rs1
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZAAMO_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x15) # load rs1: x15 = 0x7b4e28fe
   RVTEST_TESTDATA_LOAD_INT(x22, x17) # load rs2: x17 = 0xb9a259ac
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d0:
-#if defined(ZAAMO_SUPPORTED)
-  .option push
-  .option arch, +zaamo
   amoswap.w x15, x21, (x6) # perform operation
-  .option pop
-#endif // defined(ZAAMO_SUPPORTED)
   sha512sig1l x26, x15, x17 # perform operation
   # Check if x26 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x26, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d0_str)
-#if defined(ZAAMO_SUPPORTED)
-  .option push
-  .option arch, +zaamo
   # Check if x15 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x15, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d0_str)
   LREG x6, 0(x6) # Load the updated value from memory
   # Check if x6 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x6, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d0_str)
   .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(ZAAMO_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner amoswap.w rd, IUT sha512sig1l rs1, delay 1
@@ -3394,32 +3364,22 @@ Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x22, x31) # load rs2: x31 = 0x312a758f
   LA(x20, scratch) # load base address into rs1
   SREG x3, 0(x20) # store value into memory at address in rs1
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZAAMO_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x12) # load rs1: x12 = 0xa336ec3a
   RVTEST_TESTDATA_LOAD_INT(x22, x11) # load rs2: x11 = 0x931ca7b0
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d1:
-#if defined(ZAAMO_SUPPORTED)
-  .option push
-  .option arch, +zaamo
   amoswap.w x12, x31, (x20) # perform operation
-  .option pop
-#endif // defined(ZAAMO_SUPPORTED)
   nop # delay
   sha512sig1l x30, x12, x11 # perform operation
   # Check if x30 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x30, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d1, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d1_str)
-#if defined(ZAAMO_SUPPORTED)
-  .option push
-  .option arch, +zaamo
   # Check if x12 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x12, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d1, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d1_str)
   LREG x20, 0(x20) # Load the updated value from memory
   # Check if x20 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x20, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d1, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_memory_d1_str)
   .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(ZAAMO_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT sha512sig1l rs1, delay 0
@@ -3456,242 +3416,179 @@ Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_control_d1:
   RVTEST_SIGUPD(x16, x5, x4, x28, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_control_d1, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_control_d1_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner fcsr rd, IUT sha512sig1l rs1, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  fsflagsi 13 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x22, x21) # load rs1: x21 = 0x8fb31950
   RVTEST_TESTDATA_LOAD_INT(x22, x8) # load rs2: x8 = 0xa9080c8f
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d0:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   csrr x21, fcsr # read fcsr
-  .option pop
-#endif // defined(F_SUPPORTED)
   sha512sig1l x3, x21, x8 # perform operation
   # Check if x3 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x3, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d0_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   # Check if x21 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x21, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d0_str)
   .option pop
+#else
+  addi x22, x22, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner fcsr rd, IUT sha512sig1l rs1, delay 2
-  RVTEST_TESTDATA_LOAD_INT(x22, x12) # load rs1: x12 = 0x24781efb
-  RVTEST_TESTDATA_LOAD_INT(x22, x13) # load rs2: x13 = 0x38f5e4b6
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  fsflagsi 13 # nonzero flags for the producer to read
+  RVTEST_TESTDATA_LOAD_INT(x22, x10) # load rs1: x10 = 0x39612aa7
+  RVTEST_TESTDATA_LOAD_INT(x22, x14) # load rs2: x14 = 0x9e207bf8
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d2:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrr x12, fcsr # read fcsr
-  .option pop
-#endif // defined(F_SUPPORTED)
+  csrr x10, fcsr # read fcsr
   nop # delay
   nop # delay
-  sha512sig1l x27, x12, x13 # perform operation
-  # Check if x27 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x27, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d2, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d2_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if x12 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x12, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d2, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d2_str)
+  sha512sig1l x31, x10, x14 # perform operation
+  # Check if x31 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x31, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d2, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d2_str)
+  # Check if x10 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x10, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d2, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d2_str)
   .option pop
+#else
+  addi x22, x22, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner div rd, IUT sha512sig1l rs1, delay 0
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x22, x7) # load rs1: x7 = 0x81360d59
-  RVTEST_TESTDATA_LOAD_INT(x22, x23) # load rs2: x23 = 0x2a288141
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(M_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x22, x17) # load rs1: x17 = 0xc1d5d8b1
-  RVTEST_TESTDATA_LOAD_INT(x22, x29) # load rs2: x29 = 0x80b88271
+  RVTEST_TESTDATA_LOAD_INT(x22, x21) # load rs1: x21 = 0x2a288141
+  RVTEST_TESTDATA_LOAD_INT(x22, x8) # load rs2: x8 = 0x1d09dc9b
+  RVTEST_TESTDATA_LOAD_INT(x22, x28) # load rs1: x28 = 0x80b88271
+  RVTEST_TESTDATA_LOAD_INT(x22, x7) # load rs2: x7 = 0x81360d59
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d0:
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
-  div x17, x7, x23 # perform operation
-  .option pop
-#endif // defined(M_SUPPORTED)
-  sha512sig1l x18, x17, x29 # perform operation
-  # Check if x18 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x18, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d0_str)
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
+  div x28, x21, x8 # perform operation
+  sha512sig1l x17, x28, x7 # perform operation
   # Check if x17 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x17, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d0_str)
-  .option pop
-#endif // defined(M_SUPPORTED)
-
-# Testcase cp_hazard_rs1 RAW: partner first; partner div rd, IUT sha512sig1l rs1, delay 1
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x22, x20) # load rs1: x20 = 0x7d8a9855
-  RVTEST_TESTDATA_LOAD_INT(x22, x9) # load rs2: x9 = 0x4afb2fa8
+  # Check if x28 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x28, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d0_str)
   .option pop
 #else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x22, x26) # load rs1: x26 = 0x247bdd92
-  RVTEST_TESTDATA_LOAD_INT(x22, x31) # load rs2: x31 = 0xc402579f
-Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d1:
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner div rd, IUT sha512sig1l rs1, delay 2
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  div x26, x20, x9 # perform operation
-  .option pop
-#endif // defined(M_SUPPORTED)
+  RVTEST_TESTDATA_LOAD_INT(x22, x3) # load rs1: x3 = 0xe704f086
+  RVTEST_TESTDATA_LOAD_INT(x22, x12) # load rs2: x12 = 0x0f063925
+  RVTEST_TESTDATA_LOAD_INT(x22, x13) # load rs1: x13 = 0xa931444c
+  RVTEST_TESTDATA_LOAD_INT(x22, x8) # load rs2: x8 = 0x1368cf30
+Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d2:
+  div x13, x3, x12 # perform operation
   nop # delay
-  sha512sig1l x28, x26, x31 # perform operation
-  # Check if x28 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x28, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d1, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d1_str)
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
-  # Check if x26 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x26, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d1, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d1_str)
+  nop # delay
+  sha512sig1l x29, x13, x8 # perform operation
+  # Check if x29 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x29, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d2, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d2_str)
+  # Check if x13 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x13, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d2, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d2_str)
   .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner fcvt.w.s rd, IUT sha512sig1l rs1, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x22, f5) # load fs1: f5 = 0xc0715de9
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x22, f29) # load fs1: f29 = 0x84878d2a
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x22, x22, 1*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x22, x3) # load rs1: x3 = 0x35f78ec3
-  RVTEST_TESTDATA_LOAD_INT(x22, x27) # load rs2: x27 = 0x831087be
+  RVTEST_TESTDATA_LOAD_INT(x22, x30) # load rs1: x30 = 0xc0715de9
+  RVTEST_TESTDATA_LOAD_INT(x22, x19) # load rs2: x19 = 0x5e0becdd
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d0:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  fcvt.w.s x3, f5 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
-  sha512sig1l x10, x3, x27 # perform operation
-  # Check if x10 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x10, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d0_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if x3 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x3, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d0_str)
+  fcvt.w.s x30, f29 # perform operation
+  sha512sig1l x14, x30, x19 # perform operation
+  # Check if x14 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x14, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d0_str)
+  # Check if x30 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x30, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d0_str)
   # Check fflags. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x16, x5, x4, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d0_str)
   .option pop
+#else
+  addi x22, x22, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner fcvt.w.s rd, IUT sha512sig1l rs1, delay 3
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x22, f24) # load fs1: f24 = 0xa0c71164
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x22, f16) # load fs1: f16 = 0x6afe71ea
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x22, x22, 1*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x22, x3) # load rs1: x3 = 0xc0f182eb
-  RVTEST_TESTDATA_LOAD_INT(x22, x18) # load rs2: x18 = 0x192f131e
+  RVTEST_TESTDATA_LOAD_INT(x22, x14) # load rs1: x14 = 0x13e88657
+  RVTEST_TESTDATA_LOAD_INT(x22, x8) # load rs2: x8 = 0xa0c71164
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d3:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  fcvt.w.s x3, f24 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
+  fcvt.w.s x14, f16 # perform operation
   nop # delay
   nop # delay
   nop # delay
-  sha512sig1l x8, x3, x18 # perform operation
-  # Check if x8 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x8, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d3, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d3_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if x3 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x3, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d3, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d3_str)
+  sha512sig1l x15, x14, x8 # perform operation
+  # Check if x15 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x15, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d3, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d3_str)
+  # Check if x14 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x14, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d3, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d3_str)
   # Check fflags. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x16, x5, x4, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d3, Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d3_str)
   .option pop
+#else
+  addi x22, x22, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs1 WAR: IUT first; partner fclass.s rd, IUT sha512sig1l rs1, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x22, f28) # load fs1: f28 = 0x18120dc0
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x22, f14) # load fs1: f14 = 0x3563b0e4
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x22, x22, 1*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x22, x17) # load rs1: x17 = 0xad685f6e
-  RVTEST_TESTDATA_LOAD_INT(x22, x6) # load rs2: x6 = 0x83bf94dd
+  RVTEST_TESTDATA_LOAD_INT(x22, x20) # load rs1: x20 = 0x18120dc0
+  RVTEST_TESTDATA_LOAD_INT(x22, x17) # load rs2: x17 = 0xa7741d7e
 Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d0:
-  sha512sig1l x31, x17, x6 # perform operation
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  fclass.s x17, f28 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if x17 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x17, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d0_str)
+  sha512sig1l x3, x20, x17 # perform operation
+  fclass.s x20, f14 # perform operation
+  # Check if x20 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x20, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d0_str)
   # Check fflags. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x16, x5, x4, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d0_str)
+  # Check if x3 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x3, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d0_str)
   .option pop
+#else
+  addi x22, x22, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
-  # Check if x31 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x31, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d0_str)
 
 # Testcase cp_hazard_rs1 WAR: IUT first; partner fclass.s rd, IUT sha512sig1l rs1, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x22, f28) # load fs1: f28 = 0xe264f301
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x22, f22) # load fs1: f22 = 0xb062e47f
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x22, x22, 1*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x22, x9) # load rs1: x9 = 0xd0950f91
-  RVTEST_TESTDATA_LOAD_INT(x22, x31) # load rs2: x31 = 0xdc1d1e82
+  RVTEST_TESTDATA_LOAD_INT(x22, x18) # load rs1: x18 = 0x323a5f8b
+  RVTEST_TESTDATA_LOAD_INT(x22, x28) # load rs2: x28 = 0x805ebba4
 Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d2:
-  sha512sig1l x14, x9, x31 # perform operation
+  sha512sig1l x31, x18, x28 # perform operation
   nop # delay
   nop # delay
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  fclass.s x9, f28 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if x9 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x9, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d2, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d2_str)
+  fclass.s x18, f22 # perform operation
+  # Check if x18 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x18, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d2, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d2_str)
   # Check fflags. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x16, x5, x4, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d2, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d2_str)
+  # Check if x31 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x31, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d2, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d2_str)
   .option pop
+#else
+  addi x22, x22, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
-  # Check if x14 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x14, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d2, Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d2_str)
 
 /////////////////////////////////
 // cp_hazard_rs2
@@ -3728,28 +3625,18 @@ Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_alu_d1:
   .option arch, +zbc
   RVTEST_TESTDATA_LOAD_INT(x22, x9) # load rs1: x9 = 0xc7854f12
   RVTEST_TESTDATA_LOAD_INT(x22, x11) # load rs2: x11 = 0xaa7fe03c
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZBC_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x20) # load rs1: x20 = 0x24bbe6f1
   RVTEST_TESTDATA_LOAD_INT(x22, x18) # load rs2: x18 = 0x21d9b42f
 Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_complex_d0:
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   clmul x18, x9, x11 # perform operation
-  .option pop
-#endif // defined(ZBC_SUPPORTED)
   sha512sig1l x31, x20, x18 # perform operation
   # Check if x31 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x31, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_complex_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_complex_d0_str)
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   # Check if x18 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x18, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_complex_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_complex_d0_str)
   .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner clmul rd, IUT sha512sig1l rs2, delay 2
@@ -3758,30 +3645,20 @@ Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_complex_d0:
   .option arch, +zbc
   RVTEST_TESTDATA_LOAD_INT(x22, x31) # load rs1: x31 = 0x5a60ed18
   RVTEST_TESTDATA_LOAD_INT(x22, x15) # load rs2: x15 = 0x07c5eabf
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZBC_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x19) # load rs1: x19 = 0xc13ab3a2
   RVTEST_TESTDATA_LOAD_INT(x22, x18) # load rs2: x18 = 0x6e0e16f7
 Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_complex_d2:
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   clmul x18, x31, x15 # perform operation
-  .option pop
-#endif // defined(ZBC_SUPPORTED)
   nop # delay
   nop # delay
   sha512sig1l x23, x19, x18 # perform operation
   # Check if x23 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x23, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_complex_d2, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_complex_d2_str)
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   # Check if x18 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x18, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_complex_d2, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_complex_d2_str)
   .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner lw rd, IUT sha512sig1l rs2, delay 0
@@ -3847,174 +3724,131 @@ Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_control_d3:
   RVTEST_SIGUPD(x16, x5, x4, x21, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_control_d3, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_control_d3_str)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner fcsr rd, IUT sha512sig1l rs2, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  fsflagsi 24 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x22, x7) # load rs1: x7 = 0x4f5d754b
   RVTEST_TESTDATA_LOAD_INT(x22, x15) # load rs2: x15 = 0x6c7f39d6
 Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_csr_d0:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   csrr x15, fcsr # read fcsr
-  .option pop
-#endif // defined(F_SUPPORTED)
   sha512sig1l x3, x7, x15 # perform operation
   # Check if x3 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x3, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_csr_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_csr_d0_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   # Check if x15 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x15, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_csr_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_csr_d0_str)
   .option pop
+#else
+  addi x22, x22, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner fcsr rd, IUT sha512sig1l rs2, delay 1
-  RVTEST_TESTDATA_LOAD_INT(x22, x25) # load rs1: x25 = 0x05a46150
-  RVTEST_TESTDATA_LOAD_INT(x22, x10) # load rs2: x10 = 0x12c402c4
-Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_csr_d1:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
+  fsflagsi 19 # nonzero flags for the producer to read
+  RVTEST_TESTDATA_LOAD_INT(x22, x25) # load rs1: x25 = 0x05a46150
+  RVTEST_TESTDATA_LOAD_INT(x22, x10) # load rs2: x10 = 0x12c402c4
+Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_csr_d1:
   csrr x10, fcsr # read fcsr
-  .option pop
-#endif // defined(F_SUPPORTED)
   nop # delay
   sha512sig1l x6, x25, x10 # perform operation
   # Check if x6 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x6, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_csr_d1, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_csr_d1_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   # Check if x10 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x10, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_csr_d1, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_csr_d1_str)
   .option pop
+#else
+  addi x22, x22, 2*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner div rd, IUT sha512sig1l rs2, delay 0
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x22, x8) # load rs1: x8 = 0x07f7fd7e
-  RVTEST_TESTDATA_LOAD_INT(x22, x29) # load rs2: x29 = 0x12b9cfb9
+  RVTEST_TESTDATA_LOAD_INT(x22, x9) # load rs1: x9 = 0x12b9cfb9
+  RVTEST_TESTDATA_LOAD_INT(x22, x31) # load rs2: x31 = 0xdb18b15d
+  RVTEST_TESTDATA_LOAD_INT(x22, x23) # load rs1: x23 = 0x4fd9c038
+  RVTEST_TESTDATA_LOAD_INT(x22, x21) # load rs2: x21 = 0x83a5f993
+Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d0:
+  div x21, x9, x31 # perform operation
+  sha512sig1l x30, x23, x21 # perform operation
+  # Check if x30 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x30, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d0_str)
+  # Check if x21 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x21, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d0_str)
   .option pop
 #else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(M_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x22, x31) # load rs1: x31 = 0xd37eac3f
-  RVTEST_TESTDATA_LOAD_INT(x22, x3) # load rs2: x3 = 0x91ea893c
-Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d0:
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
-  div x3, x8, x29 # perform operation
-  .option pop
-#endif // defined(M_SUPPORTED)
-  sha512sig1l x11, x31, x3 # perform operation
-  # Check if x11 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x11, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d0_str)
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
-  # Check if x3 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x3, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d0_str)
-  .option pop
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
 
-# Testcase cp_hazard_rs2 RAW: partner first; partner div rd, IUT sha512sig1l rs2, delay 3
+# Testcase cp_hazard_rs2 RAW: partner first; partner div rd, IUT sha512sig1l rs2, delay 2
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x22, x25) # load rs1: x25 = 0x9b0f354d
-  RVTEST_TESTDATA_LOAD_INT(x22, x24) # load rs2: x24 = 0xf911d872
+  RVTEST_TESTDATA_LOAD_INT(x22, x23) # load rs1: x23 = 0xf911d872
+  RVTEST_TESTDATA_LOAD_INT(x22, x12) # load rs2: x12 = 0xe82b0345
+  RVTEST_TESTDATA_LOAD_INT(x22, x19) # load rs1: x19 = 0xeb1dd2d4
+  RVTEST_TESTDATA_LOAD_INT(x22, x24) # load rs2: x24 = 0x9b0f354d
+Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d2:
+  div x24, x23, x12 # perform operation
+  nop # delay
+  nop # delay
+  sha512sig1l x17, x19, x24 # perform operation
+  # Check if x17 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x17, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d2, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d2_str)
+  # Check if x24 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x24, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d2, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d2_str)
   .option pop
 #else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(M_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x22, x12) # load rs1: x12 = 0x65d83b99
-  RVTEST_TESTDATA_LOAD_INT(x22, x20) # load rs2: x20 = 0xeb1dd2d4
-Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d3:
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
-  div x20, x25, x24 # perform operation
-  .option pop
-#endif // defined(M_SUPPORTED)
-  nop # delay
-  nop # delay
-  nop # delay
-  sha512sig1l x19, x12, x20 # perform operation
-  # Check if x19 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x19, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d3, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d3_str)
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
-  # Check if x20 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x20, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d3, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d3_str)
-  .option pop
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner fcvt.w.s rd, IUT sha512sig1l rs2, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x22, f7) # load fs1: f7 = 0x685c569f
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x22, f24) # load fs1: f24 = 0x685c569f
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x22, x22, 1*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x22, x29) # load rs1: x29 = 0x4c3b247b
-  RVTEST_TESTDATA_LOAD_INT(x22, x17) # load rs2: x17 = 0xe300483f
+  RVTEST_TESTDATA_LOAD_INT(x22, x13) # load rs1: x13 = 0x7c150ef6
+  RVTEST_TESTDATA_LOAD_INT(x22, x21) # load rs2: x21 = 0x9a185b3b
 Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d0:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  fcvt.w.s x17, f7 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
-  sha512sig1l x6, x29, x17 # perform operation
-  # Check if x6 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x6, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d0_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if x17 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x17, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d0_str)
+  fcvt.w.s x21, f24 # perform operation
+  sha512sig1l x15, x13, x21 # perform operation
+  # Check if x15 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x15, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d0_str)
+  # Check if x21 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x21, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d0_str)
   # Check fflags. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x16, x5, x4, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d0_str)
   .option pop
+#else
+  addi x22, x22, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rs2 RAW: partner first; partner fcvt.w.s rd, IUT sha512sig1l rs2, delay 1
+# Testcase cp_hazard_rs2 RAW: partner first; partner fcvt.w.s rd, IUT sha512sig1l rs2, delay 3
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x22, f29) # load fs1: f29 = 0x94445143
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x22, x22, 1*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x26) # load rs1: x26 = 0x4ec7fd80
   RVTEST_TESTDATA_LOAD_INT(x22, x18) # load rs2: x18 = 0x36e84818
-Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d1:
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
+Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d3:
   fcvt.w.s x18, f29 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
+  nop # delay
+  nop # delay
   nop # delay
   sha512sig1l x20, x26, x18 # perform operation
   # Check if x20 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x20, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d1, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d1_str)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
+  RVTEST_SIGUPD(x16, x5, x4, x20, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d3, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d3_str)
   # Check if x18 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x18, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d1, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d1_str)
+  RVTEST_SIGUPD(x16, x5, x4, x18, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d3, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d3_str)
   # Check fflags. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x16, x5, x4, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d1, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d1_str)
+  RVTEST_SIGUPD_FFLAGS(x16, x5, x4, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d3, Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d3_str)
   .option pop
+#else
+  addi x22, x22, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs2 WAR: IUT first; partner fcvt.w.s rd, IUT sha512sig1l rs2, delay 0
@@ -4023,31 +3857,21 @@ Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d1:
   .option arch, +f
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x22, f19) # load fs1: f19 = 0xf80f85bf
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x22, x22, 1*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x13) # load rs1: x13 = 0xa63c7bf2
   RVTEST_TESTDATA_LOAD_INT(x22, x25) # load rs2: x25 = 0xa0715753
 Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d0:
   sha512sig1l x11, x13, x25 # perform operation
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   fcvt.w.s x25, f19 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   # Check if x25 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x25, Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d0_str)
   # Check fflags. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x16, x5, x4, Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d0_str)
-  .option pop
-#endif // defined(F_SUPPORTED)
   # Check if x11 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x11, Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d0_str)
+  .option pop
+#else
+  addi x22, x22, 3*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs2 WAR: IUT first; partner fcvt.w.s rd, IUT sha512sig1l rs2, delay 1
 #if defined(F_SUPPORTED)
@@ -4055,32 +3879,22 @@ Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d0:
   .option arch, +f
   RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x22, f25) # load fs1: f25 = 0x0dec3257
   fsflagsi 0b00000 # clear all fflags
-  .option pop
-#else
-  addi x22, x22, 1*SIG_STRIDE # skip partner test data
-#endif // defined(F_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x19) # load rs1: x19 = 0x5c62f990
   RVTEST_TESTDATA_LOAD_INT(x22, x21) # load rs2: x21 = 0x2507d49c
 Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d1:
   sha512sig1l x12, x19, x21 # perform operation
   nop # delay
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   fcvt.w.s x21, f25 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   # Check if x21 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x21, Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d1, Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d1_str)
   # Check fflags. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x16, x5, x4, Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d1, Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d1_str)
-  .option pop
-#endif // defined(F_SUPPORTED)
   # Check if x12 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x12, Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d1, Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d1_str)
+  .option pop
+#else
+  addi x22, x22, 3*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
 /////////////////////////////////
 // cp_hazard_rd
@@ -4119,29 +3933,19 @@ Zknh_sha512sig1l_cg_cp_hazard_rd_raw_alu_iut_first_d1:
   .option arch, +zbs
   RVTEST_TESTDATA_LOAD_INT(x22, x20) # load rs1: x20 = 0x9cc15c55
   RVTEST_TESTDATA_LOAD_INT(x22, x12) # load rs2: x12 = 0xa1646a58
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZBS_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x17) # load rs1: x17 = 0x19f13db1
   RVTEST_TESTDATA_LOAD_INT(x22, x19) # load rs2: x19 = 0xcef2acef
 Zknh_sha512sig1l_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   sha512sig1l x20, x17, x19 # perform operation
-#if defined(ZBS_SUPPORTED)
-  .option push
-  .option arch, +zbs
   binv x11, x20, x12 # perform operation
-  .option pop
-#endif // defined(ZBS_SUPPORTED)
-#if defined(ZBS_SUPPORTED)
-  .option push
-  .option arch, +zbs
   # Check if x11 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x11, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
-  .option pop
-#endif // defined(ZBS_SUPPORTED)
   # Check if x20 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x20, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_complex_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_complex_iut_first_d0_str)
+  .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
+#endif // defined(ZBS_SUPPORTED)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner binv rs1, IUT sha512sig1l rd, delay 1
 #if defined(ZBS_SUPPORTED)
@@ -4149,30 +3953,20 @@ Zknh_sha512sig1l_cg_cp_hazard_rd_raw_complex_iut_first_d0:
   .option arch, +zbs
   RVTEST_TESTDATA_LOAD_INT(x22, x10) # load rs1: x10 = 0x764471dc
   RVTEST_TESTDATA_LOAD_INT(x22, x3) # load rs2: x3 = 0x462d64de
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZBS_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x15) # load rs1: x15 = 0x39740f2c
   RVTEST_TESTDATA_LOAD_INT(x22, x13) # load rs2: x13 = 0xf775c131
 Zknh_sha512sig1l_cg_cp_hazard_rd_raw_complex_iut_first_d1:
   sha512sig1l x10, x15, x13 # perform operation
   nop # delay
-#if defined(ZBS_SUPPORTED)
-  .option push
-  .option arch, +zbs
   binv x9, x10, x3 # perform operation
-  .option pop
-#endif // defined(ZBS_SUPPORTED)
-#if defined(ZBS_SUPPORTED)
-  .option push
-  .option arch, +zbs
   # Check if x9 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x9, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_complex_iut_first_d1, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_complex_iut_first_d1_str)
-  .option pop
-#endif // defined(ZBS_SUPPORTED)
   # Check if x10 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x10, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_complex_iut_first_d1, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_complex_iut_first_d1_str)
+  .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
+#endif // defined(ZBS_SUPPORTED)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner sw rs2, IUT sha512sig1l rd, delay 0
   RVTEST_TESTDATA_LOAD_INT(x22, x25) # load rs2: x25 = 0x3f2af1eb
@@ -4219,6 +4013,7 @@ Zknh_sha512sig1l_cg_cp_hazard_rd_raw_memory_iut_first_d3:
   RVTEST_TESTDATA_LOAD_INT(x22, x23) # load branch taken value: x23 = 0xd0a2209a
   RVTEST_TESTDATA_LOAD_INT(x22, x8) # load rs1: x8 = 0x498e7fad
   RVTEST_TESTDATA_LOAD_INT(x22, x24) # load rs2: x24 = 0x0d9e6da4
+  mv x12, x26 # the branch's other source is the stale value
 Zknh_sha512sig1l_cg_cp_hazard_rd_raw_control_iut_first_d0:
   sha512sig1l x26, x8, x24 # perform operation
   beq x12, x26, 9f # perform operation
@@ -4235,6 +4030,7 @@ Zknh_sha512sig1l_cg_cp_hazard_rd_raw_control_iut_first_d0:
   RVTEST_TESTDATA_LOAD_INT(x22, x17) # load branch taken value: x17 = 0x9f9dba90
   RVTEST_TESTDATA_LOAD_INT(x22, x11) # load rs1: x11 = 0x3b1a60eb
   RVTEST_TESTDATA_LOAD_INT(x22, x13) # load rs2: x13 = 0x0bf471e1
+  mv x27, x9 # the branch's other source is the stale value
 Zknh_sha512sig1l_cg_cp_hazard_rd_raw_control_iut_first_d2:
   sha512sig1l x9, x11, x13 # perform operation
   nop # delay
@@ -4248,201 +4044,154 @@ Zknh_sha512sig1l_cg_cp_hazard_rd_raw_control_iut_first_d2:
   RVTEST_SIGUPD(x16, x5, x4, x9, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_control_iut_first_d2, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_control_iut_first_d2_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner fflags rs1, IUT sha512sig1l rd, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x22, x23) # load rs1: x23 = 0x84639c11
   RVTEST_TESTDATA_LOAD_INT(x22, x27) # load rs2: x27 = 0xf3485004
 Zknh_sha512sig1l_cg_cp_hazard_rd_raw_csr_iut_first_d0:
   sha512sig1l x21, x23, x27 # perform operation
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   csrw fflags, x21 # write fflags
-  .option pop
-#endif // defined(F_SUPPORTED)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   csrr x15, fflags # read back fflags
   # Check if x15 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x15, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
-  .option pop
-#endif // defined(F_SUPPORTED)
   # Check if x21 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x21, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_csr_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_csr_iut_first_d0_str)
+  .option pop
+#else
+  addi x22, x22, 2*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner fflags rs1, IUT sha512sig1l rd, delay 2
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
   RVTEST_TESTDATA_LOAD_INT(x22, x3) # load rs1: x3 = 0x28d3c249
   RVTEST_TESTDATA_LOAD_INT(x22, x28) # load rs2: x28 = 0x759b5427
 Zknh_sha512sig1l_cg_cp_hazard_rd_raw_csr_iut_first_d2:
   sha512sig1l x17, x3, x28 # perform operation
   nop # delay
   nop # delay
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   csrw fflags, x17 # write fflags
-  .option pop
-#endif // defined(F_SUPPORTED)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
   csrr x31, fflags # read back fflags
   # Check if x31 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x31, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_csr_iut_first_d2, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_csr_iut_first_d2_str)
-  .option pop
-#endif // defined(F_SUPPORTED)
   # Check if x17 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x17, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_csr_iut_first_d2, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_csr_iut_first_d2_str)
+  .option pop
+#else
+  addi x22, x22, 2*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rd RAW: IUT first; partner div rs2, IUT sha512sig1l rd, delay 0
+# Testcase cp_hazard_rd RAW: IUT first; partner rem rs1, IUT sha512sig1l rd, delay 0
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x22, x11) # load rs1: x11 = 0x4d7f2de8
-  RVTEST_TESTDATA_LOAD_INT(x22, x30) # load rs2: x30 = 0xdbf82bc2
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(M_SUPPORTED)
+  RVTEST_TESTDATA_LOAD_INT(x22, x30) # load rs1: x30 = 0xf26b9a58
+  RVTEST_TESTDATA_LOAD_INT(x22, x18) # load rs2: x18 = 0x8fbd1db5
   RVTEST_TESTDATA_LOAD_INT(x22, x19) # load rs1: x19 = 0x394bdfbb
   RVTEST_TESTDATA_LOAD_INT(x22, x25) # load rs2: x25 = 0xb862d206
 Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d0:
   sha512sig1l x30, x19, x25 # perform operation
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
-  div x9, x11, x30 # perform operation
-  .option pop
-#endif // defined(M_SUPPORTED)
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
+  rem x9, x30, x18 # perform operation
   # Check if x9 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x9, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
-  .option pop
-#endif // defined(M_SUPPORTED)
   # Check if x30 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x30, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d0_str)
-
-# Testcase cp_hazard_rd RAW: IUT first; partner div rs1, IUT sha512sig1l rd, delay 2
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x22, x19) # load rs1: x19 = 0x2b32acfb
-  RVTEST_TESTDATA_LOAD_INT(x22, x6) # load rs2: x6 = 0x46b1e2b2
   .option pop
 #else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x22, x12) # load rs1: x12 = 0x253311a9
-  RVTEST_TESTDATA_LOAD_INT(x22, x9) # load rs2: x9 = 0xf3027b94
+
+# Testcase cp_hazard_rd RAW: IUT first; partner rem rs1, IUT sha512sig1l rd, delay 2
+#if defined(M_SUPPORTED)
+  .option push
+  .option arch, +m
+  RVTEST_TESTDATA_LOAD_INT(x22, x27) # load rs1: x27 = 0x46b1e2b2
+  RVTEST_TESTDATA_LOAD_INT(x22, x31) # load rs2: x31 = 0xb2655ce4
+  RVTEST_TESTDATA_LOAD_INT(x22, x19) # load rs1: x19 = 0xa5a5f3b4
+  RVTEST_TESTDATA_LOAD_INT(x22, x20) # load rs2: x20 = 0x2b32acfb
 Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d2:
-  sha512sig1l x19, x12, x9 # perform operation
+  sha512sig1l x27, x19, x20 # perform operation
   nop # delay
   nop # delay
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
-  div x29, x19, x6 # perform operation
+  rem x6, x27, x31 # perform operation
+  # Check if x6 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x6, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d2, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
+  # Check if x27 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x27, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d2, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
   .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
-#if defined(M_SUPPORTED)
-  .option push
-  .option arch, +m
-  # Check if x29 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x29, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d2, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
-  .option pop
-#endif // defined(M_SUPPORTED)
-  # Check if x19 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x19, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d2, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d2_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner fcvt.s.w rs1, IUT sha512sig1l rd, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x22, x17) # load rs1: x17 = 0x10927f83
+  RVTEST_TESTDATA_LOAD_INT(x22, x21) # load rs1: x21 = 0x1fcdbb29
   fsflagsi 0b00000 # clear all fflags
+  RVTEST_TESTDATA_LOAD_INT(x22, x14) # load rs1: x14 = 0x7e4d68cc
+  RVTEST_TESTDATA_LOAD_INT(x22, x27) # load rs2: x27 = 0x10927f83
+Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d0:
+  sha512sig1l x21, x14, x27 # perform operation
+  fcvt.s.w f24, x21 # perform operation
+  # Check if f24 contains the expected result. Also checks fflags. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x16, x5, x4, f4, f24, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
+  # Check if x21 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x21, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
   .option pop
 #else
-  addi x22, x22, 1*SIG_STRIDE # skip partner test data
+  addi x22, x22, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x22, x28) # load rs1: x28 = 0xc511a66c
-  RVTEST_TESTDATA_LOAD_INT(x22, x14) # load rs2: x14 = 0x7e4d68cc
-Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d0:
-  sha512sig1l x17, x28, x14 # perform operation
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  fcvt.s.w f22, x17 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if f22 contains the expected result. Also checks fflags. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x16, x5, x4, f4, f22, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
-  .option pop
-#endif // defined(F_SUPPORTED)
-  # Check if x17 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x17, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d0_str)
 
 # Testcase cp_hazard_rd RAW: IUT first; partner fcvt.s.w rs1, IUT sha512sig1l rd, delay 3
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_INT(x22, x26) # load rs1: x26 = 0x0be67ebb
+  RVTEST_TESTDATA_LOAD_INT(x22, x30) # load rs1: x30 = 0xb3908ee4
   fsflagsi 0b00000 # clear all fflags
+  RVTEST_TESTDATA_LOAD_INT(x22, x21) # load rs1: x21 = 0x09f1ca4a
+  RVTEST_TESTDATA_LOAD_INT(x22, x17) # load rs2: x17 = 0x0be67ebb
+Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d3:
+  sha512sig1l x30, x21, x17 # perform operation
+  nop # delay
+  nop # delay
+  nop # delay
+  fcvt.s.w f14, x30 # perform operation
+  # Check if f14 contains the expected result. Also checks fflags. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x16, x5, x4, f4, f14, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d3, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d3_str)
+  # Check if x30 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x30, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d3, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d3_str)
   .option pop
 #else
-  addi x22, x22, 1*SIG_STRIDE # skip partner test data
+  addi x22, x22, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_INT(x22, x20) # load rs1: x20 = 0x6a095d08
-  RVTEST_TESTDATA_LOAD_INT(x22, x25) # load rs2: x25 = 0xe09e789f
-Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d3:
-  sha512sig1l x26, x20, x25 # perform operation
-  nop # delay
-  nop # delay
-  nop # delay
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  fcvt.s.w f10, x26 # perform operation
-  .option pop
-#endif // defined(F_SUPPORTED)
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  # Check if f10 contains the expected result. Also checks fflags. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x16, x5, x4, f4, f10, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d3, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d3_str)
-  .option pop
-#endif // defined(F_SUPPORTED)
-  # Check if x26 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x26, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d3, Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d3_str)
 
 # Testcase cp_hazard_rd WAR: partner first; partner addi rs1, IUT sha512sig1l rd, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x22, x6) # load rs1: x6 = 0xe465e31f
-  RVTEST_TESTDATA_LOAD_INT(x22, x13) # load rs1: x13 = 0xee1c7396
-  RVTEST_TESTDATA_LOAD_INT(x22, x14) # load rs2: x14 = 0x9a0eba40
+  RVTEST_TESTDATA_LOAD_INT(x22, x15) # load rs1: x15 = 0xe465e31f
+  RVTEST_TESTDATA_LOAD_INT(x22, x29) # load rs1: x29 = 0xee1c7396
+  RVTEST_TESTDATA_LOAD_INT(x22, x12) # load rs2: x12 = 0x9a0eba40
 Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d0:
-  addi x30, x6, -1869 # perform operation
-  sha512sig1l x6, x13, x14 # perform operation
-  # Check if x6 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x6, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d0_str)
+  addi x30, x15, -1869 # perform operation
+  sha512sig1l x15, x29, x12 # perform operation
+  # Check if x15 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x15, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d0_str)
   # Check if x30 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x30, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d0_str)
 
-# Testcase cp_hazard_rd WAR: partner first; partner addi rs1, IUT sha512sig1l rd, delay 2
+# Testcase cp_hazard_rd WAR: partner first; partner addi rs1, IUT sha512sig1l rd, delay 1
   RVTEST_TESTDATA_LOAD_INT(x22, x23) # load rs1: x23 = 0xa9373e0d
   RVTEST_TESTDATA_LOAD_INT(x22, x29) # load rs1: x29 = 0x66273bf2
   RVTEST_TESTDATA_LOAD_INT(x22, x18) # load rs2: x18 = 0x9d56f1a6
-Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d2:
+Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d1:
   addi x15, x23, -287 # perform operation
-  nop # delay
   nop # delay
   sha512sig1l x23, x29, x18 # perform operation
   # Check if x23 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x23, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d2, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d2_str)
+  RVTEST_SIGUPD(x16, x5, x4, x23, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d1, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d1_str)
   # Check if x15 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x15, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d2, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d2_str)
+  RVTEST_SIGUPD(x16, x5, x4, x15, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d1, Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d1_str)
 
 # Testcase cp_hazard_rd WAW: IUT first; partner clmul rd, IUT sha512sig1l rd, delay 0
 #if defined(ZBC_SUPPORTED)
@@ -4450,29 +4199,19 @@ Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d2:
   .option arch, +zbc
   RVTEST_TESTDATA_LOAD_INT(x22, x31) # load rs1: x31 = 0x5a004489
   RVTEST_TESTDATA_LOAD_INT(x22, x26) # load rs2: x26 = 0x7d3c598d
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZBC_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x29) # load rs1: x29 = 0x7ac278af
   RVTEST_TESTDATA_LOAD_INT(x22, x21) # load rs2: x21 = 0x24b64795
 Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d0:
   sha512sig1l x17, x29, x21 # perform operation
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   clmul x17, x31, x26 # perform operation
-  .option pop
-#endif // defined(ZBC_SUPPORTED)
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
+  # Check if x17 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x17, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
   # Check if x17 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x17, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
   .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
-  # Check if x17 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x17, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d0_str)
 
 # Testcase cp_hazard_rd WAW: IUT first; partner clmul rd, IUT sha512sig1l rd, delay 3
 #if defined(ZBC_SUPPORTED)
@@ -4480,10 +4219,6 @@ Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d0:
   .option arch, +zbc
   RVTEST_TESTDATA_LOAD_INT(x22, x20) # load rs1: x20 = 0x88207bc6
   RVTEST_TESTDATA_LOAD_INT(x22, x11) # load rs2: x11 = 0xf8e4d209
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZBC_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x10) # load rs1: x10 = 0xe4574ab3
   RVTEST_TESTDATA_LOAD_INT(x22, x18) # load rs2: x18 = 0xdbc2399d
 Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d3:
@@ -4491,21 +4226,15 @@ Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d3:
   nop # delay
   nop # delay
   nop # delay
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   clmul x29, x20, x11 # perform operation
-  .option pop
-#endif // defined(ZBC_SUPPORTED)
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
+  # Check if x29 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x16, x5, x4, x29, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d3, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d3_str)
   # Check if x29 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x29, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d3, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d3_str)
   .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
-  # Check if x29 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x16, x5, x4, x29, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d3, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d3_str)
 
 # Testcase cp_hazard_rd WAW: partner first; partner clmul rd, IUT sha512sig1l rd, delay 0
 #if defined(ZBC_SUPPORTED)
@@ -4513,28 +4242,18 @@ Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d3:
   .option arch, +zbc
   RVTEST_TESTDATA_LOAD_INT(x22, x27) # load rs1: x27 = 0x3d25d57a
   RVTEST_TESTDATA_LOAD_INT(x22, x7) # load rs2: x7 = 0x7a2a402c
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZBC_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x13) # load rs1: x13 = 0xa024e5c3
   RVTEST_TESTDATA_LOAD_INT(x22, x25) # load rs2: x25 = 0x3f6e8249
 Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_d0:
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   clmul x8, x27, x7 # perform operation
-  .option pop
-#endif // defined(ZBC_SUPPORTED)
   sha512sig1l x8, x13, x25 # perform operation
   # Check if x8 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x8, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_d0_str)
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   # Check if x8 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x8, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_d0, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_d0_str)
   .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
 
 # Testcase cp_hazard_rd WAW: partner first; partner clmul rd, IUT sha512sig1l rd, delay 2
@@ -4543,30 +4262,20 @@ Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_d0:
   .option arch, +zbc
   RVTEST_TESTDATA_LOAD_INT(x22, x7) # load rs1: x7 = 0x1459d342
   RVTEST_TESTDATA_LOAD_INT(x22, x12) # load rs2: x12 = 0x0d1b640e
-  .option pop
-#else
-  addi x22, x22, 2*SIG_STRIDE # skip partner test data
-#endif // defined(ZBC_SUPPORTED)
   RVTEST_TESTDATA_LOAD_INT(x22, x9) # load rs1: x9 = 0x081df49f
   RVTEST_TESTDATA_LOAD_INT(x22, x19) # load rs2: x19 = 0x2bbbc78b
 Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_d2:
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   clmul x6, x7, x12 # perform operation
-  .option pop
-#endif // defined(ZBC_SUPPORTED)
   nop # delay
   nop # delay
   sha512sig1l x6, x9, x19 # perform operation
   # Check if x6 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x6, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_d2, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_d2_str)
-#if defined(ZBC_SUPPORTED)
-  .option push
-  .option arch, +zbc
   # Check if x6 contains the expected result. x16 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x16, x5, x4, x6, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_d2, Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_d2_str)
   .option pop
+#else
+  addi x22, x22, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
 
   mv x2, x16 # restore signature pointer to default register for teardown
@@ -5388,28 +5097,28 @@ RVTEST_DATA_BEGIN
 .word 0x9d515341
 .word 0x8fb31950
 .word 0xa9080c8f
-.word 0x24781efb
-.word 0x38f5e4b6
-.word 0x81360d59
+.word 0x39612aa7
+.word 0x9e207bf8
 .word 0x2a288141
-.word 0xc1d5d8b1
+.word 0x1d09dc9b
 .word 0x80b88271
-.word 0x7d8a9855
-.word 0x4afb2fa8
-.word 0x247bdd92
-.word 0xc402579f
+.word 0x81360d59
+.word 0xe704f086
+.word 0x0f063925
+.word 0xa931444c
+.word 0x1368cf30
+.word 0x84878d2a
 .word 0xc0715de9
-.word 0x35f78ec3
-.word 0x831087be
+.word 0x5e0becdd
+.word 0x6afe71ea
+.word 0x13e88657
 .word 0xa0c71164
-.word 0xc0f182eb
-.word 0x192f131e
+.word 0x3563b0e4
 .word 0x18120dc0
-.word 0xad685f6e
-.word 0x83bf94dd
-.word 0xe264f301
-.word 0xd0950f91
-.word 0xdc1d1e82
+.word 0xa7741d7e
+.word 0xb062e47f
+.word 0x323a5f8b
+.word 0x805ebba4
 .word 0x9d71b459
 .word 0x04e4428c
 .word 0xb6c7abd6
@@ -5438,17 +5147,17 @@ RVTEST_DATA_BEGIN
 .word 0x6c7f39d6
 .word 0x05a46150
 .word 0x12c402c4
-.word 0x07f7fd7e
 .word 0x12b9cfb9
-.word 0xd37eac3f
-.word 0x91ea893c
-.word 0x9b0f354d
+.word 0xdb18b15d
+.word 0x4fd9c038
+.word 0x83a5f993
 .word 0xf911d872
-.word 0x65d83b99
+.word 0xe82b0345
 .word 0xeb1dd2d4
+.word 0x9b0f354d
 .word 0x685c569f
-.word 0x4c3b247b
-.word 0xe300483f
+.word 0x7c150ef6
+.word 0x9a185b3b
 .word 0x94445143
 .word 0x4ec7fd80
 .word 0x36e84818
@@ -5496,20 +5205,20 @@ RVTEST_DATA_BEGIN
 .word 0xf3485004
 .word 0x28d3c249
 .word 0x759b5427
-.word 0x4d7f2de8
-.word 0xdbf82bc2
+.word 0xf26b9a58
+.word 0x8fbd1db5
 .word 0x394bdfbb
 .word 0xb862d206
-.word 0x2b32acfb
 .word 0x46b1e2b2
-.word 0x253311a9
-.word 0xf3027b94
-.word 0x10927f83
-.word 0xc511a66c
+.word 0xb2655ce4
+.word 0xa5a5f3b4
+.word 0x2b32acfb
+.word 0x1fcdbb29
 .word 0x7e4d68cc
+.word 0x10927f83
+.word 0xb3908ee4
+.word 0x09f1ca4a
 .word 0x0be67ebb
-.word 0x6a095d08
-.word 0xe09e789f
 .word 0xe465e31f
 .word 0xee1c7396
 .word 0x9a0eba40
@@ -5937,7 +5646,7 @@ Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_control_d1_str: .string "\"test: 400; cg: 
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d0_str: .string "\"test: 401; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs1; bin: raw_csr_d0\""
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_csr_d2_str: .string "\"test: 402; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs1; bin: raw_csr_d2\""
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d0_str: .string "\"test: 403; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs1; bin: raw_mult_d0\""
-Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d1_str: .string "\"test: 404; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs1; bin: raw_mult_d1\""
+Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_mult_d2_str: .string "\"test: 404; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs1; bin: raw_mult_d2\""
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d0_str: .string "\"test: 405; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs1; bin: raw_float_d0\""
 Zknh_sha512sig1l_cg_cp_hazard_rs1_raw_float_d3_str: .string "\"test: 406; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs1; bin: raw_float_d3\""
 Zknh_sha512sig1l_cg_cp_hazard_rs1_war_float_iut_first_d0_str: .string "\"test: 407; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs1; bin: war_float_iut_first_d0\""
@@ -5953,9 +5662,9 @@ Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_control_d3_str: .string "\"test: 416; cg: 
 Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_csr_d0_str: .string "\"test: 417; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs2; bin: raw_csr_d0\""
 Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_csr_d1_str: .string "\"test: 418; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs2; bin: raw_csr_d1\""
 Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d0_str: .string "\"test: 419; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs2; bin: raw_mult_d0\""
-Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d3_str: .string "\"test: 420; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs2; bin: raw_mult_d3\""
+Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_mult_d2_str: .string "\"test: 420; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs2; bin: raw_mult_d2\""
 Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d0_str: .string "\"test: 421; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs2; bin: raw_float_d0\""
-Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d1_str: .string "\"test: 422; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs2; bin: raw_float_d1\""
+Zknh_sha512sig1l_cg_cp_hazard_rs2_raw_float_d3_str: .string "\"test: 422; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs2; bin: raw_float_d3\""
 Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d0_str: .string "\"test: 423; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs2; bin: war_float_iut_first_d0\""
 Zknh_sha512sig1l_cg_cp_hazard_rs2_war_float_iut_first_d1_str: .string "\"test: 424; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rs2; bin: war_float_iut_first_d1\""
 Zknh_sha512sig1l_cg_cp_hazard_rd_raw_alu_iut_first_d0_str: .string "\"test: 425; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rd; bin: raw_alu_iut_first_d0\""
@@ -5973,7 +5682,7 @@ Zknh_sha512sig1l_cg_cp_hazard_rd_raw_mult_iut_first_d2_str: .string "\"test: 436
 Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d0_str: .string "\"test: 437; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rd; bin: raw_float_iut_first_d0\""
 Zknh_sha512sig1l_cg_cp_hazard_rd_raw_float_iut_first_d3_str: .string "\"test: 438; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rd; bin: raw_float_iut_first_d3\""
 Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d0_str: .string "\"test: 439; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rd; bin: war_alu_d0\""
-Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d2_str: .string "\"test: 440; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rd; bin: war_alu_d2\""
+Zknh_sha512sig1l_cg_cp_hazard_rd_war_alu_d1_str: .string "\"test: 440; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rd; bin: war_alu_d1\""
 Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d0_str: .string "\"test: 441; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rd; bin: waw_complex_iut_first_d0\""
 Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_iut_first_d3_str: .string "\"test: 442; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rd; bin: waw_complex_iut_first_d3\""
 Zknh_sha512sig1l_cg_cp_hazard_rd_waw_complex_d0_str: .string "\"test: 443; cg: Zknh_sha512sig1l_cg; cp: cp_hazard_rd; bin: waw_complex_d0\""

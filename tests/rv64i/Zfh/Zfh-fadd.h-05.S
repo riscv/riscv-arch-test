@@ -27,29 +27,27 @@
 // Set up test environment and declare main entry point
 RVTEST_BEGIN
 
-# Testcase cp_hazard_frm WAR: IUT first; partner fcsr , IUT fadd.h frm, delay 1
+# Testcase cp_hazard_frm WAR: IUT first; partner frm , IUT fadd.h frm, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x8, 32) # new fcsr value
-  .option pop
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f18) # load fs1: f18 = 0x31bb
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f26) # load fs2: f26 = 0xa54c
+  LI(x28, 2) # new frm value
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f23) # load fs1: f23 = 0x0d78
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f8) # load fs2: f8 = 0x77ab
   fsflagsi 0b00000 # clear all fflags
-  fsrmi 4
-Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d1:
-  fadd.h f8, f18, f26, dyn # perform operation
+  fsrmi 3
+Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d2:
+  fadd.h f26, f23, f8, dyn # perform operation
   nop # delay
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrw fcsr, x8
-  .option pop
-#endif // defined(F_SUPPORTED)
-  # Check if f8 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x2, x5, x4, f4, f8, Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d1, Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d1_str)
+  nop # delay
+  csrw frm, x28
+  # Check if f26 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x2, x5, x4, f4, f26, Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d2, Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d2_str)
   fsrmi 0x0
+  .option pop
+#else
+  addi x3, x3, 2*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
 RVTEST_CODE_END
@@ -58,11 +56,11 @@ RVTEST_CODE_END
 RVTEST_DATA_BEGIN
 
 // Test data
-.dword 0x0000000035e531bb
-.dword 0x0000000031eaa54c
+.dword 0xffffffffaf060d78
+.dword 0xffffffffa44677ab
 
 // Testcase strings
-Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d1_str: .string "\"test: 5001; cg: Zfh_fadd.h_cg; cp: cp_hazard_frm; bin: war_csr_iut_first_d1\""
+Zfh_fadd_h_cg_cp_hazard_frm_war_csr_iut_first_d2_str: .string "\"test: 5001; cg: Zfh_fadd.h_cg; cp: cp_hazard_frm; bin: war_csr_iut_first_d2\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

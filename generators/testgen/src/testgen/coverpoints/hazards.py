@@ -112,7 +112,7 @@ INT_CONSUMERS = [
     _p("beq", "B", "rs1/rs2", "control"),
     _p("fflags", "CSR_WRITE", "rs1", "csr", "F"),
     _p("mul", "R", "rs1/rs2", "mult", "Zmmul"),
-    _p("div", "R", "rs1/rs2", "mult", "M"),
+    _p("rem", "R", "rs1", "mult", "M"),  # a random divisor rarely changes a quotient; a remainder keeps the dividend
     _p("fcvt.s.w", "X2F", "rs1", "float", "F"),
     _p("fmv.w.x", "X2F", "rs1", "float", "F"),
     _p("vadd.vx", "VVX", "rs1", "vint"),
@@ -133,8 +133,7 @@ FP_CONSUMERS = [
     _p("fmadd.{p}", "FR4", "fs1/fs2/fs3", "float", "{fp}"),
     _p("fdiv.{p}", "FR", "fs1/fs2", "float", "{fp}"),
     _p("fsqrt.{p}", "FI", "fs1", "float", "{fp}"),
-    _p("fclass.{p}", "FIX", "fs1", "float", "{fp}"),
-    _p("feq.{p}", "FC", "fs1/fs2", "float", "{fp}"),
+    _p("fsgnj.{p}", "FR", "fs1", "float", "{fp}"),  # copies fs1: unlike feq or fclass, every bit is visible
     _p("vfadd.vf", "FVVF", "fs1", "vfloat", "{vf}"),
     _p("vfmv.v.f", "FVMVVF", "fs1", "vfloat", "{vf}"),
 ]
@@ -159,7 +158,7 @@ VEC_CONSUMERS = [
 MEM_PRODUCERS = [
     _p("s{x}", "S", "rs1", "memory"),
     _p("amoswap.{x}", "A", "rs1", "memory", "Zaamo"),
-    _p("cbo.zero", "CBO", "rs1", "memory", "Zicboz", fixed={"immval": 0}),
+    _p("cbo.zero", "CBO", "rs1", "memory", "Zicboz"),
     _p("fsw", "FS", "rs1", "float", "F"),
     _p("vse{e}.v", "VSUS", "rs1", "vmem"),
 ]
@@ -178,12 +177,14 @@ PC_PRODUCERS = [
 ]
 
 # Writers and readers of the accumulated FP exception flags and of the dynamic rounding mode.
-# CSR partners reach the field through either alias CSR.
+# CSR partners reach the field through either alias CSR. Every fflags producer raises only DZ (a division of the
+# smallest subnormal by zero), and the IUT raises other flags (see _choose_iut_values), so a lost or reordered
+# update is visible.
 FFLAGS_PRODUCERS = [
     _p("fflags", "CSR_SET", "", "csr", "F"),
     _p("fcsr", "CSR_SET", "", "csr", "F"),
-    _p("fdiv.{p}", "FR", "", "float", "{fp}"),
-    _p("vfadd.vf", "FVVF", "", "vfloat", "{vf}"),
+    _p("fdiv.{p}", "FR", "", "float", "{fp}", fixed={"fs1val": 1, "fs2val": 0}),
+    _p("vfdiv.vf", "FVVF", "", "vfloat", "{vf}", fixed={"fs1val": 0}),
 ]
 FFLAGS_CONSUMERS = [
     _p("fflags", "CSR_READ", "", "csr", "F"),
@@ -239,6 +240,31 @@ FP_PRECISIONS = {"s": ("F", "F", "w"), "d": ("D", "D", "d"), "h": ("Zfh", "Zfhmi
 VECTOR_FP = {16: ("h", "Zvfh"), 32: ("s", "Zve32f"), 64: ("d", "Zve64d")}
 VXRM_MODES = ["rnu", "rne", "rdn", "rod"]
 MASK_LABEL = "hazard_mask_random"
+RDN, RUP = 2, 3  # frm hazards switch between these, which round every inexact result differently
+DZ = 0b01000  # the fflags bit raised by fflags producers
+
+# IUTs whose result depends on how a shared source compares with their other source. The stale value and the other
+# source get the same extreme value, so any fresh value lies on one side of it and changes the result. The pair
+# gives the extreme when the shared operand is the first source and when it is the second.
+ORDERED = {
+    **dict.fromkeys(("beq", "bne", "feq"), ("max", "max")),
+    **dict.fromkeys(("blt", "bge", "slt", "flt", "fltq"), ("max", "min")),
+    **dict.fromkeys(("fle", "fleq"), ("min", "max")),
+    **dict.fromkeys(("min", "fmin", "fminm"), ("max", "max")),
+    **dict.fromkeys(("max", "fmax", "fmaxm"), ("min", "min")),
+}
+# Operand values for which element 0 of a saturating IUT saturates: (vs2, the other source).
+SATURATING = {
+    "vsadd": ("max", "max"),
+    "vsaddu": ("umax", "umax"),
+    "vssub": ("min", "max"),
+    "vssubu": (0, "umax"),
+    "vsmul": ("min", "min"),
+}
+# AMO source values that change any memory value but the extreme itself.
+AMO_CHANGING = {"amoand": 0, "amoor": "umax", "amomin": "min", "amominu": 0, "amomax": "max", "amomaxu": "umax"}
+_FP_FORMATS = {"half": (5, 10), "single": (8, 23), "double": (11, 52), "quad": (15, 112), "bf16": (8, 7)}
+_FP_BY_WIDTH = {16: "half", 32: "single", 64: "double"}
 
 _POINTER_CLASSES = {"load", "store", "jump"}
 _DATA_PTR_ADVANCE = "SIG_STRIDE # increment data_ptr"
@@ -246,6 +272,7 @@ _BYTES = {"b": 1, "h": 2, "w": 4, "d": 8, "q": 16}
 # Hazard tests never use x0, ra or sp: formatters for c.jalr, c.lwsp etc. use ra or sp implicitly.
 EXCLUDE_REGS = [0, 1, 2]
 _PARTNER_TARGET = "9:"  # the partner's "1:" target label is renumbered so it can't capture the IUT's "1f"
+_STALE_TARGET = "8:"  # where a jump IUT that reads a stale target goes
 
 
 @dataclass(frozen=True)
@@ -348,24 +375,31 @@ def _cases(operand: str, instr_type: str, sew: int | None, test_data: TestData) 
         reads, writes = "load" in _classes(instr_type), "store" in _classes(instr_type)
     pointer = _is_pointer(operand, instr_type)
     producers = _available(POINTER_PRODUCERS if pointer else op.producers, sew, test_data)
+    if instr_type == "CBO":  # two cbo.zero writes are indistinguishable
+        producers = [p for p in producers if p.instr_type != "CBO"]
     consumers = _available(op.consumers, sew, test_data)
+    ordered = producers  # producers for the WAR and WAW cases
+    if operand == "fflags":  # flags accumulate, so only a CSR write's order relative to the IUT is visible
+        ordered = [p for p in producers if p.instr_type == "CSR_SET"]
+    if operand == "frm":  # an fcsr write after the IUT would also clear the flags that the IUT's check reads
+        ordered = [p for p in producers if p.name != "fcsr"]
     cases: list[Case] = []
     if reads:
         cases += [Case("raw", False, p) for p in _one_per_category(producers)]
         if operand not in ("pc", "vtype") and not pointer:
-            cases.append(Case("war", True, choice(producers)))
+            cases.append(Case("war", True, choice(ordered)))
     if writes:
         if consumers:
             cases += [Case("raw", True, p) for p in _one_per_category(consumers)]
             cases.append(Case("war", False, choice(consumers)))
-        cases += [Case("waw", True, choice(producers)), Case("waw", False, choice(producers))]
+        cases += [Case("waw", True, choice(ordered)), Case("waw", False, choice(ordered))]
     return cases
 
 
 def _access_bytes(name: str) -> int:
-    """Bytes accessed by a scalar memory instruction."""
+    """Bytes accessed by a scalar memory instruction; for cbo.zero, the byte its setup dirtied."""
     if name.startswith("cbo."):
-        return 64
+        return 1
     if name.startswith(("amo", "lr.", "sc.")):
         return _BYTES[name.split(".")[1][0]]
     base = name.removeprefix("c.").removeprefix("f")
@@ -388,21 +422,140 @@ def _csr_value(csr: str, operand: str, iut: InstructionParams) -> int:
     if operand == "vxrm":
         new_vxrm = choice([m for m in range(len(VXRM_MODES)) if m != vxrm])
         return new_vxrm if csr == "vxrm" else new_vxrm << 1
-    if operand == "vxsat":
-        return 1 if csr == "vxsat" else vxrm << 1 | 1
+    if operand == "vxsat":  # clear vxsat, keeping the IUT's vxrm
+        return 0 if csr == "vxsat" else vxrm << 1
     frm = iut.csr_frm_val or 0
     if operand == "frm":
-        new_frm = choice([m for m in range(5) if m != frm])
+        new_frm = RDN + RUP - frm
         return new_frm if csr == "frm" else new_frm << 5
-    flags = randint(1, 31)
-    return flags if csr == "fflags" else frm << 5 | flags
+    return DZ if csr == "fflags" else frm << 5 | DZ
+
+
+def _int_extreme(kind: str | int, bits: int, *, signed: bool = True) -> int:
+    """The max, min or umax (all ones) of a bits-wide integer as a signed value, or the given value."""
+    if isinstance(kind, int):
+        return kind
+    if kind == "umax" or (kind == "max" and not signed):
+        return -1
+    if kind == "min" and not signed:
+        return 0
+    return (1 << (bits - 1)) - 1 if kind == "max" else -(1 << (bits - 1))
+
+
+def _fp_value(fmt: str, kind: str) -> int:
+    """Bit pattern of max (+inf), min (-inf), snan or 1.5 in an FP format."""
+    exp_bits, man_bits = _FP_FORMATS[fmt]
+    inf = ((1 << exp_bits) - 1) << man_bits
+    return {
+        "max": inf,
+        "min": inf | 1 << (exp_bits + man_bits),
+        "snan": inf | 1,
+        "1.5": ((1 << (exp_bits - 1)) - 1) << man_bits | 1 << (man_bits - 1),
+    }[kind]
+
+
+def _set_elements(test_data: TestData, label: str, value: int, *, first_only: bool = True) -> str:
+    """A copy of a vector data label with element 0 (or every element) set to value."""
+    elements, width = test_data.vector_labels[label]
+    value &= (1 << width) - 1
+    new = f"{label}_{'e0' if first_only else 'all'}_{value:x}"
+    test_data.register_vector_data(
+        new, width, elements=[value, *elements[1:]] if first_only else [value] * len(elements)
+    )
+    return new
+
+
+def _set_first_fp(test_data: TestData, label: str, instr_name: str, kind: str) -> str:
+    """A copy of an FP vector data label whose element 0 is +inf, -inf, an sNaN or 1.5."""
+    width = test_data.vector_labels[label][1]
+    fmt = "bf16" if width == 16 and "bf16" in instr_name else _FP_BY_WIDTH[width]
+    return _set_elements(test_data, label, _fp_value(fmt, kind))
+
+
+def _choose_iut_values(
+    instr_name: str, instr_type: str, operand: str, case: Case, iut: InstructionParams, test_data: TestData
+) -> list[str]:
+    """Replace random IUT values that would often hide the hazard. Returns lines to run before both instructions."""
+    xlen_mask = (1 << test_data.xlen) - 1
+    mnemonic = instr_name.split(".")[0]
+    base = mnemonic[:-1] if mnemonic.endswith("u") and mnemonic[:-1] in ORDERED else mnemonic
+    sources = ("fs1", "fs2") if operand in ("fs1", "fs2") else ("rs1", "rs2")
+    if base in ORDERED and operand in sources and getattr(iut, f"{sources[1]}val") is not None:
+        kind = ORDERED[base][sources.index(operand)]
+        if operand in ("fs1", "fs2"):
+            value = _fp_value(test_data.fp_load_size, kind)
+        else:
+            value = _int_extreme(kind, test_data.xlen, signed=base == mnemonic) & xlen_mask
+        for source in sources:
+            setattr(iut, f"{source}val", value)
+    # Zero tests: the stale value is the one that changes the result.
+    if (instr_name in ("c.beqz", "c.bnez") and operand == "rs1") or (mnemonic == "czero" and operand == "rs2"):
+        setattr(iut, f"{operand}val", 0)
+    if mnemonic in ("beqi", "bnei") and operand == "rs1":
+        iut.rs1val = (iut.immval or 0) & xlen_mask
+    if operand == "pc" and instr_type in ("B", "CB", "BI"):  # the branch at the target is taken, so it uses the pc
+        if instr_type == "B":
+            iut.rs1val, iut.rs2val = (iut.rs1val, iut.rs1val) if base in ("beq", "bge") else (0, 1)
+        elif instr_type == "CB":
+            iut.rs1val = int(instr_name == "c.bnez")
+        else:
+            iut.rs1val = ((iut.immval or 0) + (mnemonic == "bnei")) & xlen_mask
+    if mnemonic == "amocas" and operand == "rd":  # the compare fails, so rd receives the different memory value
+        iut.rs1val = (iut.rdval or 0) ^ 1
+    if operand == "mem" and mnemonic in AMO_CHANGING:
+        iut.rs2val = _int_extreme(AMO_CHANGING[mnemonic], 8 * _access_bytes(instr_name)) & xlen_mask
+    if mnemonic in ("vslideup", "vslidedown", "vrgather"):  # an offset of VLMAX or more would write no element
+        if instr_name.endswith(".vx"):
+            iut.rs1val = 1
+        elif instr_name.endswith(".vi"):
+            iut.immval = 1
+    if instr_type == "CBO":  # it dirties the byte at the offset: nonzero, in the first block, aligned for amocas.q
+        iut.immval = 16 * randint(1, 3)
+    classes = _classes(instr_type)
+    if operand == "rs2" and "strided" in classes and not iut.rs2val:  # the stale stride is the negated stride
+        iut.rs2val = parse_vector_instruction_info(instr_name, instr_type).load_store_eew // 8
+    if operand == "mem" and "indexed" in classes:  # element 0 accesses the scalar partner's bytes
+        assert iut.vs2_val_pointer is not None
+        iut.vs2_val_pointer = _set_elements(test_data, iut.vs2_val_pointer, 0)
+    if operand == "fflags":  # an sNaN source raises only NV; an integer source of a conversion raises NX
+        if iut.vs2_val_pointer:
+            iut.vs2_val_pointer = _set_first_fp(test_data, iut.vs2_val_pointer, instr_name, "snan")
+        elif iut.fs1val is not None:
+            iut.fs1val = _fp_value("bf16" if instr_name.endswith("bf16") else test_data.fp_load_size, "snan")
+    if operand == "frm":  # RDN and RUP round 1.5 to different integers, and its square root differently
+        if iut.fs1val is not None and re.match(r"fround|fsqrt|fcvt\.[wl]u?\.", instr_name):
+            iut.fs1val = _fp_value(test_data.fp_load_size, "1.5")
+        elif iut.vs2_val_pointer and re.match(r"vf[wn]?cvt\.xu?\.f", instr_name):
+            iut.vs2_val_pointer = _set_first_fp(test_data, iut.vs2_val_pointer, instr_name, "1.5")
+        elif instr_name == "vfrec7.v":  # the reciprocal of the smallest subnormal overflows
+            assert iut.vs2_val_pointer is not None
+            iut.vs2_val_pointer = _set_elements(test_data, iut.vs2_val_pointer, 1)
+    if operand == "vxsat":
+        # The IUT saturates, except when a partner's clear of vxsat precedes it: then vxsat starts at 1 and the IUT
+        # doesn't saturate, so an IUT that reads the stale vxsat leaves it set.
+        assert iut.sew is not None and iut.vs2_val_pointer is not None
+        saturate = case.iut_first or case.kind != "raw"
+        vs2_kind, other_kind = SATURATING[mnemonic] if saturate else (0, 0)
+        if saturate:
+            iut.vs2_val_pointer = _set_elements(test_data, iut.vs2_val_pointer, _int_extreme(vs2_kind, iut.sew))
+        other = _int_extreme(other_kind, iut.sew)
+        if iut.vs1_val_pointer:
+            iut.vs1_val_pointer = _set_elements(test_data, iut.vs1_val_pointer, other, first_only=saturate)
+        elif instr_name.endswith(".vx"):
+            iut.rs1val = max(-(1 << (test_data.xlen - 1)), min(other, (1 << (test_data.xlen - 1)) - 1)) & xlen_mask
+        else:
+            iut.immval = max(-16, min(other, 15))
+        if not saturate:
+            return ["csrwi vxsat, 1 # stale vxsat"]
+    return []
 
 
 def _format(name: str, instr_type: str, params: InstructionParams, test_data: TestData, *, partner: bool) -> Block:
     """Format one instruction. A data-slot load advances the data pointer in its setup instead of its check,
     so a setup that runs after it reads the next slot."""
     if instr_type == "CSR_READ":
-        return Block([], [f"csrr x{params.rd}, {name} # read {name}"], [write_sigupd(params.rd, test_data)])
+        seed = [f"fsflagsi {params.immval} # nonzero flags for the producer to read"] if params.immval else []
+        return Block(seed, [f"csrr x{params.rd}, {name} # read {name}"], [write_sigupd(params.rd, test_data)])
     if instr_type == "CSR_WRITE":
         return Block(
             [],
@@ -471,8 +624,9 @@ def _split_at_target(check: list[str], target: str) -> tuple[list[str], list[str
 def _iut_params(
     instr_name: str, instr_type: str, operand: str, sew: int | None, test_data: TestData
 ) -> InstructionParams:
+    frm = {"csr_frm_val": choice((RDN, RUP))} if operand == "frm" else {}
     if sew is None:
-        fixed: dict[str, Any] = {"frm": "dyn"} if operand == "frm" else {}
+        fixed: dict[str, Any] = {"frm": "dyn", **frm} if frm else {}
         return generate_random_params(test_data, instr_type, exclude_regs=EXCLUDE_REGS, **fixed)
     # Vector IUTs run at VLMAX with full-register checks (the length suite).
     vector: dict[str, Any] = {}
@@ -487,11 +641,11 @@ def _iut_params(
         vector |= {"masked": True, "maskval": MASK_LABEL}
     if no_overlap:
         vector["additional_no_overlap"] = no_overlap
-    if operand == "vxrm":
+    if operand in ("vxrm", "vxsat"):  # a vxsat test sets vxrm too, so a vcsr partner can keep it
         vector["vxrm"] = choice(VXRM_MODES)
     lmul = get_base_lmul(instr_name, instr_type, sew)
     return generate_random_vector_params(
-        test_data, instr_name, instr_type, lmul, sew, suite="length", vl="vlmax", **vector
+        test_data, instr_name, instr_type, lmul, sew, suite="length", vl="vlmax", **vector, **frm
     )
 
 
@@ -543,6 +697,8 @@ def _partner_params(
         params = InstructionParams(**fixed)
         if params.rd is None:
             params.rd = test_data.int_regs.get_register(exclude_regs=EXCLUDE_REGS)
+        if partner.instr_type == "CSR_READ" and partner.roles == ("rd",):  # fcsr produces an integer
+            params.immval = randint(1, 31)
         return params
     if partner.instr_type == "VSET":
         temp_reg = test_data.int_regs.get_register(exclude_regs=EXCLUDE_REGS)
@@ -618,8 +774,14 @@ def _hazard_testcase(
             iut.immval = 0 if "store" in _classes(instr_type) else offset
         if partner_imm:
             fixed["immval"] = 0 if partner_stores else offset
+    if partner.instr_type == "CBO":  # its setup dirties the byte at the offset (see _choose_iut_values)
+        fixed["immval"] = 16 * randint(1, 3)
+    prelude = _choose_iut_values(instr_name, instr_type, operand, case, iut, test_data)
     reservation = _reserve_for_iut(instr_name, instr_type, test_data) if vector_iut else None
     params = _partner_params(partner, resolved.name, fixed, operand, iut, test_data)
+    if operand == "fflags" and vector_partner:  # every element is the smallest subnormal, divided by zero
+        assert params.vs2_val_pointer is not None
+        params.vs2_val_pointer = _set_elements(test_data, params.vs2_val_pointer, 1, first_only=False)
 
     first = "IUT" if case.iut_first else "partner"
     tc.code.append(
@@ -651,18 +813,30 @@ def _hazard_testcase(
     iut_block, partner_block = blocks["IUT"], blocks["partner"]
     exclusions = dict.fromkeys(c for c in (_hoist_exclusion(iut_block), _hoist_exclusion(partner_block)) if c)
 
-    # A pointer producer copies the pointer from a second register; the IUT's register gets a stale address
-    # (a neighbouring base, or the negated stride), so a DUT that misses the RAW hazard accesses the wrong location.
+    # A pointer producer copies the pointer from a second register; the IUT's register gets a stale address, so a
+    # DUT that misses the RAW hazard accesses the wrong location: a neighbouring doubleword, the next cache block for
+    # a cbo, the negated stride, or for a jump the end of the testcase, which skips its checks.
     stale: list[str] = []
+    pad: list[str] = []
     if pointer:
         if partner.instr_type == "L":
             stale = [f"SREG x{shared}, 0(x{params.rs1}) # put the pointer in the load's data slot"]
         else:
             stale = [f"mv x{params.rs1}, x{shared} # producer copies the pointer"]
-        if operand == "rs1":
-            stale.append(f"xori x{shared}, x{shared}, 8 # stale pointer")
-        else:
+        if operand == "rs2":
             stale.append(f"neg x{shared}, x{shared} # stale stride")
+        elif "jump" in _classes(instr_type):
+            stale.append(f"LA(x{shared}, {_STALE_TARGET[0]}f{-(iut.immval or 0):+d}) # stale target, less the offset")
+            pad = [_STALE_TARGET]
+        elif instr_type == "CBO":
+            stale.append(f"addi x{shared}, x{shared}, UDB_CACHE_BLOCK_SIZE # stale pointer")
+        else:
+            stale.append(f"xori x{shared}, x{shared}, 8 # stale pointer")
+    if partner.instr_type == "B" and shared_param:
+        # A branch consumer compares the shared register with its stale value, so its direction shows which it read.
+        other = getattr(params, "rs2" if role == "rs1" else "rs1")
+        stale.append(f"mv x{other}, x{shared} # the branch's other source is the stale value")
+    stale += prelude
 
     setups = [*iut_block.setup, *partner_block.setup] if partner_last else [*partner_block.setup, *iut_block.setup]
     body = [*setups, *stale]
@@ -680,7 +854,7 @@ def _hazard_testcase(
         # The second check may change vtype (mask-producing checks use e8, m8); both instructions ran at the IUT's.
         restore.append(f"{load_test_vtype(iut, '')} # restore the vtype for the first instruction's check")
     body += [label, *first_test, *target, *["nop # delay"] * delay, *second_block.test]
-    body += [*second_block.check, *restore, *first_rest]
+    body += [*second_block.check, *restore, *first_rest, *pad]
 
     # The testcase runs only when the partner's extensions are implemented and the vector exclusions hold; otherwise
     # the data pointer skips its test data, so later testcases stay aligned.

@@ -27,30 +27,27 @@
 // Set up test environment and declare main entry point
 RVTEST_BEGIN
 
-# Testcase cp_hazard_frm WAR: IUT first; partner fcsr , IUT fsub.h frm, delay 2
+# Testcase cp_hazard_frm WAR: IUT first; partner frm , IUT fsub.h frm, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x18, 128) # new fcsr value
-  .option pop
-#endif // defined(F_SUPPORTED)
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f22) # load fs1: f22 = 0xef31
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f28) # load fs2: f28 = 0x5316
+  LI(x31, 2) # new frm value
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f14) # load fs1: f14 = 0x5316
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f18) # load fs2: f18 = 0x57fe
   fsflagsi 0b00000 # clear all fflags
-  fsrmi 0
+  fsrmi 3
 Zfh_fsub_h_cg_cp_hazard_frm_war_csr_iut_first_d2:
-  fsub.h f13, f22, f28, dyn # perform operation
+  fsub.h f5, f14, f18, dyn # perform operation
   nop # delay
   nop # delay
-#if defined(F_SUPPORTED)
-  .option push
-  .option arch, +f
-  csrw fcsr, x18
-  .option pop
-#endif // defined(F_SUPPORTED)
-  # Check if f13 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x2, x5, x4, f4, f13, Zfh_fsub_h_cg_cp_hazard_frm_war_csr_iut_first_d2, Zfh_fsub_h_cg_cp_hazard_frm_war_csr_iut_first_d2_str)
+  csrw frm, x31
+  # Check if f5 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x2, x5, x4, f4, f5, Zfh_fsub_h_cg_cp_hazard_frm_war_csr_iut_first_d2, Zfh_fsub_h_cg_cp_hazard_frm_war_csr_iut_first_d2_str)
   fsrmi 0x0
+  .option pop
+#else
+  addi x3, x3, 2*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
 RVTEST_CODE_END
@@ -59,8 +56,8 @@ RVTEST_CODE_END
 RVTEST_DATA_BEGIN
 
 // Test data
-.dword 0x000000006f95ef31
 .dword 0x000000007d4f5316
+.dword 0x0000000002a057fe
 
 // Testcase strings
 Zfh_fsub_h_cg_cp_hazard_frm_war_csr_iut_first_d2_str: .string "\"test: 5001; cg: Zfh_fsub.h_cg; cp: cp_hazard_frm; bin: war_csr_iut_first_d2\""

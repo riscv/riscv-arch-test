@@ -11,10 +11,7 @@ from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, add_instruction_formatter
 
 s_config = InstructionTypeConfig(
-    required_params={"temp_reg", "rs1", "rs1val", "rs2", "rs2val", "immval"},
-    imm_bits=12,
-    imm_signed=True,
-    instruction_class=["store"],
+    required_params={"temp_reg", "rs1", "rs1val", "rs2", "rs2val", "immval"}, imm_bits=12, imm_signed=True
 )
 
 

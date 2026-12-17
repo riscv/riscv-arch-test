@@ -15,7 +15,6 @@ clb_config = InstructionTypeConfig(
     reg_range=range(8, 16),
     imm_bits=2,
     imm_signed=False,
-    instruction_class=["load"],
 )
 
 

@@ -14,7 +14,6 @@ jr_config = InstructionTypeConfig(
     required_params={"rd", "rs1", "rs2", "immval", "temp_reg", "temp_val"},
     imm_bits=12,
     imm_signed=True,
-    instruction_class=["jump"],
 )
 
 

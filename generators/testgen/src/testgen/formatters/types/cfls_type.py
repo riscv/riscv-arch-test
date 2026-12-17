@@ -15,7 +15,6 @@ cfls_config = InstructionTypeConfig(
     reg_range=range(32),  # f0 is a valid float destination
     imm_bits=9,  # c.ldsp: [0, 504] in multiples of 8, c.lwsp: [0, 252] in multiples of 4
     imm_signed=False,
-    instruction_class=["load"],
 )
 
 

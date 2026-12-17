@@ -282,6 +282,13 @@ _FP_FORMATS = {"half": (5, 10), "single": (8, 23), "double": (11, 52), "quad": (
 _FP_BY_WIDTH = {16: "half", 32: "single", 64: "double"}
 
 _POINTER_CLASSES = {"load", "store", "jump"}
+# Classes of the scalar memory and jump types, by testplan type; vector types carry theirs in instruction_class.
+SCALAR_CLASSES = {
+    **dict.fromkeys(("L", "LR", "FL", "CL", "CLB", "CLH", "CFL", "CFLS", "CILS"), ("load",)),
+    **dict.fromkeys(("S", "FS", "CS", "CSB", "CSH", "CSS", "CFS", "CFSS", "CBO"), ("store",)),
+    **dict.fromkeys(("A", "AC", "AP"), ("load", "store")),
+    **dict.fromkeys(("JR", "CJR", "CJALR"), ("jump",)),
+}
 _DATA_PTR_ADVANCE = "SIG_STRIDE # increment data_ptr"
 _BYTES = {"b": 1, "h": 2, "w": 4, "d": 8, "q": 16}
 # Hazard tests never allocate x0, ra or sp. They share sp and ra only where an instruction names them implicitly (sp,
@@ -346,7 +353,7 @@ _PSEUDO_TYPES = {"CSR_READ", "CSR_WRITE", "CSR_SET", "VSET", "ASM"}  # partner t
 def _classes(instr_type: str) -> set[str]:
     if instr_type in _PSEUDO_TYPES:
         return set()
-    return set(get_instruction_type_config(instr_type).instruction_class)
+    return {*SCALAR_CLASSES.get(instr_type, ()), *get_instruction_type_config(instr_type).instruction_class}
 
 
 def _fp_precision(instr_name: str, operand: str, sew: int | None) -> str:
@@ -414,6 +421,7 @@ def _cases(operand: str, instr_type: str, sew: int | None, test_data: TestData) 
     reads, writes = op.reads, op.writes
     if operand == "mem":
         reads, writes = "load" in _classes(instr_type), "store" in _classes(instr_type)
+        assert reads or writes, f"{instr_type} has a memory operand: add it to SCALAR_CLASSES"
     pointer = _is_pointer(operand, instr_type)
     producers = _available(POINTER_PRODUCERS if pointer else op.producers, sew, test_data)
     if operand == "v0" and instr_type == "MM":

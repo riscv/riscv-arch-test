@@ -1,19 +1,16 @@
 # Copyright (c) 2026, Harvey Mudd College
 # SPDX-License-Identifier: Apache-2.0
-# CI configuration for the Rocket family (Rocket + Saturn + H, Chipyard 1.14.0).
+# CI configuration for Rocket + Saturn + H (Chipyard).
 #
-# Measured on act4 049ab8580 with the simulator from .github/scripts/install-chipyard.sh, unpatched:
-# RC = chipsalliance/rocket-chip@052ab7b5, SAT = ucb-bar/saturn-vectors@390ee775. Of the tests that
-# `make tests` generates for this config, none hangs and every one not excluded below passes; every
-# entry names a test group that fails, except H_F, which passes but exceeds the CI time limit.
+# Each entry names a test group that fails, except H_F, which passes but exceeds the CI time limit.
 # Cn names item n of https://github.com/chipsalliance/rocket-chip/issues/3840.
 
 ci_enabled: true
 
 exclude_extensions:
   # Every saturating instruction (vsadd, vsaddu, vssub, vssubu, vsmul, vnclip, vnclipu):
-  # csrr vxsat is not ordered after in-flight vector instructions (C2, RC rocket/RocketCore.scala:1066),
-  # so vxsat can read back as 0. Whether a test sees it depends on timing, so all are excluded.
+  # csrr vxsat is not ordered after in-flight vector instructions (C2), so vxsat can read back as 0.
+  # Whether a test sees it depends on timing, so all are excluded.
   - Zve32x-vnclip.wi
   - Zve32x-vnclip.wv
   - Zve32x-vnclip.wx
@@ -94,10 +91,9 @@ exclude_extensions:
   - Zvfh-vmfgt.vf
   - Zvfh-vmfle.vf
   - Zvfh-vmflt.vf
-  # csrr/csrw fflags/fcsr are not ordered after in-flight vector FP instructions (C2,
-  # RC rocket/RocketCore.scala:1065); each test's first mismatch is fflags. C2 can hide FP sum
-  # reductions starting at +0 (C18, SAT insns/Instructions.scala:177-180) and conversions rounding
-  # RMM as RNE (C17, SAT exu/fp/FPConv.scala:33).
+  # csrr/csrw fflags/fcsr are not ordered after in-flight vector FP instructions (C2); each test's
+  # first mismatch is fflags. C2 can hide FP sum reductions starting at +0 (C18) and conversions
+  # rounding RMM as RNE (C17).
   - Zve32f-vfadd.vf
   - Zve32f-vfadd.vv
   - Zve32f-vfcvt.f.x.v
@@ -317,16 +313,15 @@ exclude_extensions:
   - Zve64x-vs2r.v
   - Zve64x-vs4r.v
   - Zve64x-vs8r.v
-  # Vector FP instructions in the Exceptions suite: most tests' first mismatch is fflags (C2, above); the
-  # rest mismatch a vector register and are not triaged. Of 274 tests, 37 pass (2 Zve32f, 30 Zve64d, 5 Zvfh).
+  # Vector FP instructions in the Exceptions suite: most tests' first mismatch is fflags (C2, above);
+  # the rest mismatch a vector register and are not triaged.
   - ExceptionsZve32f_rv64
   - ExceptionsZve64f_rv64
   - ExceptionsZve64d_rv64
   - ExceptionsZvfh_rv64
   - ExceptionsZvfhmin_rv64
   # Sm_V_vset_M, S_V_vset_S, U_V_vset_U, H_V_vset_VU: vsetvli x0, x0 right after another vset uses the
-  # stale vl; the rd = rs1 = x0 form reads the CSR in EX before the earlier vset writes it in WB
-  # (C22, RC rocket/RocketCore.scala:498-504,1032-1035).
+  # stale vl; the rd = rs1 = x0 form reads the CSR in EX before the earlier vset writes it in WB (C22).
   - Sm_V_vset
   - S_V_vset
   - U_V_vset
@@ -337,24 +332,19 @@ exclude_extensions:
   - S_VF
   - U_VF
   - H_VF
-  # H_F_vs, H_F_vu: pass, but are too slow for CI. They make about 2500 and 4900 T-SBI calls (each a
-  # trap to M-mode and back) from VS and VU and simulate 1.4 ms and 2.2 ms. GitHub runners simulate
-  # this model at 4.0-6.3 us/s, so they take 220-350 s and 350-550 s, against run_tests.py's 300 s
-  # per-test limit.
+  # H_F_vs, H_F_vu: pass, but can exceed run_tests.py's 300 s per-test limit on GitHub runners.
+  # They make thousands of T-SBI calls (each a trap to M-mode and back) from VS and VU.
   - H_F
   # mcause bit 4 is not writable, so exception code 20 reads back as 4. mcause is WLRL, but with H
   # the guest-page-fault codes 20-23 are supported values, so they must read back.
   - Sm_mcause
-  # ecall and ebreak increment instret: they are taken in the CSR file, so wb_xcpt is 0 and
-  # csr.io.retire = wb_valid counts them (RC rocket/RocketCore.scala:823,861). The spec says they do
-  # not retire; chipsalliance/rocket-chip#2672 reports it for ebreak, as a WONTFIX erratum. Sm_Zicntr fails at cp_instret_ecall; S_Zicntr and U_Zicntr at cp_mcounter_inc_inaccessible,
-  # whose instret delta spans T-SBI ecalls. The trailing - keeps Sm_Zicntr_H and Sm_Zicntr_mtime.
+  # ecall and ebreak increment instret, but the spec says they do not retire
+  # (chipsalliance/rocket-chip#2672, a WONTFIX erratum). S_Zicntr and U_Zicntr fail because their
+  # instret deltas span T-SBI ecalls. The trailing - keeps Sm_Zicntr_H and Sm_Zicntr_mtime.
   - Sm_Zicntr-
   - S_Zicntr-
   - U_Zicntr-
-  # ebreak from VS/VU writes the guest PC to mtval/stval but leaves mstatus.GVA/hstatus.GVA 0 (C6): CSR.scala
-  # takes tval = epc for ebreak (RC rocket/CSR.scala:1035) but GVA from io.gva, which RocketCore sets
-  # only for pipeline exceptions, not for ebreak (RC rocket/RocketCore.scala:880).
+  # ebreak from VS/VU writes the guest PC to mtval/stval but leaves mstatus.GVA/hstatus.GVA 0 (C6).
   - Exceptions_HSm_ecall
   - Exceptions_HSm_hedeleg_vs
   - Exceptions_HSm_hedeleg_vu
@@ -363,11 +353,11 @@ exclude_extensions:
   - Exceptions_H_hedeleg_vu
   - Exceptions_H_xtinst
   # wfi in VU-mode with mstatus.TW = 1 raises a virtual-instruction exception instead of an
-  # illegal-instruction exception (C19, RC rocket/CSR.scala:954 ignores TW when V = 1 and the mode is U).
+  # illegal-instruction exception (C19).
   - Interrupts_wfi_timeout_VU
   - Interrupts_Sm_wfi_timeout_VU
   # A vectored VS-level interrupt enters at the untranslated cause: VSEI enters vector 10 while
-  # vscause reads 9 (C7, RC rocket/CSR.scala:978-983).
+  # vscause reads 9 (C7).
   - Interrupts_trigger_VS_vs
   - Interrupts_trigger_VU_vs
   - Interrupts_Sm_trigger_VS_vs

@@ -258,6 +258,11 @@ exclude_extensions:
   - ExceptionsZve64d_rv64-vfmv.s.f
   - ExceptionsZvfh_rv32-vfmv.s.f
   - ExceptionsZvfh_rv64-vfmv.s.f
+  # fround and froundnx lose their exception flags when their result is overwritten before it is read (not filed).
+  # The fd WAW hazard tests overwrite it, so these groups fail where their operands raise a flag.
+  - Zfa-froundnx.s
+  - ZfaD-fround.d
+  - ZfaZfh-fround.h
 # qemu-rv32-mu, qemu-rv64-mu: U-mode cbo.zero/clean/flush/inval raise illegal-instruction without S-mode
 #   because check_zicbo_envcfg() also requires senvcfg, which does not exist
 #   (https://gitlab.com/qemu-project/qemu/-/work_items/4596)

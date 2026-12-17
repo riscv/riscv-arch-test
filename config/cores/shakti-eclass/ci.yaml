@@ -11,7 +11,7 @@ exclude_extensions:
   # mtval on an illegal instruction is rs1 + immediate, on ecall the PC, on ebreak PC + 1, and on
   # an interrupt a stale address: every trap writes stage 2's effective address
   # (stage2.bsv#L272, csrfile.bsv#L1199).
-  # InterruptsSm_enable_U and InterruptsSm_trigger_U first miss a machine external interrupt raised
+  # Interrupts_Sm_enable_U and Interrupts_Sm_trigger_U first miss a machine external interrupt raised
   # in U-mode: mip.MEIP follows the interrupt input only while the hart is in M-mode
   # (csrfile.bsv#L1263-L1268).
   - U
@@ -24,16 +24,15 @@ exclude_extensions:
   - Sm_xret
   - Sm_Zicntr
   - PMP_U_csr_access
-  - InterruptsSm_enable_M
-  - InterruptsSm_enable_U
-  - InterruptsSm_priority_mie_M
-  - InterruptsSm_priority_mie_U
-  - InterruptsSm_priority_mip_M
-  - InterruptsSm_priority_mip_U
-  - InterruptsSm_trigger_M
-  - InterruptsSm_trigger_U
-  - InterruptsSm_wfi_timeout_U
-  - InterruptsSm_wfi_U
+  - Interrupts_Sm_enable_M
+  - Interrupts_Sm_enable_U
+  - Interrupts_Sm_priority_mie_M-
+  - Interrupts_Sm_priority_mie_U-
+  - Interrupts_Sm_priority_mip_M
+  - Interrupts_Sm_priority_mip_U
+  - Interrupts_Sm_trigger_M-
+  - Interrupts_Sm_trigger_U-
+  - Interrupts_Sm_wfi_timeout_U
   # Same cause on a PMP instruction access fault: the fault response carries the fetch address as
   # the instruction bits (eclass.bsv#L191-L193), stage 1 decompresses its low halfword
   # (stage1.bsv#L418-L420), and stage 2 reports PC + that instruction's immediate
@@ -46,7 +45,7 @@ exclude_extensions:
   - PMP_U_tor_legal_lxwr-01-
   - PMP_Zca_legal_lwrx
   # The instruction after a wfi executes with the wfi's PC (stage1.bsv#L426-L428).
-  - InterruptsSm_wfi_M
+  - Interrupts_Sm_wfi_M
   # minstret never increments, because the rule that increments it conflicts with the commit
   # rule (stage3.bsv#L287, csrfile.bsv#L204).
   - Zicntr

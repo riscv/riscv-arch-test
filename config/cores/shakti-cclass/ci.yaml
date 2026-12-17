@@ -23,20 +23,21 @@ exclude_extensions:
   # hardwired to zero"
   # (https://github.com/riscv/riscv-isa-manual/blob/f467e5dfd4acb4391870b8bfcfd687a0e5d8eddc/src/machine.tex#L1212-L1219;
   # https://gitlab.com/shaktiproject/cores/csrbox/-/issues/8). Writing sip.SSIP with mideleg = 0
-  # sets mip.SSIP, so InterruptsSm_trigger_M, _S and _U take an M-mode software interrupt.
+  # sets mip.SSIP, so Interrupts_Sm_trigger_M_reg, _S_reg and _U_reg take an M-mode software
+  # interrupt.
   - Sm_scsr_from_m
   - Sm_shadow
-  - InterruptsSm_trigger_M
-  - InterruptsSm_trigger_S
-  - InterruptsSm_trigger_U
+  - Interrupts_Sm_trigger_M_reg
+  - Interrupts_Sm_trigger_S_reg
+  - Interrupts_Sm_trigger_U_reg
   # wfi in U-mode waits forever instead of raising illegal instruction (src/decoder.bsv#L533;
   # https://gitlab.com/shaktiproject/cores/c-class/-/issues/324).
-  - InterruptsS_wfi_timeout_U
-  - InterruptsSm_wfi_timeout_U
+  - Interrupts_wfi_timeout_U
+  - Interrupts_Sm_wfi_timeout_U
   # A pending interrupt delegated to S-mode is taken before a pending M-mode interrupt
   # (https://gitlab.com/shaktiproject/cores/c-class/-/issues/327).
-  - InterruptsSm_priority_mideleg_S
-  - InterruptsSm_priority_mideleg_U
+  - Interrupts_Sm_priority_mideleg_S
+  - Interrupts_Sm_priority_mideleg_U
   # mie and mip bits 2, 6 and 10 (the hypervisor VS interrupts) are writable without H:
   # riscv-config gives them the S-mode default
   # (https://gitlab.com/shaktiproject/cores/riscv-config/-/issues/5). Of Sm_mcsr_walk only parts

@@ -60,8 +60,6 @@ implemented_extensions:
   #   RC/src/main/scala/rocket/PTW.scala#L141
   - { name: Svade, version: "= 1.0.0" }
   - { name: Sstvecd, version: "= 1.0.0" }
-  # stvec accepts mode 1 (Vectored), STVEC_MODES below.
-  - { name: Sstvecv, version: "= 1.0.0" }
   - { name: Ssu64xl, version: "= 1.0.0" }
   - { name: Sscounterenw, version: "= 1.0.0" }
 

@@ -145,13 +145,13 @@ coverpoints:
     bins: 1 (2 on RV32, mtime and mtimeh)
   - name: cp_mtime_write
     goal: A write to the memory-mapped mtime is visible in the time CSR
-    description: Only with Zicntr and a memory-mapped mtime (RVMODEL_MTIME_ADDRESS), in a separate test so that DUTs with a read-only mtime can exclude it.  Store 42 to mtime, fence o, i, and read time.
-    expectation: time is at most 99 above the value written.
+    description: Only with Zicntr and a memory-mapped mtime (RVMODEL_MTIME_ADDRESS), in a separate test so that DUTs with a read-only mtime can exclude it.  Read time and store time+2^24 to mtime so a stale shadow cannot pass, fence o, i, then poll only time until (time - seed) is in [0, 2^30).  Do not reload mtime during the wait.
+    expectation: time enters that window within RVMODEL_INTERRUPT_LATENCY reads.  The signature is 1 if it does and 0 on timeout.
     bins: "1"
   - name: cp_mtimeh_write
     goal: A write to the memory-mapped mtimeh is visible in the timeh CSR
-    description: RV32 only, in the same test as cp_mtime_write.  Store 67 to mtimeh, fence o, i, and read timeh.
-    expectation: timeh reads the value written.
+    description: RV32 only, in the same test as cp_mtime_write.  Store 0 to mtime, fence o, o, store 67 to mtimeh, fence o, i, then poll only timeh until it equals 67.
+    expectation: timeh reads 67 within RVMODEL_INTERRUPT_LATENCY reads.  The signature is 1 if it does and 0 on timeout.
     bins: "1"
   - name: cp_mcounteren_access_m
     goal: mcounteren does not affect M-mode counter access

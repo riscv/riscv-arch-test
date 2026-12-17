@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 12
+#define SIGUPD_COUNT 16
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 
@@ -26,6 +26,47 @@
 
 // Set up test environment and declare main entry point
 RVTEST_BEGIN
+
+# Testcase cp_hazard_frm RAW: partner first; partner frm , IUT fmul.h frm, delay 1
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  LI(x17, 2) # new frm value
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f30) # load fs1: f30 = 0x4833
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f11) # load fs2: f11 = 0x3b0c
+  fsflagsi 0b00000 # clear all fflags
+  fsrmi 3
+Zfh_fmul_h_cg_cp_hazard_frm_raw_csr_d1:
+  csrw frm, x17
+  addi x23, x0, 1 # delay: independent of both instructions
+  fmul.h f25, f30, f11, dyn # perform operation
+  # Check if f25 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x2, x5, x4, f4, f25, Zfh_fmul_h_cg_cp_hazard_frm_raw_csr_d1, Zfh_fmul_h_cg_cp_hazard_frm_raw_csr_d1_str)
+  fsrmi 0x0
+  .option pop
+#else
+  addi x3, x3, 2*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_frm WAR: IUT first; partner frm , IUT fmul.h frm, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  LI(x14, 2) # new frm value
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f26) # load fs1: f26 = 0x9f74
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f25) # load fs2: f25 = 0x75fa
+  fsflagsi 0b00000 # clear all fflags
+  fsrmi 3
+Zfh_fmul_h_cg_cp_hazard_frm_war_csr_iut_first_d0:
+  fmul.h f31, f26, f25, dyn # perform operation
+  csrw frm, x14
+  # Check if f31 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x2, x5, x4, f4, f31, Zfh_fmul_h_cg_cp_hazard_frm_war_csr_iut_first_d0, Zfh_fmul_h_cg_cp_hazard_frm_war_csr_iut_first_d0_str)
+  fsrmi 0x0
+  .option pop
+#else
+  addi x3, x3, 2*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_frm WAR: IUT first; partner frm , IUT fmul.h frm, delay 3
 #if defined(F_SUPPORTED)
@@ -38,9 +79,9 @@ RVTEST_BEGIN
   fsrmi 2
 Zfh_fmul_h_cg_cp_hazard_frm_war_csr_iut_first_d3:
   fmul.h f25, f15, f12, dyn # perform operation
-  nop # delay
-  nop # delay
-  nop # delay
+  addi x21, x0, 1 # delay: independent of both instructions
+  addi x21, x0, 2 # delay: independent of both instructions
+  addi x21, x0, 3 # delay: independent of both instructions
   csrw frm, x16
   # Check if f25 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
   RVTEST_SIGUPD_F(x2, x5, x4, f4, f25, Zfh_fmul_h_cg_cp_hazard_frm_war_csr_iut_first_d3, Zfh_fmul_h_cg_cp_hazard_frm_war_csr_iut_first_d3_str)
@@ -57,11 +98,17 @@ RVTEST_CODE_END
 RVTEST_DATA_BEGIN
 
 // Test data
+.word 0xf43b4833
+.word 0x92863b0c
+.word 0x83829f74
+.word 0x7c6375fa
 .word 0xc04c2719
 .word 0x206cec0e
 
 // Testcase strings
-Zfh_fmul_h_cg_cp_hazard_frm_war_csr_iut_first_d3_str: .string "\"test: 5001; cg: Zfh_fmul.h_cg; cp: cp_hazard_frm; bin: war_csr_iut_first_d3\""
+Zfh_fmul_h_cg_cp_hazard_frm_raw_csr_d1_str: .string "\"test: 5001; cg: Zfh_fmul.h_cg; cp: cp_hazard_frm; bin: raw_csr_d1\""
+Zfh_fmul_h_cg_cp_hazard_frm_war_csr_iut_first_d0_str: .string "\"test: 5002; cg: Zfh_fmul.h_cg; cp: cp_hazard_frm; bin: war_csr_iut_first_d0\""
+Zfh_fmul_h_cg_cp_hazard_frm_war_csr_iut_first_d3_str: .string "\"test: 5003; cg: Zfh_fmul.h_cg; cp: cp_hazard_frm; bin: war_csr_iut_first_d3\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

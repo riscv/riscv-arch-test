@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 148
+#define SIGUPD_COUNT 152
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 
@@ -1680,57 +1680,57 @@ Zicbom_cbo_inval_cg_cp_custom_cbo_word_64_offset_255:
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT cbo.inval rs1, delay 0
   RVTEST_TESTDATA_LOAD_INT(x10, x8) # load rs1: x8 = 0x4f47f415
-  LA(x21, scratch) # load address of scratch into rs1
-  addi x21, x21, 48 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
-  mv x8, x21 # producer copies the pointer
-  addi x21, x21, UDB_CACHE_BLOCK_SIZE # stale pointer
+  LA(x27, scratch) # load address of scratch into rs1
+  addi x27, x27, 48 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  mv x8, x27 # producer copies the pointer
+  addi x27, x27, UDB_CACHE_BLOCK_SIZE # stale pointer
 Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d0:
-  addi x21, x8, 0 # perform operation
-  cbo.inval (x21) # perform operation
-  # Check if x21 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x21, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d0, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d0_str)
+  addi x27, x8, 0 # perform operation
+  cbo.inval (x27) # perform operation
+  # Check if x27 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x27, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d0, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d0_str)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT cbo.inval rs1, delay 3
+# Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT cbo.inval rs1, delay 2
   RVTEST_TESTDATA_LOAD_INT(x10, x13) # load rs1: x13 = 0xa9c3d972
   LA(x25, scratch) # load address of scratch into rs1
   addi x25, x25, 16 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   mv x13, x25 # producer copies the pointer
   addi x25, x25, UDB_CACHE_BLOCK_SIZE # stale pointer
-Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d3:
+Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d2:
   addi x25, x13, 0 # perform operation
-  nop # delay
-  nop # delay
-  nop # delay
+  addi x7, x0, 1 # delay: independent of both instructions
+  addi x7, x0, 2 # delay: independent of both instructions
   cbo.inval (x25) # perform operation
   # Check if x25 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x25, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d3, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d3_str)
+  RVTEST_SIGUPD(x15, x5, x4, x25, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d2, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d2_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT cbo.inval rs1, delay 0
   RVTEST_TESTDATA_LOAD_INT(x10, x3) # load rs1: x3 = 0xa1548602
   RVTEST_TESTDATA_LOAD_INT(x10, x0) # load rs2: x0 = 0x00000000
-  LA(x26, scratch) # load address of scratch into rs1
-  addi x26, x26, 48 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
-  mv x3, x26 # producer copies the pointer
-  addi x26, x26, UDB_CACHE_BLOCK_SIZE # stale pointer
+  LA(x23, scratch) # load address of scratch into rs1
+  addi x23, x23, 48 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  mv x3, x23 # producer copies the pointer
+  addi x23, x23, UDB_CACHE_BLOCK_SIZE # stale pointer
 Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d0:
-  sll x26, x3, x0 # perform operation
-  cbo.inval (x26) # perform operation
-  # Check if x26 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x26, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d0, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d0_str)
+  sll x23, x3, x0 # perform operation
+  cbo.inval (x23) # perform operation
+  # Check if x23 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x23, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d0, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d0_str)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT cbo.inval rs1, delay 1
+# Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT cbo.inval rs1, delay 2
   RVTEST_TESTDATA_LOAD_INT(x10, x28) # load rs1: x28 = 0x7d845884
   RVTEST_TESTDATA_LOAD_INT(x10, x0) # load rs2: x0 = 0x00000000
   LA(x23, scratch) # load address of scratch into rs1
   addi x23, x23, 16 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
   mv x28, x23 # producer copies the pointer
   addi x23, x23, UDB_CACHE_BLOCK_SIZE # stale pointer
-Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d1:
+Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d2:
   sll x23, x28, x0 # perform operation
-  nop # delay
+  addi x29, x0, 1 # delay: independent of both instructions
+  addi x29, x0, 2 # delay: independent of both instructions
   cbo.inval (x23) # perform operation
   # Check if x23 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x23, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d1, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d1_str)
+  RVTEST_SIGUPD(x15, x5, x4, x23, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d2, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d2_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT cbo.inval rs1, delay 0
 #if defined(ZMMUL_SUPPORTED)
@@ -1764,9 +1764,9 @@ Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_mult_d0:
   addi x21, x21, UDB_CACHE_BLOCK_SIZE # stale pointer
 Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_mult_d3:
   mul x21, x31, x28 # perform operation
-  nop # delay
-  nop # delay
-  nop # delay
+  addi x14, x0, 1 # delay: independent of both instructions
+  addi x14, x0, 2 # delay: independent of both instructions
+  addi x14, x0, 3 # delay: independent of both instructions
   cbo.inval (x21) # perform operation
   # Check if x21 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x15, x5, x4, x21, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_mult_d3, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_mult_d3_str)
@@ -1776,32 +1776,78 @@ Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_mult_d3:
 #endif // defined(ZMMUL_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner lw rd, IUT cbo.inval rs1, delay 0
-  addi x8, x10, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x19, x10, 0 # copy data_ptr to rs1 and adjust for offset
   addi x10, x10, SIG_STRIDE # increment data_ptr
-  LA(x28, scratch) # load address of scratch into rs1
-  addi x28, x28, 16 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
-  SREG x28, 0(x8) # put the pointer in the load's data slot
-  addi x28, x28, UDB_CACHE_BLOCK_SIZE # stale pointer
+  LA(x3, scratch) # load address of scratch into rs1
+  addi x3, x3, 48 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  SREG x3, 0(x19) # put the pointer in the load's data slot
+  addi x3, x3, UDB_CACHE_BLOCK_SIZE # stale pointer
 Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d0:
-  lw x28, 0(x8) # perform load (0x2ca8d2e7)
-  cbo.inval (x28) # perform operation
-  # Check if x28 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x28, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d0, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d0_str)
+  lw x3, 0(x19) # perform load (0x3f2f6836)
+  cbo.inval (x3) # perform operation
+  # Check if x3 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x3, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d0, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d0_str)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner lw rd, IUT cbo.inval rs1, delay 2
-  addi x20, x10, 0 # copy data_ptr to rs1 and adjust for offset
+# Testcase cp_hazard_rs1 RAW: partner first; partner lw rd, IUT cbo.inval rs1, delay 1
+  addi x30, x10, 0 # copy data_ptr to rs1 and adjust for offset
   addi x10, x10, SIG_STRIDE # increment data_ptr
-  LA(x14, scratch) # load address of scratch into rs1
-  addi x14, x14, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
-  SREG x14, 0(x20) # put the pointer in the load's data slot
-  addi x14, x14, UDB_CACHE_BLOCK_SIZE # stale pointer
-Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d2:
-  lw x14, 0(x20) # perform load (0x3c7ed3dd)
-  nop # delay
-  nop # delay
-  cbo.inval (x14) # perform operation
-  # Check if x14 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x14, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d2, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d2_str)
+  LA(x18, scratch) # load address of scratch into rs1
+  addi x18, x18, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  SREG x18, 0(x30) # put the pointer in the load's data slot
+  addi x18, x18, UDB_CACHE_BLOCK_SIZE # stale pointer
+Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d1:
+  lw x18, 0(x30) # perform load (0x68df7b72)
+  addi x24, x0, 1 # delay: independent of both instructions
+  cbo.inval (x18) # perform operation
+  # Check if x18 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x18, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d1, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d1_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner fmv.x.w rd, IUT cbo.inval rs1, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f12) # load fs1: f12 = 0x28f733b4
+  fsflagsi 0b00000 # clear all fflags
+  LA(x12, scratch) # load address of scratch into rs1
+  addi x12, x12, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  fmv.w.x f12, x12 # the producer's source holds the pointer
+  addi x12, x12, UDB_CACHE_BLOCK_SIZE # stale pointer
+Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_float_d0:
+  fmv.x.w x12, f12 # perform operation
+  cbo.inval (x12) # perform operation
+  # Check if x12 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x12, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_float_d0, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_float_d0_str)
+  # Check fflags. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x15, x5, x4, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_float_d0, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_float_d0_str)
+  .option pop
+#else
+  addi x10, x10, 1*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner fmv.x.w rd, IUT cbo.inval rs1, delay 3
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x10, f13) # load fs1: f13 = 0x2999dd3f
+  fsflagsi 0b00000 # clear all fflags
+  LA(x30, scratch) # load address of scratch into rs1
+  addi x30, x30, 48 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  fmv.w.x f13, x30 # the producer's source holds the pointer
+  addi x30, x30, UDB_CACHE_BLOCK_SIZE # stale pointer
+Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_float_d3:
+  fmv.x.w x30, f13 # perform operation
+  addi x18, x0, 1 # delay: independent of both instructions
+  addi x18, x0, 2 # delay: independent of both instructions
+  addi x18, x0, 3 # delay: independent of both instructions
+  cbo.inval (x30) # perform operation
+  # Check if x30 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x30, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_float_d3, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_float_d3_str)
+  # Check fflags. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x15, x5, x4, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_float_d3, Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_float_d3_str)
+  .option pop
+#else
+  addi x10, x10, 1*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
 
   mv x2, x15 # restore signature pointer to default register for teardown
 
@@ -2082,8 +2128,10 @@ RVTEST_DATA_BEGIN
 .word 0x00000001
 .word 0x3fcabb2c
 .word 0x00000001
-.word 0x2ca8d2e7
-.word 0x3c7ed3dd
+.word 0x3f2f6836
+.word 0x68df7b72
+.word 0x28f733b4
+.word 0x2999dd3f
 
 // Testcase strings
 Zicbom_cbo_inval_cg_cp_rs1_nx0_b1_str: .string "\"test: 1; cg: Zicbom_cbo.inval_cg; cp: cp_rs1_nx0; bin: b1\""
@@ -2248,13 +2296,15 @@ Zicbom_cbo_inval_cg_cp_custom_cbo_word_62_offset_255_str: .string "\"test: 159; 
 Zicbom_cbo_inval_cg_cp_custom_cbo_word_63_offset_255_str: .string "\"test: 160; cg: Zicbom_cbo.inval_cg; cp: cp_custom_cbo; bin: word 63 offset 255\""
 Zicbom_cbo_inval_cg_cp_custom_cbo_word_64_offset_255_str: .string "\"test: 161; cg: Zicbom_cbo.inval_cg; cp: cp_custom_cbo; bin: word 64 offset 255\""
 Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d0_str: .string "\"test: 162; cg: Zicbom_cbo.inval_cg; cp: cp_hazard_rs1; bin: raw_alu_d0\""
-Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d3_str: .string "\"test: 163; cg: Zicbom_cbo.inval_cg; cp: cp_hazard_rs1; bin: raw_alu_d3\""
+Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_alu_d2_str: .string "\"test: 163; cg: Zicbom_cbo.inval_cg; cp: cp_hazard_rs1; bin: raw_alu_d2\""
 Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d0_str: .string "\"test: 164; cg: Zicbom_cbo.inval_cg; cp: cp_hazard_rs1; bin: raw_complex_d0\""
-Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d1_str: .string "\"test: 165; cg: Zicbom_cbo.inval_cg; cp: cp_hazard_rs1; bin: raw_complex_d1\""
+Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_complex_d2_str: .string "\"test: 165; cg: Zicbom_cbo.inval_cg; cp: cp_hazard_rs1; bin: raw_complex_d2\""
 Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_mult_d0_str: .string "\"test: 166; cg: Zicbom_cbo.inval_cg; cp: cp_hazard_rs1; bin: raw_mult_d0\""
 Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_mult_d3_str: .string "\"test: 167; cg: Zicbom_cbo.inval_cg; cp: cp_hazard_rs1; bin: raw_mult_d3\""
 Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d0_str: .string "\"test: 168; cg: Zicbom_cbo.inval_cg; cp: cp_hazard_rs1; bin: raw_memory_d0\""
-Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d2_str: .string "\"test: 169; cg: Zicbom_cbo.inval_cg; cp: cp_hazard_rs1; bin: raw_memory_d2\""
+Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_memory_d1_str: .string "\"test: 169; cg: Zicbom_cbo.inval_cg; cp: cp_hazard_rs1; bin: raw_memory_d1\""
+Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_float_d0_str: .string "\"test: 170; cg: Zicbom_cbo.inval_cg; cp: cp_hazard_rs1; bin: raw_float_d0\""
+Zicbom_cbo_inval_cg_cp_hazard_rs1_raw_float_d3_str: .string "\"test: 171; cg: Zicbom_cbo.inval_cg; cp: cp_hazard_rs1; bin: raw_float_d3\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

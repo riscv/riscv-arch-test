@@ -3885,8 +3885,8 @@ E_bge_cg_cp_hazard_rs1_raw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x14) # load branch taken value: x14 = 0x1b940814
 E_bge_cg_cp_hazard_rs1_raw_alu_d2:
   addi x10, x4, -1491 # perform operation
-  nop # delay
-  nop # delay
+  addi x5, x0, 1 # delay: independent of both instructions
+  addi x5, x0, 2 # delay: independent of both instructions
   bge x10, x11, 1f # perform operation
   LI(x14, -1) # branch not taken, set temp_reg to 0
 1:
@@ -3899,20 +3899,20 @@ E_bge_cg_cp_hazard_rs1_raw_alu_d2:
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
-  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rs1: x4 = 0x4efbf0cf
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs2: x12 = 0x7af78e8d
-  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs1: x3 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load branch taken value: x5 = 0x4ab8504e
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs1: x3 = 0x4efbf0cf
+  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs2: x11 = 0x7af78e8d
+  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs1: x5 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs2: x14 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load branch taken value: x12 = 0x4ab8504e
 E_bge_cg_cp_hazard_rs1_raw_complex_d0:
-  clmul x3, x4, x12 # perform operation
-  bge x3, x15, 1f # perform operation
-  LI(x5, -1) # branch not taken, set temp_reg to 0
+  clmul x5, x3, x11 # perform operation
+  bge x5, x14, 1f # perform operation
+  LI(x12, -1) # branch not taken, set temp_reg to 0
 1:
+  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x12, E_bge_cg_cp_hazard_rs1_raw_complex_d0, E_bge_cg_cp_hazard_rs1_raw_complex_d0_str)
   # Check if x5 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x6, x8, x7, x5, E_bge_cg_cp_hazard_rs1_raw_complex_d0, E_bge_cg_cp_hazard_rs1_raw_complex_d0_str)
-  # Check if x3 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x3, E_bge_cg_cp_hazard_rs1_raw_complex_d0, E_bge_cg_cp_hazard_rs1_raw_complex_d0_str)
   .option pop
 #else
   addi x9, x9, 5*SIG_STRIDE # skip test data
@@ -3929,7 +3929,7 @@ E_bge_cg_cp_hazard_rs1_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x13) # load branch taken value: x13 = 0xfb6661fd
 E_bge_cg_cp_hazard_rs1_raw_complex_d1:
   clmul x5, x15, x10 # perform operation
-  nop # delay
+  addi x11, x0, 1 # delay: independent of both instructions
   bge x5, x14, 1f # perform operation
   LI(x13, -1) # branch not taken, set temp_reg to 0
 1:
@@ -3946,25 +3946,25 @@ E_bge_cg_cp_hazard_rs1_raw_complex_d1:
 #if defined(ZAAMO_SUPPORTED)
   .option push
   .option arch, +zaamo
-  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load value in memory: x14 = 0x2fc7efcd
-  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs2: x3 = 0xea36b702
-  LA(x11, scratch) # load base address into rs1
-  SREG x14, 0(x11) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs1: x15 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs2: x10 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load branch taken value: x12 = 0x9afdf336
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load value in memory: x14 = 0x499d9cf2
+  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs2: x5 = 0xc51c23b7
+  LA(x3, scratch) # load base address into rs1
+  SREG x14, 0(x3) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rs2: x4 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load branch taken value: x13 = 0x4b9ba9f5
 E_bge_cg_cp_hazard_rs1_raw_memory_d0:
-  amoswap.w x15, x3, (x11) # perform operation
-  bge x15, x10, 1f # perform operation
-  LI(x12, -1) # branch not taken, set temp_reg to 0
+  amoswap.w x10, x5, (x3) # perform operation
+  bge x10, x4, 1f # perform operation
+  LI(x13, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x12, E_bge_cg_cp_hazard_rs1_raw_memory_d0, E_bge_cg_cp_hazard_rs1_raw_memory_d0_str)
-  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs1_raw_memory_d0, E_bge_cg_cp_hazard_rs1_raw_memory_d0_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x11, E_bge_cg_cp_hazard_rs1_raw_memory_d0, E_bge_cg_cp_hazard_rs1_raw_memory_d0_str)
+  # Check if x13 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs1_raw_memory_d0, E_bge_cg_cp_hazard_rs1_raw_memory_d0_str)
+  # Check if x10 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x10, E_bge_cg_cp_hazard_rs1_raw_memory_d0, E_bge_cg_cp_hazard_rs1_raw_memory_d0_str)
+  LREG x3, 0(x3) # Load the updated value from memory
+  # Check if x3 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x3, E_bge_cg_cp_hazard_rs1_raw_memory_d0, E_bge_cg_cp_hazard_rs1_raw_memory_d0_str)
   .option pop
 #else
   addi x9, x9, 5*SIG_STRIDE # skip test data
@@ -3974,89 +3974,88 @@ E_bge_cg_cp_hazard_rs1_raw_memory_d0:
 #if defined(ZAAMO_SUPPORTED)
   .option push
   .option arch, +zaamo
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load value in memory: x5 = 0xba6620ee
-  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs2: x3 = 0x5d6ee599
-  LA(x4, scratch) # load base address into rs1
-  SREG x5, 0(x4) # store value into memory at address in rs1
-  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs1: x11 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load branch taken value: x15 = 0x19863967
+  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load value in memory: x5 = 0x05cb3d7d
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs2: x3 = 0xa1675d48
+  LA(x14, scratch) # load base address into rs1
+  SREG x5, 0(x14) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs1: x12 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs2: x11 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load branch taken value: x4 = 0xccdf2b31
 E_bge_cg_cp_hazard_rs1_raw_memory_d3:
-  amoswap.w x11, x3, (x4) # perform operation
-  nop # delay
-  nop # delay
-  nop # delay
-  bge x11, x13, 1f # perform operation
-  LI(x15, -1) # branch not taken, set temp_reg to 0
+  amoswap.w x12, x3, (x14) # perform operation
+  addi x10, x0, 1 # delay: independent of both instructions
+  addi x10, x0, 2 # delay: independent of both instructions
+  addi x10, x0, 3 # delay: independent of both instructions
+  bge x12, x11, 1f # perform operation
+  LI(x4, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs1_raw_memory_d3, E_bge_cg_cp_hazard_rs1_raw_memory_d3_str)
-  # Check if x11 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x11, E_bge_cg_cp_hazard_rs1_raw_memory_d3, E_bge_cg_cp_hazard_rs1_raw_memory_d3_str)
-  LREG x4, 0(x4) # Load the updated value from memory
   # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x6, x8, x7, x4, E_bge_cg_cp_hazard_rs1_raw_memory_d3, E_bge_cg_cp_hazard_rs1_raw_memory_d3_str)
+  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x12, E_bge_cg_cp_hazard_rs1_raw_memory_d3, E_bge_cg_cp_hazard_rs1_raw_memory_d3_str)
+  LREG x14, 0(x14) # Load the updated value from memory
+  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs1_raw_memory_d3, E_bge_cg_cp_hazard_rs1_raw_memory_d3_str)
   .option pop
 #else
   addi x9, x9, 5*SIG_STRIDE # skip test data
 #endif // defined(ZAAMO_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT bge rs1, delay 0
-  LI(x15, 1) # initialize indicator to 1 (jump taken)
+  LI(x5, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rs1: x4 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs2: x5 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load branch taken value: x13 = 0x5de09b8c
+  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs2: x11 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load branch taken value: x15 = 0x3e29544a
 E_bge_cg_cp_hazard_rs1_raw_control_d0:
   jal x4, 9f # perform jump
-  LI(x15, -1) # should not execute (jump not taken)
+  LI(x5, -1) # should not execute (jump not taken)
 9:
-  bge x4, x5, 1f # perform operation
+  bge x4, x11, 1f # perform operation
+  LI(x15, -1) # branch not taken, set temp_reg to 0
+1:
+  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs1_raw_control_d0, E_bge_cg_cp_hazard_rs1_raw_control_d0_str)
+  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x4, E_bge_cg_cp_hazard_rs1_raw_control_d0, E_bge_cg_cp_hazard_rs1_raw_control_d0_str)
+  # Check if x5 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x5, E_bge_cg_cp_hazard_rs1_raw_control_d0, E_bge_cg_cp_hazard_rs1_raw_control_d0_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT bge rs1, delay 2
+  LI(x4, 1) # initialize indicator to 1 (jump taken)
+  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs1: x11 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs2: x5 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load branch taken value: x13 = 0x83d474fe
+E_bge_cg_cp_hazard_rs1_raw_control_d2:
+  jal x11, 9f # perform jump
+  LI(x4, -1) # should not execute (jump not taken)
+9:
+  addi x15, x0, 1 # delay: independent of both instructions
+  addi x15, x0, 2 # delay: independent of both instructions
+  bge x11, x5, 1f # perform operation
   LI(x13, -1) # branch not taken, set temp_reg to 0
 1:
   # Check if x13 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs1_raw_control_d0, E_bge_cg_cp_hazard_rs1_raw_control_d0_str)
+  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs1_raw_control_d2, E_bge_cg_cp_hazard_rs1_raw_control_d2_str)
+  # Check if x11 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x11, E_bge_cg_cp_hazard_rs1_raw_control_d2, E_bge_cg_cp_hazard_rs1_raw_control_d2_str)
   # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x4, E_bge_cg_cp_hazard_rs1_raw_control_d0, E_bge_cg_cp_hazard_rs1_raw_control_d0_str)
-  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs1_raw_control_d0, E_bge_cg_cp_hazard_rs1_raw_control_d0_str)
-
-# Testcase cp_hazard_rs1 RAW: partner first; partner jal rd, IUT bge rs1, delay 3
-  LI(x4, 1) # initialize indicator to 1 (jump taken)
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs1: x12 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load branch taken value: x14 = 0x3e29544a
-E_bge_cg_cp_hazard_rs1_raw_control_d3:
-  jal x12, 9f # perform jump
-  LI(x4, -1) # should not execute (jump not taken)
-9:
-  nop # delay
-  nop # delay
-  nop # delay
-  bge x12, x13, 1f # perform operation
-  LI(x14, -1) # branch not taken, set temp_reg to 0
-1:
-  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs1_raw_control_d3, E_bge_cg_cp_hazard_rs1_raw_control_d3_str)
-  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x12, E_bge_cg_cp_hazard_rs1_raw_control_d3, E_bge_cg_cp_hazard_rs1_raw_control_d3_str)
-  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x4, E_bge_cg_cp_hazard_rs1_raw_control_d3, E_bge_cg_cp_hazard_rs1_raw_control_d3_str)
+  RVTEST_SIGUPD(x6, x8, x7, x4, E_bge_cg_cp_hazard_rs1_raw_control_d2, E_bge_cg_cp_hazard_rs1_raw_control_d2_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner fcsr rd, IUT bge rs1, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fsflagsi 1 # nonzero flags for the producer to read
+  fsflagsi 24 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs1: x3 = 0x7fffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs2: x14 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load branch taken value: x5 = 0x87e5f7bd
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load branch taken value: x13 = 0x0ee45c1f
 E_bge_cg_cp_hazard_rs1_raw_csr_d0:
   csrr x3, fcsr # read fcsr
   bge x3, x14, 1f # perform operation
-  LI(x5, -1) # branch not taken, set temp_reg to 0
+  LI(x13, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x5 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x5, E_bge_cg_cp_hazard_rs1_raw_csr_d0, E_bge_cg_cp_hazard_rs1_raw_csr_d0_str)
+  # Check if x13 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs1_raw_csr_d0, E_bge_cg_cp_hazard_rs1_raw_csr_d0_str)
   # Check if x3 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x6, x8, x7, x3, E_bge_cg_cp_hazard_rs1_raw_csr_d0, E_bge_cg_cp_hazard_rs1_raw_csr_d0_str)
   .option pop
@@ -4068,20 +4067,20 @@ E_bge_cg_cp_hazard_rs1_raw_csr_d0:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fsflagsi 8 # nonzero flags for the producer to read
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs1: x15 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs2: x5 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load branch taken value: x13 = 0x7f49bea7
+  fsflagsi 12 # nonzero flags for the producer to read
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load branch taken value: x4 = 0x7d095524
 E_bge_cg_cp_hazard_rs1_raw_csr_d1:
-  csrr x15, fcsr # read fcsr
-  nop # delay
-  bge x15, x5, 1f # perform operation
-  LI(x13, -1) # branch not taken, set temp_reg to 0
+  csrr x10, fcsr # read fcsr
+  addi x13, x0, 1 # delay: independent of both instructions
+  bge x10, x15, 1f # perform operation
+  LI(x4, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x13 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs1_raw_csr_d1, E_bge_cg_cp_hazard_rs1_raw_csr_d1_str)
-  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs1_raw_csr_d1, E_bge_cg_cp_hazard_rs1_raw_csr_d1_str)
+  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x4, E_bge_cg_cp_hazard_rs1_raw_csr_d1, E_bge_cg_cp_hazard_rs1_raw_csr_d1_str)
+  # Check if x10 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x10, E_bge_cg_cp_hazard_rs1_raw_csr_d1, E_bge_cg_cp_hazard_rs1_raw_csr_d1_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
@@ -4091,46 +4090,45 @@ E_bge_cg_cp_hazard_rs1_raw_csr_d1:
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs1: x5 = 0x13856428
-  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs2: x10 = 0x54150616
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs1: x13 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load branch taken value: x12 = 0x7d095524
+  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs1: x5 = 0x5efd8518
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs2: x10 = 0x5968f80a
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load branch taken value: x15 = 0x5d9e55a5
 E_bge_cg_cp_hazard_rs1_raw_mult_d0:
-  mul x13, x5, x10 # perform operation
-  bge x13, x15, 1f # perform operation
-  LI(x12, -1) # branch not taken, set temp_reg to 0
+  mul x14, x5, x10 # perform operation
+  bge x14, x13, 1f # perform operation
+  LI(x15, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x12, E_bge_cg_cp_hazard_rs1_raw_mult_d0, E_bge_cg_cp_hazard_rs1_raw_mult_d0_str)
-  # Check if x13 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs1_raw_mult_d0, E_bge_cg_cp_hazard_rs1_raw_mult_d0_str)
+  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs1_raw_mult_d0, E_bge_cg_cp_hazard_rs1_raw_mult_d0_str)
+  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs1_raw_mult_d0, E_bge_cg_cp_hazard_rs1_raw_mult_d0_str)
   .option pop
 #else
   addi x9, x9, 5*SIG_STRIDE # skip test data
 #endif // defined(ZMMUL_SUPPORTED)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT bge rs1, delay 3
+# Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT bge rs1, delay 2
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs1: x5 = 0x5968f80a
-  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs2: x3 = 0x78bcdd0a
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs1: x13 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0xddea778b
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x8af4922e
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs1: x3 = 0x7fffffff
   RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs2: x14 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load branch taken value: x15 = 0x5efd8518
-E_bge_cg_cp_hazard_rs1_raw_mult_d3:
-  mul x13, x5, x3 # perform operation
-  nop # delay
-  nop # delay
-  nop # delay
-  bge x13, x14, 1f # perform operation
-  LI(x15, -1) # branch not taken, set temp_reg to 0
+  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load branch taken value: x11 = 0xb6183198
+E_bge_cg_cp_hazard_rs1_raw_mult_d2:
+  mul x3, x10, x13 # perform operation
+  addi x15, x0, 1 # delay: independent of both instructions
+  addi x15, x0, 2 # delay: independent of both instructions
+  bge x3, x14, 1f # perform operation
+  LI(x11, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs1_raw_mult_d3, E_bge_cg_cp_hazard_rs1_raw_mult_d3_str)
-  # Check if x13 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs1_raw_mult_d3, E_bge_cg_cp_hazard_rs1_raw_mult_d3_str)
+  # Check if x11 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x11, E_bge_cg_cp_hazard_rs1_raw_mult_d2, E_bge_cg_cp_hazard_rs1_raw_mult_d2_str)
+  # Check if x3 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x3, E_bge_cg_cp_hazard_rs1_raw_mult_d2, E_bge_cg_cp_hazard_rs1_raw_mult_d2_str)
   .option pop
 #else
   addi x9, x9, 5*SIG_STRIDE # skip test data
@@ -4140,20 +4138,20 @@ E_bge_cg_cp_hazard_rs1_raw_mult_d3:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f10) # load fs1: f10 = 0x0f37b01b
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f19) # load fs1: f19 = 0x9ad3dedf
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs2: x5 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load branch taken value: x4 = 0xcf76dc82
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load branch taken value: x12 = 0x6727f666
 E_bge_cg_cp_hazard_rs1_raw_float_d0:
-  fclass.s x14, f10 # perform operation
-  bge x14, x5, 1f # perform operation
-  LI(x4, -1) # branch not taken, set temp_reg to 0
+  fclass.s x10, f19 # perform operation
+  bge x10, x13, 1f # perform operation
+  LI(x12, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x4, E_bge_cg_cp_hazard_rs1_raw_float_d0, E_bge_cg_cp_hazard_rs1_raw_float_d0_str)
-  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs1_raw_float_d0, E_bge_cg_cp_hazard_rs1_raw_float_d0_str)
+  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x12, E_bge_cg_cp_hazard_rs1_raw_float_d0, E_bge_cg_cp_hazard_rs1_raw_float_d0_str)
+  # Check if x10 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x10, E_bge_cg_cp_hazard_rs1_raw_float_d0, E_bge_cg_cp_hazard_rs1_raw_float_d0_str)
   # Check fflags. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x6, x8, x7, E_bge_cg_cp_hazard_rs1_raw_float_d0, E_bge_cg_cp_hazard_rs1_raw_float_d0_str)
   .option pop
@@ -4161,28 +4159,29 @@ E_bge_cg_cp_hazard_rs1_raw_float_d0:
   addi x9, x9, 4*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner fclass.s rd, IUT bge rs1, delay 2
+# Testcase cp_hazard_rs1 RAW: partner first; partner fclass.s rd, IUT bge rs1, delay 3
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f21) # load fs1: f21 = 0x111f8c48
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f5) # load fs1: f5 = 0x5965e74e
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs1: x13 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs2: x12 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load branch taken value: x10 = 0x37cc7bd1
-E_bge_cg_cp_hazard_rs1_raw_float_d2:
-  fclass.s x13, f21 # perform operation
-  nop # delay
-  nop # delay
-  bge x13, x12, 1f # perform operation
-  LI(x10, -1) # branch not taken, set temp_reg to 0
+  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rs1: x4 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load branch taken value: x3 = 0x446be6f6
+E_bge_cg_cp_hazard_rs1_raw_float_d3:
+  fclass.s x4, f5 # perform operation
+  addi x12, x0, 1 # delay: independent of both instructions
+  addi x12, x0, 2 # delay: independent of both instructions
+  addi x12, x0, 3 # delay: independent of both instructions
+  bge x4, x15, 1f # perform operation
+  LI(x3, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x10 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x10, E_bge_cg_cp_hazard_rs1_raw_float_d2, E_bge_cg_cp_hazard_rs1_raw_float_d2_str)
-  # Check if x13 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs1_raw_float_d2, E_bge_cg_cp_hazard_rs1_raw_float_d2_str)
+  # Check if x3 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x3, E_bge_cg_cp_hazard_rs1_raw_float_d3, E_bge_cg_cp_hazard_rs1_raw_float_d3_str)
+  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x4, E_bge_cg_cp_hazard_rs1_raw_float_d3, E_bge_cg_cp_hazard_rs1_raw_float_d3_str)
   # Check fflags. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x6, x8, x7, E_bge_cg_cp_hazard_rs1_raw_float_d2, E_bge_cg_cp_hazard_rs1_raw_float_d2_str)
+  RVTEST_SIGUPD_FFLAGS(x6, x8, x7, E_bge_cg_cp_hazard_rs1_raw_float_d3, E_bge_cg_cp_hazard_rs1_raw_float_d3_str)
   .option pop
 #else
   addi x9, x9, 4*SIG_STRIDE # skip test data
@@ -4192,44 +4191,43 @@ E_bge_cg_cp_hazard_rs1_raw_float_d2:
 #if defined(ZKNH_SUPPORTED)
   .option push
   .option arch, +zknh
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs1: x5 = 0xd4c48092
-  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs2: x12 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load branch taken value: x4 = 0xff4fca37
+  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs1: x15 = 0x8c9e2534
+  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs1: x5 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load branch taken value: x10 = 0x81f17d7a
 E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d0:
-  bge x14, x12, 1f # perform operation
-  LI(x4, -1) # branch not taken, set temp_reg to 0
+  bge x5, x13, 1f # perform operation
+  LI(x10, -1) # branch not taken, set temp_reg to 0
 1:
-  sha256sig0 x14, x5 # perform operation
-  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d0, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d0_str)
-  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x4, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d0, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d0_str)
+  sha256sig0 x5, x15 # perform operation
+  # Check if x5 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x5, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d0, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d0_str)
+  # Check if x10 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x10, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d0, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d0_str)
   .option pop
 #else
   addi x9, x9, 4*SIG_STRIDE # skip test data
 #endif // defined(ZKNH_SUPPORTED)
 
-# Testcase cp_hazard_rs1 WAR: IUT first; partner sha256sig0 rd, IUT bge rs1, delay 3
+# Testcase cp_hazard_rs1 WAR: IUT first; partner sha256sig0 rd, IUT bge rs1, delay 2
 #if defined(ZKNH_SUPPORTED)
   .option push
   .option arch, +zknh
-  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs1: x11 = 0x81f17d7a
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs1: x13 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs2: x5 = 0x7fffffff
-  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load branch taken value: x10 = 0x79cd9a03
-E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d3:
-  bge x13, x5, 1f # perform operation
-  LI(x10, -1) # branch not taken, set temp_reg to 0
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs1: x13 = 0x07fe1856
+  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs1: x15 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rs2: x4 = 0x7fffffff
+  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load branch taken value: x5 = 0x7db174be
+E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d2:
+  bge x15, x4, 1f # perform operation
+  LI(x5, -1) # branch not taken, set temp_reg to 0
 1:
-  nop # delay
-  nop # delay
-  nop # delay
-  sha256sig0 x13, x11 # perform operation
-  # Check if x13 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d3, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d3_str)
-  # Check if x10 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x10, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d3, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d3_str)
+  addi x11, x0, 1 # delay: independent of both instructions
+  addi x11, x0, 2 # delay: independent of both instructions
+  sha256sig0 x15, x13 # perform operation
+  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d2, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d2_str)
+  # Check if x5 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x5, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d2, E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d2_str)
   .option pop
 #else
   addi x9, x9, 4*SIG_STRIDE # skip test data
@@ -4261,9 +4259,9 @@ E_bge_cg_cp_hazard_rs2_raw_alu_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x11) # load branch taken value: x11 = 0x51e82d39
 E_bge_cg_cp_hazard_rs2_raw_alu_d3:
   addi x14, x13, -1214 # perform operation
-  nop # delay
-  nop # delay
-  nop # delay
+  addi x3, x0, 1 # delay: independent of both instructions
+  addi x3, x0, 2 # delay: independent of both instructions
+  addi x3, x0, 3 # delay: independent of both instructions
   bge x12, x14, 1f # perform operation
   LI(x11, -1) # branch not taken, set temp_reg to 0
 1:
@@ -4295,7 +4293,7 @@ E_bge_cg_cp_hazard_rs2_raw_complex_d0:
   addi x9, x9, 5*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
 
-# Testcase cp_hazard_rs2 RAW: partner first; partner clmul rd, IUT bge rs2, delay 1
+# Testcase cp_hazard_rs2 RAW: partner first; partner clmul rd, IUT bge rs2, delay 3
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
@@ -4304,16 +4302,18 @@ E_bge_cg_cp_hazard_rs2_raw_complex_d0:
   RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rs1: x4 = 0x80000000
   RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs2: x3 = 0x80000000
   RVTEST_TESTDATA_LOAD_INT(x9, x13) # load branch taken value: x13 = 0x6ea04bc7
-E_bge_cg_cp_hazard_rs2_raw_complex_d1:
+E_bge_cg_cp_hazard_rs2_raw_complex_d3:
   clmul x3, x11, x14 # perform operation
-  nop # delay
+  addi x5, x0, 1 # delay: independent of both instructions
+  addi x5, x0, 2 # delay: independent of both instructions
+  addi x5, x0, 3 # delay: independent of both instructions
   bge x4, x3, 1f # perform operation
   LI(x13, -1) # branch not taken, set temp_reg to 0
 1:
   # Check if x13 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs2_raw_complex_d1, E_bge_cg_cp_hazard_rs2_raw_complex_d1_str)
+  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs2_raw_complex_d3, E_bge_cg_cp_hazard_rs2_raw_complex_d3_str)
   # Check if x3 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x3, E_bge_cg_cp_hazard_rs2_raw_complex_d1, E_bge_cg_cp_hazard_rs2_raw_complex_d1_str)
+  RVTEST_SIGUPD(x6, x8, x7, x3, E_bge_cg_cp_hazard_rs2_raw_complex_d3, E_bge_cg_cp_hazard_rs2_raw_complex_d3_str)
   .option pop
 #else
   addi x9, x9, 5*SIG_STRIDE # skip test data
@@ -4335,41 +4335,43 @@ E_bge_cg_cp_hazard_rs2_raw_memory_d0:
   # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs2_raw_memory_d0, E_bge_cg_cp_hazard_rs2_raw_memory_d0_str)
 
-# Testcase cp_hazard_rs2 RAW: partner first; partner lw rd, IUT bge rs2, delay 1
+# Testcase cp_hazard_rs2 RAW: partner first; partner lw rd, IUT bge rs2, delay 3
   addi x3, x9, 1143 # copy data_ptr to rs1 and adjust for offset
   addi x9, x9, SIG_STRIDE # increment data_ptr
   RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0x80000000
   RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs2: x12 = 0x80000000
   RVTEST_TESTDATA_LOAD_INT(x9, x14) # load branch taken value: x14 = 0xc94cee1a
-E_bge_cg_cp_hazard_rs2_raw_memory_d1:
+E_bge_cg_cp_hazard_rs2_raw_memory_d3:
   lw x12, -1143(x3) # perform load (0x2ad8bf99)
-  nop # delay
+  addi x13, x0, 1 # delay: independent of both instructions
+  addi x13, x0, 2 # delay: independent of both instructions
+  addi x13, x0, 3 # delay: independent of both instructions
   bge x10, x12, 1f # perform operation
   LI(x14, -1) # branch not taken, set temp_reg to 0
 1:
   # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs2_raw_memory_d1, E_bge_cg_cp_hazard_rs2_raw_memory_d1_str)
+  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs2_raw_memory_d3, E_bge_cg_cp_hazard_rs2_raw_memory_d3_str)
   # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x12, E_bge_cg_cp_hazard_rs2_raw_memory_d1, E_bge_cg_cp_hazard_rs2_raw_memory_d1_str)
+  RVTEST_SIGUPD(x6, x8, x7, x12, E_bge_cg_cp_hazard_rs2_raw_memory_d3, E_bge_cg_cp_hazard_rs2_raw_memory_d3_str)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner jal rd, IUT bge rs2, delay 0
-  LI(x11, 1) # initialize indicator to 1 (jump taken)
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs1: x12 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs2: x14 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load branch taken value: x10 = 0xe86d3d4c
+  LI(x13, 1) # initialize indicator to 1 (jump taken)
+  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rs1: x4 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load branch taken value: x11 = 0x6bbdd139
 E_bge_cg_cp_hazard_rs2_raw_control_d0:
-  jal x14, 9f # perform jump
-  LI(x11, -1) # should not execute (jump not taken)
+  jal x15, 9f # perform jump
+  LI(x13, -1) # should not execute (jump not taken)
 9:
-  bge x12, x14, 1f # perform operation
-  LI(x10, -1) # branch not taken, set temp_reg to 0
+  bge x4, x15, 1f # perform operation
+  LI(x11, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x10 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x10, E_bge_cg_cp_hazard_rs2_raw_control_d0, E_bge_cg_cp_hazard_rs2_raw_control_d0_str)
-  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs2_raw_control_d0, E_bge_cg_cp_hazard_rs2_raw_control_d0_str)
   # Check if x11 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x6, x8, x7, x11, E_bge_cg_cp_hazard_rs2_raw_control_d0, E_bge_cg_cp_hazard_rs2_raw_control_d0_str)
+  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs2_raw_control_d0, E_bge_cg_cp_hazard_rs2_raw_control_d0_str)
+  # Check if x13 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs2_raw_control_d0, E_bge_cg_cp_hazard_rs2_raw_control_d0_str)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner jal rd, IUT bge rs2, delay 2
   LI(x10, 1) # initialize indicator to 1 (jump taken)
@@ -4380,8 +4382,8 @@ E_bge_cg_cp_hazard_rs2_raw_control_d2:
   jal x3, 9f # perform jump
   LI(x10, -1) # should not execute (jump not taken)
 9:
-  nop # delay
-  nop # delay
+  addi x5, x0, 1 # delay: independent of both instructions
+  addi x5, x0, 2 # delay: independent of both instructions
   bge x11, x3, 1f # perform operation
   LI(x12, -1) # branch not taken, set temp_reg to 0
 1:
@@ -4396,19 +4398,19 @@ E_bge_cg_cp_hazard_rs2_raw_control_d2:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fsflagsi 23 # nonzero flags for the producer to read
+  fsflagsi 2 # nonzero flags for the producer to read
   RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs2: x14 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load branch taken value: x15 = 0xe243fa4a
+  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs2: x5 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load branch taken value: x11 = 0xe42ac9da
 E_bge_cg_cp_hazard_rs2_raw_csr_d0:
-  csrr x14, fcsr # read fcsr
-  bge x10, x14, 1f # perform operation
-  LI(x15, -1) # branch not taken, set temp_reg to 0
+  csrr x5, fcsr # read fcsr
+  bge x10, x5, 1f # perform operation
+  LI(x11, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs2_raw_csr_d0, E_bge_cg_cp_hazard_rs2_raw_csr_d0_str)
-  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs2_raw_csr_d0, E_bge_cg_cp_hazard_rs2_raw_csr_d0_str)
+  # Check if x11 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x11, E_bge_cg_cp_hazard_rs2_raw_csr_d0, E_bge_cg_cp_hazard_rs2_raw_csr_d0_str)
+  # Check if x5 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x5, E_bge_cg_cp_hazard_rs2_raw_csr_d0, E_bge_cg_cp_hazard_rs2_raw_csr_d0_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
@@ -4419,19 +4421,19 @@ E_bge_cg_cp_hazard_rs2_raw_csr_d0:
   .option push
   .option arch, +f
   fsflagsi 17 # nonzero flags for the producer to read
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs1: x15 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load branch taken value: x5 = 0x0c8fdd6a
+  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs1: x5 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs2: x14 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load branch taken value: x10 = 0x0c8fdd6a
 E_bge_cg_cp_hazard_rs2_raw_csr_d1:
-  csrr x13, fcsr # read fcsr
-  nop # delay
-  bge x15, x13, 1f # perform operation
-  LI(x5, -1) # branch not taken, set temp_reg to 0
+  csrr x14, fcsr # read fcsr
+  addi x3, x0, 1 # delay: independent of both instructions
+  bge x5, x14, 1f # perform operation
+  LI(x10, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x5 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x5, E_bge_cg_cp_hazard_rs2_raw_csr_d1, E_bge_cg_cp_hazard_rs2_raw_csr_d1_str)
-  # Check if x13 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs2_raw_csr_d1, E_bge_cg_cp_hazard_rs2_raw_csr_d1_str)
+  # Check if x10 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x10, E_bge_cg_cp_hazard_rs2_raw_csr_d1, E_bge_cg_cp_hazard_rs2_raw_csr_d1_str)
+  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs2_raw_csr_d1, E_bge_cg_cp_hazard_rs2_raw_csr_d1_str)
   .option pop
 #else
   addi x9, x9, 3*SIG_STRIDE # skip test data
@@ -4441,20 +4443,20 @@ E_bge_cg_cp_hazard_rs2_raw_csr_d1:
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs1: x5 = 0x9b6c36c0
-  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs2: x3 = 0xead7dca8
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0x418425ba
+  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rs2: x5 = 0x9b6c36c0
   RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs1: x13 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs2: x10 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load branch taken value: x14 = 0x418425ba
+  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load branch taken value: x12 = 0x03b23188
 E_bge_cg_cp_hazard_rs2_raw_mult_d0:
-  div x10, x5, x3 # perform operation
-  bge x13, x10, 1f # perform operation
-  LI(x14, -1) # branch not taken, set temp_reg to 0
+  div x15, x14, x5 # perform operation
+  bge x13, x15, 1f # perform operation
+  LI(x12, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs2_raw_mult_d0, E_bge_cg_cp_hazard_rs2_raw_mult_d0_str)
-  # Check if x10 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x10, E_bge_cg_cp_hazard_rs2_raw_mult_d0, E_bge_cg_cp_hazard_rs2_raw_mult_d0_str)
+  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x12, E_bge_cg_cp_hazard_rs2_raw_mult_d0, E_bge_cg_cp_hazard_rs2_raw_mult_d0_str)
+  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs2_raw_mult_d0, E_bge_cg_cp_hazard_rs2_raw_mult_d0_str)
   .option pop
 #else
   addi x9, x9, 5*SIG_STRIDE # skip test data
@@ -4464,21 +4466,21 @@ E_bge_cg_cp_hazard_rs2_raw_mult_d0:
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs1: x12 = 0x7aad27a4
-  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rs2: x4 = 0x9f721009
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs1: x3 = 0x0acd8277
+  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0x7aad27a4
   RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs1: x13 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load branch taken value: x3 = 0x0acd8277
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs2: x10 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load branch taken value: x14 = 0x0fdc3175
 E_bge_cg_cp_hazard_rs2_raw_mult_d1:
-  div x15, x12, x4 # perform operation
-  nop # delay
-  bge x13, x15, 1f # perform operation
-  LI(x3, -1) # branch not taken, set temp_reg to 0
+  div x10, x3, x15 # perform operation
+  addi x4, x0, 1 # delay: independent of both instructions
+  bge x13, x10, 1f # perform operation
+  LI(x14, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x3 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x3, E_bge_cg_cp_hazard_rs2_raw_mult_d1, E_bge_cg_cp_hazard_rs2_raw_mult_d1_str)
-  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs2_raw_mult_d1, E_bge_cg_cp_hazard_rs2_raw_mult_d1_str)
+  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs2_raw_mult_d1, E_bge_cg_cp_hazard_rs2_raw_mult_d1_str)
+  # Check if x10 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x10, E_bge_cg_cp_hazard_rs2_raw_mult_d1, E_bge_cg_cp_hazard_rs2_raw_mult_d1_str)
   .option pop
 #else
   addi x9, x9, 5*SIG_STRIDE # skip test data
@@ -4488,21 +4490,21 @@ E_bge_cg_cp_hazard_rs2_raw_mult_d1:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f10) # load fs1: f10 = 0x7b444815
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f16) # load fs2: f16 = 0x8fd60a85
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f26) # load fs1: f26 = 0x7da5d239
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f23) # load fs2: f23 = 0xf4db66c5
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs1: x13 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load branch taken value: x11 = 0xf4db66c5
+  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rs1: x4 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs2: x14 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load branch taken value: x15 = 0x7f91d2ae
 E_bge_cg_cp_hazard_rs2_raw_float_d0:
-  feq.s x15, f10, f16 # perform operation
-  bge x13, x15, 1f # perform operation
-  LI(x11, -1) # branch not taken, set temp_reg to 0
+  feq.s x14, f26, f23 # perform operation
+  bge x4, x14, 1f # perform operation
+  LI(x15, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x11 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x11, E_bge_cg_cp_hazard_rs2_raw_float_d0, E_bge_cg_cp_hazard_rs2_raw_float_d0_str)
   # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs2_raw_float_d0, E_bge_cg_cp_hazard_rs2_raw_float_d0_str)
+  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs2_raw_float_d0, E_bge_cg_cp_hazard_rs2_raw_float_d0_str)
   # Check fflags. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x6, x8, x7, E_bge_cg_cp_hazard_rs2_raw_float_d0, E_bge_cg_cp_hazard_rs2_raw_float_d0_str)
   .option pop
@@ -4510,65 +4512,64 @@ E_bge_cg_cp_hazard_rs2_raw_float_d0:
   addi x9, x9, 5*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rs2 RAW: partner first; partner feq.s rd, IUT bge rs2, delay 1
+# Testcase cp_hazard_rs2 RAW: partner first; partner feq.s rd, IUT bge rs2, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f20) # load fs1: f20 = 0x0e81c9d3
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f22) # load fs2: f22 = 0xc6744723
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f19) # load fs1: f19 = 0x0adeee97
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x9, f31) # load fs2: f31 = 0x983e78bf
   fsflagsi 0b00000 # clear all fflags
   RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs1: x15 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load branch taken value: x5 = 0xfc4fd17c
-E_bge_cg_cp_hazard_rs2_raw_float_d1:
-  feq.s x13, f20, f22 # perform operation
-  nop # delay
-  bge x15, x13, 1f # perform operation
-  LI(x5, -1) # branch not taken, set temp_reg to 0
+  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs2: x12 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load branch taken value: x10 = 0x66ec1beb
+E_bge_cg_cp_hazard_rs2_raw_float_d2:
+  feq.s x12, f19, f31 # perform operation
+  addi x11, x0, 1 # delay: independent of both instructions
+  addi x11, x0, 2 # delay: independent of both instructions
+  bge x15, x12, 1f # perform operation
+  LI(x10, -1) # branch not taken, set temp_reg to 0
 1:
-  # Check if x5 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x5, E_bge_cg_cp_hazard_rs2_raw_float_d1, E_bge_cg_cp_hazard_rs2_raw_float_d1_str)
-  # Check if x13 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs2_raw_float_d1, E_bge_cg_cp_hazard_rs2_raw_float_d1_str)
+  # Check if x10 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x10, E_bge_cg_cp_hazard_rs2_raw_float_d2, E_bge_cg_cp_hazard_rs2_raw_float_d2_str)
+  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x12, E_bge_cg_cp_hazard_rs2_raw_float_d2, E_bge_cg_cp_hazard_rs2_raw_float_d2_str)
   # Check fflags. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x6, x8, x7, E_bge_cg_cp_hazard_rs2_raw_float_d1, E_bge_cg_cp_hazard_rs2_raw_float_d1_str)
+  RVTEST_SIGUPD_FFLAGS(x6, x8, x7, E_bge_cg_cp_hazard_rs2_raw_float_d2, E_bge_cg_cp_hazard_rs2_raw_float_d2_str)
   .option pop
 #else
   addi x9, x9, 5*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
 # Testcase cp_hazard_rs2 WAR: IUT first; partner addi rd, IUT bge rs2, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0xacec8fff
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs1: x13 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load branch taken value: x5 = 0x2d33e9f6
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0xfb0efb23
+  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs1: x15 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load branch taken value: x12 = 0xea124e58
 E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d0:
-  bge x13, x15, 1f # perform operation
-  LI(x5, -1) # branch not taken, set temp_reg to 0
+  bge x15, x13, 1f # perform operation
+  LI(x12, -1) # branch not taken, set temp_reg to 0
 1:
-  addi x15, x10, 95 # perform operation
-  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x15, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d0, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d0_str)
-  # Check if x5 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x5, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d0, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d0_str)
-
-# Testcase cp_hazard_rs2 WAR: IUT first; partner addi rd, IUT bge rs2, delay 3
-  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs1: x14 = 0xee51c36b
-  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs1: x11 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs2: x12 = 0x80000000
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load branch taken value: x13 = 0xc20cccc4
-E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d3:
-  bge x11, x12, 1f # perform operation
-  LI(x13, -1) # branch not taken, set temp_reg to 0
-1:
-  nop # delay
-  nop # delay
-  nop # delay
-  addi x12, x14, -628 # perform operation
-  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x12, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d3, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d3_str)
+  addi x13, x10, 802 # perform operation
   # Check if x13 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d3, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d3_str)
+  RVTEST_SIGUPD(x6, x8, x7, x13, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d0, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d0_str)
+  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x12, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d0, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d0_str)
+
+# Testcase cp_hazard_rs2 WAR: IUT first; partner addi rd, IUT bge rs2, delay 1
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load rs1: x10 = 0xc20cccc4
+  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs1: x12 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rs2: x11 = 0x80000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load branch taken value: x14 = 0x1dd98e60
+E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d1:
+  bge x12, x11, 1f # perform operation
+  LI(x14, -1) # branch not taken, set temp_reg to 0
+1:
+  addi x4, x0, 1 # delay: independent of both instructions
+  addi x11, x10, 1482 # perform operation
+  # Check if x11 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x11, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d1, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d1_str)
+  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x6, x8, x7, x14, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d1, E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d1_str)
 
 /////////////////////////////////
 // cp_hazard_pc
@@ -4578,12 +4579,13 @@ E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d3:
   LA(x10, 9f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x9, x14) # load jump check value: x14 = 0x5606699b
   addi x10, x10, 1581 # adjust base address for offset
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs1: x12 = 0x918f8496
-  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs2: x3 = 0x918f8496
+  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs1: x12 = 0x00000001
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rs2: x3 = 0x00000001
   RVTEST_TESTDATA_LOAD_INT(x9, x11) # load branch taken value: x11 = 0x04d78177
 E_bge_cg_cp_hazard_pc_raw_control_d0:
   jalr x5, x10, -1581 # perform jump with offset
   addi x14, x14, -4 # should not execute
+  LI(x12, 0) # wrong path: must not reach the IUT
 9:
   bge x12, x3, 1f # perform operation
   LI(x11, -1) # branch not taken, set temp_reg to 0
@@ -4602,15 +4604,16 @@ E_bge_cg_cp_hazard_pc_raw_control_d0:
   LA(x10, 9f) # load jump target address
   RVTEST_TESTDATA_LOAD_INT(x9, x4) # load jump check value: x4 = 0xebe0e529
   addi x10, x10, -454 # adjust base address for offset
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs1: x12 = 0xf8ead511
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0xf8ead511
+  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs1: x12 = 0x00000001
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x00000001
   RVTEST_TESTDATA_LOAD_INT(x9, x11) # load branch taken value: x11 = 0x1ad18370
 E_bge_cg_cp_hazard_pc_raw_control_d2:
   jalr x3, x10, 454 # perform jump with offset
   addi x4, x4, -4 # should not execute
+  LI(x12, 0) # wrong path: must not reach the IUT
 9:
-  nop # delay
-  nop # delay
+  addi x15, x0, 1 # delay: independent of both instructions
+  addi x15, x0, 2 # delay: independent of both instructions
   bge x12, x13, 1f # perform operation
   LI(x11, -1) # branch not taken, set temp_reg to 0
 1:
@@ -5157,54 +5160,54 @@ RVTEST_DATA_BEGIN
 .word 0x7fffffff
 .word 0x7fffffff
 .word 0xfb6661fd
-.word 0x2fc7efcd
-.word 0xea36b702
+.word 0x499d9cf2
+.word 0xc51c23b7
 .word 0x7fffffff
 .word 0x7fffffff
-.word 0x9afdf336
-.word 0xba6620ee
-.word 0x5d6ee599
+.word 0x4b9ba9f5
+.word 0x05cb3d7d
+.word 0xa1675d48
 .word 0x7fffffff
 .word 0x7fffffff
-.word 0x19863967
-.word 0x7fffffff
-.word 0x7fffffff
-.word 0x5de09b8c
+.word 0xccdf2b31
 .word 0x7fffffff
 .word 0x7fffffff
 .word 0x3e29544a
 .word 0x7fffffff
 .word 0x7fffffff
-.word 0x87e5f7bd
+.word 0x83d474fe
 .word 0x7fffffff
 .word 0x7fffffff
-.word 0x7f49bea7
-.word 0x13856428
-.word 0x54150616
+.word 0x0ee45c1f
 .word 0x7fffffff
 .word 0x7fffffff
 .word 0x7d095524
-.word 0x5968f80a
-.word 0x78bcdd0a
-.word 0x7fffffff
-.word 0x7fffffff
 .word 0x5efd8518
-.word 0x0f37b01b
+.word 0x5968f80a
 .word 0x7fffffff
 .word 0x7fffffff
-.word 0xcf76dc82
-.word 0x111f8c48
+.word 0x5d9e55a5
+.word 0xddea778b
+.word 0x8af4922e
 .word 0x7fffffff
 .word 0x7fffffff
-.word 0x37cc7bd1
-.word 0xd4c48092
+.word 0xb6183198
+.word 0x9ad3dedf
 .word 0x7fffffff
 .word 0x7fffffff
-.word 0xff4fca37
+.word 0x6727f666
+.word 0x5965e74e
+.word 0x7fffffff
+.word 0x7fffffff
+.word 0x446be6f6
+.word 0x8c9e2534
+.word 0x7fffffff
+.word 0x7fffffff
 .word 0x81f17d7a
+.word 0x07fe1856
 .word 0x7fffffff
 .word 0x7fffffff
-.word 0x79cd9a03
+.word 0x7db174be
 .word 0xae16c1a8
 .word 0x80000000
 .word 0x80000000
@@ -5233,51 +5236,51 @@ RVTEST_DATA_BEGIN
 .word 0xc94cee1a
 .word 0x80000000
 .word 0x80000000
-.word 0xe86d3d4c
+.word 0x6bbdd139
 .word 0x80000000
 .word 0x80000000
 .word 0x9f28a778
 .word 0x80000000
 .word 0x80000000
-.word 0xe243fa4a
+.word 0xe42ac9da
 .word 0x80000000
 .word 0x80000000
 .word 0x0c8fdd6a
-.word 0x9b6c36c0
-.word 0xead7dca8
-.word 0x80000000
-.word 0x80000000
 .word 0x418425ba
-.word 0x7aad27a4
-.word 0x9f721009
+.word 0x9b6c36c0
 .word 0x80000000
 .word 0x80000000
+.word 0x03b23188
 .word 0x0acd8277
-.word 0x7b444815
-.word 0x8fd60a85
+.word 0x7aad27a4
 .word 0x80000000
 .word 0x80000000
+.word 0x0fdc3175
+.word 0x7da5d239
 .word 0xf4db66c5
-.word 0x0e81c9d3
-.word 0xc6744723
 .word 0x80000000
 .word 0x80000000
-.word 0xfc4fd17c
-.word 0xacec8fff
+.word 0x7f91d2ae
+.word 0x0adeee97
+.word 0x983e78bf
 .word 0x80000000
 .word 0x80000000
-.word 0x2d33e9f6
-.word 0xee51c36b
+.word 0x66ec1beb
+.word 0xfb0efb23
 .word 0x80000000
 .word 0x80000000
+.word 0xea124e58
 .word 0xc20cccc4
+.word 0x80000000
+.word 0x80000000
+.word 0x1dd98e60
 .word 0x5606699b
-.word 0x918f8496
-.word 0x918f8496
+.word 0x00000001
+.word 0x00000001
 .word 0x04d78177
 .word 0xebe0e529
-.word 0xf8ead511
-.word 0xf8ead511
+.word 0x00000001
+.word 0x00000001
 .word 0x1ad18370
 
 // Testcase strings
@@ -5506,21 +5509,21 @@ E_bge_cg_cp_hazard_rs1_raw_complex_d1_str: .string "\"test: 222; cg: E_bge_cg; c
 E_bge_cg_cp_hazard_rs1_raw_memory_d0_str: .string "\"test: 223; cg: E_bge_cg; cp: cp_hazard_rs1; bin: raw_memory_d0\""
 E_bge_cg_cp_hazard_rs1_raw_memory_d3_str: .string "\"test: 224; cg: E_bge_cg; cp: cp_hazard_rs1; bin: raw_memory_d3\""
 E_bge_cg_cp_hazard_rs1_raw_control_d0_str: .string "\"test: 225; cg: E_bge_cg; cp: cp_hazard_rs1; bin: raw_control_d0\""
-E_bge_cg_cp_hazard_rs1_raw_control_d3_str: .string "\"test: 226; cg: E_bge_cg; cp: cp_hazard_rs1; bin: raw_control_d3\""
+E_bge_cg_cp_hazard_rs1_raw_control_d2_str: .string "\"test: 226; cg: E_bge_cg; cp: cp_hazard_rs1; bin: raw_control_d2\""
 E_bge_cg_cp_hazard_rs1_raw_csr_d0_str: .string "\"test: 227; cg: E_bge_cg; cp: cp_hazard_rs1; bin: raw_csr_d0\""
 E_bge_cg_cp_hazard_rs1_raw_csr_d1_str: .string "\"test: 228; cg: E_bge_cg; cp: cp_hazard_rs1; bin: raw_csr_d1\""
 E_bge_cg_cp_hazard_rs1_raw_mult_d0_str: .string "\"test: 229; cg: E_bge_cg; cp: cp_hazard_rs1; bin: raw_mult_d0\""
-E_bge_cg_cp_hazard_rs1_raw_mult_d3_str: .string "\"test: 230; cg: E_bge_cg; cp: cp_hazard_rs1; bin: raw_mult_d3\""
+E_bge_cg_cp_hazard_rs1_raw_mult_d2_str: .string "\"test: 230; cg: E_bge_cg; cp: cp_hazard_rs1; bin: raw_mult_d2\""
 E_bge_cg_cp_hazard_rs1_raw_float_d0_str: .string "\"test: 231; cg: E_bge_cg; cp: cp_hazard_rs1; bin: raw_float_d0\""
-E_bge_cg_cp_hazard_rs1_raw_float_d2_str: .string "\"test: 232; cg: E_bge_cg; cp: cp_hazard_rs1; bin: raw_float_d2\""
+E_bge_cg_cp_hazard_rs1_raw_float_d3_str: .string "\"test: 232; cg: E_bge_cg; cp: cp_hazard_rs1; bin: raw_float_d3\""
 E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d0_str: .string "\"test: 233; cg: E_bge_cg; cp: cp_hazard_rs1; bin: war_complex_iut_first_d0\""
-E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d3_str: .string "\"test: 234; cg: E_bge_cg; cp: cp_hazard_rs1; bin: war_complex_iut_first_d3\""
+E_bge_cg_cp_hazard_rs1_war_complex_iut_first_d2_str: .string "\"test: 234; cg: E_bge_cg; cp: cp_hazard_rs1; bin: war_complex_iut_first_d2\""
 E_bge_cg_cp_hazard_rs2_raw_alu_d0_str: .string "\"test: 235; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_alu_d0\""
 E_bge_cg_cp_hazard_rs2_raw_alu_d3_str: .string "\"test: 236; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_alu_d3\""
 E_bge_cg_cp_hazard_rs2_raw_complex_d0_str: .string "\"test: 237; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_complex_d0\""
-E_bge_cg_cp_hazard_rs2_raw_complex_d1_str: .string "\"test: 238; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_complex_d1\""
+E_bge_cg_cp_hazard_rs2_raw_complex_d3_str: .string "\"test: 238; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_complex_d3\""
 E_bge_cg_cp_hazard_rs2_raw_memory_d0_str: .string "\"test: 239; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_memory_d0\""
-E_bge_cg_cp_hazard_rs2_raw_memory_d1_str: .string "\"test: 240; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_memory_d1\""
+E_bge_cg_cp_hazard_rs2_raw_memory_d3_str: .string "\"test: 240; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_memory_d3\""
 E_bge_cg_cp_hazard_rs2_raw_control_d0_str: .string "\"test: 241; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_control_d0\""
 E_bge_cg_cp_hazard_rs2_raw_control_d2_str: .string "\"test: 242; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_control_d2\""
 E_bge_cg_cp_hazard_rs2_raw_csr_d0_str: .string "\"test: 243; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_csr_d0\""
@@ -5528,9 +5531,9 @@ E_bge_cg_cp_hazard_rs2_raw_csr_d1_str: .string "\"test: 244; cg: E_bge_cg; cp: c
 E_bge_cg_cp_hazard_rs2_raw_mult_d0_str: .string "\"test: 245; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_mult_d0\""
 E_bge_cg_cp_hazard_rs2_raw_mult_d1_str: .string "\"test: 246; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_mult_d1\""
 E_bge_cg_cp_hazard_rs2_raw_float_d0_str: .string "\"test: 247; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_float_d0\""
-E_bge_cg_cp_hazard_rs2_raw_float_d1_str: .string "\"test: 248; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_float_d1\""
+E_bge_cg_cp_hazard_rs2_raw_float_d2_str: .string "\"test: 248; cg: E_bge_cg; cp: cp_hazard_rs2; bin: raw_float_d2\""
 E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d0_str: .string "\"test: 249; cg: E_bge_cg; cp: cp_hazard_rs2; bin: war_alu_iut_first_d0\""
-E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d3_str: .string "\"test: 250; cg: E_bge_cg; cp: cp_hazard_rs2; bin: war_alu_iut_first_d3\""
+E_bge_cg_cp_hazard_rs2_war_alu_iut_first_d1_str: .string "\"test: 250; cg: E_bge_cg; cp: cp_hazard_rs2; bin: war_alu_iut_first_d1\""
 E_bge_cg_cp_hazard_pc_raw_control_d0_str: .string "\"test: 251; cg: E_bge_cg; cp: cp_hazard_pc; bin: raw_control_d0\""
 E_bge_cg_cp_hazard_pc_raw_control_d2_str: .string "\"test: 252; cg: E_bge_cg; cp: cp_hazard_pc; bin: raw_control_d2\""
 

@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 189
+#define SIGUPD_COUNT 195
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 
@@ -1381,23 +1381,23 @@ I_sd_cg_cp_imm_edges_m0x1:
 /////////////////////////////////
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT sd rs1, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load rs1: x21 = 0x9398f27737ac748c
-  RVTEST_TESTDATA_LOAD_INT(x19, x26) # load rs2: x26 = 0x7ff6abdc4a80d368
-  LA(x30, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x22) # load rs1: x22 = 0x9398f27737ac748c
+  RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rs2: x29 = 0x7ff6abdc4a80d368
+  LA(x10, scratch) # point base at scratch
   RVTEST_TESTDATA_LOAD_INT(x19, x8) # load store canary: x8 = 0xd2691ea74db836e5
-  SREG x8, 0(x30) # fill store target with canary
-  addi x30, x30, 1439 # adjust base address for offset
-  mv x21, x30 # producer copies the pointer
-  xori x30, x30, 8 # stale pointer
+  SREG x8, 0(x10) # fill store target with canary
+  addi x10, x10, 1439 # adjust base address for offset
+  mv x22, x10 # producer copies the pointer
+  xori x10, x10, 8 # stale pointer
 I_sd_cg_cp_hazard_rs1_raw_alu_d0:
-  addi x30, x21, 0 # perform operation
-  sd x26, -1439(x30) # perform store
-  addi x30, x30, -1439 # restore base address
-  LREG x8, 0(x30) # load store target for checking
+  addi x10, x22, 0 # perform operation
+  sd x29, -1439(x10) # perform store
+  addi x10, x10, -1439 # restore base address
+  LREG x8, 0(x10) # load store target for checking
   # Check if x8 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x8, I_sd_cg_cp_hazard_rs1_raw_alu_d0, I_sd_cg_cp_hazard_rs1_raw_alu_d0_str)
-  # Check if x30 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x30, I_sd_cg_cp_hazard_rs1_raw_alu_d0, I_sd_cg_cp_hazard_rs1_raw_alu_d0_str)
+  # Check if x10 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x10, I_sd_cg_cp_hazard_rs1_raw_alu_d0, I_sd_cg_cp_hazard_rs1_raw_alu_d0_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner addi rd, IUT sd rs1, delay 1
   RVTEST_TESTDATA_LOAD_INT(x19, x16) # load rs1: x16 = 0xb8921a5873c3fd7a
@@ -1410,7 +1410,7 @@ I_sd_cg_cp_hazard_rs1_raw_alu_d0:
   xori x30, x30, 8 # stale pointer
 I_sd_cg_cp_hazard_rs1_raw_alu_d1:
   addi x30, x16, 0 # perform operation
-  nop # delay
+  addi x9, x0, 1 # delay: independent of both instructions
   sd x18, 1910(x30) # perform store
   addi x30, x30, 1910 # restore base address
   LREG x27, 0(x30) # load store target for checking
@@ -1439,7 +1439,7 @@ I_sd_cg_cp_hazard_rs1_raw_complex_d0:
   # Check if x27 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x27, I_sd_cg_cp_hazard_rs1_raw_complex_d0, I_sd_cg_cp_hazard_rs1_raw_complex_d0_str)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT sd rs1, delay 1
+# Testcase cp_hazard_rs1 RAW: partner first; partner sll rd, IUT sd rs1, delay 3
   RVTEST_TESTDATA_LOAD_INT(x19, x13) # load rs1: x13 = 0x9906a4660960aa7c
   RVTEST_TESTDATA_LOAD_INT(x19, x0) # load rs2: x0 = 0x0000000000000000
   RVTEST_TESTDATA_LOAD_INT(x19, x15) # load rs2: x15 = 0xb4485534b531296f
@@ -1449,113 +1449,175 @@ I_sd_cg_cp_hazard_rs1_raw_complex_d0:
   addi x31, x31, 994 # adjust base address for offset
   mv x13, x31 # producer copies the pointer
   xori x31, x31, 8 # stale pointer
-I_sd_cg_cp_hazard_rs1_raw_complex_d1:
+I_sd_cg_cp_hazard_rs1_raw_complex_d3:
   sll x31, x13, x0 # perform operation
-  nop # delay
+  addi x11, x0, 1 # delay: independent of both instructions
+  addi x11, x0, 2 # delay: independent of both instructions
+  addi x11, x0, 3 # delay: independent of both instructions
   sd x15, -994(x31) # perform store
   addi x31, x31, -994 # restore base address
   LREG x16, 0(x31) # load store target for checking
   # Check if x16 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x16, I_sd_cg_cp_hazard_rs1_raw_complex_d1, I_sd_cg_cp_hazard_rs1_raw_complex_d1_str)
+  RVTEST_SIGUPD(x3, x5, x4, x16, I_sd_cg_cp_hazard_rs1_raw_complex_d3, I_sd_cg_cp_hazard_rs1_raw_complex_d3_str)
   # Check if x31 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x31, I_sd_cg_cp_hazard_rs1_raw_complex_d1, I_sd_cg_cp_hazard_rs1_raw_complex_d1_str)
+  RVTEST_SIGUPD(x3, x5, x4, x31, I_sd_cg_cp_hazard_rs1_raw_complex_d3, I_sd_cg_cp_hazard_rs1_raw_complex_d3_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT sd rs1, delay 0
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x19, x24) # load rs1: x24 = 0xb9d245141a929566
-  RVTEST_TESTDATA_LOAD_INT(x19, x17) # load rs2: x17 = 0x0000000000000001
-  RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rs2: x29 = 0xc9317cd1f3f756bd
-  LA(x21, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x11) # load store canary: x11 = 0xd2691ea74db836e5
-  SREG x11, 0(x21) # fill store target with canary
-  addi x21, x21, 796 # adjust base address for offset
-  mv x24, x21 # producer copies the pointer
-  xori x21, x21, 8 # stale pointer
+  RVTEST_TESTDATA_LOAD_INT(x19, x28) # load rs1: x28 = 0xc9317cd1f3f756bd
+  RVTEST_TESTDATA_LOAD_INT(x19, x11) # load rs2: x11 = 0x0000000000000001
+  RVTEST_TESTDATA_LOAD_INT(x19, x17) # load rs2: x17 = 0x2eba66304468bf74
+  LA(x22, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x30) # load store canary: x30 = 0xd2691ea74db836e5
+  SREG x30, 0(x22) # fill store target with canary
+  addi x22, x22, -206 # adjust base address for offset
+  mv x28, x22 # producer copies the pointer
+  xori x22, x22, 8 # stale pointer
 I_sd_cg_cp_hazard_rs1_raw_mult_d0:
-  mul x21, x24, x17 # perform operation
-  sd x29, -796(x21) # perform store
-  addi x21, x21, -796 # restore base address
-  LREG x11, 0(x21) # load store target for checking
-  # Check if x11 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x11, I_sd_cg_cp_hazard_rs1_raw_mult_d0, I_sd_cg_cp_hazard_rs1_raw_mult_d0_str)
-  # Check if x21 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x21, I_sd_cg_cp_hazard_rs1_raw_mult_d0, I_sd_cg_cp_hazard_rs1_raw_mult_d0_str)
+  mul x22, x28, x11 # perform operation
+  sd x17, 206(x22) # perform store
+  addi x22, x22, 206 # restore base address
+  LREG x30, 0(x22) # load store target for checking
+  # Check if x30 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x30, I_sd_cg_cp_hazard_rs1_raw_mult_d0, I_sd_cg_cp_hazard_rs1_raw_mult_d0_str)
+  # Check if x22 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x22, I_sd_cg_cp_hazard_rs1_raw_mult_d0, I_sd_cg_cp_hazard_rs1_raw_mult_d0_str)
   .option pop
 #else
   addi x19, x19, 4*SIG_STRIDE # skip test data
 #endif // defined(ZMMUL_SUPPORTED)
 
-# Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT sd rs1, delay 1
+# Testcase cp_hazard_rs1 RAW: partner first; partner mul rd, IUT sd rs1, delay 2
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x19, x22) # load rs1: x22 = 0x05df2610140d8501
-  RVTEST_TESTDATA_LOAD_INT(x19, x14) # load rs2: x14 = 0x0000000000000001
-  RVTEST_TESTDATA_LOAD_INT(x19, x8) # load rs2: x8 = 0x7a57e7b56b0f82cf
-  LA(x30, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x24) # load store canary: x24 = 0xd2691ea74db836e5
-  SREG x24, 0(x30) # fill store target with canary
-  addi x30, x30, -778 # adjust base address for offset
-  mv x22, x30 # producer copies the pointer
-  xori x30, x30, 8 # stale pointer
-I_sd_cg_cp_hazard_rs1_raw_mult_d1:
-  mul x30, x22, x14 # perform operation
-  nop # delay
-  sd x8, 778(x30) # perform store
-  addi x30, x30, 778 # restore base address
-  LREG x24, 0(x30) # load store target for checking
-  # Check if x24 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x24, I_sd_cg_cp_hazard_rs1_raw_mult_d1, I_sd_cg_cp_hazard_rs1_raw_mult_d1_str)
-  # Check if x30 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x30, I_sd_cg_cp_hazard_rs1_raw_mult_d1, I_sd_cg_cp_hazard_rs1_raw_mult_d1_str)
+  RVTEST_TESTDATA_LOAD_INT(x19, x8) # load rs1: x8 = 0x7a57e7b56b0f82cf
+  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2: x27 = 0x0000000000000001
+  RVTEST_TESTDATA_LOAD_INT(x19, x16) # load rs2: x16 = 0x11347dffcebfe5da
+  LA(x22, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load store canary: x21 = 0xd2691ea74db836e5
+  SREG x21, 0(x22) # fill store target with canary
+  addi x22, x22, 522 # adjust base address for offset
+  mv x8, x22 # producer copies the pointer
+  xori x22, x22, 8 # stale pointer
+I_sd_cg_cp_hazard_rs1_raw_mult_d2:
+  mul x22, x8, x27 # perform operation
+  addi x20, x0, 1 # delay: independent of both instructions
+  addi x20, x0, 2 # delay: independent of both instructions
+  sd x16, -522(x22) # perform store
+  addi x22, x22, -522 # restore base address
+  LREG x21, 0(x22) # load store target for checking
+  # Check if x21 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x21, I_sd_cg_cp_hazard_rs1_raw_mult_d2, I_sd_cg_cp_hazard_rs1_raw_mult_d2_str)
+  # Check if x22 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x22, I_sd_cg_cp_hazard_rs1_raw_mult_d2, I_sd_cg_cp_hazard_rs1_raw_mult_d2_str)
   .option pop
 #else
   addi x19, x19, 4*SIG_STRIDE # skip test data
 #endif // defined(ZMMUL_SUPPORTED)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner ld rd, IUT sd rs1, delay 0
-  addi x30, x19, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x17, x19, 0 # copy data_ptr to rs1 and adjust for offset
   addi x19, x19, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x19, x17) # load rs2: x17 = 0xd0b6913646d44783
-  LA(x29, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load store canary: x21 = 0xd2691ea74db836e5
-  SREG x21, 0(x29) # fill store target with canary
-  addi x29, x29, -715 # adjust base address for offset
-  SREG x29, 0(x30) # put the pointer in the load's data slot
-  xori x29, x29, 8 # stale pointer
+  RVTEST_TESTDATA_LOAD_INT(x19, x31) # load rs2: x31 = 0x685e61a53a32181d
+  LA(x23, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load store canary: x27 = 0xd2691ea74db836e5
+  SREG x27, 0(x23) # fill store target with canary
+  addi x23, x23, -1340 # adjust base address for offset
+  SREG x23, 0(x17) # put the pointer in the load's data slot
+  xori x23, x23, 8 # stale pointer
 I_sd_cg_cp_hazard_rs1_raw_memory_d0:
-  ld x29, 0(x30) # perform load (0xc1def1c5e2b9214d)
-  sd x17, 715(x29) # perform store
-  addi x29, x29, 715 # restore base address
-  LREG x21, 0(x29) # load store target for checking
-  # Check if x21 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x21, I_sd_cg_cp_hazard_rs1_raw_memory_d0, I_sd_cg_cp_hazard_rs1_raw_memory_d0_str)
-  # Check if x29 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x29, I_sd_cg_cp_hazard_rs1_raw_memory_d0, I_sd_cg_cp_hazard_rs1_raw_memory_d0_str)
+  ld x23, 0(x17) # perform load (0xd0b6913646d44783)
+  sd x31, 1340(x23) # perform store
+  addi x23, x23, 1340 # restore base address
+  LREG x27, 0(x23) # load store target for checking
+  # Check if x27 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x27, I_sd_cg_cp_hazard_rs1_raw_memory_d0, I_sd_cg_cp_hazard_rs1_raw_memory_d0_str)
+  # Check if x23 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x23, I_sd_cg_cp_hazard_rs1_raw_memory_d0, I_sd_cg_cp_hazard_rs1_raw_memory_d0_str)
 
 # Testcase cp_hazard_rs1 RAW: partner first; partner ld rd, IUT sd rs1, delay 2
-  addi x18, x19, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x21, x19, 0 # copy data_ptr to rs1 and adjust for offset
   addi x19, x19, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x19, x28) # load rs2: x28 = 0x2eea7f2feb5ca378
-  LA(x31, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x10) # load store canary: x10 = 0xd2691ea74db836e5
-  SREG x10, 0(x31) # fill store target with canary
-  addi x31, x31, -725 # adjust base address for offset
-  SREG x31, 0(x18) # put the pointer in the load's data slot
-  xori x31, x31, 8 # stale pointer
+  RVTEST_TESTDATA_LOAD_INT(x19, x9) # load rs2: x9 = 0x2eea7f2feb5ca378
+  LA(x16, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x11) # load store canary: x11 = 0xd2691ea74db836e5
+  SREG x11, 0(x16) # fill store target with canary
+  addi x16, x16, -725 # adjust base address for offset
+  SREG x16, 0(x21) # put the pointer in the load's data slot
+  xori x16, x16, 8 # stale pointer
 I_sd_cg_cp_hazard_rs1_raw_memory_d2:
-  ld x31, 0(x18) # perform load (0x84509834b8a1bdf1)
-  nop # delay
-  nop # delay
-  sd x28, 725(x31) # perform store
-  addi x31, x31, 725 # restore base address
-  LREG x10, 0(x31) # load store target for checking
+  ld x16, 0(x21) # perform load (0x84509834b8a1bdf1)
+  addi x29, x0, 1 # delay: independent of both instructions
+  addi x29, x0, 2 # delay: independent of both instructions
+  sd x9, 725(x16) # perform store
+  addi x16, x16, 725 # restore base address
+  LREG x11, 0(x16) # load store target for checking
+  # Check if x11 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x11, I_sd_cg_cp_hazard_rs1_raw_memory_d2, I_sd_cg_cp_hazard_rs1_raw_memory_d2_str)
+  # Check if x16 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x16, I_sd_cg_cp_hazard_rs1_raw_memory_d2, I_sd_cg_cp_hazard_rs1_raw_memory_d2_str)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner fmv.x.d rd, IUT sd rs1, delay 0
+#if defined(D_SUPPORTED)
+  .option push
+  .option arch, +d
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x19, f6) # load fs1: f6 = 0xffffffff856bc931
+  fsflagsi 0b00000 # clear all fflags
+  RVTEST_TESTDATA_LOAD_INT(x19, x9) # load rs2: x9 = 0x2134755051066b60
+  LA(x14, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x10) # load store canary: x10 = 0xd2691ea74db836e5
+  SREG x10, 0(x14) # fill store target with canary
+  addi x14, x14, -1181 # adjust base address for offset
+  fmv.d.x f6, x14 # the producer's source holds the pointer
+  xori x14, x14, 8 # stale pointer
+I_sd_cg_cp_hazard_rs1_raw_float_d0:
+  fmv.x.d x14, f6 # perform operation
+  sd x9, 1181(x14) # perform store
+  addi x14, x14, 1181 # restore base address
+  LREG x10, 0(x14) # load store target for checking
   # Check if x10 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x10, I_sd_cg_cp_hazard_rs1_raw_memory_d2, I_sd_cg_cp_hazard_rs1_raw_memory_d2_str)
-  # Check if x31 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x31, I_sd_cg_cp_hazard_rs1_raw_memory_d2, I_sd_cg_cp_hazard_rs1_raw_memory_d2_str)
+  RVTEST_SIGUPD(x3, x5, x4, x10, I_sd_cg_cp_hazard_rs1_raw_float_d0, I_sd_cg_cp_hazard_rs1_raw_float_d0_str)
+  # Check if x14 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x14, I_sd_cg_cp_hazard_rs1_raw_float_d0, I_sd_cg_cp_hazard_rs1_raw_float_d0_str)
+  # Check fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x3, x5, x4, I_sd_cg_cp_hazard_rs1_raw_float_d0, I_sd_cg_cp_hazard_rs1_raw_float_d0_str)
+  .option pop
+#else
+  addi x19, x19, 3*SIG_STRIDE # skip test data
+#endif // defined(D_SUPPORTED)
+
+# Testcase cp_hazard_rs1 RAW: partner first; partner fmv.x.d rd, IUT sd rs1, delay 1
+#if defined(D_SUPPORTED)
+  .option push
+  .option arch, +d
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x19, f31) # load fs1: f31 = 0xffffffffa4a0055a
+  fsflagsi 0b00000 # clear all fflags
+  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2: x27 = 0x3e1b0760c8755bbc
+  LA(x11, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x20) # load store canary: x20 = 0xd2691ea74db836e5
+  SREG x20, 0(x11) # fill store target with canary
+  addi x11, x11, 1863 # adjust base address for offset
+  fmv.d.x f31, x11 # the producer's source holds the pointer
+  xori x11, x11, 8 # stale pointer
+I_sd_cg_cp_hazard_rs1_raw_float_d1:
+  fmv.x.d x11, f31 # perform operation
+  addi x7, x0, 1 # delay: independent of both instructions
+  sd x27, -1863(x11) # perform store
+  addi x11, x11, -1863 # restore base address
+  LREG x20, 0(x11) # load store target for checking
+  # Check if x20 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x20, I_sd_cg_cp_hazard_rs1_raw_float_d1, I_sd_cg_cp_hazard_rs1_raw_float_d1_str)
+  # Check if x11 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x11, I_sd_cg_cp_hazard_rs1_raw_float_d1, I_sd_cg_cp_hazard_rs1_raw_float_d1_str)
+  # Check fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x3, x5, x4, I_sd_cg_cp_hazard_rs1_raw_float_d1, I_sd_cg_cp_hazard_rs1_raw_float_d1_str)
+  .option pop
+#else
+  addi x19, x19, 3*SIG_STRIDE # skip test data
+#endif // defined(D_SUPPORTED)
 
 /////////////////////////////////
 // cp_hazard_rs2
@@ -1585,7 +1647,7 @@ I_sd_cg_cp_hazard_rs2_raw_alu_d0:
   addi x10, x10, -1224 # adjust base address for offset
 I_sd_cg_cp_hazard_rs2_raw_alu_d1:
   auipc x17, 961193 # perform operation
-  nop # delay
+  addi x25, x0, 1 # delay: independent of both instructions
   sd x17, 1224(x10) # perform store
   addi x10, x10, 1224 # restore base address
   LREG x23, 0(x10) # load store target for checking
@@ -1598,72 +1660,70 @@ I_sd_cg_cp_hazard_rs2_raw_alu_d1:
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
-  RVTEST_TESTDATA_LOAD_INT(x19, x13) # load rs1: x13 = 0xf8d9b0b34197f46d
-  RVTEST_TESTDATA_LOAD_INT(x19, x28) # load rs2: x28 = 0x6bf49d608d2e4e85
-  RVTEST_TESTDATA_LOAD_INT(x19, x17) # load rs2: x17 = 0xbb8b447df6b9e9cb
-  LA(x12, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x8) # load store canary: x8 = 0xd2691ea74db836e5
-  SREG x8, 0(x12) # fill store target with canary
-  addi x12, x12, 1485 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x19, x30) # load rs1: x30 = 0xae30bcc3119d9a1f
+  RVTEST_TESTDATA_LOAD_INT(x19, x25) # load rs2: x25 = 0x69d05af779cefbaa
+  RVTEST_TESTDATA_LOAD_INT(x19, x18) # load rs2: x18 = 0x76b9e9cb5685465d
+  LA(x17, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load store canary: x21 = 0xd2691ea74db836e5
+  SREG x21, 0(x17) # fill store target with canary
+  addi x17, x17, 1503 # adjust base address for offset
 I_sd_cg_cp_hazard_rs2_raw_complex_d0:
-  clmul x17, x13, x28 # perform operation
-  sd x17, -1485(x12) # perform store
-  addi x12, x12, -1485 # restore base address
-  LREG x8, 0(x12) # load store target for checking
-  # Check if x8 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x8, I_sd_cg_cp_hazard_rs2_raw_complex_d0, I_sd_cg_cp_hazard_rs2_raw_complex_d0_str)
-  # Check if x17 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x17, I_sd_cg_cp_hazard_rs2_raw_complex_d0, I_sd_cg_cp_hazard_rs2_raw_complex_d0_str)
+  clmul x18, x30, x25 # perform operation
+  sd x18, -1503(x17) # perform store
+  addi x17, x17, -1503 # restore base address
+  LREG x21, 0(x17) # load store target for checking
+  # Check if x21 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x21, I_sd_cg_cp_hazard_rs2_raw_complex_d0, I_sd_cg_cp_hazard_rs2_raw_complex_d0_str)
+  # Check if x18 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x18, I_sd_cg_cp_hazard_rs2_raw_complex_d0, I_sd_cg_cp_hazard_rs2_raw_complex_d0_str)
   .option pop
 #else
   addi x19, x19, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
 
-# Testcase cp_hazard_rs2 RAW: partner first; partner clmul rd, IUT sd rs2, delay 3
+# Testcase cp_hazard_rs2 RAW: partner first; partner clmul rd, IUT sd rs2, delay 1
 #if defined(ZBC_SUPPORTED)
   .option push
   .option arch, +zbc
-  RVTEST_TESTDATA_LOAD_INT(x19, x20) # load rs1: x20 = 0x7d35fc27ea2df223
-  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2: x27 = 0x7f4db3b8e63f6470
-  RVTEST_TESTDATA_LOAD_INT(x19, x16) # load rs2: x16 = 0x37247f5b849797aa
-  LA(x29, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x14) # load store canary: x14 = 0xd2691ea74db836e5
-  SREG x14, 0(x29) # fill store target with canary
-  addi x29, x29, -1328 # adjust base address for offset
-I_sd_cg_cp_hazard_rs2_raw_complex_d3:
-  clmul x16, x20, x27 # perform operation
-  nop # delay
-  nop # delay
-  nop # delay
-  sd x16, 1328(x29) # perform store
-  addi x29, x29, 1328 # restore base address
-  LREG x14, 0(x29) # load store target for checking
-  # Check if x14 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x14, I_sd_cg_cp_hazard_rs2_raw_complex_d3, I_sd_cg_cp_hazard_rs2_raw_complex_d3_str)
-  # Check if x16 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x16, I_sd_cg_cp_hazard_rs2_raw_complex_d3, I_sd_cg_cp_hazard_rs2_raw_complex_d3_str)
+  RVTEST_TESTDATA_LOAD_INT(x19, x18) # load rs1: x18 = 0x37247f5b849797aa
+  RVTEST_TESTDATA_LOAD_INT(x19, x16) # load rs2: x16 = 0x4157225158803781
+  RVTEST_TESTDATA_LOAD_INT(x19, x6) # load rs2: x6 = 0x19d4f384b261c70b
+  LA(x27, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x15) # load store canary: x15 = 0xd2691ea74db836e5
+  SREG x15, 0(x27) # fill store target with canary
+  addi x27, x27, -499 # adjust base address for offset
+I_sd_cg_cp_hazard_rs2_raw_complex_d1:
+  clmul x6, x18, x16 # perform operation
+  addi x10, x0, 1 # delay: independent of both instructions
+  sd x6, 499(x27) # perform store
+  addi x27, x27, 499 # restore base address
+  LREG x15, 0(x27) # load store target for checking
+  # Check if x15 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x15, I_sd_cg_cp_hazard_rs2_raw_complex_d1, I_sd_cg_cp_hazard_rs2_raw_complex_d1_str)
+  # Check if x6 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x6, I_sd_cg_cp_hazard_rs2_raw_complex_d1, I_sd_cg_cp_hazard_rs2_raw_complex_d1_str)
   .option pop
 #else
   addi x19, x19, 4*SIG_STRIDE # skip test data
 #endif // defined(ZBC_SUPPORTED)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner lw rd, IUT sd rs2, delay 0
-  addi x9, x19, -1595 # copy data_ptr to rs1 and adjust for offset
+  addi x10, x19, -1595 # copy data_ptr to rs1 and adjust for offset
   addi x19, x19, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x19, x20) # load rs2: x20 = 0x9756330dc0f0db27
-  LA(x15, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x31) # load store canary: x31 = 0xd2691ea74db836e5
-  SREG x31, 0(x15) # fill store target with canary
-  addi x15, x15, -589 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x19, x13) # load rs2: x13 = 0x40f0db27c9874b9b
+  LA(x8, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x20) # load store canary: x20 = 0xd2691ea74db836e5
+  SREG x20, 0(x8) # fill store target with canary
+  addi x8, x8, -589 # adjust base address for offset
 I_sd_cg_cp_hazard_rs2_raw_memory_d0:
-  lw x20, 1595(x9) # perform load (0x1d9163d31b619999)
-  sd x20, 589(x15) # perform store
-  addi x15, x15, 589 # restore base address
-  LREG x31, 0(x15) # load store target for checking
-  # Check if x31 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x31, I_sd_cg_cp_hazard_rs2_raw_memory_d0, I_sd_cg_cp_hazard_rs2_raw_memory_d0_str)
+  lw x13, 1595(x10) # perform load (0x1d9163d31b619999)
+  sd x13, 589(x8) # perform store
+  addi x8, x8, 589 # restore base address
+  LREG x20, 0(x8) # load store target for checking
   # Check if x20 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x20, I_sd_cg_cp_hazard_rs2_raw_memory_d0, I_sd_cg_cp_hazard_rs2_raw_memory_d0_str)
+  # Check if x13 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x13, I_sd_cg_cp_hazard_rs2_raw_memory_d0, I_sd_cg_cp_hazard_rs2_raw_memory_d0_str)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner lw rd, IUT sd rs2, delay 2
   addi x10, x19, 865 # copy data_ptr to rs1 and adjust for offset
@@ -1675,8 +1735,8 @@ I_sd_cg_cp_hazard_rs2_raw_memory_d0:
   addi x18, x18, -1699 # adjust base address for offset
 I_sd_cg_cp_hazard_rs2_raw_memory_d2:
   lw x28, -865(x10) # perform load (0xdf80032fb44ce9aa)
-  nop # delay
-  nop # delay
+  addi x22, x0, 1 # delay: independent of both instructions
+  addi x22, x0, 2 # delay: independent of both instructions
   sd x28, 1699(x18) # perform store
   addi x18, x18, 1699 # restore base address
   LREG x21, 0(x18) # load store target for checking
@@ -1706,48 +1766,49 @@ I_sd_cg_cp_hazard_rs2_raw_control_d0:
   # Check if x12 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x12, I_sd_cg_cp_hazard_rs2_raw_control_d0, I_sd_cg_cp_hazard_rs2_raw_control_d0_str)
 
-# Testcase cp_hazard_rs2 RAW: partner first; partner jal rd, IUT sd rs2, delay 2
+# Testcase cp_hazard_rs2 RAW: partner first; partner jal rd, IUT sd rs2, delay 3
   LI(x20, 1) # initialize indicator to 1 (jump taken)
   RVTEST_TESTDATA_LOAD_INT(x19, x15) # load rs2: x15 = 0xf2e7ce4730d07014
   LA(x7, scratch) # point base at scratch
   RVTEST_TESTDATA_LOAD_INT(x19, x22) # load store canary: x22 = 0xd2691ea74db836e5
   SREG x22, 0(x7) # fill store target with canary
   addi x7, x7, -1390 # adjust base address for offset
-I_sd_cg_cp_hazard_rs2_raw_control_d2:
+I_sd_cg_cp_hazard_rs2_raw_control_d3:
   jal x15, 9f # perform jump
   LI(x20, -1) # should not execute (jump not taken)
 9:
-  nop # delay
-  nop # delay
+  addi x13, x0, 1 # delay: independent of both instructions
+  addi x13, x0, 2 # delay: independent of both instructions
+  addi x13, x0, 3 # delay: independent of both instructions
   sd x15, 1390(x7) # perform store
   addi x7, x7, 1390 # restore base address
   LREG x22, 0(x7) # load store target for checking
   # Check if x22 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x22, I_sd_cg_cp_hazard_rs2_raw_control_d2, I_sd_cg_cp_hazard_rs2_raw_control_d2_str)
+  RVTEST_SIGUPD(x3, x5, x4, x22, I_sd_cg_cp_hazard_rs2_raw_control_d3, I_sd_cg_cp_hazard_rs2_raw_control_d3_str)
   # Check if x15 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x15, I_sd_cg_cp_hazard_rs2_raw_control_d2, I_sd_cg_cp_hazard_rs2_raw_control_d2_str)
+  RVTEST_SIGUPD(x3, x5, x4, x15, I_sd_cg_cp_hazard_rs2_raw_control_d3, I_sd_cg_cp_hazard_rs2_raw_control_d3_str)
   # Check if x20 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x20, I_sd_cg_cp_hazard_rs2_raw_control_d2, I_sd_cg_cp_hazard_rs2_raw_control_d2_str)
+  RVTEST_SIGUPD(x3, x5, x4, x20, I_sd_cg_cp_hazard_rs2_raw_control_d3, I_sd_cg_cp_hazard_rs2_raw_control_d3_str)
 
 # Testcase cp_hazard_rs2 RAW: partner first; partner fcsr rd, IUT sd rs2, delay 0
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  fsflagsi 31 # nonzero flags for the producer to read
-  RVTEST_TESTDATA_LOAD_INT(x19, x11) # load rs2: x11 = 0xe301c6dfdec8d21f
-  LA(x15, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x18) # load store canary: x18 = 0xd2691ea74db836e5
-  SREG x18, 0(x15) # fill store target with canary
-  addi x15, x15, -558 # adjust base address for offset
+  fsflagsi 17 # nonzero flags for the producer to read
+  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2: x27 = 0x73f812dcad0f233d
+  LA(x10, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x23) # load store canary: x23 = 0xd2691ea74db836e5
+  SREG x23, 0(x10) # fill store target with canary
+  addi x10, x10, 724 # adjust base address for offset
 I_sd_cg_cp_hazard_rs2_raw_csr_d0:
-  csrr x11, fcsr # read fcsr
-  sd x11, 558(x15) # perform store
-  addi x15, x15, 558 # restore base address
-  LREG x18, 0(x15) # load store target for checking
-  # Check if x18 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x18, I_sd_cg_cp_hazard_rs2_raw_csr_d0, I_sd_cg_cp_hazard_rs2_raw_csr_d0_str)
-  # Check if x11 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x11, I_sd_cg_cp_hazard_rs2_raw_csr_d0, I_sd_cg_cp_hazard_rs2_raw_csr_d0_str)
+  csrr x27, fcsr # read fcsr
+  sd x27, -724(x10) # perform store
+  addi x10, x10, -724 # restore base address
+  LREG x23, 0(x10) # load store target for checking
+  # Check if x23 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x23, I_sd_cg_cp_hazard_rs2_raw_csr_d0, I_sd_cg_cp_hazard_rs2_raw_csr_d0_str)
+  # Check if x27 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x27, I_sd_cg_cp_hazard_rs2_raw_csr_d0, I_sd_cg_cp_hazard_rs2_raw_csr_d0_str)
   .option pop
 #else
   addi x19, x19, 2*SIG_STRIDE # skip test data
@@ -1758,21 +1819,21 @@ I_sd_cg_cp_hazard_rs2_raw_csr_d0:
   .option push
   .option arch, +f
   fsflagsi 16 # nonzero flags for the producer to read
-  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load rs2: x21 = 0x09285c2812f507de
-  LA(x25, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x14) # load store canary: x14 = 0xd2691ea74db836e5
-  SREG x14, 0(x25) # fill store target with canary
-  addi x25, x25, 2029 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x19, x22) # load rs2: x22 = 0x09285c2812f507de
+  LA(x12, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x15) # load store canary: x15 = 0xd2691ea74db836e5
+  SREG x15, 0(x12) # fill store target with canary
+  addi x12, x12, 2029 # adjust base address for offset
 I_sd_cg_cp_hazard_rs2_raw_csr_d1:
-  csrr x21, fcsr # read fcsr
-  nop # delay
-  sd x21, -2029(x25) # perform store
-  addi x25, x25, -2029 # restore base address
-  LREG x14, 0(x25) # load store target for checking
-  # Check if x14 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x14, I_sd_cg_cp_hazard_rs2_raw_csr_d1, I_sd_cg_cp_hazard_rs2_raw_csr_d1_str)
-  # Check if x21 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x21, I_sd_cg_cp_hazard_rs2_raw_csr_d1, I_sd_cg_cp_hazard_rs2_raw_csr_d1_str)
+  csrr x22, fcsr # read fcsr
+  addi x9, x0, 1 # delay: independent of both instructions
+  sd x22, -2029(x12) # perform store
+  addi x12, x12, -2029 # restore base address
+  LREG x15, 0(x12) # load store target for checking
+  # Check if x15 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x15, I_sd_cg_cp_hazard_rs2_raw_csr_d1, I_sd_cg_cp_hazard_rs2_raw_csr_d1_str)
+  # Check if x22 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x22, I_sd_cg_cp_hazard_rs2_raw_csr_d1, I_sd_cg_cp_hazard_rs2_raw_csr_d1_str)
   .option pop
 #else
   addi x19, x19, 2*SIG_STRIDE # skip test data
@@ -1782,48 +1843,49 @@ I_sd_cg_cp_hazard_rs2_raw_csr_d1:
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x19, x16) # load rs1: x16 = 0x73cbb367738a990a
-  RVTEST_TESTDATA_LOAD_INT(x19, x17) # load rs2: x17 = 0xc4a8c2d286c25bdd
-  RVTEST_TESTDATA_LOAD_INT(x19, x18) # load rs2: x18 = 0xd38bbd5fd7086db2
-  LA(x20, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load store canary: x27 = 0xd2691ea74db836e5
-  SREG x27, 0(x20) # fill store target with canary
-  addi x20, x20, 979 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x19, x22) # load rs1: x22 = 0x57086db2db5f76d9
+  RVTEST_TESTDATA_LOAD_INT(x19, x16) # load rs2: x16 = 0xa16faefcf719464a
+  RVTEST_TESTDATA_LOAD_INT(x19, x30) # load rs2: x30 = 0x1c45e06bedf395d5
+  LA(x6, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x7) # load store canary: x7 = 0xd2691ea74db836e5
+  SREG x7, 0(x6) # fill store target with canary
+  addi x6, x6, 1572 # adjust base address for offset
 I_sd_cg_cp_hazard_rs2_raw_mult_d0:
-  mul x18, x16, x17 # perform operation
-  sd x18, -979(x20) # perform store
-  addi x20, x20, -979 # restore base address
-  LREG x27, 0(x20) # load store target for checking
-  # Check if x27 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x27, I_sd_cg_cp_hazard_rs2_raw_mult_d0, I_sd_cg_cp_hazard_rs2_raw_mult_d0_str)
-  # Check if x18 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x18, I_sd_cg_cp_hazard_rs2_raw_mult_d0, I_sd_cg_cp_hazard_rs2_raw_mult_d0_str)
+  mul x30, x22, x16 # perform operation
+  sd x30, -1572(x6) # perform store
+  addi x6, x6, -1572 # restore base address
+  LREG x7, 0(x6) # load store target for checking
+  # Check if x7 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x7, I_sd_cg_cp_hazard_rs2_raw_mult_d0, I_sd_cg_cp_hazard_rs2_raw_mult_d0_str)
+  # Check if x30 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x30, I_sd_cg_cp_hazard_rs2_raw_mult_d0, I_sd_cg_cp_hazard_rs2_raw_mult_d0_str)
   .option pop
 #else
   addi x19, x19, 4*SIG_STRIDE # skip test data
 #endif // defined(ZMMUL_SUPPORTED)
 
-# Testcase cp_hazard_rs2 RAW: partner first; partner mul rd, IUT sd rs2, delay 1
+# Testcase cp_hazard_rs2 RAW: partner first; partner mul rd, IUT sd rs2, delay 2
 #if defined(ZMMUL_SUPPORTED)
   .option push
   .option arch, +zmmul
-  RVTEST_TESTDATA_LOAD_INT(x19, x6) # load rs1: x6 = 0x2789ebf8a9e40c84
-  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load rs2: x21 = 0xf0c8bfb2b138d8d8
-  RVTEST_TESTDATA_LOAD_INT(x19, x13) # load rs2: x13 = 0xda027846a7689044
-  LA(x12, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x22) # load store canary: x22 = 0xd2691ea74db836e5
-  SREG x22, 0(x12) # fill store target with canary
-  addi x12, x12, 569 # adjust base address for offset
-I_sd_cg_cp_hazard_rs2_raw_mult_d1:
-  mul x13, x6, x21 # perform operation
-  nop # delay
-  sd x13, -569(x12) # perform store
-  addi x12, x12, -569 # restore base address
-  LREG x22, 0(x12) # load store target for checking
-  # Check if x22 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x22, I_sd_cg_cp_hazard_rs2_raw_mult_d1, I_sd_cg_cp_hazard_rs2_raw_mult_d1_str)
+  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load rs1: x21 = 0x944b103ea0ceda00
+  RVTEST_TESTDATA_LOAD_INT(x19, x31) # load rs2: x31 = 0xa698d3a85a027846
+  RVTEST_TESTDATA_LOAD_INT(x19, x12) # load rs2: x12 = 0xd023fb0b4a501467
+  LA(x30, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x13) # load store canary: x13 = 0xd2691ea74db836e5
+  SREG x13, 0(x30) # fill store target with canary
+  addi x30, x30, -160 # adjust base address for offset
+I_sd_cg_cp_hazard_rs2_raw_mult_d2:
+  mul x12, x21, x31 # perform operation
+  addi x11, x0, 1 # delay: independent of both instructions
+  addi x11, x0, 2 # delay: independent of both instructions
+  sd x12, 160(x30) # perform store
+  addi x30, x30, 160 # restore base address
+  LREG x13, 0(x30) # load store target for checking
   # Check if x13 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x13, I_sd_cg_cp_hazard_rs2_raw_mult_d1, I_sd_cg_cp_hazard_rs2_raw_mult_d1_str)
+  RVTEST_SIGUPD(x3, x5, x4, x13, I_sd_cg_cp_hazard_rs2_raw_mult_d2, I_sd_cg_cp_hazard_rs2_raw_mult_d2_str)
+  # Check if x12 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x12, I_sd_cg_cp_hazard_rs2_raw_mult_d2, I_sd_cg_cp_hazard_rs2_raw_mult_d2_str)
   .option pop
 #else
   addi x19, x19, 4*SIG_STRIDE # skip test data
@@ -1833,22 +1895,22 @@ I_sd_cg_cp_hazard_rs2_raw_mult_d1:
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x19, f13) # load fs1: f13 = 0xb2efddb2
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x19, f13) # load fs1: f13 = 0x81acdd62
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x19, x10) # load rs2: x10 = 0x942dba8ec9d7b4ad
-  LA(x20, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x30) # load rs2: x30 = 0xbc30a9f870c8bfb2
+  LA(x7, scratch) # point base at scratch
   RVTEST_TESTDATA_LOAD_INT(x19, x21) # load store canary: x21 = 0xd2691ea74db836e5
-  SREG x21, 0(x20) # fill store target with canary
-  addi x20, x20, -1330 # adjust base address for offset
+  SREG x21, 0(x7) # fill store target with canary
+  addi x7, x7, -1289 # adjust base address for offset
 I_sd_cg_cp_hazard_rs2_raw_float_d0:
-  fcvt.w.s x10, f13 # perform operation
-  sd x10, 1330(x20) # perform store
-  addi x20, x20, 1330 # restore base address
-  LREG x21, 0(x20) # load store target for checking
+  fcvt.w.s x30, f13 # perform operation
+  sd x30, 1289(x7) # perform store
+  addi x7, x7, 1289 # restore base address
+  LREG x21, 0(x7) # load store target for checking
   # Check if x21 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x21, I_sd_cg_cp_hazard_rs2_raw_float_d0, I_sd_cg_cp_hazard_rs2_raw_float_d0_str)
-  # Check if x10 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x10, I_sd_cg_cp_hazard_rs2_raw_float_d0, I_sd_cg_cp_hazard_rs2_raw_float_d0_str)
+  # Check if x30 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x30, I_sd_cg_cp_hazard_rs2_raw_float_d0, I_sd_cg_cp_hazard_rs2_raw_float_d0_str)
   # Check fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x3, x5, x4, I_sd_cg_cp_hazard_rs2_raw_float_d0, I_sd_cg_cp_hazard_rs2_raw_float_d0_str)
   .option pop
@@ -1856,29 +1918,31 @@ I_sd_cg_cp_hazard_rs2_raw_float_d0:
   addi x19, x19, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_rs2 RAW: partner first; partner fcvt.w.s rd, IUT sd rs2, delay 1
+# Testcase cp_hazard_rs2 RAW: partner first; partner fcvt.w.s rd, IUT sd rs2, delay 3
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x19, f3) # load fs1: f3 = 0xf3eb7683
+  RVTEST_TESTDATA_LOAD_FLOAT_SINGLE(x19, f22) # load fs1: f22 = 0x07b256fe
   fsflagsi 0b00000 # clear all fflags
-  RVTEST_TESTDATA_LOAD_INT(x19, x8) # load rs2: x8 = 0x16e1afae56bfb15a
-  LA(x20, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x25) # load store canary: x25 = 0xd2691ea74db836e5
-  SREG x25, 0(x20) # fill store target with canary
-  addi x20, x20, -338 # adjust base address for offset
-I_sd_cg_cp_hazard_rs2_raw_float_d1:
-  fcvt.w.s x8, f3 # perform operation
-  nop # delay
-  sd x8, 338(x20) # perform store
-  addi x20, x20, 338 # restore base address
-  LREG x25, 0(x20) # load store target for checking
-  # Check if x25 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x25, I_sd_cg_cp_hazard_rs2_raw_float_d1, I_sd_cg_cp_hazard_rs2_raw_float_d1_str)
+  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load rs2: x21 = 0x3b9f66825dfa0af0
+  LA(x12, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x8) # load store canary: x8 = 0xd2691ea74db836e5
+  SREG x8, 0(x12) # fill store target with canary
+  addi x12, x12, -727 # adjust base address for offset
+I_sd_cg_cp_hazard_rs2_raw_float_d3:
+  fcvt.w.s x21, f22 # perform operation
+  addi x6, x0, 1 # delay: independent of both instructions
+  addi x6, x0, 2 # delay: independent of both instructions
+  addi x6, x0, 3 # delay: independent of both instructions
+  sd x21, 727(x12) # perform store
+  addi x12, x12, 727 # restore base address
+  LREG x8, 0(x12) # load store target for checking
   # Check if x8 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x8, I_sd_cg_cp_hazard_rs2_raw_float_d1, I_sd_cg_cp_hazard_rs2_raw_float_d1_str)
+  RVTEST_SIGUPD(x3, x5, x4, x8, I_sd_cg_cp_hazard_rs2_raw_float_d3, I_sd_cg_cp_hazard_rs2_raw_float_d3_str)
+  # Check if x21 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x21, I_sd_cg_cp_hazard_rs2_raw_float_d3, I_sd_cg_cp_hazard_rs2_raw_float_d3_str)
   # Check fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD_FFLAGS(x3, x5, x4, I_sd_cg_cp_hazard_rs2_raw_float_d1, I_sd_cg_cp_hazard_rs2_raw_float_d1_str)
+  RVTEST_SIGUPD_FFLAGS(x3, x5, x4, I_sd_cg_cp_hazard_rs2_raw_float_d3, I_sd_cg_cp_hazard_rs2_raw_float_d3_str)
   .option pop
 #else
   addi x19, x19, 3*SIG_STRIDE # skip test data
@@ -1888,50 +1952,48 @@ I_sd_cg_cp_hazard_rs2_raw_float_d1:
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x19, x7) # load rs1: x7 = 0x53aeee0c1c628a09
-  RVTEST_TESTDATA_LOAD_INT(x19, x30) # load rs2: x30 = 0x879126e62eff0c62
-  RVTEST_TESTDATA_LOAD_INT(x19, x28) # load rs2: x28 = 0xa0b8fa6e0395d54e
-  LA(x12, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x9) # load store canary: x9 = 0xd2691ea74db836e5
-  SREG x9, 0(x12) # fill store target with canary
-  addi x12, x12, -604 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x19, x20) # load rs1: x20 = 0x8395d54e8024f2a5
+  RVTEST_TESTDATA_LOAD_INT(x19, x16) # load rs2: x16 = 0x8be9f2e452e3cffe
+  RVTEST_TESTDATA_LOAD_INT(x19, x17) # load rs2: x17 = 0xd7c31061a3f69614
+  LA(x8, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x25) # load store canary: x25 = 0xd2691ea74db836e5
+  SREG x25, 0(x8) # fill store target with canary
+  addi x8, x8, -483 # adjust base address for offset
 I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d0:
-  sd x28, 604(x12) # perform store
-  div x28, x7, x30 # perform operation
-  # Check if x28 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x28, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d0, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d0_str)
-  addi x12, x12, 604 # restore base address
-  LREG x9, 0(x12) # load store target for checking
-  # Check if x9 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x9, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d0, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d0_str)
+  sd x17, 483(x8) # perform store
+  div x17, x20, x16 # perform operation
+  # Check if x17 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x17, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d0, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d0_str)
+  addi x8, x8, 483 # restore base address
+  LREG x25, 0(x8) # load store target for checking
+  # Check if x25 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x25, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d0, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d0_str)
   .option pop
 #else
   addi x19, x19, 4*SIG_STRIDE # skip test data
 #endif // defined(M_SUPPORTED)
 
-# Testcase cp_hazard_rs2 WAR: IUT first; partner div rd, IUT sd rs2, delay 3
+# Testcase cp_hazard_rs2 WAR: IUT first; partner div rd, IUT sd rs2, delay 1
 #if defined(M_SUPPORTED)
   .option push
   .option arch, +m
-  RVTEST_TESTDATA_LOAD_INT(x19, x14) # load rs1: x14 = 0x27e5ca94cd87af11
-  RVTEST_TESTDATA_LOAD_INT(x19, x15) # load rs2: x15 = 0x1f967794a00a6424
+  RVTEST_TESTDATA_LOAD_INT(x19, x22) # load rs1: x22 = 0x7a00c170fc4814e1
   RVTEST_TESTDATA_LOAD_INT(x19, x9) # load rs2: x9 = 0xa05f759322175082
-  LA(x21, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x6) # load store canary: x6 = 0xd2691ea74db836e5
-  SREG x6, 0(x21) # fill store target with canary
-  addi x21, x21, -1563 # adjust base address for offset
-I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d3:
-  sd x9, 1563(x21) # perform store
-  nop # delay
-  nop # delay
-  nop # delay
-  div x9, x14, x15 # perform operation
-  # Check if x9 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x9, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d3, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d3_str)
-  addi x21, x21, 1563 # restore base address
-  LREG x6, 0(x21) # load store target for checking
-  # Check if x6 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x6, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d3, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d3_str)
+  RVTEST_TESTDATA_LOAD_INT(x19, x30) # load rs2: x30 = 0xaeff0c62cf1e29cb
+  LA(x28, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x18) # load store canary: x18 = 0xd2691ea74db836e5
+  SREG x18, 0(x28) # fill store target with canary
+  addi x28, x28, -187 # adjust base address for offset
+I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d1:
+  sd x30, 187(x28) # perform store
+  addi x6, x0, 1 # delay: independent of both instructions
+  div x30, x22, x9 # perform operation
+  # Check if x30 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x30, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d1, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d1_str)
+  addi x28, x28, 187 # restore base address
+  LREG x18, 0(x28) # load store target for checking
+  # Check if x18 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x18, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d1, I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d1_str)
   .option pop
 #else
   addi x19, x19, 4*SIG_STRIDE # skip test data
@@ -1987,9 +2049,9 @@ I_sd_cg_cp_hazard_mem_store_raw_memory_iut_first_d0:
   SREG x17, 0(x14) # store value into memory at address in rs1
 I_sd_cg_cp_hazard_mem_store_raw_memory_iut_first_d3:
   sd x8, 0(x14) # perform store
-  nop # delay
-  nop # delay
-  nop # delay
+  addi x23, x0, 1 # delay: independent of both instructions
+  addi x23, x0, 2 # delay: independent of both instructions
+  addi x23, x0, 3 # delay: independent of both instructions
   amoswap.d x9, x20, (x14) # perform operation
   # Check if x9 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x3, x5, x4, x9, I_sd_cg_cp_hazard_mem_store_raw_memory_iut_first_d3, I_sd_cg_cp_hazard_mem_store_raw_memory_iut_first_d3_str)
@@ -2011,52 +2073,51 @@ I_sd_cg_cp_hazard_mem_store_raw_memory_iut_first_d3:
   .option push
   .option arch, +f
   fsflagsi 0b00000 # clear all fflags
-  addi x13, x19, 0 # copy data_ptr to rs1 and adjust for offset
+  addi x27, x19, 0 # copy data_ptr to rs1 and adjust for offset
   addi x19, x19, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x19, x6) # load rs2: x6 = 0x323b7ea59e2c27db
-  LA(x13, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x17) # load store canary: x17 = 0xd2691ea74db836e5
-  SREG x17, 0(x13) # fill store target with canary
-  addi x13, x13, 0 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x19, x26) # load rs2: x26 = 0xc12334b0b23b7ea5
+  LA(x27, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x18) # load store canary: x18 = 0xd2691ea74db836e5
+  SREG x18, 0(x27) # fill store target with canary
+  addi x27, x27, 0 # adjust base address for offset
 I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d0:
-  sd x6, 0(x13) # perform store
-  flw f3, 0(x13) # perform load (0x12fabfc6)
-  # Check if f3 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f3, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d0, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d0_str)
-  LA(x13, scratch) # restore the shared base address
-  addi x13, x13, 0 # restore base address
-  LREG x17, 0(x13) # load store target for checking
-  # Check if x17 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x17, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d0, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d0_str)
+  sd x26, 0(x27) # perform store
+  flw f22, 0(x27) # perform load (0xbb9a8741)
+  # Check if f22 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f22, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d0, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d0_str)
+  LA(x27, scratch) # restore the shared base address
+  addi x27, x27, 0 # restore base address
+  LREG x18, 0(x27) # load store target for checking
+  # Check if x18 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x18, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d0, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d0_str)
   .option pop
 #else
   addi x19, x19, 3*SIG_STRIDE # skip test data
 #endif // defined(F_SUPPORTED)
 
-# Testcase cp_hazard_mem_store RAW: IUT first; partner flw rs1, IUT sd mem, delay 2
+# Testcase cp_hazard_mem_store RAW: IUT first; partner flw rs1, IUT sd mem, delay 1
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
   fsflagsi 0b00000 # clear all fflags
-  addi x22, x19, -4 # copy data_ptr to rs1 and adjust for offset
+  addi x14, x19, 0 # copy data_ptr to rs1 and adjust for offset
   addi x19, x19, SIG_STRIDE # increment data_ptr
-  RVTEST_TESTDATA_LOAD_INT(x19, x20) # load rs2: x20 = 0x9406be59ad681f36
-  LA(x22, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x24) # load store canary: x24 = 0xd2691ea74db836e5
-  SREG x24, 0(x22) # fill store target with canary
-  addi x22, x22, 0 # adjust base address for offset
-I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d2:
-  sd x20, 0(x22) # perform store
-  nop # delay
-  nop # delay
-  flw f5, 4(x22) # perform load (0x5b1048ea)
-  # Check if f5 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x3, x5, x4, f4, f5, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d2, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d2_str)
-  LA(x22, scratch) # restore the shared base address
-  addi x22, x22, 0 # restore base address
-  LREG x24, 0(x22) # load store target for checking
-  # Check if x24 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x24, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d2, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d2_str)
+  RVTEST_TESTDATA_LOAD_INT(x19, x30) # load rs2: x30 = 0x0ff6437524c262cc
+  LA(x14, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load store canary: x21 = 0xd2691ea74db836e5
+  SREG x21, 0(x14) # fill store target with canary
+  addi x14, x14, 0 # adjust base address for offset
+I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d1:
+  sd x30, 0(x14) # perform store
+  addi x7, x0, 1 # delay: independent of both instructions
+  flw f22, 0(x14) # perform load (0xda1921e4)
+  # Check if f22 contains the expected result. Also checks fflags. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x3, x5, x4, f4, f22, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d1, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d1_str)
+  LA(x14, scratch) # restore the shared base address
+  addi x14, x14, 0 # restore base address
+  LREG x21, 0(x14) # load store target for checking
+  # Check if x21 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x21, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d1, I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d1_str)
   .option pop
 #else
   addi x19, x19, 3*SIG_STRIDE # skip test data
@@ -2093,7 +2154,7 @@ I_sd_cg_cp_hazard_mem_store_war_memory_d0:
   addi x19, x19, 4*SIG_STRIDE # skip test data
 #endif // defined(ZAAMO_SUPPORTED)
 
-# Testcase cp_hazard_mem_store WAR: partner first; partner amoswap.d rs1, IUT sd mem, delay 3
+# Testcase cp_hazard_mem_store WAR: partner first; partner amoswap.d rs1, IUT sd mem, delay 1
 #if defined(ZAAMO_SUPPORTED)
   .option push
   .option arch, +zaamo
@@ -2106,22 +2167,20 @@ I_sd_cg_cp_hazard_mem_store_war_memory_d0:
   RVTEST_TESTDATA_LOAD_INT(x19, x18) # load rs2: x18 = 0x638a0a1012eb7e77
   LA(x14, scratch) # load base address into rs1
   SREG x25, 0(x14) # store value into memory at address in rs1
-I_sd_cg_cp_hazard_mem_store_war_memory_d3:
+I_sd_cg_cp_hazard_mem_store_war_memory_d1:
   amoswap.d x31, x18, (x14) # perform operation
-  nop # delay
-  nop # delay
-  nop # delay
+  addi x30, x0, 1 # delay: independent of both instructions
   sd x29, 0(x14) # perform store
   addi x14, x14, 0 # restore base address
   LREG x27, 0(x14) # load store target for checking
   # Check if x27 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x27, I_sd_cg_cp_hazard_mem_store_war_memory_d3, I_sd_cg_cp_hazard_mem_store_war_memory_d3_str)
+  RVTEST_SIGUPD(x3, x5, x4, x27, I_sd_cg_cp_hazard_mem_store_war_memory_d1, I_sd_cg_cp_hazard_mem_store_war_memory_d1_str)
   LA(x14, scratch) # restore the shared base address
   # Check if x31 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x31, I_sd_cg_cp_hazard_mem_store_war_memory_d3, I_sd_cg_cp_hazard_mem_store_war_memory_d3_str)
+  RVTEST_SIGUPD(x3, x5, x4, x31, I_sd_cg_cp_hazard_mem_store_war_memory_d1, I_sd_cg_cp_hazard_mem_store_war_memory_d1_str)
   LREG x14, 0(x14) # Load the updated value from memory
   # Check if x14 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x14, I_sd_cg_cp_hazard_mem_store_war_memory_d3, I_sd_cg_cp_hazard_mem_store_war_memory_d3_str)
+  RVTEST_SIGUPD(x3, x5, x4, x14, I_sd_cg_cp_hazard_mem_store_war_memory_d1, I_sd_cg_cp_hazard_mem_store_war_memory_d1_str)
   .option pop
 #else
   addi x19, x19, 4*SIG_STRIDE # skip test data
@@ -2131,110 +2190,109 @@ I_sd_cg_cp_hazard_mem_store_war_memory_d3:
 #if defined(ZICBOZ_SUPPORTED)
   .option push
   .option arch, +zicboz
-  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load rs2: x21 = 0xe7315297880c621e
-  LA(x12, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x30) # load store canary: x30 = 0xd2691ea74db836e5
-  SREG x30, 0(x12) # fill store target with canary
-  addi x12, x12, 0 # adjust base address for offset
-  LA(x12, scratch) # load address of scratch into rs1
-  addi x12, x12, 16 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
-  sb x12, 0(x12) # dirty a byte inside the block so zeroing it is observable
+  RVTEST_TESTDATA_LOAD_INT(x19, x22) # load rs2: x22 = 0x4db4121aa8172ece
+  LA(x16, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x20) # load store canary: x20 = 0xd2691ea74db836e5
+  SREG x20, 0(x16) # fill store target with canary
+  addi x16, x16, 0 # adjust base address for offset
+  LA(x16, scratch) # load address of scratch into rs1
+  addi x16, x16, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x16, 0(x16) # dirty a byte inside the block so zeroing it is observable
 I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d0:
-  sd x21, 0(x12) # perform store
-  cbo.zero (x12) # perform operation
-  lbu x12, 0(x12) # read back a byte inside the zeroed block; must be 0
-  # Check if x12 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x12, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d0, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d0_str)
-  LA(x12, scratch) # restore the shared base address
-  addi x12, x12, 0 # restore base address
-  LREG x30, 0(x12) # load store target for checking
-  # Check if x30 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x30, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d0, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d0_str)
+  sd x22, 0(x16) # perform store
+  cbo.zero (x16) # perform operation
+  lbu x16, 0(x16) # read back a byte inside the zeroed block; must be 0
+  # Check if x16 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x16, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d0, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d0_str)
+  LA(x16, scratch) # restore the shared base address
+  addi x16, x16, 0 # restore base address
+  LREG x20, 0(x16) # load store target for checking
+  # Check if x20 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x20, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d0, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d0_str)
   .option pop
 #else
   addi x19, x19, 2*SIG_STRIDE # skip test data
 #endif // defined(ZICBOZ_SUPPORTED)
 
-# Testcase cp_hazard_mem_store WAW: IUT first; partner cbo.zero rs1, IUT sd mem, delay 3
+# Testcase cp_hazard_mem_store WAW: IUT first; partner cbo.zero rs1, IUT sd mem, delay 1
 #if defined(ZICBOZ_SUPPORTED)
   .option push
   .option arch, +zicboz
-  RVTEST_TESTDATA_LOAD_INT(x19, x31) # load rs2: x31 = 0x6a910376ec197c94
-  LA(x7, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x22) # load store canary: x22 = 0xd2691ea74db836e5
-  SREG x22, 0(x7) # fill store target with canary
-  addi x7, x7, 0 # adjust base address for offset
-  LA(x7, scratch) # load address of scratch into rs1
-  addi x7, x7, 48 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
-  sb x7, 0(x7) # dirty a byte inside the block so zeroing it is observable
-I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d3:
-  sd x31, 0(x7) # perform store
-  nop # delay
-  nop # delay
-  nop # delay
-  cbo.zero (x7) # perform operation
-  lbu x7, 0(x7) # read back a byte inside the zeroed block; must be 0
-  # Check if x7 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x7, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d3, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d3_str)
-  LA(x7, scratch) # restore the shared base address
-  addi x7, x7, 0 # restore base address
-  LREG x22, 0(x7) # load store target for checking
-  # Check if x22 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x22, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d3, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d3_str)
+  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load rs2: x21 = 0xde253679953941a0
+  LA(x30, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x28) # load store canary: x28 = 0xd2691ea74db836e5
+  SREG x28, 0(x30) # fill store target with canary
+  addi x30, x30, 0 # adjust base address for offset
+  LA(x30, scratch) # load address of scratch into rs1
+  addi x30, x30, 32 # offset within the scratch region, potentially hitting different lines and checking alignment doesn't matter
+  sb x30, 0(x30) # dirty a byte inside the block so zeroing it is observable
+I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d1:
+  sd x21, 0(x30) # perform store
+  addi x29, x0, 1 # delay: independent of both instructions
+  cbo.zero (x30) # perform operation
+  lbu x30, 0(x30) # read back a byte inside the zeroed block; must be 0
+  # Check if x30 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x30, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d1, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d1_str)
+  LA(x30, scratch) # restore the shared base address
+  addi x30, x30, 0 # restore base address
+  LREG x28, 0(x30) # load store target for checking
+  # Check if x28 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x28, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d1, I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d1_str)
   .option pop
 #else
   addi x19, x19, 2*SIG_STRIDE # skip test data
 #endif // defined(ZICBOZ_SUPPORTED)
 
 # Testcase cp_hazard_mem_store WAW: partner first; partner sd rs1, IUT sd mem, delay 0
-  RVTEST_TESTDATA_LOAD_INT(x19, x20) # load rs2: x20 = 0x4ce15621c6f0d653
-  LA(x9, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x8) # load store canary: x8 = 0xd2691ea74db836e5
-  SREG x8, 0(x9) # fill store target with canary
-  addi x9, x9, 0 # adjust base address for offset
-  RVTEST_TESTDATA_LOAD_INT(x19, x6) # load rs2: x6 = 0xbbbfb3aa7a689436
-  LA(x9, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x28) # load store canary: x28 = 0xd2691ea74db836e5
-  SREG x28, 0(x9) # fill store target with canary
-  addi x9, x9, 0 # adjust base address for offset
-I_sd_cg_cp_hazard_mem_store_waw_memory_d0:
-  sd x6, 0(x9) # perform store
-  sd x20, 0(x9) # perform store
-  addi x9, x9, 0 # restore base address
-  LREG x8, 0(x9) # load store target for checking
-  # Check if x8 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x8, I_sd_cg_cp_hazard_mem_store_waw_memory_d0, I_sd_cg_cp_hazard_mem_store_waw_memory_d0_str)
-  LA(x9, scratch) # restore the shared base address
-  addi x9, x9, 0 # restore base address
-  LREG x28, 0(x9) # load store target for checking
-  # Check if x28 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x28, I_sd_cg_cp_hazard_mem_store_waw_memory_d0, I_sd_cg_cp_hazard_mem_store_waw_memory_d0_str)
-
-# Testcase cp_hazard_mem_store WAW: partner first; partner sd rs1, IUT sd mem, delay 2
-  RVTEST_TESTDATA_LOAD_INT(x19, x6) # load rs2: x6 = 0xa04100e61f420191
-  LA(x8, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2: x27 = 0x91a19484e45e8893
+  LA(x15, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x30) # load store canary: x30 = 0xd2691ea74db836e5
+  SREG x30, 0(x15) # fill store target with canary
+  addi x15, x15, 0 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x19, x13) # load rs2: x13 = 0x4c24ba3efdc6a2bd
+  LA(x15, scratch) # point base at scratch
   RVTEST_TESTDATA_LOAD_INT(x19, x12) # load store canary: x12 = 0xd2691ea74db836e5
-  SREG x12, 0(x8) # fill store target with canary
-  addi x8, x8, 0 # adjust base address for offset
-  RVTEST_TESTDATA_LOAD_INT(x19, x17) # load rs2: x17 = 0x95043f0bbc845f77
-  LA(x8, scratch) # point base at scratch
-  RVTEST_TESTDATA_LOAD_INT(x19, x11) # load store canary: x11 = 0xd2691ea74db836e5
-  SREG x11, 0(x8) # fill store target with canary
-  addi x8, x8, 0 # adjust base address for offset
-I_sd_cg_cp_hazard_mem_store_waw_memory_d2:
-  sd x17, 0(x8) # perform store
-  nop # delay
-  nop # delay
-  sd x6, 0(x8) # perform store
-  addi x8, x8, 0 # restore base address
-  LREG x12, 0(x8) # load store target for checking
+  SREG x12, 0(x15) # fill store target with canary
+  addi x15, x15, 0 # adjust base address for offset
+I_sd_cg_cp_hazard_mem_store_waw_memory_d0:
+  sd x13, 0(x15) # perform store
+  sd x27, 0(x15) # perform store
+  addi x15, x15, 0 # restore base address
+  LREG x30, 0(x15) # load store target for checking
+  # Check if x30 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x30, I_sd_cg_cp_hazard_mem_store_waw_memory_d0, I_sd_cg_cp_hazard_mem_store_waw_memory_d0_str)
+  LA(x15, scratch) # restore the shared base address
+  addi x15, x15, 0 # restore base address
+  LREG x12, 0(x15) # load store target for checking
   # Check if x12 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x12, I_sd_cg_cp_hazard_mem_store_waw_memory_d2, I_sd_cg_cp_hazard_mem_store_waw_memory_d2_str)
-  LA(x8, scratch) # restore the shared base address
-  addi x8, x8, 0 # restore base address
-  LREG x11, 0(x8) # load store target for checking
-  # Check if x11 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x3, x5, x4, x11, I_sd_cg_cp_hazard_mem_store_waw_memory_d2, I_sd_cg_cp_hazard_mem_store_waw_memory_d2_str)
+  RVTEST_SIGUPD(x3, x5, x4, x12, I_sd_cg_cp_hazard_mem_store_waw_memory_d0, I_sd_cg_cp_hazard_mem_store_waw_memory_d0_str)
+
+# Testcase cp_hazard_mem_store WAW: partner first; partner sd rs1, IUT sd mem, delay 3
+  RVTEST_TESTDATA_LOAD_INT(x19, x11) # load rs2: x11 = 0x6758a019fd26d239
+  LA(x6, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x22) # load store canary: x22 = 0xd2691ea74db836e5
+  SREG x22, 0(x6) # fill store target with canary
+  addi x6, x6, 0 # adjust base address for offset
+  RVTEST_TESTDATA_LOAD_INT(x19, x9) # load rs2: x9 = 0x4f719f46df90b350
+  LA(x6, scratch) # point base at scratch
+  RVTEST_TESTDATA_LOAD_INT(x19, x26) # load store canary: x26 = 0xd2691ea74db836e5
+  SREG x26, 0(x6) # fill store target with canary
+  addi x6, x6, 0 # adjust base address for offset
+I_sd_cg_cp_hazard_mem_store_waw_memory_d3:
+  sd x9, 0(x6) # perform store
+  addi x16, x0, 1 # delay: independent of both instructions
+  addi x16, x0, 2 # delay: independent of both instructions
+  addi x16, x0, 3 # delay: independent of both instructions
+  sd x11, 0(x6) # perform store
+  addi x6, x6, 0 # restore base address
+  LREG x22, 0(x6) # load store target for checking
+  # Check if x22 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x22, I_sd_cg_cp_hazard_mem_store_waw_memory_d3, I_sd_cg_cp_hazard_mem_store_waw_memory_d3_str)
+  LA(x6, scratch) # restore the shared base address
+  addi x6, x6, 0 # restore base address
+  LREG x26, 0(x6) # load store target for checking
+  # Check if x26 contains the expected result. x3 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x3, x5, x4, x26, I_sd_cg_cp_hazard_mem_store_waw_memory_d3, I_sd_cg_cp_hazard_mem_store_waw_memory_d3_str)
 
   mv x2, x3 # restore signature pointer to default register for teardown
 
@@ -2461,34 +2519,40 @@ RVTEST_DATA_BEGIN
 .dword 0x0000000000000000
 .dword 0xb4485534b531296f
 .dword 0xd2691ea74db836e5
-.dword 0xb9d245141a929566
-.dword 0x0000000000000001
 .dword 0xc9317cd1f3f756bd
-.dword 0xd2691ea74db836e5
-.dword 0x05df2610140d8501
 .dword 0x0000000000000001
-.dword 0x7a57e7b56b0f82cf
+.dword 0x2eba66304468bf74
 .dword 0xd2691ea74db836e5
-.dword 0xc1def1c5e2b9214d
+.dword 0x7a57e7b56b0f82cf
+.dword 0x0000000000000001
+.dword 0x11347dffcebfe5da
+.dword 0xd2691ea74db836e5
 .dword 0xd0b6913646d44783
+.dword 0x685e61a53a32181d
 .dword 0xd2691ea74db836e5
 .dword 0x84509834b8a1bdf1
 .dword 0x2eea7f2feb5ca378
+.dword 0xd2691ea74db836e5
+.dword 0xffffffff856bc931
+.dword 0x2134755051066b60
+.dword 0xd2691ea74db836e5
+.dword 0xffffffffa4a0055a
+.dword 0x3e1b0760c8755bbc
 .dword 0xd2691ea74db836e5
 .dword 0xa5cdd8e7b9711b15
 .dword 0xd2691ea74db836e5
 .dword 0x0c6e8fe056247b9f
 .dword 0xd2691ea74db836e5
-.dword 0xf8d9b0b34197f46d
-.dword 0x6bf49d608d2e4e85
-.dword 0xbb8b447df6b9e9cb
+.dword 0xae30bcc3119d9a1f
+.dword 0x69d05af779cefbaa
+.dword 0x76b9e9cb5685465d
 .dword 0xd2691ea74db836e5
-.dword 0x7d35fc27ea2df223
-.dword 0x7f4db3b8e63f6470
 .dword 0x37247f5b849797aa
+.dword 0x4157225158803781
+.dword 0x19d4f384b261c70b
 .dword 0xd2691ea74db836e5
 .dword 0x1d9163d31b619999
-.dword 0x9756330dc0f0db27
+.dword 0x40f0db27c9874b9b
 .dword 0xd2691ea74db836e5
 .dword 0xdf80032fb44ce9aa
 .dword 0xe6b6a3d101a86c6b
@@ -2497,31 +2561,31 @@ RVTEST_DATA_BEGIN
 .dword 0xd2691ea74db836e5
 .dword 0xf2e7ce4730d07014
 .dword 0xd2691ea74db836e5
-.dword 0xe301c6dfdec8d21f
+.dword 0x73f812dcad0f233d
 .dword 0xd2691ea74db836e5
 .dword 0x09285c2812f507de
 .dword 0xd2691ea74db836e5
-.dword 0x73cbb367738a990a
-.dword 0xc4a8c2d286c25bdd
-.dword 0xd38bbd5fd7086db2
+.dword 0x57086db2db5f76d9
+.dword 0xa16faefcf719464a
+.dword 0x1c45e06bedf395d5
 .dword 0xd2691ea74db836e5
-.dword 0x2789ebf8a9e40c84
-.dword 0xf0c8bfb2b138d8d8
-.dword 0xda027846a7689044
+.dword 0x944b103ea0ceda00
+.dword 0xa698d3a85a027846
+.dword 0xd023fb0b4a501467
 .dword 0xd2691ea74db836e5
-.dword 0xffffffffb2efddb2
-.dword 0x942dba8ec9d7b4ad
+.dword 0xffffffff81acdd62
+.dword 0xbc30a9f870c8bfb2
 .dword 0xd2691ea74db836e5
-.dword 0xfffffffff3eb7683
-.dword 0x16e1afae56bfb15a
+.dword 0x0000000007b256fe
+.dword 0x3b9f66825dfa0af0
 .dword 0xd2691ea74db836e5
-.dword 0x53aeee0c1c628a09
-.dword 0x879126e62eff0c62
-.dword 0xa0b8fa6e0395d54e
+.dword 0x8395d54e8024f2a5
+.dword 0x8be9f2e452e3cffe
+.dword 0xd7c31061a3f69614
 .dword 0xd2691ea74db836e5
-.dword 0x27e5ca94cd87af11
-.dword 0x1f967794a00a6424
+.dword 0x7a00c170fc4814e1
 .dword 0xa05f759322175082
+.dword 0xaeff0c62cf1e29cb
 .dword 0xd2691ea74db836e5
 .dword 0x2e489543c82d703c
 .dword 0xd2691ea74db836e5
@@ -2531,11 +2595,11 @@ RVTEST_DATA_BEGIN
 .dword 0xd2691ea74db836e5
 .dword 0xe3f1a6c14fec7c11
 .dword 0x6272674d56b71f02
-.dword 0x0000000012fabfc6
-.dword 0x323b7ea59e2c27db
+.dword 0xffffffffbb9a8741
+.dword 0xc12334b0b23b7ea5
 .dword 0xd2691ea74db836e5
-.dword 0x000000005b1048ea
-.dword 0x9406be59ad681f36
+.dword 0xffffffffda1921e4
+.dword 0x0ff6437524c262cc
 .dword 0xd2691ea74db836e5
 .dword 0xac6080475acebf01
 .dword 0xd2691ea74db836e5
@@ -2545,17 +2609,17 @@ RVTEST_DATA_BEGIN
 .dword 0xd2691ea74db836e5
 .dword 0x26124c5b91cdc7a8
 .dword 0x638a0a1012eb7e77
-.dword 0xe7315297880c621e
+.dword 0x4db4121aa8172ece
 .dword 0xd2691ea74db836e5
-.dword 0x6a910376ec197c94
+.dword 0xde253679953941a0
 .dword 0xd2691ea74db836e5
-.dword 0x4ce15621c6f0d653
+.dword 0x91a19484e45e8893
 .dword 0xd2691ea74db836e5
-.dword 0xbbbfb3aa7a689436
+.dword 0x4c24ba3efdc6a2bd
 .dword 0xd2691ea74db836e5
-.dword 0xa04100e61f420191
+.dword 0x6758a019fd26d239
 .dword 0xd2691ea74db836e5
-.dword 0x95043f0bbc845f77
+.dword 0x4f719f46df90b350
 .dword 0xd2691ea74db836e5
 
 // Testcase strings
@@ -2663,37 +2727,39 @@ I_sd_cg_cp_imm_edges_m0x1_str: .string "\"test: 101; cg: I_sd_cg; cp: cp_imm_edg
 I_sd_cg_cp_hazard_rs1_raw_alu_d0_str: .string "\"test: 102; cg: I_sd_cg; cp: cp_hazard_rs1; bin: raw_alu_d0\""
 I_sd_cg_cp_hazard_rs1_raw_alu_d1_str: .string "\"test: 103; cg: I_sd_cg; cp: cp_hazard_rs1; bin: raw_alu_d1\""
 I_sd_cg_cp_hazard_rs1_raw_complex_d0_str: .string "\"test: 104; cg: I_sd_cg; cp: cp_hazard_rs1; bin: raw_complex_d0\""
-I_sd_cg_cp_hazard_rs1_raw_complex_d1_str: .string "\"test: 105; cg: I_sd_cg; cp: cp_hazard_rs1; bin: raw_complex_d1\""
+I_sd_cg_cp_hazard_rs1_raw_complex_d3_str: .string "\"test: 105; cg: I_sd_cg; cp: cp_hazard_rs1; bin: raw_complex_d3\""
 I_sd_cg_cp_hazard_rs1_raw_mult_d0_str: .string "\"test: 106; cg: I_sd_cg; cp: cp_hazard_rs1; bin: raw_mult_d0\""
-I_sd_cg_cp_hazard_rs1_raw_mult_d1_str: .string "\"test: 107; cg: I_sd_cg; cp: cp_hazard_rs1; bin: raw_mult_d1\""
+I_sd_cg_cp_hazard_rs1_raw_mult_d2_str: .string "\"test: 107; cg: I_sd_cg; cp: cp_hazard_rs1; bin: raw_mult_d2\""
 I_sd_cg_cp_hazard_rs1_raw_memory_d0_str: .string "\"test: 108; cg: I_sd_cg; cp: cp_hazard_rs1; bin: raw_memory_d0\""
 I_sd_cg_cp_hazard_rs1_raw_memory_d2_str: .string "\"test: 109; cg: I_sd_cg; cp: cp_hazard_rs1; bin: raw_memory_d2\""
-I_sd_cg_cp_hazard_rs2_raw_alu_d0_str: .string "\"test: 110; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_alu_d0\""
-I_sd_cg_cp_hazard_rs2_raw_alu_d1_str: .string "\"test: 111; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_alu_d1\""
-I_sd_cg_cp_hazard_rs2_raw_complex_d0_str: .string "\"test: 112; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_complex_d0\""
-I_sd_cg_cp_hazard_rs2_raw_complex_d3_str: .string "\"test: 113; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_complex_d3\""
-I_sd_cg_cp_hazard_rs2_raw_memory_d0_str: .string "\"test: 114; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_memory_d0\""
-I_sd_cg_cp_hazard_rs2_raw_memory_d2_str: .string "\"test: 115; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_memory_d2\""
-I_sd_cg_cp_hazard_rs2_raw_control_d0_str: .string "\"test: 116; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_control_d0\""
-I_sd_cg_cp_hazard_rs2_raw_control_d2_str: .string "\"test: 117; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_control_d2\""
-I_sd_cg_cp_hazard_rs2_raw_csr_d0_str: .string "\"test: 118; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_csr_d0\""
-I_sd_cg_cp_hazard_rs2_raw_csr_d1_str: .string "\"test: 119; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_csr_d1\""
-I_sd_cg_cp_hazard_rs2_raw_mult_d0_str: .string "\"test: 120; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_mult_d0\""
-I_sd_cg_cp_hazard_rs2_raw_mult_d1_str: .string "\"test: 121; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_mult_d1\""
-I_sd_cg_cp_hazard_rs2_raw_float_d0_str: .string "\"test: 122; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_float_d0\""
-I_sd_cg_cp_hazard_rs2_raw_float_d1_str: .string "\"test: 123; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_float_d1\""
-I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d0_str: .string "\"test: 124; cg: I_sd_cg; cp: cp_hazard_rs2; bin: war_mult_iut_first_d0\""
-I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d3_str: .string "\"test: 125; cg: I_sd_cg; cp: cp_hazard_rs2; bin: war_mult_iut_first_d3\""
-I_sd_cg_cp_hazard_mem_store_raw_memory_iut_first_d0_str: .string "\"test: 126; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: raw_memory_iut_first_d0\""
-I_sd_cg_cp_hazard_mem_store_raw_memory_iut_first_d3_str: .string "\"test: 127; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: raw_memory_iut_first_d3\""
-I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d0_str: .string "\"test: 128; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: raw_float_iut_first_d0\""
-I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d2_str: .string "\"test: 129; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: raw_float_iut_first_d2\""
-I_sd_cg_cp_hazard_mem_store_war_memory_d0_str: .string "\"test: 130; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: war_memory_d0\""
-I_sd_cg_cp_hazard_mem_store_war_memory_d3_str: .string "\"test: 131; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: war_memory_d3\""
-I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d0_str: .string "\"test: 132; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: waw_memory_iut_first_d0\""
-I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d3_str: .string "\"test: 133; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: waw_memory_iut_first_d3\""
-I_sd_cg_cp_hazard_mem_store_waw_memory_d0_str: .string "\"test: 134; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: waw_memory_d0\""
-I_sd_cg_cp_hazard_mem_store_waw_memory_d2_str: .string "\"test: 135; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: waw_memory_d2\""
+I_sd_cg_cp_hazard_rs1_raw_float_d0_str: .string "\"test: 110; cg: I_sd_cg; cp: cp_hazard_rs1; bin: raw_float_d0\""
+I_sd_cg_cp_hazard_rs1_raw_float_d1_str: .string "\"test: 111; cg: I_sd_cg; cp: cp_hazard_rs1; bin: raw_float_d1\""
+I_sd_cg_cp_hazard_rs2_raw_alu_d0_str: .string "\"test: 112; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_alu_d0\""
+I_sd_cg_cp_hazard_rs2_raw_alu_d1_str: .string "\"test: 113; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_alu_d1\""
+I_sd_cg_cp_hazard_rs2_raw_complex_d0_str: .string "\"test: 114; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_complex_d0\""
+I_sd_cg_cp_hazard_rs2_raw_complex_d1_str: .string "\"test: 115; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_complex_d1\""
+I_sd_cg_cp_hazard_rs2_raw_memory_d0_str: .string "\"test: 116; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_memory_d0\""
+I_sd_cg_cp_hazard_rs2_raw_memory_d2_str: .string "\"test: 117; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_memory_d2\""
+I_sd_cg_cp_hazard_rs2_raw_control_d0_str: .string "\"test: 118; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_control_d0\""
+I_sd_cg_cp_hazard_rs2_raw_control_d3_str: .string "\"test: 119; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_control_d3\""
+I_sd_cg_cp_hazard_rs2_raw_csr_d0_str: .string "\"test: 120; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_csr_d0\""
+I_sd_cg_cp_hazard_rs2_raw_csr_d1_str: .string "\"test: 121; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_csr_d1\""
+I_sd_cg_cp_hazard_rs2_raw_mult_d0_str: .string "\"test: 122; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_mult_d0\""
+I_sd_cg_cp_hazard_rs2_raw_mult_d2_str: .string "\"test: 123; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_mult_d2\""
+I_sd_cg_cp_hazard_rs2_raw_float_d0_str: .string "\"test: 124; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_float_d0\""
+I_sd_cg_cp_hazard_rs2_raw_float_d3_str: .string "\"test: 125; cg: I_sd_cg; cp: cp_hazard_rs2; bin: raw_float_d3\""
+I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d0_str: .string "\"test: 126; cg: I_sd_cg; cp: cp_hazard_rs2; bin: war_mult_iut_first_d0\""
+I_sd_cg_cp_hazard_rs2_war_mult_iut_first_d1_str: .string "\"test: 127; cg: I_sd_cg; cp: cp_hazard_rs2; bin: war_mult_iut_first_d1\""
+I_sd_cg_cp_hazard_mem_store_raw_memory_iut_first_d0_str: .string "\"test: 128; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: raw_memory_iut_first_d0\""
+I_sd_cg_cp_hazard_mem_store_raw_memory_iut_first_d3_str: .string "\"test: 129; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: raw_memory_iut_first_d3\""
+I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d0_str: .string "\"test: 130; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: raw_float_iut_first_d0\""
+I_sd_cg_cp_hazard_mem_store_raw_float_iut_first_d1_str: .string "\"test: 131; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: raw_float_iut_first_d1\""
+I_sd_cg_cp_hazard_mem_store_war_memory_d0_str: .string "\"test: 132; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: war_memory_d0\""
+I_sd_cg_cp_hazard_mem_store_war_memory_d1_str: .string "\"test: 133; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: war_memory_d1\""
+I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d0_str: .string "\"test: 134; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: waw_memory_iut_first_d0\""
+I_sd_cg_cp_hazard_mem_store_waw_memory_iut_first_d1_str: .string "\"test: 135; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: waw_memory_iut_first_d1\""
+I_sd_cg_cp_hazard_mem_store_waw_memory_d0_str: .string "\"test: 136; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: waw_memory_d0\""
+I_sd_cg_cp_hazard_mem_store_waw_memory_d3_str: .string "\"test: 137; cg: I_sd_cg; cp: cp_hazard_mem_store; bin: waw_memory_d3\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

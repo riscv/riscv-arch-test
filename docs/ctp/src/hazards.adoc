@@ -4,7 +4,8 @@
 Hazard tests apply to every unprivileged _Instruction Under Test_ (IUT) that has a source or destination operand.
 Each test pairs the IUT with a _partner_: a _Secondary Producer Instruction_ (SPI) that writes an IUT source, or a
 _Secondary Consumer Instruction_ (SCI) that reads the IUT destination.
-The partner is adjacent to the IUT or separated from it by a random 1 to 3 independent instructions (`nop`).
+The partner is adjacent to the IUT or separated from it by a random 1 to 3 independent instructions
+(`addi` to a register that neither instruction uses).
 The partners are representatives of categories of instructions, so values are forwarded between different
 functional units.
 The tests check Read-After-Write (RAW), Write-After-Read (WAR) and Write-After-Write (WAW) hazards.
@@ -65,8 +66,8 @@ The `#else` branch advances the test data pointer past the testcase's data, so l
 |Control|`jal`||||| `jal`, `jalr`, taken `beq`|
 |CSR|`csrr fcsr` (F)||||||`csrw` fflags/fcsr, frm/fcsr, vxrm/vcsr, vxsat/vcsr
 |Mult|`mul` (Zmmul or M), `div` (M)|`mul rd, s, 1`, `div rd, s, 1`|||||
-|Float|`fcvt.w.s`, `fmv.x.w`, `fclass.s`, `feq.s` (F)||`fmadd`, `fdiv`, `fsqrt`, `fli` (Zfa)||`fsw` (F)||`fdiv` by zero (fflags)
-|VectorInt|`vmv.x.s`|||`vadd.vi`|||`vsetivli` (vtype), `vmnot.m v0, v0` (v0)
+|Float|`fcvt.w.s`, `fmv.x.w`, `fclass.s`, `feq.s` (F)|`fmv.x.{w\|d}` (FLEN ≥ XLEN)|`fmadd`, `fdiv`, `fsqrt`, `fli` (Zfa)||`fsw` (F)||`fdiv` by zero (fflags)
+|VectorInt|`vmv.x.s`|`vmv.x.s` (SEW = XLEN)||`vadd.vi`|||`vsetivli` (vtype), `vmnot.m v0, v0` (v0)
 |VectorFloat|||`vfmv.f.s`|`vfadd.vf`|||`vfdiv.vf` by zero (fflags)
 |VectorMemory||||`vle<SEW>.v`|`vse<SEW>.v`||
 |===
@@ -79,7 +80,7 @@ The `#else` branch advances the test data pointer past the testcase's data, so l
 |Category|Integer|FP|Vector|Memory|Implicit (CSR)
 |ALU|`add` (rs1/2), `addi` (rs1)||||
 |Complex|`srl`, `sh1add` (Zba), `binv` (Zbs), `aes32dsmi` (Zknd, RV32), `aes64dsm` (Zknd, RV64) (rs1/2)||||
-|Memory|`sw` (rs2), `amoswap.w` (rs2, Zaamo)|`fs{w\|d\|h\|q}` (fs2)||`l{w\|d}`, `amoswap.{w\|d}` (Zaamo)|
+|Memory|`sw` (rs2), `amoswap.w` (rs2, Zaamo)|`fs{w\|d\|h\|q}` (fs2), `fsd` NaN-box (fs2, D)||`l{w\|d}`, `amoswap.{w\|d}` (Zaamo)|
 |Control|`beq` (rs1/2)||||
 |CSR|`csrw fflags` (rs1, F)||||`csrr` fflags/fcsr, vxsat/vcsr
 |Mult|`mul` (rs1/2), `rem` (rs1)||||
@@ -95,6 +96,7 @@ Partner rules:
   one; bf16 operands use the half-precision partners), so the IUT never receives a NaN-boxing artifact in place of the
   forwarded value.
   The precision's extension gates the partner (Zfh for `fdiv.h`, Zfhmin for `flh`, Zfa as well for `fli`).
+  One exception: a single- or half-precision result also has an `fsd` consumer, which stores its 64-bit NaN-box.
 * Vector partners pair only with vector IUTs.
   The paths between the scalar and vector units are exercised from the vector side: a vector IUT reads a scalar
   producer's register (`mul` -> `vadd.vx`) and a scalar consumer reads a vector IUT's result (`vmv.x.s` -> `add`).
@@ -118,8 +120,9 @@ Random values often give the same result whether or not the hazard is handled. T
   integer, or ±infinity) that puts any fresh value on the side that changes the result.
   Zero tests (`c.beqz`, `c.bnez`, the condition of `czero.*`) get a stale 0, and `beqi`/`bnei` the immediate.
   A `beq` consumer compares the shared register with a copy of its stale value.
-* A branch IUT at the target of a pc hazard is taken.
-* `amocas` rd hazards: memory differs from the compare value, so rd changes.
+* A branch IUT at the target of a pc hazard is taken. The wrong-path instruction after the jump or branch to it
+  writes a value to its rs1 that would make it fall through.
+* `amocas` rd hazards: memory differs from the compare value, so rd (both registers of a pair) changes.
   AMO memory hazards: rs2 of `amoand`, `amoor`, `amomin`, `amomax` and their unsigned forms changes any memory value
   but the extreme itself.
 * `vslideup`, `vslidedown` and `vrgather` (`.vx`, `.vi`) use offset 1, which is below VLMAX.
@@ -142,8 +145,10 @@ A pointer must be legal when the instruction runs, and a RAW hazard must still c
   for a data base (a neighbouring aligned address), the next cache block for `cbo.zero`, the end of the testcase for
   a jump (skipping its checks), and `neg r, r` for a stride, which is never 0.
   The partner then computes `r = s` (the Pointer column of <<t-hazard-producers>>).
-  The Memory partner `l{w|d}` loads the pointer from its data slot, where `s` is stored after the setup.
-  Control, CSR, Float and vector categories cannot produce a pointer and are not used.
+  The Memory partner `l{w|d}` loads the pointer from its data slot, where `s` is stored after the setup;
+  `fmv.x.{w|d}` and `vmv.x.s` read it from their source, which `fmv.{w|d}.x` or `vmv.s.x` set from `s`.
+  `vmv.x.s` produces a base address only at SEW = XLEN, because it sign-extends the element.
+  Control and CSR instructions cannot produce a given address and are not used.
   A DUT that misses the hazard accesses the wrong (but legal) location and fails the signature check.
 * WAR hazards on a pointer are not tested: the store, AMO and `cbo` checks read the memory back through the base
   register.
@@ -171,10 +176,13 @@ For each operand of each IUT (and each SEW of a vector IUT):
 ** WAR: one random consumer, IUT second.
 ** WAW: one random producer, partner first, and another, IUT first.
 * Operands that are both read and written (fflags, vxsat, AMO memory) get both sets.
+* A scalar load or AMO memory operand gets one more RAW case: a store or AMO whose base and data come from a `divu`
+  by 1 just before it, while the IUT's base is ready early, so the IUT's address is known first.
+* A register pair (the `amocas.{d|q}` rd and rs2) gets every case twice, once sharing each register of the pair.
   The WAR and WAW fflags partners are CSR writes, because flags from two FP instructions accrue in either order.
 * The frm WAR partner writes frm, not fcsr: an fcsr write after the IUT would also clear the flags that the IUT's
   check reads.
-* Each case runs at delay 0 and at a random delay of 1 to 3 `nop` instructions.
+* Each case runs at delay 0 and at a random delay of 1 to 3 instructions.
 
 A testcase is laid out as follows:
 
@@ -182,7 +190,7 @@ A testcase is laid out as follows:
   except that for memory hazards it is the store's, or the vector instruction's when a vector IUT pairs with a
   scalar partner.
 . For pointer hazards, the pointer copy and the stale value; for a `beq` consumer, the copy of the stale value; for a
-  vxsat RAW case, `csrwi vxsat, 1`.
+  vxsat RAW case, `csrwi vxsat, 1`; for the slow-store case, the `divu` instructions.
 . The first instruction, the delay, and the second instruction.
   When the first instruction is a taken jump or branch, the second instruction is its target.
   A partner branch that runs first is always taken.
@@ -220,6 +228,7 @@ They do not depend on which partner was chosen, only on whether the previous ins
 |===
 
 The register and CSR bins use the trace's change flags, which is why partners always write a new value.
+The slow-store case and the second register of a pair share their operand's bins.
 
 ==== Exclusions
 

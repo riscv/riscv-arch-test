@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 12
+#define SIGUPD_COUNT 16
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 
@@ -27,21 +27,64 @@
 // Set up test environment and declare main entry point
 RVTEST_BEGIN
 
-# Testcase cp_hazard_frm WAR: IUT first; partner frm , IUT fdiv.h frm, delay 1
+# Testcase cp_hazard_frm RAW: partner first; partner fcsr , IUT fdiv.h frm, delay 2
 #if defined(F_SUPPORTED)
   .option push
   .option arch, +f
-  LI(x29, 3) # new frm value
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f26) # load fs1: f26 = 0xc660
-  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f13) # load fs2: f13 = 0x42cf
+  LI(x31, 96) # new fcsr value
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f6) # load fs1: f6 = 0x873d
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f13) # load fs2: f13 = 0xf100
   fsflagsi 0b00000 # clear all fflags
   fsrmi 2
-Zfh_fdiv_h_cg_cp_hazard_frm_war_csr_iut_first_d1:
-  fdiv.h f29, f26, f13, dyn # perform operation
-  nop # delay
-  csrw frm, x29
-  # Check if f29 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
-  RVTEST_SIGUPD_F(x2, x5, x4, f4, f29, Zfh_fdiv_h_cg_cp_hazard_frm_war_csr_iut_first_d1, Zfh_fdiv_h_cg_cp_hazard_frm_war_csr_iut_first_d1_str)
+Zfh_fdiv_h_cg_cp_hazard_frm_raw_csr_d2:
+  csrw fcsr, x31
+  addi x9, x0, 1 # delay: independent of both instructions
+  addi x9, x0, 2 # delay: independent of both instructions
+  fdiv.h f23, f6, f13, dyn # perform operation
+  # Check if f23 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x2, x5, x4, f4, f23, Zfh_fdiv_h_cg_cp_hazard_frm_raw_csr_d2, Zfh_fdiv_h_cg_cp_hazard_frm_raw_csr_d2_str)
+  fsrmi 0x0
+  .option pop
+#else
+  addi x3, x3, 2*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_frm WAR: IUT first; partner frm , IUT fdiv.h frm, delay 0
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  LI(x20, 2) # new frm value
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f6) # load fs1: f6 = 0xfb8e
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f10) # load fs2: f10 = 0x30e9
+  fsflagsi 0b00000 # clear all fflags
+  fsrmi 3
+Zfh_fdiv_h_cg_cp_hazard_frm_war_csr_iut_first_d0:
+  fdiv.h f25, f6, f10, dyn # perform operation
+  csrw frm, x20
+  # Check if f25 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x2, x5, x4, f4, f25, Zfh_fdiv_h_cg_cp_hazard_frm_war_csr_iut_first_d0, Zfh_fdiv_h_cg_cp_hazard_frm_war_csr_iut_first_d0_str)
+  fsrmi 0x0
+  .option pop
+#else
+  addi x3, x3, 2*SIG_STRIDE # skip test data
+#endif // defined(F_SUPPORTED)
+
+# Testcase cp_hazard_frm WAR: IUT first; partner frm , IUT fdiv.h frm, delay 2
+#if defined(F_SUPPORTED)
+  .option push
+  .option arch, +f
+  LI(x9, 3) # new frm value
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f10) # load fs1: f10 = 0xdad3
+  RVTEST_TESTDATA_LOAD_FLOAT_HALF(x3, f31) # load fs2: f31 = 0xb2dd
+  fsflagsi 0b00000 # clear all fflags
+  fsrmi 2
+Zfh_fdiv_h_cg_cp_hazard_frm_war_csr_iut_first_d2:
+  fdiv.h f26, f10, f31, dyn # perform operation
+  addi x31, x0, 1 # delay: independent of both instructions
+  addi x31, x0, 2 # delay: independent of both instructions
+  csrw frm, x9
+  # Check if f26 contains the expected result. Also checks fflags. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg, f4 is a floating point temp reg.
+  RVTEST_SIGUPD_F(x2, x5, x4, f4, f26, Zfh_fdiv_h_cg_cp_hazard_frm_war_csr_iut_first_d2, Zfh_fdiv_h_cg_cp_hazard_frm_war_csr_iut_first_d2_str)
   fsrmi 0x0
   .option pop
 #else
@@ -55,11 +98,17 @@ RVTEST_CODE_END
 RVTEST_DATA_BEGIN
 
 // Test data
-.word 0x44fbc660
-.word 0x53b142cf
+.word 0x8b2d873d
+.word 0x2a1ef100
+.word 0x4af9fb8e
+.word 0x6cd330e9
+.word 0x2304dad3
+.word 0xd482b2dd
 
 // Testcase strings
-Zfh_fdiv_h_cg_cp_hazard_frm_war_csr_iut_first_d1_str: .string "\"test: 5001; cg: Zfh_fdiv.h_cg; cp: cp_hazard_frm; bin: war_csr_iut_first_d1\""
+Zfh_fdiv_h_cg_cp_hazard_frm_raw_csr_d2_str: .string "\"test: 5001; cg: Zfh_fdiv.h_cg; cp: cp_hazard_frm; bin: raw_csr_d2\""
+Zfh_fdiv_h_cg_cp_hazard_frm_war_csr_iut_first_d0_str: .string "\"test: 5002; cg: Zfh_fdiv.h_cg; cp: cp_hazard_frm; bin: war_csr_iut_first_d0\""
+Zfh_fdiv_h_cg_cp_hazard_frm_war_csr_iut_first_d2_str: .string "\"test: 5003; cg: Zfh_fdiv.h_cg; cp: cp_hazard_frm; bin: war_csr_iut_first_d2\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

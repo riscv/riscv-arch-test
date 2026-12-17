@@ -16,7 +16,7 @@ first check. Only scenarios where the IUT is second at delay 0 have coverage bin
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from random import choice, randint
 from typing import Any
 
@@ -89,13 +89,17 @@ INT_PRODUCERS = [
     _p("vmv.x.s", "VMVXS", "rd", "vint"),
 ]
 
-# Producers of a pointer: each copies its rs1, which holds the pointer, into rd (see _hazard_testcase).
+# Producers of a pointer: each copies a source holding the pointer into rd (see _hazard_testcase): rs1, the data
+# slot of a load, fs1 of fmv.x (FLEN >= XLEN), or element 0 of vs2 for vmv.x.s (which sign-extends a SEW-wide
+# element, so a base address needs SEW = XLEN). No unprivileged CSR or control transfer can produce a given address.
 POINTER_PRODUCERS = [
     _p("addi", "I", "rd", "alu", fixed={"immval": 0}),
     _p("sll", "R", "rd", "complex", fixed={"rs2": 0, "rs2val": 0}),
     _p("mul", "R", "rd", "mult", "Zmmul", fixed={"rs2val": 1}),
     _p("div", "R", "rd", "mult", "M", fixed={"rs2val": 1}),
     _p("l{x}", "L", "rd", "memory", fixed={"immval": 0}),
+    _p("fmv.x.{x}", "F2X", "rd", "float", "{xf}"),
+    _p("vmv.x.s", "VMVXS", "rd", "vint"),
 ]
 
 # Instructions that read an integer register, by category.
@@ -136,6 +140,7 @@ FP_CONSUMERS = [
     _p("fsgnj.{p}", "FR", "fs1", "float", "{fp}"),  # copies fs1: unlike feq or fclass, every bit is visible
     _p("vfadd.vf", "FVVF", "fs1", "vfloat", "{vf}"),
     _p("vfmv.v.f", "FVMVVF", "fs1", "vfloat", "{vf}"),
+    _p("fsd", "FS", "fs2", "nanbox", "D"),  # stores the NaN-box of a single- or half-precision result too
 ]
 
 # Instructions that write and read a vector register group.
@@ -282,11 +287,14 @@ class Case:
     kind: str  # raw, war, waw
     iut_first: bool
     partner: Partner
+    slow: bool = False  # a divide produces the store's address and data just before it (memory RAW)
+    half: int = 0  # the register of a pair that the partner shares
 
     def bin_name(self, delay: int, sew: int | None) -> str:
         """Label suffix; bins exist only for the IUT-second, delay-0 cases."""
         order = "_iut_first" if self.iut_first else ""
-        return f"{self.kind}_{self.partner.category}{order}_d{delay}" + (f"_sew{sew}" if sew else "")
+        variant = ("_slow" if self.slow else "") + ("_hi" if self.half else "")
+        return f"{self.kind}_{self.partner.category}{variant}{order}_d{delay}" + (f"_sew{sew}" if sew else "")
 
 
 @dataclass(frozen=True)
@@ -331,13 +339,15 @@ def _fp_precision(instr_name: str, operand: str, sew: int | None) -> str:
     return {"d": "d", "h": "h", "bf16": "h", "q": "q"}.get(letter, "s")
 
 
-def _resolve(partner: Partner, instr_name: str, operand: str, sew: int | None, test_data: TestData) -> Resolved:
+def _resolve(
+    partner: Partner, instr_name: str, operand: str, sew: int | None, test_data: TestData, *extra: str
+) -> Resolved:
     precision = _fp_precision(instr_name, operand, sew)
     fp_ext, fpmem_ext, letter = FP_PRECISIONS[precision]
     vf_ext = VECTOR_FP[sew][1] if sew in VECTOR_FP else ""
     fill = {"x": "w" if test_data.xlen == 32 else "d", "p": precision, "m": letter, "fp": fp_ext, "fpmem": fpmem_ext}
-    fill |= {"e": sew, "vf": vf_ext}
-    exts = tuple(e.format(**fill) for e in partner.ext.split(",")) if partner.ext else ()
+    fill |= {"e": sew, "vf": vf_ext, "xf": "F" if test_data.xlen == 32 else "D"}
+    exts = (*(e.format(**fill) for e in partner.ext.split(",")), *extra) if partner.ext else extra
     gate = partner.gate or (" && ".join(f"defined({e.upper()}_SUPPORTED)" for e in exts) if exts else None)
     return Resolved(partner.name.format(**fill), exts, gate)
 
@@ -377,7 +387,11 @@ def _cases(operand: str, instr_type: str, sew: int | None, test_data: TestData) 
     producers = _available(POINTER_PRODUCERS if pointer else op.producers, sew, test_data)
     if instr_type == "CBO":  # two cbo.zero writes are indistinguishable
         producers = [p for p in producers if p.instr_type != "CBO"]
+    if pointer and operand == "rs1" and sew != test_data.xlen:  # vmv.x.s can't produce an address
+        producers = [p for p in producers if p.instr_type != "VMVXS"]
     consumers = _available(op.consumers, sew, test_data)
+    if _fp_precision(test_data.instr_name, operand, sew) not in ("s", "h"):  # no NaN-box to see
+        consumers = [p for p in consumers if p.category != "nanbox"]
     ordered = producers  # producers for the WAR and WAW cases
     if operand == "fflags":  # flags accumulate, so only a CSR write's order relative to the IUT is visible
         ordered = [p for p in producers if p.instr_type == "CSR_SET"]
@@ -388,6 +402,8 @@ def _cases(operand: str, instr_type: str, sew: int | None, test_data: TestData) 
         cases += [Case("raw", False, p) for p in _one_per_category(producers)]
         if operand not in ("pc", "vtype") and not pointer:
             cases.append(Case("war", True, choice(ordered)))
+        if operand == "mem" and sew is None:  # a store whose address and data arrive after the load's address
+            cases.append(Case("raw", False, choice([p for p in producers if p.instr_type in ("S", "A")]), slow=True))
     if writes:
         if consumers:
             cases += [Case("raw", True, p) for p in _one_per_category(consumers)]
@@ -474,8 +490,9 @@ def _set_first_fp(test_data: TestData, label: str, instr_name: str, kind: str) -
 
 def _choose_iut_values(
     instr_name: str, instr_type: str, operand: str, case: Case, iut: InstructionParams, test_data: TestData
-) -> list[str]:
-    """Replace random IUT values that would often hide the hazard. Returns lines to run before both instructions."""
+) -> tuple[list[str], list[str]]:
+    """Replace random IUT values that would often hide the hazard. Returns lines to run before both instructions,
+    and lines for the wrong path of a transfer to the IUT."""
     xlen_mask = (1 << test_data.xlen) - 1
     mnemonic = instr_name.split(".")[0]
     base = mnemonic[:-1] if mnemonic.endswith("u") and mnemonic[:-1] in ORDERED else mnemonic
@@ -493,15 +510,21 @@ def _choose_iut_values(
         setattr(iut, f"{operand}val", 0)
     if mnemonic in ("beqi", "bnei") and operand == "rs1":
         iut.rs1val = (iut.immval or 0) & xlen_mask
-    if operand == "pc" and instr_type in ("B", "CB", "BI"):  # the branch at the target is taken, so it uses the pc
+    wrong_path: list[str] = []
+    if operand == "pc" and instr_type in ("B", "CB", "BI"):
+        # The branch at the target is taken, so it uses the pc. The wrong path after the transfer to it sets rs1 to a
+        # value that would make it fall through.
         if instr_type == "B":
-            iut.rs1val, iut.rs2val = (iut.rs1val, iut.rs1val) if base in ("beq", "bge") else (0, 1)
+            iut.rs1val, iut.rs2val, not_taken = (1, 1, 0) if base in ("beq", "bge") else (0, 1, 1)
         elif instr_type == "CB":
             iut.rs1val = int(instr_name == "c.bnez")
+            not_taken = 1 - iut.rs1val
         else:
             iut.rs1val = ((iut.immval or 0) + (mnemonic == "bnei")) & xlen_mask
-    if mnemonic == "amocas" and operand == "rd":  # the compare fails, so rd receives the different memory value
-        iut.rs1val = (iut.rdval or 0) ^ 1
+            not_taken = ((iut.immval or 0) + (mnemonic == "beqi")) & xlen_mask
+        wrong_path = [f"LI(x{iut.rs1}, {not_taken}) # wrong path: must not reach the IUT"]
+    if mnemonic == "amocas" and operand == "rd":  # the compare fails, so rd (both registers of a pair) changes
+        iut.rs1val = (iut.rdval or 0) ^ (1 | 1 << test_data.xlen if iut.rd_is_pair else 1)
     if operand == "mem" and mnemonic in AMO_CHANGING:
         iut.rs2val = _int_extreme(AMO_CHANGING[mnemonic], 8 * _access_bytes(instr_name)) & xlen_mask
     if mnemonic in ("vslideup", "vslidedown", "vrgather"):  # an offset of VLMAX or more would write no element
@@ -546,8 +569,8 @@ def _choose_iut_values(
         else:
             iut.immval = max(-16, min(other, 15))
         if not saturate:
-            return ["csrwi vxsat, 1 # stale vxsat"]
-    return []
+            return ["csrwi vxsat, 1 # stale vxsat"], wrong_path
+    return [], wrong_path
 
 
 def _format(name: str, instr_type: str, params: InstructionParams, test_data: TestData, *, partner: bool) -> Block:
@@ -736,7 +759,7 @@ def _hazard_testcase(
     test_data: TestData,
 ) -> TestChunk:
     partner = case.partner
-    resolved = _resolve(partner, instr_name, operand, sew, test_data)
+    resolved = _resolve(partner, instr_name, operand, sew, test_data, *(("M",) if case.slow else ()))
     memory = operand == "mem"
     pointer = _is_pointer(operand, instr_type)
     vector_iut = sew is not None
@@ -752,6 +775,7 @@ def _hazard_testcase(
     shared = getattr(iut, shared_param) if shared_param else None
     if shared_param:
         assert shared is not None, f"{instr_name} has no {operand}"
+        shared += case.half
         fixed[role] = shared
     if shared_param in test_data.vec_regs.operand_map:
         # Keep the shared group allocated when a formatter releases its own source operand of that name, so no check
@@ -776,9 +800,15 @@ def _hazard_testcase(
             fixed["immval"] = 0 if partner_stores else offset
     if partner.instr_type == "CBO":  # its setup dirties the byte at the offset (see _choose_iut_values)
         fixed["immval"] = 16 * randint(1, 3)
-    prelude = _choose_iut_values(instr_name, instr_type, operand, case, iut, test_data)
+    prelude, wrong_path = _choose_iut_values(instr_name, instr_type, operand, case, iut, test_data)
+    extra_regs = test_data.int_regs.get_registers(2, exclude_regs=EXCLUDE_REGS) if case.slow else []
+    if case.slow:  # the store gets its own base register, which a divide by one produces late
+        fixed["rs1"] = extra_regs[0]
     reservation = _reserve_for_iut(instr_name, instr_type, test_data) if vector_iut else None
     params = _partner_params(partner, resolved.name, fixed, operand, iut, test_data)
+    # Delay instructions write a register that neither instruction nor any check uses.
+    delay_reg = test_data.int_regs.get_register(exclude_regs=EXCLUDE_REGS) if delay else None
+    delays = [f"addi x{delay_reg}, x0, {i + 1} # delay: independent of both instructions" for i in range(delay)]
     if operand == "fflags" and vector_partner:  # every element is the smallest subnormal, divided by zero
         assert params.vs2_val_pointer is not None
         params.vs2_val_pointer = _set_elements(test_data, params.vs2_val_pointer, 1, first_only=False)
@@ -821,6 +851,11 @@ def _hazard_testcase(
     if pointer:
         if partner.instr_type == "L":
             stale = [f"SREG x{shared}, 0(x{params.rs1}) # put the pointer in the load's data slot"]
+        elif partner.instr_type == "F2X":
+            move = resolved.name.replace("fmv.x.", "fmv.") + ".x"
+            stale = [f"{move} f{params.fs1}, x{shared} # the producer's source holds the pointer"]
+        elif partner.instr_type == "VMVXS":
+            stale = [f"vmv.s.x v{params.vs2}, x{shared} # the producer's source holds the pointer"]
         else:
             stale = [f"mv x{params.rs1}, x{shared} # producer copies the pointer"]
         if operand == "rs2":
@@ -836,6 +871,14 @@ def _hazard_testcase(
         # A branch consumer compares the shared register with its stale value, so its direction shows which it read.
         other = getattr(params, "rs2" if role == "rs1" else "rs1")
         stale.append(f"mv x{other}, x{shared} # the branch's other source is the stale value")
+    if case.slow:
+        one, late = extra_regs[1], params.rs1
+        stale += [
+            f"LI(x{one}, 1)",
+            f"mv x{shared}, x{late} # the load's address is ready early",
+            f"divu x{late}, x{late}, x{one} # the store's address arrives late",
+            f"divu x{params.rs2}, x{params.rs2}, x{one} # and so does its data",
+        ]
     stale += prelude
 
     setups = [*iut_block.setup, *partner_block.setup] if partner_last else [*partner_block.setup, *iut_block.setup]
@@ -848,12 +891,14 @@ def _hazard_testcase(
     else:
         first_test, second_block = partner_block.test, iut_block
         target, first_rest = _split_at_target(partner_block.check, _PARTNER_TARGET)
+        if target:
+            target = [*target[:-1], *wrong_path, target[-1]]
     base = iut.rs1val_pointer if vector_iut else "scratch"
     restore = [f"LA(x{shared}, {base}) # restore the shared base address"] if memory else []
     if vector_iut and first_rest:
         # The second check may change vtype (mask-producing checks use e8, m8); both instructions ran at the IUT's.
         restore.append(f"{load_test_vtype(iut, '')} # restore the vtype for the first instruction's check")
-    body += [label, *first_test, *target, *["nop # delay"] * delay, *second_block.test]
+    body += [label, *first_test, *target, *delays, *second_block.test]
     body += [*second_block.check, *restore, *first_rest, *pad]
 
     # The testcase runs only when the partner's extensions are implemented and the vector exclusions hold; otherwise
@@ -872,7 +917,8 @@ def _hazard_testcase(
     tc.code.extend(gated(arch_block(body, *resolved.exts) if partner_gated else body, gate, skip))
 
     chunk = test_data.end_test_chunk()
-    test_data.int_regs.return_registers(sorted({*iut.used_int_regs, *params.used_int_regs}))
+    held = {*iut.used_int_regs, *params.used_int_regs, *extra_regs, *([delay_reg] if delay_reg else [])}
+    test_data.int_regs.return_registers(sorted(held))
     test_data.float_regs.return_registers(sorted({*iut.used_float_regs, *params.used_float_regs}))
     test_data.vec_regs.reg_list, test_data.vec_regs.allocation_map, test_data.vec_regs.operand_map = (
         vec_regs.reg_list,
@@ -890,9 +936,11 @@ def make_cp_hazard(instr_name: str, instr_type: str, coverpoint: str, test_data:
     operand = coverpoint.removeprefix("cp_hazard_").split("_")[0]  # cp_hazard_mem_<load|store|amo> -> mem
     if operand not in OPERANDS:
         raise ValueError(f"Unknown hazard operand {operand!r} in {coverpoint} for {instr_name}")
+    halves = (0, 1) if operand in get_instruction_type_config(instr_type).pair_regs else (0,)  # both registers
     return [
-        _hazard_testcase(instr_name, instr_type, operand, sew, coverpoint, case, delay, test_data)
+        _hazard_testcase(instr_name, instr_type, operand, sew, coverpoint, replace(case, half=half), delay, test_data)
         for sew in sews or [None]
         for case in _cases(operand, instr_type, sew, test_data)
+        for half in halves
         for delay in (0, randint(1, 3))
     ]

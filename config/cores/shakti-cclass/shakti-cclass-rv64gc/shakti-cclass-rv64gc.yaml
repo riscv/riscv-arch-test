@@ -50,7 +50,6 @@ implemented_extensions:
   - { name: Svbare, version: "= 1.0.0" }
   # stvec MODE takes 0 and 1; SXLEN and UXLEN are fixed at 64.
   - { name: Sstvecd, version: "= 1.0.0" }
-  - { name: Sstvecv, version: "= 1.0.0" }
   - { name: Ssu64xl, version: "= 1.0.0" }
 
 params:

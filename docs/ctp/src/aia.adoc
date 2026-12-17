@@ -5,7 +5,15 @@ This section describes AIA extension test plans.
 
 ==== ext:smaia[] Machine-Level Advanced Interrupt Architecture
 
-Not tested yet.
+Smaia encompasses the AIA changes at all privilege levels implemented by the hart.
+The Smaia suite focuses on machine-level CSRs, interrupt handling, and machine control of lower privilege levels.
+The Ssaia suite is intended to cover supervisor and virtual supervisor behavior visible to supervisor software.
+The planned scope varies with XLEN, the supported privilege modes and extensions, and the interrupt controllers present.
+
+* *CSR access.* Direct and indirect access to AIA state on RV32 and RV64, including access control and exceptions with Smcsrind, Smstateen, and H.
+* *Interrupt selection and delivery.* Local and external interrupt pending and enable state, default and programmable priorities, top interrupt reporting, trap delivery, and WFI wakeup.
+* *External interrupts and IPIs.* Hart interaction with APLIC direct delivery and IMSIC message delivery, machine interrupt file access and claims, and interprocessor interrupts with and without an IMSIC.
+* *Supervisor interrupt control.* Delegation, filtering, virtual interrupt injection, and access to supervisor and guest interrupt files, including interactions with H, Sstc, Smcdeleg, and Sscofpmf.
 
 ==== ext:ssaia[] Supervisor-Level Advanced Interrupt Architecture
 

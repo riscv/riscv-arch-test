@@ -382,6 +382,7 @@ exclude_extensions:
   - Sv_H_sv48x4_gpa_wide
   - Sv_H_sv39x4_gpa_width
   - Sv_H_sv48x4_gpa_width
+  - Sv_H_sv39_hlv
   - Sv_H_sv39x4_hlv
   - Sv_H_sv48x4_hlv
 

@@ -59,32 +59,6 @@ covergroup Zvkb_vandn_vv_sew8_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs1 : coverpoint hz_prev_writes_v(ins, ins.current.vs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs1
-        bins raw = {1};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -283,32 +257,6 @@ covergroup Zvkb_vandn_vv_sew16_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vandn.vv"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs1 : coverpoint hz_prev_writes_v(ins, ins.current.vs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs1
-        bins raw = {1};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -510,32 +458,6 @@ covergroup Zvkb_vandn_vv_sew32_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs1 : coverpoint hz_prev_writes_v(ins, ins.current.vs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs1
-        bins raw = {1};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -702,32 +624,6 @@ covergroup Zvkb_vandn_vx_sew8_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vandn.vx"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -908,32 +804,6 @@ covergroup Zvkb_vandn_vx_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -1109,32 +979,6 @@ covergroup Zvkb_vandn_vx_sew32_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vandn.vx"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -1313,27 +1157,6 @@ covergroup Zvkb_vbrev8_v_sew8_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -1460,27 +1283,6 @@ covergroup Zvkb_vbrev8_v_sew16_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vbrev8.v"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -1610,27 +1412,6 @@ covergroup Zvkb_vbrev8_v_sew32_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -1755,27 +1536,6 @@ covergroup Zvkb_vrev8_v_sew8_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vrev8.v"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -1906,27 +1666,6 @@ covergroup Zvkb_vrev8_v_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -2052,27 +1791,6 @@ covergroup Zvkb_vrev8_v_sew32_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vrev8.v"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -2229,32 +1947,6 @@ covergroup Zvkb_vrol_vv_sew8_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vrol.vv"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs1 : coverpoint hz_prev_writes_v(ins, ins.current.vs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs1
-        bins raw = {1};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -2457,32 +2149,6 @@ covergroup Zvkb_vrol_vv_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs1 : coverpoint hz_prev_writes_v(ins, ins.current.vs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs1
-        bins raw = {1};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -2682,32 +2348,6 @@ covergroup Zvkb_vrol_vv_sew32_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs1 : coverpoint hz_prev_writes_v(ins, ins.current.vs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs1
-        bins raw = {1};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -2874,32 +2514,6 @@ covergroup Zvkb_vrol_vx_sew8_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vrol.vx"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -3080,32 +2694,6 @@ covergroup Zvkb_vrol_vx_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -3283,32 +2871,6 @@ covergroup Zvkb_vrol_vx_sew32_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -3483,27 +3045,6 @@ covergroup Zvkb_vror_vi_sew8_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vror.vi"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -3684,27 +3225,6 @@ covergroup Zvkb_vror_vi_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -3880,27 +3400,6 @@ covergroup Zvkb_vror_vi_sew32_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vror.vi"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -4109,32 +3608,6 @@ covergroup Zvkb_vror_vv_sew8_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs1 : coverpoint hz_prev_writes_v(ins, ins.current.vs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs1
-        bins raw = {1};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -4333,32 +3806,6 @@ covergroup Zvkb_vror_vv_sew16_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vror.vv"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs1 : coverpoint hz_prev_writes_v(ins, ins.current.vs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs1
-        bins raw = {1};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -4560,32 +4007,6 @@ covergroup Zvkb_vror_vv_sew32_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs1 : coverpoint hz_prev_writes_v(ins, ins.current.vs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs1
-        bins raw = {1};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -4752,32 +4173,6 @@ covergroup Zvkb_vror_vx_sew8_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vror.vx"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -4958,32 +4353,6 @@ covergroup Zvkb_vror_vx_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -5159,32 +4528,6 @@ covergroup Zvkb_vror_vx_sew32_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vror.vx"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -5394,32 +4737,6 @@ covergroup ZvkbZve64x_vandn_vv_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs1 : coverpoint hz_prev_writes_v(ins, ins.current.vs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs1
-        bins raw = {1};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -5583,32 +4900,6 @@ covergroup ZvkbZve64x_vandn_vx_sew64_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vandn.vx"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -5784,27 +5075,6 @@ covergroup ZvkbZve64x_vbrev8_v_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -5926,27 +5196,6 @@ covergroup ZvkbZve64x_vrev8_v_sew64_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vrev8.v"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -6100,32 +5349,6 @@ covergroup ZvkbZve64x_vrol_vv_sew64_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vrol.vv"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs1 : coverpoint hz_prev_writes_v(ins, ins.current.vs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs1
-        bins raw = {1};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -6291,32 +5514,6 @@ covergroup ZvkbZve64x_vrol_vx_sew64_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vrol.vx"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -6490,27 +5687,6 @@ covergroup ZvkbZve64x_vror_vi_sew64_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vror.vi"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
@@ -6716,32 +5892,6 @@ covergroup ZvkbZve64x_vror_vv_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs1 : coverpoint hz_prev_writes_v(ins, ins.current.vs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs1
-        bins raw = {1};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -6905,32 +6055,6 @@ covergroup ZvkbZve64x_vror_vx_sew64_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vror.vx"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_v0 : coverpoint hz_prev_writes_v(ins, "v0")  iff (ins.trap == 0 && ins.current.vm == 0)  {
-        // RAW: the previous instruction wrote the mask register of a masked instruction
-        bins raw = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {

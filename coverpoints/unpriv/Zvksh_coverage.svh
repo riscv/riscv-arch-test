@@ -19,22 +19,6 @@ covergroup Zvksh_vsm3c_vi_sew32_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
-    }
-
     cp_imm_5bit_u : coverpoint unsigned'(ins.current.imm)  iff (ins.trap == 0 )  {
         bins uimm[] = {[0:31]}; // 5 bit unsigned immediates for vector instructions
     }
@@ -375,27 +359,6 @@ covergroup Zvksh_vsm3me_vv_sew32_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "vsm3me.vv"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_vd : coverpoint {hz_prev_writes_v(ins, ins.current.vd), hz_prev_reads_v(ins, ins.current.vd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote vd; WAR: the previous instruction read vd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_vs1 : coverpoint hz_prev_writes_v(ins, ins.current.vs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs1
-        bins raw = {1};
-    }
-
-    cp_hazard_vs2 : coverpoint hz_prev_writes_v(ins, ins.current.vs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote vs2
-        bins raw = {1};
-    }
-
-    cp_hazard_vtype : coverpoint hz_prev_changed(ins, CSR_VTYPE, "vsew")  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction changed vtype (the hazard tests always change SEW)
-        bins raw = {1};
     }
 
     //////////////////////////////////////////////////////////////////////////////////

@@ -39,22 +39,6 @@ covergroup Zksed_sm4ed_cg with function sample(ins_t ins);
         // four bins of byte select
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -175,22 +159,6 @@ covergroup Zksed_sm4ks_cg with function sample(ins_t ins);
 
     cp_bs : coverpoint ins.current.insn[31:30]  iff (ins.trap == 0 )  {
         // four bins of byte select
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {

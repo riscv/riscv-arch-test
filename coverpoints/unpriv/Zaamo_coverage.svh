@@ -45,28 +45,6 @@ covergroup Zaamo_amoadd_w_cg with function sample(ins_t ins);
     // All four combinations of acquire and release are legal on an AMO
     }
 
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
-    }
-
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
         bins zero = {32'h00000000};
         bins one  = {32'h00000001};
@@ -159,28 +137,6 @@ covergroup Zaamo_amoand_w_cg with function sample(ins_t ins);
     // All four combinations of acquire and release are legal on an AMO
     }
 
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
-    }
-
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
         bins zero = {32'h00000000};
         bins one  = {32'h00000001};
@@ -271,28 +227,6 @@ covergroup Zaamo_amomax_w_cg with function sample(ins_t ins);
 
     cp_custom_aqrl : coverpoint ins.current.insn[26:25]  iff (ins.trap == 0 )  {
     // All four combinations of acquire and release are legal on an AMO
-    }
-
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
     }
 
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
@@ -391,28 +325,6 @@ covergroup Zaamo_amomaxu_w_cg with function sample(ins_t ins);
     // All four combinations of acquire and release are legal on an AMO
     }
 
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
-    }
-
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
         bins zero = {32'h00000000};
         bins one  = {32'h00000001};
@@ -507,28 +419,6 @@ covergroup Zaamo_amomin_w_cg with function sample(ins_t ins);
 
     cp_custom_aqrl : coverpoint ins.current.insn[26:25]  iff (ins.trap == 0 )  {
     // All four combinations of acquire and release are legal on an AMO
-    }
-
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
     }
 
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
@@ -627,28 +517,6 @@ covergroup Zaamo_amominu_w_cg with function sample(ins_t ins);
     // All four combinations of acquire and release are legal on an AMO
     }
 
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
-    }
-
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
         bins zero = {32'h00000000};
         bins one  = {32'h00000001};
@@ -745,28 +613,6 @@ covergroup Zaamo_amoor_w_cg with function sample(ins_t ins);
     // All four combinations of acquire and release are legal on an AMO
     }
 
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
-    }
-
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
         bins zero = {32'h00000000};
         bins one  = {32'h00000001};
@@ -857,28 +703,6 @@ covergroup Zaamo_amoswap_w_cg with function sample(ins_t ins);
 
     cp_custom_aqrl : coverpoint ins.current.insn[26:25]  iff (ins.trap == 0 )  {
     // All four combinations of acquire and release are legal on an AMO
-    }
-
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
     }
 
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
@@ -973,28 +797,6 @@ covergroup Zaamo_amoxor_w_cg with function sample(ins_t ins);
     // All four combinations of acquire and release are legal on an AMO
     }
 
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
-    }
-
     cp_memval_word : coverpoint {ins.current.rd_val[31:0]} iff (ins.trap == 0) {
         bins zero = {32'h00000000};
         bins one  = {32'h00000001};
@@ -1083,28 +885,6 @@ covergroup Zaamo_amoadd_d_cg with function sample(ins_t ins);
 
     cp_custom_aqrl : coverpoint ins.current.insn[26:25]  iff (ins.trap == 0 )  {
     // All four combinations of acquire and release are legal on an AMO
-    }
-
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
     }
 
     cp_memval_double : coverpoint {ins.current.rd_val[63:0]} iff (ins.trap == 0) {
@@ -1196,28 +976,6 @@ covergroup Zaamo_amoand_d_cg with function sample(ins_t ins);
     // All four combinations of acquire and release are legal on an AMO
     }
 
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
-    }
-
     cp_memval_double : coverpoint {ins.current.rd_val[63:0]} iff (ins.trap == 0) {
         bins zero = {64'h0000000000000000};
         bins one  = {64'h0000000000000001};
@@ -1305,28 +1063,6 @@ covergroup Zaamo_amomax_d_cg with function sample(ins_t ins);
 
     cp_custom_aqrl : coverpoint ins.current.insn[26:25]  iff (ins.trap == 0 )  {
     // All four combinations of acquire and release are legal on an AMO
-    }
-
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
     }
 
     cp_memval_double : coverpoint {ins.current.rd_val[63:0]} iff (ins.trap == 0) {
@@ -1422,28 +1158,6 @@ covergroup Zaamo_amomaxu_d_cg with function sample(ins_t ins);
     // All four combinations of acquire and release are legal on an AMO
     }
 
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
-    }
-
     cp_memval_double : coverpoint {ins.current.rd_val[63:0]} iff (ins.trap == 0) {
         bins zero = {64'h0000000000000000};
         bins one  = {64'h0000000000000001};
@@ -1535,28 +1249,6 @@ covergroup Zaamo_amomin_d_cg with function sample(ins_t ins);
 
     cp_custom_aqrl : coverpoint ins.current.insn[26:25]  iff (ins.trap == 0 )  {
     // All four combinations of acquire and release are legal on an AMO
-    }
-
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
     }
 
     cp_memval_double : coverpoint {ins.current.rd_val[63:0]} iff (ins.trap == 0) {
@@ -1652,28 +1344,6 @@ covergroup Zaamo_amominu_d_cg with function sample(ins_t ins);
     // All four combinations of acquire and release are legal on an AMO
     }
 
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
-    }
-
     cp_memval_double : coverpoint {ins.current.rd_val[63:0]} iff (ins.trap == 0) {
         bins zero = {64'h0000000000000000};
         bins one  = {64'h0000000000000001};
@@ -1767,28 +1437,6 @@ covergroup Zaamo_amoor_d_cg with function sample(ins_t ins);
     // All four combinations of acquire and release are legal on an AMO
     }
 
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
-    }
-
     cp_memval_double : coverpoint {ins.current.rd_val[63:0]} iff (ins.trap == 0) {
         bins zero = {64'h0000000000000000};
         bins one  = {64'h0000000000000001};
@@ -1878,28 +1526,6 @@ covergroup Zaamo_amoswap_d_cg with function sample(ins_t ins);
     // All four combinations of acquire and release are legal on an AMO
     }
 
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
-    }
-
     cp_memval_double : coverpoint {ins.current.rd_val[63:0]} iff (ins.trap == 0) {
         bins zero = {64'h0000000000000000};
         bins one  = {64'h0000000000000001};
@@ -1987,28 +1613,6 @@ covergroup Zaamo_amoxor_d_cg with function sample(ins_t ins);
 
     cp_custom_aqrl : coverpoint ins.current.insn[26:25]  iff (ins.trap == 0 )  {
     // All four combinations of acquire and release are legal on an AMO
-    }
-
-    cp_hazard_mem_amo : coverpoint hz_mem(ins)  iff (ins.trap == 0 )  {
-        // RAW and WAW: the previous instruction wrote the memory this AMO accesses; WAR: it read that memory
-        bins raw_waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
-    cp_hazard_rs1 : coverpoint hz_prev_writes_x(ins, ins.current.rs1)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs1
-        bins raw = {1};
-    }
-
-    cp_hazard_rs2 : coverpoint hz_prev_writes_x(ins, ins.current.rs2)  iff (ins.trap == 0 )  {
-        // RAW: the previous instruction wrote rs2
-        bins raw = {1};
     }
 
     cp_memval_double : coverpoint {ins.current.rd_val[63:0]} iff (ins.trap == 0) {

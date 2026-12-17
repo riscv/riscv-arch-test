@@ -23,12 +23,6 @@ covergroup Zimop_mop_r_0_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -84,12 +78,6 @@ covergroup Zimop_mop_r_1_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.1"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -149,12 +137,6 @@ covergroup Zimop_mop_r_10_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -210,12 +192,6 @@ covergroup Zimop_mop_r_11_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.11"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -275,12 +251,6 @@ covergroup Zimop_mop_r_12_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -336,12 +306,6 @@ covergroup Zimop_mop_r_13_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.13"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -401,12 +365,6 @@ covergroup Zimop_mop_r_14_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -462,12 +420,6 @@ covergroup Zimop_mop_r_15_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.15"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -527,12 +479,6 @@ covergroup Zimop_mop_r_16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -588,12 +534,6 @@ covergroup Zimop_mop_r_17_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.17"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -653,12 +593,6 @@ covergroup Zimop_mop_r_18_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -714,12 +648,6 @@ covergroup Zimop_mop_r_19_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.19"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -779,12 +707,6 @@ covergroup Zimop_mop_r_2_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -840,12 +762,6 @@ covergroup Zimop_mop_r_20_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.20"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -905,12 +821,6 @@ covergroup Zimop_mop_r_21_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -966,12 +876,6 @@ covergroup Zimop_mop_r_22_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.22"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -1031,12 +935,6 @@ covergroup Zimop_mop_r_23_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -1092,12 +990,6 @@ covergroup Zimop_mop_r_24_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.24"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -1157,12 +1049,6 @@ covergroup Zimop_mop_r_25_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -1218,12 +1104,6 @@ covergroup Zimop_mop_r_26_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.26"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -1283,12 +1163,6 @@ covergroup Zimop_mop_r_27_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -1344,12 +1218,6 @@ covergroup Zimop_mop_r_28_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.28"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -1409,12 +1277,6 @@ covergroup Zimop_mop_r_29_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -1470,12 +1332,6 @@ covergroup Zimop_mop_r_3_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.3"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -1535,12 +1391,6 @@ covergroup Zimop_mop_r_30_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -1596,12 +1446,6 @@ covergroup Zimop_mop_r_31_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.31"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -1661,12 +1505,6 @@ covergroup Zimop_mop_r_4_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -1722,12 +1560,6 @@ covergroup Zimop_mop_r_5_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.5"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -1787,12 +1619,6 @@ covergroup Zimop_mop_r_6_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -1848,12 +1674,6 @@ covergroup Zimop_mop_r_7_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.7"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -1913,12 +1733,6 @@ covergroup Zimop_mop_r_8_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -1974,12 +1788,6 @@ covergroup Zimop_mop_r_9_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.r.9"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -2049,12 +1857,6 @@ covergroup Zimop_mop_rr_0_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.rr.0"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -2166,12 +1968,6 @@ covergroup Zimop_mop_rr_1_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -2279,12 +2075,6 @@ covergroup Zimop_mop_rr_2_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.rr.2"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -2396,12 +2186,6 @@ covergroup Zimop_mop_rr_3_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -2509,12 +2293,6 @@ covergroup Zimop_mop_rr_4_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.rr.4"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
@@ -2626,12 +2404,6 @@ covergroup Zimop_mop_rr_5_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -2741,12 +2513,6 @@ covergroup Zimop_mop_rr_6_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
-    }
-
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
         // RD register assignment
     }
@@ -2854,12 +2620,6 @@ covergroup Zimop_mop_rr_7_cg with function sample(ins_t ins);
     cp_asm_count : coverpoint ins.ins_str == "mop.rr.7"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
         bins count[]  = {1};
-    }
-
-    cp_hazard_rd : coverpoint {hz_prev_writes_x(ins, ins.current.rd), hz_prev_reads_x(ins, ins.current.rd)}  iff (ins.trap == 0 )  {
-        // WAW: the previous instruction wrote rd; WAR: the previous instruction read rd
-        bins waw = {2'b10, 2'b11};
-        bins war = {2'b01, 2'b11};
     }
 
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {

@@ -22,7 +22,7 @@ exclude_extensions:
   # mstatus.MPP and MPIE, so an M-mode trap writes mcause = 0x3000_000x (cp0/rtl/pa_cp0_trap_csr.v#L879-L882).
   - Exceptions_Sm-
   - Exceptions_U
-  - InterruptsSm_wfi_timeout_U
+  - Interrupts_Sm_wfi_timeout_U
   - PMP_F_cfg_wr
   - PMP_Sm_all_entries_check
   - PMP_Sm_cfg_A_tor_bot

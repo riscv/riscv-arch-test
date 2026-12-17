@@ -358,7 +358,7 @@ ACT_CCLASS_INTERRUPTS
     #   satp.ASID      8 writable bits as a bitmask. The sample's range 0..0xFF, with illegal writes
     #                  leaving the field unchanged, makes a write of all ones (the privileged
     #                  specification's way to find ASIDLEN) read back as the old ASID.
-    cp -r sample_config/c64 act_config
+    cp -R sample_config/c64 act_config
     patch_line act_config/core64.yaml '^reset_pc: 4096$' 'reset_pc: 2147483648'
     "$INSTALL_DIR/venv/bin/python" - act_config <<'PY'
 import copy, sys

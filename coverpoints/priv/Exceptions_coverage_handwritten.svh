@@ -731,6 +731,49 @@ endgroup
 
 `endif // U_SUPPORTED
 
+`ifdef ZILX_SUPPORTED
+covergroup Exceptions_Zilx_cg with function sample(ins_t ins);
+    option.per_instance = 0;
+    loadops: coverpoint ins.current.insn {
+        `include "general/RISCV_coverage_zilx_loads.svh"
+    }
+    rd_kind: coverpoint ins.current.insn[11:7] {
+        bins zero = {0};
+        bins nonzero = {[1:31]};
+    }
+    load_fault: coverpoint (
+        `ifdef S_SUPPORTED
+            ins.current.csr_wb[CSR_SCAUSE] ?
+                get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code") :
+        `endif
+        get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code")
+    ) iff (ins.trap) {
+        bins misaligned = {LOAD_ADDRESS_MISALIGNED};
+        bins access_fault = {LOAD_ACCESS_FAULT};
+    }
+    rd_preserved: coverpoint (ins.current.rd_val == ins.current.rd_val_pre)
+        iff (ins.trap && ins.current.insn[11:7] != 0) {
+        bins unchanged = {1};
+    }
+    cp_load_fault: cross loadops, rd_kind, load_fault {
+        ignore_bins byte_misaligned =
+            (binsof(loadops.lxsb) || binsof(loadops.lxsbu)
+            `ifdef UDB_MXLEN_64
+                || binsof(loadops.lxsuwb) || binsof(loadops.lxsuwbu)
+            `endif
+            ) && binsof(load_fault.misaligned);
+    }
+    cp_rd_not_updated: cross loadops, load_fault, rd_preserved {
+        ignore_bins byte_misaligned =
+            (binsof(loadops.lxsb) || binsof(loadops.lxsbu)
+            `ifdef UDB_MXLEN_64
+                || binsof(loadops.lxsuwb) || binsof(loadops.lxsuwbu)
+            `endif
+            ) && binsof(load_fault.misaligned);
+    }
+endgroup
+`endif
+
 `ifdef ZAAMO_SUPPORTED
 covergroup Exceptions_Zaamo_cg with function sample(ins_t ins);
     option.per_instance = 0;
@@ -1886,6 +1929,9 @@ endgroup
 `endif // H_SUPPORTED
 
 function void exceptions_handwritten_sample(int hart, int issue, ins_t ins);
+`ifdef ZILX_SUPPORTED
+    Exceptions_Zilx_cg.sample(ins);
+`endif
 `ifdef F_SUPPORTED
     Exceptions_F_cg.sample(ins);
 `endif // F_SUPPORTED

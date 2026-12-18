@@ -93,6 +93,9 @@ class InstructionParams:
     # Immediate value
     immval: int | None = None
 
+    # Byte offset used to select a memory alignment, not encoded in the instruction.
+    address_offset: int = 0
+
     # Flags
     frm: str | None = None  # Floating-point rounding mode tests
     csr_frm_val: int | None = None  # fcsr.frm value to set when frm="dyn"; None means randomly chosen

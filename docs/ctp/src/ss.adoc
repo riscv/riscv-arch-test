@@ -73,6 +73,13 @@ Same as <<t-Ssstrict_S-coverpoints,Ssstrict_S>> from VS-mode and <<t-Ssstrict_U-
 
 include::{testplansdir}/priv/Ssstrict_H.adoc[]
 
+===== Ssstrict_Zilx
+
+When Zilx is implemented, test its reserved width and addressing-mode encodings using raw instruction words.
+The tests run in U-mode and check for illegal-instruction exceptions.
+
+include::{testplansdir}/priv/Ssstrict_Zilx.adoc[]
+
 ===== SsstrictV Vector Strict Decoding
 
 SsstrictV tests that reserved vector encodings trap when Ssstrict is implemented.  It includes a comprehensive set of reserved overlapping register constraints.  It also tests miscellaneous reserved conditions such as widening to unsupported SEWs, register groups not aligned to a multiple of LMUL, reserved mask overlaps, and constraints on `vsetvl*` operands.

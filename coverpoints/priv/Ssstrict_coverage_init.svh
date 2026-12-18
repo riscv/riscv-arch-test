@@ -7,6 +7,9 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 ////////////////////////////////////////////////////////////////////////////////////////////////
+`ifdef ZILX_SUPPORTED
+    Ssstrict_Zilx_cg = new(); Ssstrict_Zilx_cg.set_inst_name("obj_Ssstrict_Zilx");
+`endif
     Ssstrict_S_instr_cg = new();        Ssstrict_S_instr_cg.set_inst_name("obj_Ssstrict_S_instr");
     Ssstrict_S_comp_instr_cg = new();   Ssstrict_S_comp_instr_cg.set_inst_name("obj_Ssstrict_S_comp_instr");
     Ssstrict_S_scsr_cg = new();         Ssstrict_S_scsr_cg.set_inst_name("obj_Ssstrict_S_scsr");

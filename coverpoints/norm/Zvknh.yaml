@@ -43,7 +43,10 @@ normative_rule_definitions:
 
   # Likewise, csr:vstart[] must be a multiple of EGS=4.
   - name: Zvknha_Zvknhb_vstart
-    coverpoint: ["Needs test: no Zvknh coverpoint samples vstart."]
+    coverpoint:
+      [
+        "Not tested: the vstart values an implementation allows are platform-dependent.",
+      ]
 
   # ext:zvknha[]: SEW is any value other than 32
   - name: vsha2chl-vv_Zvknha_sewn32_rsv
@@ -118,7 +121,10 @@ normative_rule_definitions:
   # To help avoid side-channel timing attacks, these instructions shall be implemented with
   # data-independent timing.
   - name: Zvknha_Zvknhb_dataindeptiming
-    coverpoint: ["Needs infrastructure: execution-latency measurement."]
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
 
   # The number of element groups to be processed is vl/EGS. vl must be set to the number of SEW
   # elements to be processed and therefore must be a multiple of EGS=4.

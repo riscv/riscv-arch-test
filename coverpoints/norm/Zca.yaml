@@ -43,7 +43,7 @@ normative_rule_definitions:
         "Zca_c_lui_cg/cp_c_hint_lui",
         "Zca_c_mv_cg/cp_c_hint_mv",
         "Zca_c_nop_cg/cp_c_hint_nop",
-        "Needs test: the custom-use HINTs C.SLLI with rd=x0 or shamt=0, and C.SRLI and C.SRAI with shamt=0.",
+        "Not tested: the custom-use HINTs C.SLLI with rd=x0 or shamt=0, and C.SRLI and C.SRAI with shamt=0, which an implementation may give any effect.",
       ]
 
   - name: Zca_regs8
@@ -151,11 +151,11 @@ normative_rule_definitions:
   - name: c-slli_hint
     coverpoint:
       [
-        "Needs test: execute these HINT encodings and check that they change no register or memory state.",
+        "Not tested: these HINTs are designated for custom use, so an implementation may give them any effect.",
       ]
   # The insn:c.srli[] code points with shamt=0 are HINTs.
   - name: c-srli_hint
     coverpoint:
       [
-        "Needs test: execute these HINT encodings and check that they change no register or memory state.",
+        "Not tested: these HINTs are designated for custom use, so an implementation may give them any effect.",
       ]

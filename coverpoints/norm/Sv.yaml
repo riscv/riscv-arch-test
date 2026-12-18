@@ -1446,7 +1446,7 @@ normative_rule_definitions:
   - name: cbo-inval_h_mode_inval_enc
     coverpoint:
       [
-        "Needs infrastructure: a non-coherent agent such as a DMA device, to tell an invalidate from a flush.",
+        "Not tested: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
       ]
 
   # X|W|R|Meaning === 0 0 0 0 1 1 1 1|0 0 1 1 0 0 1 1|0 1 0 1 0 1 0 1|Pointer to next level of page

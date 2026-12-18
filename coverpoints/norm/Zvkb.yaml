@@ -10,7 +10,10 @@ normative_rule_definitions:
   # All instructions shall be implemented with data-independent timing. That is, the latency
   # of the execution of these instructions shall not vary with different input values.
   - name: zvk_dataindep_timing
-    coverpoint: ["Needs infrastructure: execution-latency measurement."]
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
 
   # For all of the vector crypto instructions in this specification, EEW=SEW.
   - name: veccrypto_eeweqsew
@@ -64,7 +67,7 @@ normative_rule_definitions:
   - name: veccrypto_vl_vstart_egsconstr
     coverpoint:
       [
-        "TODO: no coverpoint verifies vl/vstart are rejected when not a multiple of EGS - the functional suites only ever generate compliant values",
+        "Not tested: the vstart values an implementation allows are platform-dependent, and a vl that is not a multiple of EGS is reserved.",
       ]
 
   # Instructions that violate the vl or vstart requirements are reserved.
@@ -214,14 +217,20 @@ normative_rule_definitions:
   # with data-independent execution latency as defined in the RISC-V Scalar Cryptography Extensions
   # specification.
   - name: Zvkt_req
-    coverpoint: ["Needs infrastructure: execution-latency measurement."]
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
 
   # Data-independent execution latency (DIEL) applies to all data operands of an instruction, even
   # those that are not a part of the body or that are inactive. However, DIEL does not apply to
   # other values such as vl, vtype, and the mask (when used to control execution of a masked vector
   # instruction).
   - name: Zvkt_diel_def
-    coverpoint: ["Needs infrastructure: execution-latency measurement."]
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
 
   # Also, DIEL does not apply to constant values specified in the instruction encoding such as the
   # use of the zero register (x0), and, in the case of immediate forms of an instruction, the values

@@ -17,7 +17,10 @@ normative_rule_definitions:
   # To help avoid side-channel timing attacks, these instructions shall be implemented with data-
   # independent timing.
   - name: Zvksed_dataindeptiming
-    coverpoint: ["Needs infrastructure: execution-latency measurement."]
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
 
   # The number of element groups to be processed is vl/EGS. vl must be set to the number of SEW=32
   # elements to be processed and therefore must be a multiple of EGS=4.
@@ -31,7 +34,10 @@ normative_rule_definitions:
 
   # Likewise, vstart must be a multiple of EGS=4.
   - name: Zvksed_vstart
-    coverpoint: ["Needs test: no Zvksed coverpoint samples vstart."]
+    coverpoint:
+      [
+        "Not tested: the vstart values an implementation allows are platform-dependent.",
+      ]
 
   # SEW is any value other than 32.
   - name: vsm4k-vi_sewn32_rsv

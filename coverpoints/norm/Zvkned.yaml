@@ -30,7 +30,10 @@ normative_rule_definitions:
   # To help avoid side-channel timing attacks, these instructions shall be implemented
   # with data-independent timing.
   - name: Zvkned_dataindeptiming
-    coverpoint: ["Needs infrastructure: execution-latency measurement."]
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
 
   # The number of element groups to be processed is vl/EGS. vl must be set to the
   # number of SEW=32 elements to be processed and therefore must be a multiple of
@@ -46,7 +49,10 @@ normative_rule_definitions:
 
   # Likewise, vstart must be a multiple of EGS=4.
   - name: Zvkned_vstart
-    coverpoint: ["Needs test: no Zvkned coverpoint samples vstart."]
+    coverpoint:
+      [
+        "Not tested: the vstart values an implementation allows are platform-dependent.",
+      ]
 
   # A final-round AES block cipher decryption is performed.
   - name: vaesdf_final
@@ -301,7 +307,10 @@ normative_rule_definitions:
   # All instructions shall be implemented with data-independent timing. That is, the latency of the
   # execution of these instructions shall not vary with different input values.
   - name: zvk_dataindep_timing
-    coverpoint: ["Needs infrastructure: execution-latency measurement."]
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
 
   # For all of the vector crypto instructions in this specification, EEW=SEW.
   - name: veccrypto_eeweqsew
@@ -322,7 +331,7 @@ normative_rule_definitions:
       [
         "Zvkned_vaesef_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
         "Zvksh_vsm3me_vv_sew32_cg/cr_vl_lmul_egs8_sew32",
-        "TODO: vstart set to a nonzero multiple of EGS",
+        "Not tested: the vstart values an implementation allows are platform-dependent.",
       ]
 
   # For element-group instructions, LMUL×VLEN must always be at least as large as EGW, otherwise an

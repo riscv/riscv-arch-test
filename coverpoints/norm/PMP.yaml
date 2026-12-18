@@ -69,6 +69,12 @@ normative_rule_definitions:
         "PMP_U_cg/cp_cfg_A_tor_jalr",
         "PMP_U_cg/cp_cfg_A_tor_lw",
         "PMP_U_cg/cp_cfg_A_tor_sw",
+        "PMP_F_cg/cp_cfg_R_tor",
+        "PMP_S_cg/{cp_cfg_R_tor, cp_mprv_tor_lw}",
+        "PMP_U_cg/{cp_cfg_R_tor, cp_mprv_tor_lw}",
+        "PMP_Zalrsc_cg/cp_cfg_RW_tor",
+        "PMP_Zca_cg/cp_cfg_R_tor",
+        "PMP_Sm_cg/{cp_cfg_Rw00_all_tor, cp_cfg_Rw10_all_tor, cp_cfg_Rw11_all_tor}",
       ]
 
   # Attempting to execute a store instruction which accesses a physical address within
@@ -133,6 +139,15 @@ normative_rule_definitions:
         "PMP_U_cg/cp_cfg_A_tor_jalr",
         "PMP_U_cg/cp_cfg_A_tor_lw",
         "PMP_U_cg/cp_cfg_A_tor_sw",
+        "PMP_F_cg/cp_cfg_W_tor",
+        "PMP_HSvZicbo_cg/cp_pmp_tor",
+        "PMP_S_cg/{cp_cfg_W_tor, cp_mprv_tor_sw}",
+        "PMP_U_cg/{cp_cfg_W_tor, cp_mprv_tor_sw}",
+        "PMP_Zaamo_cg/cp_cfg_RW_tor",
+        "PMP_Zalrsc_cg/cp_cfg_RW_tor",
+        "PMP_Zca_cg/cp_cfg_W_tor",
+        "PMP_Zicbo_cg/cp_cbo_zero_tor",
+        "PMP_Sm_cg/{cp_cfg_rW00_all_tor, cp_cfg_rW10_all_tor, cp_cfg_rW11_all_tor, cp_priority_off_tor_jalr, cp_priority_off_tor_lw, cp_priority_off_tor_sw, cp_all_entries_tor_jalr, cp_all_entries_tor_lw, cp_all_entries_tor_sw}",
       ]
 
   # When the L bit is set, the R/W/X permissions are enforced for all privilege modes.
@@ -171,6 +186,16 @@ normative_rule_definitions:
         "PMP_Zalrsc_cg/cp_cfg_RW",
         "PMP_Zca_cg/cp_cfg_R",
         "PMP_Zca_cg/cp_cfg_W",
+        "PMP_F_cg/{cp_cfg_R_tor, cp_cfg_W_tor}",
+        "PMP_S_cg/{cp_cfg_X_tor, cp_mprv_tor_lw, cp_mprv_tor_sw}",
+        "PMP_Sm_cg/{cp_cfg_L_access_exec_tor, cp_cfg_L_access_read_tor, cp_cfg_L_access_write_tor, cp_cfg_X0_all_tor}",
+        "PMP_U_cg/{cp_cfg_X_tor, cp_mprv_tor_lw, cp_mprv_tor_sw}",
+        "PMP_Zaamo_cg/cp_cfg_RW_tor",
+        "PMP_S_cg/{cp_cfg_R_tor, cp_cfg_W_tor}",
+        "PMP_Sm_cg/{cp_cfg_Rw00_all_tor, cp_cfg_Rw10_all_tor, cp_cfg_Rw11_all_tor, cp_cfg_rW00_all_tor, cp_cfg_rW10_all_tor, cp_cfg_rW11_all_tor}",
+        "PMP_U_cg/{cp_cfg_R_tor, cp_cfg_W_tor}",
+        "PMP_Zalrsc_cg/cp_cfg_RW_tor",
+        "PMP_Zca_cg/{cp_cfg_R_tor, cp_cfg_W_tor}",
       ]
 
   # PMP checks are applied to all accesses whose effective privilege mode is S or U,
@@ -210,6 +235,10 @@ normative_rule_definitions:
         "PMP_U_cg/cp_cfg_A_tor_jalr",
         "PMP_U_cg/cp_cfg_A_tor_lw",
         "PMP_U_cg/cp_cfg_A_tor_sw",
+        "PMP_S_cg/{cp_cfg_R_tor, cp_cfg_X_tor, cp_mprv_tor_lw, cp_mprv_tor_sw}",
+        "PMP_U_cg/{cp_cfg_R_tor, cp_cfg_X_tor, cp_mprv_tor_lw, cp_mprv_tor_sw}",
+        "PMP_S_cg/cp_cfg_W_tor",
+        "PMP_U_cg/cp_cfg_W_tor",
       ]
 
   # PMP CSRs are only accessible to M-mode.
@@ -229,6 +258,7 @@ normative_rule_definitions:
         "PMP_U_cg/cp_pmpaddr_access_u",
         "PMP_Sm_cg/cp_pmp64_write",
         "PMP_Sm_cg/cp_pmp64_read",
+        "PMP_Sm_cg/{cp_all_entries_tor_jalr, cp_all_entries_tor_lw, cp_all_entries_tor_sw}",
       ]
 
   # If a PMP entry matches all bytes of a memory operation, then the L, R, W, and X
@@ -304,6 +334,15 @@ normative_rule_definitions:
         "PMP_Zaamo_cg/cp_cfg_RW",
         "PMP_Zca_cg/cp_cfg_R",
         "PMP_Zca_cg/cp_cfg_W",
+        "PMP_S_cg/{cp_cfg_R_tor, cp_cfg_W_tor, cp_cfg_X_tor}",
+        "PMP_Sm_cg/cp_cfg_L_access_read_tor",
+        "PMP_U_cg/{cp_cfg_R_tor, cp_cfg_W_tor, cp_cfg_X_tor}",
+        "PMP_F_cg/{cp_cfg_R_tor, cp_cfg_W_tor}",
+        "PMP_S_cg/{cp_mprv_tor_jalr, cp_mprv_tor_lw, cp_mprv_tor_sw}",
+        "PMP_Sm_cg/{cp_cfg_Rw00_all_tor, cp_cfg_Rw10_all_tor, cp_cfg_Rw11_all_tor, cp_cfg_X0_all_tor, cp_cfg_X1_all_tor, cp_cfg_rW00_all_tor, cp_cfg_rW10_all_tor, cp_cfg_rW11_all_tor, cp_priority_tor_jalr, cp_priority_tor_lw, cp_priority_tor_sw}",
+        "PMP_U_cg/{cp_mprv_tor_jalr, cp_mprv_tor_lw, cp_mprv_tor_sw}",
+        "PMP_Zaamo_cg/cp_cfg_RW_tor",
+        "PMP_Zca_cg/{cp_cfg_R_tor, cp_cfg_W_tor}",
       ]
 
   # If a PMP entry matches all bytes of a memory operation, then the L, R, W, and X
@@ -338,6 +377,14 @@ normative_rule_definitions:
         "PMP_Sm_cg/cp_pmp64_read",
         "PMP_Zaamo_cg/cp_cfg_RW",
         "PMP_Zalrsc_cg/cp_cfg_RW",
+        "PMP_S_cg/{cp_cfg_R_tor, cp_cfg_W_tor, cp_cfg_X_tor}",
+        "PMP_Sm_cg/cp_cfg_X1_all_tor",
+        "PMP_U_cg/{cp_cfg_R_tor, cp_cfg_W_tor, cp_cfg_X_tor}",
+        "PMP_Zca_cg/{cp_cfg_R_tor, cp_cfg_W_tor}",
+        "PMP_F_cg/{cp_cfg_R_tor, cp_cfg_W_tor}",
+        "PMP_Sm_cg/{cp_cfg_Rw00_all_tor, cp_cfg_Rw10_all_tor, cp_cfg_Rw11_all_tor, cp_cfg_rW00_all_tor, cp_cfg_rW10_all_tor, cp_cfg_rW11_all_tor, cp_all_entries_tor_jalr, cp_all_entries_tor_lw, cp_all_entries_tor_sw}",
+        "PMP_Zaamo_cg/cp_cfg_RW_tor",
+        "PMP_Zalrsc_cg/cp_cfg_RW_tor",
       ]
 
   # Failed memory operations generate an instruction, load, or store access-fault
@@ -357,6 +404,9 @@ normative_rule_definitions:
         "PMP_Zca_cg/cp_misaligned_napot",
         "PMP_Zca_cg/cp_misaligned_tor",
         "PMP_Zca_cg/cp_misaligned_na4",
+        "PMP_S_cg/{cp_cfg_R_tor, cp_cfg_W_tor, cp_cfg_X_tor}",
+        "PMP_U_cg/{cp_cfg_R_tor, cp_cfg_W_tor, cp_cfg_X_tor}",
+        "PMP_Sm_cg/{cp_cfg_X0_all_tor, cp_cfg_X1_all_tor, cp_priority_tor_jalr, cp_priority_tor_lw, cp_priority_tor_sw}",
       ]
 
   # Attempting to fetch an instruction from a PMP region that does not have execute
@@ -390,6 +440,9 @@ normative_rule_definitions:
         "PMP_U_cg/cp_cfg_A_tor_jalr",
         "PMP_U_cg/cp_cfg_A_tor_lw",
         "PMP_U_cg/cp_cfg_A_tor_sw",
+        "PMP_S_cg/{cp_cfg_X_tor, cp_mprv_tor_jalr}",
+        "PMP_Sm_cg/cp_cfg_X0_all_tor",
+        "PMP_U_cg/{cp_cfg_X_tor, cp_mprv_tor_jalr}",
       ]
 
   # When A=0, this PMP entry is disabled and matches no addresses.
@@ -404,6 +457,7 @@ normative_rule_definitions:
         "PMP_Sm_cg/cp_none_lw",
         "PMP_Sm_cg/cp_none_sw",
         "PMP_Sm_cg/cp_none_jalr",
+        "PMP_Sm_cg/cp_priority_off_tor_lw",
       ]
 
   # The A field encodes the address-matching mode: TOR, NA4, and NAPOT.
@@ -528,6 +582,8 @@ normative_rule_definitions:
         "PMP_Zca_cg/cp_cret_napot",
         "PMP_Zca_cg/cp_cret_tor",
         "PMP_Zca_cg/cp_cret_na4",
+        "PMP_Sm_cg/{cp_priority_off_tor_lw, cp_priority_tor_lw, cp_priority_tor_sw}",
+        "PMP_Sm_cg/{cp_cfg_Rw00_all_tor, cp_cfg_Rw10_all_tor, cp_cfg_Rw11_all_tor, cp_cfg_X0_all_tor, cp_cfg_X1_all_tor, cp_cfg_rW00_all_tor, cp_cfg_rW10_all_tor, cp_cfg_rW11_all_tor}",
       ]
 
   # When G {ge} 2 and pmpcfg~i~.A[1] is set, i.e. the mode is NAPOT, then bits
@@ -604,6 +660,7 @@ normative_rule_definitions:
         "PMP_Sm_cg/cp_cfg_A_all_odd",
         "PMP_Sm_cg/cp_pmp64_write",
         "PMP_Sm_cg/cp_pmp64_read",
+        "PMP_Sm_cg/{cp_all_entries_tor_jalr, cp_all_entries_tor_lw, cp_all_entries_tor_sw}",
       ]
 
   # For RV64, eight even-numbered CSRs, pmpcfg0, pmpcfg2, …, pmpcfg14, hold the
@@ -615,6 +672,8 @@ normative_rule_definitions:
         "PMP_Sm_cg/{cp_pmpcfg_walk, cp_cfg_A_tor_all7, cp_cfg_A_tor_all8, cp_pmp64_read}",
         "PMP_Sm_cg/cp_cfg_A_all_even",
         "PMP_Sm_cg/cp_cfg_A_all_odd",
+        "PMP_Sm_cg/cp_all_entries_tor_lw",
+        "PMP_Sm_cg/{cp_all_entries_tor_jalr, cp_all_entries_tor_sw}",
       ]
 
   # For RV64, the odd-numbered configuration registers, pmpcfg1, pmpcfg3, …,
@@ -645,12 +704,22 @@ normative_rule_definitions:
     # PMPZaamo checks rd after every AMO, and a later AMO's return value shows any write by a
     # faulting one. The PMPSm, PMPS, PMPU, and PMPF store probes do not read memory back.
     # rd is checked after every AMO, and a later AMO's return value shows any write by a faulting one
-    coverpoint: ["PMP_Zaamo_cg/cp_cfg_RW", "PMP_Zaamo_cg/cp_cfg_RW"]
+    coverpoint:
+      [
+        "PMP_Zaamo_cg/cp_cfg_RW",
+        "PMP_Zaamo_cg/cp_cfg_RW",
+        "PMP_Zaamo_cg/cp_cfg_RW_tor",
+      ]
 
   # Up to 64 PMP entries are supported. Implementations may implement zero, 16, or
   # 64 PMP entries; the lowest-numbered PMP entries must be implemented first.
   - name: pmp_entry_count
-    coverpoint: ["PMP_Sm_cg/{cp_pmp64_read, cp_pmp64_write}"]
+    coverpoint:
+      [
+        "PMP_Sm_cg/{cp_pmp64_read, cp_pmp64_write}",
+        "PMP_Sm_cg/{cp_all_entries_tor_lw, cp_all_entries_tor_sw}",
+        "PMP_Sm_cg/cp_all_entries_tor_jalr",
+      ]
 
   # On some implementations, misaligned loads, stores, and instruction fetches may
   # be decomposed into multiple memory operations, some of which may succeed before
@@ -715,16 +784,22 @@ normative_rule_definitions:
 
   # store, store-conditional, and AMO instructions generate store/AMO exceptions.
   - name: mcause_exccode_st_sc_amo
-    coverpoint: ["PMP_Zaamo_cg/cp_cfg_RW", "PMP_Zalrsc_cg/cp_cfg_RW"]
+    coverpoint:
+      [
+        "PMP_Zaamo_cg/cp_cfg_RW",
+        "PMP_Zalrsc_cg/cp_cfg_RW",
+        "PMP_Zaamo_cg/cp_cfg_RW_tor",
+        "PMP_Zalrsc_cg/cp_cfg_RW_tor",
+      ]
 
   # No SC.W instruction shall retire unless it passes memory permission checks
   - name: sc_retire_permission
     # Covers SCs with and without a live reservation
-    coverpoint: ["PMP_Zalrsc_cg/cp_cfg_RW"]
+    coverpoint: ["PMP_Zalrsc_cg/cp_cfg_RW", "PMP_Zalrsc_cg/cp_cfg_RW_tor"]
 
   # Load and load-reserved instructions generate load exceptions.
   - name: mcause_exccode_ld_ldrsv
-    coverpoint: ["PMP_Zalrsc_cg/cp_cfg_RW"]
+    coverpoint: ["PMP_Zalrsc_cg/cp_cfg_RW", "PMP_Zalrsc_cg/cp_cfg_RW_tor"]
 
   # If mtval is written with a nonzero value when an instruction access-fault, page-fault, or
   # hardware-error exception occurs on a hart with variable-length instructions, then mtval will
@@ -767,6 +842,8 @@ normative_rule_definitions:
       [
         "PMP_Zicbo_cg/{cp_cbo_inval, cp_cbo_flush, cp_cbo_clean}",
         "PMP_SvZicbo_cg/{cp_PA_PMP_rw_unset_cbo_s,cp_PA_PMP_rw_unset_cbo_u}",
+        "PMP_SvZicbo_cg/{cp_PA_PMP_rw_unset_cbo_s_tor, cp_PA_PMP_rw_unset_cbo_u_tor}",
+        "PMP_Zicbo_cg/{cp_cbo_clean_tor, cp_cbo_flush_tor, cp_cbo_inval_tor}",
       ]
 
   # The permissions required for a cache-block management instruction to access a PMP region are
@@ -777,6 +854,8 @@ normative_rule_definitions:
       [
         "PMP_Zicbo_cg/{cp_cbo_inval, cp_cbo_flush, cp_cbo_clean}",
         "PMP_HSvZicbo_cg/cp_pmp",
+        "PMP_HSvZicbo_cg/cp_pmp_tor",
+        "PMP_Zicbo_cg/{cp_cbo_clean_tor, cp_cbo_flush_tor, cp_cbo_inval_tor}",
       ]
 
   # If access to the cache block is not permitted, a cache-block zero instruction
@@ -791,26 +870,36 @@ normative_rule_definitions:
       [
         "PMP_Zicbo_cg/cp_cbo_zero",
         "PMP_SvZicbo_cg/{cp_PA_PMP_rw_unset_cbo_s,cp_PA_PMP_rw_unset_cbo_u}",
+        "PMP_SvZicbo_cg/{cp_PA_PMP_rw_unset_cbo_s_tor, cp_PA_PMP_rw_unset_cbo_u_tor}",
+        "PMP_Zicbo_cg/cp_cbo_zero_tor",
       ]
 
   # If access to the cache block is not permitted, a cache-block prefetch
   # instruction does not raise any exceptions and shall not access any caches or
   # memory.
   - name: cbp_unperm_noexcep
-    coverpoint: ["PMP_Zicbo_cg/{cp_prefetch_w, cp_prefetch_r, cp_prefetch_i}"]
+    coverpoint:
+      [
+        "PMP_Zicbo_cg/{cp_prefetch_w, cp_prefetch_r, cp_prefetch_i}",
+        "PMP_Zicbo_cg/{cp_prefetch_i_tor, cp_prefetch_r_tor, cp_prefetch_w_tor}",
+      ]
 
   # A cache-block management instruction is permitted to access the specified cache
   # block whenever a load instruction or store instruction is permitted to access the
   # corresponding physical addresses.
   - name: cbm_access
-    coverpoint: ["PMP_Zicbo_cg/{cp_cbo_clean, cp_cbo_flush, cp_cbo_inval}"]
+    coverpoint:
+      [
+        "PMP_Zicbo_cg/{cp_cbo_clean, cp_cbo_flush, cp_cbo_inval}",
+        "PMP_Zicbo_cg/{cp_cbo_clean_tor, cp_cbo_flush_tor, cp_cbo_inval_tor}",
+      ]
 
   # A cache-block zero instruction is permitted to access the specified cache block
   # whenever a store instruction is permitted to access the corresponding physical
   # addresses and when the PMAs indicate that cache-block zero instructions are a
   # supported access type.
   - name: cbz_access
-    coverpoint: ["PMP_Zicbo_cg/cp_cbo_zero"]
+    coverpoint: ["PMP_Zicbo_cg/cp_cbo_zero", "PMP_Zicbo_cg/cp_cbo_zero_tor"]
 
   # When a page-fault, guest-page-fault, or access-fault exception is taken, the
   # relevant *tval CSR is written with the faulting effective address (i.e. the value
@@ -824,6 +913,8 @@ normative_rule_definitions:
       [
         "PMP_Zicbo_cg/{cp_cbo_zero, cp_cbo_clean}",
         "PMP_SvZicbo_cg/{cp_PA_PMP_rw_unset_cbo_s,cp_PA_PMP_rw_unset_cbo_u}",
+        "PMP_SvZicbo_cg/{cp_PA_PMP_rw_unset_cbo_s_tor, cp_PA_PMP_rw_unset_cbo_u_tor}",
+        "PMP_Zicbo_cg/{cp_cbo_clean_tor, cp_cbo_zero_tor}",
       ]
 
   # PMP checks are also applied to page-table accesses for virtual-address translation,
@@ -846,6 +937,10 @@ normative_rule_definitions:
         "PMP_Svadu_cg/Abit_unset_pmpW_unset_read_u",
         "PMP_Svadu_cg/Abit_unset_pmpW_unset_write_s",
         "PMP_Svadu_cg/Dbit_unset_pmpW_unset_write_u",
+        "PMP_SvZicbo_cg/{cp_PTE_PMP_rw_unset_cbo_s_tor, cp_PTE_PMP_rw_unset_cbo_u_tor}",
+        "PMP_Svadu_cg/{Abit_unset_pmpW_unset_tor_exec_s, Abit_unset_pmpW_unset_tor_read_s, Abit_unset_pmpW_unset_tor_write_u, Dbit_unset_pmpW_unset_tor_write_s}",
+        "PMP_Sv_cg/{pmp_tor_pte_noexec_s, pmp_tor_pte_noexec_u, pmp_tor_pte_noread_s, pmp_tor_pte_noread_u, pmp_tor_pte_nowrite_s, pmp_tor_pte_nowrite_u}",
+        "PMP_Svadu_cg/{Abit_unset_pmpW_unset_tor_exec_u, Abit_unset_pmpW_unset_tor_read_u, Abit_unset_pmpW_unset_tor_write_s, Dbit_unset_pmpW_unset_tor_write_u}",
       ]
 
   # PMP checks are also applied to page-table accesses for virtual-address translation,
@@ -859,6 +954,8 @@ normative_rule_definitions:
         "PMP_Sv_cg/pmp0_pte_noread_u",
         "PMP_Sv_cg/pmp0_pte_nowrite_u",
         "PMP_Sv_cg/pmp0_pte_noexec_u",
+        "PMP_SvZicbo_cg/{cp_PTE_PMP_rw_unset_cbo_s_tor, cp_PTE_PMP_rw_unset_cbo_u_tor}",
+        "PMP_Sv_cg/{pmp_tor_pte_noexec_s, pmp_tor_pte_noexec_u, pmp_tor_pte_noread_s, pmp_tor_pte_noread_u, pmp_tor_pte_nowrite_s, pmp_tor_pte_nowrite_u}",
       ]
 
   # Implementations with virtual memory are permitted to perform address translations
@@ -895,6 +992,7 @@ normative_rule_definitions:
         "PMP_Sv_cg/pmp0_PA_noread_u",
         "PMP_Sv_cg/pmp0_PA_nowrite_u",
         "PMP_Sv_cg/pmp0_PA_noexec_u",
+        "PMP_Sv_cg/{pmp_tor_PA_noexec_s, pmp_tor_PA_noexec_u, pmp_tor_PA_noread_s, pmp_tor_PA_noread_u, pmp_tor_PA_nowrite_s, pmp_tor_PA_nowrite_u}",
       ]
 
   # If the Svadu extension is implemented, the menvcfg.ADUE field is writable.
@@ -911,8 +1009,10 @@ normative_rule_definitions:
         "PMP_Svadu_cg/Abit_unset_pmpW_unset_read_u",
         "PMP_Svadu_cg/Abit_unset_pmpW_unset_write_s",
         "PMP_Svadu_cg/Dbit_unset_pmpW_unset_write_u",
+        "PMP_Svadu_cg/{Abit_unset_pmpW_unset_tor_exec_s, Abit_unset_pmpW_unset_tor_read_s, Abit_unset_pmpW_unset_tor_write_u, Dbit_unset_pmpW_unset_tor_write_s}",
+        "PMP_Svadu_cg/{Abit_unset_pmpW_unset_tor_exec_u, Abit_unset_pmpW_unset_tor_read_u, Abit_unset_pmpW_unset_tor_write_s, Dbit_unset_pmpW_unset_tor_write_u}",
       ]
 
   # PMP checks the supervisor physical address of a CBO from VS-mode or VU-mode
   - name: H_pmp
-    coverpoint: ["PMP_HSvZicbo_cg/cp_pmp"]
+    coverpoint: ["PMP_HSvZicbo_cg/cp_pmp", "PMP_HSvZicbo_cg/cp_pmp_tor"]

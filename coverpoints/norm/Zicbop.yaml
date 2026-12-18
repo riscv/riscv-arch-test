@@ -45,7 +45,10 @@ normative_rule_definitions:
   # memory.
   - name: cbp_unperm_noexcep
     # PMPZicbo prefetches blocks that PMP denies
-    coverpoint: ["PMP_Zicbo_cg/{cp_prefetch_i, cp_prefetch_r, cp_prefetch_w}"]
+    coverpoint:
+      [
+        "PMP_Zicbo_cg/{cp_prefetch_i, cp_prefetch_i_tor, cp_prefetch_r, cp_prefetch_r_tor, cp_prefetch_w, cp_prefetch_w_tor}",
+      ]
 
   # RV32|RV64|Mnemonic|Instruction === ✓|✓|insn:prefetch.i[offset(base)]|<<insns-prefetch_i>>¶
   # ✓|✓|insn:prefetch.r[offset(base)]|<<insns-prefetch_r>>¶

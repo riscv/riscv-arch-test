@@ -130,7 +130,7 @@ normative_rule_definitions:
   - name: ssmp_henvcfg_sse
     coverpoint:
       [
-        "{Zicfiss_H_cg}/{cp_ss_page_enc_virt,cp_ss_hlv_hsv_load,cp_ss_hlv_hsv_store}",
+        "{Zicfiss_H_cg}/{cp_ss_page_enc_virt,cp_ss_hlv_hsv_load,cp_ss_hlv_hsv_store,cp_ss_hlv_hsv_u_load,cp_ss_hlv_hsv_u_store}",
         "Zicfiss_Sm_cg/cp_ssamoswap_mprv_virt",
       ]
 
@@ -160,7 +160,7 @@ normative_rule_definitions:
       [
         "{Zicfiss_U_cg}/{cp_ss_page_access_store,cp_ss_page_access_store_misaligned,cp_ss_page_access_amo,cp_ss_vector_store}",
         "{Zicfiss_S_cg}/{cp_ss_page_enc_store,cp_ss_page_access_store_misaligned_s}",
-        "{Zicfiss_H_cg}/{cp_ss_page_access_store,cp_ss_page_access_store_misaligned,cp_ss_page_access_amo,cp_ss_hlv_hsv_store}",
+        "{Zicfiss_H_cg}/{cp_ss_page_access_store,cp_ss_page_access_store_misaligned,cp_ss_page_access_amo,cp_ss_hlv_hsv_store,cp_ss_hlv_hsv_u_store}",
         "Zicfiss_H_cg/{cp_ss_page_enc_virt, cp_ss_page_perm_priority, cp_ss_page_perm_priority_swap, cp_ss_page_perm_priority_load, cp_ss_page_perm_priority_store}",
       ]
   # Access to a SS page using cache-block operation (insn:cbo.*[]) instructions is not
@@ -188,7 +188,7 @@ normative_rule_definitions:
       [
         "{Zicfiss_U_cg}/{cp_ss_page_access_load,cp_ss_page_access_lrsc,cp_ss_vector_load}",
         "{Zicfiss_S_cg}/{cp_ss_page_enc_load}",
-        "{Zicfiss_H_cg}/{cp_ss_page_access_load,cp_ss_page_access_lrsc,cp_ss_hlv_hsv_load}",
+        "{Zicfiss_H_cg}/{cp_ss_page_access_load,cp_ss_page_access_lrsc,cp_ss_hlv_hsv_load,cp_ss_hlv_hsv_u_load}",
         "Zicfiss_H_cg/{cp_ss_page_enc_virt, cp_ss_page_perm_priority, cp_ss_page_perm_priority_swap, cp_ss_page_perm_priority_load, cp_ss_page_perm_priority_store}",
       ]
   # If a shadow stack (SS) instruction raises an access-fault, page-fault, or
@@ -205,6 +205,7 @@ normative_rule_definitions:
         "{Zicfiss_U_cg}/{cp_ss_instr_target_page,cp_sspopchk_fault_priority}",
         "{Zicfiss_Sm_cg}/{cp_ss_pmp_permissions,cp_ss_satp_bare}",
         "{Zicfiss_H_cg}/{cp_ss_g_stage,cp_ss_instr_target_page,cp_ss_vsatp_bare,cp_ss_fault_delegation}",
+        "Zicfiss_H_cg/{cp_ss_gpf_tval, cp_ss_gpf_tval_swap, cp_ss_fault_delegation_vs}",
       ]
   # Should a shadow stack instruction access a page that is not designated as a shadow
   # stack page and is not marked as read-only (pte.xwr=0b001), a store/AMO access-fault
@@ -215,6 +216,7 @@ normative_rule_definitions:
         "{Zicfiss_U_cg}/{cp_ss_instr_target_page}",
         "{Zicfiss_S_cg}/{cp_ss_instr_target_page_s}",
         "{Zicfiss_H_cg}/{cp_ss_instr_target_page,cp_ss_instr_target_page_swap}",
+        "Zicfiss_H_cg/{cp_ss_fault_delegation, cp_ss_fault_delegation_vs}",
       ]
   # Conversely, if the page being accessed by a shadow stack instruction is a read-only
   # page, a store/AMO page-fault exception will be triggered.
@@ -224,6 +226,7 @@ normative_rule_definitions:
         "{Zicfiss_U_cg}/{cp_ss_instr_target_page}",
         "{Zicfiss_S_cg}/{cp_ss_instr_target_page_s}",
         "{Zicfiss_H_cg}/{cp_ss_instr_target_page,cp_ss_instr_target_page_swap}",
+        "Zicfiss_H_cg/{cp_ss_fault_delegation, cp_ss_fault_delegation_vs}",
       ]
 
   # If the virtual address in ssp is not XLEN aligned, then the SSPUSH/
@@ -255,7 +258,7 @@ normative_rule_definitions:
   - name: active_g_stage_pte
     coverpoint:
       [
-        "{Zicfiss_H_cg}/{cp_ss_g_stage,cp_ss_g_stage_swap,cp_ss_g_stage_page_enc}",
+        "{Zicfiss_H_cg}/{cp_ss_g_stage,cp_ss_g_stage_swap,cp_ss_g_stage_page_enc,cp_ss_gpf_tval,cp_ss_gpf_tval_swap}",
         "Zicfiss_Sm_cg/cp_ssamoswap_mprv_virt",
       ]
 
@@ -471,69 +474,7 @@ normative_rule_definitions:
         "Zicfiss_H_cg/cp_ssp_csr_gating_{vs,vu}",
       ]
 
-  # Hypervisor, trap and MPRV rules that the Zicfiss_H and Zicfiss_Sm coverpoints also exercise
-  - name: hedeleg_op
-    coverpoint:
-      [
-        "Zicfiss_H_cg/{cp_ss_fault_delegation, cp_ss_fault_delegation_vs, cp_sspopchk_mismatch_virt, cp_sspopchk_mismatch_vs}",
-      ]
-
-  - name: H_guest_page_fault_xtval
-    coverpoint:
-      [
-        "Zicfiss_H_cg/{cp_ss_g_stage, cp_ss_g_stage_swap, cp_ss_gpf_tval, cp_ss_gpf_tval_swap, cp_ss_g_stage_page_enc}",
-      ]
-
-  - name: H_trap_xtinst_guestpage
-    coverpoint:
-      [
-        "Zicfiss_H_cg/{cp_ss_g_stage, cp_ss_g_stage_swap, cp_ss_gpf_tval, cp_ss_gpf_tval_swap}",
-      ]
-
-  - name: H_trap_xtinst_zero_ok
-    coverpoint:
-      [
-        "Zicfiss_H_cg/{cp_ss_g_stage, cp_ss_g_stage_swap, cp_ss_gpf_tval, cp_ss_gpf_tval_swap}",
-      ]
-
-  - name: hstatus_gva_op
-    coverpoint:
-      [
-        "Zicfiss_H_cg/{cp_ss_g_stage, cp_ss_g_stage_swap, cp_ss_gpf_tval, cp_ss_gpf_tval_swap}",
-      ]
-
-  - name: htval_trapval
-    coverpoint:
-      [
-        "Zicfiss_H_cg/{cp_ss_g_stage, cp_ss_g_stage_swap, cp_ss_gpf_tval, cp_ss_gpf_tval_swap}",
-      ]
-
-  - name: H_vm_gstagetrans
-    coverpoint: ["Zicfiss_H_cg/cp_ss_g_stage_page_enc"]
-
+  # With hstatus.HU = 0, HLV and HSV from U-mode raise illegal instruction whatever the page is
   - name: hlsv_illegalinst
     coverpoint:
-      [
-        "Zicfiss_H_cg/{cp_ss_hlv_hsv_load, cp_ss_hlv_hsv_store, cp_ss_hlv_hsv_u_load, cp_ss_hlv_hsv_u_store, cp_ss_hlv_hsv_hu0_load, cp_ss_hlv_hsv_hu0_store}",
-      ]
-
-  - name: hlsv_op
-    coverpoint:
-      [
-        "Zicfiss_H_cg/{cp_ss_hlv_hsv_load, cp_ss_hlv_hsv_store, cp_ss_hlv_hsv_u_load, cp_ss_hlv_hsv_u_store, cp_ss_hlv_hsv_hu0_load, cp_ss_hlv_hsv_hu0_store}",
-      ]
-
-  - name: hlsv_priv
-    coverpoint:
-      [
-        "Zicfiss_H_cg/{cp_ss_hlv_hsv_load, cp_ss_hlv_hsv_store, cp_ss_hlv_hsv_u_load, cp_ss_hlv_hsv_u_store, cp_ss_hlv_hsv_hu0_load, cp_ss_hlv_hsv_hu0_store}",
-      ]
-
-  - name: hlsv_u_op
-    coverpoint:
-      [
-        "Zicfiss_H_cg/{cp_ss_hlv_hsv_load, cp_ss_hlv_hsv_store, cp_ss_hlv_hsv_u_load, cp_ss_hlv_hsv_u_store, cp_ss_hlv_hsv_hu0_load, cp_ss_hlv_hsv_hu0_store}",
-      ]
-
-  - name: mstatus_mprv_hypervisor
-    coverpoint: ["Zicfiss_Sm_cg/cp_ssamoswap_mprv_virt"]
+      ["Zicfiss_H_cg/{cp_ss_hlv_hsv_hu0_load, cp_ss_hlv_hsv_hu0_store}"]

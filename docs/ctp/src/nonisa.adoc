@@ -7,8 +7,6 @@ This chapter contains test plans for ratified RISC-V standards outside the Unpri
 [page-layout=landscape]
 <<<
 
-include::debug.adoc[]
-
 include::aia.adoc[]
 
 include::iommu.adoc[]

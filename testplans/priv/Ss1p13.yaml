@@ -13,4 +13,4 @@ coverpoints:
     bins: "2"
     notes: |-
       NOTE : Already covered in cp_scause_write_exception
-  - heading: "NOTE : Tests and coverage files are under the S.py and S_coverage.svh respectively; cp_sxlen_ge_uxlen runs on every RV64 S-mode hart"
+  - heading: "NOTE: Tests and coverage are in S.py and S_coverage.svh; cp_sxlen_ge_uxlen runs on every RV64 S-mode hart."

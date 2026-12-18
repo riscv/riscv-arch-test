@@ -231,7 +231,7 @@ coverpoints:
   - heading: Sm does not access unsupported lower privilege mode CSRs because they are reserved if not implemented, and their behavior is UNSPECIFIED.
   - heading: If F is mutable, zeroing it should also zero D and Q and V. Same with D zeroing Q and V. Zeroing U should zero S.
   - heading: Writing misa may increase IALIGN, e.g., by disabling the "C" extension. If an instruction that would write misa increases IALIGN, and the subsequent instruction’s address is not IALIGN-bit aligned, the write to misa is suppressed, leaving misa unchanged."
-  # Sm_F rows converted from https://docs.google.com/spreadsheets/d/10NX0T4MgueqA4p7JNg4whCq2k3YZ9R73UCV88MtcIUA/edit?gid=29805079#gid=29805079
+  # Sm_F rows
   - heading: "Sm_F tests (Sm_F-NN.S): the floating-point CSRs and mstatus.FS, run when F is also supported."
   - name: cp_fcsr_access
     goal: |-
@@ -249,7 +249,7 @@ coverpoints:
       (WARL)
     description: Floating-point instructions that need not modify floating-point state (fsw, fmv.x.w, fclass.s, csrr of the FP CSRs, fmvh.x.d) crossed with mstatus.FS = Off and Dirty
     expectation: Illegal-instruction trap when FS = Off; FS stays Dirty when Dirty. Initial and Clean are omitted because these instructions may dirty FS imprecisely.
-  # Sm_V rows converted from https://docs.google.com/spreadsheets/d/11VGlIA__UYr7H47ZNqXtyYnGH5Fb41E8P9h53rN72ok/edit?gid=416753800#gid=416753800
+  # Sm_V rows
   - heading: "Sm_V tests (Sm_V_vcsr-NN.S, Sm_V_vset-NN.S, Sm_V_vl_walk-NN.S): the vector CSRs, vset{i}vl{i}, vstart and mstatus.VS, run when Zve32x is also supported."
   - name: cp_vcsrrswc
     goal: Confirm that all vector CSR properties are properly set with regards to read write, clear, and set privileges with the csr instructions
@@ -508,7 +508,7 @@ coverpoints:
     notes: Covered by the vector CSR write tests.
   - description: The vector extension must have a consistent state at reset. In particular, vtype and vl must have values that can be read and then restored with a single vsetvl instruction. (make sure reset is called)
     notes: "feature (coverpoint written): untestable"
-  # Sm_VF rows converted from https://docs.google.com/spreadsheets/d/11VGlIA__UYr7H47ZNqXtyYnGH5Fb41E8P9h53rN72ok/edit?gid=1892166886#gid=1892166886
+  # Sm_VF rows
   - heading: "Sm_VF tests (Sm_VF-NN.S): vector floating-point instructions and mstatus.FS, run when Zve32f is also supported."
   - heading: It should be understood that for most coverpoints that are based on arithmetic instructions, the coverpoints will check to make sure they're non-trivial, meaning that vl != 0, vstart=0, vill=0, and they do not trap. It may be useful to know that when using vsetvl{i} instructions if rd != x0 and rs1 = x0, vl = vlmax
   - name: cp_vectorfp_mstatus_fs_state_affecting_register

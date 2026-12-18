@@ -2799,8 +2799,8 @@ normative_rule_definitions:
   - name: textra32_as_tdata3
     coverpoint:
       [
-        "Sdtrig_Sm_textra_cg/cp_textra_{mcontext, scontext, double_context}_mcontrol6",
-        "Sdtrig_Sm_textra_cg/cp_textra_double_context_icount",
+        "Sdtrig_Sm_access_cg/cp_csr_access_common_{icount, itrigger, etrigger, mcontrol6}",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # If DXLEN >= 64, then this register provides access to the low bits of each field
@@ -2981,8 +2981,8 @@ normative_rule_definitions:
   - name: textra64_as_tdata3
     coverpoint:
       [
-        "Sdtrig_Sm_textra_cg/cp_textra_mcontext_{icount, mcontrol6}",
-        "Sdtrig_Sm_textra_cg/cp_textra_scontext_{icount, mcontrol6}",
+        "Sdtrig_Sm_access_cg/cp_csr_access_common_{icount, itrigger, etrigger, mcontrol6}",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # This register retains its value when XLEN changes.

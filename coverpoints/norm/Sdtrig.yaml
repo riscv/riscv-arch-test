@@ -20,7 +20,9 @@ normative_rule_definitions:
   # selected trigger.
   - name: Sdtrig_csr_mode
     coverpoint:
-      ["Sdtrig_Sm_access_cg/cp_csr_access_common_{disabled, mcontrol6}"]
+      [
+        "Sdtrig_Sm_access_cg/cp_csr_access_common_{disabled, icount, itrigger, etrigger, mcontrol6}",
+      ]
 
   # Triggers do not fire while in Debug Mode.
   - name: Sdtrig_debug_mode_no_fire
@@ -1921,7 +1923,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_S_mcontrol6_cg/{cp_mcontrol6_priv_bits_s, cp_mcontrol6_execute_adr, cp_mcontrol6_load_store_adr}",
-        "Sdtrig_S_cg/cp_mcontrol6_breakpoint_s",
+        "Sdtrig_S_cg/{cp_mcontrol6_breakpoint_s, cp_mcontrol6_delegate_s}",
       ]
 
   # This bit is hard-wired to 0 if the hart does not support S-mode.
@@ -1945,7 +1947,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_U_mcontrol6_cg/{cp_mcontrol6_priv_bits_u, cp_mcontrol6_execute_adr, cp_mcontrol6_load_store_adr}",
-        "Sdtrig_U_cg/cp_mcontrol6_breakpoint_u",
+        "Sdtrig_U_cg/{cp_mcontrol6_breakpoint_u, cp_mcontrol6_delegate_u}",
       ]
 
   # This bit is hard-wired to 0 if the hart does not support U-mode.
@@ -2074,7 +2076,7 @@ normative_rule_definitions:
   - name: icount_pending_fire
     coverpoint:
       [
-        "Sdtrig_Sm_icount_cg/cp_icount_{instr, eq0, eq0_fire, trap_fire}",
+        "Sdtrig_Sm_icount_cg/cp_icount_{instr, eq0, eq0_fire, trap_fire, hardwired}",
         "Sdtrig_{S, U}_icount_cg/cp_icount_eq0_fire",
       ]
 

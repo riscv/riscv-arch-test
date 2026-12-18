@@ -22,8 +22,9 @@ exclude_extensions:
   # clears mstateen0h.ENVCFG, so S-mode senvcfg accesses raise an illegal instruction
   # (https://gitlab.com/qemu-project/qemu/-/issues/4611).
   - S_scsr-
-  # qemu#4200, qemu#4201
+  # The same RV32 mstateen0h.ENVCFG bug (qemu#4611) makes S-mode senvcfg and henvcfg accesses trap.
   - Ssstrict_S_CSR
+  # qemu#4200, qemu#4201
   - Ssstrict_S_IllegalInstr
   - Ssstrict_U_IllegalInstr
   # TODO: Remove SsstrictV when sail SsstrictV is implemented

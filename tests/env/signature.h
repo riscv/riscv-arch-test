@@ -568,7 +568,7 @@
 //   - For mask producing instructions, the default SEW is 8.
 //   - vfirst.m returns -1 if no bits are set and >=0 otherwise.
 //   - The definition of base suite is testing for the first element of the vector,
-//     as explained in https://github.com/riscv/riscv-arch-test/blob/act4/docs/ctp/src/v.adoc#vector-coverpoints,
+//     as explained in https://github.com/riscv/riscv-arch-test/blob/act4/docs/ctp/src/zv.adoc#vector-coverpoints,
 //     so the macro only checks for mismatches in the first element for simplicity.
 //
 // Parameters:

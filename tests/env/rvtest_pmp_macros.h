@@ -10,11 +10,14 @@
 // NAPOT region that matches the coverage model's STANDARD_REGION / PMP_NAPOT_REGION_START
 // and does NOT swallow the return-instruction pad (which would give a 16-byte region and
 // hang execute probes). g_napot = (GRAN>2) ? 2^GRAN : 2^(GRAN+1); words = g_napot/4.
+// PMP_NAPOT_ALIGN is log2(g_napot), for a .p2align that puts a NAPOT region on such a boundary.
 // (GAS .rept cannot evaluate a C ternary, so the branch is done with the preprocessor.)
 #if UDB_PMP_GRANULARITY > 2
   #define PMP_NAPOT_REGION_PAD_WORDS (1 << (UDB_PMP_GRANULARITY - 2))
+  #define PMP_NAPOT_ALIGN UDB_PMP_GRANULARITY
 #else
   #define PMP_NAPOT_REGION_PAD_WORDS (1 << (UDB_PMP_GRANULARITY - 1))
+  #define PMP_NAPOT_ALIGN (UDB_PMP_GRANULARITY + 1)
 #endif
 
 // Background region helpers. The catch-all PMP entry must be the lowest-priority

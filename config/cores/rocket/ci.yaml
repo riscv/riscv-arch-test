@@ -3,7 +3,18 @@
 # CI configuration for Rocket + Saturn + H (Chipyard).
 #
 # Each entry names a test group that fails, except H_F, which passes but exceeds the CI time limit.
-# Cn names item n of https://github.com/chipsalliance/rocket-chip/issues/3840.
+# Cn names item n of https://github.com/chipsalliance/rocket-chip/issues/3840:
+#   C2  csrr fflags/fcsr/vxsat/vcsr not ordered after in-flight vector instructions
+#   C6  ebreak from VS/VU leaves GVA = 0
+#   C7  vectored VS-level interrupt enters at the untranslated cause
+#   C8  HLVX with SPVP = 1 ignores vsstatus.SUM on U pages
+#   C11 htval with vsatp = Bare carries TLB bit 48 for a GPA beyond Sv39x4
+#   C17 vector FP/integer conversions round RMM as RNE
+#   C18 FP sum reductions start the accumulator at +0
+#   C19 wfi in VU-mode with mstatus.TW = 1 raises a virtual-instruction exception
+#   C20 wrong htval for a guest-page fault on a GPA beyond Sv39x4/Sv48x4
+#   C21 .vf scalar at SEW 16/32 becomes the canonical NaN (needs rocket-chip#3820)
+#   C22 vsetvli x0, x0 directly after another vset keeps the stale vl
 
 ci_enabled: true
 

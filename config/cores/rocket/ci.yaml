@@ -8,7 +8,7 @@
 #   C6  ebreak from VS/VU leaves GVA = 0
 #   C7  vectored VS-level interrupt enters at the untranslated cause
 #   C8  HLVX with SPVP = 1 ignores vsstatus.SUM on U pages
-#   C11 htval with vsatp = Bare carries TLB bit 48 for a GPA beyond Sv39x4
+#   C11 htval with vsatp = Bare carries TLB bit 48 for a GPA beyond Sv39x4/Sv48x4
 #   C17 vector FP/integer conversions round RMM as RNE
 #   C18 FP sum reductions start the accumulator at +0
 #   C19 wfi in VU-mode with mstatus.TW = 1 raises a virtual-instruction exception
@@ -387,10 +387,10 @@ exclude_extensions:
   #    address of the PTE >> 2 (Sv39x4: 0x...800 where the model has 0x...802; Sv48x4: bit 48 dropped).
   #  - Sv_H_sv39x4_gpa_width (C11): with vsatp = Bare, htval for a guest physical address with bits above 40
   #    set has a spurious bit 50.
-  #  - Sv_H_sv48x4_gpa_width: not a Rocket bug. With vsatp = Bare, stval on the guest-page fault is the
-  #    address sign-extended from bit 51 (0xfff8... for 0x0008...), another invalid address, which
-  #    stval may hold in place of the original. TRAP_SIGUPD_ADDR accepts such a replacement only for page
-  #    faults under Sv39/Sv48/Sv57, not for a guest-page fault beyond the guest physical address width.
+  #  - Sv_H_sv48x4_gpa_width (C11): htval has the same spurious bit (0x0001000020002c02 for
+  #    0x0002000020002c02). stval is the address sign-extended from bit 51 (0xfff8... for 0x0008...),
+  #    another invalid address, which stval may hold in place of the original; TRAP_SIGUPD_ADDR accepts
+  #    that for a guest-page fault once https://github.com/riscv/riscv-arch-test/pull/3486 merges.
   #  - Sv_H_*_hlv (C8): hlvx.wu with SPVP = 1 and vsstatus.SUM = 1 raises a load page fault on a U page;
   #    HLVX checks execute permission in place of read permission but is otherwise the same as HLV,
   #    so SUM applies.

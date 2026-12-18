@@ -1,11 +1,17 @@
 // aes_gcm_test.h
 // AES-GCM authenticated encryption and decryption with Zvkned and Zvkg, checked against
-// NIST known-answer vectors. Adapted from aes-gcm-test.c in riscv-code-samples
-// (zvk-vector-crypto), using only the Zvkg GHASH (the original also checks a Zvbc version).
-// The vector arrays are 16-byte aligned, so whole blocks are passed to the routines in place.
+// NIST known-answer vectors. The vector arrays are 16-byte aligned, so whole blocks are
+// passed to the routines in place.
+// Adapted from aes-gcm-test.c in riscv-code-samples (zvk-vector-crypto).
 //
 // SPDX-FileCopyrightText: Copyright (c) 2022 by Rivos Inc.
 // SPDX-License-Identifier: Apache-2.0
+//
+// Modified by David Harris, 2026, for the RISC-V Architectural Tests:
+//  - Test logic moved into this header; the vectors come from lib/vectors/aes{128,256}_gcm_vectors.h, a subset of the NIST CAVP files.
+//  - Runs as an ACT C test: no C library, and a failure prints an RVCP Test Info line naming the vector.
+//  - GHASH uses only Zvkg; the Zvbc version is removed.
+//  - CTR mode and GHASH work on whole 16-byte-aligned blocks, the counter is incremented in place, and the length block is built without byte swaps.
 
 #ifndef AES_GCM_TEST_H
 #define AES_GCM_TEST_H
@@ -16,6 +22,7 @@
 
 struct aes_gcm_test
 {
+  const char *name; // NIST response file and record
   int keylen;
   bool encrypt;
   bool expect_fail;
@@ -42,9 +49,9 @@ __attribute__((aligned(16))) static uint8_t aes_gcm_buf[1024];
 static void encrypt_single(uint8_t *out, const uint8_t *in, const uint8_t *key, int keylen)
 {
   if (keylen == 128)
-    zvkns_aes128_encode_vv(out, in, 16, key);
+    zvkned_aes128_encode_vv(out, in, 16, key);
   else
-    zvkns_aes256_encode_vv(out, in, 16, key);
+    zvkned_aes256_encode_vv(out, in, 16, key);
 }
 
 // Y = (Y ^ X) * H in GF(2^128) for each 16-byte block X of data, zero-padding the last one.
@@ -156,8 +163,8 @@ static void aes_gcm_run_all(const struct aes_gcm_test *tests, size_t n)
   for (size_t i = 0; i < n; i++)
   {
     if (aes_gcm_run(&tests[i]) != 0)
-      zvk_fail("AES-%d-GCM %s vector %d failed\n", tests[i].keylen, tests[i].encrypt ? "encrypt" : "decrypt",
-               (int)i);
+      zvk_fail("AES-%d-GCM %s vector %d failed: %s\n", tests[i].keylen, tests[i].encrypt ? "encrypt" : "decrypt",
+               (int)i, tests[i].name);
   }
 }
 

@@ -4,6 +4,11 @@
 //
 // SPDX-FileCopyrightText: Copyright (c) 2022 by Rivos Inc.
 // SPDX-License-Identifier: Apache-2.0
+//
+// Modified by David Harris, 2026, for the RISC-V Architectural Tests:
+//  - Test logic moved into this header; the vectors come from lib/vectors/aes_cbc_vectors.h, a subset of the NIST CAVP files.
+//  - Runs as an ACT C test: no C library, and a failure prints an RVCP Test Info line naming the vector.
+//  - Key and IV are 16-byte aligned, and the CBC chaining XORs 64 bits at a time.
 
 #ifndef AES_CBC_TEST_H
 #define AES_CBC_TEST_H
@@ -13,6 +18,7 @@
 
 struct aes_cbc_test
 {
+  const char *name; // NIST response file and record
   int keylen;
   bool encrypt;
   int len;
@@ -30,16 +36,16 @@ static void aes_cbc_block(const struct aes_cbc_test *t, const uint8_t *in, uint8
   if (t->keylen == 128)
   {
     if (t->encrypt)
-      zvkns_aes128_encode_vv(out, in, 16, t->key);
+      zvkned_aes128_encode_vv(out, in, 16, t->key);
     else
-      zvkns_aes128_decode_rk_vv(out, in, 16, t->key);
+      zvkned_aes128_decode_rk_vv(out, in, 16, t->key);
   }
   else
   {
     if (t->encrypt)
-      zvkns_aes256_encode_vv(out, in, 16, t->key);
+      zvkned_aes256_encode_vv(out, in, 16, t->key);
     else
-      zvkns_aes256_decode_rk_vv(out, in, 16, t->key);
+      zvkned_aes256_decode_rk_vv(out, in, 16, t->key);
   }
 }
 
@@ -82,8 +88,8 @@ static void aes_cbc_run_all(const struct aes_cbc_test *tests, size_t n)
   for (size_t i = 0; i < n; i++)
   {
     if (aes_cbc_run(&tests[i]) != 0)
-      zvk_fail("AES-%d-CBC %s vector %d failed\n", tests[i].keylen, tests[i].encrypt ? "encrypt" : "decrypt",
-               (int)i);
+      zvk_fail("AES-%d-CBC %s vector %d failed: %s\n", tests[i].keylen, tests[i].encrypt ? "encrypt" : "decrypt",
+               (int)i, tests[i].name);
   }
 }
 

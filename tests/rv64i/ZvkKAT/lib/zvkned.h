@@ -1,22 +1,17 @@
 // zvkned.h
 // AES-128 and AES-256 block encryption and decryption with Zvkned.
-// Adapted from zvkns.s in riscv-code-samples (zvk-vector-crypto) for ACT: the routines are
-// unchanged except as noted, and are wrapped in a top-level __asm__ block so that a
-// single-file ACT C test can include them.
+// Adapted from riscv-code-samples (zvk-vector-crypto).
 //
 // SPDX-FileCopyrightText: Copyright (c) 2022 by Rivos Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
 // AES-128 and AES-256 encoding, decoding, and key expansion routines
-// using the proposed Zvkns instructions (vaeskf, vaesem, vaesef, vaesdm,
-// vaesdf).
+// using the Zvkned instructions (vaeskf1, vaeskf2, vaesem,
+// vaesef, vaesdm, vaesdf).
 //
 // Those routines are vector-length (VLEN) agnostic, only requiring
 // that VLEN is a multiple of 128.
-//
-// This code was developed to validate the design of the Zvkns extension,
-// understand and demonstrate expected usage patterns.
 //
 // DISCLAIMER OF WARRANTY:
 //  This code is not intended for use in real cryptographic applications,
@@ -37,24 +32,11 @@
 //#####################################################################
 // AES-128 Routines, "vaes[ed][mf].vv" Versions
 //#####################################################################
-// Note that the routines using vaes[ed][mf].vv were written when the
-// ".vs" variants of those instructions did not exist. The logic needed
-// to replicate the keys across all element groups is unnecessary once
-// the ".vs" variants are available.
-//
-// We keep the logic using ".vv" around for the following reasons:
-//  - it provides some basic validation of those instructions,
-//  - it could prove useful on hypothetical micro-architectures where
-//    the broadcasting cost of the ".vs" variants would be expensive.
-//  - it allows to highlight the logic needed, in the .vv variants,
-//    to replicate the key across all element groups, and the constraints
-//    this imposes (.e.g, see the LMUL=8 differences). This can help
-//    motivate the existence of the .vs variants.
-//
-// If we assume that the .vs variants exist, the use of the .vv variants
-// may be limited to cases where we want to encode messages (same or different)
-// with different keys simultaneously.
-// zvkns_aes128_encode_vv
+// These routines use the .vv forms of vaes[ed][mf], which take the round key
+// from the corresponding element group of vs2, so they replicate the key
+// across all element groups. The .vs forms use element group 0 of vs2 for
+// every element group.
+// zvkned_aes128_encode_vv
 //
 // Encodes the provided plain text content at 'src', of length 'n' bytes,
 // with the given (unexpanded) 128 bits key (16 bytes) at 'key',
@@ -81,7 +63,7 @@
 //
 // C/C++ Signature
 //   extern "C" uint64_t
-//   zvkns_aes128_encode_vv(
+//   zvkned_aes128_encode_vv(
 //       void* dest,         // a0
 //       const void* src,    // a1
 //       uint64_t n,         // a2
@@ -89,16 +71,21 @@
 //   );
 //  a0=dest, a1=src, a2=n, a3=&key[0]
 //
+// Modified by David Harris, 2026, for the RISC-V Architectural Tests:
+//  - Wrapped in a top-level __asm__ block so that a single-file C test can include the routines.
+//  - Routines named for Zvkned.
+//  - vaeskf2.vi immediates are the ratified round numbers (2-14).
+//  - Comments describe the ratified extensions; comment typos fixed.
 
 #ifndef ZVKNED_H
 #define ZVKNED_H
 
 #include <stdint.h>
 
-void zvkns_aes128_encode_vv(void *dest, const void *src, uint64_t n, const void *key);
-void zvkns_aes128_decode_rk_vv(void *dest, const void *src, uint64_t n, const void *key);
-void zvkns_aes256_encode_vv(void *dest, const void *src, uint64_t n, const void *key);
-void zvkns_aes256_decode_rk_vv(void *dest, const void *src, uint64_t n, const void *key);
+void zvkned_aes128_encode_vv(void *dest, const void *src, uint64_t n, const void *key);
+void zvkned_aes128_decode_rk_vv(void *dest, const void *src, uint64_t n, const void *key);
+void zvkned_aes256_encode_vv(void *dest, const void *src, uint64_t n, const void *key);
+void zvkned_aes256_decode_rk_vv(void *dest, const void *src, uint64_t n, const void *key);
 
 __asm__(
     ".pushsection .text\n"
@@ -109,25 +96,12 @@ __asm__(
     "######################################################################\n"
     "\n"
     "\n"
-    "# Note that the routines using vaes[ed][mf].vv were written when the\n"
-    "# \".vs\" variants of those instructions did not exist. The logic needed\n"
-    "# to replicate the keys across all element groups is unnecessary once\n"
-    "# the \".vs\" variants are available.\n"
-    "#\n"
-    "# We keep the logic using \".vv\" around for the following reasons:\n"
-    "#  - it provides some basic validation of those instructions,\n"
-    "#  - it could prove useful on hypothetical micro-architectures where\n"
-    "#    the broadcasting cost of the \".vs\" variants would be expensive.\n"
-    "#  - it allows to highlight the logic needed, in the .vv variants,\n"
-    "#    to replicate the key across all element groups, and the constraints\n"
-    "#    this imposes (.e.g, see the LMUL=8 differences). This can help\n"
-    "#    motivate the existence of the .vs variants.\n"
-    "#\n"
-    "# If we assume that the .vs variants exist, the use of the .vv variants\n"
-    "# may be limited to cases where we want to encode messages (same or different)\n"
-    "# with different keys simultaneously.\n"
+    "# These routines use the .vv forms of vaes[ed][mf], which take the round key\n"
+    "# from the corresponding element group of vs2, so they replicate the key\n"
+    "# across all element groups. The .vs forms use element group 0 of vs2 for\n"
+    "# every element group.\n"
     "\n"
-    "# zvkns_aes128_encode_vv\n"
+    "# zvkned_aes128_encode_vv\n"
     "#\n"
     "# Encodes the provided plain text content at 'src', of length 'n' bytes,\n"
     "# with the given (unexpanded) 128 bits key (16 bytes) at 'key',\n"
@@ -154,7 +128,7 @@ __asm__(
     "#\n"
     "# C/C++ Signature\n"
     "#   extern \"C\" uint64_t\n"
-    "#   zvkns_aes128_encode_vv(\n"
+    "#   zvkned_aes128_encode_vv(\n"
     "#       void* dest,         // a0\n"
     "#       const void* src,    // a1\n"
     "#       uint64_t n,         // a2\n"
@@ -163,8 +137,8 @@ __asm__(
     "#  a0=dest, a1=src, a2=n, a3=&key[0]\n"
     "#\n"
     ".balign 4\n"
-    ".global zvkns_aes128_encode_vv\n"
-    "zvkns_aes128_encode_vv:\n"
+    ".global zvkned_aes128_encode_vv\n"
+    "zvkned_aes128_encode_vv:\n"
     "    # a2 on input is number of bytes of the plaintext. We round it down\n"
     "    # to a multiple of 16 bytes (128b), keep that in t0 that we return.\n"
     "    andi t0, a2, -16  # 0xFF0 in two's completment, clear low 4 bits.\n"
@@ -190,7 +164,7 @@ __asm__(
     "    #\n"
     "    #  2) Load one 128b element group by configuring vectors to contain\n"
     "    #     a single element group -- using a 32bx4 element group aligns\n"
-    "    #     well with the Zvkns logic, but using 64bx2 would work too --,\n"
+    "    #     well with the Zvkned logic, but using 64bx2 would work too --,\n"
     "    #     then replicating the element group across a full vector (/ vector\n"
     "    #     group) using a vrgather. This is the logic we use below.\n"
     "    #     Depending on the relative costs of vmv.v.x+vmerge and vrgather,\n"
@@ -294,10 +268,10 @@ __asm__(
     "2:\n"
     "    mv a0, t0  # 'n' bytes result, computed on entry.\n"
     "    ret\n"
-    "# zvkns_aes128_encode_vv\n"
+    "# zvkned_aes128_encode_vv\n"
     "\n"
     "\n"
-    "# zvkns_aes128_decode_rk_vv\n"
+    "# zvkned_aes128_decode_rk_vv\n"
     "#\n"
     "# Decode the provided cipher text content at 'src', of length 'n' bytes,\n"
     "# with the given (unexpanded) 128 bits key (32 bytes) at 'key',\n"
@@ -324,7 +298,7 @@ __asm__(
     "#\n"
     "# C/C++ Signature\n"
     "#   extern \"C\" uint64_t\n"
-    "#   zvkns_aes128_decode_rk_vv(\n"
+    "#   zvkned_aes128_decode_rk_vv(\n"
     "#       void* dest,           // a0\n"
     "#       const void* src,      // a1\n"
     "#       uint64_t n,           // a2\n"
@@ -333,8 +307,8 @@ __asm__(
     "#  a0=dest, a1=src, a2=n, a3=&key[0]\n"
     "#\n"
     ".balign 4\n"
-    ".global zvkns_aes128_decode_rk_vv\n"
-    "zvkns_aes128_decode_rk_vv:\n"
+    ".global zvkned_aes128_decode_rk_vv\n"
+    "zvkned_aes128_decode_rk_vv:\n"
     "    # a2 on input is number of bytes of the plaintext. We round it down\n"
     "    # to a multiple of 16 bytes (128b), keep that in t0 that we return.\n"
     "    andi t0, a2, -16  # 0xFF0 in two's completment, clear low 4 bits.\n"
@@ -419,7 +393,7 @@ __asm__(
     "2:\n"
     "    mv a0, t0  # 'n' bytes result, computed on entry.\n"
     "    ret\n"
-    "# zvkns_aes128_decode_rk_vv\n"
+    "# zvkned_aes128_decode_rk_vv\n"
     "\n"
     "\n"
     "######################################################################\n"
@@ -427,7 +401,7 @@ __asm__(
     "######################################################################\n"
     "\n"
     "\n"
-    "# zvkns_aes256_encode_vv\n"
+    "# zvkned_aes256_encode_vv\n"
     "#\n"
     "# Encodes the provided plain text content at 'src', of length 'n' bytes,\n"
     "# with the given (unexpanded) 256 bits key (32 bytes) at 'key',\n"
@@ -444,7 +418,7 @@ __asm__(
     "#\n"
     "# C/C++ Signature\n"
     "#   extern \"C\" uint64_t\n"
-    "#   zvkns_aes256_encode_vv(\n"
+    "#   zvkned_aes256_encode_vv(\n"
     "#       void* dest,           // a0\n"
     "#       const void* src,      // a1\n"
     "#       uint64_t n,           // a2\n"
@@ -453,8 +427,8 @@ __asm__(
     "#  a0=dest, a1=src, a2=n, a3=&key[0]\n"
     "#\n"
     ".balign 4\n"
-    ".global zvkns_aes256_encode_vv\n"
-    "zvkns_aes256_encode_vv:\n"
+    ".global zvkned_aes256_encode_vv\n"
+    "zvkned_aes256_encode_vv:\n"
     "    # a2 on input is number of bytes of the plaintext.\n"
     "    # Since we don't have SEW=128b, we use SEW=32b,\n"
     "    # so we divide a2 by 4 to get the number of 8B(64b) elements\n"
@@ -590,10 +564,10 @@ __asm__(
     "2:\n"
     "    mv a0, t0  # 'n' bytes result, computed on entry.\n"
     "    ret\n"
-    "# zvkns_aes256_encode_vv\n"
+    "# zvkned_aes256_encode_vv\n"
     "\n"
     "\n"
-    "# zvkns_aes256_decode_rk_vv\n"
+    "# zvkned_aes256_decode_rk_vv\n"
     "#\n"
     "# Decode the provided cipher text content at 'src', of length 'n' bytes,\n"
     "# with the given (unexpanded) 256 bits key (32 bytes) at 'key',\n"
@@ -606,7 +580,7 @@ __asm__(
     "#\n"
     "# C/C++ Signature\n"
     "#   extern \"C\" uint64_t\n"
-    "#   zvkns_aes256_decode_rk_vv(\n"
+    "#   zvkned_aes256_decode_rk_vv(\n"
     "#       void* dest,           // a0\n"
     "#       const void* src,      // a1\n"
     "#       uint64_t n,           // a2\n"
@@ -615,8 +589,8 @@ __asm__(
     "#  a0=dest, a1=src, a2=n, a3=&key[0]\n"
     "#\n"
     ".balign 4\n"
-    ".global zvkns_aes256_decode_rk_vv\n"
-    "zvkns_aes256_decode_rk_vv:\n"
+    ".global zvkned_aes256_decode_rk_vv\n"
+    "zvkned_aes256_decode_rk_vv:\n"
     "    # a2 on input is number of bytes of the plaintext.\n"
     "    # Since we don't have SEW=128b, we use SEW=32b,\n"
     "    # so we divide a2 by 4 to get the number of 8B(64b) elements\n"
@@ -755,7 +729,7 @@ __asm__(
     "    # Return the number of bytes actually processed\n"
     "    mv a0, t0  # 'n' bytes result, computed on entry.\n"
     "    ret\n"
-    "# zvkns_aes256_decode_rk_vv\n"
+    "# zvkned_aes256_decode_rk_vv\n"
     ".popsection\n"
 );
 

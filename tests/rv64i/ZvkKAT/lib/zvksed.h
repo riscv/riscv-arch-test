@@ -1,18 +1,13 @@
 // zvksed.h
 // SM4 block encryption and decryption with Zvksed.
-// Adapted from zvksed.s in riscv-code-samples (zvk-vector-crypto) for ACT: the routines are
-// unchanged except as noted, and are wrapped in a top-level __asm__ block so that a
-// single-file ACT C test can include them.
+// Adapted from riscv-code-samples (zvk-vector-crypto).
 //
 // SPDX-FileCopyrightText: Copyright (c) 2022 by Rivos Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
-// ShangMi Block Cipher (SM4) routines using the proposed Zvksed instructions
-// (vsm3me.vv, vsm3c.vv).
-//
-// This code was developed to validate the design of the Zvksed extension,
-// understand and demonstrate expected usage patterns.
+// ShangMi Block Cipher (SM4) routines using the Zvksed instructions
+// (vsm4k.vi, vsm4r.vv).
 //
 // DISCLAIMER OF WARRANTY:
 //  This code is not intended for use in real cryptographic applications,
@@ -30,6 +25,9 @@
 //  NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 //  EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
+// Modified by David Harris, 2026, for the RISC-V Architectural Tests:
+//  - Wrapped in a top-level __asm__ block so that a single-file C test can include the routines.
+//  - Comments describe the ratified extensions; comment typos fixed.
 
 #ifndef ZVKSED_H
 #define ZVKSED_H

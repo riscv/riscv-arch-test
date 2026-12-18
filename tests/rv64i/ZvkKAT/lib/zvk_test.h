@@ -2,8 +2,9 @@
 // Support code for the vector crypto known-answer tests in ZvkKAT
 // SPDX-License-Identifier: Apache-2.0
 //
-// The tests run in U-mode, link without a C library, and report through rvtest_pass
-// and rvtest_fail like other ACT tests. This header supplies the few library functions
+// The tests run in the lowest privilege mode the DUT supports, where the C startup code
+// leaves main, link without a C library, and report through rvtest_pass and rvtest_fail
+// like other ACT tests. This header supplies the few library functions
 // they use. The compiler may also emit calls to memcpy and memset for structure copies,
 // so those are defined with external linkage.
 //
@@ -136,12 +137,14 @@ __asm__(".pushsection .text\n"
         "    ret\n"
         ".popsection\n");
 
-// Report a failure. Printing goes through RVMODEL_IO_WRITE_STR, which may need M-mode,
-// so switch to M-mode first.
+// Report a failure as an RVCP Test Info line, then end the test with the standard
+// "RVCP-SUMMARY: TEST FAILED" line. Printing goes through RVMODEL_IO_WRITE_STR, which
+// may need M-mode, so switch to M-mode first (from whatever mode the test runs in).
 static void __attribute__((noreturn, format(printf, 1, 2))) zvk_fail(const char *fmt, ...)
 {
   va_list ap;
   tsbi_goto_mmode();
+  printf("\nRVCP: Test Info: ");
   va_start(ap, fmt);
   vprintf(fmt, ap);
   va_end(ap);

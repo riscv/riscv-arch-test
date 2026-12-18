@@ -1,18 +1,13 @@
 // zvksh.h
 // SM3 hashing with Zvksh.
-// Adapted from zvksh.s in riscv-code-samples (zvk-vector-crypto) for ACT: the routines are
-// unchanged except as noted, and are wrapped in a top-level __asm__ block so that a
-// single-file ACT C test can include them.
+// Adapted from riscv-code-samples (zvk-vector-crypto).
 //
 // SPDX-FileCopyrightText: Copyright (c) 2022 by Rivos Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
-// ShangMi Hash (SM3) routines using the proposed Zvksh instructions (vsm3me.vv,
-// vsm3c.vv).
-//
-// This code was developed to validate the design of the Zvksh extension,
-// understand and demonstrate expected usage patterns.
+// ShangMi Hash (SM3) routines using the Zvksh instructions (vsm3me.vv,
+// vsm3c.vi).
 //
 // DISCLAIMER OF WARRANTY:
 //  This code is not intended for use in real cryptographic applications,
@@ -30,6 +25,9 @@
 //  NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 //  EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
+// Modified by David Harris, 2026, for the RISC-V Architectural Tests:
+//  - Wrapped in a top-level __asm__ block so that a single-file C test can include the routines.
+//  - Comments describe the ratified extensions; comment typos fixed.
 
 #ifndef ZVKSH_H
 #define ZVKSH_H

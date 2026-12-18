@@ -5,6 +5,11 @@
 //
 // SPDX-FileCopyrightText: Copyright (c) 2022 by Rivos Inc.
 // SPDX-License-Identifier: Apache-2.0
+//
+// Modified by David Harris, 2026, for the RISC-V Architectural Tests:
+//  - Test logic moved into this header; the vectors come from lib/vectors/sha{256,512}_vectors.h, a subset of the NIST CAVP files.
+//  - Runs as an ACT C test: no C library, and a failure prints an RVCP Test Info line naming the vector.
+//  - The SHA-256 and SHA-512 routines are in separate headers, because the SHA-512 one needs Zve64x.
 
 #ifndef SHA_TEST_H
 #define SHA_TEST_H
@@ -13,6 +18,7 @@
 
 struct sha_test
 {
+  const char *name; // NIST response file and record
   int msglen;
   const uint8_t *msg;
   uint8_t md[64];
@@ -128,7 +134,7 @@ static void sha_run_all(const struct sha_test *tests, size_t n, const struct sha
   for (size_t i = 0; i < n; i++)
   {
     if (sha_run(&tests[i], p) != 0)
-      zvk_fail("%s vector %d (%d bytes) failed\n", name, (int)i, tests[i].msglen);
+      zvk_fail("%s vector %d failed: %s\n", name, (int)i, tests[i].name);
   }
 }
 

@@ -1,18 +1,13 @@
 // zvknh_sha512.h
 // SHA-512 compression function with Zvknhb and Zvkb.
-// Adapted from zvknh.s in riscv-code-samples (zvk-vector-crypto) for ACT: the routines are
-// unchanged except as noted, and are wrapped in a top-level __asm__ block so that a
-// single-file ACT C test can include them.
+// Adapted from riscv-code-samples (zvk-vector-crypto).
 //
 // SPDX-FileCopyrightText: Copyright (c) 2022 by Rivos Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
-// SHA-256/SHA-512 routines using the proposed Zvknh instructions (vsha2ms,
+// SHA-256/SHA-512 routines using the Zvknha/Zvknhb instructions (vsha2ms,
 // vsha2cl, vsha2ch).
-//
-// This code was developed to validate the design of the Zvknh extension,
-// understand and demonstrate expected usage patterns.
 //
 // The SHA-256 routines here require VLEN being a multiple of 128 bits.
 // The SHA-512 routines here require VLEN being a multiple of 256 bits.
@@ -62,6 +57,10 @@
 //      const uint32_t round_constants[64]  // a2
 //  );
 //
+// Modified by David Harris, 2026, for the RISC-V Architectural Tests:
+//  - Wrapped in a top-level __asm__ block so that a single-file C test can include the routines.
+//  - Only the SHA-512 routine, with the SHA-512 constants from zvknh.h (SHA-256 is in zvknh_sha256.h).
+//  - Comments describe the ratified extensions; comment typos fixed.
 
 #ifndef ZVKNH_SHA512_H
 #define ZVKNH_SHA512_H

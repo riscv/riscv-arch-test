@@ -1,18 +1,13 @@
 // zvkg.h
 // One GHASH step with Zvkg.
-// Adapted from zvkg.s in riscv-code-samples (zvk-vector-crypto) for ACT: the routines are
-// unchanged except as noted, and are wrapped in a top-level __asm__ block so that a
-// single-file ACT C test can include them.
+// Adapted from riscv-code-samples (zvk-vector-crypto).
 //
 // SPDX-FileCopyrightText: Copyright (c) 2022 by Rivos Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
 // Vector Carryless Multiply Accumulate over GHASH Galois-Field routine using
-// the proposed Zvkg instructions (vghmac.vv).
-//
-// This code was developed to validate the design of the Zvkg extension,
-// understand and demonstrate expected usage patterns.
+// the Zvkg instruction vghsh.vv.
 //
 // DISCLAIMER OF WARRANTY:
 //  This code is not intended for use in real cryptographic applications,
@@ -41,6 +36,10 @@
 //       uint64_t H[2]      // a2
 //   );
 //
+// Modified by David Harris, 2026, for the RISC-V Architectural Tests:
+//  - Wrapped in a top-level __asm__ block so that a single-file C test can include the routines.
+//  - The GHASH step uses vghsh.vv with the ratified operands (vs2 = H, vs1 = X).
+//  - Comments describe the ratified extensions; comment typos fixed.
 
 #ifndef ZVKG_H
 #define ZVKG_H
@@ -60,7 +59,7 @@ __asm__(
     "    vle32.v v1, (a1)\n"
     "    vle32.v v2, (a2)\n"
     "\n"
-    "    vghsh.vv v0, v2, v1   # ratified name and operand order of vghmac.vv\n"
+    "    vghsh.vv v0, v2, v1\n"
     "    vse32.v v0, (a0)\n"
     "    ret\n"
     ".popsection\n"

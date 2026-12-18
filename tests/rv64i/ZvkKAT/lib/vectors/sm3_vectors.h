@@ -1,8 +1,11 @@
 // sm3_vectors.h
 // SM3 examples from GB/T 32905-2016 and GB/T 32918-2016 (also in draft-oscca-cfrg-sm3-00),
-// copied from sm3-test-vectors.h in riscv-code-samples (zvk-vector-crypto).
+// Adapted from sm3-test-vectors.h in riscv-code-samples (zvk-vector-crypto).
 // SPDX-FileCopyrightText: Copyright (c) 2022 by Rivos Inc.
 // SPDX-License-Identifier: Apache-2.0
+//
+// Modified by David Harris, 2026, for the RISC-V Architectural Tests:
+//  - Arrays are const, the include guard and includes are removed, and each example has a name for failure messages.
 
 /* Byte-swapping of a 32 bit word as a const-expression. */
 #define BSWAP32(x) \
@@ -446,96 +449,115 @@ static const int gbt329184l04 = 85;
 static const struct sm3_test_vector sm3_test_vectors[] = {
 
     {
+        .name = "GB/T 32905-2016 Example 1",
         .message = gbt32905m01,
         .expected = gbt32905e01,
         .message_len = gbt32905l01,
     },
     {
+        .name = "GB/T 32905-2016 Example 2",
         .message = gbt32905m02,
         .expected = gbt32905e02,
         .message_len = gbt32905l02,
     },
     {
+        .name = "GB/T 32918.2-2016 A.2 Example 1",
         .message = gbt329182m01,
         .expected = gbt329182e01,
         .message_len = gbt329182l01,
     },
     {
+        .name = "GB/T 32918.2-2016 A.2 Example 2",
         .message = gbt329182m02,
         .expected = gbt329182e02,
         .message_len = gbt329182l02,
     },
     {
+        .name = "GB/T 32918.2-2016 A.3 Example 1",
         .message = gbt329182m03,
         .expected = gbt329182e03,
         .message_len = gbt329182l03,
     },
     {
+        .name = "GB/T 32918.2-2016 A.3 Example 2",
         .message = gbt329182m04,
         .expected = gbt329182e04,
         .message_len = gbt329182l04,
     },
     {
+        .name = "GB/T 32918.3-2016 A.2 Example 1",
         .message = gbt329183m01,
         .expected = gbt329183e01,
         .message_len = gbt329183l01,
     },
     {
+        .name = "GB/T 32918.3-2016 A.2 Example 2",
         .message = gbt329183m02,
         .expected = gbt329183e02,
         .message_len = gbt329183l02,
     },
     {
+        .name = "GB/T 32918.3-2016 A.2 Example 3",
         .message = gbt329183m03,
         .expected = gbt329183e03,
         .message_len = gbt329183l03,
     },
     {
+        .name = "GB/T 32918.3-2016 A.2 Example 4",
         .message = gbt329183m04,
         .expected = gbt329183e04,
         .message_len = gbt329183l04,
     },
     {
+        .name = "GB/T 32918.3-2016 A.2 Example 5",
         .message = gbt329183m05,
         .expected = gbt329183e05,
         .message_len = gbt329183l05,
     },
     {
+        .name = "GB/T 32918.3-2016 A.3 Example 2",
         .message = gbt329183m07,
         .expected = gbt329183e07,
         .message_len = gbt329183l07,
     },
     {
+        .name = "GB/T 32918.3-2016 A.3 Example 3",
         .message = gbt329183m08,
         .expected = gbt329183e08,
         .message_len = gbt329183l08,
     },
     {
+        .name = "GB/T 32918.3-2016 A.3 Example 4",
         .message = gbt329183m09,
         .expected = gbt329183e09,
         .message_len = gbt329183l09,
     },
     {
+        .name = "GB/T 32918.3-2016 A.3 Example 5",
         .message = gbt329183m10,
         .expected = gbt329183e10,
         .message_len = gbt329183l10,
     },
     {
+        .name = "GB/T 32918.4-2016 A.2 Example 1",
         .message = gbt329184m01,
         .expected = gbt329184e01,
         .message_len = gbt329184l01,
     },
     {
+        .name = "GB/T 32918.4-2016 A.2 Example 2",
         .message = gbt329184m02,
         .expected = gbt329184e02,
         .message_len = gbt329184l02,
     },
     {
+        .name = "GB/T 32918.4-2016 A.3 Example 1",
         .message = gbt329184m03,
         .expected = gbt329184e03,
         .message_len = gbt329184l03,
     },
     {
+        .name = "GB/T 32918.4-2016 A.3 Example 2",
         .message = gbt329184m04,
         .expected = gbt329184e04,
         .message_len = gbt329184l04,

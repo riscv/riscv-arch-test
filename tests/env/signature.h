@@ -159,6 +159,9 @@
 //    _end. The linked ELF image is the only memory the test knows to exist.
 //  - Page fault causes with Sv39/Sv48/Sv57 active (vsatp for a guest trap): an address
 //    is invalid when it is not a canonical virtual address.
+//  - Guest-page fault causes with vsatp = Bare and hgatp = Sv39x4/Sv48x4/Sv57x4: the guest
+//    virtual address is the guest physical address, which is invalid when it has a bit set
+//    at or above the guest physical address width.
 // Registers: T5 holds xcause. T2 and T6 are scratch. In the failure path T1
 // carries the actual value and DEFAULT_TEMP_REG the expected value.
 // Both compile modes emit the same instructions so the signature and self-check
@@ -325,10 +328,49 @@
   #define TRAP_ADDR_NONCANONICAL_CHECK(_TMPREG, _R)
 #endif
 
+// TRAP_ADDR_GPA_WIDTH_CHECK(tempreg, sigreg)
+// Guest-page-fault rule: causes 20, 21 and 23 taken in M or HS mode with vsatp = Bare and
+// hgatp.MODE = Sv39x4, Sv48x4 or Sv57x4, whose guest physical addresses have
+// GPA_BITS = 41, 50 or 59. The guest virtual address is then the guest physical address,
+// and it is invalid when bits XLEN-1:GPA_BITS are not all 0. If the expected value is
+// invalid, jump to 9: (pass) when the actual value is also invalid. Otherwise fall
+// through to the next rule. RV32 needs no rule: Sv32x4 guest physical addresses have 34
+// bits, so every 32-bit guest virtual address is valid.
+// GPA_BITS is computed as 41 + 9*(MODE-8), where MODE is 8, 9, 10 for Sv39x4, Sv48x4, Sv57x4.
+#if defined(H_SUPPORTED) && (UDB_MXLEN == 64)
+  #define TRAP_ADDR_GPA_WIDTH_CHECK(_TMPREG, _R)                                 \
+    .ifnc \__MODE__ , V                                                         ;\
+      addi T2, T5, -20         /* T2 = cause - 20 */                           ;\
+      li   T6, 3               /* highest offset: cause 23 */                  ;\
+      bgtu T2, T6, 1f          /* cause not 20-23: next rule */                ;\
+      li   T6, 2               /* offset of cause 22 */                        ;\
+      beq  T2, T6, 1f          /* cause 22 is not a fault: next rule */        ;\
+      csrr T2, CSR_VSATP       /* vsatp */                                     ;\
+      srli T2, T2, UDB_MXLEN-4 /* T2 = vsatp.MODE */                           ;\
+      bnez T2, 1f              /* VS-stage translation on: next rule */        ;\
+      csrr T2, CSR_HGATP       /* hgatp */                                     ;\
+      srli T2, T2, UDB_MXLEN-4 /* T2 = hgatp.MODE */                           ;\
+      addi T2, T2, -8          /* T2 = MODE - 8 (0 = Sv39x4) */                ;\
+      li   T6, 3               /* number of valid MODE values */               ;\
+      bgeu T2, T6, 1f          /* not Sv39x4/48x4/57x4: next rule */           ;\
+      slli T6, T2, 3           /* T6 = 8 * idx */                              ;\
+      add  T2, T6, T2          /* T2 = 9 * idx */                              ;\
+      addi T2, T2, 41          /* T2 = GPA_BITS = 41 + 9 * idx */              ;\
+      srl  T6, _TMPREG, T2     /* bits of expected above the GPA */            ;\
+      beqz T6, 1f              /* expected valid: next rule */                 ;\
+      srl  T6, _R, T2          /* bits of actual above the GPA */              ;\
+      bnez T6, 9f              /* actual invalid: pass */                      ;\
+      1:                                                                       ;\
+    .endif                                                                     ;
+#else
+  #define TRAP_ADDR_GPA_WIDTH_CHECK(_TMPREG, _R)
+#endif
+
 #define TRAP_SIGUPD_ADDR(_TMPREG, _R, _OFF, _INST_PTR, _STR_PTR, _FAIL) \
     TRAP_SIGUPD_ADDR_PREFIX(_TMPREG, _R, _OFF)                   \
     TRAP_ADDR_OUTSIDE_IMAGE_CHECK(_TMPREG, _R)                   \
     6:                                                          ;\
+    TRAP_ADDR_GPA_WIDTH_CHECK(_TMPREG, _R)                       \
     TRAP_ADDR_NONCANONICAL_CHECK(_TMPREG, _R)                    \
     8:                                                          ;\
     mv   T1, _R                    /* actual value */           ;\

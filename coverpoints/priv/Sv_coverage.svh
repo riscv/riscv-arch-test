@@ -1767,10 +1767,12 @@ covergroup Sv_H_vsstage_cg with function sample(ins_t ins);
     page_fault : coverpoint s_trap(ins) {
         bins page_fault = {6'b101100, 6'b101101, 6'b101111};
     }
-    // A page fault delegated to VS-mode
-    vs_page_fault : coverpoint {ins.current.csr_wb[CSR_VSCAUSE], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_VSCAUSE)[4:0]} {
-        bins page_fault = {6'b101100, 6'b101101, 6'b101111};
-    }
+    // A page fault delegated to VS-mode, which needs medeleg to delegate it too
+    `ifdef UDB_MEDELEG_DELEGATABLE_12 `ifdef UDB_MEDELEG_DELEGATABLE_15
+        vs_page_fault : coverpoint {ins.current.csr_wb[CSR_VSCAUSE], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_VSCAUSE)[4:0]} {
+            bins page_fault = {6'b101100, 6'b101101, 6'b101111};
+        }
+    `endif `endif
     hedeleg_page_faults : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HEDELEG, "deleg")[15:12] {
         bins delegated = {4'b1011};
     }
@@ -1839,7 +1841,18 @@ covergroup Sv_H_vsstage_cg with function sample(ins_t ins);
         cp_vsatp_canonical : cross priv_mode_vs, access, hgatp_bare, va_noncanonical, page_fault;
     `endif
     // hedeleg delegates VS-stage page faults to VS-mode
-    cp_vsatp_hedeleg : cross priv_mode_vs_vu, access, vs_only, hedeleg_page_faults, vs_page_fault;
+    `ifdef UDB_MEDELEG_DELEGATABLE_12 `ifdef UDB_MEDELEG_DELEGATABLE_15
+        `ifdef UDB_MEDELEG_DELEGATABLE_13
+            cp_vsatp_hedeleg : cross priv_mode_vs_vu, access, vs_only, hedeleg_page_faults, vs_page_fault;
+        `else
+            // medeleg[13] is read-only 0, so load page faults are taken in M-mode and never reach VS-mode
+            store_fetch : coverpoint ins.current.insn {
+                wildcard bins sw   = {SW};
+                wildcard bins jalr = {JALR};
+            }
+            cp_vsatp_hedeleg : cross priv_mode_vs_vu, store_fetch, vs_only, hedeleg_page_faults, vs_page_fault;
+        `endif
+    `endif `endif
     // When V=0, vsstatus.SUM and vsstatus.MXR do not affect HS-mode and U-mode accesses through satp
     cp_v0_vsstatus_sum : cross priv_mode_hs, ldst, satp_paged, sstatus_sum_off, vsstatus_sum_on, page_fault;
     cp_v0_vsstatus_mxr : cross priv_mode_s_u, lw, satp_paged, sstatus_mxr_off, vsstatus_mxr_on, page_fault;

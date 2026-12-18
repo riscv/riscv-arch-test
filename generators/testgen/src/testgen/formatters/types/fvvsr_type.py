@@ -121,7 +121,11 @@ fvvsru_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
     required_params={"vd", "vs1", "vs2"},
     vector_data=VectorTypeConfig(
-        scalar_regs={"vd", "vs1"}, random_element_generator=unordered_sum_rng, require_zero_vstart=True
+        # vs1 and its tail would overwrite vs2's exactly-summing data, making the sum depend on the reduction order
+        random_overlap_constraints={("vs2", "vs1")},
+        scalar_regs={"vd", "vs1"},
+        random_element_generator=unordered_sum_rng,
+        require_zero_vstart=True,
     ),
 )
 fwvwsru_config = InstructionTypeConfig(

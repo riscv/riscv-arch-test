@@ -1,280 +1,233 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Smaia
 description: |
-  The Smaia test generator and functional coverage for the planned coverpoints below are not yet implemented.
+  Boot in M-mode on RV32 and RV64. Run in M-mode unless a different mode is specified.
+  Use the DUT's implemented modes and explicit IMSIC configuration, independent of Smstateen and the guest file count.
+  Omit absent CSRs except where the AIA specifies a guest exception. Use only supported settings of optional fields.
+  With H, S-mode below means HS-mode. On RV32 include the high halves of 64-bit interrupt and state-enable CSRs.
+  Save, restore and verify the test state. Keep unrelated sources stable and mstatus.MIE = 0.
+  Read with CSRRS rd, csr, x0 and swap with CSRRW rd, csr, rs1. Use distinct nonzero registers unless specified.
+  Initialize rd to a sentinel different from the expected read. Check the effective selector and control bits.
+  Clear medeleg[2] and medeleg[22] where implemented. Illegal and virtual instructions trap to M with mcause = 2 and 22 respectively.
+  Check mepc at the CSR instruction. MPP records the issuing mode and MPV, if present, is set only for VS and VU.
+  An allowed access completes without a trap. A denied access leaves rd and target state unchanged.
+setup:
+  columns:
+    - M
+    - S
+    - U
+    - VS
+    - VU
+  steps:
+    - step: setup_access
+      M: |-
+        mie = 0. For lower-mode attempts also clear sie, hie, vsie and hvictl.VTI where implemented.
+        Clear MPIE before mret. Establish and verify the initial state in M-mode.
+      S: As M, then execute the CSR instruction in S-mode.
+      U: As M, then execute the CSR instruction in U-mode.
+      VS: As M, then enter VS-mode with V = 1.
+      VU: As M, then enter VU-mode with V = 1.
+    - step: setup_window
+      M: |-
+        As setup_access. Enable CSRIND, AIA and IMSIC in mstateen0 and hstateen0 where implemented, unless varied below.
+        With S, mvien[9] = 0. With H, hstatus.VGEIN = 0 unless a guest file is selected.
+      S: As M, with siselect set before restricting access.
+      VS: As M, with vsiselect set before restricting access.
+      VU: As VS.
 coverpoints:
   - heading: CSR Access
   - name: cp_m_csr_access
     status: Not tested
-    goal: Check legal M-mode access to miselect, mireg, mtopi, mvien, mvip, and mtopei where implemented.
+    goal: M-mode reads and writes the implemented machine AIA CSRs
     description: |-
-      Run in M-mode with mstatus.MIE clear. Clear mie and, on RV32, mieh.
-      Read each listed CSR with CSRRS rd, csr, x0 (rd != x0).
-      For miselect, mireg, mvien, mvip, and mtopei, also test a write with CSRRW x0, csr, rs1
-      (rs1 != x0) and an atomic read/write with CSRRW rd, csr, rs1 (rd and rs1 distinct and nonzero).
-      Establish the initial state separately for each operation. For both CSRRW forms, load rs1 as follows.
-      For miselect, start at 0x30 and load 0x32 into rs1.
-      For mireg, select machine iprio0 with miselect = 0x30 and load the original value of mireg into rs1.
-      For mvien and mvip (if S-mode is implemented), keep interrupt sources stable and load the original value of the target CSR into rs1.
-      For mtopei (if an IMSIC is present), clear the machine interrupt file's eie bits so no interrupt can be claimed and load zero into rs1.
-      Restore the saved state after testing.
+      setup_access. Read {miselect, mireg, mtopi}, add {mvien, mvip} with S and mtopei with IMSIC.
+      Except for mtopi, also use CSRRW with rd = {x0, nonzero}. For miselect and mireg start with miselect = 0x30.
+      Write 0x32 to miselect. Write back mireg (iprio0), mvien and mvip. For mtopei clear all machine eie bits and write zero.
     expectation: |-
-      All accesses complete without a trap. Reads and atomic read/writes return the original value.
-      For miselect, the original value is 0x30 and both write forms leave 0x32.
-      mtopi and, with an IMSIC, mtopei read zero.
-      Verify by readback that all writes except those to miselect leave the CSR unchanged.
-    bins: |-
-      3 operations x (miselect, mireg) + 1 mtopi read
-      + 3 operations x (mvien, mvip) with S-mode
-      + 3 mtopei operations with an IMSIC
-    notes: |-
-      The implemented Sm cp_mcsr_access uses an explicit CSR list that covers basic access to
-      standard machine CSRs such as mie, mip, and mideleg. The AIA CSRs are absent from that list.
-      This row adds their coverage. Separate width tests are planned for RV32 high-half CSRs and
-      RV64 full-width accesses. IMSIC presence for the mtopei operations must come from the
-      explicit DUT predicate required by cp_m_csr_availability.
+      Reads and atomic swaps return the old value. mtopi and mtopei read zero.
+      Writes to miselect leave 0x32. Other writes leave their targets unchanged.
+    bins: 3 ops * 2 CSRs + 1 mtopi read + 6 with S + 3 with IMSIC
   - name: cp_m_csr_privilege
     status: Not tested
-    goal: Check that lower privilege modes cannot access the machine CSRs listed in cp_m_csr_access.
+    goal: Lower modes cannot access machine AIA CSRs
     description: |-
-      In M-mode, save mstatus, mie, medeleg if implemented, the lower-mode enable CSRs,
-      and the target CSR state before changing them. Save any interrupt file state used below.
-      Clear medeleg[2] if medeleg exists so illegal instructions trap to M-mode.
-      Restore all saved state after the final readback.
-      Keep mstatus.MIE clear, clearing mstatus.MPIE before each MRET.
-      Keep mie clear throughout each attempt. With S-mode, also clear sie.
-      With H, clear hie, vsie, and hvictl.VTI to prevent virtual interrupt injection.
-      On RV32, also clear mieh, sieh, and vsieh where implemented.
-      Use the CSR and operation pairs from cp_m_csr_access. Keep interrupt sources stable.
-      For both write forms, choose a write that would change the target in M-mode where possible.
-      For miselect, start at 0x30 and write 0x32. For mireg, select iprio0 and change a writable priority byte.
-      For mvien, toggle a writable bit, preferring bit 9. If iprio0 or mvien has no writable
-      fields, write back its original value. For mvip, toggle the software-writable SEIP bit
-      (bit 9), whether it aliases mip.SEIP or is independent of it (AIA Section 5.3).
-      For mtopei, make ID 1 the only pending and enabled interrupt in the machine file with eithreshold zero.
-      For both mtopei write forms, use a nonzero source register containing zero.
-      First verify the same instruction in M-mode, including any expected write or claim.
-      Reestablish and verify the initial state before each lower-mode attempt.
-      For reads and atomic read/writes, initialize rd to a value different from the expected M-mode read.
-      Execute the CSR instruction directly in each supported lower privilege mode (S or HS, U, VS, VU).
-      Record the originating mode, CSR address, and operation at the faulting instruction.
-      Check the trap record and the saved destination register, if any.
-      Read back the target CSR in M-mode before restoring state.
-      For mireg, keep miselect at 0x30 through the readback.
-    expectation: |-
-      Each attempt traps to M-mode with mcause = 2 (illegal instruction) and mepc pointing to the CSR instruction.
-      This includes VS and VU because HS-mode cannot access these machine CSRs.
-      MPP records S for S, HS, or VS and U for U or VU. With H, MPV is 1 only for VS or VU.
-      The destination register, if any, and the target CSR remain unchanged.
-      Both attempted writes to miselect leave it at 0x30. No access to mtopei claims ID 1.
-    bins: |-
-      Per supported lower privilege mode, 3 operations x (miselect, mireg) + 1 mtopi read
-      + 3 operations x (mvien, mvip) if S-mode is implemented
-      + 3 mtopei operations if an IMSIC is present
-    notes: |-
-      The generic H cp_csr_insufficient_priv sweep visits M-mode CSR ranges from VS-mode, but
-      PrivCommon gates Smaia CSRs when Smaia is supported. This row supplies the explicit AIA
-      accesses from each lower privilege mode and adds destination-register and state invariants
-      plus the mtopei no-claim check. The generic sweeps cannot sample the Smaia coverpoint.
-      IMSIC presence for the mtopei operations must come from the explicit DUT predicate required
-      by cp_m_csr_availability.
+      As cp_m_csr_access, from each supported mode in {S, U, VS, VU}. Execute the instruction directly.
+      Change a writable iprio0 byte and a writable mvien bit (prefer bit 9), or write back if entirely read-only.
+      Toggle mvip[9]. For mtopei enable and pend only ID 1 with eithreshold = 0. Use a nonzero register holding zero for writes.
+      First check the same instruction in M-mode, including its write or claim. Reestablish the initial state.
+    expectation: Illegal instruction from each lower mode. Check the target in M-mode. No lower-mode access claims ID 1.
+    bins: supported lower modes * (7 + 6 with S + 3 with IMSIC)
   - name: cp_m_csr_readonly
     status: Not tested
-    goal: Check that reads of mtopi succeed and every access that writes mtopi traps without side effects.
+    goal: Only non-writing accesses to mtopi succeed
     description: |-
-      Run in M-mode. Save mstatus and clear mstatus.MIE. Save mie and clear mie, and on RV32 also
-      save and clear mieh. Save miselect, then select machine iprio0 with miselect = 0x30 and save
-      its value through mireg. Snapshot miselect, mireg, mie, and mideleg where it exists.
-      Include mieh and, with S-mode, midelegh in the RV32 snapshots and comparisons.
-      With all interrupt enables in mie clear, mtopi is zero regardless of pending interrupts.
-
-      Test the four CSR instruction forms that read mtopi without writing it:
-      CSRRS rd, mtopi, x0, CSRRC rd, mtopi, x0, CSRRSI rd, mtopi, 0, and CSRRCI rd, mtopi, 0,
-      with rd != x0. For each form, initialize rd to a nonzero sentinel. Expect no trap and rd = 0.
-
-      Test every CSR instruction form that writes mtopi:
-      CSRRW with rs1 = x0 and with rs1 != x0 holding a nonzero value, crossed with rd = x0 and rd != x0;
-      CSRRWI with uimm = 0, once with rd != x0 and once with rd = x0;
-      CSRRS and CSRRC with rs1 != x0 but containing zero;
-      CSRRSI and CSRRCI with uimm = 1.
-      For these CSRRS, CSRRC, CSRRSI, and CSRRCI writes, use rd != x0. Use distinct rd and rs1
-      when both are nonzero registers. Initialize each nonzero rd to a nonzero sentinel.
-      Record the trap cause, mepc, and saved rd value, if any. After each read or write attempt,
-      verify that mtopi still reads zero and compare all snapshotted CSRs. Restore the saved
-      iprio0 value through mireg, then restore miselect, mie, mieh, and mstatus after the test.
-    expectation: |-
-      The four non-writing forms complete without a trap and return zero without changing any
-      snapshotted CSR state. Each writing form traps to M-mode with mcause = 2 (illegal instruction) and mepc pointing
-      to the CSR instruction. The destination register, mtopi, and all snapshotted CSR state remain
-      unchanged. The legal reads and illegal writes have no architectural side effects.
-    bins: |-
-      4 non-writing forms + 10 writing-form bins
-      (CSRRW with rs1 = x0 or rs1 != x0 and rd = x0 or rd != x0, CSRRWI with uimm = 0 and
-      rd = x0 or rd != x0, plus CSRRS and CSRRC with rs1 != x0 and a zero value, plus CSRRSI
-      and CSRRCI with uimm = 1)
-    notes: |-
-      AIA Section 2.1 and Table 3 define mtopi as MRO. Privileged ISA Section 2.1 requires an
-      illegal-instruction exception for an attempted write to a read-only CSR. Unprivileged ISA
-      Section 6.1 and Table 7 define which CSR instruction forms write the CSR. In particular,
-      CSRRW writes the CSR when rs1 = x0, and CSRRS and CSRRC attempt a write when rs1 != x0
-      even when the register value is zero.
-      The implemented Sm cp_csr_ro already executes CSRRW with all-ones to every CSR number in
-      0xC00-0xFFF, which includes mtopi at 0xFB0, and checks that rd remains unchanged after the
-      trap. Its coverage is limited to that read/write form. This row keeps the CSRRW read/write
-      bin so the Smaia coverpoint can sample it, then adds non-writing forms, write-only forms,
-      the CSRRW source-register and destination-register cross, immediate forms, the distinction
-      between x0 and a nonzero register containing zero, and side-effect invariants. The value
-      reported by mtopi is covered by the machine top interrupt tests.
+      setup_access, miselect = 0x30. Read with {CSRRS, CSRRC} rs1 = x0 and {CSRRSI, CSRRCI} uimm = 0.
+      Write with CSRRW rs1 = {x0, nonzero register holding a nonzero value} or CSRRWI uimm = 0, each with rd = {x0, nonzero}.
+      Also use {CSRRS, CSRRC} with a nonzero register holding zero and {CSRRSI, CSRRCI} with uimm = 1.
+    expectation: Reads return zero. Writes raise illegal instruction. Recheck mtopi = 0 and unchanged mie, mideleg if present, miselect and mireg.
+    bins: 4 reads + 2 rs1 * 2 rd + 2 rd for CSRRWI + 2 register masks + 2 immediate masks
   - name: cp_m_csr_availability
     status: Not tested
-    goal: Check the conditional existence of mvien, mvip, and mtopei; classify absent CSR accesses as reserved without executing them.
+    goal: The configured modes and interrupt controller determine which optional CSRs are present
     description: |-
-      Run in M-mode. Save mstatus and clear mstatus.MIE. Save mie and clear mie, and on RV32 also
-      save and clear mieh, so no interrupt is taken. Classify S-mode support from the implemented extension list.
-      Obtain IMSIC presence from an explicit generator-time predicate for the DUT. The predicate
-      must remain valid when Smstateen is absent or the IMSIC has no guest interrupt files. Do not
-      probe absent CSRs at run time.
-
-      If S-mode is implemented, read mvien and mvip with CSRRS rd, csr, x0 and rd != x0.
-      If an IMSIC is implemented, read mtopei with CSRRS rd, mtopei, x0 and rd != x0. For these
-      present-CSR checks, initialize rd to a sentinel and record whether the access traps. Do not
-      compare implementation-defined CSR bits. After each read, write a fixed completion marker
-      to the signature. Do not derive the marker from rd. Restore mie, mieh, and mstatus after the
-      test.
-
-      When S-mode is not implemented, mvien and mvip do not exist. When an IMSIC is not implemented,
-      mtopei does not exist. Record these absent-CSR accesses separately as reserved cases. Do not
-      execute them in a self-checking test and do not create coverage bins for their outcome.
-    expectation: |-
-      When S-mode is implemented, reads of mvien and mvip complete without a trap. When an IMSIC is
-      implemented, a read of mtopei completes without a trap. The returned values are not constrained
-      by this coverpoint. For an absent CSR, the access is reserved: the architecture requires no
-      particular exception or value, so it has no pass/fail expectation and is excluded from the bins.
-    bins: |-
-      2 bins for reads of mvien and mvip if S-mode is implemented
-      + 1 bin for a read of mtopei if an IMSIC is implemented
-    notes: |-
-      AIA Section 2.1 and Table 3 require miselect, mireg, and mtopi and make mtopei conditional
-      on an IMSIC. AIA Section 5.3 says mvien and mvip do not exist when S-mode is not implemented.
-      Privileged ISA Section 2.1 states that access to a non-existent CSR is reserved. The always
-      present CSRs and full read/write access behavior are covered by cp_m_csr_access. Availability
-      of RV32 high-half CSRs is covered by cp_m_csr_high_half. The present-CSR bins are the
-      configuration-qualified view of the read operations in cp_m_csr_access, so reuse that read
-      stimulus where the generator permits it.
-
-      Sm notes that accesses to unsupported lower-privilege CSRs are reserved and leaves them out
-      of its tests. This row follows that rule for mvien, mvip, and mtopei. This row requires a
-      configuration predicate for IMSIC presence that must remain valid without Smstateen and
-      with zero guest interrupt files. MSTATEEN_IMSIC_TYPE exists only with Smstateen, and GEILEN
-      can be zero while a machine-level IMSIC still exists. The current checkout does not expose
-      a standalone predicate that covers both cases, so an implementation needs an explicit DUT
-      configuration input. The predicate controls generation and coverage qualification and must
-      never be replaced by a run-time probe of an absent CSR.
+      Reuse the reads from cp_m_csr_access for {mvien, mvip} with S and mtopei with an IMSIC.
+      Use a fixed completion marker independent of rd. Exclude reserved accesses to absent CSRs.
+    expectation: Each selected read completes, regardless of the value returned.
+    bins: 2 with S + 1 with IMSIC
   - heading: CSR Width
   - name: cp_m_csr_high_half
     status: Not tested
-    goal: Check RV32 high-half CSR access and the mapping from each high-half bit to its interrupt identity.
+    goal: RV32 high-half bit k corresponds to interrupt 32 + k
     description: |-
-      Stay in M-mode with mstatus.MIE clear. Save affected interrupt state and hold unrelated sources
-      stable. On RV32, use mieh and miph for every Smaia configuration. Include midelegh, mvienh,
-      and mviph only if S-mode is implemented. Do not access these addresses on RV64 or when the
-      corresponding CSR is absent.
-
-      For each present high-half CSR, execute CSRRS with rs1 = x0 and CSRRW with nonzero rd and rs1.
-      For CSRRW, invert the declared writable fields while preserving other fields. If the entire
-      high half is declared read-only zero, write all ones. Check the saved old value and read back
-      the new value. Derive field capabilities from the DUT configuration and the architectural rules.
-
-      For each independently exercisable interrupt n in 32 through 63, use high-half bit n - 32.
-      To check mieh, start with just n pending and disabled, then enable it. To check miph, enable
-      only n, keep it undelegated, and assert the source through a path independent of the tested CSR
-      before reading miph. To check a writable midelegh bit, use a single pending and enabled
-      interrupt and delegate it from M to S. Keep hideleg clear for the tested interrupt if H is present.
-      For mviph, enable just the virtual source n with mideleg[n] = 0 and mvien[n] = 1, enable it in
-      sieh, then set its pending bit. For a writable mvienh bit, establish the same nonempty virtual
-      interrupt state first, then clear mvienh[n - 32]. Write sieh after opening the virtual interrupt gate.
-      At each step verify the single-source setup and sample mtopi or stopi before and after the
-      operation. Compare the IID and the zero result. Restore the changed state after the check.
+      Read and swap {mieh, miph} and, with S, {midelegh, mvienh, mviph}. Invert writable bits or write ones to a read-only zero half.
+      For each usable n in 32..63, start with n undelegated. Enable only n after it pends (mieh), or assert n independently after enabling it (miph).
+      For midelegh, delegate the sole M candidate n. For virtual n, clear mideleg[n], set mvien[n], then enable n in sieh.
+      Set mviph[n-32] or start with it set and clear mvienh[n-32]. Keep hideleg[n] clear where present.
     expectation: |-
-      Both CSR instructions complete in M-mode, including when all accessed bits are read-only zero.
-      rd returns the old value. The write updates only writable bits, and an all-zero high half stays
-      zero. In the mapping checks, a single pending and enabled interrupt is reported with IID n
-      at the intended privilege level. Delegation moves that candidate from mtopi to stopi.
-      Closing the virtual interrupt gate removes it from stopi. A half with no exercisable fields
-      still gets the access checks.
-    bins: |-
-      RV32 only. 2 access operations x (2 CSRs without S-mode or 5 CSRs with S-mode)
-      + 1 mapping bin per (high-half CSR, independently exercisable interrupt identity).
-    notes: |-
-      AIA Sections 2.1, 5.2, 5.2.2, 5.3, and 5.4.2 define the width, field support, and IID checks.
-      Table 3 permits a present high half to be entirely read-only zero. A run-time failure to set
-      a declared writable field is a failure. Keep legal mapping bins that lack platform stimulus.
-      The single-candidate check measures interrupt identity. Priority ties and the full set of
-      supervisor filtering and alias conditions are tested separately.
+      All accesses return the old value. Only writable bits change. A read-only zero half stays zero.
+      Check mtopi and, with S, stopi before and after. Each reports IID n for a sole candidate n or zero for an empty set.
+      Delegation moves n from mtopi to stopi. Setting mviph adds n to stopi, clearing mvienh removes it.
+    bins: RV32 only, 2 ops * (2 CSRs + 3 with S) + 1 per supported (CSR, n) mapping
   - name: cp_m_csr_half_isolation
     status: Not tested
-    goal: Check that an RV32 write to either half leaves the other half unchanged.
+    goal: RV32 writes to one half preserve the other half
     description: |-
-      Use the same RV32 CSR pairs and M-mode setup as cp_m_csr_high_half. For each pair, write the
-      low half and observe the high half, then write the high half and observe the low half.
-      In each direction, use CSRRW, CSRRS, and CSRRC with a nonzero destination and a register mask
-      or value. Select one controllable writable bit in the written half, preferring the bit nearest the half
-      boundary. Force an effective change with each instruction. Use both a clear and a set guard
-      bit in the untouched half, preferring a bit near the boundary. Seed the two halves separately
-      and check the effective values before the target instruction.
-
-      If the written half is declared read-only, request a write to a known read-only bit. For CSRRC,
-      prefer a read-only one if available. If the untouched half has no writable guard, use its
-      stable value once per operation. For pending bits, hold hardware sources fixed. For the
-      independent virtual pending path, clear the tested bits in mideleg and set them in mvien
-      where supported. If the DUT uses a fixed alias instead, establish the declared state through
-      that alias. Compare both halves after each operation. Restore the saved state after testing.
-    expectation: |-
-      rd returns the previous value of the written half. The written half reflects the operation
-      on the declared writable bits, and the other half retains its previous value. Fields declared
-      read-only remain unchanged. A read-only guard is a control and does not demonstrate preservation
-      of a writable bit in that half.
-    bins: |-
-      RV32 only. Per present CSR pair, 2 directions x 3 operations x 2 untouched-half guard values.
-      Use 1 guard value in a direction whose untouched half has no writable guard.
-    notes: |-
-      AIA Section 2.1 and Table 3 define the two accesses to a 64-bit register. The Sm CSR walking
-      tests exercise individual standard CSR values. This row compares the other half in the same
-      testcase, including when the target request names a read-only bit.
+      For each CSR pair in cp_m_csr_high_half, write {low, high} with {CSRRW, CSRRS, CSRRC}.
+      Change the nearest controllable writable bit to the boundary. Set the nearest such bit in the other half to {0, 1}.
+      If a half is read-only, use a fixed bit (prefer 1 for CSRRC). For independent mvip bits clear mideleg and set mvien.
+    expectation: rd returns the old half. Read both halves back. Only the selected writable bits in the addressed half change.
+    bins: RV32 only, per pair and direction, 3 ops * (2 other-half values if writable, else 1)
   - name: cp_m_csr_full_width
     status: Not tested
-    goal: Check RV64 access to both halves of each 64-bit AIA interrupt CSR through one address.
+    goal: One RV64 instruction updates both halves of an interrupt CSR
     description: |-
-      On RV64 use mie and mip, plus mideleg, mvien, and mvip if S-mode is implemented. Reuse the
-      M-mode interrupt setup and restoration from cp_m_csr_half_isolation. For each CSR, select
-      the controllable writable bits closest to the boundary in bits 0 through 31 and 32 through 63.
-      Also select a pair with the same low bit and the highest controllable writable high bit if that differs.
-      For each pair, start with both bits clear and execute CSRRS with both bits set in rs1. Start
-      with both set and execute CSRRC with the same mask. With exactly one pair member set, use
-      CSRRW to clear it and set the other member in one instruction. Exercise both directions of
-      this replacement. Keep other fields stable and use a nonzero rd for every instruction.
-      When one half has no writable field, use a declared read-only field as a control with the
-      writable field in the other half. Check the unchanged read-only value. A fully read-only CSR
-      gets one control per operation. Take the old and new values from full-XLEN accesses.
-
-      When a replacement pair can also be exercised through interrupt candidates, compare the
-      single-candidate IID before and after the same CSRRW. For mie, hold both sources pending and
-      enable only one. For mip, enable both sources and make only one pending. For mideleg, hold
-      both pending and enabled so each privilege level has one candidate. For mvip, open both
-      virtual gates and hold only one virtual source pending. For mvien, open only one gate at a
-      time. Set the corresponding pending and sie bits after opening each gate. Leave hideleg clear
-      for the selected interrupts where applicable. Use mtopi and stopi as in cp_m_csr_high_half.
+      For {mie, mip} and, with S, {mideleg, mvien, mvip}, pair the highest controllable writable bit in 0..31 with the lowest in 32..63.
+      Repeat with the highest writable upper bit if different. Set both with CSRRS, clear both with CSRRC, and swap 01 and 10 with CSRRW.
+      If either half has no writable bit, use one control per op with a read-only bit in that half.
+      For swaps with controllable sources, hold both pending for mie or mideleg, both enabled for mip, or both virtual gates open for mvip.
+      For mvien set pending and sie after opening each gate. Keep hideleg clear for the pair where present.
     expectation: |-
-      Each instruction completes without a trap. rd contains the original 64-bit value. The
-      readback reflects the effects on both halves, including all retained high bits and unaffected
-      stable fields. When the candidate check applies, each candidate changes to the other identity.
-      A control with an unavailable writable field does not demonstrate an update in that half.
-      Do not use the RV32 high-half addresses to infer an RV64 result.
-    bins: |-
-      RV64 only. Per present CSR, one set, one clear, and two opposite replacements per distinct
-      writable boundary pair. If either half has no writable bit, one control per operation.
-      The candidate check reuses its replacement sample.
-    notes: |-
-      AIA Section 2.1 and Table 3 define the 64-bit state. Zicsr Section 6.1 defines old-value
-      return and the write mask. The Sm CSR walks test single bits. This row uses one instruction
-      with an operand spanning both halves and uses a nonzero old high half in the clear case.
+      rd returns the old 64-bit value. Both halves reflect the op and all unrelated bits are unchanged.
+      For swaps with one candidate per affected level, mtopi or stopi changes to the other IID.
+    bins: RV64 only, per CSR, 4 ops * distinct writable pairs, or 3 controls if either half is read-only
+  - heading: Indirect CSR Access
+  - name: cp_miselect_warl
+    status: Not tested
+    goal: miselect retains all required selectors
+    description: |-
+      With and without Smcsrind, L = 0xff with IMSIC, else 0x3f. CSRRW each value 0..L from 0x30 (from 0x32 for 0x30).
+      From {0x30, 0x32}, write {0x100, 0x1ff, 0x200, 0xfff, 0x1000, MSB/2, MSB, MSB OR 0x30, all ones},
+      where MSB = 2^(XLEN-1). Without IMSIC also write {0x40, 0x6f, 0x70, 0x7f, 0x80, 0xff}.
+      CSRRS from 0x15 with mask {L XOR 0x15, L + 1}. CSRRC from L with mask L XOR 0x15.
+    expectation: |-
+      rd returns the old value. Requests through L read back exactly. For larger requests, rewrite the result from a different
+      required selector and check that it is retained. Check membership if the DUT declares the complete legal set.
+    bins: L + 1 required values + 2 initial values * (9 with IMSIC, else 15) + 3 mask operations
+  - name: cp_mireg_select
+    status: Not tested
+    goal: Switching miselect preserves the contents of each selected register
+    description: |-
+      setup_window. Use (iprio0, iprio2) at (0x30, 0x32) and, with IMSIC, (eithreshold, eie0) at (0x72, 0xc0).
+      Give the two targets distinct legal values where writable. Swap one through mireg, read it and the other, then reselect and read the first.
+      Repeat in the opposite direction. Use the fixed value for a read-only target.
+    expectation: The swap returns the old value. Only the selected writable fields change. Reselecting the target returns the new value.
+    bins: 2 directions * (1 priority pair + 1 file pair with IMSIC)
+  - name: cp_mireg_odd_select
+    status: Not tested
+    goal: RV64 rejects odd register numbers in the priority and interrupt bitmap arrays
+    description: |-
+      setup_window. For each odd miselect in 0x31..0x3f and, with IMSIC, 0x81..0xbf and 0xc1..0xff,
+      read and swap mireg. Check the preceding even register before and after each attempt.
+    expectation: Illegal instruction. The even register and miselect are unchanged.
+    bins: RV64 only, 2 ops * (8 priority selectors + 64 bitmap selectors with IMSIC)
+  - name: cp_mireg_invalid_access
+    status: Not tested
+    goal: The machine interrupt file window is inaccessible without an IMSIC
+    description: |-
+      Without IMSIC, request miselect = 0x70..0xff. For each distinct retained selector in that range
+      with no other permitted mapping, read and swap mireg. Skip requests mapped outside the range.
+    expectation: Illegal instruction. The effective selector is unchanged.
+    bins: 2 ops * distinct retained miselect values in the unimplemented file range
+  - name: cp_mireg_smcsrind
+    status: Not tested
+    goal: AIA selectors do not enable mireg2 through mireg6
+    description: |-
+      With Smcsrind, set miselect to each supported value in {0x30, 0x3f, 0x70, 0xff}.
+      Read and swap each of mireg2 through mireg6. Compare mireg before and after when its access is defined and legal.
+    expectation: Illegal instruction on every extra alias. The selector and primary register are unchanged.
+    bins: 5 aliases * 2 ops * supported selectors in the set
+  - heading: State Enable (Smstateen and S)
+  - name: cp_mstateen_csrind_aia
+    status: Not tested
+    goal: Access to supervisor priorities requires both the window and the AIA state
+    description: |-
+      setup_window, siselect = 0x30. With mstateen0.{CSRIND,AIA} = {00, 01, 10, 11},
+      read {siselect, sireg, stopi} from M and S.
+    expectation: |-
+      M always succeeds. S needs CSRIND for siselect, AIA for stopi and both for sireg.
+      Missing permission raises illegal instruction.
+    bins: 2 modes * 3 CSRs * legal (CSRIND, AIA) pairs
+  - name: cp_mstateen_csrind_imsic
+    status: Not tested
+    goal: Direct and indirect accesses to the supervisor interrupt file use different enables
+    description: |-
+      With IMSIC, setup_window, siselect = 0x70. Vary mstateen0.{CSRIND,IMSIC} as in cp_mstateen_csrind_aia.
+      Read {siselect, sireg, stopei} from M and S.
+    expectation: As cp_mstateen_csrind_aia, with IMSIC in place of AIA and stopei in place of stopi.
+    bins: 2 modes * 3 CSRs * legal (CSRIND, IMSIC) pairs
+  - name: cp_mstateen_no_imsic
+    status: Not tested
+    goal: An absent IMSIC cannot cause a state-enable denial
+    description: |-
+      Without IMSIC, set and clear mstateen0.IMSIC and read it back.
+      With H, allow CSRIND at both levels, set vsiselect = 0x70 and read {sireg, stopei} in VS-mode.
+    expectation: The bit reads zero. Both guest accesses raise virtual instruction.
+    bins: 2 bit writes + 2 guest reads with H
+  - name: cp_mstateen_imsic_hgei
+    status: Not tested
+    goal: mstateen0.IMSIC does not mask guest external interrupts from HS-mode
+    description: |-
+      With H and a guest file g, enable delivery and pend and enable ID 1 in g. Verify hgeip[g] = 1.
+      For mstateen0.IMSIC = {0, 1}, read hgeip in HS-mode, set hgeie[g] or write hstatus.VGEIN = g from zero.
+    expectation: HS reads hgeip[g] = 1. Both writes take effect and the pending bit stays set.
+    bins: 3 accesses * supported IMSIC bit values
+  - heading: Guest CSR Access (H)
+  - name: cp_guest_csr_exception
+    status: Not tested
+    goal: Direct guest accesses to hypervisor and VS state distinguish machine denial from insufficient privilege
+    description: |-
+      setup_window. From {VS, VU}, read {hvictl, vstopi, vsiselect, vsireg} directly, with vsiselect = 0x30.
+      Allow the relevant mstateen0 bit and, with Smstateen, repeat with it clear (AIA for the first two, CSRIND for the last two).
+    expectation: Virtual instruction if allowed by M, illegal instruction if denied by M.
+    bins: 2 modes * sum of supported machine permission states for the 4 CSRs
+  - name: cp_guest_indirect_access
+    status: Not tested
+    goal: VS uses the guest selector and cannot access the supervisor priority array
+    description: |-
+      setup_window, siselect = 0x32, vsiselect = 0x30. From {VS, VU}, read siselect, swap it to 0x70,
+      or read sireg. Reestablish the selectors before each access. Read both selectors back in M-mode.
+    expectation: |-
+      VS reads or swaps vsiselect, returning 0x30. Only the swap changes vsiselect. siselect remains 0x32.
+      The VS sireg read and all VU attempts raise virtual instruction.
+    bins: 2 modes * 3 accesses
+  - name: cp_guest_stateen_priority
+    status: Not tested
+    goal: A denied CSR window takes precedence over guest file permissions
+    description: |-
+      With Smstateen and a guest file selected, set its eidelivery = 1 and vsiselect = 0x70. Read sireg in VS-mode.
+      For each of CSRIND and IMSIC use effective (mstateen0, hstateen0) = {00, 10, 11} where supported.
+    expectation: |-
+      First check CSRIND, then IMSIC. At the first failing check, 00 raises illegal instruction and 10 raises virtual instruction.
+      With both checks at 11 the read returns the selected guest eidelivery.
+    bins: supported CSRIND pairs * supported IMSIC pairs
+  - name: cp_guest_imsic_access
+    status: Not tested
+    goal: VGEIN selects the guest file for both direct and indirect access
+    description: |-
+      With IMSIC, setup_window, vsiselect = 0x72. Use VGEIN = 0 and each guest file number with access enabled.
+      For a valid selection enable and pend only ID 1 in that file with eithreshold = 2. Keep the other files empty with eithreshold = 0.
+      Read {vsireg, vstopei} from M and HS and {sireg, stopei} from VS.
+    expectation: |-
+      A valid selection returns 2 and 0x10001 respectively, without claiming ID 1.
+      VGEIN = 0 raises illegal instruction in M and HS and virtual instruction in VS.
+    bins: 3 modes * 2 reads * (1 + accessible guest files)

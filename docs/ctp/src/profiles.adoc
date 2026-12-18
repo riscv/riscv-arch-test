@@ -5,13 +5,13 @@
 This test plan contains test suites for all of the mandatory and optional extensions in the RVA23 and earlier profiles, and for various other extensions.
 Some of these profiles, ratified and unratified, are listed below:
 
-* https://drive.google.com/file/d/1Kg7Ner5ZlxFDclf92-9Tz88JvmZWt5Wb/view[RVI20 Profile] (Ratified)
+* https://docs.riscv.org/reference/rva20-rvi20-rva22/v1.0/rvi20.html[RVI20 Profile] (Ratified)
 ** RV{32/64}IMAFDC_Zifencei_Zicntr_Zihpm with no Sm machine mode, no PMP.  Zicsr instructions only access counters and floating-point CSRs. Optional support for misaligned loads/stores (MISALIGNED_LDST parameter).
 * MC100 Microcontroller Profile (Unratified)
 ** RV{32/64}IMZca_Zifencei_Zicsr_Zicntr with machine mode 1.11, counters, exceptions, interrupts, PMP16
-* https://drive.google.com/file/d/1Kg7Ner5ZlxFDclf92-9Tz88JvmZWt5Wb/view[RVA22S64 Profile] (Ratified)
+* https://docs.riscv.org/reference/rva20-rvi20-rva22/v1.0/rva22.html#6-1-2-rva22s64-profile[RVA22S64 Profile] (Ratified)
 ** Application processor without vector, hypervisor, and other newer extensions
-* https://github.com/riscv/riscv-profiles/blob/main/src/rvb23-profile.adoc#rvb23s64-profile[RVB23S64 Profile] (Ratified)
+* https://docs.riscv.org/reference/rvb23/v1.0/rvb23.html#3-1-2-rvb23s64-profile[RVB23S64 Profile] (Ratified)
 ** RVA23 less vector and hypervisor
 * RVA23 Profile (https://riscv.github.io/riscv-arch-test/crd/rva23_crd.html[RVA23 CRD])
 
@@ -21,7 +21,7 @@ As of 2026, certification is only in development for the RVA23 profile.  However
 
 <<t-profiles>> summarizes the coverage files applicable to each profile. x indicates a mandatory extension, and o indicates an optional extension.  The certification test plan handles all mandatory and optional extensions.
 
-All privileged suites require at least version 1.11 of the privileged specification. Tests are written assuming 1.12 and exclude certain features when running on 1.11. Features specific to version 1.13 are tested separately in the Sm1p13 and Ss1p13 suites.
+All privileged suites require at least version 1.11 of the privileged specification. Tests are written assuming 1.12 and exclude certain features when running on 1.11. Features specific to version 1.13 are tested in the Sm and S suites only when the DUT supports version 1.13 (testplans Sm1p13 and Ss1p13).
 
 [[t-profiles]]
 .Profile Coverage Files
@@ -63,12 +63,13 @@ All privileged suites require at least version 1.11 of the privileged specificat
 |Zicntr|Base Counters and Timers|<<t-Zicntr-coverpoints>>|o|x|x|x|x
 |Zihpm|Hardware Performance Monitors|<<t-Zihpm-coverpoints>>|o|x|x|x|x
 |Zicond|Conditional Move|<<t-Zicond-coverpoints>>||||x|x
+|Zibi|Branch with Immediate|<<t-Zibi-coverpoints>>|||||
 |Zifencei|Instruction Fence|<<t-Zifencei-coverpoints>>|o|x|x|x|x
 |Ziccif|Main Memory Instruction Fetch|<<t-Ziccif-coverpoints>>|||x|x|x
 |Ziccrse|Main Memory RsrvEventual|<<t-Ziccrse-coverpoints>>|||x|x|x
 |Ziccamoa|Main Memory AMOArithmetic|<<t-Ziccamoa-coverpoints>>|||x|x|x
 |Ziccamoc|Main Memory AMOCASQ|<<t-Ziccamoc-coverpoints>>||||x|x
-|Zicclsm|Misaligned Loads / Stores|<<t-Zicclsm-normative-rules>>|o|o|x|x|x
+|Zicclsm|Misaligned Loads / Stores|<<t-Zicclsm-coverpoints>>|o|o|x|x|x
 |Zihintpause|Pause Hint|<<t-Zihintpause-coverpoints>>|||x|x|x
 |Zihintntl|Nontemporal Locality Hint|<<t-Zihintntl-coverpoints>>||||x|x
 |Zicbom|Cache Block Flush/Inval|<<t-Zicbom-coverpoints>>|||x|x|x
@@ -111,46 +112,31 @@ All privileged suites require at least version 1.11 of the privileged specificat
 8+^|Strict
 |Ssstrict|Strict|<<t-Ssstrict_S-coverpoints>>|||o|o|o
 8+^|Vector
-|Vx8|Vector Integer 8-bit|<<t-Vx-coverpoints>>|||o|o|x
-|Vx16|Vector Integer 16-bit|<<t-Vx-coverpoints>>|||o|o|x
-|Vx32|Vector Integer 32-bit|<<t-Vx-coverpoints>>|||o|o|x
-|Vx64|Vector Integer 64-bit|<<t-Vx-coverpoints>>|||o|o|x
-|Vls8|Vector Load/Store 8-bit|<<t-Vls-coverpoints>>|||o|o|x
-|Vls16|Vector Load/Store 16-bit|<<t-Vls-coverpoints>>|||o|o|x
-|Vls32|Vector Load/Store 32-bit|<<t-Vls-coverpoints>>|||o|o|x
-|Vls64|Vector Load/Store 64-bit|<<t-Vls-coverpoints>>|||o|o|x
-|Vf8 (Zvfh)|Vector Float conversions with 8-bit integers|<<t-Vf-coverpoints>>||||o|o
-|Vf16 (Zvfh)|Vector Float 16-bit|<<t-Vf-coverpoints>>||||o|o
-|Vf32|Vector Float 32-bit|<<t-Vf-coverpoints>>|||o|o|x
-|Vf64|Vector Float 64-bit|<<t-Vf-coverpoints>>|||o|o|x
+|Zve32x|Vector 32-bit Integer|<<t-Zve32x-coverpoints>>|||o|o|x
+|Zve32f|Vector Single-Precision Floating-Point|<<t-Zve32f-coverpoints>>|||o|o|x
+|Zve64x|Vector 64-bit Integer|<<t-Zve64x-coverpoints>>|||o|o|x
+|Zve64f|Vector 64-bit Integer and Single-Precision Floating-Point|<<t-Zve64f-coverpoints>>|||o|o|x
+|Zve64d|Vector Double-Precision Floating-Point|<<t-Zve64d-coverpoints>>|||o|o|x
+|V|Vector|<<t-V-coverpoints>>|||o|o|x
+|Zvfh|Vector Half-Precision Floating-Point|<<t-Zvfh-coverpoints>>||||o|o
 |Zvfhmin|Vector half conversions|<<t-Zvfhmin-coverpoints>>||||o|o
 |Zvfbfmin|Vector BF16 Convert|<<t-Zvfbfmin-coverpoints>>||||o|o
 |Zvfbfwma|Vector BF16 MAC|<<t-Zvfbfwma-coverpoints>>||||o|o
-|Zvbb8|Vector Bit Manip 8-bit|<<t-Zvbb-coverpoints>>||||o|x
-|Zvbb16|Vector Bit Manip 16-bit|<<t-Zvbb-coverpoints>>||||o|x
-|Zvbb32|Vector Bit Manip 32-bit|<<t-Zvbb-coverpoints>>||||o|x
-|Zvbb64|Vector Bit Manip 64-bit|<<t-Zvbb-coverpoints>>||||o|x
-|Zvkb8|Vector Crypto Bit Manip 8-bit|<<t-Zvkb-coverpoints>>||||o|o
-|Zvkb16|Vector Crypto Bit Manip 16-bit|<<t-Zvkb-coverpoints>>||||o|o
-|Zvkb32|Vector Crypto Bit Manip 32-bit|<<t-Zvkb-coverpoints>>||||o|o
-|Zvkb64|Vector Crypto Bit Manip 64-bit|<<t-Zvkb-coverpoints>>||||o|o
-|Zvbc64|Vector Carryless Mult|<<t-Zvbc-coverpoints>>||||o|o
-|Zvkg32|Vector GCM|<<t-Zvkg-coverpoints>>||||o|o
-|Zvkned32|Vector Crypt|<<t-Zvkned-coverpoints>>||||o|o
-|Zvknha32|Vector Hash 32-bit|<<t-Zvknha-coverpoints>>|||||
-|Zvknhb64|Vector Hash 64-bit|<<t-Zvknhb-coverpoints>>||||o|o
-|Zvksed32|Vector ShangMi Crypt|<<t-Zvksed-coverpoints>>||||o|o
-|Zvksh32|Vector ShangMi Hash|<<t-Zvksh-coverpoints>>||||o|o
+|Zvbb|Vector Bit Manip|<<t-Zvbb-coverpoints>>||||o|x
+|Zvabd|Vector Absolute Difference|<<t-Zvabd-coverpoints>>|||||
+|Zvkb|Vector Crypto Bit Manip|<<t-Zvkb-coverpoints>>||||o|o
+|Zvbc|Vector Carryless Mult|<<t-Zvbc-coverpoints>>||||o|o
+|Zvkg|Vector GCM|<<t-Zvkg-coverpoints>>||||o|o
+|Zvkned|Vector Crypt|<<t-Zvkned-coverpoints>>||||o|o
+|Zvknha|Vector Hash 32-bit|<<t-Zvknha-coverpoints>>|||||
+|Zvknhb|Vector Hash 64-bit|<<t-Zvknhb-coverpoints>>||||o|o
+|Zvksed|Vector ShangMi Crypt|<<t-Zvksed-coverpoints>>||||o|o
+|Zvksh|Vector ShangMi Hash|<<t-Zvksh-coverpoints>>||||o|o
 8+^|Vector Privileged
-|ExceptionsVx|Vector Integer Exceptions|<<t-ExceptionsVx-coverpoints>>|||o|o|x
-|ExceptionsVf|Vector Float Exceptions|<<t-ExceptionsVf-coverpoints>>|||o|o|x
-|ExceptionsVls|Vector Load/Store Exceptions|<<t-ExceptionsVls-coverpoints>>|||o|o|x
-|MisalignV|Vector Misalignment|<<t-MisalignV-coverpoints>>|||o|o|o
+|ExceptionsV, ExceptionsZve*|Vector Exceptions and Misalignment|<<t-Exceptions-coverpoints>>|||o|o|x
 |SsstrictV|Vector Strict|<<t-SsstrictV-coverpoints>>|||o|o|o
 8+^|Hypervisor
 |H|Hypervisor Instructions|<<t-H-coverpoints>>|||o|o|x
-|EndianH|Hypervisor Endian|<<t-EndianH-coverpoints>>|||||
-|PMPH|Hypervisor PMP|<<t-PMPH-coverpoints>>|||o|o|x
 |Shcounterenw|Counter Enables|<<t-Shcounterenw-coverpoints>>|||o|o|x
 |Shvsatpa|VM Modes Supported|<<t-Shvsatpa-coverpoints>>|||o|o|x
 |Shgatpa|VM x4 Modes Supported|<<t-Shgatpa-coverpoints>>|||o|o|x
@@ -173,51 +159,43 @@ All privileged suites require at least version 1.11 of the privileged specificat
 |Sdtrig|Debug Triggers|<<t-Sdtrig_Sm-coverpoints>>||||o|o
 8+^|Non-Profile Extensions
 |E|Embedded 16 Regs|<<t-E-normative-rules>>|||||
-|Zfinx|Float in Int Regs|<<t-Zfinx-coverpoints>>|||||
-|Zdinx|Double in Int Regs|<<t-Zdinx-coverpoints>>|||||
-|Zhinx|Half in Int Regs|<<t-Zhinx-coverpoints>>|||||
-|Zhinxmin|Half Cvt in Int Regs|<<t-Zhinxmin-coverpoints>>|||||
-|Q|Quad-Precision Float|<<t-Q-coverpoints>>|||||
-|ZfhQ|Half-Quad Converts|<<t-ZfhQ-coverpoints>>|||||
-|ZfhminQ|Half-Quad Converts|<<t-ZfhQ-coverpoints>>|||||
-|ZfaQ|Additional Quad|<<t-ZfaQ-coverpoints>>|||||
-|ZfaZfhQ|Additional Half-Quad Converts|<<t-ZfaZfhQ-coverpoints>>|||||
+|Zfinx|Float in Int Regs|none yet|||||
+|Zdinx|Double in Int Regs|none yet|||||
+|Zhinx|Half in Int Regs|none yet|||||
+|Zhinxmin|Half Cvt in Int Regs|none yet|||||
+|Q|Quad-Precision Float|none yet|||||
+|ZfaQ|Additional Quad|none yet|||||
 |Zcmp|Compressed Push/Pop|none yet|||||
 |Zcmt|Compressed Table Jumps|none yet|||||
-|Zilsd|Load/Store Double|<<t-Zilsd-coverpoints>>|||||
-|Zclsd|Compressed Load/Store Double|<<t-Zclsd-coverpoints>>|||||
-|Smcsrind|Machine Indirect CSRs|<<t-Smcsrind-coverpoints>>|||||
-|Sscsrind|Supervisor Indirect CSRs|<<t-Sscsrind-coverpoints>>|||||
-|SscrindH|Hypervisor Indirect CSR|<<t-SscrindH-coverpoints>>|||o|o|x
-|Smepmp|Enhanced PMP|<<t-Smepmp-coverpoints>>|||||
-|Smrnmi|Machine Resumable Interrupts|<<t-Smrnmi-coverpoints>>|||||
-|Ssrnmi|Supervisor Resumable Interrupts|<<t-Ssrnmi-coverpoints>>|||||
+|Zilsd|Load/Store Double|none yet|||||
+|Zclsd|Compressed Load/Store Double|none yet|||||
+|Smcsrind|Machine Indirect CSRs|none yet|||||
+|Sscsrind|Supervisor Indirect CSRs|none yet|||||
+|Smepmp|Enhanced PMP|none yet|||||
+|Smrnmi|Machine Resumable Interrupts|none yet|||||
 |Sm1p13|Machine 1p13|<<t-Sm1p13-coverpoints>>|||||
 |Smstateen|Machine State Enable|<<t-Smstateen-coverpoints>>|||||
-|Smcntrpmf|Cycle and Instret Mode Filtering|<<t-Smcntrpmf-coverpoints>>|||||
-|Smcdeleg|Counter Delegation|<<t-Smcdeleg-coverpoints>>|||||
-|Ssccfg|Counter Delegation|<<t-Ssccfg-coverpoints>>|||||
-|SscfgH|Hypervisor Counter Delegation|<<t-SscfgH-coverpoints>>|||||
-|Smdbltrp|Machine Double Trap|<<t-Smdbltrp-coverpoints>>|||||
-|Ssdbltrp|Supervisor Double Trap|<<t-Ssdbltrp-coverpoints>>|||||
-|SsdbltrpH|Hypervisor Double Trap|<<t-SsdbltrpH-coverpoints>>|||||
+|Smcntrpmf|Cycle and Instret Mode Filtering|none yet|||||
+|Smcdeleg|Counter Delegation|none yet|||||
+|Ssccfg|Counter Delegation|none yet|||||
+|Smdbltrp|Machine Double Trap|none yet|||||
+|Ssdbltrp|Supervisor Double Trap|none yet|||||
 |Smnpm|Machine Pointer Masking|<<t-Smnpm_S-coverpoints>>|||||
 |Smmpm|Pointer Masking|<<t-Smmpm-coverpoints>>|||||
-|SmnpmH|Hypervisor Pointer Masking|<<t-SmnpmH-coverpoints>>|||||
-|Smctr|Control Transfer Records|<<t-Smctr-coverpoints>>|||||
-|SmctrH|Hypervisor Control Transfer Records|<<t-SmctrH-coverpoints>>|||||
-|Ssqosid|Quality-of-Service ID|<<t-Ssqosid-coverpoints>>|||||
+|Smctr|Control Transfer Records|none yet|||||
+|Ssctr|Supervisor Control Transfer Records|none yet|||||
+|Ssqosid|Quality-of-Service ID|none yet|||||
 8+^|Debug
 |DM|Debug Module|none yet|||||
 |DTM|Debug Transport Module|none yet|||||
 |Sdext|Debug Mode|none yet|||||
 8+^|Advanced Interrupt Architecture
-|Smaia|Machine Advanced Interrupts|<<t-Smaia-coverpoints>>|||||
-|Ssaia|Supervisor Advanced Interrupts|<<t-Ssaia-coverpoints>>|||||
-|IMSIC|Incoming MSI Controller|<<t-imsic-coverpoints>>|||||
-|APLIC|Advanced Platform-Level Interrupt Controller|<<t-aplic-coverpoints>>|||||
+|Smaia|Machine Advanced Interrupts|none yet|||||
+|Ssaia|Supervisor Advanced Interrupts|none yet|||||
+|IMSIC|Incoming MSI Controller|none yet|||||
+|APLIC|Advanced Platform-Level Interrupt Controller|none yet|||||
 8+^|I/O Memory Management Unit
-|IOMMU|I/O Memory Management Unit|<<t-iommu-coverpoints>>|||||
+|IOMMU|I/O Memory Management Unit|none yet|||||
 
 |===
 

@@ -5,6 +5,7 @@ description: |
 coverpoints:
   - heading: CSR Access
   - name: cp_m_csr_access
+    status: Not tested
     goal: Check legal M-mode access to miselect, mireg, mtopi, mvien, mvip, and mtopei where implemented.
     description: |-
       Run in M-mode with mstatus.MIE clear. Clear mie and, on RV32, mieh.
@@ -27,12 +28,19 @@ coverpoints:
       + 3 operations x (mvien, mvip) with S-mode
       + 3 mtopei operations with an IMSIC
     notes: |-
-      Sm cp_mcsr_access covers basic access to mie, mip, and mideleg.
-      Separate width tests are planned for RV32 high-half CSRs and RV64 full-width accesses.
+      The implemented Sm cp_mcsr_access uses an explicit CSR list that covers basic access to
+      standard machine CSRs such as mie, mip, and mideleg. The AIA CSRs are absent from that list.
+      This row adds their coverage. Separate width tests are planned for RV32 high-half CSRs and
+      RV64 full-width accesses. IMSIC presence for the mtopei operations must come from the
+      explicit DUT predicate required by cp_m_csr_availability.
   - name: cp_m_csr_privilege
+    status: Not tested
     goal: Check that lower privilege modes cannot access the machine CSRs listed in cp_m_csr_access.
     description: |-
-      In M-mode, clear medeleg[2] if medeleg exists so illegal instructions trap to M-mode.
+      In M-mode, save mstatus, mie, medeleg if implemented, the lower-mode enable CSRs,
+      and the target CSR state before changing them. Save any interrupt file state used below.
+      Clear medeleg[2] if medeleg exists so illegal instructions trap to M-mode.
+      Restore all saved state after the final readback.
       Keep mstatus.MIE clear, clearing mstatus.MPIE before each MRET.
       Keep mie clear throughout each attempt. With S-mode, also clear sie.
       With H, clear hie, vsie, and hvictl.VTI to prevent virtual interrupt injection.
@@ -40,8 +48,9 @@ coverpoints:
       Use the CSR and operation pairs from cp_m_csr_access. Keep interrupt sources stable.
       For both write forms, choose a write that would change the target in M-mode where possible.
       For miselect, start at 0x30 and write 0x32. For mireg, select iprio0 and change a writable priority byte.
-      For mvien and mvip, toggle a writable bit, preferring bit 9.
-      If iprio0, mvien, or mvip has no writable fields, write back its original value.
+      For mvien, toggle a writable bit, preferring bit 9. If iprio0 or mvien has no writable
+      fields, write back its original value. For mvip, toggle the software-writable SEIP bit
+      (bit 9), whether it aliases mip.SEIP or is independent of it (AIA Section 5.3).
       For mtopei, make ID 1 the only pending and enabled interrupt in the machine file with eithreshold zero.
       For both mtopei write forms, use a nonzero source register containing zero.
       First verify the same instruction in M-mode, including any expected write or claim.
@@ -62,3 +71,102 @@ coverpoints:
       Per supported lower privilege mode, 3 operations x (miselect, mireg) + 1 mtopi read
       + 3 operations x (mvien, mvip) if S-mode is implemented
       + 3 mtopei operations if an IMSIC is present
+    notes: |-
+      The generic H cp_csr_insufficient_priv sweep visits M-mode CSR ranges from VS-mode, but
+      PrivCommon gates Smaia CSRs when Smaia is supported. This row supplies the explicit AIA
+      accesses from each lower privilege mode and adds destination-register and state invariants
+      plus the mtopei no-claim check. The generic sweeps cannot sample the Smaia coverpoint.
+      IMSIC presence for the mtopei operations must come from the explicit DUT predicate required
+      by cp_m_csr_availability.
+  - name: cp_m_csr_readonly
+    status: Not tested
+    goal: Check that reads of mtopi succeed and every access that writes mtopi traps without side effects.
+    description: |-
+      Run in M-mode. Save mstatus and clear mstatus.MIE. Save mie and clear mie, and on RV32 also
+      save and clear mieh. Save miselect, then select machine iprio0 with miselect = 0x30 and save
+      its value through mireg. Snapshot miselect, mireg, mie, and mideleg where it exists.
+      Include mieh and, with S-mode, midelegh in the RV32 snapshots and comparisons.
+      With all interrupt enables in mie clear, mtopi is zero regardless of pending interrupts.
+
+      Test the four CSR instruction forms that read mtopi without writing it:
+      CSRRS rd, mtopi, x0, CSRRC rd, mtopi, x0, CSRRSI rd, mtopi, 0, and CSRRCI rd, mtopi, 0,
+      with rd != x0. For each form, initialize rd to a nonzero sentinel. Expect no trap and rd = 0.
+
+      Test every CSR instruction form that writes mtopi:
+      CSRRW with rs1 = x0 and with rs1 != x0 holding a nonzero value, crossed with rd = x0 and rd != x0;
+      CSRRWI with uimm = 0, once with rd != x0 and once with rd = x0;
+      CSRRS and CSRRC with rs1 != x0 but containing zero;
+      CSRRSI and CSRRCI with uimm = 1.
+      For these CSRRS, CSRRC, CSRRSI, and CSRRCI writes, use rd != x0. Use distinct rd and rs1
+      when both are nonzero registers. Initialize each nonzero rd to a nonzero sentinel.
+      Record the trap cause, mepc, and saved rd value, if any. After each read or write attempt,
+      verify that mtopi still reads zero and compare all snapshotted CSRs. Restore the saved
+      iprio0 value through mireg, then restore miselect, mie, mieh, and mstatus after the test.
+    expectation: |-
+      The four non-writing forms complete without a trap and return zero without changing any
+      snapshotted CSR state. Each writing form traps to M-mode with mcause = 2 (illegal instruction) and mepc pointing
+      to the CSR instruction. The destination register, mtopi, and all snapshotted CSR state remain
+      unchanged. The legal reads and illegal writes have no architectural side effects.
+    bins: |-
+      4 non-writing forms + 10 writing-form bins
+      (CSRRW with rs1 = x0 or rs1 != x0 and rd = x0 or rd != x0, CSRRWI with uimm = 0 and
+      rd = x0 or rd != x0, plus CSRRS and CSRRC with rs1 != x0 and a zero value, plus CSRRSI
+      and CSRRCI with uimm = 1)
+    notes: |-
+      AIA Section 2.1 and Table 3 define mtopi as MRO. Privileged ISA Section 2.1 requires an
+      illegal-instruction exception for an attempted write to a read-only CSR. Unprivileged ISA
+      Section 6.1 and Table 7 define which CSR instruction forms write the CSR. In particular,
+      CSRRW writes the CSR when rs1 = x0, and CSRRS and CSRRC attempt a write when rs1 != x0
+      even when the register value is zero.
+      The implemented Sm cp_csr_ro already executes CSRRW with all-ones to every CSR number in
+      0xC00-0xFFF, which includes mtopi at 0xFB0, and checks that rd remains unchanged after the
+      trap. Its coverage is limited to that read/write form. This row keeps the CSRRW read/write
+      bin so the Smaia coverpoint can sample it, then adds non-writing forms, write-only forms,
+      the CSRRW source-register and destination-register cross, immediate forms, the distinction
+      between x0 and a nonzero register containing zero, and side-effect invariants. The value
+      reported by mtopi is covered by the machine top interrupt tests.
+  - name: cp_m_csr_availability
+    status: Not tested
+    goal: Check the conditional existence of mvien, mvip, and mtopei; classify absent CSR accesses as reserved without executing them.
+    description: |-
+      Run in M-mode. Save mstatus and clear mstatus.MIE. Save mie and clear mie, and on RV32 also
+      save and clear mieh, so no interrupt is taken. Classify S-mode support from the implemented extension list.
+      Obtain IMSIC presence from an explicit generator-time predicate for the DUT. The predicate
+      must remain valid when Smstateen is absent or the IMSIC has no guest interrupt files. Do not
+      probe absent CSRs at run time.
+
+      If S-mode is implemented, read mvien and mvip with CSRRS rd, csr, x0 and rd != x0.
+      If an IMSIC is implemented, read mtopei with CSRRS rd, mtopei, x0 and rd != x0. For these
+      present-CSR checks, initialize rd to a sentinel and record whether the access traps. Do not
+      compare implementation-defined CSR bits. After each read, write a fixed completion marker
+      to the signature. Do not derive the marker from rd. Restore mie, mieh, and mstatus after the
+      test.
+
+      When S-mode is not implemented, mvien and mvip do not exist. When an IMSIC is not implemented,
+      mtopei does not exist. Record these absent-CSR accesses separately as reserved cases. Do not
+      execute them in a self-checking test and do not create coverage bins for their outcome.
+    expectation: |-
+      When S-mode is implemented, reads of mvien and mvip complete without a trap. When an IMSIC is
+      implemented, a read of mtopei completes without a trap. The returned values are not constrained
+      by this coverpoint. For an absent CSR, the access is reserved: the architecture requires no
+      particular exception or value, so it has no pass/fail expectation and is excluded from the bins.
+    bins: |-
+      2 bins for reads of mvien and mvip if S-mode is implemented
+      + 1 bin for a read of mtopei if an IMSIC is implemented
+    notes: |-
+      AIA Section 2.1 and Table 3 require miselect, mireg, and mtopi and make mtopei conditional
+      on an IMSIC. AIA Section 5.3 says mvien and mvip do not exist when S-mode is not implemented.
+      Privileged ISA Section 2.1 states that access to a non-existent CSR is reserved. The always
+      present CSRs and full read/write access behavior are covered by cp_m_csr_access. Availability
+      of RV32 high-half CSRs is covered by cp_m_csr_high_half. The present-CSR bins are the
+      configuration-qualified view of the read operations in cp_m_csr_access, so reuse that read
+      stimulus where the generator permits it.
+
+      Sm notes that accesses to unsupported lower-privilege CSRs are reserved and leaves them out
+      of its tests. This row follows that rule for mvien, mvip, and mtopei. This row requires a
+      configuration predicate for IMSIC presence that must remain valid without Smstateen and
+      with zero guest interrupt files. MSTATEEN_IMSIC_TYPE exists only with Smstateen, and GEILEN
+      can be zero while a machine-level IMSIC still exists. The current checkout does not expose
+      a standalone predicate that covers both cases, so an implementation needs an explicit DUT
+      configuration input. The predicate controls generation and coverage qualification and must
+      never be replaced by a run-time probe of an absent CSR.

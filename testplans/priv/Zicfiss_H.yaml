@@ -41,10 +41,10 @@ coverpoints:
       cp_ss_page_access_store_misaligned
     goal: Re-run the Zicfiss_U instruction and page-access coverpoints in VS-mode and VU-mode
     description: |-
-      The coverpoints of the Zicfiss_U sheet with these names, executed in VS-mode and in VU-mode with menvcfg.SSE, henvcfg.SSE and senvcfg.SSE set.  The shadow stack page is a VS-stage xwr=010 page, a user page for VU-mode, over a G-stage read-write user page.
+      The coverpoints of the Zicfiss_U testplan with these names, executed in VS-mode and in VU-mode with menvcfg.SSE, henvcfg.SSE and senvcfg.SSE set.  The shadow stack page is a VS-stage xwr=010 page, a user page for VU-mode, over a G-stage read-write user page.
       vsstatus.MXR takes the place of sstatus.MXR.  The CBOs run with henvcfg.CBIE, CBCFE and CBZE set as well as the menvcfg and senvcfg fields.
     expectation: |-
-      As on the Zicfiss_U sheet, with the traps taken in HS-mode.  A fetch from the shadow stack page raises an instruction access fault (1), and a CBO on it a store/AMO access fault (7), as the implicit-access and cache-block rules require at any level.
+      As in the Zicfiss_U testplan, with the traps taken in HS-mode.  A fetch from the shadow stack page raises an instruction access fault (1), and a CBO on it a store/AMO access fault (7), as the implicit-access and cache-block rules require at any level.
     bins: priv_mode {VS, VU} x (the bins of each re-run coverpoint, with the shadow stack page identified by its guest virtual address)
   - name: |-
       cp_ssp_csr_gating_vs
@@ -82,7 +82,7 @@ coverpoints:
     description: |-
       Through T-SBI, clear menvcfg.SSE.  From HS-mode, set henvcfg.SSE with csrrs and clear it with csrrc, reading henvcfg back after each write.
       Repeat the same sequence with menvcfg.SSE=1 as the positive control.
-      This is the HS-mode counterpart of cp_envcfg_sse_rdonly0_henvcfg on the Zicfiss_Sm sheet, which drives the same field from M-mode, so a configuration without Sm, such as RVA23, still checks this half of the rule.
+      This is the HS-mode counterpart of cp_envcfg_sse_rdonly0_henvcfg in the Zicfiss_Sm testplan, which drives the same field from M-mode, so a configuration without Sm, such as RVA23, still checks this half of the rule.
     expectation: |-
       menvcfg.SSE=0: henvcfg.SSE reads back 0 after every write. No exception is raised -- SSE is a WARL field, so the write is discarded rather than rejected.
       menvcfg.SSE=1: henvcfg.SSE is writable and reads back what was written.
@@ -118,7 +118,7 @@ coverpoints:
     description: |-
       Aliases of the shadow stack page carry each of the eight VS-stage pte.xwr encodings, and each A/D combination of the SS encoding.  Execute every push and pop form and SSAMOSWAP against each, from VS-mode and VU-mode.
     expectation: |-
-      As cp_ss_instr_target_page and cp_ss_page_ad_bits on the Zicfiss_U sheet, at the VS-stage: an SS page is accessed; a read-only page raises a store/AMO page fault (15); any other valid page a store/AMO access fault (7); the reserved encodings (non-leaf at the last level, xwr=110) page faults.  A=0, or D=0 for the writing instructions, either has hardware set the bit or raises a store/AMO page fault, by henvcfg.ADUE.
+      As cp_ss_instr_target_page and cp_ss_page_ad_bits in the Zicfiss_U testplan, at the VS-stage: an SS page is accessed; a read-only page raises a store/AMO page fault (15); any other valid page a store/AMO access fault (7); the reserved encodings (non-leaf at the last level, xwr=110) page faults.  A=0, or D=0 for the writing instructions, either has hardware set the bit or raises a store/AMO page fault, by henvcfg.ADUE.
     bins: priv_mode {VS, VU} x instr {push/pop forms} x VS-stage pte.xwr {000..111}, and the SSAMOSWAP forms; likewise x {A, D} {00, 01, 10, 11}
   - name: |-
       cp_ss_page_perm_priority
@@ -164,7 +164,7 @@ coverpoints:
     goal: Verify SS instructions fault on memory that two-stage Svpbmt makes non-idempotent
     description: |-
       Requires Svpbmt (RV64).  Nine aliases put each VS-stage PBMT {PMA, NC, IO} of an SS page over each G-stage PBMT {PMA, NC, IO}.
-      With menvcfg.PBMTE=1 and henvcfg.PBMTE=1, execute every push and pop form from VS-mode against each, and SSAMOSWAP where the final type is not NC, for the reason given in cp_ss_non_idempotent on the Zicfiss_U sheet; VU-mode executes the push forms.
+      With menvcfg.PBMTE=1 and henvcfg.PBMTE=1, execute every push and pop form from VS-mode against each, and SSAMOSWAP where the final type is not NC, for the reason given in cp_ss_non_idempotent in the Zicfiss_U testplan; VU-mode executes the push forms.
       Then SSPUSH x1 against each from VS-mode with henvcfg.PBMTE=0, and with menvcfg.PBMTE=0 as well.
     expectation: |-
       The final memory type is the VS-stage PBMT if nonzero, else the G-stage PBMT if nonzero, else the PMA.  Where it is IO the memory is non-idempotent and the instruction raises a store/AMO access fault (7); NC and PMA memory is accessed.  In particular a VS-stage NC page over a G-stage IO page is idempotent.

@@ -55,7 +55,7 @@ normative_rule_definitions:
     coverpoint: [""]
 
   - name: Ssccfg_virtual_scountovf_vs_vu
-    coverpoint: [""]
+    coverpoint: ["Sscofpmf_H_cg/cp_scountovf_access_vs_cde"]
 
   - name: Ssccfg_lcofi_mvip_mvien
     coverpoint: [""]

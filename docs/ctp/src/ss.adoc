@@ -126,7 +126,8 @@ TODO: beef up testing stimecmp values, behavior near wraparound
 ==== ext:sscofpmf[] Count Overflow and Mode-Based Filtering
 
 The Sscofpmf suite has one covergroup per privilege mode the tests run in: Sscofpmf_Sm_cg (M-mode), Sscofpmf_S_cg (S-mode) and Sscofpmf_U_cg (U-mode).
-The setup table applies to all three.
+With the H extension, Sscofpmf_H_cg covers the VS-mode and VU-mode filtering and scountovf in VS-mode.
+The setup table applies to all of them.
 The Sscofpmf_Sm tests require Sm, so they are not part of a certificate without Sm, such as RVA23.
 
 include::{testplansdir}/priv/Sscofpmf_common.adoc[]
@@ -143,12 +144,21 @@ include::{testplansdir}/priv/Sscofpmf_S.adoc[]
 
 include::{testplansdir}/priv/Sscofpmf_U.adoc[]
 
+===== Sscofpmf_H
+
+include::{testplansdir}/priv/Sscofpmf_H.adoc[]
+
 ===== ext:sscofpmf[] Normative Rules
 
 include::norm/Sscofpmf_norm_rules.adoc[]
 
 ==== ext:ssdbltrp[] Supervisor-Level Double Trap
 
-There is no Ssdbltrp suite yet.  Writes to `mstatus.SDT` are tested by the cp_mstatus_sdt_dte coverpoint of <<t-Sm-coverpoints,Sm>>.
+Ssdbltrp_Sm boots to M-mode and checks double traps from S-mode (HS-mode with H), the traps from S-mode that are not double traps, and menvcfg.DTE = 0.
+The Ssdbltrp_Sm tests require Sm, so they are not part of a certificate without Sm, such as RVA23.
+The hypervisor groups are described in <<t-Ssdbltrp_H-coverpoints>> and <<t-Ssdbltrp_HSm-coverpoints>>.
+Writes to `mstatus.SDT` are tested by the cp_mstatus_sdt_dte coverpoint of <<t-Sm-coverpoints,Sm>>.
+
+include::{testplansdir}/priv/Ssdbltrp_Sm.adoc[]
 
 include::norm/Ssdbltrp_norm_rules.adoc[]

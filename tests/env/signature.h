@@ -148,11 +148,13 @@
     .option pop
 #endif
 
-// TRAP_SIGUPD_ADDR(tempreg, sigreg, offset, instptr, strptr, failure)
-// TRAP_SIGUPD for xtval and xepc. An implementation need not hold every invalid address
-// in xtval or xepc and may replace one invalid address with another (norm:mtval_inv_addr_conv,
-// stval_inv_addr_conv, mepc_inv_addr_conv, sepc_acc_invalid_addr). The check passes when
-// the DUT value equals the reference value, or when the reference value is an
+// TRAP_SIGUPD_ADDR(tempreg, sigreg, offset, zeroreg, instptr, strptr, failure)
+// TRAP_SIGUPD for xtval and xepc. An implementation may write zero to xtval in place of the
+// reference value, choosing per event (norm:mtval_op, norm:mtval_per_exc_behavior), and need
+// not hold every invalid address in xtval or xepc and may replace one invalid address with
+// another (norm:mtval_inv_addr_conv, stval_inv_addr_conv, mepc_inv_addr_conv,
+// sepc_acc_invalid_addr). The check passes when the DUT value equals the reference value,
+// when the DUT value is zero and zeroreg is nonzero, or when the reference value is an
 // invalid address and the DUT value is also an invalid address:
 //  - Access fault and misaligned causes with address translation off and a non-guest
 //    address: an address is invalid when it lies below rvtest_entry_point or at or above
@@ -162,19 +164,42 @@
 // Registers: T5 holds xcause. T2 and T6 are scratch. In the failure path T1
 // carries the actual value and DEFAULT_TEMP_REG the expected value.
 // Both compile modes emit the same instructions so the signature and self-check
-// ELFs have identical code layout; only the first two differ.
+// ELFs have identical code layout; only the prefix differs.
 
-// TRAP_SIGUPD_ADDR_PREFIX(tempreg, sigreg, offset)
+// TRAP_SIGUPD_ADDR_PREFIX(tempreg, sigreg, offset, zeroreg)
 // Exact compare. Self-check: load the expected value into tempreg and jump to 9: when
-// it equals the actual value. Signature build: store the actual value and jump to 9:.
+// it equals the actual value, or when the actual value is zero and zeroreg is nonzero.
+// Signature build: store the actual value and jump to 9:. Each pass path executes four
+// instructions, so the handler's instruction count does not depend on which legal value
+// the hart wrote.
 #ifdef RVTEST_SELFCHECK
-  #define TRAP_SIGUPD_ADDR_PREFIX(_TMPREG, _R, _OFF)                     \
-    LREG _TMPREG, _OFF*REGWIDTH(T1) /* expected value from signature */ ;\
-    beq  _TMPREG, _R, 9f            /* exact match: pass */             ;
+  #define TRAP_SIGUPD_ADDR_PREFIX(_TMPREG, _R, _OFF, _ZREG)                  \
+    .option push                                                           ;\
+    .option norvc                                                          ;\
+    LREG _TMPREG, _OFF*REGWIDTH(T1) /* expected value from signature */    ;\
+    beq  _TMPREG, _R, 1f            /* exact match */                      ;\
+    bnez _R, 2f                     /* nonzero mismatch: try the rules */  ;\
+    bnez _ZREG, 9f                  /* zero where zero is legal: pass */   ;\
+    j    2f                         /* zero where it is not: the rules */  ;\
+    1:                                                                     ;\
+    nop                             /* match the zero path's length */     ;\
+    j    9f                         /* pass */                             ;\
+    2:                                                                     ;\
+    .option pop                                                            ;
 #else
-  #define TRAP_SIGUPD_ADDR_PREFIX(_TMPREG, _R, _OFF)                   \
-    SREG _R, _OFF*REGWIDTH(T1) /* record actual value */              ;\
-    beq  x0, x0, 9f            /* always pass (keeps layout equal) */ ;
+  #define TRAP_SIGUPD_ADDR_PREFIX(_TMPREG, _R, _OFF, _ZREG)                  \
+    .option push                                                           ;\
+    .option norvc                                                          ;\
+    SREG _R, _OFF*REGWIDTH(T1)      /* record actual value */              ;\
+    beq  x0, x0, 1f                 /* always pass (keeps layout equal) */ ;\
+    nop                                                                    ;\
+    nop                                                                    ;\
+    j    2f                                                                ;\
+    1:                                                                     ;\
+    nop                                                                    ;\
+    j    9f                                                                ;\
+    2:                                                                     ;\
+    .option pop                                                            ;
 #endif
 
 // TRAP_ADDR_GVA_M / TRAP_ADDR_GVA_S
@@ -325,8 +350,8 @@
   #define TRAP_ADDR_NONCANONICAL_CHECK(_TMPREG, _R)
 #endif
 
-#define TRAP_SIGUPD_ADDR(_TMPREG, _R, _OFF, _INST_PTR, _STR_PTR, _FAIL) \
-    TRAP_SIGUPD_ADDR_PREFIX(_TMPREG, _R, _OFF)                   \
+#define TRAP_SIGUPD_ADDR(_TMPREG, _R, _OFF, _ZREG, _INST_PTR, _STR_PTR, _FAIL) \
+    TRAP_SIGUPD_ADDR_PREFIX(_TMPREG, _R, _OFF, _ZREG)            \
     TRAP_ADDR_OUTSIDE_IMAGE_CHECK(_TMPREG, _R)                   \
     6:                                                          ;\
     TRAP_ADDR_NONCANONICAL_CHECK(_TMPREG, _R)                    \
@@ -338,6 +363,37 @@
     RVTEST_WORD_PTR _STR_PTR                                    ;\
     .word CSR_XEPC                                              ;\
     9:                                                          ;
+
+// TRAP_GVA_ZERO_OK(gvareg)
+// GVA is 1 only when a trap writes a guest virtual address to xtval. A hart that writes zero to
+// xtval in place of the reference's nonzero value must leave GVA 0. Where the reference also
+// wrote zero (a fault at guest virtual address 0), GVA may be 0 or the reference's GVA. In Self
+// Check mode, with Z = (xtval == 0) and R = Z & reference GVA (trap word 0 bit 27), bit GVA_LSB
+// of gvareg (hstatus or mstatush bits 8:6) becomes GVA ^ (R & ~(GVA & reference xtval == 0)), so
+// the word 0 compare passes in exactly these cases. The signature build loads zeros and leaves
+// gvareg unchanged. Uses T2 and T6.
+#ifdef RVTEST_SELFCHECK
+  #define TRAP_GVA_ZERO_OK_LOAD(_OFF) LREG T2, _OFF*REGWIDTH(T1)
+#else
+  #define TRAP_GVA_ZERO_OK_LOAD(_OFF) li T2, 0
+#endif
+#define TRAP_GVA_ZERO_OK(_R)                                                \
+    .option push                                                           ;\
+    .option norvc                                                          ;\
+    csrr T6, CSR_XTVAL            /* xtval */                              ;\
+    seqz T6, T6                   /* 1: the hart wrote zero */             ;\
+    slli T6, T6, GVA_LSB          /* Z at bit GVA_LSB */                   ;\
+    TRAP_GVA_ZERO_OK_LOAD(0)      /* reference word 0 */                   ;\
+    srli T2, T2, 13+14-GVA_LSB    /* reference GVA at bit GVA_LSB */       ;\
+    and  T6, T6, T2               /* R */                                  ;\
+    TRAP_GVA_ZERO_OK_LOAD(3)      /* reference xtval */                    ;\
+    seqz T2, T2                   /* 1: the reference wrote zero */        ;\
+    slli T2, T2, GVA_LSB          /* at bit GVA_LSB */                     ;\
+    and  T2, T2, _R               /* GVA & reference xtval == 0 */         ;\
+    and  T2, T2, T6               /* R & GVA & reference xtval == 0 */     ;\
+    xor  T6, T6, T2               /* R & ~(GVA & reference xtval == 0) */  ;\
+    xor  _R, _R, T6               /* flip GVA where that is set */         ;\
+    .option pop
 
 // RVTEST_SIGUPD_FFLAGS(sigptr, linkreg, tempreg, instptr, strptr)
 // Reads fflags and compares/stores it to the signature at 0(sigptr).

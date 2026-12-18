@@ -2469,6 +2469,11 @@ sv_\__MODE__\()vect:
   .endif
 .endif
         andi    T4, T4, 0x1C0                        // extract bits 8:6 (SPVP, MPV, GVA)
+#ifdef H_SUPPORTED
+  .ifnc \__MODE__ , V
+        TRAP_GVA_ZERO_OK(T4)                         // zero in xtval (word 3) requires GVA = 0
+  .endif
+#endif
         slli    T4, T4, 13+14-6                      // position at word 0 bits 29:27 (xstatus 16:14)
         or      T3, T3, T4                           // merge into word 0
         TRAP_SIGUPD(T4, T3, 0, sv_\__MODE__\()vect, sv_\__MODE__\()vect_str, \__MODE__\()trap_mismatch) // write word 0 to trap sig
@@ -2496,7 +2501,7 @@ sv_\__MODE__\()epc:
         LI(     T6, CAUSE_BREAKPOINT)
         beq     T2, T6, skpsv_\__MODE__\()epc
 #endif
-        TRAP_SIGUPD_ADDR(T4, T3, 2, sv_\__MODE__\()epc, sv_\__MODE__\()epc_str, \__MODE__\()trap_mismatch) // write word 2: xEPC
+        TRAP_SIGUPD_ADDR(T4, T3, 2, x0, sv_\__MODE__\()epc, sv_\__MODE__\()epc_str, \__MODE__\()trap_mismatch) // write word 2: xEPC
 skpsv_\__MODE__\()epc:
         csrr    T3, CSR_XEPC                          // reload xEPC (TRAP_SIGUPD may clobber T3 on its failure path)
 
@@ -2589,9 +2594,35 @@ skp_adj_\__MODE__\()epc:
 // xtinst (norm:H_trap_xtinst_interrupt).
 sv_\__MODE__\()tval_words:
         csrr    T3, CSR_XTVAL                         // T3 = xtval (trap value: faulting addr or instruction)
+// T6 = 0 where xtval may not be zero in place of the reference value: on a software-check
+// exception, and in stval with Sstvala or vstval with Shvstvala, except on a breakpoint from
+// ebreak or c.ebreak. Outside the Sdtrig tests that can fire an mcontrol6 trigger
+// (SDTRIG_IMPRECISE_XEPC), a breakpoint comes from ebreak, c.ebreak, or a trigger whose
+// xtval is zero anyway.
+        addi    T6, T5, -CAUSE_SOFTWARE_CHECK_FAULT   // T6 = 0 for a software-check exception
+  .ifc \__MODE__ , S
+    #ifdef SSTVALA_SUPPORTED
+      #ifdef SDTRIG_IMPRECISE_XEPC
+        li      T6, 0                                 // Sstvala: stval holds the reference value
+      #else
+        addi    T6, T5, -CAUSE_BREAKPOINT             // Sstvala: stval holds the reference value
+        seqz    T6, T6                                //   except on ebreak and c.ebreak
+      #endif
+    #endif
+  .endif
+  .ifc \__MODE__ , V
+    #ifdef SHVSTVALA_SUPPORTED
+      #ifdef SDTRIG_IMPRECISE_XEPC
+        li      T6, 0                                 // Shvstvala: vstval holds the reference value
+      #else
+        addi    T6, T5, -CAUSE_BREAKPOINT             // Shvstvala: vstval holds the reference value
+        seqz    T6, T6                                //   except on ebreak and c.ebreak
+      #endif
+    #endif
+  .endif
 
 sv_\__MODE__\()tval:
-        TRAP_SIGUPD_ADDR(T4, T3, 3, sv_\__MODE__\()tval, sv_\__MODE__\()tval_str, \__MODE__\()trap_mismatch) // write word 3: xtval
+        TRAP_SIGUPD_ADDR(T4, T3, 3, T6, sv_\__MODE__\()tval, sv_\__MODE__\()tval_str, \__MODE__\()trap_mismatch) // write word 3: xtval
 
 skp_\__MODE__\()tval:
 

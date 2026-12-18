@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # CI configuration for Rocket + Saturn + H (Chipyard).
 #
-# Each entry names a test group that fails, except H_F, which passes but exceeds the CI time limit.
+# Each entry names a test group that fails.
 # Cn names item n of https://github.com/chipsalliance/rocket-chip/issues/3840:
 #   C2  csrr fflags/fcsr/vxsat/vcsr not ordered after in-flight vector instructions
 #   C6  ebreak from VS/VU leaves GVA = 0
@@ -19,7 +19,8 @@
 #   C24 vfwcvt.f.x.v zero-extends a signed 8-bit source
 #   C25 mcause bit 4 is not writable
 
-ci_enabled: true
+# Disabled: building and running Rocket takes too long for a GitHub runner. Run it as described in README.md.
+ci_enabled: false
 
 exclude_extensions:
   # Every saturating instruction (vsadd, vsaddu, vssub, vssubu, vsmul, vnclip, vnclipu):
@@ -346,9 +347,6 @@ exclude_extensions:
   - S_VF
   - U_VF
   - H_VF
-  # H_F_vs, H_F_vu: pass, but can exceed run_tests.py's 300 s per-test limit on GitHub runners.
-  # They make thousands of T-SBI calls (each a trap to M-mode and back) from VS and VU.
-  - H_F
   # mcause bit 4 is not writable, so exception code 20 reads back as 4 (C25). mcause is WLRL, but
   # with H the guest-page-fault codes 20-23 are supported values, so they must read back.
   - Sm_mcause

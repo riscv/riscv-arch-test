@@ -170,3 +170,111 @@ coverpoints:
       a standalone predicate that covers both cases, so an implementation needs an explicit DUT
       configuration input. The predicate controls generation and coverage qualification and must
       never be replaced by a run-time probe of an absent CSR.
+  - heading: CSR Width
+  - name: cp_m_csr_high_half
+    status: Not tested
+    goal: Check RV32 high-half CSR access and the mapping from each high-half bit to its interrupt identity.
+    description: |-
+      Stay in M-mode with mstatus.MIE clear. Save affected interrupt state and hold unrelated sources
+      stable. On RV32, use mieh and miph for every Smaia configuration. Include midelegh, mvienh,
+      and mviph only if S-mode is implemented. Do not access these addresses on RV64 or when the
+      corresponding CSR is absent.
+
+      For each present high-half CSR, execute CSRRS with rs1 = x0 and CSRRW with nonzero rd and rs1.
+      For CSRRW, invert the declared writable fields while preserving other fields. If the entire
+      high half is declared read-only zero, write all ones. Check the saved old value and read back
+      the new value. Derive field capabilities from the DUT configuration and the architectural rules.
+
+      For each independently exercisable interrupt n in 32 through 63, use high-half bit n - 32.
+      To check mieh, start with just n pending and disabled, then enable it. To check miph, enable
+      only n, keep it undelegated, and assert the source through a path independent of the tested CSR
+      before reading miph. To check a writable midelegh bit, use a single pending and enabled
+      interrupt and delegate it from M to S. Keep hideleg clear for the tested interrupt if H is present.
+      For mviph, enable just the virtual source n with mideleg[n] = 0 and mvien[n] = 1, enable it in
+      sieh, then set its pending bit. For a writable mvienh bit, establish the same nonempty virtual
+      interrupt state first, then clear mvienh[n - 32]. Write sieh after opening the virtual interrupt gate.
+      At each step verify the single-source setup and sample mtopi or stopi before and after the
+      operation. Compare the IID and the zero result. Restore the changed state after the check.
+    expectation: |-
+      Both CSR instructions complete in M-mode, including when all accessed bits are read-only zero.
+      rd returns the old value. The write updates only writable bits, and an all-zero high half stays
+      zero. In the mapping checks, a single pending and enabled interrupt is reported with IID n
+      at the intended privilege level. Delegation moves that candidate from mtopi to stopi.
+      Closing the virtual interrupt gate removes it from stopi. A half with no exercisable fields
+      still gets the access checks.
+    bins: |-
+      RV32 only. 2 access operations x (2 CSRs without S-mode or 5 CSRs with S-mode)
+      + 1 mapping bin per (high-half CSR, independently exercisable interrupt identity).
+    notes: |-
+      AIA Sections 2.1, 5.2, 5.2.2, 5.3, and 5.4.2 define the width, field support, and IID checks.
+      Table 3 permits a present high half to be entirely read-only zero. A run-time failure to set
+      a declared writable field is a failure. Keep legal mapping bins that lack platform stimulus.
+      The single-candidate check measures interrupt identity. Priority ties and the full set of
+      supervisor filtering and alias conditions are tested separately.
+  - name: cp_m_csr_half_isolation
+    status: Not tested
+    goal: Check that an RV32 write to either half leaves the other half unchanged.
+    description: |-
+      Use the same RV32 CSR pairs and M-mode setup as cp_m_csr_high_half. For each pair, write the
+      low half and observe the high half, then write the high half and observe the low half.
+      In each direction, use CSRRW, CSRRS, and CSRRC with a nonzero destination and a register mask
+      or value. Select one controllable writable bit in the written half, preferring the bit nearest the half
+      boundary. Force an effective change with each instruction. Use both a clear and a set guard
+      bit in the untouched half, preferring a bit near the boundary. Seed the two halves separately
+      and check the effective values before the target instruction.
+
+      If the written half is declared read-only, request a write to a known read-only bit. For CSRRC,
+      prefer a read-only one if available. If the untouched half has no writable guard, use its
+      stable value once per operation. For pending bits, hold hardware sources fixed. For the
+      independent virtual pending path, clear the tested bits in mideleg and set them in mvien
+      where supported. If the DUT uses a fixed alias instead, establish the declared state through
+      that alias. Compare both halves after each operation. Restore the saved state after testing.
+    expectation: |-
+      rd returns the previous value of the written half. The written half reflects the operation
+      on the declared writable bits, and the other half retains its previous value. Fields declared
+      read-only remain unchanged. A read-only guard is a control and does not demonstrate preservation
+      of a writable bit in that half.
+    bins: |-
+      RV32 only. Per present CSR pair, 2 directions x 3 operations x 2 untouched-half guard values.
+      Use 1 guard value in a direction whose untouched half has no writable guard.
+    notes: |-
+      AIA Section 2.1 and Table 3 define the two accesses to a 64-bit register. The Sm CSR walking
+      tests exercise individual standard CSR values. This row compares the other half in the same
+      testcase, including when the target request names a read-only bit.
+  - name: cp_m_csr_full_width
+    status: Not tested
+    goal: Check RV64 access to both halves of each 64-bit AIA interrupt CSR through one address.
+    description: |-
+      On RV64 use mie and mip, plus mideleg, mvien, and mvip if S-mode is implemented. Reuse the
+      M-mode interrupt setup and restoration from cp_m_csr_half_isolation. For each CSR, select
+      the controllable writable bits closest to the boundary in bits 0 through 31 and 32 through 63.
+      Also select a pair with the same low bit and the highest controllable writable high bit if that differs.
+      For each pair, start with both bits clear and execute CSRRS with both bits set in rs1. Start
+      with both set and execute CSRRC with the same mask. With exactly one pair member set, use
+      CSRRW to clear it and set the other member in one instruction. Exercise both directions of
+      this replacement. Keep other fields stable and use a nonzero rd for every instruction.
+      When one half has no writable field, use a declared read-only field as a control with the
+      writable field in the other half. Check the unchanged read-only value. A fully read-only CSR
+      gets one control per operation. Take the old and new values from full-XLEN accesses.
+
+      When a replacement pair can also be exercised through interrupt candidates, compare the
+      single-candidate IID before and after the same CSRRW. For mie, hold both sources pending and
+      enable only one. For mip, enable both sources and make only one pending. For mideleg, hold
+      both pending and enabled so each privilege level has one candidate. For mvip, open both
+      virtual gates and hold only one virtual source pending. For mvien, open only one gate at a
+      time. Set the corresponding pending and sie bits after opening each gate. Leave hideleg clear
+      for the selected interrupts where applicable. Use mtopi and stopi as in cp_m_csr_high_half.
+    expectation: |-
+      Each instruction completes without a trap. rd contains the original 64-bit value. The
+      readback reflects the effects on both halves, including all retained high bits and unaffected
+      stable fields. When the candidate check applies, each candidate changes to the other identity.
+      A control with an unavailable writable field does not demonstrate an update in that half.
+      Do not use the RV32 high-half addresses to infer an RV64 result.
+    bins: |-
+      RV64 only. Per present CSR, one set, one clear, and two opposite replacements per distinct
+      writable boundary pair. If either half has no writable bit, one control per operation.
+      The candidate check reuses its replacement sample.
+    notes: |-
+      AIA Section 2.1 and Table 3 define the 64-bit state. Zicsr Section 6.1 defines old-value
+      return and the write mask. The Sm CSR walks test single bits. This row uses one instruction
+      with an operand spanning both halves and uses a nonzero old high half in the clear case.

@@ -36,13 +36,6 @@ exclude_extensions:
   # only to explicit loads (norm:vsstatus_mxr_vm): mmu:ptw/ptw.sv#L611-L614
   # (https://github.com/bsc-loca/sargantana/issues/184)
   - Sv_H_sv39x4_implicit_mxr
-  # On an instruction guest-page fault, htval drops guest-physical-address bit 40: the instruction cache carries the
-  # guest page number in a 40-bit address
-  # (https://github.com/bsc-loca/vidriol/blob/3895af8c/includes/sargantana_vidriol_pkg.sv#L53), the fetch side of #142
-  # (https://github.com/bsc-loca/sargantana/issues/142#issuecomment-7110680662).
-  - Sv_H_sv39x4_gpa_x4-
-  - Sv_H_sv39x4_gpa_x4_vs1GB
-  - Sv_H_sv39x4_gpa_x4_vs2MB
 
 apt_packages: "autoconf flex bison help2man libfl-dev ccache device-tree-compiler libboost-dev libboost-regex-dev libboost-system-dev"
 install_script: ".github/scripts/install-sargantana.sh"

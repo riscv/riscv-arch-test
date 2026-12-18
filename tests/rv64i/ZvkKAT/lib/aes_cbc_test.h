@@ -1,0 +1,89 @@
+// aes_cbc_test.h
+// AES-CBC encryption and decryption with Zvkned, checked against NIST known-answer vectors.
+// Adapted from aes-cbc-test.c in riscv-code-samples (zvk-vector-crypto).
+//
+// SPDX-FileCopyrightText: Copyright (c) 2022 by Rivos Inc.
+// SPDX-License-Identifier: Apache-2.0
+
+#ifndef AES_CBC_TEST_H
+#define AES_CBC_TEST_H
+
+#include "zvk_test.h"
+#include "zvkned.h"
+
+struct aes_cbc_test
+{
+  int keylen;
+  bool encrypt;
+  int len;
+  uint8_t key[32];
+  uint8_t iv[16];
+  const uint8_t *plaintext;
+  const uint8_t *ciphertext;
+};
+
+__attribute__((aligned(16))) static uint8_t aes_cbc_input[256];
+__attribute__((aligned(16))) static uint8_t aes_cbc_output[256];
+
+static void aes_cbc_block(const struct aes_cbc_test *t, const uint8_t *in, uint8_t *out)
+{
+  if (t->keylen == 128)
+  {
+    if (t->encrypt)
+      zvkns_aes128_encode_vv(out, in, 16, t->key);
+    else
+      zvkns_aes128_decode_rk_vv(out, in, 16, t->key);
+  }
+  else
+  {
+    if (t->encrypt)
+      zvkns_aes256_encode_vv(out, in, 16, t->key);
+    else
+      zvkns_aes256_decode_rk_vv(out, in, 16, t->key);
+  }
+}
+
+static int aes_cbc_run(const struct aes_cbc_test *t)
+{
+  const uint8_t *iv = t->iv;
+  const uint8_t *expected = t->encrypt ? t->ciphertext : t->plaintext;
+  uint8_t *in = aes_cbc_input;
+  uint8_t *out = aes_cbc_output;
+
+  ZVK_ASSERT(t->len % 16 == 0 && t->len <= (int)sizeof(aes_cbc_input));
+  ZVK_ASSERT(t->keylen == 128 || t->keylen == 256);
+  // Copy the input, to leave the test data intact.
+  memcpy(aes_cbc_input, t->encrypt ? t->plaintext : t->ciphertext, t->len);
+
+  for (int i = 0; i < t->len / 16; i++)
+  {
+    if (t->encrypt)
+    {
+      for (int j = 0; j < 16; j++)
+        in[j] ^= iv[j];
+      iv = out;
+    }
+    aes_cbc_block(t, in, out);
+    if (!t->encrypt)
+    {
+      for (int j = 0; j < 16; j++)
+        out[j] ^= iv[j];
+      iv = in;
+    }
+    in += 16;
+    out += 16;
+  }
+  return memcmp(aes_cbc_output, expected, t->len);
+}
+
+static void aes_cbc_run_all(const struct aes_cbc_test *tests, size_t n)
+{
+  for (size_t i = 0; i < n; i++)
+  {
+    if (aes_cbc_run(&tests[i]) != 0)
+      zvk_fail("AES-%d-CBC %s vector %d failed\n", tests[i].keylen, tests[i].encrypt ? "encrypt" : "decrypt",
+               (int)i);
+  }
+}
+
+#endif // AES_CBC_TEST_H

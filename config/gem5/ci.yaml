@@ -44,6 +44,9 @@ exclude_extensions:
   - PMP_Sm_tor_boundary
   - PMP_S_tor_boundary
   - PMP_U_tor_boundary
+  # A satp write with an unsupported MODE still writes ASID and PPN, and MODE = Sv48 or Sv57 is kept although the
+  # configurations support only Sv39 (isa.cc MISCREG_SATP), where the whole write must have no effect.
+  - Sm_satp_from_m
   # A PMP fault on a page-table entry access is reported as a load access fault whatever the original access
   # type (pagetable_walker.cc passes BaseMMU::Read to pmpCheck).
   - PMP_Sv_sv39_pmp_on_pte

@@ -15,9 +15,9 @@ normative_rule_definitions:
         "No independent assertion: reserved because of CSR state, which Ssstrict does not cover.",
       ]
   - name: V_fp_eew_ieee_nsupported_rsv
-    coverpoint: ["ExceptionsVf16_vfmv_f_s_cg/cp_vill"]
+    coverpoint: ["ExceptionsZvfh_vfmv_f_s_sew16_cg/cp_vill"]
   - name: V_fp_eew_rsv
-    coverpoint: ["ExceptionsVf16_vfadd_vv_cg/cp_vill"]
+    coverpoint: ["ExceptionsZvfh_vfadd_vv_sew16_cg/cp_vill"]
   - name: V_inv_frm_rsv
     coverpoint:
       [
@@ -37,7 +37,7 @@ normative_rule_definitions:
   - name: vadc_vsbc_unmasked_rsv
     coverpoint:
       [
-        "{SsstrictV_vadc_vvm_cg,SsstrictV_vsbc_vvm_cg}/cp_ssstrictv_vadc_vsbc_vm1_reserved",
+        "{SsstrictZve32x_vadc_vvm_cg,SsstrictZve32x_vsbc_vvm_cg}/cp_ssstrictv_vadc_vsbc_vm1_reserved",
       ]
   # For insn:vadc[] and insn:vsbc[], the instruction encoding is reserved if the
   # destination vector register is v0.
@@ -47,12 +47,13 @@ normative_rule_definitions:
     coverpoint:
       ["SsstrictZve32x_vcompress_vm_cg/cp_ssstrictv_vcompress_vm0_reserved"]
   - name: vector_ls_eew_rsv
-    coverpoint: ["ExceptionsVls_vloxei16_v_cg/cp_exceptionsv_index_eew16"]
+    coverpoint: ["SsstrictZve32x_vloxei16_v_cg/cp_ssstrictv_ls_eew_lt_sewmin"]
   - name: vector_ls_emul_offgroup_rsv
     coverpoint:
       ["SsstrictZve32x_vl8re8_v_cg/cp_ssstrictv_ls_wr_nreg8_vd_unaligned"]
   - name: vector_ls_emul_rsv
-    coverpoint: ["ExceptionsVls_vloxei16_v_cg/cp_exceptionsv_index_eew16"]
+    coverpoint:
+      ["Not tested yet: no coverpoint generates an EMUL out of range."]
   - name: vector_ls_ins_rsv
     coverpoint: ["SsstrictZve32x_vle8_v_cg/cp_ssstrictv_ls_eew_lt_sewmin"]
   - name: vector_ls_mew_rsv
@@ -143,9 +144,9 @@ normative_rule_definitions:
   # If the source EEW is not a supported width, or source EMUL would be below the minimum
   # legal LMUL, the instruction encoding is reserved.
   - name: vsext_vzext_ill_eew_emul_rsv
-    coverpoint: ["ExceptionsVx_vsext_vf2_cg/cp_vill"]
+    coverpoint: ["ExceptionsZve32x_vsext_vf2_sew16_cg/cp_vill"]
   - name: vstart_val_rsv
-    coverpoint: ["ExceptionsVx_vsaddu_vv_cg/cp_vstart_gt_vl"]
+    coverpoint: ["ExceptionsZve32x_vsaddu_vv_sew8_cg/cp_vstart_gt_vl"]
   - name: vtype_lmul_fval_rsv
     coverpoint:
       [

@@ -32,6 +32,7 @@ def _pmp_cases_for(amode: str) -> Callable[[TestData, Chunk, str], list[str]]:
     coverpoint = "cp_pmp_tor" if amode == "tor" else "cp_pmp"
 
     def _pmp_cases(test_data: TestData, c: Chunk, mode: str) -> list[str]:
+        assert c.g is not None
         lines = []
         for xwr in ("000", "001"):
             region = [

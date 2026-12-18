@@ -2,7 +2,7 @@
 suite: PMP_Sm
 notes: |
   General Test Environment (PMP_Sm):
-  - Runs when Sm is implemented and NUM_PMP_ENTRIES > 0. Boots to M-mode; every access on this sheet is made from M-mode.
+  - Runs when Sm is implemented and NUM_PMP_ENTRIES > 0. Boots to M-mode; every access in this testplan is made from M-mode.
   - Test files are split by UDB parameter: base, RV64 only (MXLEN = 64), PMP_NA4_SUPPORTED, PMP_NAPOT_SUPPORTED and PMP_TOR_SUPPORTED. The NA4, NAPOT and TOR coverpoints are compiled out when the mode is not supported.
   - TOR twins (coverpoints ending in _tor): every check made only with a NAPOT region has a twin that bounds the same bytes with a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top), so a hart with only one of NAPOT and TOR still runs it. A twin uses entries up to NUM_USABLE_PMP_ENTRIES - 3, leaving pmpaddr below the background entry free as the bottom of a TOR background.
   - Background entry: the highest usable entry (15 of 16, 63 of 64) is L=1, XWR=111, NAPOT over all of memory (TOR up to all ones when NAPOT is not supported), so accesses that match no lower entry succeed. cp_none_* runs before it is set.

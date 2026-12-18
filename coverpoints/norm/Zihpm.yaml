@@ -34,7 +34,7 @@ normative_rule_definitions:
   # The implemented number and width of these additional counters, and the set of
   # events they count, are platform-specific.
   - name: hpm_platform_specific_impl
-    coverpoint: ["Needs infrastructure: platform-specific event definitions."]
+    coverpoint: ["Not tested: the counters and events are platform-specific."]
 
   # If the configuration used to select the events counted by a counter is
   # misconfigured, the counter may return a constant value.

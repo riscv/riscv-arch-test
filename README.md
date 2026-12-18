@@ -48,9 +48,9 @@ sudo dnf install make git
 
 The test generator and framework are written in Python. The recommended way of installing and running Python is using the `uv` project manager, which will handle Python versions, virtual environments, and dependencies transparently.
 
-The framework also relies on the [`riscv-unified-db`](https://github.com/riscv/riscv-unified-db) (UDB) gem, which requires Ruby and Bundler.
+The framework also relies on the [`riscv-unified-db`](https://github.com/riscv/riscv-unified-db) (UDB) Python package, which `uv` installs with the other Python dependencies.
 
-The recommended way of installing both of these tools (`uv` and Ruby) is using [`mise`](https://mise.jdx.dev/). `mise` handles tool versions and installation automatically — you don't need to install uv, Python, Ruby, or UDB manually.
+The recommended way of installing `uv` is using [`mise`](https://mise.jdx.dev/). `mise` handles tool versions and installation automatically — you don't need to install uv, Python, or UDB manually.
 
 To install mise:
 
@@ -78,8 +78,7 @@ mise --version
 
 If you already have your own Python environment, you can install the
 framework packages into it with `pip` instead of using `mise`/`uv`. You are
-responsible for providing Python 3.10+, and Ruby/Bundler must be installed
-separately (see the [UDB repository](https://github.com/riscv/riscv-unified-db)).
+responsible for providing Python 3.11+.
 
 Activate your venv, then from the cloned repository run:
 
@@ -352,8 +351,8 @@ The following variables can be set on the command line to customize the build (e
 | -------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `CONFIG_FILES`                   | _(required)_                                    | Space-separated list of `test_config.yaml` paths to build ELFs for. `make coverage` defaults to the Sail rv32/rv64 max configs when unset.                                                                                            |
 | `WORKDIR`                        | `work`                                          | Directory where all build artifacts and ELFs are created.                                                                                                                                                                             |
-| `EXTENSIONS`                     | _(empty — all extensions)_                      | Comma-separated list of extensions to generate tests for. When empty, generates tests for all extensions in the UDB config.                                                                                                           |
-| `EXCLUDE_EXTENSIONS`             | _(see below)_                                   | Comma-separated list of extensions to exclude from test generation. Applied as a negative filter after `EXTENSIONS`.                                                                                                                  |
+| `EXTENSIONS`                     | _(empty — all extensions)_                      | Comma-separated list of extensions (`Zicfiss`) or test groups (`Sm_mcsr_walk`, `I-add`) to select. When empty, selects all applicable tests.                                                                                          |
+| `EXCLUDE_EXTENSIONS`             | _(empty)_                                       | Comma-separated list of extensions or test groups to exclude, in the same format as `EXTENSIONS`. Applied as a negative filter after `EXTENSIONS`.                                                                                    |
 | `CERTIFICATE`                    | _(empty)_                                       | Certificate name. Only include tests that apply to the specified certificate. Skips M-mode tests and tests for implemented extensions that are not part of the profile.                                                               |
 | `ENABLE_EXPERIMENTAL_EXTENSIONS` | _(empty)_                                       | Set to `True` to compile tests for unratified extensions. These tests are excluded by default.                                                                                                                                        |
 | `DEBUG`                          | _(empty)_                                       | Set to `True` to enable debug output (ELF objdumps, trace files, and trap report). Significantly slows down ELF generation.                                                                                                           |
@@ -365,7 +364,7 @@ By default, both `CONFIG_FILES` and `WORKDIR` are relative to the `riscv-arch-te
 
 > [!NOTE]
 >
-> The default `EXCLUDE_EXTENSIONS` list excludes several privileged extensions that are still being stabilized or have known issues with the Sail reference model. See [Makefile](./Makefile) for the current list and reasons for each excluded extension.
+> A test group entry matches every test whose file name starts with the entry followed by `_` or `-`. An entry that ends in `-` matches only that group: `S_scsr-` matches `S_scsr-00.S` but not `S_scsr_addr-00.S`.
 
 The ACT framework first compiles signature-generating versions of the tests (with a .sig.elf suffix) in the `$WORKDIR/<config_name>/build` or `$WORKDIR/common/build` directory, then simulates these tests on the RISC-V Sail reference model and saves the signature into a `.sig` file. It then recompiles the tests with the correct results included to enable self-checking, placing the executable in the elfs directory mentioned above. The build directory contents are only of interest when troubleshooting during test development. See [LINK COMING SOON] for details.
 

@@ -34,6 +34,16 @@ exclude_extensions:
   - PMP_Sm_pmpcfg_walk
   - PMP_Sm_pmpaddr_upper
   - PMP_Sm_cfg_A_all-
+  # pmpcfg stores the reserved R = 0, W = 1 as written (pmp.cc pmpUpdateCfg).
+  - PMP_Sm_pmpcfg_xwr
+  # An access that only partly matches an entry does not match it, so it falls through to the background entry
+  # and succeeds instead of failing (pmp.cc pmpCheck requires the first and last byte both in the range).
+  - PMP_Sm_na4_boundary
+  - PMP_S_na4_boundary
+  - PMP_U_na4_boundary
+  - PMP_Sm_tor_boundary
+  - PMP_S_tor_boundary
+  - PMP_U_tor_boundary
   # A PMP fault on a page-table entry access is reported as a load access fault whatever the original access
   # type (pagetable_walker.cc passes BaseMMU::Read to pmpCheck).
   - PMP_Sv_sv39_pmp_on_pte

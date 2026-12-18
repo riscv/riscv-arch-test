@@ -2424,7 +2424,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Zvfh_vfredusum_vs_sew16_cg/cp_custom_vfredusum_sweep",
-        "Zvfh_vfredusum_vs_sew16_cg/cp_custom_vfredusum_specials",
+        "Zvfh_vfredusum_vs_sew16_cg/cp_custom_vfredusum_specials_sew16",
       ]
 
   # The additive identity is +0.0 when rounding down (towards -{inf}) or -0.0 for
@@ -2432,8 +2432,8 @@ normative_rule_definitions:
   - name: vfredusum_additive_impl
     coverpoint:
       [
-        "Zvfh_vfredusum_vs_sew16_cg/cp_custom_vfredusum_noactive",
-        "Zvfh_vfredusum_vs_sew16_cg/cp_custom_vfredusum_specials",
+        "Zvfh_vfredusum_vs_sew16_cg/cp_custom_vfredusum_noactive_sew16",
+        "Zvfh_vfredusum_vs_sew16_cg/cp_custom_vfredusum_specials_sew16",
       ]
 
   # The reduction tree structure must be deterministic for a given value in vtype
@@ -2465,7 +2465,7 @@ normative_rule_definitions:
       [
         "Zvfh_vfwredosum_vs_sew16_cg/cp_vd_emul2",
         "Zvfh_vfwredusum_vs_sew16_cg/cp_custom_vfredusum_sweep",
-        "Zvfh_vfwredusum_vs_sew16_cg/cp_custom_vfredusum_specials_w",
+        "Zvfh_vfwredusum_vs_sew16_cg/cp_custom_vfredusum_specials_w_sew16",
       ]
 
   # Vector mask-register logical operations operate on mask registers. Each element

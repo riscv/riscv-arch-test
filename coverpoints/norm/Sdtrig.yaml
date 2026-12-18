@@ -2800,6 +2800,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_access_cg/cp_csr_access_common_{icount, itrigger, etrigger, mcontrol6}",
+        "Sdtrig_Sm_textra_cg/cp_textra_mcontext_{icount, mcontrol6}",
+        "Sdtrig_Sm_textra_cg/cp_textra_{itrigger, etrigger}_mcontext",
         "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
@@ -2982,6 +2984,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_access_cg/cp_csr_access_common_{icount, itrigger, etrigger, mcontrol6}",
+        "Sdtrig_Sm_textra_cg/cp_textra_mcontext_{icount, mcontrol6}",
+        "Sdtrig_Sm_textra_cg/cp_textra_{itrigger, etrigger}_mcontext",
         "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 

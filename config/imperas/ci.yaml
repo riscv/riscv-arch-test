@@ -10,11 +10,7 @@ ci_enabled: false
 # Entries marked "fixed in Imperas-HMC101126-eng-build" fail on stock ImperasDV Y-2026.06-DEV-20261106 but pass with
 # that engineering build, so they are commented out. Uncomment them when running stock ImperasDV. Cases fixed in
 # Y-2026.06-DEV-20261106 are no longer listed; Y-2026.09 still needs their exclusions.
-exclude_extensions:
-  # rv64-max, rv32gck, rv32gcv: no scontext/hcontext bits, but Sail 0.16 has fixed context widths
-  # (https://github.com/riscv/sail-riscv/issues/2054); drop after the Sail bump sets the widths.
-  - Smstateen
-  - Ssstateen
+exclude_extensions: []
   # https://solvnetplus.synopsys.com/s/case/500WQ00002CEtpVYAT/vmvnrrv-interprets-vstart-in-8bit-elements-instead-of-sew-elements-when-sew-8
   # vmv<nr>r.v counts vstart in bytes instead of SEW elements (ExceptionsVx, cp_vstart, SEW=16 bins)
   # (fixed in Imperas-HMC101126-eng-build)

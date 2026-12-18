@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Zicfilp_Sm
 description: |
-  In this sheet, all Zicfilp tests from the Zicfilp_Common sheet are
+  In this testplan, all Zicfilp tests from the Zicfilp_common testplan are
   executed in Machine Mode (M-mode).
 
   Environment:
@@ -11,19 +11,19 @@ description: |
 
   Execution Notes:
   - All indirect branch instructions (JALR, C.JALR, C.JR) are exercised
-    as in the Common sheet.
+    as in the Common testplan.
   - LPAD behavior, label matching, immediate encoding, and software-check
     exceptions are tested as per normative rules defined in the spec.
   - ELP state is observed via mstatus.MPELP (RV64) or mstatush.MPELP (RV32).
-  - This sheet additionally covers M-mode specific trap entry and return
-    coverpoints not present in other sheets:
+  - This testplan additionally covers M-mode specific trap entry and return
+    coverpoints not present in other testplans:
       cp_elp_state_preservation_zicfilp
       cp_pelp_trap_entry_zicfilp
       cp_pelp_trap_entry_guarded_zicfilp
       cp_pelp_trap_return_zicfilp
       cp_elp_async_interrupt_zicfilp
   - All other assumptions, instruction types, and execution conditions
-    are identical to the Zicfilp_Common sheet.
+    are identical to the Zicfilp_common testplan.
 
   Excluded (Debug testplan — separate file):
   - cp_elp_state_preservation_debug_zicfilp

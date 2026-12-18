@@ -43,7 +43,10 @@ normative_rule_definitions:
 
   # Likewise, csr:vstart[] must be a multiple of EGS=4.
   - name: Zvknha_Zvknhb_vstart
-    coverpoint: ["Needs test: no Zvknh coverpoint samples vstart."]
+    coverpoint:
+      [
+        "Not tested: the vstart values an implementation allows are platform-dependent.",
+      ]
 
   # ext:zvknha[]: SEW is any value other than 32
   - name: vsha2chl-vv_Zvknha_sewn32_rsv

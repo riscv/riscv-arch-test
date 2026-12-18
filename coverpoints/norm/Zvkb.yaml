@@ -67,7 +67,7 @@ normative_rule_definitions:
   - name: veccrypto_vl_vstart_egsconstr
     coverpoint:
       [
-        "TODO: no coverpoint verifies vl/vstart are rejected when not a multiple of EGS - the functional suites only ever generate compliant values",
+        "Not tested: the vstart values an implementation allows are platform-dependent, and a vl that is not a multiple of EGS is reserved.",
       ]
 
   # Instructions that violate the vl or vstart requirements are reserved.

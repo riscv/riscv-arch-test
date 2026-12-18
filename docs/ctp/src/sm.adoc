@@ -1,0 +1,175 @@
+
+=== ext:sm[] Machine Extensions
+
+==== ext:smstateen[] and ext:ssstateen[] State Enable
+
+===== ext:smstateen[] Machine-Level State Enable
+
+include::{testplansdir}/priv/Smstateen.adoc[]
+
+include::norm/Smstateen_norm_rules.adoc[]
+
+===== ext:ssstateen[] Supervisor-Level State Enable
+
+include::{testplansdir}/priv/Ssstateen.adoc[]
+
+include::norm/Ssstateen_norm_rules.adoc[]
+
+The normative rules that apply to every level of stateen CSR are listed with Smstateen (see <<t-Smstateen-normative-rules>>).
+
+==== ext:smcsrind[] and ext:sscsrind[] Indirect CSR Access
+
+===== ext:smcsrind[] Machine-Level Indirect CSR Access
+
+Not tested yet.
+
+include::norm/Smcsrind_norm_rules.adoc[]
+
+===== ext:sscsrind[] Supervisor-Level Indirect CSR Access
+
+Not tested yet.
+
+==== ext:smepmp[] PMP Enhancements
+
+Not tested yet.
+
+==== ext:smcntrpmf[] Cycle and Instret Privilege Mode Filtering
+
+Not tested yet.
+
+==== ext:smrnmi[] Resumable Non-Maskable Interrupts
+
+Not tested yet.
+
+include::norm/Smrnmi_norm_rules.adoc[]
+
+==== ext:smcdeleg[] and ext:ssccfg[] Counter Delegation
+
+===== ext:smcdeleg[] Counter Delegation
+
+Not tested yet.
+
+include::norm/Smcdeleg_norm_rules.adoc[]
+
+===== ext:ssccfg[] Supervisor-Level Counter Configuration
+
+Not tested yet.
+
+==== ext:smdbltrp[] Machine-Level Double Trap
+
+Not tested yet.
+
+include::norm/Smdbltrp_norm_rules.adoc[]
+
+==== ext:smctr[] and ext:ssctr[] Control Transfer Records
+
+===== ext:smctr[] Control Transfer Records
+
+Not tested yet.
+
+===== ext:ssctr[] Supervisor-Level Control Transfer Records
+
+Not tested yet.
+
+==== Control-Flow Integrity (CFI)
+
+Zicfilp and Zicfiss are in the privileged test plan because they have both unprivileged and privileged behaviors.
+
+===== ext:zicfilp[] Landing Pads
+
+The common coverpoints are defined once and re-executed by the Zicfilp_U, Zicfilp_Sm and Zicfilp_S groups in their privilege mode, and by the Zicfilp_H group in VS-mode and VU-mode; each group adds the coverpoints for its modes' `xPELP` handling.  The Zicfilp_SmH group covers traps from VS-mode and VU-mode into M-mode and `mret` to VS-mode and VU-mode.
+
+include::{testplansdir}/priv/Zicfilp_common.adoc[]
+
+====== Zicfilp_U User-Mode Landing Pads
+
+include::{testplansdir}/priv/Zicfilp_U.adoc[]
+
+====== Zicfilp_Sm Machine-Mode Landing Pads
+
+include::{testplansdir}/priv/Zicfilp_Sm.adoc[]
+
+====== Zicfilp_S Supervisor-Mode Landing Pads
+
+include::{testplansdir}/priv/Zicfilp_S.adoc[]
+
+====== Zicfilp_H Hypervisor Landing Pads
+
+include::{testplansdir}/priv/Zicfilp_H.adoc[]
+
+====== Zicfilp_SmH Machine-Mode Hypervisor Landing Pads
+
+include::{testplansdir}/priv/Zicfilp_SmH.adoc[]
+
+include::norm/Zicfilp_norm_rules.adoc[]
+
+===== ext:zicfiss[] Shadow Stack
+
+The Zicfiss suite has one group per privilege mode: Zicfiss_U, Zicfiss_S, Zicfiss_Sm and Zicfiss_H.  Zicfiss_U holds the instruction-behavior coverpoints, which Zicfiss_S and Zicfiss_H re-run in their own modes; Zicfiss_S and Zicfiss_Sm add the supervisor and machine gating coverpoints.  Zicfiss_H covers VS/VU-mode.  Zicfiss_U also covers vector accesses to a shadow stack page when Zve32x is implemented.
+The Zicfiss_Sm tests require Sm, so they are not part of a certificate without Sm, such as RVA23.
+
+include::{testplansdir}/priv/Zicfiss_common.adoc[]
+
+====== Zicfiss_U User-Mode Shadow Stack
+
+include::{testplansdir}/priv/Zicfiss_U.adoc[]
+
+====== Zicfiss_S Supervisor-Mode Shadow Stack
+
+include::{testplansdir}/priv/Zicfiss_S.adoc[]
+
+====== Zicfiss_Sm Machine-Mode Shadow Stack
+
+include::{testplansdir}/priv/Zicfiss_Sm.adoc[]
+
+====== Zicfiss_H Hypervisor Shadow Stack
+
+include::{testplansdir}/priv/Zicfiss_H.adoc[]
+
+include::norm/Zicfiss_norm_rules.adoc[]
+
+==== Pointer Masking
+
+===== ext:ssnpm[] Supervisor-Level Pointer Masking for Next-Lower Mode
+
+====== ext:ssnpm[]
+
+include::{testplansdir}/priv/Ssnpm.adoc[]
+
+====== Ssnpm_Sm
+
+include::{testplansdir}/priv/Ssnpm_Sm.adoc[]
+
+====== Ssnpm_H
+
+include::{testplansdir}/priv/Ssnpm_H.adoc[]
+
+include::norm/Ssnpm_norm_rules.adoc[]
+
+include::norm/Zpm_norm_rules.adoc[]
+
+===== ext:smnpm[] Machine-Level Pointer Masking for Next-Lower Mode
+
+====== Smnpm_S
+
+include::{testplansdir}/priv/Smnpm_S.adoc[]
+
+====== Smnpm_SSm
+
+include::{testplansdir}/priv/Smnpm_SSm.adoc[]
+
+====== Smnpm_U
+
+include::{testplansdir}/priv/Smnpm_U.adoc[]
+
+====== Smnpm_USm
+
+include::{testplansdir}/priv/Smnpm_USm.adoc[]
+
+See <<t-Ssnpm-normative-rules>> for normative rules.
+
+===== ext:smmpm[] Machine-Level Pointer Masking for M-Mode
+
+include::{testplansdir}/priv/Smmpm.adoc[]
+
+See <<t-Ssnpm-normative-rules>> for normative rules.

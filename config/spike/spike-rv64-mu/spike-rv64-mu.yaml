@@ -376,6 +376,11 @@ params:
   SUPPORTED_PMLEN_SMNPM: [0, 7, 16]
   # Smstateen params
   MSTATEEN_CONTEXT_TYPE: read-only-0
+  MSTATEEN0_C_TYPE: rw
+  MSTATEEN0_SE0_TYPE: rw
+  MSTATEEN1_SE1_TYPE: rw
+  MSTATEEN2_SE2_TYPE: rw
+  MSTATEEN3_SE3_TYPE: rw
   # Zawrs params
   ZAWRS_NTO_IS_NOP: true
   # Sdtrig and Zkr seed parameters added for riscv-unified-db#2069 (values from sail.json)

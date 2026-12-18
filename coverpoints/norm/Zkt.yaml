@@ -6,4 +6,23 @@ normative_rule_definitions:
     coverpoint: ["No independent assertion: definition."]
 
   - name: Zkt_impl_must_constant_latency
-    coverpoint: ["Needs infrastructure: execution-latency measurement."]
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
+
+  # The instructions that must have data-independent timing
+  - names:
+      [
+        Zkt_I_insns_tbl,
+        Zkt_M_insns_tbl,
+        Zkt_Zca_insns_tbl,
+        Zkt_Zcb_insns_tbl,
+        Zkt_Zicond_insns_tbl,
+        Zkt_Zbk_insns_tbl,
+        Zkt_Zkn_Zks_insns_tbl,
+      ]
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]

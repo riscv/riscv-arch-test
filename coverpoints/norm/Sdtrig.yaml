@@ -83,7 +83,7 @@ normative_rule_definitions:
   - name: Sdtrig_action_ext_trigger_out
     coverpoint:
       [
-        "Needs infrastructure: a way to observe trace or TM external trigger outputs.",
+        "Out of scope: trace and TM external trigger outputs go outside the hart.",
       ]
 
   # Reserved for future use.
@@ -113,10 +113,7 @@ normative_rule_definitions:
   # When multiple triggers in the same priority fire at once, hit (if implemented) is
   # set for all of them.
   - name: Sdtrig_simul_fire_hit
-    coverpoint:
-      [
-        "Needs test: fire several triggers of the same priority at once and check that every implemented hit bit is set.",
-      ]
+    coverpoint: ["Not tested: hit is implementation-dependent."]
 
   # If more than one of these triggers has action=0 then tval is updated in accordance
   # with one of them, but which one is UNSPECIFIED.
@@ -147,7 +144,7 @@ normative_rule_definitions:
   - name: Sdtrig_other_actions_indep
     coverpoint:
       [
-        "Needs infrastructure: a way to observe trace or TM external trigger outputs.",
+        "Out of scope: trace and TM external trigger outputs go outside the hart.",
       ]
 
   # lr instructions are loads.
@@ -411,7 +408,7 @@ normative_rule_definitions:
   - name: tdata1_type_mcontrol
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 3 (icount): The trigger is an instruction count trigger. The remaining bits in
@@ -438,7 +435,7 @@ normative_rule_definitions:
   # remaining bits in this register act as described in tmexttrigger.
   - name: tdata1_type_tmexttrigger
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # 12--14 (custom): These trigger types are available for non-standard use.
   - name: tdata1_type_custom
@@ -828,7 +825,7 @@ normative_rule_definitions:
   - name: mcontrol_op
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # The reset values listed here apply to every underlying trigger.
@@ -839,7 +836,7 @@ normative_rule_definitions:
   - name: mcontrol_as_tdata1
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # To accommodate various implementations, execute, load, and store address/data
@@ -848,14 +845,14 @@ normative_rule_definitions:
   - name: mcontrol_fire_timing_impl
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # A chain of triggers that don't all have the same timing value will never fire.
   - name: mcontrol_chain_timing_mismatch
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # The faulting virtual address for an mcontrol trigger with action=0 is the address
@@ -863,7 +860,7 @@ normative_rule_definitions:
   - name: mcontrol_tval
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # If multiple mcontrol triggers are chained then the faulting virtual address is the
@@ -871,7 +868,7 @@ normative_rule_definitions:
   - name: mcontrol_chain_tval
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # If textra32 or textra64 are implemented for this trigger, it only matches when the
@@ -879,28 +876,28 @@ normative_rule_definitions:
   - name: mcontrol_textra
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # This CSR is read/write.
   - name: mcontrol_acc
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Register diagram of mcontrol.
   - name: mcontrol_enc_img
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type of mcontrol.maskmax.
   - name: mcontrol_maskmax_acc
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Specifies the largest naturally aligned powers-of-two (NAPOT) range supported by
@@ -910,14 +907,14 @@ normative_rule_definitions:
   - name: mcontrol_maskmax_op
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type and reset value of mcontrol.sizehi.
   - name: mcontrol_sizehi_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # This field only exists when XLEN is at least 64. It contains the 2 high bits of
@@ -925,14 +922,14 @@ normative_rule_definitions:
   - name: mcontrol_sizehi_op
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type and reset value of mcontrol.hit.
   - name: mcontrol_hit_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # If this bit is implemented then it must become set when this trigger fires and may
@@ -941,21 +938,21 @@ normative_rule_definitions:
   - name: mcontrol_hit_op
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # If the bit is not implemented, it is always 0 and writing it has no effect.
   - name: mcontrol_hit_unimp
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type and reset value of mcontrol.select.
   - name: mcontrol_select_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 0 (address): There is at least one compare value and it contains the lowest
@@ -963,7 +960,7 @@ normative_rule_definitions:
   - name: mcontrol_select_address
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 1 (data): There is exactly one compare value and it contains the data value loaded
@@ -972,14 +969,14 @@ normative_rule_definitions:
   - name: mcontrol_select_data
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type and reset value of mcontrol.timing.
   - name: mcontrol_timing_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 0 (before): The action for this trigger will be taken just before the instruction
@@ -989,7 +986,7 @@ normative_rule_definitions:
   - name: mcontrol_timing_before
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # If this is combined with load and select=1 then a memory access will be performed
@@ -998,7 +995,7 @@ normative_rule_definitions:
   - name: mcontrol_timing_before_load
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # If an instruction matches this trigger and the instruction performs multiple
@@ -1007,7 +1004,7 @@ normative_rule_definitions:
   - name: mcontrol_timing_multi_access
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 1 (after): The action for this trigger will be taken after the instruction that
@@ -1015,7 +1012,7 @@ normative_rule_definitions:
   - name: mcontrol_timing_after
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # xepc or dpc (depending on action) must be set to the virtual address of the next
@@ -1023,14 +1020,14 @@ normative_rule_definitions:
   - name: mcontrol_timing_after_xepc
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Hardware may implement the bit fully writable
   - name: mcontrol_timing_writable
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # If a trigger with timing of 0 matches, it is implementation-dependent whether that
@@ -1038,14 +1035,14 @@ normative_rule_definitions:
   - name: mcontrol_timing_overlap
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type and reset value of mcontrol.sizelo.
   - name: mcontrol_sizelo_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 0 (any): The trigger will attempt to match against an access of any size. The
@@ -1053,14 +1050,14 @@ normative_rule_definitions:
   - name: mcontrol_size_any
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 1 (8bit): The trigger will only match against 8-bit memory accesses.
   - name: mcontrol_size_8bit
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 2 (16bit): The trigger will only match against 16-bit memory accesses or execution
@@ -1068,7 +1065,7 @@ normative_rule_definitions:
   - name: mcontrol_size_16bit
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 3 (32bit): The trigger will only match against 32-bit memory accesses or execution
@@ -1076,14 +1073,14 @@ normative_rule_definitions:
   - name: mcontrol_size_32bit
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 4 (48bit): The trigger will only match against execution of 48-bit instructions.
   - name: mcontrol_size_48bit
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 5 (64bit): The trigger will only match against 64-bit memory accesses or execution
@@ -1091,28 +1088,28 @@ normative_rule_definitions:
   - name: mcontrol_size_64bit
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 6 (80bit): The trigger will only match against execution of 80-bit instructions.
   - name: mcontrol_size_80bit
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 7 (96bit): The trigger will only match against execution of 96-bit instructions.
   - name: mcontrol_size_96bit
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 8 (112bit): The trigger will only match against execution of 112-bit instructions.
   - name: mcontrol_size_112bit
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 9 (128bit): The trigger will only match against 128-bit memory accesses or
@@ -1120,14 +1117,14 @@ normative_rule_definitions:
   - name: mcontrol_size_128bit
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # An implementation must support the value of 0, but all other values are optional.
   - name: mcontrol_size_support
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Because tdata2 is of size XLEN, there is a known limitation that data value
@@ -1135,28 +1132,28 @@ normative_rule_definitions:
   - name: mcontrol_select_data_xlen
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type and reset value of mcontrol.action.
   - name: mcontrol_action_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type and reset value of mcontrol.chain.
   - name: mcontrol_chain_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 0 (disabled): When this trigger matches, the configured action is taken.
   - name: mcontrol_chain_disabled
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 1 (enabled): While this trigger does not match, it prevents the trigger with the
@@ -1164,7 +1161,7 @@ normative_rule_definitions:
   - name: mcontrol_chain_enabled
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # A trigger chain starts on the first trigger with chain=1 after a trigger with
@@ -1175,7 +1172,7 @@ normative_rule_definitions:
   - name: mcontrol_chain_start
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Because chain affects the next trigger, hardware must zero it in writes to
@@ -1183,7 +1180,7 @@ normative_rule_definitions:
   - name: mcontrol_chain_next
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Implementations that wish to limit the maximum length of a trigger chain (e.g. to
@@ -1192,21 +1189,21 @@ normative_rule_definitions:
   - name: mcontrol_chain_len_limit
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type and reset value of mcontrol.match.
   - name: mcontrol_match_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 0 (equal): Matches when any compare value equals tdata2.
   - name: mcontrol_match_equal
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 1 (napot): Matches when the top M bits of any compare value match the top M bits
@@ -1215,7 +1212,7 @@ normative_rule_definitions:
   - name: mcontrol_match_napot
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 2 (ge): Matches when any compare value is greater than (unsigned) or equal to
@@ -1223,14 +1220,14 @@ normative_rule_definitions:
   - name: mcontrol_match_ge
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 3 (lt): Matches when any compare value is less than (unsigned) tdata2.
   - name: mcontrol_match_lt
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 4 (mask low): Matches when XLEN/2-1:0 of any compare value equals XLEN/2-1:0 of
@@ -1239,7 +1236,7 @@ normative_rule_definitions:
   - name: mcontrol_match_mask_low
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 5 (mask high): Matches when XLEN-1:XLEN/2 of any compare value equals XLEN/2-1:0
@@ -1248,35 +1245,35 @@ normative_rule_definitions:
   - name: mcontrol_match_mask_high
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 8 (not equal): Matches when match=0 would not match.
   - name: mcontrol_match_not_equal
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 9 (not napot): Matches when match=1 would not match.
   - name: mcontrol_match_not_napot
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 12 (not mask low): Matches when match=4 would not match.
   - name: mcontrol_match_not_mask_low
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # 13 (not mask high): Matches when match=5 would not match.
   - name: mcontrol_match_not_mask_high
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Other values are reserved for future use.
@@ -1290,14 +1287,14 @@ normative_rule_definitions:
   - name: mcontrol_comparisons
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type and reset value of mcontrol.m.
   - name: mcontrol_m_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # When set, enable this trigger in M-mode.
@@ -1308,49 +1305,49 @@ normative_rule_definitions:
   - name: mcontrol_s_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # When set, enable this trigger in S/HS-mode.
   - name: mcontrol_s_op
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # This bit is hard-wired to 0 if the hart does not support S-mode.
   - name: mcontrol_s_rdonly0_no_smode
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type and reset value of mcontrol.u.
   - name: mcontrol_u_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # When set, enable this trigger in U-mode.
   - name: mcontrol_u_op
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # This bit is hard-wired to 0 if the hart does not support U-mode.
   - name: mcontrol_u_rdonly0_no_umode
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type and reset value of mcontrol.execute.
   - name: mcontrol_execute_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # When set, the trigger fires on the virtual address or opcode of an instruction
@@ -1358,35 +1355,35 @@ normative_rule_definitions:
   - name: mcontrol_execute_op
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type and reset value of mcontrol.store.
   - name: mcontrol_store_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # When set, the trigger fires on the virtual address or data of any store.
   - name: mcontrol_store_op
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # Access type and reset value of mcontrol.load.
   - name: mcontrol_load_acc_rst
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # When set, the trigger fires on the virtual address or data of any load.
   - name: mcontrol_load_op
     coverpoint:
       [
-        "Needs test: the suite tests mcontrol6, not the deprecated mcontrol (type 2).",
+        "Not tested: mcontrol (type 2) is deprecated; the suite tests mcontrol6.",
       ]
 
   # This register provides access to the trigger selected by tselect.
@@ -1474,26 +1471,17 @@ normative_rule_definitions:
 
   # If implemented, the TM updates this field every time the trigger fires.
   - name: mcontrol6_uncertain_op
-    coverpoint:
-      [
-        "Needs test: check the hit and uncertain fields, which are optional (read-only zero if not implemented).",
-      ]
+    coverpoint: ["Not tested: hit and uncertain are implementation-dependent."]
 
   # 0 (certain): The trigger that fired satisfied the configured conditions, or this
   # bit is not implemented.
   - name: mcontrol6_uncertain_certain
-    coverpoint:
-      [
-        "Needs test: check the hit and uncertain fields, which are optional (read-only zero if not implemented).",
-      ]
+    coverpoint: ["Not tested: hit and uncertain are implementation-dependent."]
 
   # 1 (uncertain): The trigger that fired might not have perfectly satisfied the
   # configured conditions.
   - name: mcontrol6_uncertain_uncertain
-    coverpoint:
-      [
-        "Needs test: check the hit and uncertain fields, which are optional (read-only zero if not implemented).",
-      ]
+    coverpoint: ["Not tested: hit and uncertain are implementation-dependent."]
 
   # Access type and reset value of mcontrol6.vs.
   - name: mcontrol6_vs_acc_rst
@@ -1546,25 +1534,16 @@ normative_rule_definitions:
   # If they are implemented, hit1 (MSB) and hit0 (LSB) combine into a single 2-bit
   # field. The TM updates this field when the trigger fires.
   - name: mcontrol6_hit_op
-    coverpoint:
-      [
-        "Needs test: check the hit and uncertain fields, which are optional (read-only zero if not implemented).",
-      ]
+    coverpoint: ["Not tested: hit and uncertain are implementation-dependent."]
 
   # If either of the bits is not implemented, the unimplemented bits will be read-only
   # 0.
   - name: mcontrol6_hit_unimp
-    coverpoint:
-      [
-        "Needs test: check the hit and uncertain fields, which are optional (read-only zero if not implemented).",
-      ]
+    coverpoint: ["Not tested: hit and uncertain are implementation-dependent."]
 
   # 0 (false): The trigger did not fire.
   - name: mcontrol6_hit_false
-    coverpoint:
-      [
-        "Needs test: check the hit and uncertain fields, which are optional (read-only zero if not implemented).",
-      ]
+    coverpoint: ["Not tested: hit and uncertain are implementation-dependent."]
 
   # 1 (before): The trigger fired before the instruction that matched it was retired,
   # but after all preceding instructions are retired. This explicitly allows for
@@ -1922,18 +1901,12 @@ normative_rule_definitions:
   # 0 (disabled): This trigger will only match if the hardware can perfectly evaluate
   # it.
   - name: mcontrol6_uncertainen_disabled
-    coverpoint:
-      [
-        "Needs test: check the hit and uncertain fields, which are optional (read-only zero if not implemented).",
-      ]
+    coverpoint: ["Not tested: hit and uncertain are implementation-dependent."]
 
   # 1 (enabled): This trigger will match if it's possible that it would match if the
   # Trigger Module had perfect information about the operations being performed.
   - name: mcontrol6_uncertainen_enabled
-    coverpoint:
-      [
-        "Needs test: check the hit and uncertain fields, which are optional (read-only zero if not implemented).",
-      ]
+    coverpoint: ["Not tested: hit and uncertain are implementation-dependent."]
 
   # Access type and reset value of mcontrol6.s.
   - name: mcontrol6_s_acc_rst
@@ -2172,17 +2145,11 @@ normative_rule_definitions:
   # If this bit is implemented, the hardware sets it when this trigger fires. The
   # trigger's user can set or clear it at any time.
   - name: icount_hit_op
-    coverpoint:
-      [
-        "Needs test: hit is optional, so the tdata1 readback masks it; whether the trigger fired is checked through rvtest_trap_count.",
-      ]
+    coverpoint: ["Not tested: hit is implementation-dependent."]
 
   # If the bit is not implemented, it is always 0 and writing it has no effect.
   - name: icount_hit_unimp
-    coverpoint:
-      [
-        "Needs test: hit is optional, so the tdata1 readback masks it; whether the trigger fired is checked through rvtest_trap_count.",
-      ]
+    coverpoint: ["Not tested: hit is implementation-dependent."]
 
   # Access type and reset value of icount.count.
   - name: icount_count_acc_rst
@@ -2379,17 +2346,11 @@ normative_rule_definitions:
   # If this bit is implemented, the hardware sets it when this trigger matches. The
   # trigger's user can set or clear it at any time.
   - name: itrigger_hit_op
-    coverpoint:
-      [
-        "Needs test: check the hit and uncertain fields, which are optional (read-only zero if not implemented).",
-      ]
+    coverpoint: ["Not tested: hit and uncertain are implementation-dependent."]
 
   # If the bit is not implemented, it is always 0 and writing it has no effect.
   - name: itrigger_hit_unimp
-    coverpoint:
-      [
-        "Needs test: check the hit and uncertain fields, which are optional (read-only zero if not implemented).",
-      ]
+    coverpoint: ["Not tested: hit and uncertain are implementation-dependent."]
 
   # Access type and reset value of itrigger.vs.
   - name: itrigger_vs_acc_rst
@@ -2581,17 +2542,11 @@ normative_rule_definitions:
   # If this bit is implemented, the hardware sets it when this trigger matches. The
   # trigger's user can set or clear it at any time.
   - name: etrigger_hit_op
-    coverpoint:
-      [
-        "Needs test: check the hit and uncertain fields, which are optional (read-only zero if not implemented).",
-      ]
+    coverpoint: ["Not tested: hit and uncertain are implementation-dependent."]
 
   # If the bit is not implemented, it is always 0 and writing it has no effect.
   - name: etrigger_hit_unimp
-    coverpoint:
-      [
-        "Needs test: check the hit and uncertain fields, which are optional (read-only zero if not implemented).",
-      ]
+    coverpoint: ["Not tested: hit and uncertain are implementation-dependent."]
 
   # Access type and reset value of etrigger.vs.
   - name: etrigger_vs_acc_rst
@@ -2703,7 +2658,7 @@ normative_rule_definitions:
   # This register provides access to the trigger selected by tselect.
   - name: tmexttrigger_op
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # The reset values listed here apply to every underlying trigger.
   - name: tmexttrigger_rst
@@ -2713,70 +2668,70 @@ normative_rule_definitions:
   # This register is accessible as tdata1 when type is 7.
   - name: tmexttrigger_as_tdata1
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # This trigger fires when any selected TM external trigger input signals.
   - name: tmexttrigger_fire
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # Up to 16 TM external trigger inputs coming from other blocks outside the TM, (e.g.
   # signaling an hpmcounter overflow) can be selected.
   - name: tmexttrigger_inputs
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # Hardware may support none or just a few TM external trigger inputs (starting with
   # TM external trigger input 0 and continuing sequentially).
   - name: tmexttrigger_subset
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # Unsupported inputs are hardwired to be inactive.
   - name: tmexttrigger_unsupported
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # If the trigger fires with action=0 then zero is written to the tval CSR on the
   # breakpoint trap.
   - name: tmexttrigger_tval_zero
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # This trigger fires asynchronously but it is subject to delegation by medeleg[3]
   # like the other triggers.
   - name: tmexttrigger_async
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # The TM external trigger input can signal when the trigger is prevented from firing
   # due to one of the mechanisms in .
   - name: tmexttrigger_prevented
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # An implementation may either ignore the signal altogether when it cannot fire
   # (dropping the trigger event) or it may hold the action as pending and fire the
   # trigger once it is legal to do so.
   - name: tmexttrigger_pending
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # This CSR is read/write.
   - name: tmexttrigger_acc
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # Register diagram of tmexttrigger.
   - name: tmexttrigger_enc_img
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # Access type and reset value of tmexttrigger.hit.
   - name: tmexttrigger_hit_acc_rst
     coverpoint:
       [
-        "Needs infrastructure: a way to drive the TM external trigger inputs.",
+        "Out of scope: TM external trigger inputs come from outside the hart.",
         "Reset values not tested in this suite",
       ]
 
@@ -2784,18 +2739,18 @@ normative_rule_definitions:
   # trigger's user can set or clear it at any time.
   - name: tmexttrigger_hit_op
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # If the bit is not implemented, it is always 0 and writing it has no effect.
   - name: tmexttrigger_hit_unimp
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # Access type and reset value of tmexttrigger.intctl.
   - name: tmexttrigger_intctl_acc_rst
     coverpoint:
       [
-        "Needs infrastructure: a way to drive the TM external trigger inputs.",
+        "Out of scope: TM external trigger inputs come from outside the hart.",
         "Reset values not tested in this suite",
       ]
 
@@ -2803,13 +2758,13 @@ normative_rule_definitions:
   # interrupt controller signals a trigger.
   - name: tmexttrigger_intctl_op
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # Access type and reset value of tmexttrigger.select.
   - name: tmexttrigger_select_acc_rst
     coverpoint:
       [
-        "Needs infrastructure: a way to drive the TM external trigger inputs.",
+        "Out of scope: TM external trigger inputs come from outside the hart.",
         "Reset values not tested in this suite",
       ]
 
@@ -2817,13 +2772,13 @@ normative_rule_definitions:
   # trigger to fire.
   - name: tmexttrigger_select_op
     coverpoint:
-      ["Needs infrastructure: a way to drive the TM external trigger inputs."]
+      ["Out of scope: TM external trigger inputs come from outside the hart."]
 
   # Access type and reset value of tmexttrigger.action.
   - name: tmexttrigger_action_acc_rst
     coverpoint:
       [
-        "Needs infrastructure: a way to drive the TM external trigger inputs.",
+        "Out of scope: TM external trigger inputs come from outside the hart.",
         "Reset values not tested in this suite",
       ]
 

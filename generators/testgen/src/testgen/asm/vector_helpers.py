@@ -7,6 +7,7 @@
 ##################################
 
 import math
+import re
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Literal
@@ -701,7 +702,12 @@ def handle_parameter_exclusions(
         parameters_needed.append(f"defined (ZVL{min_vlen}B_SUPPORTED)")
 
     if parameters_needed:
+        # A skipped case must still step the test data pointer past its data, or every later load is misaligned
+        data_loads = re.findall(r"RVTEST_TESTDATA_LOAD_\w+\((x\d+),", "\n".join(setup + check))
         setup.insert(0, "#if " + " && ".join(parameters_needed))
+        if data_loads:
+            check.append("#else")
+            check.append(f"{INDENT}addi {data_loads[0]}, {data_loads[0]}, {len(data_loads)}*SIG_STRIDE")
         check.append("#endif")
 
 

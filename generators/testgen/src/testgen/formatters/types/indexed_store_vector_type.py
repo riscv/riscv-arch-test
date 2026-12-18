@@ -148,10 +148,19 @@ def format_vsxseg_like_type(
     if params.maskval:
         setup.extend(prep_mask_v(params.maskval, test_data, params))
 
-    reload_register = random.choice(test_data.vec_regs.free_registers(int(max(params.lmul, 1)), segments))
+    group = int(max(params.lmul, 1))
+    reload_registers = test_data.vec_regs.free_registers(group, segments)
+    if not reload_registers:
+        # With LMUL * NFIELDS = 8 and an index EMUL of 8, vs3 can leave no room for the read-back group,
+        # so move vs3 to the lowest free group to leave one after it
+        test_data.vec_regs.deallocate_operand("vs3")
+        params.vs3 = test_data.vec_regs.free_registers(group, segments)[0]
+        test_data.vec_regs.allocate_operand("vs3", params.vs3, group * segments)
+        reload_registers = test_data.vec_regs.free_registers(group, segments)
+    reload_register = random.choice(reload_registers)
     params.vd = reload_register
     params.vd_val_pointer = "NOT_A_LABEL"  # Placeholder value that should NOT end up in generated code
-    test_data.vec_regs.allocate_operand("vd", reload_register, int(max(params.lmul, 1)) * segments)
+    test_data.vec_regs.allocate_operand("vd", reload_register, group * segments)
 
     vd_vl = params.vl if params.vector_suite == "base" else "vlmax"
     to_load = [

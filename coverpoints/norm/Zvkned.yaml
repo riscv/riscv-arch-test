@@ -21,7 +21,6 @@ normative_rule_definitions:
   - name: Zvkned_egw128b_elem32b
     coverpoint:
       [
-        "Zvkned_vaesef_vv_sew32_cg/cp_csr_vtype_lmul_egs4_sew32",
         "Zvkned_vaesef_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
         "Zvkned_vaeskf1_vi_sew32_cg/cr_vl_lmul_egs4_sew32",
         "Zvkned_vaesz_vs_sew32_cg/cr_vl_lmul_egs4_sew32",

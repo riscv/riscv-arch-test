@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Sscofpmf_common
 title: Sscofpmf Setup
-source: https://docs.google.com/spreadsheets/d/13ibIsAhJpQBXcL1Y5F7sddysLPFpaCr8_oDyQV_Boqw/edit?gid=0#gid=0
 coverpoints:
   - heading: To test Sscofpmf, define the following RVMODEL macros in rvmodel_macros.h. check_defines.h reports an error if Sscofpmf is supported and any of them is undefined.
   - name: RVMODEL_HPM_COUNTER

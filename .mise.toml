@@ -6,21 +6,12 @@ min_version = "2026.11.0"
 experimental = true
 
 [tools]
-prek = "0.6.0"
-ruby = "3.4.13"
-shellcheck = "0.11.0"
-uv = "0.13.12"
-"gem:bundler" = "4.1.1"
-
-[settings.ruby]
-compile = false
+prek = "0.6.1"
+shellcheck = "0.12.0"
+uv = "0.13.14"
 
 [deps.uv]
 auto = true
-
-[deps.bundler]
-auto = true
-dir = "framework/src/act/data"
 
 [deps.prek]
 depends = ["uv"]

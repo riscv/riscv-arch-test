@@ -7,8 +7,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_access_cg/cp_csr_access_common_disabled",
-        "Sdtrig_Sm_trig_module_reg_cg/cp_tselect_trigs",
-        "Sdtrig_S_trig_module_reg_cg/cp_tselect_trigs",
+        "Sdtrig_{Sm, S}_trig_module_reg_cg/cp_tselect_trigs",
       ]
 
   # Accessing trigger CSRs that are not used by any of the implemented triggers must
@@ -153,11 +152,13 @@ normative_rule_definitions:
 
   # lr instructions are loads.
   - name: Sdtrig_A_lr_load
-    coverpoint: ["Sdtrig_Sm_a_cg/cp_lrsc_addr", "Sdtrig_Sm_a_cg/cp_lrsc_data"]
+    coverpoint:
+      ["Sdtrig_{Sm, S, U}_a_cg/cp_lrsc_addr", "Sdtrig_Sm_a_cg/cp_lrsc_data"]
 
   # Successful sc instructions are stores.
   - name: Sdtrig_A_sc_store
-    coverpoint: ["Sdtrig_Sm_a_cg/cp_lrsc_addr", "Sdtrig_Sm_a_cg/cp_lrsc_data"]
+    coverpoint:
+      ["Sdtrig_Sm_a_cg/cp_lrsc_addr", "Sdtrig_{Sm, S, U}_a_cg/cp_lrsc_data"]
 
   # It is UNSPECIFIED whether failing sc instructions are stores or not.
   - name: Sdtrig_A_sc_fail_store
@@ -167,14 +168,12 @@ normative_rule_definitions:
   # is always available to trigger on, although the value loaded might not be,
   # depending on the hardware implementation.
   - name: Sdtrig_A_amo_load
-    coverpoint:
-      ["Sdtrig_Sm_a_cg/cp_amo", "Sdtrig_S_a_cg/cp_amo", "Sdtrig_U_a_cg/cp_amo"]
+    coverpoint: ["Sdtrig_{Sm, S, U}_a_cg/cp_amo"]
 
   # Each AMO instruction is a store for the write portion of the operation. The
   # address is always available to trigger on.
   - name: Sdtrig_A_amo_store
-    coverpoint:
-      ["Sdtrig_Sm_a_cg/cp_amo", "Sdtrig_S_a_cg/cp_amo", "Sdtrig_U_a_cg/cp_amo"]
+    coverpoint: ["Sdtrig_{Sm, S, U}_a_cg/cp_amo"]
 
   # Whether data store triggers match on AMOs is UNSPECIFIED.
   - name: Sdtrig_A_amo_data_store
@@ -193,8 +192,8 @@ normative_rule_definitions:
   - name: Sdtrig_cache_match_store
     coverpoint:
       [
-        "Sdtrig_Sm_cache_operations_cg/cp_cache_zicbom",
-        "Sdtrig_Sm_cache_operations_cg/cp_cache_zicboz",
+        "Sdtrig_{Sm, S, U}_cache_operations_cg/cp_cache_zicbom",
+        "Sdtrig_{Sm, S, U}_cache_operations_cg/cp_cache_zicboz",
       ]
 
   # Only triggers with size=0 and select=0 will match. Since cache operations affect
@@ -214,12 +213,7 @@ normative_rule_definitions:
 
   # Cache operations encoded as HINTs do not match debug triggers.
   - name: Sdtrig_cache_hints_no_match
-    coverpoint:
-      [
-        "Sdtrig_Sm_cache_operations_cg/cp_cache_zicbop",
-        "Sdtrig_S_cache_operations_cg/cp_cache_zicbop",
-        "Sdtrig_U_cache_operations_cg/cp_cache_zicbop",
-      ]
+    coverpoint: ["Sdtrig_{Sm, S, U}_cache_operations_cg/cp_cache_zicbop"]
 
   # For address matches without a mask, tdata2 must be able to hold all valid
   # addresses in all supported translation modes. That means that after writing any of
@@ -228,8 +222,8 @@ normative_rule_definitions:
   - name: tdata2_addr_sz
     coverpoint:
       [
-        "Sdtrig_Sm_address_matches_cg/cp_tdata2_translate",
-        "Sdtrig_S_address_matches_cg/cp_tdata2_translate",
+        "Sdtrig_{Sm, S}_address_matches_cg/cp_tdata2_translate",
+        "Sdtrig_{Sm, S}_address_matches_cg/cp_tdata2_translate_exec",
       ]
 
   # For invalid instruction fetch addresses and load and store effective addresses,
@@ -255,7 +249,8 @@ normative_rule_definitions:
   - name: Sdtrig_multistate_partial
     coverpoint:
       [
-        "Needs test: fire a trigger partway through an instruction with several state changes.",
+        "Sdtrig_{Sm, S, U}_combined_accesses_cg/cp_vector_accesses",
+        "Sdtrig_Sm_combined_accesses_cg/cp_cm_pop_push",
       ]
 
   # These registers are CSRs, accessible using the RISC-V csr opcodes
@@ -278,11 +273,7 @@ normative_rule_definitions:
   # registers, nor the configuration of any trigger besides the one that is currently
   # selected.
   - name: tdata_write_isolation
-    coverpoint:
-      [
-        "Sdtrig_Sm_trig_module_reg_cg/cp_tdata_write",
-        "Sdtrig_S_trig_module_reg_cg/cp_tdata_write",
-      ]
+    coverpoint: ["Sdtrig_{Sm, S}_trig_module_reg_cg/cp_tdata_write"]
 
   # it is guaranteed that writing 0 to tdata1 disables the trigger, and leaves it in a
   # state where tdata2 and tdata3 can be written with any value that makes sense for
@@ -310,8 +301,8 @@ normative_rule_definitions:
   - name: Sdtrig_tm_regs_mode
     coverpoint:
       [
-        "Sdtrig_Sm_trig_module_reg_cg/cp_csr_access_global",
-        "Sdtrig_Sm_trig_module_reg_cg/cp_csr_access_local",
+        "Sdtrig_{Sm, S}_trig_module_reg_cg/cp_csr_access_global",
+        "Sdtrig_{Sm, S}_trig_module_reg_cg/cp_csr_access_local",
         "Sdtrig_S_access_cg/cp_csr_access_trap_s",
         "Sdtrig_U_access_cg/cp_csr_access_trap_u",
         "From S and U, cp_csr_insufficient_priv of the S and U suites also reads every M-mode CSR (0x7A0-0x7A9 included) and expects an illegal instruction",
@@ -356,11 +347,7 @@ normative_rule_definitions:
 
   # The set of accessible triggers must start at 0, and be contiguous.
   - name: tselect_contiguous
-    coverpoint:
-      [
-        "Sdtrig_Sm_trig_module_reg_cg/cp_tselect_trigs",
-        "Sdtrig_S_trig_module_reg_cg/cp_tselect_trigs",
-      ]
+    coverpoint: ["Sdtrig_{Sm, S}_trig_module_reg_cg/cp_tselect_trigs"]
 
   # This register is WARL. Writes of values greater than or equal to the number of
   # supported triggers may result in a different value in this register than what was
@@ -649,8 +636,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_trig_module_reg_cg/cp_tselect_trigs",
-        "Sdtrig_Sm_trig_module_reg_cg/cp_tinfo_read_only",
-        "Sdtrig_S_trig_module_reg_cg/cp_tinfo_read_only",
+        "Sdtrig_{Sm, S}_trig_module_reg_cg/cp_tinfo_read_only",
       ]
 
   # If the currently selected trigger doesn't exist, this field contains 1.
@@ -1418,11 +1404,7 @@ normative_rule_definitions:
   # Implementing this trigger as described here requires that version is 1 or higher,
   # which in turn means tinfo must be implemented.
   - name: mcontrol6_tinfo_version
-    coverpoint:
-      [
-        "Sdtrig_Sm_trig_module_reg_cg/cp_tselect_trigs",
-        "Sdtrig_S_trig_module_reg_cg/cp_tselect_trigs",
-      ]
+    coverpoint: ["Sdtrig_{Sm, S}_trig_module_reg_cg/cp_tselect_trigs"]
 
   # To accommodate various implementations, execute, load, and store address/data
   # triggers may fire at whatever point in time is most convenient for the
@@ -1470,6 +1452,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_textra_cg/cp_textra_{mcontext, scontext, double_context, asid}_mcontrol6",
+        "Sdtrig_S_textra_cg/cp_textra_mcontext_mcontrol6",
+        "Sdtrig_S_textra_cg/cp_textra_scontext_mcontrol6",
       ]
 
   # This CSR is read/write.
@@ -1523,9 +1507,8 @@ normative_rule_definitions:
   - name: mcontrol6_vs_op
     coverpoint:
       [
-        "Sdtrig_Sm_trig_module_reg_cg/cp_tdata1_mode_hardwired",
+        "Sdtrig_{Sm, S}_trig_module_reg_cg/cp_tdata1_mode_hardwired",
         "Firing in VS-mode is deferred to the SdtrigH suite on the hypervisor branch",
-        "Sdtrig_S_trig_module_reg_cg/cp_tdata1_mode_hardwired",
       ]
 
   # This bit is hard-wired to 0 if the hart does not support virtualization mode.
@@ -1544,9 +1527,8 @@ normative_rule_definitions:
   - name: mcontrol6_vu_op
     coverpoint:
       [
-        "Sdtrig_Sm_trig_module_reg_cg/cp_tdata1_mode_hardwired",
+        "Sdtrig_{Sm, S}_trig_module_reg_cg/cp_tdata1_mode_hardwired",
         "Firing in VU-mode is deferred to the SdtrigH suite on the hypervisor branch",
-        "Sdtrig_S_trig_module_reg_cg/cp_tdata1_mode_hardwired",
       ]
 
   # This bit is hard-wired to 0 if the hart does not support virtualization mode.
@@ -1644,6 +1626,7 @@ normative_rule_definitions:
       [
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_execute_adr",
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_load_store_adr",
+        "Sdtrig_{Sm, S, U}_combined_accesses_cg/cp_vector_mask",
       ]
 
   # 1 (data): There is exactly one compare value and it contains the data value loaded
@@ -1653,6 +1636,9 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_{execute_data, load_store_data, size_data}",
+        "Sdtrig_S_mcontrol6_cg/cp_mcontrol6_execute_data",
+        "Sdtrig_U_mcontrol6_cg/cp_mcontrol6_load_store_data",
+        "Sdtrig_U_mcontrol6_cg/cp_mcontrol6_match_size_store",
       ]
 
   # Access type and reset value of mcontrol6.size.
@@ -1670,6 +1656,7 @@ normative_rule_definitions:
       [
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_execute_size",
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_load_store_size",
+        "Sdtrig_{Sm, S, U}_combined_accesses_cg/cp_vector_load_store",
       ]
 
   # 1 (8bit): The trigger will only match against 8-bit memory accesses.
@@ -1685,6 +1672,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_{execute_size, execute_adr_size, match_size_execute_other, load_store_size}",
+        "Sdtrig_S_mcontrol6_cg/cp_mcontrol6_load_store_size",
         "A select = 0 execute trigger with size = 2 on a 32-bit instruction is not tested: Sail 0.16 fires it (sail-riscv#2033, ACT #2921)",
       ]
 
@@ -1694,6 +1682,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_{execute_size, load_store_size, execute_adr_size, size_data}",
+        "Sdtrig_U_mcontrol6_cg/cp_mcontrol6_load_store_size",
         "A select = 0 execute trigger with size = 3 on a 16-bit instruction is not tested: Sail 0.16 fires it (sail-riscv#2033, ACT #2921)",
       ]
 
@@ -1701,11 +1690,9 @@ normative_rule_definitions:
   - name: mcontrol6_size_48bit
     coverpoint:
       [
-        "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_execute_size",
+        "Sdtrig_{Sm, S, U}_mcontrol6_cg/cp_mcontrol6_execute_size",
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_execute_adr_size",
         "Only that no 16- or 32-bit instruction matches is tested, on RV64: the tests have no 48-bit instruction, and on RV32 size = 4 is never written because Sail 0.16 disables a trigger whose size exceeds XLEN",
-        "Sdtrig_S_mcontrol6_cg/cp_mcontrol6_execute_size",
-        "Sdtrig_U_mcontrol6_cg/cp_mcontrol6_execute_size",
       ]
 
   # 5 (64bit): The trigger will only match against 64-bit memory accesses or execution
@@ -1772,10 +1759,8 @@ normative_rule_definitions:
   - name: mcontrol6_chain_start
     coverpoint:
       [
-        "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_chain_adr",
+        "Sdtrig_{Sm, S, U}_mcontrol6_cg/cp_mcontrol6_chain_adr",
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_chain_long",
-        "Sdtrig_S_mcontrol6_cg/cp_mcontrol6_chain_adr",
-        "Sdtrig_U_mcontrol6_cg/cp_mcontrol6_chain_adr",
       ]
 
   # Because chain affects the next trigger, hardware must zero it in writes to
@@ -1801,7 +1786,7 @@ normative_rule_definitions:
   - name: mcontrol6_match_equal
     coverpoint:
       [
-        "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_match",
+        "Sdtrig_{Sm, S}_mcontrol6_cg/cp_mcontrol6_match",
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_{match_size_store, match_size_load, match_size_execute}",
       ]
 
@@ -1821,25 +1806,19 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_napot_allones",
-        "Sdtrig_S_mcontrol6_cg/cp_mcontrol6_match_napot",
-        "Sdtrig_U_mcontrol6_cg/cp_mcontrol6_match_napot",
+        "Sdtrig_{S, U}_mcontrol6_cg/cp_mcontrol6_match_napot",
       ]
 
   # Legal values for tdata2 require M + maskmax6 ≥ XLEN and M > 0.
   - name: mcontrol6_match_napot_legal
-    coverpoint:
-      [
-        "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_match_napot",
-        "Sdtrig_S_mcontrol6_cg/cp_mcontrol6_match_napot",
-        "Sdtrig_U_mcontrol6_cg/cp_mcontrol6_match_napot",
-      ]
+    coverpoint: ["Sdtrig_{Sm, S, U}_mcontrol6_cg/cp_mcontrol6_match_napot"]
 
   # 2 (ge): Matches when any compare value is greater than (unsigned) or equal to
   # tdata2.
   - name: mcontrol6_match_ge
     coverpoint:
       [
-        "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_match",
+        "Sdtrig_{Sm, U}_mcontrol6_cg/cp_mcontrol6_match",
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_{match_size_store, match_size_load, match_size_execute}",
       ]
 
@@ -1857,7 +1836,7 @@ normative_rule_definitions:
   - name: mcontrol6_match_mask_low
     coverpoint:
       [
-        "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_match_mask",
+        "Sdtrig_{Sm, U}_mcontrol6_cg/cp_mcontrol6_match_mask",
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_{match_size_store, match_size_load, match_size_execute}",
       ]
 
@@ -1867,7 +1846,7 @@ normative_rule_definitions:
   - name: mcontrol6_match_mask_high
     coverpoint:
       [
-        "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_match_mask",
+        "Sdtrig_{Sm, S}_mcontrol6_cg/cp_mcontrol6_match_mask",
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_{match_size_store, match_size_load, match_size_execute}",
       ]
 
@@ -1915,6 +1894,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_{size_data, match_size_store, match_size_load, match_size_execute}",
+        "Sdtrig_{S, U}_mcontrol6_cg/cp_mcontrol6_match_size_load",
+        "Sdtrig_S_mcontrol6_cg/cp_mcontrol6_match_size_store",
         "Compares at a narrower current-mode XLEN need a writable UXL/SXL; not tested",
       ]
 
@@ -2016,8 +1997,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_{execute_adr, execute_data}",
-        "Sdtrig_S_mcontrol6_cg/cp_mcontrol6_execute_adr",
-        "Sdtrig_U_mcontrol6_cg/cp_mcontrol6_execute_adr",
+        "Sdtrig_{S, U}_mcontrol6_cg/cp_mcontrol6_execute_adr",
+        "Sdtrig_U_mcontrol6_cg/cp_mcontrol6_execute_data",
       ]
 
   # Access type and reset value of mcontrol6.store.
@@ -2033,8 +2014,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_{load_store_adr, load_store_data}",
-        "Sdtrig_S_mcontrol6_cg/cp_mcontrol6_load_store_adr",
-        "Sdtrig_U_mcontrol6_cg/cp_mcontrol6_load_store_adr",
+        "Sdtrig_{S, U}_mcontrol6_cg/cp_mcontrol6_load_store_adr",
       ]
 
   # Access type and reset value of mcontrol6.load.
@@ -2050,8 +2030,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_{load_store_adr, load_store_data}",
-        "Sdtrig_S_mcontrol6_cg/cp_mcontrol6_load_store_adr",
-        "Sdtrig_U_mcontrol6_cg/cp_mcontrol6_load_store_adr",
+        "Sdtrig_{S, U}_mcontrol6_cg/cp_mcontrol6_load_store_adr",
+        "Sdtrig_S_mcontrol6_cg/cp_mcontrol6_load_store_data",
       ]
 
   # This register provides access to the trigger selected by tselect.
@@ -2064,12 +2044,7 @@ normative_rule_definitions:
 
   # This register is accessible as tdata1 when type is 3.
   - name: icount_as_tdata1
-    coverpoint:
-      [
-        "Sdtrig_Sm_icount_cg/cp_icount_instr",
-        "Sdtrig_S_icount_cg/cp_icount_instr",
-        "Sdtrig_U_icount_cg/cp_icount_instr",
-      ]
+    coverpoint: ["Sdtrig_{Sm, S, U}_icount_cg/cp_icount_instr"]
 
   # This trigger matches when: An instruction retires after having been fetched in a
   # privilege mode where the trigger is enabled. This explicitly includes all RET
@@ -2077,7 +2052,10 @@ normative_rule_definitions:
   # trigger is enabled. This explicitly includes traps taken due to interrupts.
   - name: icount_match_cond
     coverpoint:
-      ["Sdtrig_Sm_icount_cg/cp_icount_{instr, instr_fire, trap, trap_fire}"]
+      [
+        "Sdtrig_Sm_icount_cg/cp_icount_{instr, instr_fire, trap, trap_fire}",
+        "Sdtrig_{S, U}_icount_cg/cp_icount_trap",
+      ]
 
   # If more than one of the above events occur during a single instruction execution,
   # the trigger still only matches once for that instruction.
@@ -2103,7 +2081,7 @@ normative_rule_definitions:
       [
         "Sdtrig_Sm_icount_cg/cp_icount_trap",
         "Sdtrig_Sm_icount_cg/cp_icount_trap_fire",
-        "Sdtrig_Sm_icount_cg/cp_icount_hardwired",
+        "Sdtrig_{Sm, S, U}_icount_cg/cp_icount_hardwired",
       ]
 
   # The only exception to the above is when the instruction the trigger matched on is
@@ -2114,12 +2092,7 @@ normative_rule_definitions:
 
   # When count is 0 it stays at 0 until explicitly written.
   - name: icount_count_zero
-    coverpoint:
-      [
-        "Sdtrig_Sm_icount_cg/cp_icount_eq0",
-        "Sdtrig_S_icount_cg/cp_icount_eq0",
-        "Sdtrig_U_icount_cg/cp_icount_eq0",
-      ]
+    coverpoint: ["Sdtrig_{Sm, S, U}_icount_cg/cp_icount_eq0"]
 
   # When pending is set, the trigger fires just before any further instructions are
   # executed in a mode where the trigger is enabled. As the trigger fires, pending is
@@ -2127,7 +2100,10 @@ normative_rule_definitions:
   # cleared.
   - name: icount_pending_fire
     coverpoint:
-      ["Sdtrig_Sm_icount_cg/cp_icount_{instr, eq0, eq0_fire, trap_fire}"]
+      [
+        "Sdtrig_Sm_icount_cg/cp_icount_{instr, eq0, eq0_fire, trap_fire}",
+        "Sdtrig_{S, U}_icount_cg/cp_icount_eq0_fire",
+      ]
 
   # If the trigger fires with action=0 then zero is written to the tval CSR on the
   # breakpoint trap.
@@ -2141,6 +2117,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_textra_cg/cp_textra_{mcontext, scontext, double_context, asid}_icount",
+        "Sdtrig_S_textra_cg/cp_textra_mcontext_icount",
+        "Sdtrig_U_textra_cg/cp_textra_scontext_icount",
       ]
 
   # This CSR is read/write.
@@ -2241,9 +2219,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_icount_cg/cp_icount_trap",
-        "Sdtrig_Sm_icount_cg/cp_icount_trap_fire",
-        "Sdtrig_S_icount_cg/cp_icount_trap_fire",
-        "Sdtrig_U_icount_cg/cp_icount_trap_fire",
+        "Sdtrig_{Sm, S, U}_icount_cg/cp_icount_trap_fire",
       ]
 
   # Access type and reset value of icount.s.
@@ -2261,6 +2237,7 @@ normative_rule_definitions:
         "Sdtrig_S_cg/cp_icount_breakpoint_s",
         "Sdtrig_S_icount_cg/cp_icount_instr",
         "Sdtrig_S_icount_cg/cp_icount_instr_fire",
+        "Sdtrig_S_cg/cp_icount_delegate_s",
         "No case with only the other modes' bits set yet",
       ]
 
@@ -2290,6 +2267,7 @@ normative_rule_definitions:
         "Sdtrig_U_cg/cp_icount_breakpoint_u",
         "Sdtrig_U_icount_cg/cp_icount_instr",
         "Sdtrig_U_icount_cg/cp_icount_instr_fire",
+        "Sdtrig_U_cg/cp_icount_delegate_u",
         "No case with only the other modes' bits set yet",
       ]
 
@@ -2490,10 +2468,8 @@ normative_rule_definitions:
   - name: itrigger_s_op
     coverpoint:
       [
-        "Sdtrig_Sm_itrigger_cg/cp_itrigger_s",
-        "Sdtrig_Sm_itrigger_cg/cp_itrigger_s_other",
-        "Sdtrig_S_itrigger_cg/cp_itrigger_s",
-        "Sdtrig_S_itrigger_cg/cp_itrigger_s_other",
+        "Sdtrig_{Sm, S}_itrigger_cg/cp_itrigger_s",
+        "Sdtrig_{Sm, S}_itrigger_cg/cp_itrigger_s_other",
       ]
 
   # This bit is hard-wired to 0 if the hart does not support S-mode.
@@ -2516,10 +2492,8 @@ normative_rule_definitions:
   - name: itrigger_u_op
     coverpoint:
       [
-        "Sdtrig_Sm_itrigger_cg/cp_itrigger_u",
-        "Sdtrig_Sm_itrigger_cg/cp_itrigger_u_other",
-        "Sdtrig_U_itrigger_cg/cp_itrigger_u",
-        "Sdtrig_U_itrigger_cg/cp_itrigger_u_other",
+        "Sdtrig_{Sm, U}_itrigger_cg/cp_itrigger_u",
+        "Sdtrig_{Sm, U}_itrigger_cg/cp_itrigger_u_other",
       ]
 
   # This bit is hard-wired to 0 if the hart does not support U-mode.
@@ -2682,6 +2656,7 @@ normative_rule_definitions:
       [
         "Sdtrig_Sm_etrigger_cg/cp_etrigger_{s, s_deleg, s_other}",
         "Sdtrig_S_etrigger_cg/cp_etrigger_s",
+        "Sdtrig_S_etrigger_cg/cp_etrigger_s_other",
       ]
 
   # This bit is hard-wired to 0 if the hart does not support S-mode.
@@ -2706,6 +2681,7 @@ normative_rule_definitions:
       [
         "Sdtrig_Sm_etrigger_cg/cp_etrigger_{u, u_deleg, u_other}",
         "Sdtrig_U_etrigger_cg/cp_etrigger_u",
+        "Sdtrig_U_etrigger_cg/cp_etrigger_u_other",
       ]
 
   # This bit is hard-wired to 0 if the hart does not support U-mode.
@@ -2891,6 +2867,7 @@ normative_rule_definitions:
       [
         "Sdtrig_Sm_textra_cg/cp_textra_scontext_{icount, mcontrol6}",
         "Sdtrig_Sm_textra_cg/cp_textra_asid_sbytemask_{icount, mcontrol6}",
+        "Sdtrig_S_textra_cg/cp_textra_asid_sbytemask_icount",
       ]
 
   # This CSR is read/write.
@@ -2926,7 +2903,10 @@ normative_rule_definitions:
   # 0 (ignore): Ignore mhvalue.
   - name: textra32_mhselect_ignore
     coverpoint:
-      ["Sdtrig_Sm_textra_cg/cp_textra_double_context_{icount, mcontrol6}"]
+      [
+        "Sdtrig_Sm_textra_cg/cp_textra_double_context_{icount, mcontrol6}",
+        "Sdtrig_{S, U}_textra_cg/cp_textra_double_context_icount",
+      ]
 
   # 4 (mcontext): This trigger will only match or fire if the low bits of
   # mcontext/hcontext equal mhvalue.
@@ -2934,6 +2914,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_textra_cg/cp_textra_{mcontext, double_context}_{icount, mcontrol6}",
+        "Sdtrig_U_textra_cg/cp_textra_mcontext_icount",
+        "Sdtrig_U_textra_cg/cp_textra_mcontext_mcontrol6",
       ]
 
   # 1, 5 (mcontext_select): This trigger will only match or fire if the low bits of
@@ -2977,6 +2959,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_textra_cg/cp_textra_{scontext, scontext_all}_{icount, mcontrol6}",
+        "Sdtrig_S_textra_cg/cp_textra_scontext_all_mcontrol6",
+        "Sdtrig_U_textra_cg/cp_textra_scontext_mcontrol6",
       ]
 
   # Access type and reset value of textra32.svalue.
@@ -2984,6 +2968,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_access_cg/cp_csr_access_common_{icount, itrigger, etrigger, mcontrol6}",
+        "Sdtrig_Sm_textra_cg/cp_smode_fields_hardwired",
         "Reset values not tested in this suite",
       ]
 
@@ -2998,7 +2983,10 @@ normative_rule_definitions:
   # 0 (ignore): Ignore svalue.
   - name: textra32_sselect_ignore
     coverpoint:
-      ["Sdtrig_Sm_textra_cg/cp_textra_double_context_{icount, mcontrol6}"]
+      [
+        "Sdtrig_Sm_textra_cg/cp_textra_double_context_{icount, mcontrol6}",
+        "Sdtrig_{S, U}_textra_cg/cp_textra_double_context_mcontrol6",
+      ]
 
   # 1 (scontext): This trigger will only match or fire if the low bits of scontext
   # equal svalue.
@@ -3006,6 +2994,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_textra_cg/cp_textra_{scontext, double_context}_{icount, mcontrol6}",
+        "Sdtrig_S_textra_cg/cp_textra_scontext_icount",
       ]
 
   # 2 (asid): This trigger will only match or fire if: * the mode is VS-mode or
@@ -3054,6 +3043,7 @@ normative_rule_definitions:
       [
         "Sdtrig_Sm_textra_cg/cp_textra_scontext_{icount, mcontrol6}",
         "Sdtrig_Sm_textra_cg/cp_textra_asid_sbytemask_{icount, mcontrol6}",
+        "Sdtrig_S_textra_cg/cp_textra_asid_sbytemask_mcontrol6",
       ]
 
   # This CSR is read/write.
@@ -3086,4 +3076,5 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_textra_cg/cp_textra_{scontext, scontext_all}_{icount, mcontrol6}",
+        "Sdtrig_U_textra_cg/cp_textra_scontext_all_mcontrol6",
       ]

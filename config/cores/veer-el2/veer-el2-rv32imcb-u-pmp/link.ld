@@ -1,11 +1,11 @@
 /* Set these to match the DUT memory map and hart count.
  *
  * Tests link at the reset vector, RV_RESET_VEC = 0x8000_0000.
- *   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/configs/veer.config#L905
- *   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/testbench/tb_top.sv#L2207
+ *   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/configs/veer.config
+ *   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/testbench/tb_top.sv
  * The testbench memory is sparse over the whole 32-bit space. RAM is one 256 MB region
  * because VeeR raises a misaligned exception on an access that crosses a region boundary.
- *   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/testbench/ahb_sif.sv#L45
+ *   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/testbench/ahb_sif.sv
  */
 RAM_ORIGIN = 0x80000000;
 RAM_LENGTH = 0x10000000;

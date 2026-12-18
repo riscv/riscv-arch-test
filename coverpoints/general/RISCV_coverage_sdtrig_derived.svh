@@ -503,6 +503,12 @@
         `define SDTRIG_TEXTRA_SCONTEXT
     `endif
 `endif
+// a trigger can be enabled in VS-mode or VU-mode (UDB_SDTRIG_VS_WRITABLE or UDB_SDTRIG_VU_WRITABLE)
+`ifdef UDB_SDTRIG_VS_WRITABLE
+    `define SDTRIG_GUEST_WRITABLE
+`elsif UDB_SDTRIG_VU_WRITABLE
+    `define SDTRIG_GUEST_WRITABLE
+`endif
 // Covergroups that a configuration may leave without crosses, which are left out instead
 // Sdtrig_<group>_a_cg: Zalrsc or Zaamo
 `ifdef ZALRSC_SUPPORTED

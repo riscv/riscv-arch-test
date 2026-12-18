@@ -12,16 +12,37 @@ normative_rule_definitions:
       ]
 
   # The instructions that must have data-independent timing
-  - names:
+  - name: Zkt_I_insns_tbl
+    coverpoint:
       [
-        Zkt_I_insns_tbl,
-        Zkt_M_insns_tbl,
-        Zkt_Zca_insns_tbl,
-        Zkt_Zcb_insns_tbl,
-        Zkt_Zicond_insns_tbl,
-        Zkt_Zbk_insns_tbl,
-        Zkt_Zkn_Zks_insns_tbl,
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
       ]
+  - name: Zkt_M_insns_tbl
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
+  - name: Zkt_Zca_insns_tbl
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
+  - name: Zkt_Zcb_insns_tbl
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
+  - name: Zkt_Zicond_insns_tbl
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
+  - name: Zkt_Zbk_insns_tbl
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
+  - name: Zkt_Zkn_Zks_insns_tbl
     coverpoint:
       [
         "Not tested: constant execution time cannot be measured reliably in a software test environment.",

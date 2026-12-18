@@ -9,7 +9,9 @@
 ///////////////////////////////////////////
 
 // ##### START_TEST_CONFIG #####
-// REQUIRED_EXTENSIONS: ['I', 'M', 'Zicsr', 'Zifencei', 'U', 'Zve32x', 'Zvl256b', 'Zvksh']
+// REQUIRED_EXTENSIONS: ['I', 'M', 'Zicsr', 'U', 'Zve32x', 'Zvl256b', 'Zvksh']
+// params:
+//   MXLEN: 64
 // MARCH: rv64im_zicsr_zifencei_zve32x_zvl256b_zvksh
 // NEEDS_SIGNATURE: false
 // ##### END_TEST_CONFIG #####
@@ -31,21 +33,17 @@ __attribute__((aligned(16))) static uint32_t buf[128];
 // Append the 1 bit, zeros and the 64-bit big-endian message length in bits.
 static size_t sm3_pad(uint8_t *output, const uint8_t *input, size_t len)
 {
-  uint64_t blen = 8 * (uint64_t)len;
+  uint64_t blen = zvk_bswap64(8 * (uint64_t)len);
   size_t padding;
-  uint32_t word;
 
-  memset(output, 0, sizeof(buf));
   memcpy(output, input, len);
-  output[len++] |= 0x80;
+  output[len++] = 0x80;
   padding = 64 - (len % 64);
   if (padding < sizeof(uint64_t))
     padding += 64;
+  memset(output + len, 0, padding - sizeof(uint64_t));
   len += padding;
-  word = zvk_bswap32((uint32_t)(blen >> 32));
-  memcpy(output + len - 8, &word, 4);
-  word = zvk_bswap32((uint32_t)blen);
-  memcpy(output + len - 4, &word, 4);
+  memcpy(output + len - sizeof(uint64_t), &blen, sizeof(uint64_t));
   return len;
 }
 

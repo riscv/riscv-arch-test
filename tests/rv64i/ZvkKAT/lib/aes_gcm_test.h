@@ -2,6 +2,7 @@
 // AES-GCM authenticated encryption and decryption with Zvkned and Zvkg, checked against
 // NIST known-answer vectors. Adapted from aes-gcm-test.c in riscv-code-samples
 // (zvk-vector-crypto), using only the Zvkg GHASH (the original also checks a Zvbc version).
+// The vector arrays are 16-byte aligned, so whole blocks are passed to the routines in place.
 //
 // SPDX-FileCopyrightText: Copyright (c) 2022 by Rivos Inc.
 // SPDX-License-Identifier: Apache-2.0
@@ -13,8 +14,6 @@
 #include "zvkg.h"
 #include "zvkned.h"
 
-#define ZVK_MIN(a, b) ((a) < (b) ? (a) : (b))
-
 struct aes_gcm_test
 {
   int keylen;
@@ -24,7 +23,7 @@ struct aes_gcm_test
   int ctlen;
   int aadlen;
   int taglen;
-  uint8_t key[32];
+  __attribute__((aligned(16))) uint8_t key[32];
   const uint8_t *iv;
   const uint8_t *ct;
   const uint8_t *aad;
@@ -35,17 +34,10 @@ struct aes_gcm_test
 typedef union
 {
   uint64_t dwords[2];
-  uint32_t words[4];
   uint8_t bytes[16];
-} uint128;
+} __attribute__((aligned(16))) uint128;
 
 __attribute__((aligned(16))) static uint8_t aes_gcm_buf[1024];
-
-// Y = (Y ^ X) * H in GF(2^128)
-static void ghash(uint128 *Y, const uint128 *X, const uint128 *H)
-{
-  zvkg_ghash(&Y->dwords[0], &X->dwords[0], &H->dwords[0]);
-}
 
 static void encrypt_single(uint8_t *out, const uint8_t *in, const uint8_t *key, int keylen)
 {
@@ -55,87 +47,104 @@ static void encrypt_single(uint8_t *out, const uint8_t *in, const uint8_t *key, 
     zvkns_aes256_encode_vv(out, in, 16, key);
 }
 
-// GHASH a buffer of len bytes, padding the last block with zeros.
+// Y = (Y ^ X) * H in GF(2^128) for each 16-byte block X of data, zero-padding the last one.
+// data must be 16-byte aligned.
 static void ghash_bytes(uint128 *Y, const uint8_t *data, int len, const uint128 *H)
 {
   uint128 X;
-  while (len > 0)
+  for (; len >= 16; data += 16, len -= 16)
+    zvkg_ghash(Y->dwords, (const uint64_t *)data, H->dwords);
+  if (len > 0)
   {
-    memset(&X, 0, sizeof(X));
-    memcpy(&X, data, ZVK_MIN(len, 16));
-    ghash(Y, &X, H);
-    data += 16;
-    len -= 16;
+    X.dwords[0] = 0;
+    X.dwords[1] = 0;
+    memcpy(&X, data, len);
+    zvkg_ghash(Y->dwords, X.dwords, H->dwords);
   }
 }
 
-static void prepare_icb(uint128 *ICB, const uint128 *H, const uint8_t *iv, int ivlen)
+// Y = (Y ^ ([a]_64 || [b]_64)) * H, with the bit lengths big-endian. They are below 2^32.
+static void ghash_lengths(uint128 *Y, uint32_t a, uint32_t b, const uint128 *H)
 {
   uint128 X;
-
-  // ICB = IV || 0^31 || 1 for a 96-bit IV
-  if (ivlen == 12)
-  {
-    memcpy(&ICB->words[0], iv, ivlen);
-    ICB->words[3] = 0;
-    ICB->bytes[15] = 1;
-    return;
-  }
-  // Otherwise ICB = GHASH(IV padded to a block || 0^64 || [len(IV)]_64)
-  memset(ICB, 0, sizeof(*ICB));
-  ghash_bytes(ICB, iv, ivlen, H);
   X.dwords[0] = 0;
-  X.dwords[1] = zvk_bswap64(8 * (uint64_t)ivlen);
-  ghash(ICB, &X, H);
+  X.dwords[1] = 0;
+  X.bytes[4] = a >> 24;
+  X.bytes[5] = a >> 16;
+  X.bytes[6] = a >> 8;
+  X.bytes[7] = a;
+  X.bytes[12] = b >> 24;
+  X.bytes[13] = b >> 16;
+  X.bytes[14] = b >> 8;
+  X.bytes[15] = b;
+  zvkg_ghash(Y->dwords, X.dwords, H->dwords);
+}
+
+// Increment the big-endian 32-bit counter in the last word of the counter block.
+static void inc32(uint128 *cb)
+{
+  for (int j = 15; j >= 12; j--)
+  {
+    if (++cb->bytes[j] != 0)
+      break;
+  }
 }
 
 static int aes_gcm_run(const struct aes_gcm_test *t)
 {
-  uint128 temp, Y, ICB, H, tag;
+  uint128 Y, ICB, H, tag, ks, d;
   const uint8_t *xordata = t->encrypt ? t->pt : t->ct;
-  uint32_t counter;
-  int rc;
 
   ZVK_ASSERT(t->keylen == 128 || t->keylen == 256);
-  ZVK_ASSERT(t->ctlen + 16 <= (int)sizeof(aes_gcm_buf));
+  ZVK_ASSERT(t->ctlen <= (int)sizeof(aes_gcm_buf));
   ZVK_ASSERT(t->taglen <= (int)sizeof(tag));
 
   // H = ENC(K, 0)
-  memset(&temp, 0, sizeof(temp));
-  encrypt_single(&H.bytes[0], &temp.bytes[0], t->key, t->keylen);
-  prepare_icb(&ICB, &H, t->iv, t->ivlen);
+  H.dwords[0] = 0;
+  H.dwords[1] = 0;
+  encrypt_single(H.bytes, H.bytes, t->key, t->keylen);
+
+  // ICB = IV || 0^31 || 1 for a 96-bit IV, otherwise GHASH(IV || 0^64 || [len(IV)]_64)
+  ICB.dwords[0] = 0;
+  ICB.dwords[1] = 0;
+  if (t->ivlen == 12)
+  {
+    memcpy(&ICB, t->iv, 12);
+    ICB.bytes[15] = 1;
+  }
+  else
+  {
+    ghash_bytes(&ICB, t->iv, t->ivlen, &H);
+    ghash_lengths(&ICB, 0, 8 * t->ivlen, &H);
+  }
 
   // The initial counter block encrypts the tag; the data starts at the next counter value.
-  tag = ICB;
-  counter = zvk_bswap32(ICB.words[3]);
-  ICB.words[3] = zvk_bswap32(++counter);
+  encrypt_single(tag.bytes, ICB.bytes, t->key, t->keylen);
+  inc32(&ICB);
 
-  memset(&Y, 0, sizeof(Y));
-  ghash_bytes(&Y, t->aad, t->aadlen, &H);
-
+  // CTR mode: out = in ^ ENC(K, counter) a block at a time. The copies handle a partial last block.
   for (int i = 0; i < t->ctlen; i += 16)
   {
-    int n = ZVK_MIN(t->ctlen - i, 16);
-    if (!t->encrypt)
-      ghash_bytes(&Y, &xordata[i], n, &H);
-    encrypt_single(&aes_gcm_buf[i], &ICB.bytes[0], t->key, t->keylen);
-    for (int j = 0; j < n; j++)
-      aes_gcm_buf[i + j] ^= xordata[i + j];
-    if (t->encrypt)
-      ghash_bytes(&Y, &aes_gcm_buf[i], n, &H);
-    ICB.words[3] = zvk_bswap32(++counter);
+    int n = t->ctlen - i < 16 ? t->ctlen - i : 16;
+    encrypt_single(ks.bytes, ICB.bytes, t->key, t->keylen);
+    memcpy(&d, &xordata[i], n);
+    d.dwords[0] ^= ks.dwords[0];
+    d.dwords[1] ^= ks.dwords[1];
+    memcpy(&aes_gcm_buf[i], &d, n);
+    inc32(&ICB);
   }
-  temp.dwords[0] = zvk_bswap64(8 * (uint64_t)t->aadlen);
-  temp.dwords[1] = zvk_bswap64(8 * (uint64_t)t->ctlen);
-  ghash(&Y, &temp, &H);
 
-  encrypt_single(&tag.bytes[0], &tag.bytes[0], t->key, t->keylen);
+  // The tag is ENC(K, ICB) ^ GHASH(A || C || [len(A)]_64 || [len(C)]_64).
+  Y.dwords[0] = 0;
+  Y.dwords[1] = 0;
+  ghash_bytes(&Y, t->aad, t->aadlen, &H);
+  ghash_bytes(&Y, t->encrypt ? aes_gcm_buf : t->ct, t->ctlen, &H);
+  ghash_lengths(&Y, 8 * t->aadlen, 8 * t->ctlen, &H);
   tag.dwords[0] ^= Y.dwords[0];
   tag.dwords[1] ^= Y.dwords[1];
 
   // A decryption vector marked FAIL must not authenticate.
-  rc = memcmp(&tag, t->tag, t->taglen);
-  if ((rc != 0) != t->expect_fail)
+  if ((memcmp(&tag, t->tag, t->taglen) != 0) != t->expect_fail)
     return 1;
   if (t->expect_fail || t->ctlen == 0)
     return 0;

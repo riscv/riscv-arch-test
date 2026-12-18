@@ -8,7 +8,9 @@
 ///////////////////////////////////////////
 
 // ##### START_TEST_CONFIG #####
-// REQUIRED_EXTENSIONS: ['I', 'M', 'Zicsr', 'Zifencei', 'U', 'Zve32x', 'Zvl128b', 'Zvkned']
+// REQUIRED_EXTENSIONS: ['I', 'M', 'Zicsr', 'U', 'Zve32x', 'Zvl128b', 'Zvkned']
+// params:
+//   MXLEN: 64
 // MARCH: rv64im_zicsr_zifencei_zve32x_zvl128b_zvkned
 // NEEDS_SIGNATURE: false
 // ##### END_TEST_CONFIG #####

@@ -83,6 +83,7 @@ static int sha_run(const struct sha_test *t, const struct sha_param *p)
   int len = t->msglen;
   const uint8_t *block = t->msg;
   int padding;
+  uint64_t bits;
 
   memcpy(sha_hash, p->initial_hash, p->initial_hash_size);
   while (len >= p->block_size)
@@ -107,7 +108,7 @@ static int sha_run(const struct sha_test *t, const struct sha_param *p)
     memset(&sha_buf[len], 0, 8);
     len += 8;
   }
-  uint64_t bits = zvk_bswap64(8 * (uint64_t)t->msglen);
+  bits = zvk_bswap64(8 * (uint64_t)t->msglen);
   memcpy(&sha_buf[len], &bits, 8);
   len += 8;
 

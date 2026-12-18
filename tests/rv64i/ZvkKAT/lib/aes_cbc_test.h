@@ -16,8 +16,8 @@ struct aes_cbc_test
   int keylen;
   bool encrypt;
   int len;
-  uint8_t key[32];
-  uint8_t iv[16];
+  __attribute__((aligned(16))) uint8_t key[32];
+  __attribute__((aligned(16))) uint8_t iv[16];
   const uint8_t *plaintext;
   const uint8_t *ciphertext;
 };
@@ -45,33 +45,34 @@ static void aes_cbc_block(const struct aes_cbc_test *t, const uint8_t *in, uint8
 
 static int aes_cbc_run(const struct aes_cbc_test *t)
 {
-  const uint8_t *iv = t->iv;
+  const uint64_t *iv = (const uint64_t *)t->iv;
   const uint8_t *expected = t->encrypt ? t->ciphertext : t->plaintext;
-  uint8_t *in = aes_cbc_input;
-  uint8_t *out = aes_cbc_output;
+  uint64_t *in = (uint64_t *)aes_cbc_input;
+  uint64_t *out = (uint64_t *)aes_cbc_output;
 
   ZVK_ASSERT(t->len % 16 == 0 && t->len <= (int)sizeof(aes_cbc_input));
   ZVK_ASSERT(t->keylen == 128 || t->keylen == 256);
   // Copy the input, to leave the test data intact.
   memcpy(aes_cbc_input, t->encrypt ? t->plaintext : t->ciphertext, t->len);
 
+  // Encryption XORs the previous ciphertext block into the input; decryption XORs it into the output.
   for (int i = 0; i < t->len / 16; i++)
   {
     if (t->encrypt)
     {
-      for (int j = 0; j < 16; j++)
-        in[j] ^= iv[j];
+      in[0] ^= iv[0];
+      in[1] ^= iv[1];
       iv = out;
     }
-    aes_cbc_block(t, in, out);
+    aes_cbc_block(t, (const uint8_t *)in, (uint8_t *)out);
     if (!t->encrypt)
     {
-      for (int j = 0; j < 16; j++)
-        out[j] ^= iv[j];
+      out[0] ^= iv[0];
+      out[1] ^= iv[1];
       iv = in;
     }
-    in += 16;
-    out += 16;
+    in += 2;
+    out += 2;
   }
   return memcmp(aes_cbc_output, expected, t->len);
 }

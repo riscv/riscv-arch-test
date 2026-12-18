@@ -455,6 +455,7 @@ def _offset_cases(test_data: TestData, c: Chunk, mode: str) -> list[str]:
     """CBOs BYTE_OFFSET bytes into a cache block at kilopage leaves: no fault, a store page fault, a store
     guest-page fault on the final guest physical address and on a G-stage leaf, and a store access fault."""
     vs, g = c.vs, c.g
+    assert g is not None
     user = PteFlags(user=mode == "vu")
     identity = vs_identity(test_data, c, mode)
     unmapped_gpa = _pte(test_data, g, g.levels - 1, "0", g.data_va, "0")

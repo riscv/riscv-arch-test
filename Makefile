@@ -8,8 +8,8 @@
 # `make coverage` uses CONFIG_FILES if set, otherwise it defaults to the Sail max configs.
 CONFIG_FILES ?=
 
-# EXTENSIONS is a comma-separated list of extensions to generate tests for. Leave blank to generate for all tests.
-# EXCLUDE_EXTENSIONS overrides EXTENSIONS to exclude particular extensions from test generation. Applies as a negative filter after EXTENSIONS.
+# EXTENSIONS is a comma-separated list of extensions (Zicfiss) or test groups (Sm_mcsr_walk, I-add) to select. Leave blank to select all tests.
+# EXCLUDE_EXTENSIONS overrides EXTENSIONS to skip the specified extensions or test groups. Applied as a negative filter after EXTENSIONS.
 # CERTIFICATE limits the selected tests to those relevant to the specified certificate.
 # ENABLE_EXPERIMENTAL_EXTENSIONS enables tests for extensions that are not ratified.
 # Each simulator's config/<sim>/ci.yaml lists the extensions its CI skips, with the reasons.
@@ -145,8 +145,8 @@ help:
 	@printf '\n\033[1mCommon variables:\033[0m\n'
 	@printf '  \033[36m%-20s\033[0m %s\n' \
 	  'CONFIG_FILES'        'Configs to build (required; coverage defaults to Sail max)' \
-	  'EXTENSIONS'          'Comma-separated extensions to generate (default: all)' \
-	  'EXCLUDE_EXTENSIONS'  'Comma-separated extensions to skip' \
+	  'EXTENSIONS'          'Comma-separated extensions or test groups to select (default: all)' \
+	  'EXCLUDE_EXTENSIONS'  'Comma-separated extensions or test groups to skip' \
 	  'CERTIFICATE'         'Only select tests for the specified certificate' \
 	  'ENABLE_EXPERIMENTAL_EXTENSIONS' 'Enable tests for unratified extensions' \
 	  'JOBS'                'Parallel build jobs (0 = auto, also honors -j)' \
@@ -156,11 +156,11 @@ help:
 	  'COVERAGE_SIMULATOR'  'questa, vcs, or verilator (used with make coverage)'
 	@printf '\n\033[1mExamples:\033[0m\n'
 	@printf '  make CONFIG_FILES=config/spike/spike-rv64-max/test_config.yaml  # build ELFs for one config\n'
-	@printf '  make spike-rv64-max                  # build & run a single config\n'
-	@printf '  make tests EXTENSIONS=I,M            # generate just I and M tests\n'
-	@printf '  make EXCLUDE_EXTENSIONS=Exceptions_Sm # skip an extension\n'
-	@printf '  make CERTIFICATE=RVA23               # build RVA23 tests only\n'
-	@printf '  make coverage                        # coverage build\n'
+	@printf '  make spike-rv64-max                   # build & run a single config\n'
+	@printf '  make tests EXTENSIONS=I,M             # generate just I and M tests\n'
+	@printf '  make EXCLUDE_EXTENSIONS=Sm_mcsr_walk  # skip a test group\n'
+	@printf '  make CERTIFICATE=RVA23                # build RVA23 tests only\n'
+	@printf '  make coverage                         # coverage build\n'
 
 
 

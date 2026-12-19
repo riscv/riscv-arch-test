@@ -95,6 +95,7 @@ normative_rule_definitions:
       [
         "H_V_cg/cp_vsstatus_vs_set_dirty_arithmetic",
         "H_V_cg/cp_vsstatus_vs_set_dirty_csr",
+        "H_V_cg/cp_vsstatus_vs_set_dirty_vcsr",
       ]
 
   # Similarly, when V=1, both vsstatus.VS and the HS-level sstatus.VS are in effect.

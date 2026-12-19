@@ -22,7 +22,7 @@ from act.parse_test_constraints import TestMetadata
 from act.sail_to_rvvi import sailLog2Trace
 from act.sig_modify import process_signature_file
 from act.toolchain import Toolchain
-from act.trap_report import generate_trap_report
+from act.trap_report import check_framework_data_traps, generate_trap_report
 
 # Flags used when generating .elf.objdump files.
 # -x: print all headers (file, section, program segment, relocation)
@@ -79,6 +79,12 @@ def _sail_platform_defines(sail_config_path: Path) -> tuple[str, ...]:
         f"-DSAIL_SIMPLE_INTERRUPT_GENERATOR_BASE_ADDRESS=0x{sig_base:x}",
         f"-DSAIL_HARTID={hartid}",
     )
+
+
+def _process_reference_signature(sig_file: Path, sig_elf: Path, xlen: int) -> None:
+    """Reject a reference run that faulted on framework data, then turn its signature into .results."""
+    check_framework_data_traps(sig_file, sig_elf, xlen)
+    process_signature_file(sig_file, xlen)
 
 
 def _ref_model_sig_cmd(
@@ -276,8 +282,8 @@ def gen_compile_tasks(
         tasks.append(
             BuildTask(
                 outputs=(result_file,),
-                deps=(sig_file,),
-                action=PythonAction(fn=process_signature_file, args=(sig_file, xlen)),
+                deps=(sig_file, sig_elf),
+                action=PythonAction(fn=_process_reference_signature, args=(sig_file, sig_elf, xlen)),
                 intermediate=True,
             )
         )

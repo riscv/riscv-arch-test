@@ -59,7 +59,7 @@ Zicntr_csrrc_cg_cp_cntr_cycle:
 # Testcase: cp_cntr (time)
 # Loop until time increments, or fail if it does not
   csrrc x14, time, x0 # read time initial value
-  LI(x11, 2000) # timeout counter to prevent infinite loop if counter doesn't increment
+  LI_FIXED_LEN(x11, RVMODEL_TIME_MAX_POLLS)
 Zicntr_csrrc_cg_cp_cntr_time:
 1: csrrc x18, time, x0 # read time new value
   addi x11, x11, -1 # decrement timeout counter

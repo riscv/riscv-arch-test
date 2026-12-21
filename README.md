@@ -10,7 +10,7 @@ RISC-V is highly configurable, such as whether misaligned accesses are allowed o
 
 The build is driver-based. Each test is assembled into a _certified object_ with its expected results built in, and without ever seeing `rvmodel_macros.h`. The DUT's macros are assembled separately into a small _driver library_, and each certified object is linked with it to form the final self-checking ELF. The reference model runs a signature build of the same test source, linked with its own driver, to produce those expected results. The objects therefore depend only on the configuration, and a DUT owner can be handed them as a [certification kit](#certification-kits) and link them against private macros that never leave their machine.
 
-The Architectural Certification Tests are described in full detail in the [Certification Test Plan](https://riscv.github.io/riscv-arch-test/ctp.html) (CTP). The ACT4 Framework principles of operation are detailed in [LINK COMING SOON]. For details on adding more tests and coverpoints, see the [ACT Developer's Guide](./docs/DeveloperGuide.md). Learn more about [RVA23 Certification Testing](./docs/RVA23Cert.md).
+The Architectural Certification Tests are described in full detail in the [Certification Test Plan](https://riscv.github.io/riscv-arch-test/ctp.html) (CTP). For details on adding more tests and coverpoints, see the [ACT Developer's Guide](./docs/DeveloperGuide.md). Learn more about [RVA23 Certification Testing](./docs/RVA23Cert.md).
 
 ## Table of Contents
 
@@ -51,9 +51,9 @@ sudo dnf install make git
 
 The test generator and framework are written in Python. The recommended way of installing and running Python is using the `uv` project manager, which will handle Python versions, virtual environments, and dependencies transparently.
 
-The framework also relies on the [`riscv-unified-db`](https://github.com/riscv/riscv-unified-db) (UDB) gem, which requires Ruby and Bundler.
+The framework also relies on the [`riscv-unified-db`](https://github.com/riscv/riscv-unified-db) (UDB) Python package, which `uv` installs with the other Python dependencies.
 
-The recommended way of installing both of these tools (`uv` and Ruby) is using [`mise`](https://mise.jdx.dev/). `mise` handles tool versions and installation automatically — you don't need to install uv, Python, Ruby, or UDB manually.
+The recommended way of installing `uv` is using [`mise`](https://mise.jdx.dev/). `mise` handles tool versions and installation automatically — you don't need to install uv, Python, or UDB manually.
 
 To install mise:
 
@@ -81,8 +81,7 @@ mise --version
 
 If you already have your own Python environment, you can install the
 framework packages into it with `pip` instead of using `mise`/`uv`. You are
-responsible for providing Python 3.10+, and Ruby/Bundler must be installed
-separately (see the [UDB repository](https://github.com/riscv/riscv-unified-db)).
+responsible for providing Python 3.11+.
 
 Activate your venv, then from the cloned repository run:
 
@@ -145,12 +144,12 @@ For more information or if you have issues installing the RISC-V toolchain, refe
 
 #### 4. RISC-V Sail Reference Model
 
-The ACTs use the RISC-V Sail model to generate expected results. It is currently compatible with version 0.16 of the model.
+The ACTs use the RISC-V Sail model to generate expected results. It is currently compatible with version 0.17.1 of the model.
 
 To install the sail model:
 
 ```bash
-curl --location https://github.com/riscv/sail-riscv/releases/download/0.16/sail-riscv-$(uname)-$(arch).tar.gz | sudo tar xvz --directory=/path/to/install --strip-components=1
+curl --location https://github.com/riscv/sail-riscv/releases/download/0.17.1/sail-riscv-$(uname)-$(arch).tar.gz | sudo tar xvz --directory=/path/to/install --strip-components=1
 ```
 
 > [!NOTE]
@@ -252,6 +251,7 @@ dut_environment:
 - `RVMODEL_HPM_COUNTER` (3 to 31) and `RVMODEL_MHPMEVENT_VAL` are required with Sscofpmf: the counter the tests use, and the `mhpmevent` selector that makes `RVMODEL_MHPMEVENT_CODE` count.
 - `STANDARD_SM_SUPPORTED: true` declares a standard M-mode: the framework installs its trap handlers and boots through M-mode. Leave it out for a DUT without standard M-mode, such as an RVI20 core.
 - `INVISIBLE_TRAP_HANDLER: true` declares that `rvmodel_macros.h` defines `RVMODEL_INVISIBLE_TRAP_HANDLER`.
+- `SEXT_INT_EXTERNAL: true` declares that `rvmodel_macros.h` defines `RVMODEL_SET_SEXT_INT` and `RVMODEL_CLR_SEXT_INT`: the DUT raises supervisor external interrupts through an interrupt controller. Leave it out if they are raised only through `mip.SEIP`. The reference model raises them the same way, because the two differ in what a `csrrs` or `csrrc` of `mip` writes back.
 
 The meaning of each value is described in the [CTP](https://riscv.github.io/riscv-arch-test/ctp.html#rvmodel-macros). A value that is also defined in `rvmodel_macros.h` must agree with the block, or the driver does not assemble.
 
@@ -287,7 +287,7 @@ Only the driver library is built from `rvmodel_macros.h`: the framework assemble
 - `RVMODEL_SET_MSW_INT_M(_R1, _R2)`
 - `RVMODEL_CLR_MSW_INT(_R1, _R2)`
 - `RVMODEL_CLR_MSW_INT_M(_R1, _R2)`
-- `RVMODEL_SET_SEXT_INT(_R1, _R2)`
+- `RVMODEL_SET_SEXT_INT(_R1, _R2)` (when defined, set `SEXT_INT_EXTERNAL: true` in the `dut_environment` block)
 - `RVMODEL_SET_SEXT_INT_M(_R1, _R2)`
 - `RVMODEL_CLR_SEXT_INT(_R1, _R2)`
 - `RVMODEL_CLR_SEXT_INT_M(_R1, _R2)`
@@ -380,8 +380,8 @@ The following variables can be set on the command line to customize the build (e
 | `RVMODEL_DIR`                    | _(empty — each config's `dut_include_dir`)_     | Directory containing the DUT's `rvmodel_macros.h`. Without one, the build stops at the certified objects.                                                                                                                                         |
 | `KIT_DIR`                        | `$WORKDIR/kits`                                 | Output directory for `make kit`.                                                                                                                                                                                                                  |
 | `WORKDIR`                        | `work`                                          | Directory where all build artifacts and ELFs are created.                                                                                                                                                                                         |
-| `EXTENSIONS`                     | _(empty — all extensions)_                      | Comma-separated list of extensions to generate tests for. When empty, generates tests for all extensions in the UDB config.                                                                                                                       |
-| `EXCLUDE_EXTENSIONS`             | _(see below)_                                   | Comma-separated list of extensions to exclude from test generation. Applied as a negative filter after `EXTENSIONS`.                                                                                                                              |
+| `EXTENSIONS`                     | _(empty — all extensions)_                      | Comma-separated list of extensions (`Zicfiss`) or test groups (`Sm_mcsr_walk`, `I-add`) to select. When empty, selects all applicable tests.                                                                                                      |
+| `EXCLUDE_EXTENSIONS`             | _(empty)_                                       | Comma-separated list of extensions or test groups to exclude, in the same format as `EXTENSIONS`. Applied as a negative filter after `EXTENSIONS`.                                                                                                |
 | `CERTIFICATE`                    | _(empty)_                                       | Certificate name. Only include tests that apply to the specified certificate. Skips M-mode tests and tests for implemented extensions that are not part of the profile.                                                                           |
 | `ENABLE_EXPERIMENTAL_EXTENSIONS` | _(empty)_                                       | Set to `True` to compile tests for unratified extensions. These tests are excluded by default.                                                                                                                                                    |
 | `DEBUG`                          | _(empty)_                                       | Set to `True` to enable debug output (ELF objdumps, trace files, and trap report). Significantly slows down ELF generation.                                                                                                                       |
@@ -393,7 +393,7 @@ By default, both `CONFIG_FILES` and `WORKDIR` are relative to the `riscv-arch-te
 
 > [!NOTE]
 >
-> The default `EXCLUDE_EXTENSIONS` list excludes several privileged extensions that are still being stabilized or have known issues with the Sail reference model. See [Makefile](./Makefile) for the current list and reasons for each excluded extension.
+> A test group entry matches every test whose file name starts with the entry followed by `_` or `-`. An entry that ends in `-` matches only that group: `S_scsr-` matches `S_scsr-00.S` but not `S_scsr_addr-00.S`.
 
 For each config, the ACT framework first assembles `tests/env/rvmodel_driver.S` into the reference model's driver (from `sail_macros.h`) and, when `rvmodel_macros.h` is available, into the DUT's driver, in `$WORKDIR/<config_name>/driver`. For each test it then:
 
@@ -402,7 +402,7 @@ For each config, the ACT framework first assembles `tests/env/rvmodel_driver.S` 
 3. reassembles the test with the expected results included into the certified object in `$WORKDIR/<config_name>/objects`;
 4. links the certified object with the DUT's driver into the self-checking ELF in `$WORKDIR/<config_name>/elfs`.
 
-The build directory contents are only of interest when troubleshooting during test development. See [LINK COMING SOON] for details.
+The build directory contents are only of interest when troubleshooting during test development. See [Debug Flag](#debug-flag) for details.
 
 > [!NOTE]
 >

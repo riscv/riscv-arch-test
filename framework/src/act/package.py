@@ -36,7 +36,7 @@ import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -540,7 +540,7 @@ def make_kit(
 
     stamp = KitStamp(
         kit_id=kit_id or secrets.token_hex(16),
-        built=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        built=datetime.now(UTC).isoformat(timespec="seconds"),
         certificate=certificate,
     )
     # Kit objects get their own build area, so a kit build never reuses objects

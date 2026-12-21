@@ -471,6 +471,15 @@
         li a1, 1<<9 // SEIP bit
         csrc mip, a1 // clear mip.SEIP
         ret
+
+      // Drop only the platform's SEI and leave software mip.SEIP alone. Only a DUT with a
+      // supervisor external interrupt controller (SEXT_INT_EXTERNAL in the config) has this.
+      #ifdef RVMODEL_CLR_SEXT_INT_M
+        .global rvtest_clr_sext_int_platform_m
+        rvtest_clr_sext_int_platform_m:
+          RVMODEL_CLR_SEXT_INT_M(a0, a1)
+          ret
+      #endif
     #endif // S_SUPPORTED
 
     #ifdef RVTEST_SGEI_INTR_IMPL

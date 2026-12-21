@@ -199,3 +199,5 @@ dut_environment:
   # M-mode with MIE=1, so the trap records MPP=M instead of MPP=U/S.
   RVMODEL_TIMER_INT_SOON_DELAY: 10000
   STANDARD_SM_SUPPORTED: true
+  # The driver raises SEI through the platform (RVMODEL_SET_SEXT_INT), not only through mip.SEIP.
+  SEXT_INT_EXTERNAL: true

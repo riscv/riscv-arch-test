@@ -59,6 +59,10 @@ _FLAG_KEYS: dict[str, str] = {
     "STANDARD_SM_SUPPORTED": "STANDARD_SM_SUPPORTED",
     # The DUT's driver provides RVMODEL_INVISIBLE_TRAP_HANDLER (see rvtest_driver.h).
     "INVISIBLE_TRAP_HANDLER": "RVTEST_DUT_INVISIBLE_TRAP_HANDLER",
+    # The DUT's driver raises SEI through a supervisor external interrupt controller
+    # (RVMODEL_SET_SEXT_INT and RVMODEL_CLR_SEXT_INT), not only through mip.SEIP. The
+    # reference model must raise SEI the same way to produce a matching signature.
+    "SEXT_INT_EXTERNAL": "RVTEST_DUT_SEXT_INT_EXTERNAL",
 }
 
 _GUARD = "_ACT_DUT_ENVIRONMENT_H"

@@ -23,6 +23,8 @@ _ACCESS_FAULT_VARIANTS: list[str] = [
 _MIRRORED_DEFINES: list[str] = [
     _ACCESS_FAULT_ADDRESS,
     *_ACCESS_FAULT_VARIANTS,
+    "RVMODEL_MSIP_ADDRESS",
+    "RVMODEL_MTIME_ADDRESS",
 ]
 
 # Values mirrored as plain decimal numbers, so SystemVerilog can paste them into a name.
@@ -30,12 +32,19 @@ _MIRRORED_INDEX_DEFINES: list[str] = [
     "RVMODEL_HPM_COUNTER",
 ]
 
+# Defines emitted without a value, only so coverpoints can test them with `ifdef. Each is emitted
+# when the dut_environment flag it maps to is true.
+_MIRRORED_FLAG_DEFINES: dict[str, str] = {
+    # The DUT raises SEI through a supervisor external interrupt controller, not only through mip.SEIP
+    "RVMODEL_SEXT_INT_EXTERNAL": "SEXT_INT_EXTERNAL",
+}
+
 
 def generate_rvmodel_svh(udb_config_file: Path, output_dir: Path) -> None:
     """Generate rvmodel_macros.svh in output_dir from the config's dut_environment block.
 
     Emits a `define for each macro in _MIRRORED_DEFINES and _MIRRORED_INDEX_DEFINES that
-    the block sets.
+    the block sets, and for each flag in _MIRRORED_FLAG_DEFINES that the block turns on.
     """
     block = read_dut_environment(udb_config_file)
     values = {name: value for name, value in block.items() if isinstance(value, int) and not isinstance(value, bool)}
@@ -60,6 +69,9 @@ def generate_rvmodel_svh(udb_config_file: Path, output_dir: Path) -> None:
     for name in _MIRRORED_INDEX_DEFINES:
         if name in values:
             lines.append(f"`define {name} {values[name]}")
+    for name, flag in _MIRRORED_FLAG_DEFINES.items():
+        if block.get(flag) is True:
+            lines.append(f"`define {name}")
     lines += ["", f"`endif // {guard}", ""]
 
     output_svh.write_text("\n".join(lines))

@@ -202,3 +202,5 @@ dut_environment:
   RVMODEL_MTIMECMP_ADDRESS: 0x02004000
   RVMODEL_INTERRUPT_LATENCY: 10
   RVMODEL_TIMER_INT_SOON_DELAY: 5000
+  # The driver raises SEI through the platform (RVMODEL_SET_SEXT_INT), not only through mip.SEIP.
+  SEXT_INT_EXTERNAL: true

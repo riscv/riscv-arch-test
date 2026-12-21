@@ -12,7 +12,7 @@ implemented_extensions:
   - { name: U, version: "= 1.0.0" }
   - { name: Sv39, version: "= 1.0.0" }
   - { name: Svbare, version: "= 1.0.0" }
-  - { name: Zibi, version: "= 0.7" }
+  - { name: Zibi, version: "= 1.0.0" }
   - { name: Zvabd, version: "= 0.9" }
   - { name: Zve32x, version: "= 1.0" }
   - { name: Zve64x, version: "= 1.0" }
@@ -402,9 +402,9 @@ params:
   VECTOR_LOAD_PAST_TRAP: false
   VECTOR_LOAD_SEG_FF_OVERWRITE_ELEMENTS_AFTER_FAULT: "no_overwrite"
   VECTOR_LS_INDEX_MAX_EEW: "XLEN"
-  VECTOR_LS_MISALIGNED_LEGAL: true
+  VECTOR_LS_MISALIGNED_LEGAL: false
   VECTOR_LS_SEG_PARTIAL_ACCESS: true
-  VECTOR_LS_WHOLEREG_MISALIGNED_LEGAL: true
+  VECTOR_LS_WHOLEREG_MISALIGNED_LEGAL: false
   VFREDUSUM_FINAL_NODE_ELEMENT_BEHAVIOR: "additive_identity"
   VFREDUSUM_INACTIVE_NODE_ELEMENT_BEHAVIOR: "additive_identity"
   VFREDUSUM_NAN: custom
@@ -422,8 +422,11 @@ dut_environment:
   RVMODEL_MTIMECMP_ADDRESS: 0x02004000
   RVMODEL_INTERRUPT_LATENCY: 4096
   RVMODEL_TIMER_INT_SOON_DELAY: 1000
-  # No event code counts yet: spike does not increment HPM counters
-  # (https://github.com/riscv-software-src/riscv-isa-sim/issues/2370)
   RVMODEL_HPM_COUNTER: 3
-  RVMODEL_MHPMEVENT_VAL: 0
+  # Spike's event 1 counts executions of the custom-use HINT slt x0, x0, x0. sail.json maps
+  # EV_FENCE to the same selector and the Sail reference counts the fence that its build runs
+  # in place of RVMODEL_MHPMEVENT_CODE.
+  RVMODEL_MHPMEVENT_VAL: 1
   STANDARD_SM_SUPPORTED: true
+  # The driver raises SEI through the platform (RVMODEL_SET_SEXT_INT), not only through mip.SEIP.
+  SEXT_INT_EXTERNAL: true

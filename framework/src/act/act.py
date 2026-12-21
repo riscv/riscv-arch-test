@@ -46,11 +46,11 @@ def run_act(
     ] = None,
     extensions: Annotated[
         str,
-        typer.Option("--extensions", "-e", help="Comma-separated list of extensions to generate tests for"),
+        typer.Option("--extensions", "-e", help="Comma-separated list of extensions or test groups to select"),
     ] = "all",
     exclude: Annotated[
         str,
-        typer.Option("--exclude", "-x", help="Comma-separated list of extensions to exclude from test generation"),
+        typer.Option("--exclude", "-x", help="Comma-separated list of extensions or test groups to exclude"),
     ] = "",
     certificate: Annotated[
         str | None,
@@ -145,7 +145,7 @@ def run_act(
     tasks: list[BuildTask] = []
 
     # Load all configs and prepare every DUT's generated files
-    # (extensions.txt, rvtest_config.{h,svh}, and rvmodel_macros.svh) in
+    # (extensions.txt, rvtest_config.{h,svh}, dut_environment.h and rvmodel_macros.svh) in
     # one parallel UDB pass, then select tests per config.
     for config, config_params, selected_tests in prepare_configs_and_select_tests(
         config_files,

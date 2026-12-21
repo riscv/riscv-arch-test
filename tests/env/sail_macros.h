@@ -172,19 +172,26 @@
 
 
 ##### Supervisor Interrupts #####
-#undef RVMODEL_SET_SEXT_INT
-#undef RVMODEL_SET_SEXT_INT_M
-#define RVMODEL_SET_SEXT_INT(_R1, _R2)        \
-  li _R1, (1 << 31) | (1 << 9);               \
-  li _R2, SAIL_SIG_ADDRESS;    \
-  sw _R1, 0(_R2)            ; /* Set SEXT interrupt */ \
+// Defined only when the config says the DUT has them (SEXT_INT_EXTERNAL in the dut_environment
+// block). A DUT without a supervisor external interrupt controller raises SEI through mip.SEIP,
+// and the reference build must do the same: software SEIP and an external SEI differ in what
+// csrrs and csrrc of mip write back.
+#ifdef RVTEST_DUT_SEXT_INT_EXTERNAL
+  #undef RVMODEL_SET_SEXT_INT
+  #undef RVMODEL_SET_SEXT_INT_M
+  #define RVMODEL_SET_SEXT_INT(_R1, _R2)        \
+    li _R1, (1 << 31) | (1 << 9);               \
+    li _R2, SAIL_SIG_ADDRESS;    \
+    sw _R1, 0(_R2)            ; /* Set SEXT interrupt */ \
 
-#undef RVMODEL_CLR_SEXT_INT
-#undef RVMODEL_CLR_SEXT_INT_M
-#define RVMODEL_CLR_SEXT_INT(_R1, _R2)        \
-  li _R1, (1 << 9);               \
-  li _R2, SAIL_SIG_ADDRESS;    \
-  sw _R1, 0(_R2)            ; /* Clear SEXT interrupt */ \
+  #undef RVMODEL_CLR_SEXT_INT
+  #undef RVMODEL_CLR_SEXT_INT_M
+  #define RVMODEL_CLR_SEXT_INT(_R1, _R2)        \
+    li _R1, (1 << 9);               \
+    li _R2, SAIL_SIG_ADDRESS;    \
+    sw _R1, 0(_R2)            ; /* Clear SEXT interrupt */ \
+
+#endif
 
 #undef RVMODEL_SET_SSW_INT
 #undef RVMODEL_SET_SSW_INT_M
@@ -223,8 +230,12 @@
 ##### Sscofpmf #####
 # The reference build triggers Sail's own event counter instead of the DUT's.
 # The Sail model is configured to count fences.
-#undef RVMODEL_MHPMEVENT_CODE
-#define RVMODEL_MHPMEVENT_CODE(_R1, _R2) \
-  fence
+# Defined only when the config names a counter (RVMODEL_HPM_COUNTER in the dut_environment block),
+# so that check_defines.h still checks the Sscofpmf macros.
+#ifdef RVMODEL_HPM_COUNTER
+  #undef RVMODEL_MHPMEVENT_CODE
+  #define RVMODEL_MHPMEVENT_CODE(_R1, _R2) \
+    fence
+#endif
 
 #endif // _SAIL_MACROS_H

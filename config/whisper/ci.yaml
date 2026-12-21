@@ -4,25 +4,14 @@
 
 ci_enabled: true
 exclude_extensions:
-  # Sail lacks Ssaia/Sscsrind, so expects illegal instead of virtual instruction for their CSRs from VU-mode.
-  - H_vucsr
-  # Max configs: Whisper implements tcontrol while using mstatus.MIE/SIE for breakpoint
-  # reentrancy, which Sail cannot model (it has tcontrol only with Use_tcontrol,
-  # https://github.com/riscv/sail-riscv/issues/2039), so the reference traps on the tcontrol accesses.
-  - SdtrigSm_csr_access_common
-  - SdtrigSm_csr_access_global
-  - SdtrigSm_tcontrol
-  - SdtrigS_csr_access_global
-  # Sail 0.16 lacks Smaia and Smrnmi, whose CSRs Whisper implements
-  - Ssstrict_Sm_CSR
-  # Sail traps on siselect/stopi accesses that Whisper permits with mstateen0 enabled.
-  # In VS-mode, Whisper raises virtual instruction on the AIA and Sscsrind CSRs (siselect/sireg, stopi,
-  # vsiselect, vstopi, vstopei, hvien), where Sail raises illegal instruction because it lacks them.
-  - Ssstrict_S_CSR
-  - Ssstrict_H_vs_CSR
-  # The max configs list Q, Smcdeleg, Ssccfg, Smctr and Ssctr, and the other configs list Q, but no
-  # whisper.json enables them, so ConfigCheck's DUT-only probes report each one. Correct the
-  # configs or the whisper.json files, then drop this.
+  # When XLEN < SEW, Whisper zero-extends the scalar operand of vclmul.vx and vclmulh.vx, but Sail incorrectly
+  # sign-extends it (https://github.com/riscv/sail-riscv/issues/2229).
+  - ZvbcZve64x-vclmul.vx
+  - ZvbcZve64x-vclmulh.vx
+  # The max configs list Q, Smctr and Ssctr, and the other configs list Q, but no whisper.json
+  # enables them, so ConfigCheck's DUT-only probes report each one. Removing them from the configs
+  # changes the Q_SUPPORTED and SSCTR_SUPPORTED test code of every suite, so it is a change of its
+  # own. Drop this exclusion with it.
   - ConfigCheck_extensions_dut
 install_script: ".github/scripts/install-whisper.sh"
 apt_packages: "libboost-program-options-dev"

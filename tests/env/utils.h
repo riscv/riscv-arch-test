@@ -583,6 +583,10 @@
 #define RVTEST_CLR_SEXT_INT_M \
   jal rvtest_clr_sext_int_m     /* Clear supervisor external interrupt */
 
+// Only when the config sets SEXT_INT_EXTERNAL
+#define RVTEST_CLR_SEXT_INT_PLATFORM_M \
+  jal rvtest_clr_sext_int_platform_m     /* Drop the platform's SEI; software mip.SEIP is untouched */
+
 // Flavors to run from Supervisor mode
 
 #define RVTEST_SET_MTIME_INT_SOON_S \

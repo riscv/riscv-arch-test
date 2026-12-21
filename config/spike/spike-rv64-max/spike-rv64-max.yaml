@@ -54,7 +54,6 @@ implemented_extensions:
   - { name: Sstc, version: "= 1.0.0" }
   - { name: Sstvala, version: "= 1.0.0" }
   - { name: Sstvecd, version: "= 1.0.0" }
-  - { name: Sstvecv, version: "= 1.0.0" }
   - { name: Ssu64xl, version: "= 1.0.0" }
   - { name: Supm, version: "= 1.0.0" }
   - { name: Sv39, version: "= 1.0.0" }
@@ -495,7 +494,7 @@ params:
   HPM_COUNTER29_WIDTH: 64
   HPM_COUNTER30_WIDTH: 64
   HPM_COUNTER31_WIDTH: 64
-  HPM_EVENTS: [0]
+  HPM_EVENTS: [0, 1] # event 1 counts slt x0, x0, x0
   MCOUNTINHIBIT_IMPLEMENTED: true
   COUNTINHIBIT_EN:
     [
@@ -606,7 +605,8 @@ params:
   VSSTAGE_MODE_BARE: true
   VSTVEC_MODES: [0, 1]
   HSTATEEN_ENVCFG_TYPE: rw
-  IGNORE_INVALID_VSATP_MODE_WRITES_WHEN_V_EQ_ZERO: true
+  # At V=0, a vsatp write with an unsupported MODE keeps MODE and writes ASID and PPN (compute_new_satp)
+  IGNORE_INVALID_VSATP_MODE_WRITES_WHEN_V_EQ_ZERO: false
   # Spike's IMSIC has 31 guest interrupt files (GEILEN in riscv/platform.h), whatever the XLEN
   NUM_EXTERNAL_GUEST_INTERRUPTS: 31
   REPORT_ENCODING_IN_VSTVAL_ON_ILLEGAL_INSTRUCTION: true
@@ -684,6 +684,8 @@ params:
       true,
       true,
     ]
+  HEDELEG_IAM_WRITABLE: true
+  HSTATEEN0_C_TYPE: read-only-0
   # Zicfilp params
   REPORT_CAUSE_IN_MTVAL_ON_LANDING_PAD_SOFTWARE_CHECK: true
   REPORT_CAUSE_IN_STVAL_ON_LANDING_PAD_SOFTWARE_CHECK: true
@@ -712,6 +714,13 @@ params:
   # Smstateen params
   MSTATEEN_ENVCFG_TYPE: rw
   MSTATEEN_CONTEXT_TYPE: rw
+  MSTATEEN0_C_TYPE: read-only-0
+  MSTATEEN0_SE0_TYPE: rw
+  MSTATEEN0_SRMCFG_TYPE: rw
+  MSTATEEN1_SE1_TYPE: rw
+  MSTATEEN2_SE2_TYPE: rw
+  MSTATEEN3_SE3_TYPE: rw
+  SSTATEEN0_C_TYPE: read-only-0
   # Csrind params
   HSTATEEN_CSRIND_TYPE: rw
   MSTATEEN_CSRIND_TYPE: rw
@@ -920,8 +929,9 @@ dut_environment:
   RVMODEL_MTIMECMP_ADDRESS: 0x02004000
   RVMODEL_INTERRUPT_LATENCY: 4096
   RVMODEL_TIMER_INT_SOON_DELAY: 1000
-  # No event code counts yet: spike does not increment HPM counters
-  # (https://github.com/riscv-software-src/riscv-isa-sim/issues/2370)
   RVMODEL_HPM_COUNTER: 3
-  RVMODEL_MHPMEVENT_VAL: 0
+  # Spike's event 1 counts executions of the custom-use HINT slt x0, x0, x0. sail.json maps
+  # EV_FENCE to the same selector and the Sail reference counts the fence that its build runs
+  # in place of RVMODEL_MHPMEVENT_CODE.
+  RVMODEL_MHPMEVENT_VAL: 1
   STANDARD_SM_SUPPORTED: true

@@ -128,6 +128,7 @@ _ENVCFG_BITS: tuple[tuple[str, str, int], ...] = (
     ("Zicfilp", "defined(ZICFILP_SUPPORTED)", 2),  # LPE
     ("Zicfiss", "defined(ZICFISS_SUPPORTED)", 3),  # SSE
     ("Ssdbltrp", "defined(SSDBLTRP_SUPPORTED)", 59),  # DTE
+    ("Smcdeleg", "defined(SMCDELEG_SUPPORTED)", 60),  # CDE
     ("Svadu", "defined(SVADU_SUPPORTED)", 61),  # ADUE
     ("Svpbmt", "defined(SVPBMT_SUPPORTED)", 62),  # PBMTE
 )
@@ -1192,10 +1193,6 @@ def _dut_only(test_data: TestData) -> list[str]:
     for bin_name, guard, instr in _DUT_ONLY_PROBES:
         body = ["#ifdef RVTEST_SELFCHECK", *instr.format(d=d).split("\n"), "#else", "nop", "#endif"]
         lines += _probe(test_data, bin_name, "cp_extensions", guard, body, obs)
-    # Smcdeleg adds menvcfg.CDE; the reference model leaves the bit read-only zero.
-    lines += _envcfg_bit(
-        test_data, "Smcdeleg", "defined(RVTEST_SELFCHECK) && defined(SMCDELEG_SUPPORTED)", 60, d, cfg, obs
-    )
     test_data.int_regs.return_registers([d, obs, cfg])
     return [
         comment_banner("ConfigCheck: extensions the reference model lacks", "Checked on the DUT only"),

@@ -181,6 +181,6 @@
 
 ##### Sscofpmf ######
 #define RVMODEL_MHPMEVENT_CODE(_R1, _R2) \
-    nop
+    slt x0, x0, x0
 
 #endif // _RVMODEL_MACROS_H

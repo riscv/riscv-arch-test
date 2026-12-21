@@ -70,6 +70,16 @@
   #error "The config's dut_environment block sets INVISIBLE_TRAP_HANDLER, but rvmodel_macros.h does not define RVMODEL_INVISIBLE_TRAP_HANDLER."
 #endif
 
+##### SUPERVISOR EXTERNAL INTERRUPT CONTROLLER #####
+// SEXT_INT_EXTERNAL in the config's dut_environment block says the DUT's driver raises SEI
+// through RVMODEL_SET_SEXT_INT. Test objects and the reference build go by the config.
+#if defined(RVMODEL_SET_SEXT_INT) && !defined(RVTEST_DUT_SEXT_INT_EXTERNAL)
+  #error "RVMODEL_SET_SEXT_INT is defined but the config does not declare it. Set SEXT_INT_EXTERNAL: true in the dut_environment block of the UDB config."
+#endif
+#if defined(RVTEST_DUT_SEXT_INT_EXTERNAL) && !defined(RVMODEL_SET_SEXT_INT)
+  #error "The config's dut_environment block sets SEXT_INT_EXTERNAL, but rvmodel_macros.h does not define RVMODEL_SET_SEXT_INT."
+#endif
+
 ##### UNSUPPORTED #####
 // These would expand inside the test object, which is built without
 // rvmodel_macros.h and is the same for the DUT and the reference model.
@@ -109,13 +119,73 @@
   #endif
 #endif
 
-#ifdef RVMODEL_MTIME_ADDRESS
-  // If RVMODEL_MTIME_ADDRESS is defined, these other MTIME-related macros must also be defined
-  // because the tests will need them to cause timer interrupts and test timer functionality.
-  // If these macros are not defined, the tests will fail to assemble due to the checks below.
-  #ifndef RVMODEL_MTIMECMP_ADDRESS
-    #error "RVMODEL_MTIMECMP_ADDRESS not defined. Define it in the dut_environment block of the UDB config."
-  #endif
+#if defined(RVMODEL_MTIME_ADDRESS) != defined(RVMODEL_MTIMECMP_ADDRESS)
+  #error "RVMODEL_MTIME_ADDRESS and RVMODEL_MTIMECMP_ADDRESS must be defined together. Define both or neither in the dut_environment block of the UDB config."
+#endif
+
+// The interrupt raise and clear macros are in the driver, so their pairing is checked in the driver build.
+#ifdef RVTEST_DRIVER
+
+##### Paired interrupt macros #####
+// Each RVMODEL_SET_<type>_INT needs the matching RVMODEL_CLR_<type>_INT, and the reverse.
+#if defined(RVMODEL_SET_MEXT_INT) != defined(RVMODEL_CLR_MEXT_INT)
+  #error "RVMODEL_SET_MEXT_INT and RVMODEL_CLR_MEXT_INT must be defined together. Define both or neither in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_MSW_INT) != defined(RVMODEL_CLR_MSW_INT)
+  #error "RVMODEL_SET_MSW_INT and RVMODEL_CLR_MSW_INT must be defined together. Define both or neither in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_SEXT_INT) != defined(RVMODEL_CLR_SEXT_INT)
+  #error "RVMODEL_SET_SEXT_INT and RVMODEL_CLR_SEXT_INT must be defined together. Define both or neither in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_SSW_INT) != defined(RVMODEL_CLR_SSW_INT)
+  #error "RVMODEL_SET_SSW_INT and RVMODEL_CLR_SSW_INT must be defined together. Define both or neither in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_GUEST_EXT_INT) != defined(RVMODEL_CLR_GUEST_EXT_INT)
+  #error "RVMODEL_SET_GUEST_EXT_INT and RVMODEL_CLR_GUEST_EXT_INT must be defined together. Define both or neither in rvmodel_macros.h."
+#endif
+
+// An _M flavor overrides its non-M macro in M-mode, so the non-M macro must also be defined.
+#if defined(RVMODEL_SET_MEXT_INT_M) && !defined(RVMODEL_SET_MEXT_INT)
+  #error "RVMODEL_SET_MEXT_INT_M is defined but RVMODEL_SET_MEXT_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_CLR_MEXT_INT_M) && !defined(RVMODEL_CLR_MEXT_INT)
+  #error "RVMODEL_CLR_MEXT_INT_M is defined but RVMODEL_CLR_MEXT_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_MSW_INT_M) && !defined(RVMODEL_SET_MSW_INT)
+  #error "RVMODEL_SET_MSW_INT_M is defined but RVMODEL_SET_MSW_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_CLR_MSW_INT_M) && !defined(RVMODEL_CLR_MSW_INT)
+  #error "RVMODEL_CLR_MSW_INT_M is defined but RVMODEL_CLR_MSW_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_SEXT_INT_M) && !defined(RVMODEL_SET_SEXT_INT)
+  #error "RVMODEL_SET_SEXT_INT_M is defined but RVMODEL_SET_SEXT_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_CLR_SEXT_INT_M) && !defined(RVMODEL_CLR_SEXT_INT)
+  #error "RVMODEL_CLR_SEXT_INT_M is defined but RVMODEL_CLR_SEXT_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_SSW_INT_M) && !defined(RVMODEL_SET_SSW_INT)
+  #error "RVMODEL_SET_SSW_INT_M is defined but RVMODEL_SET_SSW_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_CLR_SSW_INT_M) && !defined(RVMODEL_CLR_SSW_INT)
+  #error "RVMODEL_CLR_SSW_INT_M is defined but RVMODEL_CLR_SSW_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_SET_GUEST_EXT_INT_M) && !defined(RVMODEL_SET_GUEST_EXT_INT)
+  #error "RVMODEL_SET_GUEST_EXT_INT_M is defined but RVMODEL_SET_GUEST_EXT_INT is not. Define it in rvmodel_macros.h."
+#endif
+#if defined(RVMODEL_CLR_GUEST_EXT_INT_M) && !defined(RVMODEL_CLR_GUEST_EXT_INT)
+  #error "RVMODEL_CLR_GUEST_EXT_INT_M is defined but RVMODEL_CLR_GUEST_EXT_INT is not. Define it in rvmodel_macros.h."
+#endif
+
+##### Paired Sscofpmf macros #####
+// The counter and its event value are in the config; the code that raises the event is in the driver.
+#if defined(RVMODEL_HPM_COUNTER) != defined(RVMODEL_MHPMEVENT_CODE)
+  #error "RVMODEL_HPM_COUNTER (dut_environment block) and RVMODEL_MHPMEVENT_CODE (rvmodel_macros.h) must be defined together. Define both or neither."
+#endif
+
+#endif // RVTEST_DRIVER (paired macros)
+
+#if defined(RVMODEL_HPM_COUNTER) != defined(RVMODEL_MHPMEVENT_VAL)
+  #error "RVMODEL_HPM_COUNTER and RVMODEL_MHPMEVENT_VAL must be defined together. Define both or neither in the dut_environment block of the UDB config."
 #endif
 
 // Interrupt macros are used only by the trap handler and privileged tests, which need a
@@ -132,14 +202,11 @@
 
 ##### Machine Interrupts #####
 // UDB_{MEI,MTI,MSI}_INTR_IMPL say which machine interrupts the platform can raise. Each one that
-// is implemented needs a way to raise it, and a platform providing a raise must also provide the
-// matching clear. The raises and clears are in the driver, so those checks run in the driver build.
-#if defined(UDB_MTI_INTR_IMPL) && !defined(RVMODEL_MTIMECMP_ADDRESS)
-  #error "UDB_MTI_INTR_IMPL is set but RVMODEL_MTIMECMP_ADDRESS is not defined. Define it in the dut_environment block of the UDB config."
-#endif
+// is implemented needs a way to raise it. The matching clear is checked above. The raise macros
+// are in the driver, so those checks run in the driver build.
 
 // Machine timer interrupts are armed by writing mtimecmp relative to mtime, so they need
-// RVMODEL_MTIME_ADDRESS too.
+// RVMODEL_MTIME_ADDRESS and RVMODEL_MTIMECMP_ADDRESS (paired above).
 #if defined(UDB_MTI_INTR_IMPL) && !defined(RVMODEL_MTIME_ADDRESS)
   #error "UDB_MTI_INTR_IMPL is set but RVMODEL_MTIME_ADDRESS is not defined. Define it in the dut_environment block of the UDB config."
 #endif
@@ -155,10 +222,6 @@
 #endif
 
 #ifdef RVMODEL_SET_MEXT_INT
-  #ifndef RVMODEL_CLR_MEXT_INT
-    #error "RVMODEL_SET_MEXT_INT is defined but RVMODEL_CLR_MEXT_INT is not. Define both in rvmodel_macros.h."
-  #endif
-
   #ifndef RVMODEL_CLR_MEXT_INT_M
     #define RVMODEL_CLR_MEXT_INT_M RVMODEL_CLR_MEXT_INT
   #endif
@@ -169,10 +232,6 @@
 #endif
 
 #ifdef RVMODEL_SET_MSW_INT
-  #ifndef RVMODEL_CLR_MSW_INT
-    #error "RVMODEL_SET_MSW_INT is defined but RVMODEL_CLR_MSW_INT is not. Define both in rvmodel_macros.h."
-  #endif
-
   #ifndef RVMODEL_CLR_MSW_INT_M
     #define RVMODEL_CLR_MSW_INT_M RVMODEL_CLR_MSW_INT
   #endif
@@ -234,10 +293,6 @@
   #endif
 
   #ifdef RVMODEL_SET_GUEST_EXT_INT
-    #ifndef RVMODEL_CLR_GUEST_EXT_INT
-      #error "RVMODEL_SET_GUEST_EXT_INT is defined but RVMODEL_CLR_GUEST_EXT_INT is not. Define both in rvmodel_macros.h."
-    #endif
-
     #ifndef RVMODEL_CLR_GUEST_EXT_INT_M
       #define RVMODEL_CLR_GUEST_EXT_INT_M RVMODEL_CLR_GUEST_EXT_INT
     #endif

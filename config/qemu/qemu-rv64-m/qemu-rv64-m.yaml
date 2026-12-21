@@ -357,10 +357,6 @@ params:
   # Sdtrig params
   DBG_HCONTEXT_WIDTH: 13
   DBG_SCONTEXT_WIDTH: 32
-  DCSR_MPRVEN_TYPE: rw
-  DCSR_STEPIE_TYPE: rw
-  DCSR_STOPCOUNT_TYPE: rw
-  DCSR_STOPTIME_TYPE: rw
   MCONTEXT_IMPLEMENTED: true
   # Pointer masking params
   SUPPORTED_PMLEN_SMMPM: [0, 7, 16]
@@ -401,3 +397,5 @@ dut_environment:
   RVMODEL_HPM_COUNTER: 3
   RVMODEL_MHPMEVENT_VAL: 2
   STANDARD_SM_SUPPORTED: true
+  # The driver raises SEI through the platform (RVMODEL_SET_SEXT_INT), not only through mip.SEIP.
+  SEXT_INT_EXTERNAL: true

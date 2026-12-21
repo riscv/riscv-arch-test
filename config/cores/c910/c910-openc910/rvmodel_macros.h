@@ -100,18 +100,7 @@
 
 ##### Machine Interrupts #####
 
-# RVMODEL_MSIP_ADDRESS is undefined for the same LA-reach reason; these macros reach
-# the CLINT's MSIP with li instead.
-#define C910_MSIP_ADDRESS (CLINT_BASE_ADDRESS + 0x0)
-
-#define RVMODEL_SET_MSW_INT(_R1, _R2) \
-  li _R1, 1                          ;\
-  li _R2, C910_MSIP_ADDRESS          ;\
-  sw _R1, 0(_R2)                     ;
-
-#define RVMODEL_CLR_MSW_INT(_R1, _R2) \
-  li _R2, C910_MSIP_ADDRESS          ;\
-  sw x0, 0(_R2)                      ;
+# The framework raises MSI by writing msip at RVMODEL_MSIP_ADDRESS (dut_environment block).
 
 ##### Supervisor Interrupts #####
 

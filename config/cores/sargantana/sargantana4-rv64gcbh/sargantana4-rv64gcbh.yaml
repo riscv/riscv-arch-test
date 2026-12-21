@@ -217,9 +217,10 @@ implemented_extensions:
   #   https://github.com/bsc-loca/mmu/blob/cbb65eb714177c7de54dc89a20ec2fbc3cc73199/rtl/ptw/ptw.sv#L189
   - { name: Svnapot, version: "= 1.0.0" }
   # senvcfg.PMM and henvcfg.PMM are implemented, so S-mode can enable pointer masking for U-mode
-  # (Supm) and HS-mode for VS-mode (Ssnpm); menvcfg has no PMM, so there is no Smnpm:
-  #   "csr_rdata = {30'b0, senvcfg_q[33:32], 24'b0, senvcfg_q[7:4], 3'b0, senvcfg_q[0]}; // only implemented FIOM & CMO & PMM"
-  #   https://github.com/bsc-loca/csr/blob/40a00a0ed81e8323ddb2110b9d64e4b6e497fe69/rtl/csr_bsc.sv#L570
+  # (Supm) and HS-mode for VS-mode (Ssnpm). menvcfg.PMM is stored but never applied to S-mode accesses (only senvcfg
+  # and henvcfg PMM reach the load-store queue), so there is no Smnpm:
+  #   "assign csr_s_pmm_cfg_o  = mstatus_q.mxr ? 2'b0 : senvcfg_q[33:32];"
+  #   https://github.com/bsc-loca/csr/blob/a2b72e3bb1f26f77ec033a4c80d9159c82d94d46/rtl/csr_bsc.sv#L3143-L3144
   - { name: Ssnpm, version: "= 1.0.0" }
   - { name: Supm, version: "= 1.0.0" }
   # sstatus.UXL reads 64 and is not writable (UXLEN below).
@@ -871,6 +872,14 @@ params:
   # "mask = (riscv_pkg::HSTATEEN0_SE | riscv_pkg::HSTATEEN0_ENVCFG) & mstateen0_q;"
   # (csr_bsc.sv#L1538-L1545)
   HSTATEEN_ENVCFG_TYPE: rw
+  HEDELEG_IAM_WRITABLE: true
+  HSTATEEN0_C_TYPE: read-only-0
+  MSTATEEN0_C_TYPE: read-only-0
+  MSTATEEN0_SE0_TYPE: rw
+  MSTATEEN1_SE1_TYPE: rw
+  MSTATEEN2_SE2_TYPE: rw
+  MSTATEEN3_SE3_TYPE: rw
+  SSTATEEN0_C_TYPE: read-only-0
   # "hcounteren_d = csr_wdata[31:0];" (csr_bsc.sv#L1501)
   HCOUNTENABLE_EN:
     - true

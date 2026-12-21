@@ -392,6 +392,11 @@ exclude_extensions:
   - Zvfh-vfredusum.vs
   - Zvfh-vfwredosum.vs
   - Zvfh-vfwredusum.vs
+  # ConfigCheck: medeleg bit 11 (ECALL_MACHINE) is writable, the DELEGABLE_EXCPS bug listed above.
+  - ConfigCheck_deleg
+  # ConfigCheck: satp accepts MODE = Sv48 and Sv57 on gem5-RVA23S64, whose config lists Sv39 only. The other
+  # RV64 gem5 configs list the same modes.
+  - ConfigCheck_satp
 install_script: ".github/scripts/install-gem5.sh"
 apt_packages: "scons python3-dev zlib1g-dev m4"
 shards: 1

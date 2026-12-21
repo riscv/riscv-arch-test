@@ -221,7 +221,7 @@ objects: check-config-files tests
 # One kit per config: the certified objects, the driver source, the env headers and the
 # config's linker script. The DUT owner links them with ./build_kit.sh.
 .PHONY: kit
-kit: tests
+kit: check-config-files tests
 	@set -e; $(foreach f,$(CONFIG_FILES),\
 	  $(UV_RUN) act-package $(f) \
 		--output $(KIT_DIR)/$(notdir $(patsubst %/,%,$(dir $(f)))) \

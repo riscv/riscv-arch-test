@@ -179,7 +179,9 @@ def _timer(test_data: TestData) -> list[str]:
 
 
 def _access_fault(test_data: TestData) -> list[str]:
-    """RVMODEL_ACCESS_FAULT_ADDRESS: the address the config promises will fault.
+    """RVMODEL_ACCESS_FAULT_ADDRESS_LOAD: the address the config promises will fault on a load.
+
+    It defaults to RVMODEL_ACCESS_FAULT_ADDRESS (check_defines.h), and a config may set it alone.
 
     If it points at mapped memory the load succeeds, no trap is recorded, and the
     trap signature diverges -- which is the whole point of checking it here rather
@@ -188,13 +190,13 @@ def _access_fault(test_data: TestData) -> list[str]:
     addr, dest = test_data.int_regs.get_registers(2)
     lines = [
         comment_banner("Hello: access fault", "A load from the model's fault address must trap"),
-        "#ifdef RVMODEL_ACCESS_FAULT_ADDRESS",
-        f"LI(x{addr}, RVMODEL_ACCESS_FAULT_ADDRESS)",
+        "#ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LOAD",
+        f"LI(x{addr}, RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)",
         f"LI(x{dest}, 0x1BAD0BAD)",
         test_data.add_testcase("rvmodel_access_fault_address", "cp_access_fault", _CG),
         f"lw x{dest}, 0(x{addr})",
         write_sigupd(dest, test_data),
-        "#endif // RVMODEL_ACCESS_FAULT_ADDRESS",
+        "#endif // RVMODEL_ACCESS_FAULT_ADDRESS_LOAD",
     ]
     test_data.int_regs.return_registers([addr, dest])
     return lines
@@ -213,12 +215,15 @@ def _hpmevent(test_data: TestData) -> list[str]:
         test_data.add_testcase("rvmodel_mhpmevent_code", "cp_hpmevent", _CG),
         "#ifdef SSCOFPMF_SUPPORTED",
         "csrw RVTEST_CSR_MHPMCOUNTER, zero",
+        "#if __riscv_xlen == 32",
         f"LI_FIXED_LEN(x{reg}, (RVMODEL_MHPMEVENT_VAL) & 0xFFFFFFFF)",
         f"csrw RVTEST_CSR_MHPMEVENT, x{reg}",
-        "#if __riscv_xlen == 32",
         "csrw RVTEST_CSR_MHPMCOUNTERH, zero",
         f"LI_FIXED_LEN(x{reg}, ((RVMODEL_MHPMEVENT_VAL) >> 32) & 0xFFFFFF)",
         f"csrw RVTEST_CSR_MHPMEVENTH, x{reg}",
+        "#else",
+        f"LI_FIXED_LEN(x{reg}, RVMODEL_MHPMEVENT_VAL)   # the whole selector, bits 55:32 included",
+        f"csrw RVTEST_CSR_MHPMEVENT, x{reg}",
         "#endif",
         f"LA(x{addr}, scratch)",
         f"RVTEST_MHPMEVENT_CODE(x{addr})",

@@ -55,6 +55,10 @@
 // is reported by RVTEST_CONFIG_CHECK instead of breaking the trap signature. CSR
 // accesses that the config says are legal run here too, so a missing CSR is a mismatch
 // rather than an unexpected trap. The test's mtvec is kept in memory. Clobbers a0, a1.
+// A probe trap does not pass through the DUT's invisible trap handler
+// (INVISIBLE_TRAP_HANDLER in the dut_environment block), so a feature that the DUT emulates
+// there is seen as a trap. A config for such a DUT must describe what the hart does without
+// the emulation, or exclude the ConfigCheck group that probes it.
 #define RVTEST_CONFIG_PROBE_BEGIN                   \
     csrr a0, CSR_MTVEC                              ;\
     LA(a1, rvtest_config_mtvec)                     ;\

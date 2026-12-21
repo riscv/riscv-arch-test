@@ -110,6 +110,11 @@ def run_act(
     if objects_only and coverage:
         raise typer.BadParameter("--objects-only stops at the certified objects, so it cannot be used with --coverage")
 
+    # A directory given by hand must hold the header. Without this check the build would quietly
+    # stop at the certified objects and delete the ELFs of an earlier build.
+    if rvmodel_dir is not None and not (rvmodel_dir / "rvmodel_macros.h").is_file():
+        raise typer.BadParameter(f"{rvmodel_dir} has no rvmodel_macros.h", param_hint="--rvmodel-dir")
+
     if workdir is None:
         workdir = Path.cwd() / "work"
 

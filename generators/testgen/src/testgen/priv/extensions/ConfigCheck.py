@@ -360,6 +360,10 @@ def _pmp(test_data: TestData) -> list[str]:
     and its pmpaddr written with all ones, the lowest bit that reads 1 is 2^G, which is
     how the privileged spec says to find the granularity. PHYS_ADDR_WIDTH is not checked:
     pmpaddr is WARL and the spec does not tie its upper writable bits to the address width.
+
+    The probes assume the reset state the tests start from: no entry locked, and with Smepmp,
+    mseccfg.MMWP and RLB clear. A locked entry ignores the writes and counts as unusable, and
+    with MMWP set an M-mode access outside every entry faults.
     """
     scfg, saddr, tmp, rd, cnt, obs = test_data.int_regs.get_registers(6)
     lines = [
@@ -942,7 +946,12 @@ _HGATP_MODES = {
         ("Sv57x4", 10, "UDB_SV57X4_TRANSLATION"),
     ),
 }
-_HGATP_VMID = {32: (22, 0x7F, 1 << 31), 64: (44, 0x3FFF, 8 << 60)}  # shift, field mask, a mode to write with
+# VMID: shift, field mask, a mode to write with, and the UDB define that says the hart has that mode.
+# hgatp is WARL, so the write is made only with a mode the config lists; without one the width is not probed.
+_HGATP_VMID = {
+    32: (22, 0x7F, 1 << 31, "UDB_SV32X4_TRANSLATION"),
+    64: (44, 0x3FFF, 8 << 60, "UDB_SV39X4_TRANSLATION"),
+}
 
 
 def _hypervisor(test_data: TestData) -> list[str]:
@@ -988,10 +997,11 @@ def _hypervisor(test_data: TestData) -> list[str]:
                 "#endif",
             ]
     lines += [test_data.add_testcase("VMID_WIDTH", "cp_hypervisor", _CG)]
-    for xlen, (shift, field, mode_bits) in _HGATP_VMID.items():
+    for xlen, (shift, field, mode_bits, mode_define) in _HGATP_VMID.items():
         first = xlen == 32
+        guard = f"defined(H_SUPPORTED) && defined(UDB_VMID_WIDTH) && defined({mode_define}) && __riscv_xlen == {xlen}"
         lines += [
-            f"#{'if' if first else 'elif'} defined(H_SUPPORTED) && defined(UDB_VMID_WIDTH) && __riscv_xlen == {xlen}",
+            f"#{'if' if first else 'elif'} {guard}",
             f"LI(x{wr}, {hex(mode_bits | (field << shift))})    # a supported mode, every VMID bit set",
             f"csrw CSR_HGATP, x{wr}",
             f"LI(x{rd}, 0)",

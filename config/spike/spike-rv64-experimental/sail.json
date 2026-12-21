@@ -317,13 +317,13 @@
         // (use `{"Some": "AlignmentException"}`).
         // This option controls scalar loads/stores.
         "load_store": {
-          "Some": "AlignmentException"
+          "None": null
         },
         // A misaligned vector load/store can be configured
         // independently of the scalar case above, but uses the same
         // option values.
         "vector": {
-          "Some": "AlignmentException"
+          "None": null
         },
         // Similarly, a misaligned AMO and LR/SC can be configured with the same
         // option values.
@@ -725,7 +725,7 @@
     "Shvstvecd": { "supported": false },
     "Sstvecd": { "supported": false },
     "Svukte": { "supported": false },
-    "Zilx": { "supported": false },
+    "Zilx": { "supported": true },
     "Zibi": {
       "supported": true
     },
@@ -754,7 +754,7 @@
       "supported": false
     },
     "Zicclsm": {
-      "supported": false
+      "supported": true
     },
     "Ziccrse": {
       "supported": false
@@ -810,7 +810,7 @@
     // cacheable main memory region is >= 4, otherwise you will get a
     // config validation error.
     "Zama16b": {
-      "supported": false
+      "supported": true
     },
     "Zawrs": {
       "supported": false,
@@ -990,17 +990,17 @@
       "supported": false
     },
     "Ssnpm": {
-      "supported": false,
+      "supported": true,
       "supported_pmlen_7": true,
       "supported_pmlen_16": true
     },
     "Smnpm": {
-      "supported": false,
+      "supported": true,
       "supported_pmlen_7": true,
       "supported_pmlen_16": true
     },
     "Smmpm": {
-      "supported": false,
+      "supported": true,
       "supported_pmlen_7": true,
       "supported_pmlen_16": true
     },

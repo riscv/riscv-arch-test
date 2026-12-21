@@ -1813,39 +1813,72 @@ def make_smvf(test_data: TestData) -> list[TestChunk]:
 _ZICNTR_CG = "Sm_Zicntr_cg"
 _ZICNTR_H_CG = "Sm_Zicntr_H_cg"
 
+# Seed = prior time read + offset, so a stale shadow cannot pass.
+_TIME_COPY_OFFSET = 1 << 24
+_TIME_COPY_WINDOW_LOG2 = 30
+
+
+def _poll_csr_in_window(
+    r_seed: int,
+    r_time: int,
+    r_ok: int,
+    r_cnt: int,
+    *,
+    csr: str,
+    log2_window: int,
+) -> list[str]:
+    """Poll csr until (csr - seed) mod 2^XLEN < 2^log2_window, at most RVMODEL_INTERRUPT_LATENCY times.
+
+    r_ok is 1 if csr entered the window and 0 on timeout. The poll reads only csr: an MMIO load of
+    mtime could hide the copy latency.
+    """
+    return [
+        f"LI_FIXED_LEN(x{r_cnt}, RVMODEL_INTERRUPT_LATENCY)        # bound the wait for the copy",
+        "1:",
+        f"csrr x{r_time}, {csr}        # read {csr} only; no mtime load",
+        f"sub x{r_ok}, x{r_time}, x{r_seed}          # {csr} - seed",
+        f"srli x{r_ok}, x{r_ok}, {log2_window}        # zero if {csr} is in [seed, seed+2^{log2_window})",
+        f"seqz x{r_ok}, x{r_ok}",
+        f"bnez x{r_ok}, 2f",
+        f"addi x{r_cnt}, x{r_cnt}, -1",
+        f"bgtz x{r_cnt}, 1b",
+        "2:",
+    ]
+
 
 def _mtime_write_tests(test_data: TestData) -> list[str]:
-    """cp_mtime_write: write memory-mapped mtime (and mtimeh on RV32), then read it back through time."""
+    """cp_mtime_write: write memory-mapped mtime, then poll time until the copy is visible (Priv §3.2.1)."""
     coverpoint = "cp_mtime_write"
-    r1, r2 = test_data.int_regs.get_registers(2)
-    lines = [comment_banner(coverpoint, "Write mtime and read back time")]
+    r_addr, r_seed, r_time, r_ok, r_lim = test_data.int_regs.get_registers(5)
+    lines = [comment_banner(coverpoint, "Write mtime, then poll time until it enters [seed, seed+window)")]
     lines.extend(
         [
             "#ifdef RVMODEL_MTIME_ADDRESS",
-            f"LI(x{r1}, 42)        # value to write to mtime",
-            f"LI_FIXED_LEN(x{r2}, RVMODEL_MTIME_ADDRESS)        # load address of mtime",
-            f"SREG x{r1}, 0(x{r2})        # write mtime = 42 using memory-mapped I/O",
-            "fence o, i        # order the mtime write before the time read",
+            f"csrr x{r_time}, time        # current shadow; used only to pick a seed",
+            f"LI(x{r_lim}, {_TIME_COPY_OFFSET:#x})        # seed offset; stale time sits this far below seed",
+            f"add x{r_seed}, x{r_time}, x{r_lim}          # seed = time + 2^24",
+            f"LI_FIXED_LEN(x{r_addr}, RVMODEL_MTIME_ADDRESS)        # load address of mtime",
+            f"SREG x{r_seed}, 0(x{r_addr})        # write mtime = seed using memory-mapped I/O",
+            "fence o, i        # order the store; does not wait for the hart time copy",
             test_data.add_testcase("", coverpoint, _ZICNTR_CG),
-            f"csrr x{r2}, time        # read time",
-            f"sub x{r2}, x{r2}, x{r1}          # difference should be small",
-            f"sltiu x{r2}, x{r2}, 100          # signature is 1 only if time is within 100 above the written value",
-            write_sigupd(r2, test_data),
+            *_poll_csr_in_window(r_seed, r_time, r_ok, r_lim, csr="time", log2_window=_TIME_COPY_WINDOW_LOG2),
+            write_sigupd(r_ok, test_data),
             "",
             "#if __riscv_xlen == 32",
-            f"LI(x{r1}, 67)        # value to write to mtimeh",
-            f"LI_FIXED_LEN(x{r2}, RVMODEL_MTIME_ADDRESS)        # load address of mtimeh",
-            f"SREG x{r1}, 4(x{r2})        # write mtimeh = 67 using memory-mapped I/O",
-            "fence o, i        # order the mtimeh write before the timeh read",
+            f"LI(x{r_seed}, 0)        # keep the low word away from 2^32 before the mtimeh check",
+            f"SREG x{r_seed}, 0(x{r_addr})        # write mtime = 0",
+            "fence o, o        # order the low-word store before the mtimeh store",
+            f"LI(x{r_seed}, 67)        # seed for mtimeh; upper word must match exactly",
+            f"SREG x{r_seed}, 4(x{r_addr})        # write mtimeh = 67 using memory-mapped I/O",
+            "fence o, i        # order the store; does not wait for the hart timeh copy",
             test_data.add_testcase("h", coverpoint, _ZICNTR_CG),
-            f"csrr x{r2}, timeh        # read timeh",
-            f"sub x{r2}, x{r2}, x{r1}          # difference should be zero",
-            write_sigupd(r2, test_data),
+            *_poll_csr_in_window(r_seed, r_time, r_ok, r_lim, csr="timeh", log2_window=0),
+            write_sigupd(r_ok, test_data),
             "#endif",
             "#endif  // RVMODEL_MTIME_ADDRESS",
         ]
     )
-    test_data.int_regs.return_registers([r1, r2])
+    test_data.int_regs.return_registers([r_addr, r_seed, r_time, r_ok, r_lim])
     return lines
 
 

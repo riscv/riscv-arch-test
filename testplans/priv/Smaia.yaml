@@ -3,7 +3,7 @@ suite: Smaia
 description: |
   Boot in M-mode on RV32 and RV64. Run in M-mode unless a different mode is specified.
   Use the DUT's implemented modes and explicit IMSIC configuration, independent of Smstateen and the guest file count.
-  Omit absent CSRs except where the AIA specifies a guest exception. Use only supported settings of optional fields.
+  Omit absent CSRs except for explicit guest exception checks. Use only supported settings of optional fields.
   With H, S-mode below means HS-mode. On RV32 include the high halves of 64-bit interrupt and state-enable CSRs.
   Save, restore and verify the test state. Keep unrelated sources stable and mstatus.MIE = 0.
   Read with CSRRS rd, csr, x0 and swap with CSRRW rd, csr, rs1. Use distinct nonzero registers unless specified.
@@ -30,6 +30,7 @@ setup:
     - step: setup_window
       M: |-
         As setup_access. Enable CSRIND, AIA and IMSIC in mstateen0 and hstateen0 where implemented, unless varied below.
+        After restoring a machine permission, reinitialize the corresponding hstateen0 bit before guest access.
         With S, mvien[9] = 0. With H, hstatus.VGEIN = 0 unless a guest file is selected.
       S: As M, with siselect set before restricting access.
       VS: As M, with vsiselect set before restricting access.
@@ -40,23 +41,24 @@ coverpoints:
     status: Not tested
     goal: M-mode reads and writes the implemented machine AIA CSRs
     description: |-
-      setup_access. Read {miselect, mireg, mtopi}, add {mvien, mvip} with S and mtopei with IMSIC.
+      setup_access. Read {miselect, mireg, mtopi}. Add mtopei with IMSIC. With S add {mvien, mvip} and on RV32 also {mvienh, mviph}.
       Except for mtopi, also use CSRRW with rd = {x0, nonzero}. For miselect and mireg start with miselect = 0x30.
-      Write 0x32 to miselect. Write back mireg (iprio0), mvien and mvip. For mtopei clear all machine eie bits and write zero.
+      Write 0x32 to miselect. Write back mireg (iprio0) and each virtual interrupt CSR. For mtopei clear all machine eie bits and write zero.
     expectation: |-
       With rd != x0, rd receives the old value, zero for mtopi and mtopei. CSRRW with rd = x0 writes without reading.
       Writes to miselect leave 0x32. Other writes leave their targets unchanged.
-    bins: 3 ops * 2 CSRs + 1 mtopi read + 6 with S + 3 with IMSIC
+    bins: 7 base accesses + 6 with S + 6 more with S on RV32 + 3 with IMSIC
   - name: cp_m_csr_privilege
     status: Not tested
     goal: Lower modes cannot access machine AIA CSRs
     description: |-
       As cp_m_csr_access, from each supported mode in {S, U, VS, VU}. Execute the instruction directly.
       Change a writable iprio0 byte and a writable mvien bit (prefer bit 9), or write back if entirely read-only.
-      Toggle mvip[9]. For mtopei enable and pend only ID 1 with eithreshold = 0. Use a nonzero register holding zero for writes.
+      With S toggle mvip[9]. On RV32 with S toggle one writable bit in each of mvienh and mviph, or write back a fixed half.
+      For mtopei enable and pend only ID 1 with eithreshold = 0. Write zero from a nonzero register to mtopei.
       First check the same instruction in M-mode, including its write or claim. Reestablish the initial state.
     expectation: Illegal instruction from each lower mode. Check the target in M-mode. No lower-mode access claims ID 1.
-    bins: supported lower modes * (7 + 6 with S + 3 with IMSIC)
+    bins: supported lower modes * (7 + 6 with S + 6 more with S on RV32 + 3 with IMSIC)
   - name: cp_m_csr_readonly
     status: Not tested
     goal: Only non-writing accesses to mtopi succeed
@@ -70,10 +72,10 @@ coverpoints:
     status: Not tested
     goal: The configured modes and interrupt controller determine which optional CSRs are present
     description: |-
-      Reuse the reads from cp_m_csr_access for {mvien, mvip} with S and mtopei with an IMSIC.
+      Reuse the reads from cp_m_csr_access for {mvien, mvip} with S, {mvienh, mviph} with S on RV32 and mtopei with IMSIC.
       Use a fixed completion marker independent of rd. Exclude reserved accesses to absent CSRs.
     expectation: Each selected read completes, regardless of the value returned.
-    bins: 2 with S + 1 with IMSIC
+    bins: 2 with S + 2 more with S on RV32 + 1 with IMSIC
   - heading: CSR Width
   - name: cp_m_csr_high_half
     status: Not tested
@@ -104,11 +106,17 @@ coverpoints:
       For {mie, mip} and, with S, {mideleg, mvien, mvip}, pair the highest controllable writable bit in 0..31 with the lowest in 32..63.
       Repeat with the highest writable upper bit if different. Set both with CSRRS, clear both with CSRRC, and swap 01 and 10 with CSRRW.
       If either half has no writable bit, use one control per op with a read-only bit in that half.
-      For swaps with controllable sources, hold both pending for mie or mideleg, both enabled for mip, or both virtual gates open for mvip.
-      For mvien set pending and sie after opening each gate. Keep hideleg clear for the pair where present.
+      Hold external SEIP low. For swaps also check IIDs where both routes can be established. Isolate the pair and clear hideleg where present.
+      For mie or mip keep both undelegated and hold both pending or both enabled, respectively.
+      For mideleg set both mie bits and hold both sources pending. Disable virtual injection for the pair.
+      For mvip or mvien clear both mideleg bits. For mvip set both mvien and sie bits.
+      For mvien set mvip and sie for the open gate before the swap and for the newly opened gate afterward.
+      The new sie bit is unspecified until written.
     expectation: |-
-      rd returns the old 64-bit value. Both halves reflect the op and all unrelated bits are unchanged.
-      For swaps with one candidate per affected level, mtopi or stopi changes to the other IID.
+      Always check the old 64-bit value in rd and both halves of the written CSR. Unrelated bits in that CSR are unchanged.
+      Check IIDs before and after each applicable swap once the sources and enables are established.
+      For mie or mip, mtopi reports the set bit's IID. For mideleg, mtopi reports the undelegated IID and stopi the delegated IID.
+      For mvip or mvien, stopi reports the set bit's IID.
     bins: RV64 only, per CSR, 4 ops * distinct writable pairs, or 3 controls if either half is read-only
   - heading: Indirect CSR Access
   - name: cp_miselect_warl
@@ -156,60 +164,94 @@ coverpoints:
       Read and swap each of mireg2 through mireg6. Compare mireg before and after when its access is defined and legal.
     expectation: Illegal instruction on every extra alias. The selector and primary register are unchanged.
     bins: 5 aliases * 2 ops * supported selectors in the set
+  - name: cp_siselect_current_xlen
+    status: Not tested
+    goal: siselect and sireg use the XLEN of the accessing mode
+    description: |-
+      setup_window with MXLEN = 64 and SXLEN = 32. Verify mstatus.SXL and the execution width in S-mode.
+      In M-mode select 0x30 and clear the priority word. In each half with writable bytes, set one byte
+      to 1 (prefer interrupt 1 or 5), one half at a time. If both halves are read-only zero, use zero to check access only.
+      For each pattern, read sireg with siselect = {0x30, 0x31} in both modes. Check the selector before and after.
+      In each mode supporting custom selectors, write and verify one with the top bit set. In M prefer bit 31 clear.
+      Read siselect in the other mode without rewriting it. Do not access sireg with a custom selector.
+    expectation: |-
+      S-mode reads the low word at 0x30 and the high word at 0x31. M-mode reads the full pattern at 0x30.
+      At 0x31 the M-mode sireg read raises illegal instruction. The selector and priorities are unchanged.
+      The custom bit moves from bit 63 to bit 31 on entry to S-mode and from bit 31 to bit 63 on return to M-mode.
+    bins: 2 modes * 2 selectors * max(1, number of writable halves) + 1 per supported custom selector direction
   - heading: State Enable (Smstateen and S)
   - name: cp_mstateen_csrind_aia
     status: Not tested
-    goal: Access to supervisor priorities requires both the window and the AIA state
+    goal: CSRIND and AIA gate the selector, supervisor priorities and direct AIA CSRs
     description: |-
-      setup_window, siselect = 0x30. With mstateen0.{CSRIND,AIA} = {00, 01, 10, 11},
-      read {siselect, sireg, stopi} from M and S.
+      setup_window, siselect = 0x30. For each legal mstateen0.{CSRIND,AIA} in {00, 01, 10, 11}, from M and S
+      read siselect, read and swap sireg, and read stopi. With H also read {hvien, hvictl, hviprio1, hviprio2, vstopi}.
+      For XLEN = 32 add {siph, sieh} and with H {hidelegh, hvienh, hviph, hviprio1h, hviprio2h, vsiph, vsieh}.
+      Also swap each direct AIA CSR with a writable field. Change one writable field per swap or write back a fixed iprio0.
+      Verify the target in M-mode after each attempt and restore it before the next.
     expectation: |-
-      M always succeeds. S needs CSRIND for siselect, AIA for stopi and both for sireg.
-      Missing permission raises illegal instruction.
-    bins: 2 modes * 3 CSRs * legal (CSRIND, AIA) pairs
+      M always succeeds. S needs CSRIND for siselect, both permissions for sireg and only AIA for the remaining CSRs.
+      Allowed accesses return the old value. Only an allowed swap updates the selected field.
+      Missing permission raises illegal instruction and leaves the target unchanged.
+    bins: Per mode (M, S) and legal (CSRIND, AIA) pair, 3 window accesses + 1 read per direct AIA CSR + 1 swap per writable direct AIA CSR
   - name: cp_mstateen_csrind_imsic
     status: Not tested
     goal: Direct and indirect accesses to the supervisor interrupt file use different enables
     description: |-
-      With IMSIC, setup_window, siselect = 0x70. Vary mstateen0.{CSRIND,IMSIC} as in cp_mstateen_csrind_aia.
-      Read {siselect, sireg, stopei} from M and S.
-    expectation: As cp_mstateen_csrind_aia, with IMSIC in place of AIA and stopei in place of stopi.
-    bins: 2 modes * 3 CSRs * legal (CSRIND, IMSIC) pairs
+      With IMSIC, setup_window. Vary mstateen0.{CSRIND,IMSIC} as in cp_mstateen_csrind_aia.
+      Before each attempt set supervisor eidelivery = 0 and eithreshold = 0. Enable and pend only ID 1.
+      In M-mode verify stopei = 0x10001 and set siselect = 0x70.
+      From M and S read {siselect, sireg, stopei} and swap zero into stopei. Check eip[1] in M-mode after each attempt.
+    expectation: |-
+      M always succeeds. S needs CSRIND for siselect, IMSIC for stopei and both for sireg. Missing permission raises illegal instruction.
+      Allowed accesses return 0x70 for siselect, zero for sireg and 0x10001 for stopei.
+      Only an allowed stopei swap claims ID 1 and clears eip[1]. Reads and denied swaps leave it pending.
+    bins: 2 modes * 4 accesses * legal (CSRIND, IMSIC) pairs
   - name: cp_mstateen_no_imsic
     status: Not tested
     goal: An absent IMSIC cannot cause a state-enable denial
     description: |-
-      Without IMSIC, set and clear mstateen0.IMSIC and read it back.
-      With H, allow CSRIND at both levels, set vsiselect = 0x70 and read {sireg, stopei} in VS-mode.
-    expectation: The bit reads zero. Both guest accesses raise virtual instruction.
-    bins: 2 bit writes + 2 guest reads with H
+      Without IMSIC, setup_window. Set and clear mstateen0.IMSIC and read it back after each write.
+      With H, allow CSRIND at both levels and set vsiselect = 0x70. Read {vsireg, vstopei} in M and {sireg, stopei} in VS.
+    expectation: The bit reads zero. Both M accesses raise illegal instruction and both VS accesses raise virtual instruction.
+    bins: 2 bit writes + 4 reads with H
   - name: cp_mstateen_imsic_hgei
     status: Not tested
     goal: mstateen0.IMSIC does not mask guest external interrupts from HS-mode
     description: |-
-      With H and a guest file g, enable delivery and pend and enable ID 1 in g. Verify hgeip[g] = 1.
-      For mstateen0.IMSIC = {0, 1}, read hgeip in HS-mode, set hgeie[g] or write hstatus.VGEIN = g from zero.
-    expectation: HS reads hgeip[g] = 1. Both writes take effect and the pending bit stays set.
+      With H and a guest file g, setup_window. In g set eidelivery = 1 and eithreshold = 0. Enable only ID 1 and clear its pending bit.
+      Wait for hgeip[g] = 0, pend ID 1 and wait for hgeip[g] = 1.
+      For each supported mstateen0.IMSIC in {0, 1}, start each HS attempt with hgeie[g] and VGEIN clear.
+      Read hgeip, set hgeie[g] or write hstatus.VGEIN = g. Read back each write and recheck hgeip.
+      In M clear the pending bit in g and wait for hgeip[g] = 0. Bound all waits.
+    expectation: HS reads hgeip[g] = 1 throughout the attempts. Both writes take effect. Clearing the source deasserts hgeip[g]. No wait times out.
     bins: 3 accesses * supported IMSIC bit values
   - heading: Guest CSR Access (H)
   - name: cp_guest_csr_exception
     status: Not tested
     goal: Direct guest accesses to hypervisor and VS state distinguish machine denial from insufficient privilege
     description: |-
-      setup_window. From {VS, VU}, read {hvictl, vstopi, vsiselect, vsireg} directly, with vsiselect = 0x30.
-      Allow the relevant mstateen0 bit and, with Smstateen, repeat with it clear (AIA for the first two, CSRIND for the last two).
-    expectation: Virtual instruction if allowed by M, illegal instruction if denied by M.
-    bins: 2 modes * sum of supported machine permission states for the 4 CSRs
+      setup_window, vsiselect = 0x30. From VS and VU directly read {hvien, hvictl, hviprio1, hviprio2, vstopi}
+      under mstateen0.AIA and {vsiselect, vsireg} under mstateen0.CSRIND.
+      With Sscsrind add vsireg2 through vsireg6 in both modes and sireg2 through sireg6 in VU under CSRIND.
+      Allow the relevant permission and, with Smstateen, repeat with it clear where supported.
+      With permissions enabled also read {hidelegh, hvienh, hviph, hviprio1h, hviprio2h, vsieh, vsiph} in both modes.
+    expectation: |-
+      Direct reads of the first two groups and extra aliases raise virtual instruction if allowed by M, illegal instruction otherwise.
+      High-half reads raise virtual instruction for guest XLEN = 32 and illegal instruction for guest XLEN = 64.
+    bins: Per guest mode, 5 * AIA states + (2 + extra aliases) * CSRIND states + 7 high-half reads. With Sscsrind add 5 aliases in VS and 10 in VU.
   - name: cp_guest_indirect_access
     status: Not tested
     goal: VS uses the guest selector and cannot access the supervisor priority array
     description: |-
       setup_window, siselect = 0x32, vsiselect = 0x30. From {VS, VU}, read siselect, swap it to 0x70,
-      or read sireg. Reestablish the selectors before each access. Read both selectors back in M-mode.
+      or read sireg. With Smstateen repeat with mstateen0.CSRIND clear where supported.
+      Reestablish the selectors before each access. Read both selectors back in M-mode.
     expectation: |-
-      VS reads or swaps vsiselect, returning 0x30. Only the swap changes vsiselect. siselect remains 0x32.
-      The VS sireg read and all VU attempts raise virtual instruction.
-    bins: 2 modes * 3 accesses
+      With CSRIND allowed by M and H, VS reads or swaps vsiselect, returning 0x30.
+      The VS sireg read and all VU attempts raise virtual instruction. With mstateen0.CSRIND clear all attempts raise illegal instruction.
+      Only the allowed VS swap changes vsiselect to 0x70. siselect remains 0x32.
+    bins: 2 modes * 3 accesses * supported machine CSRIND states
   - name: cp_guest_stateen_priority
     status: Not tested
     goal: A denied CSR window takes precedence over guest file permissions

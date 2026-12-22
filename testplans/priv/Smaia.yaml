@@ -46,6 +46,12 @@ setup:
         Insert other sources in their documented positions. Smaller positive numbers win, ties use default order.
         A zero-priority source beats all positive priorities if it defaults above MEI and loses otherwise.
         Compare mtopi.IID with the winner computed from these inputs. Clear sources before restoring state.
+notes: |-
+  For IMSIC tests, let N be the largest implemented interrupt identity: N = 64k - 1 with 63 <= N <= 2047.
+  Initialize a tested interrupt file through its *iselect/*ireg pair: clear all implemented pending bits,
+  set eidelivery = 0 and eithreshold = 0, then establish only the conditions required by the row.
+  Wait for expected changes in *ip, hgeip or *topei to propagate before sampling, and bound every wait.
+  C6.1 is covered by the Sm cp_msip plan.
 coverpoints:
   - heading: CSR Access
   - name: cp_m_csr_access
@@ -462,3 +468,203 @@ coverpoints:
       With MIE set, M takes interrupt 3. If stalled in WFI, mepc points just past WFI.
       Otherwise allow an interrupted loop instruction. Exclude traps before the first WFI and timeouts from passes.
     bins: supported single-level pending paths + one asynchronous MSI case if supported
+  - heading: Machine External Interrupt Sources
+  - name: cp_m_aplic_direct
+    status: Not tested
+    goal: Direct external input drives MEIP and mtopi independently of the M interrupt file
+    description: |-
+      With a direct M-level external input enabled (no IMSIC, or eidelivery = 0x40000000 when bypass is supported)
+      and MEIE = 1, toggle the direct input from 0 to 1 to 0 and read MEIP and mtopi after each change.
+      If eidelivery supports 0x40000000, drive the direct output opposite to the M file, which holds one
+      pending and enabled ID, and check MEIP, mtopi and mtopei for eidelivery in {0, 1, 0x40000000}.
+      Keep the M file contents fixed.
+    expectation: |-
+      MEIP follows the direct input and mtopi reports IID 11 while the input is high and zero when low.
+      With opposite outputs, MEIP is zero for eidelivery = 0, follows the file for 1 and follows the
+      direct input for 0x40000000. mtopei always reflects the M file.
+    bins: direct input 0->1->0 + 3 eidelivery values with opposite file and direct outputs when bypass is supported
+  - name: cp_m_aplic_msi
+    status: Not tested
+    goal: Each available MSI path pends the requested M-file identity and can drive MEI delivery
+    description: |-
+      For each available MSI path, including APLIC forwarding where implemented, send a naturally aligned
+      32-bit little-endian write for identity in {1, N} to the M-level interrupt file port.
+      With eie clear, read eip and mtopei. Then enable the bit in eie and test eidelivery = {0, 1},
+      reading eip, eie, mtopei and MEIP after each change.
+    expectation: |-
+      An implemented identity sets its eip bit. With eie clear mtopei is zero; with eie set and threshold 0
+      mtopei reports (ID << 16) | ID. MEIP is asserted only when the identity is pending and enabled and
+      eidelivery = 1. Clearing delivery or the pending bit deasserts MEIP.
+    bins: available MSI paths * 2 IDs {1, N} * 2 eie states * 2 eidelivery states
+  - heading: Machine Interrupt File Access
+  - name: cp_m_file_control
+    status: Not tested
+    goal: eidelivery and eithreshold obey their defined legal value ranges
+    description: |-
+      With IMSIC and miselect = 0x70, write eidelivery = 0, 1, 0x40000000 and all ones, reading it back
+      after each write. When reset state is observable, also read eidelivery after reset. With miselect = 0x72,
+      write and read back every value 0..N in eithreshold.
+    expectation: |-
+      Each eidelivery write reads back a legal defined value, and 0x40000000 is legal only with direct
+      delivery. The reset value is 0x40000000 if supported, otherwise 0 or 1.
+      Every eithreshold value in 0..N reads back unchanged.
+    bins: 4 eidelivery write values + 1 reset value when observable + N + 1 eithreshold values
+  - name: cp_m_file_bitmap
+    status: Not tested
+    goal: eip and eie bits map one-to-one to interrupt identities and unimplemented bits read zero
+    description: |-
+      For valid eip and eie offsets j = 0..63 (RV64 even offsets only), exercise each bit k in 0..XLEN-1.
+      Start with implemented eip bits set, clear one bit at a time through mireg and check the result;
+      toggle each eie bit through mireg. Verify bit k maps to identity 32j + k, checking neighboring bits
+      and adjacent registers. Cover boundaries 31/32 and 63/64, ID 0 and identities above N, and the last
+      implemented identity N. Reselect the target before reading and preserve untouched bits.
+    expectation: |-
+      An implemented identity i uses bit i in eip and eie with no aliasing. Setting or clearing one bit
+      changes only that bit and leaves adjacent bits and registers unchanged. Bit 0 and bits for identities
+      above N are read-only zero and ignore writes.
+    bins: 2 arrays * valid register offsets * XLEN bit positions, including boundaries and out-of-range bits
+  - name: cp_m_file_reserved
+    status: Not tested
+    goal: Reserved interrupt-file selectors read zero and ignore writes
+    description: |-
+      With IMSIC, set miselect to each reserved selector in {0x71, 0x73..0x7f}. Read mireg and
+      swap nonzero patterns, including all ones, into it. Read control registers, eip/eie and mtopei
+      before and after each access.
+    expectation: Every read returns zero and every write is ignored. File control, bitmaps and reported winner are unchanged.
+    bins: 14 reserved selectors * 2 accesses
+  - name: cp_m_file_isolation
+    status: Not tested
+    goal: Modifying one interrupt-file location affects only the selected register, bit and file
+    description: |-
+      Establish distinct markers at the same bit position in eip and eie, at an adjacent word, and, when
+      another interrupt file is accessible, at the same identity in that file. Change one location in the
+      M file through miselect and mireg, then reselect and read all markers.
+    expectation: Only the addressed bit in the selected M-file register changes. The same position in another file, adjacent bits and other registers remain unchanged.
+    bins: 2 arrays * isolation targets {adjacent bit/word, same position in another file when available}
+  - heading: Machine External Interrupt Selection and Claim
+  - name: cp_mtopei_eligible
+    status: Not tested
+    goal: mtopei reports the smallest pending-and-enabled identity below the threshold
+    description: |-
+      With eithreshold = 0, test each pending and enable combination (eip[i], eie[i]) in {00, 01, 10, 11}.
+      Use target identities covering ID 1, a register-boundary pair and the sole identity N. Repeat with and
+      without a larger pending-and-enabled backup identity where one exists. Read mtopei and check eip and eie.
+    expectation: |-
+      Only the 11 state reports the target, as (i << 16) | i. Otherwise the backup, when eligible, is reported,
+      or mtopei is zero. Reads do not alter pending or enable state.
+    bins: 4 pending/enable combinations * target positions {1, register boundary, N} * (1 + 1 with larger backup when implemented)
+  - name: cp_mtopei_threshold
+    status: Not tested
+    goal: eithreshold excludes identities at or above the threshold
+    description: |-
+      For a unique pending-and-enabled identity i in {1, middle identity, N}, write eithreshold to each
+      distinct legal value in {0, i-1, i, i+1}. Read mtopei and verify eip and eie each time.
+    expectation: |-
+      Identity i is reported when eithreshold is zero or greater than i. When eithreshold is i or less
+      than i but nonzero, identity i is excluded and mtopei is zero. The eip and eie bitmaps remain unchanged.
+    bins: 3 candidate positions * distinct legal threshold values in {0, i-1, i, i+1}
+  - name: cp_mtopei_priority
+    status: Not tested
+    goal: Interrupt-file priority depends on identity number, not arrival order
+    description: |-
+      For identity pairs in the same register, across a register boundary and at {1, N}, assert both MSIs
+      in both arrival orders and read mtopei. Disable or clear the smaller identity and read again.
+      With MEI as the sole M candidate, change the sole delivered IMSIC identity between two values other
+      than 11 and read mtopei and mtopi.
+    expectation: |-
+      Both arrival orders report the smaller identity; removing the smaller identity selects the larger.
+      With MEI as the only M candidate, mtopei reports the current minor identity and mtopi.IID remains 11.
+    bins: 3 pair positions * 2 arrival orders + 2 methods to remove the smaller identity + 2 MEI minor identities
+  - name: cp_mtopei_read
+    status: Not tested
+    goal: Non-writing reads of mtopei return the winner without claiming it
+    description: |-
+      With at least one eligible identity in the M file, read mtopei using CSRRS and CSRRC with rs1 = x0,
+      and CSRRSI and CSRRCI with uimm = 0. Read eip and mtopei again before and after each access.
+    expectation: Every read returns the current winner, the pending bit remains set and a following read returns the same encoding.
+    bins: 4 non-writing read forms
+  - name: cp_mtopei_write
+    status: Not tested
+    goal: A non-reading write to mtopei claims the currently reported winner regardless of written data
+    description: |-
+      Use CSRRW with rd = x0 to write zero, another ID encoding and all ones. For each written value test
+      three initial states: only a pending but ineligible identity, only ID 1 eligible, and IDs 1 and 2 both
+      eligible. Read eip, eie and the next mtopei after each write.
+    expectation: |-
+      With no eligible candidate, eip and mtopei are unchanged. With only ID 1 eligible, ID 1 is cleared
+      and mtopei reads zero. With IDs 1 and 2 eligible, ID 1 is cleared and ID 2 remains pending and is
+      reported next. The value written does not select which pending bit is cleared.
+    bins: 3 written values * 3 initial states
+  - name: cp_mtopei_atomic_claim
+    status: Not tested
+    goal: Atomic read-write CSR forms claim the winner and return its encoding
+    description: |-
+      Repeat the three initial states from cp_mtopei_write with nonzero rd. Use CSRRW with each written value
+      from cp_mtopei_write, and CSRRS and CSRRC with nonzero rs1 registers holding zero and nonzero masks.
+      Read the returned rd, resulting eip and next mtopei.
+    expectation: |-
+      rd receives the claimed winner encoding (i << 16) | i, or zero when no candidate is eligible. Only
+      that identity's pending bit is cleared; other pending and enable bits are unchanged.
+    bins: 3 initial states * (3 CSRRW written values + 2 CSRRS/CSRRC forms * 2 rs1 masks)
+  - name: cp_mtopei_claim_race
+    status: Not tested
+    goal: Writing a stale mtopei value claims the interrupt reported at the time of the write
+    description: |-
+      Start with an empty M file or with only ID 2 pending and enabled, and read mtopei. Then enable and
+      pend ID 1 and write back the previously read value without reading again. Repeat without inserting
+      ID 1. Read eip and the next mtopei after each write.
+    expectation: |-
+      When ID 1 is inserted, the write clears ID 1 and leaves ID 2 pending. Without insertion, the write
+      claims the original winner ID 2. Writing a zero old value to an initially empty, still empty file has no effect.
+    bins: 2 initial states {empty, ID 2 only} * 2 insertion states {inserted, not inserted}
+  - heading: Machine External Interrupt Delivery
+  - name: cp_m_mei_enable
+    status: Not tested
+    goal: MEI delivery requires delivery enable, MEIE and MIE and reports IID 11
+    description: |-
+      In M-mode with only file ID 1 pending and enabled and eithreshold = 0, leave MEI undelegated.
+      Test all eight combinations of d = eidelivery, e = MEIE and g = mstatus.MIE in {0, 1}.
+      After each configuration wait for MEIP to settle and read mtopei, MEIP and mtopi. When the M
+      interrupt is expected, record mcause, mepc and MPP/MPIE before clearing the source.
+    expectation: |-
+      mtopei is always 0x10001 and MEIP is d. mtopi is 0xb0001 when d and e are both 1 and zero otherwise.
+      M takes an interrupt with cause code 11 only when d, e and g are all 1.
+    bins: 2 eidelivery * 2 MEIE * 2 MIE
+  - name: cp_m_mei_redelivery
+    status: Not tested
+    goal: Removing MEI and restoring enables allows a later source to retrigger the same identity
+    description: |-
+      With ID 1 pending and enabled, eidelivery = 1, MEIE = 1 and MIE = 1, wait for an M interrupt.
+      In separate runs stop delivery by claiming mtopei, clearing eip[1] or clearing eie[1]. Wait with a
+      bound for MEIP to deassert, clear residual pending or enable state, restore the enables and return.
+      Re-inject ID 1 and verify the second trap; do not inject between the two traps.
+    expectation: |-
+      Each clearing action deasserts MEIP within the bound. No interrupt is taken between the two traps.
+      After ID 1 is re-injected with enables restored, a second trap with cause code 11 occurs.
+    bins: 3 clearing actions {claim, clear pending, clear enable}
+  - heading: Machine Interprocessor Interrupts
+  - name: cp_m_ipi_imsic
+    status: Not tested
+    goal: Interprocessor MSIs target only the selected hart's M interrupt file
+    description: |-
+      Use the platform-provided MSI address and synchronization for each target hart's M file.
+      Send a naturally aligned 32-bit little-endian MSI write with an enabled positive identity to the
+      target file, rotating targets. Include a local self-IPI when no second hart is available.
+      On the receiver read eip, mtopei, MEIP and record the trap cause. On other harts and the sender
+      check MSIP, MSIE and their interrupt-file state before and after.
+    expectation: |-
+      Only the target hart's selected M-file pending bit is set, mtopei reports its identity and, with
+      delivery and enables set, MEIP asserts and the trap cause is 11. MSIP and MSIE and non-target file
+      state remain unchanged.
+    bins: eligible target harts * available local/remote MSI paths * tested enabled positive identities
+  - name: cp_m_ipi_no_msip
+    status: Not tested
+    goal: Without a traditional IPI mechanism, MSIP and MSIE stay zero while IMSIC MSIs still work
+    description: |-
+      On a configuration with IMSIC and no traditional MSIP/MSIE mechanism, attempt to set and clear
+      mip.MSIP and mie.MSIE and read both fields back. Send an IMSIC MSI to the local or another target
+      M file and check MSIP and MSIE before and after the transfer.
+    expectation: |-
+      MSIP and MSIE read zero before, during and after the write attempts and after the IMSIC MSI.
+      The target M file still records the identity and can deliver MEI.
+    bins: 2 write attempts * 2 observations {before MSI, after MSI}

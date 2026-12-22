@@ -60,7 +60,8 @@ coverpoints:
     description: |-
       setup_access. Read {miselect, mireg, mtopi}. Add mtopei with IMSIC. With S add {mvien, mvip} and on RV32 also {mvienh, mviph}.
       Except for mtopi, also use CSRRW with rd = {x0, nonzero}. For miselect and mireg start with miselect = 0x30.
-      Write 0x32 to miselect. Write back mireg (iprio0) and each virtual interrupt CSR. For mtopei clear all machine eie bits and write zero.
+      Write back mireg (iprio0), then write 0x32 to miselect and write back mireg (iprio2) and each virtual interrupt CSR.
+      For mtopei clear all machine eie bits and write zero.
     expectation: |-
       With rd != x0, rd receives the old value, zero for mtopi and mtopei. CSRRW with rd = x0 writes without reading.
       Writes to miselect leave 0x32. Other writes leave their targets unchanged.
@@ -228,7 +229,7 @@ coverpoints:
     status: Not tested
     goal: An absent IMSIC cannot cause a state-enable denial
     description: |-
-      Without IMSIC, setup_window. Set and clear mstateen0.IMSIC and read it back after each write.
+      With Smstateen and no IMSIC, setup_window. Set and clear mstateen0.IMSIC and read it back after each write.
       With H, allow CSRIND at both levels and set vsiselect = 0x70. Read {vsireg, vstopei} in M and {sireg, stopei} in VS.
     expectation: The bit reads zero. Both M accesses raise illegal instruction and both VS accesses raise virtual instruction.
     bins: 2 bit writes + 4 reads with H
@@ -250,13 +251,13 @@ coverpoints:
     description: |-
       setup_window, vsiselect = 0x30. From VS and VU directly read {hvien, hvictl, hviprio1, hviprio2, vstopi}
       under mstateen0.AIA and {vsiselect, vsireg} under mstateen0.CSRIND.
-      With Sscsrind add vsireg2 through vsireg6 in both modes and sireg2 through sireg6 in VU under CSRIND.
+      With Sscsrind add vsireg2 through vsireg6 and sireg2 through sireg6 in both modes under CSRIND.
       Allow the relevant permission and, with Smstateen, repeat with it clear where supported.
       With permissions enabled also read {hidelegh, hvienh, hviph, hviprio1h, hviprio2h, vsieh, vsiph} in both modes.
     expectation: |-
       Direct reads of the first two groups and extra aliases raise virtual instruction if allowed by M, illegal instruction otherwise.
       High-half reads raise virtual instruction for guest XLEN = 32 and illegal instruction for guest XLEN = 64.
-    bins: Per guest mode, 5 * AIA states + (2 + extra aliases) * CSRIND states + 7 high-half reads. With Sscsrind add 5 aliases in VS and 10 in VU.
+    bins: Per guest mode, 5 * AIA states + (2 + extra aliases) * CSRIND states + 7 high-half reads. With Sscsrind extra aliases are 10 in VS and 10 in VU.
   - name: cp_guest_indirect_access
     status: Not tested
     goal: VS uses the guest selector and cannot access the supervisor priority array
@@ -294,14 +295,14 @@ coverpoints:
     status: Not tested
     goal: Machine IMSIC permission determines whether guest reads of stopei and vstopei are HS-qualified
     description: |-
-      setup_window. Read vstopei directly in VS and read both stopei and vstopei in VU.
+      setup_window. Read both stopei and vstopei in VS and VU.
       Use VGEIN = 0 and repeat with one valid guest file if available.
       With IMSIC and Smstateen, test each supported mstateen0.IMSIC value. Otherwise use one setting.
       Without IMSIC, include these reads even though the interrupt files are absent.
     expectation: |-
-      All three reads raise illegal instruction only when IMSIC and Smstateen are present and mstateen0.IMSIC = 0.
+      All four reads raise illegal instruction only when IMSIC and Smstateen are present and mstateen0.IMSIC = 0.
       Otherwise all raise virtual instruction, regardless of VGEIN.
-    bins: 3 reads * (1 + 1 if a guest file exists) * (supported IMSIC bit values with IMSIC and Smstateen, else 1)
+    bins: 4 reads * (1 + 1 if a guest file exists) * (supported IMSIC bit values with IMSIC and Smstateen, else 1)
   - heading: Machine Interrupt Selection
   - name: cp_m_local_pending
     status: Not tested
@@ -336,11 +337,12 @@ coverpoints:
       in {0, 1, maximum, each of the eight one-hot values, 0xff}. Start the target at a different
       legal value where possible. Seed other writable bytes with nonzero values and preserve them in the write.
       Select and read the adjacent words where present, then reselect and read the target word.
+      With H, also check that machine priority bytes 10 and 12 read zero.
     expectation: |-
-      Byte 11 and bytes with mie[n] fixed at zero read zero. Each other byte is either fixed at zero
-      or retains every tested legal value and maps out-of-range writes into 0..maximum.
+      Byte 11 and bytes with mie[n] fixed at zero read zero. With H, bytes 10 and 12 read zero.
+      Each other byte is either fixed at zero or retains every tested legal value and maps out-of-range writes into 0..maximum.
       No other byte changes. The maximum is the largest unsigned IPRIOLEN-bit value.
-    bins: 64 bytes * distinct write values for the configured IPRIOLEN
+    bins: 64 bytes * distinct write values for the configured IPRIOLEN + bytes 10 and 12 with H
   - name: cp_m_iprio_scope
     status: Not tested
     goal: The M priority of SEI applies to the whole category only while SEI targets M
@@ -402,7 +404,7 @@ coverpoints:
     description: |-
       For each eligible triple use default priorities and, where possible, the lowest three distinct positive priorities
       reversing the default order. Include triples with MEI using its controller priority.
-      Label the resulting order A, B, C. Disable A, disable B, reenable A, then reenable B.
+      Label the resulting order A, B, C. Disable A, disable B, re-enable A, then re-enable B.
       Check mtopi, mie and mip initially and after each write.
     expectation: IID follows A, B, C, A, A. Only the selected enable changes and all three sources stay pending.
     bins: jointly eligible unordered triples * supported priority arrangements
@@ -475,14 +477,14 @@ coverpoints:
     description: |-
       With a direct M-level external input enabled (no IMSIC, or eidelivery = 0x40000000 when bypass is supported)
       and MEIE = 1, toggle the direct input from 0 to 1 to 0 and read MEIP and mtopi after each change.
-      If eidelivery supports 0x40000000, drive the direct output opposite to the M file, which holds one
-      pending and enabled ID, and check MEIP, mtopi and mtopei for eidelivery in {0, 1, 0x40000000}.
-      Keep the M file contents fixed.
+      If eidelivery supports 0x40000000, test both opposite-output directions while keeping the M file fixed
+      within each direction: file pending and enabled with direct input low, and file empty with direct input high.
+      Check MEIP, mtopi and mtopei for eidelivery in {0, 1, 0x40000000}.
     expectation: |-
       MEIP follows the direct input and mtopi reports IID 11 while the input is high and zero when low.
-      With opposite outputs, MEIP is zero for eidelivery = 0, follows the file for 1 and follows the
+      In both opposite-output directions, MEIP is zero for eidelivery = 0, follows the file for 1 and follows the
       direct input for 0x40000000. mtopei always reflects the M file.
-    bins: direct input 0->1->0 + 3 eidelivery values with opposite file and direct outputs when bypass is supported
+    bins: direct input 0->1->0 + 3 eidelivery values in both opposite-output directions when bypass is supported
   - name: cp_m_aplic_msi
     status: Not tested
     goal: Each available MSI path pends the requested M-file identity and can drive MEI delivery
@@ -679,7 +681,8 @@ coverpoints:
       H-forced delegation bits are checked separately in cp_m_h_forced_delegation.
     expectation: |-
       No machine-level interrupt bit is read-only one. Each testable standard local bit is
-      either writable with adjacent bits preserved or read-only zero. H-forced bits follow D7.1.
+      either writable with adjacent bits preserved or read-only zero.
+      H-forced bits follow Privileged Architecture Section 15.4.2.
     bins: testable mideleg bits * 2 write values + machine-level bits that must not read one
   - name: cp_m_mvien_fields
     status: Not tested
@@ -700,7 +703,7 @@ coverpoints:
       With S-mode, attempt to set and clear each bit of mvip and read it back while preserving
       adjacent bits. For bits 13..63, correlate writability with the corresponding mvien bit.
       If both Smcdeleg and Sscofpmf are implemented, verify bit 13 is writable.
-      Behavior of special bits 1, 5 and 9 is detailed in D3.2, D4.1 and D5.1.
+      Behavior of special bits 1, 5 and 9 is covered in cp_m_ssip_alias, cp_m_stip_alias and cp_m_seip_software.
     expectation: |-
       Bits of mvip in 0..12 other than 1, 5 and 9 are read-only zero and ignore writes.
       For bits 13..63, a bit is writable when the corresponding mvien bit is writable or fixed one,
@@ -913,29 +916,29 @@ coverpoints:
     goal: hideleg bits obey mideleg and mvien availability and hypervisor constraints
     description: |-
       With H, for each route set and clear mideleg and mvien and check the matching hideleg bit.
-      When both bits are zero, check hideleg and sip, sie, hip and hie bits read zero.
+      When both bits are zero, check sip, sie, hip and hie bits read zero; check hideleg too except for bit 13 when Shlcofideleg is implemented.
       Toggle hideleg bits 2, 6, 10, 1, 5, 9, 12 and each of 13..63 where applicable, preserving
       other bits. While changing hvictl.VTI and injected IID, check mip remains unchanged.
     expectation: |-
       When a route bit is zero in both mideleg and mvien, the matching hideleg, sip, sie, hip and
-      hie bits are read-only zero. hideleg bits 2, 6 and 10 are writable; bits 1, 5, 9 and 12 are
-      fixed zero. Bits 13..63 are writable or fixed zero when the upper route permits and are
-      read-only zero otherwise; no bit is fixed one. Changing VTI or injected IID leaves mip unchanged.
-    bins: special bits {2,6,10} writable and {1,5,9,12} fixed zero + bits 13..63 * route classes * supported writable/fixed-zero outcomes + VTI/IID mip check
+      hie bits are read-only zero, except hideleg[13] when Shlcofideleg is implemented. hideleg bits 2, 6 and 10 are writable;
+      bits 1, 5, 9 and 12 are fixed zero. Bits 14..63 are writable or fixed zero when the upper route permits and are
+      read-only zero otherwise; no bit is fixed one. Bit 13 is writable when Shlcofideleg is implemented and read-only zero otherwise.
+      Changing VTI or injected IID leaves mip unchanged.
+    bins: special bits {2,6,10} writable and {1,5,9,12} fixed zero + bits 14..63 * route classes * supported writable/fixed-zero outcomes + bit 13 Shlcofideleg writable/read-only-zero + VTI/IID mip check
   - heading: Counter Overflow Routing
   - name: cp_m_lcofi_route
     status: Not tested
     goal: Counter overflow LCOFI pending and routing follow Sscofpmf and delegation controls
     description: |-
-      Clear hvien[13] to isolate independent hypervisor injection. With Shlcofideleg, verify
-      hideleg[13] is writable only when the upper route through mideleg or mvien (including route 01)
-      is open, and is read-only zero otherwise. Starting with OF = 0, trigger a real counter overflow;
-      compare with a no-overflow control and a software-only mvip[13] path. Check pending, top CSR
-      reporting and trap direction according to D2. Clear OF and the pending bit separately in both orders.
+      Clear hvien[13] to isolate independent hypervisor injection. Verify hideleg[13] is writable when
+      Shlcofideleg is implemented and read-only zero otherwise. Starting with OF = 0, trigger a real counter overflow;
+      compare with a no-overflow control, an OF = 1 overflow suppression control and a software-only mvip[13] path.
+      Check pending, top CSR reporting and trap direction according to the routing controls in AIA Sections 5.3, 5.4.1 and 6.3.2.
+      Clear OF and the pending bit separately in both orders.
     expectation: |-
-      hideleg[13] is writable only when the upper route is open and Shlcofideleg is implemented;
-      otherwise it is read-only zero. With OF = 0 the counter path does not set LCOFIP; a real
-      overflow sets LCOFIP and follows the configured route in pending, reporting and trap destination.
-      The software-only mvip[13] path has the same route semantics without a counter event.
-      Clearing OF does not clear the LCOFIP pending bit; clearing pending works separately.
-    bins: 2 hideleg[13] writability cases * 3 source paths {no overflow, real overflow, software mvip[13]} * route classes * 2 clearing orders
+      hideleg[13] is writable when Shlcofideleg is implemented and read-only zero otherwise. With OF = 1,
+      an overflow does not set LCOFIP. With OF = 0, a real overflow sets OF and LCOFIP and follows the configured route
+      in pending, reporting and trap destination. The software-only mvip[13] path has the same route semantics without a counter event.
+      Clearing OF does not clear the LCOFIP pending bit; clearing the pending bit does not clear OF.
+    bins: 2 hideleg[13] writability cases * 4 source paths {no overflow, OF = 1 suppression, real overflow with OF = 0, software mvip[13]} * route classes * 2 clearing orders

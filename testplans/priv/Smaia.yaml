@@ -5,12 +5,12 @@ description: |
   Use the DUT's implemented modes and explicit IMSIC configuration, independent of Smstateen and the guest file count.
   Omit absent CSRs except for explicit guest exception checks. Use only supported settings of optional fields.
   With H, S-mode below means HS-mode. On RV32 include the high halves of 64-bit interrupt and state-enable CSRs.
-  Save, restore and verify the test state. Keep unrelated sources stable and mstatus.MIE = 0.
+  Save, restore and verify the test state. Keep unrelated sources inactive and mstatus.MIE = 0 unless specified.
   Read with CSRRS rd, csr, x0 and swap with CSRRW rd, csr, rs1. Use distinct nonzero registers unless specified.
   Initialize rd to a sentinel different from the expected read. Check the effective selector and control bits.
   Clear medeleg[2] and medeleg[22] where implemented. Illegal and virtual instructions trap to M with mcause = 2 and 22 respectively.
   Check mepc at the CSR instruction. MPP records the issuing mode and MPV, if present, is set only for VS and VU.
-  An allowed access completes without a trap. A denied access leaves rd and target state unchanged.
+  An allowed access completes without a trap unless the write enables an interrupt. A denied access leaves rd and target state unchanged.
 setup:
   columns:
     - M
@@ -35,6 +35,17 @@ setup:
       S: As M, with siselect set before restricting access.
       VS: As M, with vsiselect set before restricting access.
       VU: As VS.
+    - step: setup_interrupt
+      M: |-
+        Use setup_window for all interrupt selection, priority, reporting and delivery tests below.
+        Clear MDT if implemented before enabling M interrupts. Clear pending sources and writable priorities.
+        Unless varied, enable the named sources and leave them undelegated for M arbitration.
+        An M candidate requires mip[n] = mie[n] = 1 and mideleg[n] = 0 (implicit if absent).
+        Verify pending, enable, routing and priority inputs before sampling. Use the controller priority for MEI (delivered ID for IMSIC).
+        Default order, highest first, is 43, 11, 3, 7, 9, 1, 5, 12, 10, 2, 6, 13, 35.
+        Insert other sources in their documented positions. Smaller positive numbers win, ties use default order.
+        A zero-priority source beats all positive priorities if it defaults above MEI and loses otherwise.
+        Compare mtopi.IID with the winner computed from these inputs. Clear sources before restoring state.
 coverpoints:
   - heading: CSR Access
   - name: cp_m_csr_access
@@ -285,3 +296,169 @@ coverpoints:
       All three reads raise illegal instruction only when IMSIC and Smstateen are present and mstateen0.IMSIC = 0.
       Otherwise all raise virtual instruction, regardless of VGEIN.
     bins: 3 reads * (1 + 1 if a guest file exists) * (supported IMSIC bit values with IMSIC and Smstateen, else 1)
+  - heading: Machine Interrupt Selection
+  - name: cp_m_local_pending
+    status: Not tested
+    goal: A standard local interrupt remains pending until software clears it
+    description: |-
+      For each implemented standard local interrupt n in 13..23 or 32..47, clear mip[n] and mie[n].
+      Set mip[n] by CSR write or trigger the event in hardware. Verify pending, then remove the hardware stimulus.
+      Set and clear mie[n], then clear mip[n] in software. Read both bits and mtopi at each step.
+    expectation: |-
+      mie[n] follows each write. mip[n] stays set after the event ends and through both enable changes.
+      Only the enabled pending state reports IID n. Otherwise mtopi is zero. Both bits finish clear.
+    bins: implemented standard local sources * 2 ways to set pending
+  - name: cp_mtopi_pending
+    status: Not tested
+    goal: Only pending, enabled and undelegated sources compete for mtopi
+    description: |-
+      For each pair at default priority, let A outrank B. Start with both pending, enabled and undelegated.
+      Clear A's pending bit, clear its enable or set its delegation bit, one change per run.
+      Restore A after each change. Repeat with B absent, including every source alone as A.
+      Check mip, mie and mideleg and read mtopi before the change, after it and after restoration.
+    expectation: |-
+      With B eligible, IID changes from A to B and back to A. Without B, the middle read returns zero.
+      Only the selected control changes.
+    bins: each pair and each singleton * applicable changes to A (delegation only if writable)
+  - heading: Machine Interrupt Priorities
+  - name: cp_m_iprio_warl
+    status: Not tested
+    goal: Each machine priority byte obeys its width and preserves surrounding priorities
+    description: |-
+      For n = 0..63 let L = MXLEN / 8. Select 0x30 + floor(n / L) * (L / 4) in miselect.
+      In byte n mod L of mireg, counting from the least significant byte, write each distinct value
+      in {0, 1, maximum, each of the eight one-hot values, 0xff}. Start the target at a different
+      legal value where possible. Seed other writable bytes with nonzero values and preserve them in the write.
+      Select and read the adjacent words where present, then reselect and read the target word.
+    expectation: |-
+      Byte 11 and bytes with mie[n] fixed at zero read zero. Each other byte is either fixed at zero
+      or retains every tested legal value and maps out-of-range writes into 0..maximum.
+      No other byte changes. The maximum is the largest unsigned IPRIOLEN-bit value.
+    bins: 64 bytes * distinct write values for the configured IPRIOLEN
+  - name: cp_m_iprio_scope
+    status: Not tested
+    goal: The M priority of SEI applies to the whole category only while SEI targets M
+    description: |-
+      With an S interrupt file, set mvien[9] = 0 and clear software SEIP. Enable MSI and SEI in mie.
+      Pend MSI at priority 2. Deliver only S file ID d in {1, 2, 3} and verify stopei without claiming.
+      For each d, vary M byte 9 over {1, 2, 3} first with SEI undelegated, then delegated.
+      Read mtopi and stopi after each write. Keep all S priorities fixed.
+    expectation: |-
+      Without delegation, SEI wins only at byte value 1. MSI wins the tie and beats 3. stopi is zero.
+      With delegation, mtopi reports MSI and stopi reports SEI at d (or constant 1 if the S array
+      is entirely read-only zero and uses simplified reporting). stopei continues to report d.
+    bins: 3 S file IDs * 3 M priorities for SEI * 2 delegation states
+  - name: cp_m_iprio_lane
+    status: Not tested
+    goal: Each writable byte controls the corresponding interrupt in arbitration
+    description: |-
+      For each writable byte whose source can target M, keep that source and one competitor eligible.
+      Choose a fixed positive competitor priority q, preferably 2, using MEI or another programmable source.
+      Change only the target byte through legal values q - 1, q, q + 1 and 0, removing duplicates.
+      Use additional competitors as needed to reach a win, loss and tie. Read mtopi after each change.
+    expectation: |-
+      IID follows the programmed source priorities. Resolve zero and ties by the default order.
+      The competitor priority and both sets of pending and enable bits remain unchanged.
+    bins: each eligible writable byte * reachable comparisons (higher, equal, lower nominal priority)
+  - name: cp_m_default_priority
+    status: Not tested
+    goal: Arrival order does not change the default winner
+    description: |-
+      Enable each pair with non-MEI priorities zero. Assert the sources in both orders.
+      Verify the first source alone, then both pending together. Read mtopi after each arrival.
+    expectation: |-
+      IID first identifies the sole source, then the higher source in the default order in either run.
+    bins: jointly eligible unordered pairs * 2 arrival orders
+  - name: cp_mtopi_priority
+    status: Not tested
+    goal: Positive priorities reorder non-MEI sources and equal priorities retain default order
+    description: |-
+      For each pair of programmable non-MEI sources A and B in decreasing default order, keep both eligible.
+      Program (A, B) to each supported pair in {(1,2), (2,1), (1,1), (0,1), (1,0)} and read mtopi.
+    expectation: |-
+      The first three pairs select A, B and A respectively. A zero beats a positive number only
+      for a source above MEI in default order. Check IID against the selected source.
+    bins: jointly eligible programmable pairs * distinct supported priority pairs
+  - name: cp_m_iprio_mei
+    status: Not tested
+    goal: MEI arbitration uses the full controller priority even when mtopi saturates
+    description: |-
+      Pend MEI at controller priority e and one programmable source at positive p.
+      For each supported p use the nearest available e below, equal to and above p. Read mtopi.
+      With IMSIC and p = 255, change the sole delivered ID from 255 to 256 where supported.
+    expectation: |-
+      MEI wins for e below p, loses for e above p and ties break in default order.
+      Against a source below MEI at p = 255, IID changes from 11 to that source at ID 256.
+    bins: legal (source, p, e) tuples, counting the 255 and 256 samples only once
+  - name: cp_m_iprio_multisource
+    status: Not tested
+    goal: Disabling and restoring winners exposes the next eligible interrupt
+    description: |-
+      For each eligible triple use default priorities and, where possible, the lowest three distinct positive priorities
+      reversing the default order. Include triples with MEI using its controller priority.
+      Label the resulting order A, B, C. Disable A, disable B, reenable A, then reenable B.
+      Check mtopi, mie and mip initially and after each write.
+    expectation: IID follows A, B, C, A, A. Only the selected enable changes and all three sources stay pending.
+    bins: jointly eligible unordered triples * supported priority arrangements
+  - heading: Machine Interrupt Reporting and Delivery
+  - name: cp_mtopi_fields
+    status: Not tested
+    goal: mtopi reports the major identity and encodes the winning priority in eight bits
+    description: |-
+      Enable and pend one source at a time. For non-MEI use each supported priority in {0, 1, maximum}.
+      For MEI use controller priorities 1 and maximum, adding IMSIC IDs 255 and 256 when implemented.
+      Read the full CSR twice without clearing the source.
+    expectation: |-
+      Both reads give bits 27:16 = major ID, bits 7:0 = min(priority, 255) for positive priorities
+      and all remaining bits zero. Zero priority encodes as 0 above MEI in default order and 255 below.
+      Only an entirely read-only-zero M array permits reporting 1 for every nonempty result instead.
+      Check one reporting rule consistently across all samples.
+    bins: each eligible source * distinct applicable priorities or external IDs
+  - name: cp_m_interrupt_global_enable
+    status: Not tested
+    goal: An enabling CSR write or return to a lower mode immediately takes the winning M interrupt
+    description: |-
+      For each source, first verify M-mode progress and its mtopi report with MIE clear.
+      For MIE writes and returns also test each default-priority pair with n the expected winner.
+      In separate runs make the last enabling change by setting MIE, setting mie[n], setting writable
+      mip[n] or clearing mideleg[n]. For the latter three set MIE while the source is still ineligible.
+      Also execute mret with the candidate eligible and MPIE clear to each of S, U, VS and VU.
+      Put a marker at the next instruction or return target. Capture M trap state before clearing the source.
+    expectation: |-
+      No marker executes before the trap. mepc is the marker address. mcause has the interrupt bit set and code n.
+      MPP and MPV record M after a CSR write or the return target mode and virtualization after mret.
+      Entry MIE is zero. MPIE is one after a CSR write and zero after mret. mtopi still reports the source.
+    bins: each source * (supported CSR changes + return modes) + each eligible pair * (1 MIE write + return modes)
+  - name: cp_m_interrupt_cross_level
+    status: Not tested
+    goal: M interrupts precede higher nominal priority S or VS interrupts
+    description: |-
+      Prepare MSI and one lower-level candidate in M-mode. Use delegated SSI for S or
+      delegated VSSI for VS. For reversed priorities set the S SSI byte or the VS SSI field in hviprio1
+      to 1 and the M MSI byte to 2.
+      Run once at default priorities and repeat with the reversed priorities where supported.
+      Set SIE in the target status. Check both top CSRs, then mret with MPIE clear
+      to S or U for S delivery, or VS or VU for VS delivery. Mark the return PC.
+      In M check both reports, clear only MSI and return. Record the second trap before clearing its source.
+    expectation: |-
+      M takes interrupt 3 first with MPIE = MIE = 0. Only mtopi clears. S or VS then takes interrupt 1
+      with its top CSR still reporting 1 in IID. Both saved PCs equal the unexecuted marker address.
+      MPP and MPV identify the original context. SPP in the target status records the original privilege,
+      SPIE saves the prior SIE and SIE clears on entry.
+    bins: supported (lower target, return mode) pairs * distinct default and reversed priority configurations
+  - name: cp_m_wfi_pending_level
+    status: Not tested
+    goal: A pending interrupt at any level requires progress past M-mode WFI
+    description: |-
+      With MIE clear, arrange exactly one nonzero top CSR. Use MSI for M, delegated SSI for S
+      or delegated VSSI for VS. In separate runs inject SSI with mideleg[1] = mip[1] = 0,
+      setting mvien[1] before writing sie[1] = mvip[1] = 1,
+      or inject VS SSI via hvictl with VTI = 1, IID = 1 and vsip = 0. Verify all implemented top CSRs.
+      Execute WFI and record progress and the same reports after it. Bound the wait externally.
+      Separately enable MIE and assert MSI asynchronously in a guarded WFI loop.
+      Record WFI execution, interrupt arrival and the interrupted PC.
+    expectation: |-
+      With MIE clear, execution continues without a trap and only the selected top CSR stays nonzero. Early return is legal.
+      With MIE set, M takes interrupt 3. If stalled in WFI, mepc points just past WFI.
+      Otherwise allow an interrupted loop instruction. Exclude traps before the first WFI and timeouts from passes.
+    bins: supported single-level pending paths + one asynchronous MSI case if supported

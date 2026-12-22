@@ -273,3 +273,15 @@ coverpoints:
       A valid selection returns 2 and 0x10001 respectively, without claiming ID 1.
       VGEIN = 0 raises illegal instruction in M and HS and virtual instruction in VS.
     bins: 3 modes * 2 reads * (1 + accessible guest files)
+  - name: cp_guest_topei_qualification
+    status: Not tested
+    goal: Machine IMSIC permission determines whether guest reads of stopei and vstopei are HS-qualified
+    description: |-
+      setup_window. Read vstopei directly in VS and read both stopei and vstopei in VU.
+      Use VGEIN = 0 and repeat with one valid guest file if available.
+      With IMSIC and Smstateen, test each supported mstateen0.IMSIC value. Otherwise use one setting.
+      Without IMSIC, include these reads even though the interrupt files are absent.
+    expectation: |-
+      All three reads raise illegal instruction only when IMSIC and Smstateen are present and mstateen0.IMSIC = 0.
+      Otherwise all raise virtual instruction, regardless of VGEIN.
+    bins: 3 reads * (1 + 1 if a guest file exists) * (supported IMSIC bit values with IMSIC and Smstateen, else 1)

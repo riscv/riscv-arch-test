@@ -15,6 +15,8 @@ The planned scope varies with XLEN, the supported privilege modes and extensions
 * *External interrupts and IPIs.* Hart interaction with APLIC direct delivery and IMSIC message delivery, machine interrupt file access and claims, and interprocessor interrupts with and without an IMSIC.
 * *Supervisor interrupt control.* Delegation, filtering, virtual interrupt injection, and access to supervisor and guest interrupt files, including interactions with H, Sstc, Smcdeleg, and Sscofpmf.
 
+include::{testplansdir}/priv/Smaia.adoc[]
+
 ==== ext:ssaia[] Supervisor-Level Advanced Interrupt Architecture
 
 Not tested yet.

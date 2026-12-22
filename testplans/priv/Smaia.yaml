@@ -44,7 +44,7 @@ coverpoints:
       Except for mtopi, also use CSRRW with rd = {x0, nonzero}. For miselect and mireg start with miselect = 0x30.
       Write 0x32 to miselect. Write back mireg (iprio0), mvien and mvip. For mtopei clear all machine eie bits and write zero.
     expectation: |-
-      Reads and atomic swaps return the old value. mtopi and mtopei read zero.
+      With rd != x0, rd receives the old value, zero for mtopi and mtopei. CSRRW with rd = x0 writes without reading.
       Writes to miselect leave 0x32. Other writes leave their targets unchanged.
     bins: 3 ops * 2 CSRs + 1 mtopi read + 6 with S + 3 with IMSIC
   - name: cp_m_csr_privilege

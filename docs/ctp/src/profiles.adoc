@@ -190,8 +190,8 @@ All privileged suites require at least version 1.11 of the privileged specificat
 |DTM|Debug Transport Module|none yet|||||
 |Sdext|Debug Mode|none yet|||||
 8+^|Advanced Interrupt Architecture
-|Smaia|Machine Advanced Interrupts|none yet|||||
-|Ssaia|Supervisor Advanced Interrupts|none yet|||||
+|Smaia|Machine Advanced Interrupts|<<t-Smaia-coverpoints>>|||||
+|Ssaia|Supervisor Advanced Interrupts|<<t-Ssaia-coverpoints>>|||||
 |IMSIC|Incoming MSI Controller|none yet|||||
 |APLIC|Advanced Platform-Level Interrupt Controller|none yet|||||
 8+^|I/O Memory Management Unit

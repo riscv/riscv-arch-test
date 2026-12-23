@@ -6,10 +6,10 @@ This section describes AIA extension test plans.
 ==== ext:smaia[] Machine-Level Advanced Interrupt Architecture
 
 Smaia encompasses the AIA changes at all privilege levels implemented by the hart.
-The Smaia suite focuses on machine-level CSRs, interrupt handling, and machine control of lower privilege levels.
-The Ssaia suite covers supervisor and virtual supervisor behavior visible to supervisor software.
-The planned scope varies with XLEN, the supported privilege modes and extensions.
-The Smaia plan targets an IMSIC-less and APLIC-less hart and uses platform-provided direct external interrupt hooks; IMSIC message delivery, interrupt-file claims, guest interrupt files, and APLIC-specific control are not part of this plan.
+The Smaia plan covers machine-level CSRs, interrupt handling, and machine control of lower privilege levels.
+Supervisor and virtual-supervisor behavior is covered by the Ssaia plan.
+Planned scope varies with XLEN, supported privilege modes, and implemented extensions.
+The Smaia plan assumes an IMSIC-less and APLIC-less hart and uses platform-provided direct external interrupt hooks; IMSIC message delivery, interrupt-file claims, guest interrupt files, and APLIC-specific control are outside this plan.
 
 * *CSR access.* Direct and indirect access to AIA state on RV32 and RV64, including access control and exceptions with Smcsrind, Smstateen, and H.
 * *Interrupt selection and delivery.* Local and external interrupt pending and enable state, default and programmable priorities, top interrupt reporting, trap delivery, and WFI wakeup.
@@ -20,7 +20,9 @@ include::{testplansdir}/priv/Smaia.adoc[]
 
 ==== ext:ssaia[] Supervisor-Level Advanced Interrupt Architecture
 
-The Ssaia plan targets an IMSIC-less and APLIC-less hart and covers supervisor and virtual supervisor behavior visible to supervisor software, using platform-provided direct external interrupt hooks. IMSIC/APLIC control and guest interrupt files are not part of this plan.
+The Ssaia plan assumes an IMSIC-less and APLIC-less hart and covers supervisor and virtual-supervisor behavior visible to supervisor software, using platform-provided direct external interrupt hooks.
+Measured accesses execute in S-mode (HS-mode with H); M-mode or T-SBI/environment setup establishes fixtures only.
+IMSIC message delivery, interrupt-file claims, guest interrupt files, and APLIC control are outside this plan, apart from missing-window checks.
 
 * *CSR and state-enable access.* Supervisor and hypervisor AIA CSR access, widths, indirect windows, and state-enable gating.
 * *Supervisor interrupt handling.* Pending/enable state, priorities, stopi/vstopi reporting, delivery, and WFI.

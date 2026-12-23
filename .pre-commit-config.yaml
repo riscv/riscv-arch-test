@@ -65,7 +65,7 @@ repos:
 
   # Ensure uv lock file is up to date
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 2eebb15a678f00f4bbce9fd2eea72aa5213b3dbd # frozen: 0.13.15
+    rev: 476a628139b2651022d163f7f4600debc9d9ad5c # frozen: 0.13.16
     hooks:
       - id: uv-lock
 

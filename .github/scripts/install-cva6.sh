@@ -17,7 +17,7 @@ CVA6_REPO="https://github.com/openhwfoundation/cva6.git"
 # main, the development branch. master is read-only.
 CVA6_COMMIT="bc70d82da186048a64b95060fb22f388895a2909"
 # Only AXI targets: the Verilator testharness does not support the OBI ones (cv32a65x, cv32a60x).
-TARGETS="fpga_linux_cv32a6 fpga_linux_cv64a6"
+TARGETS="fpga_linux_cv32a6 fpga_linux_cv64a6 profile_rva23s64"
 TRACE_MODE="${CVA6_TRACE_MODE:-notrace}"
 
 CVA6_DIR="$INSTALL_DIR/cva6"

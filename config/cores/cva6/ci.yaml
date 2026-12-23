@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # CI configuration for the OpenHW CVA6 Verilator testharness.
-# cv32a65x, cv32a60x, fpga_linux_cv32a6 and fpga_linux_cv64a6 share this file: one ci.yaml
-# covers every run_cmd.txt in this directory.
+# cv32a65x, cv32a60x, fpga_linux_cv32a6, fpga_linux_cv64a6 and profile_rva23s64 share this file:
+# one ci.yaml covers every run_cmd.txt in this directory.
 
 ci_enabled: true
 
@@ -27,3 +27,4 @@ setup_script: ".github/scripts/setup-cva6.sh"
 config_shards:
   fpga_linux_cv32a6: 2
   fpga_linux_cv64a6: 6
+  profile_rva23s64: 6

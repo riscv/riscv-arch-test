@@ -32,10 +32,10 @@ five configurations share `ci.yaml` and `install-cva6.sh`.
 `cv32a65x` has 8 TOR-only PMP entries in RTL. Its config declares none until ACT supports
 PMP without NAPOT (riscv-arch-test#2904).
 
-CI runs only `fpga_linux_cv32a6` and `fpga_linux_cv64a6`. `cv32a65x` and `cv32a60x` are OBI
-targets, and CVA6's Verilator testharness supports only AXI targets, so `ci.yaml` lists them in
-`exclude_configs` and the install script does not build them. Their configs are kept for when CVA6
-has an OBI Verilator testbench.
+CI runs only `fpga_linux_cv32a6`, `fpga_linux_cv64a6` and `profile_rva23s64`. `cv32a65x` and
+`cv32a60x` are OBI targets, and CVA6's Verilator testharness supports only AXI targets, so `ci.yaml`
+lists them in `exclude_configs` and the install script does not build them. Their configs are kept
+for when CVA6 has an OBI Verilator testbench.
 
 ## Building and running
 
@@ -46,6 +46,7 @@ export CVA6_SNAPSHOT=$HOME/repos/cva6-builds
 EXCL="$(.github/scripts/ci_config.py --exclusions config/cores/cva6/ci.yaml)"
 make fpga_linux_cv32a6 EXCLUDE_EXTENSIONS="$EXCL"
 make fpga_linux_cv64a6 EXCLUDE_EXTENSIONS="$EXCL"
+make profile_rva23s64 EXCLUDE_EXTENSIONS="$EXCL"
 ```
 
 The install script clones CVA6 and builds with CVA6's own flow: it creates a Python environment

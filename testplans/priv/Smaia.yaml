@@ -87,25 +87,31 @@ coverpoints:
     status: Not tested
     goal: The configured modes determine which optional CSRs are present
     description: |-
-      Reuse the cp_m_csr_access reads for {mvien, mvip} with S and {mvienh, mviph} with S on RV32.
-      Use a fixed completion marker independent of rd and skip reserved absent-CSR accesses.
-    expectation: Each selected read completes regardless of the value returned.
-    bins: 2 with S + 2 more on RV32 with S
+      Reuse cp_m_csr_access reads for {mvien, mvip} with S and {mvienh, mviph} with S on RV32.
+      Also inventory conditional M AIA CSRs: with no IMSIC, mtopei is absent and mireg at retained
+      selectors 0x70..0xff is inaccessible; mtopi remains present. Record ABS/profile handling for
+      absent encodings rather than requiring one extra exception uniformly. Use a fixed completion
+      marker independent of rd.
+    expectation: |-
+      Each present CSR read completes; mtopi remains readable without IMSIC; absent mtopei follows
+      ABS/profile rules, and retained 0x70..0xff mireg accesses raise the documented trap.
+    bins: 2 with S + 2 more on RV32 with S + no-IMSIC M inventory checks
   - heading: CSR Width
   - name: cp_m_csr_high_half
     status: Not tested
     goal: RV32 high-half bit k corresponds to interrupt 32 + k
     description: |-
-      Read and swap {mieh, miph} and, with S, {midelegh, mvienh, mviph}; invert writable bits or write
-      ones to a read-only zero half. For usable n in 32..63 start undelegated: enable only n after it
+      Read and swap {mieh, miph} and, with S, {midelegh, mvienh, mviph}. Walk each present high half
+      including bit 0, 31/32 and 63 boundaries; invert writable bits and verify an all-RO-zero high half
+      still exists and is accessible. For usable n in 32..63 start undelegated: enable only n after it
       pends (mieh) or assert n independently after enabling it (miph). For midelegh delegate sole M
       candidate n; for virtual n set mideleg[n] = 0, mvien[n] = 1 and enable n in sieh. Set mviph[n-32]
       or start with it set and clear mvienh[n-32]; keep hideleg[n] clear where present.
     expectation: |-
-      Access returns the old value; only writable bits change and a read-only zero half stays zero.
-      mtopi and stopi report IID n for a sole candidate n and zero for an empty set. Delegation moves
-      n from mtopi to stopi; setting mviph adds n to stopi and clearing mvienh removes it.
-    bins: RV32 only, 2 ops * (2 CSRs + 3 with S) + 1 per supported (CSR, n) mapping
+      Access returns old value; only writable bits change; read-only zero high halves remain accessible.
+      bit k corresponds to interrupt 32 + k. mtopi and stopi report IID n for sole candidate n and zero
+      for empty set; delegation moves n from mtopi to stopi; setting mviph adds n and clearing mvienh removes it.
+    bins: RV32 only, 2 ops * (2 CSRs + 3 with S) * boundary/walking checks + 1 per supported (CSR, n) mapping
   - name: cp_m_csr_half_isolation
     status: Not tested
     goal: RV32 writes to one half preserve the other half
@@ -130,8 +136,9 @@ coverpoints:
     expectation: |-
       rd holds old 64-bit value and both halves match written CSR; unrelated bits unchanged. Check
       IIDs before/after applicable swaps: mtopi reports mie/mip set bit; mideleg splits undelegated
-      mtopi / delegated stopi IID; mvip/mvien report set IID in stopi.
-    bins: RV64 only, per CSR, 4 ops * distinct writable pairs, or 3 controls if either half is read-only
+      mtopi / delegated stopi IID; mvip/mvien report set IID in stopi. On RV64, access to RV32-only
+      high-half CSR addresses follows ABS/profile rules (not silently treated as this CSR's upper half).
+    bins: RV64 only, per CSR, 4 ops * distinct writable pairs, or 3 controls if either half is read-only + RV32-only high-address probes
   - heading: Indirect CSR Access
   - name: cp_miselect_warl
     status: Not tested
@@ -176,42 +183,10 @@ coverpoints:
     goal: AIA selectors do not enable mireg2 through mireg6
     description: |-
       With Smcsrind set miselect to each supported value in {0x30, 0x3f}; read and swap each of
-      mireg2 through mireg6; compare mireg before and after when legal.
-    expectation: Illegal instruction on every extra alias; selector and primary register unchanged.
-    bins: 5 aliases * 2 ops * 2 selectors
-  - name: cp_siselect_current_xlen
-    status: Not tested
-    goal: siselect and sireg use the XLEN of the accessing mode
-    description: |-
-      setup_window with MXLEN = 64 and SXLEN = 32. Verify mstatus.SXL and S-mode width. In M-mode
-      select 0x30 and clear the priority word; in each half with writable bytes set one byte (prefer 1
-      or 5) to 1 one half at a time. For each pattern read sireg with siselect = {0x30, 0x31} in both
-      modes; check the selector. In each mode supporting custom selectors write and verify one with the
-      top bit set (prefer bit 31 clear in M). Read siselect in the other mode without rewriting; do not
-      access sireg with a custom selector.
-    expectation: |-
-      S-mode reads the low word at 0x30 and high word at 0x31; M-mode reads the full pattern at 0x30.
-      At 0x31 the M-mode sireg read raises illegal instruction; selector/priorities unchanged. The
-      custom bit moves between XLEN bits across mode changes.
-    bins: 2 modes * 2 selectors * max(1, writable halves) + 1 per supported custom-selector direction
-  - name: cp_s_vs_indirect_window
-    status: Not tested
-    goal: Supervisor and VS selector windows retain required values and reject invalid selections
-    description: |-
-      With S and setup_window, CSRRW siselect through its required range: 0..0xfff with Sscsrind,
-      else 0x30..0x3f. From {0x30, 0x32} write {0x100, 0x1ff, 0x200, 0xfff, 0x1000, MSB/2, MSB,
-      MSB OR 0x30, all ones}. With H write vsiselect through 0..0xfff with Sscsrind else 0..0x1ff;
-      from HS read and swap primary vsireg at 0x30..0x3f. On RV64 read and swap sireg at odd 0x31..0x3f.
-      With Sscsrind access sireg2..6 and vsireg2..6 at {0x30, 0x3f}. Set siselect/vsiselect to retained
-      values in 0x70..0xff and access sireg from S, vsireg from HS and redirected sireg from VS to
-      check the no-IMSIC window. Reestablish selectors; skip an inaccessible even-target check.
-    expectation: |-
-      Required selectors read back exactly; Sscsrind requests through 0xfff retain value and larger
-      requests follow WARL. RV64 odd S-priority selectors raise illegal from S/HS and virtual from VS
-      redirected; primary vsireg 0x30..0x3f raises illegal from HS and virtual from VS redirected.
-      Sscsrind aliases at AIA selectors raise illegal from S/HS and virtual from VS redirected. Retained
-      0x70..0xff requests raise illegal from S/HS and virtual from VS redirected.
-    bins: required selector values + 2 initial values * 9 larger writes + RV64 odd sireg + primary vsireg 0x30..0x3f + Sscsrind aliases + no-IMSIC 0x70..0xff checks
+      mireg2 through mireg6; compare mireg before and after when legal. Also probe 0x70/0xff when the
+      implementation retains those selector values (record N/A if the selector cannot hold them).
+    expectation: Illegal instruction on every extra alias in AIA selector ranges; selector and primary register unchanged.
+    bins: 5 aliases * 2 ops * 2 priority selectors + aliases at retained 0x70/0xff when selectable
   - heading: State Enable (Smstateen and S)
   - name: cp_mstateen_csrind_aia
     status: Not tested
@@ -221,12 +196,14 @@ coverpoints:
       from M and S read siselect, read and swap sireg, and read stopi. With H also read {hvien, hvictl,
       hviprio1, hviprio2, vstopi}; on RV32 add {siph, sieh} and with H the high halves {hidelegh,
       hvienh, hviph, hviprio1h, hviprio2h, vsiph, vsieh}. Swap each writable direct AIA CSR field or write
-      back fixed iprio0; verify targets in M-mode and restore before the next attempt.
+      back fixed iprio0; verify targets in M-mode and restore before the next attempt. Also verify a
+      gate not controlling a target does not change its result and that M-mode is never restricted.
     expectation: |-
-      M always succeeds. S needs CSRIND for siselect, both permissions for sireg and only AIA for the
-      remaining CSRs. Allowed accesses return old values; only allowed swaps change targets. Missing
-      permission raises illegal instruction and leaves the target unchanged.
-    bins: per mode {M, S} and legal (CSRIND, AIA) pair, 3 window accesses + 1 read per direct AIA CSR + 1 swap per writable direct AIA CSR
+      M always succeeds. S needs CSRIND for siselect, both permissions for sireg (priority window) and
+      only AIA for the remaining CSRs; unrelated gate bits do not change the result. Allowed accesses
+      return old values; only allowed swaps change targets. Missing permission raises illegal
+      instruction and leaves the target unchanged.
+    bins: per mode {M, S} and legal (CSRIND, AIA) pair, 3 window accesses + 1 read per direct AIA CSR + 1 swap per writable direct AIA CSR + unrelated-gate independence
   - name: cp_mstateen_no_imsic
     status: Not tested
     goal: An absent IMSIC cannot cause a state-enable denial
@@ -236,68 +213,22 @@ coverpoints:
       and {sireg, stopei} in VS-mode.
     expectation: The bit reads zero; both M accesses raise illegal instruction and both VS accesses raise virtual instruction.
     bins: 2 bit writes + 4 reads with H
-  - name: cp_h_stateen_vm
-    status: Not tested
-    goal: mstateen0 and hstateen0 gate supervisor, hypervisor and guest AIA state
-    description: |-
-      With Smstateen, H and setup_window, test CSRIND and AIA separately (other control allowed) for
-      effective (mstateen0, hstateen0) = {00, 10, 11}. Verify a clear mstateen0 bit reads zero in
-      hstateen0 and keep the pair active during each access. CSRIND: HS accesses siselect, vsiselect,
-      sireg and vsireg; VS reads siselect (really vsiselect) and at vsiselect = 0x30 sireg (really
-      vsireg); VU repeats redirected accesses. AIA: HS accesses stopi, hvien, hvictl, hviprio1/2, vstopi
-      and RV32 high halves; VS/VU access redirected stopi (really vstopi) and RV32 siph/sieh (really
-      vsiph/vsieh). Direct hypervisor/VS CSR probes, including high halves, are not gated by hstateen0.
-    expectation: |-
-      M always succeeds. mstateen0 bit 0 gives illegal instruction from HS/VS/VU; mstateen0 = 1 and
-      hstateen0 = 0 lets HS complete and makes affected guest accesses virtual; both 1 allow HS/VS
-      architectural values, with VU privilege-only failures virtual. Direct hypervisor/VS probes are
-      virtual when mstateen0 allows them and illegal when it denies. For RV32 redirected siph/sieh:
-      mstateen0.AIA = 0 illegal; mstateen0.AIA = 1 with hstateen0.AIA = 0 virtual; both 1 complete in
-      VS and virtual in VU (privilege). Direct high-half probes ignore hstateen0.AIA: mstateen0.AIA = 0
-      illegal; otherwise virtual for guest XLEN 32 and illegal for XLEN 64. Denied accesses change nothing.
-    bins: 2 controls * 3 effective (mstateen0, hstateen0) pairs * (HS accesses + VS/VU accesses + direct exception probes + RV32 high-half probes)
-  - heading: Guest CSR Access (H)
-  - name: cp_guest_csr_exception
-    status: Not tested
-    goal: Direct guest accesses to hypervisor and VS state distinguish machine denial from insufficient privilege
-    description: |-
-      setup_window, vsiselect = 0x30. From VS and VU directly read {hvien, hvictl, hviprio1, hviprio2,
-      vstopi} under mstateen0.AIA and {vsiselect, vsireg} under mstateen0.CSRIND. With Sscsrind add
-      vsireg2..6 and sireg2..6 in both modes under CSRIND. Repeat with permission clear where supported.
-      With permissions enabled also read RV32 high halves {hidelegh, hvienh, hviph, hviprio1h, hviprio2h,
-      vsieh, vsiph} in both modes.
-    expectation: |-
-      Direct reads of the first groups and extra aliases raise virtual instruction when allowed by M,
-      illegal instruction otherwise. High-half reads raise virtual instruction for guest XLEN = 32
-      and illegal instruction for XLEN = 64.
-    bins: per guest mode, 5 * AIA states + (2 + extra aliases) * CSRIND states + 7 high-half reads; Sscsrind adds 10 aliases per mode
-  - name: cp_guest_indirect_access
-    status: Not tested
-    goal: VS uses the guest selector and cannot access the supervisor priority array
-    description: |-
-      setup_window, siselect = 0x32, vsiselect = 0x30. From {VS, VU} read siselect, swap it to 0x70,
-      or read sireg; repeat with mstateen0.CSRIND clear where supported. Reestablish selectors before
-      each access and read both selectors in M-mode.
-    expectation: |-
-      With CSRIND allowed by M/H, VS reads or swaps vsiselect returning 0x30; VS sireg and all VU
-      attempts raise virtual instruction. With mstateen0.CSRIND clear all attempts raise illegal
-      instruction. Only VS's allowed swap changes vsiselect to 0x70; siselect stays 0x32.
-    bins: 2 modes * 3 accesses * supported machine CSRIND states
   - heading: Machine Interrupt Selection
   - name: cp_m_local_pending
     status: Not tested
     goal: A standard local interrupt remains pending until software clears it
     description: |-
       For each implemented local interrupt n in 13..23 or 32..47 clear mip[n]/mie[n] and run separate
-      CSR-write and hardware-event trials, each starting only after confirming mip[n] = 0. Set mip[n]
-      by CSR write in the first; in the second trigger the platform event, observe pending and remove
-      the stimulus without pre-setting mip[n] (skip if no event hook). In each trial set/clear mie[n],
-      then clear mip[n] in software, reading bits and mtopi at every step.
+      CSR-write and hardware-event trials from confirmed mip[n] = 0. Set mip[n] by CSR write in the
+      first; in the second trigger the platform event, observe pending, remove stimulus, clear it, and
+      trigger a second event without pre-setting (skip if no event hook). With S, check mideleg[n] is
+      writable or read-only zero, never read-only one and not part of M-only candidate logic. In each
+      trial set/clear mie[n], then clear mip[n] and read bits/mtopi at every step.
     expectation: |-
-      mie[n] follows every write. Triggering the event sets mip[n] and removing the stimulus leaves it
-      set; it remains set through both enable changes until software clears it. Only enabled pending
-      state reports IID n; otherwise mtopi is zero. Both bits finish clear.
-    bins: implemented standard local sources * (CSR-write trial + hardware-event trial when available)
+      mie[n] follows every write. Hardware event sets mip[n], removal leaves it set, and after software
+      clears it a second event sets it again; it persists through enable changes. Only enabled pending
+      state reports IID n in mtopi, else zero. mideleg[n] follows the writable/RO0 rule. Both bits finish clear.
+    bins: implemented standard local sources * (CSR-write trial + hardware-event trial with retrigger when available) + mideleg local-bit class
   - name: cp_mtopi_pending
     status: Not tested
     goal: Only pending, enabled and undelegated sources compete for mtopi
@@ -308,6 +239,35 @@ coverpoints:
       and after restoration.
     expectation: With B eligible IID changes A to B and back; without B the middle read is zero. Only the selected control changes.
     bins: each pair and singleton * applicable changes to A (delegation only if writable)
+  - name: cp_mtopi_eligible
+    status: Not tested
+    goal: mtopi selects only pending, enabled and undelegated sources across P/E/d combinations
+    description: |-
+      For each eligible interrupt class (software, timer, external, local/custom) isolate one source
+      that can become pending and enabled. With mstatus.MIE = 0 and other sources inactive, test every
+      legal P (pending), E (mie enable), d (mideleg delegation) combination, including P/E transitions
+      00->10->11->01->00 and the reverse order where independently controllable. For sources whose P
+      bit is read-only, use the source event/fixture and record the reachable subset. Read mip/sip/mie/sie
+      and mtopi after each step without consuming the source.
+    expectation: |-
+      Only P=1, E=1 and d=0 reports the source IID in mtopi; P/E combinations 00, 01, 10 and all
+      delegated cases return zero when isolated. Query does not clear pending; d=1 hides the source from
+      mtopi while preserving pending for the S view (unless hideleg delegates further). mtopi value does
+      not depend on global MIE; source enable/pending changes only the selected state.
+    bins: source classes * legal P/E/d combinations + two P/E set orders where available
+  - name: cp_m_delegation_move
+    status: Not tested
+    goal: Changing mideleg moves an unchanged pending source between mtopi and stopi
+    description: |-
+      Choose a pending and enabled source n whose mideleg bit is writable; keep mstatus.MIE =
+      sstatus.SIE = 0, mvien[n] = 0, hideleg clear, and other candidates inactive. Read mtopi and stopi
+      with d=0, set d=1 and read both, clear d=0 and read both again; verify mip/mie and source state
+      before and after. Repeat for each applicable source class where d is writable.
+    expectation: |-
+      Pending and enable state are not consumed. With d=0 mtopi reports n and stopi does not; with d=1
+      mtopi excludes n and stopi reports n; clearing d returns n to mtopi. Only d and the reported top
+      CSR IIDs change.
+    bins: applicable source classes * transition d 0->1->0
   - heading: Machine Interrupt Priorities
   - name: cp_m_iprio_warl
     status: Not tested
@@ -375,9 +335,12 @@ coverpoints:
     goal: MEI arbitration uses the controller priority
     description: |-
       Assert the platform direct M external input (RVMODEL_SET_MEXT_INT) at controller priority e and
-      one programmable source at positive p. Where the platform exposes/configures priorities, use the
-      nearest available e below, equal to and above p; otherwise test known controller priority cases.
-    expectation: MEI wins for e < p, loses for e > p, and ties break by default order.
+      one programmable source at positive p. Where the platform exposes/configures priorities, test
+      reachable values including p=1, e equal to p, and maximum (255 or controller maximum; also 256+
+      if platform provides wider priority); otherwise test known controller priority cases.
+    expectation: |-
+      MEI wins for e < p, loses for e > p, and ties break by default order. Full external priority is
+      compared before any mtopi encoding saturation; saturation never changes the winner.
     bins: legal (source, p, e) tuples with available controller priorities, counting each priority once
   - name: cp_m_iprio_multisource
     status: Not tested
@@ -389,38 +352,22 @@ coverpoints:
       mie and mip initially and after each write.
     expectation: IID follows A, B, C, A, A; only the selected enable changes and all three stay pending.
     bins: jointly eligible unordered triples * supported priority arrangements
-  - heading: Supervisor Interrupt Priorities
-  - name: cp_s_iprio_stopi
-    status: Not tested
-    goal: Supervisor iprio fields and stopi reporting obey S-level priority rules including VSEI byte 10
-    description: |-
-      With S and setup_interrupt, access S iprio through siselect/sireg (RV64 even registers only).
-      For bytes 0..63 test width/WARL over {0, 1, maximum, eight one-hot values, 0xff} where writable,
-      preserving neighbors and adjacent words; byte 9 and bytes with unwritable sie/hie bit are zero.
-      With H observe byte 10 when hie[10] writable (including VSEI trapping to S with hideleg[10] = 0)
-      and byte 12 when hie[12] writable. If all bytes are RO zero accept simplified IPRIO. Test stopi
-      IID/IPRIO for eligible S candidates across {0, 1, maximum}, default pairs, ties, saturation, and
-      multi-source enable/disable.
-    expectation: |-
-      Each byte is RO zero or WARL-retains legal values into 0..maximum; only addressed byte changes.
-      Byte 10 gives VSEI trapping to S the programmed priority; zero priority uses default order vs SEI.
-      stopi is zero unless pending, enabled and undelegated; IID is the winner and IPRIO is 1 for
-      simplified all-RO-zero reporting, else 1..255, 0/255 for zero above/below SEI, or 255 saturated.
-      Smaller positive wins, ties use Table 8, global SIE has no effect.
-    bins: (64 iprio bytes * distinct write values for IPRIOLEN) + fixed-zero classes + H VSEI byte 10 {RO0, writable} + stopi reporting cases
   - heading: Machine Interrupt Reporting and Delivery
   - name: cp_mtopi_fields
     status: Not tested
     goal: mtopi reports the major identity and encodes the winning priority in eight bits
     description: |-
-      Enable and pend one source at a time. For non-MEI use each supported priority in {0, 1, maximum};
-      for MEI use available controller priorities 1 and maximum when exposed, else known cases. Read
-      the CSR twice without clearing the source.
+      Read mtopi with no eligible source (must be zero), then enable and pend one source at a time.
+      For non-MEI use each supported priority in {0, 1, middle, maximum}; for MEI use available
+      controller priorities 1 and maximum when exposed, else known cases. Read the CSR twice without
+      clearing the source. If the entire M priority array is implemented RO0, use the simplified
+      reporting rule consistently across all nonempty samples.
     expectation: |-
-      Both reads give bits 27:16 = major ID and bits 7:0 = min(priority, 255) for positive priorities,
-      other bits zero. Zero priority encodes 0 above MEI and 255 below. Only an all-RO-zero M array
-      permits constant IPRIO 1; use one reporting rule consistently.
-    bins: each eligible source * distinct applicable priorities or available controller priorities
+      Empty set gives zero. Both nonempty reads give bits 27:16 = major ID and bits 7:0 =
+      min(priority, 255) for positive priorities, other bits zero. Zero priority encodes 0 above MEI
+      and 255 below. Simplified RO0-array reporting uses constant IPRIO 1 without changing IID; do not
+      switch reporting rule between samples.
+    bins: empty set + each eligible source * distinct applicable priorities or available controller priorities
   - name: cp_m_interrupt_global_enable
     status: Not tested
     goal: An enabling CSR write or return to a lower mode immediately takes the winning M interrupt
@@ -429,12 +376,15 @@ coverpoints:
       each default-priority pair. In separate runs make the last enabling change by setting MIE, setting
       mie[n], setting writable mip[n] or clearing mideleg[n] (for the latter three set MIE while the
       source is ineligible). Also execute mret with the candidate eligible and MPIE clear to each of
-      S, U, VS, VU. Put a marker after the instruction or at the return target and capture M trap state.
+      S, U, VS, VU. Put a marker after the instruction or at the return target and capture trap state
+      at handler entry; do not rely on reading mtopi with MIE=1 afterward. Verify the source remains
+      pending/eligible at the first handler snapshot.
     expectation: |-
       No marker executes before the trap; mepc is the marker, mcause has interrupt bit and code n.
       MPP/MPV record M after a CSR write or the target mode/virtualization after mret. Entry MIE = 0,
-      MPIE = 1 after a CSR write and 0 after mret; mtopi still reports the source.
-    bins: each source * (supported CSR changes + return modes) + each eligible pair * (1 MIE write + return modes)
+      MPIE = 1 after a CSR write and 0 after mret; handler-entry mtopi still reports the source.
+      Global MIE does not change the mtopi value observed with MIE=0; trap entry does not consume source state.
+    bins: each source * (supported CSR changes + return modes) + each eligible pair * (1 MIE write + return modes) + handler snapshot
   - name: cp_m_interrupt_cross_level
     status: Not tested
     goal: M interrupts precede higher nominal priority S or VS interrupts
@@ -458,14 +408,16 @@ coverpoints:
       implemented else an implemented local interrupt; S uses delegated SSI; VS uses delegated VSSI.
       In separate runs inject SSI with mideleg[1] = mip[1] = 0, setting mvien[1] then sie[1] = mvip[1] = 1,
       or inject VS SSI via hvictl with VTI = 1, IID = 1 and vsip = 0. Verify all top CSRs, execute WFI,
-      record progress and reports, and bound the wait externally. Separately enable MIE and assert an
-      implemented M interrupt asynchronously in a guarded WFI loop, recording arrival and interrupted PC.
+      record progress and reports, and bound the wait externally. Add an empty-top-CSR control where
+      WFI may return immediately and must not trap. Separately enable MIE and assert an implemented M
+      interrupt asynchronously in a guarded WFI loop, recording arrival and interrupted PC.
     expectation: |-
       With MIE clear execution continues without a trap and only the selected top CSR stays nonzero;
-      early return is legal. With MIE set M takes the selected interrupt with its cause; if stalled in
-      WFI mepc points just past WFI, otherwise allow an interrupted loop instruction. Exclude traps
-      before the first WFI and timeouts.
-    bins: supported single-level paths {M software or local, S, VS} + one asynchronous M interrupt case if supported
+      lower/VS pending does not cause an M trap; early return is legal. Empty set may return without
+      sleeping and does not prove sleep. With MIE set M takes the selected interrupt with its cause;
+      if stalled in WFI mepc points just past WFI, otherwise allow an interrupted loop instruction.
+      Exclude traps before the first WFI and timeouts.
+    bins: supported single-level paths {M software or local, S, VS} + empty-set control + one asynchronous M interrupt case if supported
   - heading: Machine External Interrupt Sources
   - name: cp_m_direct_ext_int
     status: Not tested
@@ -588,14 +540,16 @@ coverpoints:
     status: Not tested
     goal: Single-control routing changes update sie visibility without disturbing other state
     description: |-
-      Test generic supervisor interrupt bits only (exclude H sources 2, 6, 10, 12). Where the needed
-      mvien control is writable change only d or only v, reading sie after each change. Entering route
-      00 reads zero; entering route 1x follows mie; entering route 01 from 00/10/11 leaves sie
-      unspecified, so rewrite 0/1 to verify independence and modify unrelated bits.
+      Test generic supervisor interrupt bits only (exclude H sources 2, 6, 10, 12). Where needed mvien
+      control is writable change only d or only v, reading sie after each change, and test transitions
+      both directions (00->01, 11->01, 01->00, 01->11). Entering route 00 reads zero; entering route 1x
+      follows mie; entering 01 from 00/10/11 leaves sie unspecified, so rewrite 0/1 and verify independence,
+      then modify unrelated bits. Restore routes by reinitializing any unspecified enable bits.
     expectation: |-
-      Route 00 reads zero; route 1x follows mie; after entering 01 writes 0 and 1 are retained
-      independently and unrelated writes preserve the bit. Adjacent bits and unrelated CSRs unchanged.
-    bins: each testable generic interrupt * supported route transitions {to 00, to 1x, into 01} * rewrite values + unrelated-bit modification
+      Route 00 reads zero; route 1x follows mie; after entering 01 writes 0 and 1 retain independently
+      and unrelated writes preserve the bit. Reverse transitions restore aliasing/RO-zero behavior and
+      new unspecified bits are rewritten before comparison. Adjacent bits and unrelated CSRs unchanged.
+    bins: each testable generic interrupt * transitions {to 00, to 1x, into 01, reverse from 01} * rewrite values + unrelated-bit modification
   - name: cp_m_ssip_alias
     status: Not tested
     goal: mip.SSIP and mvip bit 1 alias or separate according to mvien bit 1
@@ -648,12 +602,14 @@ coverpoints:
     goal: Writes to mip.SEIP use the old composite value and respect mvien bit 9
     description: |-
       For each route and valid (E, W) use nonzero rd/rs1 to write bit b in {0, 1} to mip with CSRRW,
-      CSRRS, CSRRC. Record rd[9], read mip.SEIP, sip.SEIP and mvip[9], and repeat after removing E.
-      For CSRRS/CSRRC use masks with bit 9 set or clear.
+      CSRRS, CSRRC; include the key case v=0, X(E)=1, B(W)=0 with masks excluding bit 9 and with bit 9
+      set. Record rd[9], read mip.SEIP, sip.SEIP and mvip[9], remove E and repeat. With v=1 verify writes
+      to mip do not alter independent B. For CSRRS/CSRRC use masks with bit 9 set or clear.
     expectation: |-
-      rd[9] is the old readable mip.SEIP. With v = 0 CSRRW/CSRRS/CSRRC update W to b, W OR b,
-      W AND NOT b; with v = 1 W is unchanged and mip.SEIP remains E. Views match after E is removed.
-    bins: supported routes * 4 (E,W) states * 3 CSR operations * 2 b values + post-removal check
+      rd[9] is the old readable mip.SEIP including external X, but RMW updates only software B and must
+      never latch X into B. With v = 0 CSRRW/CSRRS/CSRRC update W to b, W OR b, W AND NOT b; with v = 1
+      W is unchanged and mip.SEIP remains E. Views match after E is removed.
+    bins: supported routes * 4 (E,W) states * 3 CSR operations * 2 b values + external-X no-latch case + post-removal check
   - name: cp_m_seip_transition
     status: Not tested
     goal: Switching mvien bit 9 preserves W and moves the SEIP view between mip and sip
@@ -676,94 +632,6 @@ coverpoints:
       Software-injected SEI has priority 256 and loses to the priority-255 source; external SEI at 255
       ties and wins by default order. stopi and trap cause match the winner.
     bins: 2 SEI source types {software 256, external 255} * eligible S sources defaulting after SEI * supported priority-255 configurations
-  - heading: Hypervisor Virtual Interrupt Injection
-  - name: cp_h_hvien_hvip_fields
-    status: Not tested
-    goal: hvien and hvip expose the defined VS virtual interrupt enable and pending bits
-    description: |-
-      With H set and clear each hvien/hvip bit preserving neighbors: bits 0..12 individually and bits
-      14..63 by supported class (bit 13 is covered by cp_m_smcdeleg_lcofi_hvip_hvien and co-verified
-      when required extensions exist). Verify hvip bits 2, 6, 10 writable. Check hip.VSSIP is a writable
-      alias of hvip.VSSIP and with hideleg[2] = 1 vsip.SSIP aliases them. Check hip.VSEIP/VSTIP are
-      read-only composites of hvip bits plus other sources (platform VS external input and Sstc
-      vstimecmp): clear other sources to observe hvip component and confirm writes to hip do not change
-      hvip. With Smcdeleg/Ssccfg and Sscofpmf verify bit 13 of hvip/hvien writable.
-    expectation: |-
-      hvien bits 12:0 are RO zero; hvip bits 12:0 have 10/6/2 writable and others RO zero. hip.VSSIP
-      aliases hvip.VSSIP and, with hideleg[2] = 1, vsip.SSIP; writes through writable aliases update all
-      views. hip.VSEIP/VSTIP are read-only composites and equal hvip components when other sources are
-      cleared. hvien bits 13..63 may be writable, RO zero or RO one; corresponding hvip bit is writable
-      when hvien is writable or fixed one, and RO zero is recommended but not required when hvien is
-      fixed zero. Bit 13 of both is writable with Smcdeleg/Ssccfg and Sscofpmf.
-    bins: hvip low bits classes + hvien low bits + hvip/hvien bits 14..63 implemented classes + bit 13 check + hip.VSSIP alias + hip.VSEIP/VSTIP composite checks
-  - name: cp_h_vs_routing
-    status: Not tested
-    goal: hideleg and hvien route and alias vsip and vsie
-    description: |-
-      With H and setup_interrupt test standard and high VS interrupts separately. For hideleg bits
-      2/6/10 check vsip/vsie bits 1/5/9: SSIP aliases hip.VSSIP/hie.VSSIE (hip.VSSIP aliases hvip),
-      STIP aliases hip.VSTIP/hie.VSTIE, SEIP aliases hip.VSEIP/hie.VSEIE; clear other sources for
-      composites. For bits 13..63 establish route (d, v) = (hideleg[n], hvien[n]) where writable, track
-      upper (mideleg[n], mvien[n]), drive sources, read vsip/vsie, have VS write writable bits and verify
-      underlying state in M/HS. Where hvien[n] writable/fixed one also test independent hvip/hvien
-      injection with upper route closed and hideleg[n] = 0. Toggle one control at a time, including
-      unspecified vsie after entering route 01.
-    expectation: |-
-      Standard VS hideleg[10]/[6]/[2] = 0 make vsip.SEIP/STIP/SSIP and vsie.SEIE/STIE/SSIE RO zero;
-      when set they alias hip/hie bits 10/6/2, so vsie bits 1/5/9 alias hie bits 2/6/10 (not sie/mie).
-      Writable SSIP alias updates hip/hvip.VSSIP; VSTIP/VSEIP are read-only composites. Bits 13..63:
-      route 00 RO zero; route 01 aliases vsip to hvip and makes vsie independent writable; route 1x
-      aliases vsip/vsie to sip/sie per Table 13. Independent hvien/hvip injection works at route 01
-      with upper route closed and hideleg RO zero. Entering 01 leaves vsie unspecified until written,
-      then 0/1 retain independently. Adjacent bits unchanged.
-    bins: standard VS aliases * hideleg {0,1} + high-bit routes {00, 01, 1x} + independent route-01 injection with upper route closed + route transitions * rewrite values + VS writeback
-  - name: cp_h_vsictl
-    status: Not tested
-    goal: hvictl injects virtual interrupts and controls VS access to supervisor interrupt CSRs
-    description: |-
-      With H and setup_window probe hvictl IID WARL width (>=6 bits) and values in bits 27:16, full
-      8-bit IPRIO, and reserved-zero fields. Clear MDT/SDT/vsstatus.SDT, keep sources inactive; without
-      IMSIC VGEIN = 0 and no guest file. Test AIA Section 6.3.3 cases: (a) virtual SEI with VGEIN = 0,
-      IID = 9, nonzero IPRIO using that IPRIO; (b) other virtual SEI when vsip/vsie bit 9 set, priority
-      256; (c) VTI = 0 pending-enabled non-SEI vsip/vsie via hviprio1/2; (d) VTI = 1, IID != 9 injected
-      candidate using IID/DPR/IPRIO, excluding ordinary non-SEI candidates. Also VTI = 1 with IID = 9
-      (injected candidate suppressed; SEI behavior may remain). Test DPR {0,1} order/ties and that DPR
-      is ignored for IID = 9; IPRIOM = 0 constant IPRIO 1 and IPRIOM = 1 encoding/saturation. Deliver an
-      injected interrupt in VS (vsstatus.SIE = 1) and VU, checking vscause = vstopi.IID, no-trap cases,
-      and vstopi = 0 with no candidate. For VTI = 1 exception tests access sip/sie (RV32 siph/sieh) and
-      a write that could clear vsip except SEIP from VS; with Sstc set menvcfg.STCE = henvcfg.STCE = 1
-      and mcounteren.TM = hcounteren.TM = 1 before stimecmp/stimecmph writes. Repeat VTI = 0 for normal
-      access; changing hvictl alone leaves pending mip/sip/hip/vsip bits unchanged.
-    expectation: |-
-      IID >= 6 bits retains values bits 27:16; IPRIO 8 bits; reserved zero. VTI = 0 competes non-SEI
-      vsip/vsie via hviprio1/2 and virtual SEI (a)-(b); no injected IID candidate. VTI = 1 excludes
-      ordinary non-SEI candidates; only virtual SEI (a)-(b) competes with injected candidate if IID != 9.
-      IID = 9 suppresses the injected candidate and ignores DPR but can supply SEI priority in (a) if
-      IPRIO != 0. Case (a) uses hvictl.IPRIO, (b) priority 256. Equal-priority injected vs virtual SEI
-      under VTI = 1 and IID != 9 is ordered solely by DPR (0 above SEI, 1 below); other ties use Table 8.
-      IPRIOM = 0 gives vstopi.IPRIO = 1; IPRIOM = 1 reports priority or 0/255 saturation. Injected trap
-      enters VS with vscause = vstopi.IID; no candidate gives vstopi = 0 and no trap. VTI = 1 makes VS
-      direct sip/sie (RV32 siph/sieh) and writes that could clear vsip except SEIP virtual instruction,
-      including stimecmp/stimecmph under established Sstc permissions; VTI = 0 leaves normal rules.
-      hvictl alone never changes pending bits.
-    bins: IID width/readback + IPRIO 8-bit + reserved-zero + candidate cases {a, b, c, d} + IID=9 suppression + DPR {0,1} + IPRIOM {0,1} + VTI {0,1} + VS trap delivery + VTI exceptions + pending-bit invariance
-  - name: cp_h_vsip_priority
-    status: Not tested
-    goal: hviprio1 and hviprio2 fields control VS-level priority arbitration and preserve other fields
-    description: |-
-      With H and setup_access check hviprio1 fields for interrupts 1/5/13/14/15 and hviprio2 fields for
-      16..23: probe width with {0, 1, maximum, eight one-hot values, 0xff} where legal, preserve
-      neighbors, reserved bytes read zero; on RV32 repeat through high halves. Fields may legally be RO
-      zero, so arbitrate only with two reachable pending/enabled VS candidates and two applicable
-      fields holding distinct legal values. With VTI = 0 and hvictl.IPRIOM = 1 vary one field for
-      higher/equal/lower priority and read vstopi (VSTI/VSSI, default-order ties, zero priority around SEI).
-    expectation: |-
-      Reserved bytes zero; each field RO zero or retains legal values with out-of-range mapped to
-      0..maximum, writable fields same width >= max(IPRIOLEN, 6); neighbors and unaddressed half
-      unchanged. With two configured eligible VS candidates under VTI = 0/IPRIOM = 1, vstopi picks
-      smaller priority, default order for ties, zero-priority default position vs SEI; only target
-      field and vstopi change.
-    bins: (13 priority fields * write value set) + fixed-zero class + RV32 half isolation + reachable priority comparisons
   - heading: Hypervisor Delegation Constraints
   - name: cp_m_h_forced_delegation
     status: Not tested

@@ -4,12 +4,13 @@ These configurations run the [CVA6](https://github.com/openhwfoundation/cva6) co
 testharness (`corev_apu/tb/ariane_testharness.sv`), pinned to CVA6 commit `bc70d82` on `main`, the
 development branch. `master` is read-only.
 
-| Config              | ISA                                                                                                    | Modes   | PMP                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------ | ------- | ------------------------------------ |
-| `cv32a65x`          | RV32IMCB_Zicsr_Zifencei_Zcb_Zba_Zbb_Zbc_Zbkc_Zbs                                                       | M       | 8 TOR-only entries, not declared yet |
-| `cv32a60x`          | RV32IMCB_Zicsr_Zifencei_Zcb_Zba_Zbb_Zbc_Zbkc_Zbs                                                       | M       | none                                 |
-| `fpga_linux_cv32a6` | RV32IMACB_Zicsr_Zifencei_Zicbom_Zba_Zbb_Zbc_Zbs_Zkn                                                    | M, S, U | 8 entries                            |
-| `fpga_linux_cv64a6` | RV64IMAFDC_Zicsr_Zifencei_Zicntr_Zihpm_Zicbom_Zicond_Zcb_Zba_Zbb_Zbc_Zbs_Zbkb_Zbkc_Zbkx_Zkne_Zknd_Zknh | M, S, U | 8 entries, NAPOT and TOR             |
+| Config              | ISA                                                                                                    | Modes           | PMP                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------ | --------------- | ------------------------------------ |
+| `cv32a65x`          | RV32IMCB_Zicsr_Zifencei_Zcb_Zba_Zbb_Zbc_Zbkc_Zbs                                                       | M               | 8 TOR-only entries, not declared yet |
+| `cv32a60x`          | RV32IMCB_Zicsr_Zifencei_Zcb_Zba_Zbb_Zbc_Zbkc_Zbs                                                       | M               | none                                 |
+| `fpga_linux_cv32a6` | RV32IMACB_Zicsr_Zifencei_Zicbom_Zba_Zbb_Zbc_Zbs_Zkn                                                    | M, S, U         | 8 entries                            |
+| `fpga_linux_cv64a6` | RV64IMAFDC_Zicsr_Zifencei_Zicntr_Zihpm_Zicbom_Zicond_Zcb_Zba_Zbb_Zbc_Zbs_Zbkb_Zbkc_Zbkx_Zkne_Zknd_Zknh | M, S, U         | 8 entries, NAPOT and TOR             |
+| `profile_rva23s64`  | RV64IMAFDCBH_Zicsr_Zifencei_Zicntr_Zihpm_Zicbom_Zicond_Zcb_Zba_Zbb_Zbc_Zbs_Zbkc_Sv39_Svnapot           | M, S, U, VS, VU | 8 entries, NAPOT and TOR             |
 
 Each config is named after a CVA6 target, whose parameters are in
 `config/target/<target>/rtl_cfg_pkg.sv`. `cv32a65x` is the superscalar, M-mode-only release
@@ -21,8 +22,12 @@ use the OBI memory subsystem, which has no caches.
 
 `fpga_linux_cv32a6` is the 32-bit Linux configuration: single-issue, with S and U modes, Sv32,
 8 PMP entries, Zicbom, the HPDcache and machine software interrupts. `fpga_linux_cv64a6` is the
-64-bit Linux configuration with S and U modes, Sv39, 8 PMP entries, Zicbom and the HPDcache. All
-four configurations share `ci.yaml` and `install-cva6.sh`.
+64-bit Linux configuration with S and U modes, Sv39, 8 PMP entries, Zicbom and the HPDcache.
+`profile_rva23s64` is the CVA6 target closest to the RVA23S64 profile: single-issue with two
+commit ports, Sv39 with Svnapot, the hypervisor extension (Sv39x4, no guest external interrupts), 8
+PMP entries and a write-through HPDcache. It lacks V, Zicboz, Zfhmin, Zfa, Zawrs, Zimop, Zcmop,
+Svpbmt, Svinval, Sstc, Sscofpmf, Ssnpm, Supm and Zkt (`config/README.md` of CVA6 lists them). All
+five configurations share `ci.yaml` and `install-cva6.sh`.
 
 `cv32a65x` has 8 TOR-only PMP entries in RTL. Its config declares none until ACT supports
 PMP without NAPOT (riscv-arch-test#2904).

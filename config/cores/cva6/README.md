@@ -1,7 +1,7 @@
 # ACT Configuration for the OpenHW CVA6 Verilator Testharness
 
 These configurations run the [CVA6](https://github.com/openhwfoundation/cva6) core in its Verilator
-testharness (`corev_apu/tb/ariane_testharness.sv`), pinned to CVA6 commit `2b5dbdf` on `main`, the
+testharness (`corev_apu/tb/ariane_testharness.sv`), pinned to CVA6 commit `bc70d82` on `main`, the
 development branch. `master` is read-only.
 
 | Config              | ISA                                                                                                    | Modes   | PMP                                  |

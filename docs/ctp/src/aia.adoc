@@ -7,7 +7,7 @@ This section describes AIA extension test plans.
 
 Smaia encompasses the AIA changes at all privilege levels implemented by the hart.
 The Smaia suite focuses on machine-level CSRs, interrupt handling, and machine control of lower privilege levels.
-The Ssaia suite is intended to cover supervisor and virtual supervisor behavior visible to supervisor software.
+The Ssaia suite covers supervisor and virtual supervisor behavior visible to supervisor software.
 The planned scope varies with XLEN, the supported privilege modes and extensions.
 The Smaia plan targets an IMSIC-less and APLIC-less hart and uses platform-provided direct external interrupt hooks; IMSIC message delivery, interrupt-file claims, guest interrupt files, and APLIC-specific control are not part of this plan.
 
@@ -20,7 +20,13 @@ include::{testplansdir}/priv/Smaia.adoc[]
 
 ==== ext:ssaia[] Supervisor-Level Advanced Interrupt Architecture
 
-Not tested yet.
+The Ssaia plan targets an IMSIC-less and APLIC-less hart and covers supervisor and virtual supervisor behavior visible to supervisor software, using platform-provided direct external interrupt hooks. IMSIC/APLIC control and guest interrupt files are not part of this plan.
+
+* *CSR and state-enable access.* Supervisor and hypervisor AIA CSR access, widths, indirect windows, and state-enable gating.
+* *Supervisor interrupt handling.* Pending/enable state, priorities, stopi/vstopi reporting, delivery, and WFI.
+* *Delegation and virtualization.* Routing, filtering, virtual interrupt injection, hideleg constraints, and LCOFI routing.
+
+include::{testplansdir}/priv/Ssaia.adoc[]
 
 ==== IMSIC Incoming MSI Controller
 

@@ -1,7 +1,9 @@
 """Indexed-segment LS register-overlap reserved-encoding coverpoints.
 
-`vd` (load) / `vs3` (store) register group must not overlap the `vs2`
-index register group for indexed-segment instructions. Two crosses:
+`vd` (load) register group must not overlap the `vs2` index register group
+for indexed-segment loads. For indexed-segment stores, `vs3` and `vs2` are both
+sources, and the encoding is reserved only when a register is read with two
+EEWs, so stores run with SEW different from the index EEW. Two crosses:
 
 - ``cp_ssstrictv_ls_seg_idx_vd_vs2_overlap`` — LMUL=1, vs2 anywhere in
   ``vd..vd+nf-1``.
@@ -28,9 +30,11 @@ _INDEXED_SEG = [i for i in common.indexed_ls_ins
 def _emit(instruction: str, cp: str, *, lmul: int, vd: int, vs2: int) -> None:
     args = common.getInstructionArguments(instruction)
     overrides: dict[str, int] = {"override_vd": vd, "override_vs2": vs2}
+    sew = None
     if "vs3" in args:
         overrides["override_vs3"] = vd
-    issue_simple_test(instruction, cp, lmul=lmul, maskval=None, **overrides)
+        sew = 16 if common.getInstructionEEW(instruction) == 32 else 32
+    issue_simple_test(instruction, cp, sew=sew, lmul=lmul, maskval=None, **overrides)
 
 
 @register("cp_ssstrictv_ls_seg_idx_vd_vs2_overlap")

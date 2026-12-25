@@ -45,5 +45,3 @@ include::nonisa.adoc[]
 include::params.adoc[]
 
 include::examples.adoc[]
-
-include::norm/long_norm_rules.adoc[]

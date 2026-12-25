@@ -1,6 +1,28 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Zicfiss_Sm
 coverpoints:
+  - name: |-
+      cp_ss_trap_recovery
+    goal: Validate complete trap snapshots and restore all GPRs before retrying the original stack instruction
+    description: |-
+      Install a test-local recovery routine through the existing M exception dispatch table. Preserve the first trap's 32 GPRs, original EPC, cause, tval, status, ssp, hypervisor trap fields and three physical stack words. Validate the fault before repairing only the selected source, slot, translation or PMP entry. Verify the entire restore image and unchanged ssp. Read back mepc and check it against the original instruction address before mret. A completion breakpoint captures the untouched GPRs immediately after the successful stack instruction. Keep first, repaired and completion images in separate persistent records. Restore the exception dispatch table after the test.
+    expectation: |-
+      Exactly one expected fault and one completion breakpoint per case. Only an explicitly repaired source GPR may change; all other GPRs are restored. Faults leave the original ssp and slot unchanged. The successful retry changes ssp exactly once, preserves both guard words, and changes the slot only for PUSH or explicit slot repair. A repeated fault or an unexpected EPC, cause, GPR or memory value fails immediately.
+    bins: S/U x SSPUSH/SSPOPCHK encoding x actual trap; the generator additionally checks the temporal recovery contract
+  - name: cp_ss_guest_walk_pmp_fault
+    goal: Check PMP on guest data and the physical tables used by VS-stage and G-stage walks
+    description: |-
+      Drive a guest with both translation stages active. Place a PMP restriction on the final SS data, the VS leaf table, and the G leaf table in separate cases. VS/VU exercise the read and write requirements; Svadu additionally exercises a real VS PTE update.
+    expectation: |-
+      A physical PMP denial records cause 7. Restore PMP while retaining the stack pointer, the source and the backing word, and retry at the same guest PC.
+    bins: VS/VU x stack encoding x PMP permissions x store/AMO access fault
+  - name: cp_ss_walk_pmp_fault
+    goal: Check PMP permissions for S-stage shadow stack data and implicit PTE accesses
+    description: |-
+      Boot to M as the protection driver and access an SS slot from S and U. Use a PMP range around the slot with no permissions, R, R/W and R/W/X, then exercise the first word inside and the adjacent words just outside its bounds. Protect the SS leaf table separately with no permissions or R-only. Where Svadu is available, clear A with hardware updates enabled and make the leaf table read-only.
+    expectation: |-
+      Both PUSH and POP require R/W on the final data. Implicit PTE reads require R, and a real hardware A/D update requires W. Traps report store/AMO access fault cause 7 and preserve the stack pointer and data. M restores PMP and the same stack instruction succeeds. For a denied A/D write, inspect the leaf PTE before and after the retry.
+    bins: S/U x stack encoding x PMP permissions on the protected range x store/AMO access fault
   - heading: "General Test Environment (M-mode control plane):\n- Same base environment as Zicfiss_U. These coverpoints execute in M-mode or manipulate M-mode state (menvcfg) before dropping to a lower mode.\n- Use of Zicfiss in M-mode is not supported; M-mode coverpoints here test the *gating* and the M-mode SSAMOSWAP fault."
   - name: cp_ssamoswap_mmode_fault
     goal: Verify SSAMOSWAP.W/.D always raises a store/AMO access-fault when the effective privilege mode is M
@@ -100,6 +122,7 @@ coverpoints:
       The M- and S-mode counterparts of cp_ss_instr_inactive_u on Zicfiss_U: setting up every inactive state requires M-mode writes to menvcfg/senvcfg, and at M-mode the behaviour is unconditional.
       SCOPE: the MOP-encoded instructions -- SSPUSH x1/x5, C.SSPUSH x1, SSPOPCHK x1/x5, C.SSPOPCHK x5, SSRDP. SSAMOSWAP is NOT in this set: it is AMO-encoded and traps instead (cp_ssamoswap_sse_gating on Zicfiss_U, and the M-mode case in cp_ssamoswap_mmode_fault in this testplan).
       Leg A -- M-mode, unconditional: use of Zicfiss in M-mode is not supported, so these instructions act as MOPs at M for BOTH values of menvcfg.SSE.
+      Also independently seed the physical stack with the full-width match and mismatch patterns used in the active modes. Record both link registers, ssp, the slot and its neighbors. For the low-bit and high-bit mismatches, update the link register or slot and repeat the same instruction, checking that each MOP retains the supplied state.
       Leg B -- lower modes, gated: drive the inactive states from M and execute in S/U -- menvcfg.SSE=0, and menvcfg.SSE=1 with senvcfg.SSE=0.
       STRONG FORM, applied to both legs: repeat every instruction with a HOSTILE ssp -- misaligned, pointing at an unmapped page, and pointing at memory whose value would mismatch the link register.
     expectation: |-

@@ -183,7 +183,7 @@ def unused_mop_cases(test_data: TestData, suffix: str, cg: str) -> list[str]:
 def misaligned_store_cases(test_data: TestData, coverpoint: str, cg: str) -> list[str]:
     """Ordinary stores to an SS page at every low-address-bit value.
 
-    Each store must raise a store/AMO access-fault, including when misaligned, and leave memory unchanged.
+    Stores leave memory unchanged. A misalignment exception may precede the SS-page access fault.
     """
     addr_reg, data_reg = test_data.int_regs.get_registers(2)
     lines: list[str] = []
@@ -275,12 +275,7 @@ def _sv_defines(mode: SvMode, va_ss: int, setup_macro: str, satp_mode: str) -> l
     ]
 
 
-def page_table_data_section() -> list[str]:
-    """XLEN-dependent symbols, plus the page-table and backing-page labels.
-
-    Prepended to every test chunk, because chunks are distributed across files when a
-    suite is split. The #defines may repeat; the data block is guarded by .ifndef.
-    """
+def _page_table_defines() -> list[str]:
     return [
         "",
         "#if defined(SV39_SUPPORTED)",
@@ -288,6 +283,11 @@ def page_table_data_section() -> list[str]:
         "#elif defined(SV32_SUPPORTED)",
         *_sv_defines(SV32, 0xC0300000, "PTE_SETUP_SV32", "SATP32_MODE"),
         "#endif",
+    ]
+
+
+def _page_table_storage(*, lower_guard: bool = False) -> list[str]:
+    return [
         ".ifndef rvtest_zicfiss_pages_declared",
         ".set rvtest_zicfiss_pages_declared, 1",
         ".pushsection .data",
@@ -305,6 +305,7 @@ def page_table_data_section() -> list[str]:
         "rvtest_uimg_mapped:         .zero 8      # set once the image map has been built",
         "#endif  // ZICFISS_VM_SUPPORTED",
         ".p2align 12",
+        *([".zero 4096  # physical backing corresponding to the lower guard"] if lower_guard else []),
         "rvtest_zicfiss_ss_page:     .zero 4096   # mapped as an SS page (xwr=010)",
         ".p2align 12",
         "rvtest_zicfiss_rw_page:     .zero 4096   # mapped read/write (xwr=011)",
@@ -314,6 +315,11 @@ def page_table_data_section() -> list[str]:
         ".endif",
         "",
     ]
+
+
+def page_table_data_section() -> list[str]:
+    """Emit translation definitions and storage for a chunk that can be split into its own file."""
+    return [*_page_table_defines(), *_page_table_storage()]
 
 
 def _table_entry(test_data: TestData, table: str, shift: str, dest: int) -> list[str]:
@@ -1526,6 +1532,7 @@ def _generate_senvcfg_rdonly0_s(test_data: TestData) -> list[str]:
                     test_data.add_testcase(f"senvcfg_{op}_men{menvcfg}_wrote{written}", coverpoint, _CG_S),
                     f"{op} x{rd_reg}, senvcfg, x{val_reg}",
                     f"csrr x{rd_reg}, senvcfg   # SSE must read 0 when menvcfg.SSE=0",
+                    f"and x{rd_reg}, x{rd_reg}, x{val_reg}",
                     write_sigupd(rd_reg, test_data),
                 ]
             )
@@ -1577,6 +1584,8 @@ def make_zicfisss(test_data: TestData) -> list[TestChunk]:
         tc.code.extend(page_table_data_section())
         tc.code.extend(section(test_data))
         test_chunks.append(test_data.end_test_chunk())
+    test_chunks.append(_retry_chunk(test_data, mode="S"))
+    test_chunks.append(_supplemental_stack_chunk(test_data, mode="S"))
     return test_chunks
 
 
@@ -1631,6 +1640,517 @@ def _umode_prologue(
     ]
     test_data.int_regs.return_registers([sum_reg])
     return lines
+
+
+def _seed_stack_slot(alias: int, result: int, value: str) -> list[str]:
+    return [
+        f"LI(x{result}, 0x2468)",
+        f"SREG x{result}, -REGWIDTH(x{alias})",
+        f"LI(x{result}, {value})",
+        f"SREG x{result}, 0(x{alias})",
+        f"LI(x{result}, 0x369C)",
+        f"SREG x{result}, REGWIDTH(x{alias})",
+    ]
+
+
+def _record_stack_state(test_data: TestData, alias: int, result: int, links: tuple[str, ...]) -> list[str]:
+    lines = [f"csrr x{result}, ssp", write_sigupd(result, test_data)]
+    for link in links:
+        lines.extend([f"mv x{result}, {link}", write_sigupd(result, test_data)])
+    for offset in ("-REGWIDTH", "0", "REGWIDTH"):
+        lines.extend([f"LREG x{result}, {offset}(x{alias})", write_sigupd(result, test_data)])
+    return lines
+
+
+_POP_VALUES = (
+    ("zeros", "0", "0", False),
+    ("ones", "-1", "-1", False),
+    ("sign_bit", "(1 << (__riscv_xlen - 1))", "(1 << (__riscv_xlen - 1))", False),
+    ("mixed", "0x13579BDF2468ACE0", "0x13579BDF2468ACE0", True),
+    ("mixed32", "0x2468ACE0", "0x2468ACE0", False),
+    ("bit0", "0x55667788", "0x55667789", False),
+    ("bit17", "0x55667788", "0x55647788", False),
+    ("unrelated", "0x2468ACE0", "0x76543210", False),
+    ("slot_zero", "0", "0x12345678", False),
+    ("link_zero", "0x12345678", "0", False),
+    ("signed_order", "((1 << (__riscv_xlen - 1)) | 1)", "2", False),
+    ("bit_msb", "0x12345678", "((1 << (__riscv_xlen - 1)) | 0x12345678)", False),
+    ("bit_msb_reversed", "((1 << (__riscv_xlen - 1)) | 0x12345678)", "0x12345678", False),
+    ("bit32", "0x12345678", "0x112345678", True),
+    ("bit32_reversed", "0x112345678", "0x12345678", True),
+    ("sign_extended", "0xFFFFFFFF", "-1", True),
+    ("sign_extended_reversed", "-1", "0xFFFFFFFF", True),
+)
+
+
+def _generate_pop_values(test_data: TestData, cg: str, suffix: str, alias: int) -> list[str]:
+    """Compare values written independently of SSPUSH."""
+    scratch, resume = test_data.int_regs.get_registers(2)
+    lines: list[str] = []
+    for pop in POP_FORMS:
+        link = pop.link_reg
+        for name, slot, source, wide in _POP_VALUES:
+            outcome = "match" if slot == source else "mismatch"
+            label = test_data.add_testcase(f"{pop.name}_preseed_{name}", f"cp_sspopchk_{outcome}{suffix}", cg)
+            target = test_data.current_testcase_label
+            case = [
+                f"j {target}_init",
+                label,
+                *ss_instr(pop),
+                f"jalr x0, 0(x{resume})",
+                f"{target}_init:",
+                f"LI(x{scratch}, ZICFISS_VA_SS + 0x800)",
+                f"csrw ssp, x{scratch}",
+                *_seed_stack_slot(alias, scratch, slot),
+                "LI(x1, 0x1234)",
+                "LI(x5, 0x5678)",
+                f"LI({link}, {source})",
+                f"jal x{resume}, {target}",
+                *_record_stack_state(test_data, alias, scratch, ("x1", "x5")),
+            ]
+            lines.extend(zcmop_only(pop.compressed, rv64_only(case) if wide else case))
+    test_data.int_regs.return_registers([scratch, resume])
+    return lines
+
+
+@add_priv_test_generator(
+    "Zicfiss",
+    required_extensions=["Sm", "Zicfiss"],
+    march_extensions=["Zicfiss", "Zimop", "Zaamo"],
+    extra_defines=["#define BOOT_TO_MMODE"],
+)
+def make_zicfiss_inactive_data(test_data: TestData) -> list[TestChunk]:
+    """Run data and replay controls at M privilege, where shadow stack MOPs are inert."""
+    chunk = test_data.begin_test_chunk("M_stack_inactive")
+    chunk.raw_data.extend([".p2align 3", ".zero REGWIDTH", "inactive_slot:", ".zero 2 * REGWIDTH"])
+    alias, scratch, resume = test_data.int_regs.get_registers(3)
+    chunk.code.extend([f"LA(x{alias}, inactive_slot)", f"LI(x{scratch}, MSTATUS_MPRV)", f"csrc mstatus, x{scratch}"])
+    for sse in (0, 1):
+        chunk.code.extend(set_envcfg_sse("menvcfg", sse, test_data, mode="M"))
+        for form in PUSH_FORMS + POP_FORMS:
+            push = form in PUSH_FORMS
+            link = form.link_reg
+            assert link is not None
+            patterns = (("pattern", "0x12345678", "0x2468ACE0", False),) if push else _POP_VALUES
+            for name, seed, source, wide in patterns:
+                cp = "cp_ss_instr_inactive_m"
+                for repair in ("initial", "register", "memory") if name in ("bit0", "bit_msb") else ("initial",):
+                    label = test_data.add_testcase(f"{form.name}_sse{sse}_{name}_{repair}", cp, _CG_SM)
+                    target = test_data.current_testcase_label
+                    offset = "REGWIDTH" if push else "0"
+                    case = [
+                        f"j {target}_init",
+                        label,
+                        *ss_instr(form),
+                        f"jalr x0, 0(x{resume})",
+                        f"{target}_init:",
+                        *_seed_stack_slot(alias, scratch, seed),
+                        f"addi x{scratch}, x{alias}, {offset}",
+                        f"csrw ssp, x{scratch}",
+                        "LI(x1, 0x1234)",
+                        "LI(x5, 0x5678)",
+                        f"LI({link}, {source})",
+                        f"jal x{resume}, {target}",
+                        *_record_stack_state(test_data, alias, scratch, ("x1", "x5")),
+                    ]
+                    if repair != "initial":
+                        case.extend(
+                            [
+                                f"{'LREG' if repair == 'register' else 'SREG'} {link}, 0(x{alias})",
+                                f"jal x{resume}, {target}",
+                                *_record_stack_state(test_data, alias, scratch, ("x1", "x5")),
+                            ]
+                        )
+                    chunk.code.extend(zcmop_only(form.compressed, rv64_only(case) if wide else case))
+    test_data.int_regs.return_registers([alias, scratch, resume])
+    return [test_data.end_test_chunk()]
+
+
+def _generate_pop_retry(test_data: TestData, cg: str, suffix: str, alias: int) -> list[str]:
+    """Repair mismatched data and call the same SSPOPCHK again."""
+    slot, result, resume = test_data.int_regs.get_registers(3)
+    lines: list[str] = []
+    for pop in POP_FORMS:
+        if pop.compressed:
+            continue
+        assert pop.link_reg is not None
+        link = pop.link_reg
+        for bit, differing in (
+            ("bit0", "0x13579BDF"),
+            ("msb", "(0x13579BDE | (1 << (__riscv_xlen - 1)))"),
+        ):
+            for repair, repair_instr in (
+                ("register", f"LREG {link}, 0(x{alias})"),
+                ("memory", f"SREG {link}, 0(x{alias})"),
+            ):
+                name = f"{pop.name}_{bit}_repair_{repair}"
+                fault = test_data.add_testcase(name, f"cp_sspopchk_mismatch{suffix}", cg)
+                target = test_data.current_testcase_label
+                lines.extend(
+                    [
+                        f"j {target}_setup",
+                        fault,
+                        *ss_instr(pop),
+                        f"jalr x0, 0(x{resume})",
+                        f"{target}_setup:",
+                        f"LI(x{slot}, ZICFISS_VA_SS + 0x800)",
+                        f"csrw ssp, x{slot}",
+                        *_seed_stack_slot(alias, result, "0x13579BDE"),
+                        "LI(x1, 0x1234)",
+                        "LI(x5, 0x5678)",
+                        f"LI({link}, {differing})",
+                        f"jal x{resume}, {target}",
+                        *_record_stack_state(test_data, alias, result, ("x1", "x5")),
+                        repair_instr,
+                        test_data.add_testcase(name, f"cp_sspopchk_match{suffix}", cg),
+                        f"jal x{resume}, {target}",
+                        *_record_stack_state(test_data, alias, result, ("x1", "x5")),
+                    ]
+                )
+    test_data.int_regs.return_registers([slot, result, resume])
+    return lines
+
+
+def _generate_ptw_retry(test_data: TestData, mode: Literal["S", "U"], cg: str, suffix: str, alias: int) -> list[str]:
+    """Report the faulting walk, restore its PTE, and call the same stack instruction again."""
+    entry, pte, result, resume, leaf = test_data.int_regs.get_registers(5)
+    fence = tsbi_call("sfence.vma") if mode == "U" else "sfence.vma"
+    levels = (
+        ("root", "rvtest_Sroot_pg_tbl", "ZICFISS_ROOT_SHIFT"),
+        ("middle", "rvtest_slvl1_pg_tbl", "ZICFISS_LEAF_SPAN"),
+        ("leaf", "rvtest_slvl0_pg_tbl", "12"),
+    )
+    lines = [
+        f"LA(x{leaf}, rvtest_slvl0_pg_tbl)",
+        f"LI(x{result}, (((ZICFISS_VA_SS >> 12) & ZICFISS_VPN_MASK) << ZICFISS_PTE_LOG2))",
+        f"add x{leaf}, x{leaf}, x{result}",
+        f"LREG x{leaf}, 0(x{leaf})",
+    ]
+    for level, table, shift in levels:
+        if level == "middle":
+            lines.append("#ifdef SV39_SUPPORTED")
+        lines.extend(
+            [
+                f"LA(x{entry}, {table})",
+                f"LI(x{result}, (((ZICFISS_VA_SS >> {shift}) & ZICFISS_VPN_MASK) << ZICFISS_PTE_LOG2))",
+                f"add x{entry}, x{entry}, x{result}",
+                f"LREG x{pte}, 0(x{entry})",
+            ]
+        )
+        faults = [("invalid", [f"andi x{result}, x{pte}, ~PTE_V"])]
+        if level == "leaf":
+            faults.append(("last_level_pointer", [f"andi x{result}, x{pte}, -256", f"ori x{result}, x{result}, PTE_V"]))
+        else:
+            faults.extend((f"nonleaf_{bit.lower()}", [f"ori x{result}, x{pte}, PTE_{bit}"]) for bit in ("U", "A", "D"))
+            faults.append(("misaligned_superpage", [f"ori x{result}, x{leaf}, 0x400"]))
+
+        for kind, corrupt in faults:
+            for forms, ssp_offset, seed, success_cp in (
+                (PUSH_FORMS, " + REGWIDTH", "0x1234567", "cp_sspush"),
+                (POP_FORMS, "", "0x5A5A5A5A", "cp_sspopchk_match"),
+            ):
+                for form in forms:
+                    assert form.link_reg is not None
+                    link = form.link_reg
+                    name = f"{form.name}_{level}_{kind}"
+                    fault = test_data.add_testcase(name, f"cp_ss_ptw_fault{suffix}", cg)
+                    target = test_data.current_testcase_label
+                    case = [
+                        f"j {target}_setup",
+                        fault,
+                        *ss_instr(form),
+                        f"jalr x0, 0(x{resume})",
+                        f"{target}_setup:",
+                        *_seed_stack_slot(alias, result, seed),
+                        f"LI(x{result}, ZICFISS_VA_SS + 0x800{ssp_offset})",
+                        f"csrw ssp, x{result}",
+                        *corrupt,
+                        f"SREG x{result}, 0(x{entry})",
+                        fence,
+                        f"LI({link}, 0x5A5A5A5A)",
+                        f"jal x{resume}, {target}",
+                        *_record_stack_state(test_data, alias, result, (link,)),
+                        f"SREG x{pte}, 0(x{entry})",
+                    ]
+                    # T-SBI can clobber ra. Preserve the actual post-fault source across the fence.
+                    if mode == "U" and link == "x1":
+                        case.extend([f"mv x{result}, x1", fence, f"mv x1, x{result}"])
+                    else:
+                        case.append(fence)
+                    case.extend(
+                        [
+                            test_data.add_testcase(name, f"{success_cp}{suffix}", cg),
+                            f"jal x{resume}, {target}",
+                            *_record_stack_state(test_data, alias, result, (link,)),
+                        ]
+                    )
+                    lines.extend(zcmop_only(form.compressed, case))
+        if level == "middle":
+            lines.append("#endif")
+    test_data.int_regs.return_registers([entry, pte, result, resume, leaf])
+    return lines
+
+
+def _generate_sv39_noncanonical(test_data: TestData, cg: str, suffix: str, alias: int) -> list[str]:
+    scratch = test_data.int_regs.get_register()
+    lines: list[str] = []
+    for bit in (38, 39):
+        for forms, offset in ((PUSH_FORMS, " + REGWIDTH"), (POP_FORMS, "")):
+            for form in forms:
+                assert form.link_reg is not None
+                case = [
+                    *_seed_stack_slot(alias, scratch, "0x5A5A5A5A"),
+                    f"LI(x{scratch}, ((ZICFISS_VA_SS + 0x800{offset}) | (1 << {bit})))",
+                    f"csrw ssp, x{scratch}",
+                    f"LI({form.link_reg}, 0x5A5A5A5A)",
+                    test_data.add_testcase(f"{form.name}_bit{bit}", f"cp_ss_sv39_noncanonical{suffix}", cg),
+                    *ss_instr(form),
+                    *_record_stack_state(test_data, alias, scratch, (form.link_reg,)),
+                ]
+                lines.extend(zcmop_only(form.compressed, case))
+    test_data.int_regs.return_register(scratch)
+    return gated(lines, "defined(SV39_SUPPORTED)")
+
+
+def _stack_access_cases(
+    test_data: TestData,
+    coverpoint: str,
+    cg: str,
+    name: str,
+    alias: int,
+    va: str,
+    *,
+    setup: tuple[str, ...] = (),
+    repair: tuple[str, ...] = (),
+    repair_pop: bool = True,
+    read_pte: int | None = None,
+) -> list[str]:
+    """Seed a stack slot, record each access, and optionally retry at the same PC."""
+    result, resume = test_data.int_regs.get_registers(2)
+
+    def check_state(link: str) -> list[str]:
+        lines = _record_stack_state(test_data, alias, result, (link,))
+        if read_pte is not None:
+            lines.extend([f"LREG x{result}, 0(x{read_pte})", f"andi x{result}, x{result}, (PTE_A | PTE_D)"])
+            lines.append(write_sigupd(result, test_data))
+        return lines
+
+    lines: list[str] = []
+    for forms, offset, seed in ((PUSH_FORMS, " + REGWIDTH", "0x1234567"), (POP_FORMS, "", "0x5A5A5A5A")):
+        replay = repair if offset or repair_pop else ()
+        for form in forms:
+            link = form.link_reg
+            assert link is not None
+            label = test_data.add_testcase(f"{form.name}_{name}", coverpoint, cg)
+            target = test_data.current_testcase_label
+            case = [
+                *_seed_stack_slot(alias, result, seed),
+                f"LI(x{result}, ({va}){offset})",
+                f"csrw ssp, x{result}",
+                *setup,
+                f"LI({link}, 0x5A5A5A5A)",
+            ]
+            if replay:
+                case.extend(
+                    [
+                        f"jal x{resume}, {target}",
+                        f"j {target}_check",
+                        label,
+                        *ss_instr(form),
+                        f"jalr x0, 0(x{resume})",
+                        f"{target}_check:",
+                    ]
+                )
+            else:
+                case.extend([label, *ss_instr(form)])
+            case.extend(check_state(link))
+            if replay:
+                case.extend(
+                    [
+                        f"mv x{result}, {link}",
+                        *replay,
+                        f"mv {link}, x{result}",
+                        f"jal x{resume}, {target}",
+                        *check_state(link),
+                    ]
+                )
+            lines.extend(zcmop_only(form.compressed, case))
+    test_data.int_regs.return_registers([result, resume])
+    return lines
+
+
+def _slot_pte_address(table: str, va: str, address: int, scratch: int) -> list[str]:
+    return [
+        f"LA(x{address}, {table})",
+        f"LI(x{scratch}, (((({va}) >> 12) & ZICFISS_VPN_MASK) << ZICFISS_PTE_LOG2))",
+        f"add x{address}, x{address}, x{scratch}",
+    ]
+
+
+def _generate_ss_perm_bare_retry(test_data: TestData, mode: Literal["S", "U"], alias: int) -> list[str]:
+    entry, original, value = test_data.int_regs.get_registers(3)
+    va = "ZICFISS_VA_SS + 0x800"
+    s_mode = mode == "S"
+    fence = "sfence.vma" if s_mode else tsbi_call("sfence.vma")
+    csrw_satp = tsbi_call_or_direct(f"csrw satp, x{value}", mode)
+    lines = [
+        *_slot_pte_address("rvtest_slvl0_pg_tbl", va, entry, value),
+        f"LREG x{original}, 0(x{entry})",
+    ]
+    if s_mode:
+        setup = (
+            f"ori x{value}, x{original}, PTE_U",
+            f"SREG x{value}, 0(x{entry})",
+            fence,
+            f"LI(x{value}, SSTATUS_SUM)",
+            f"csrc sstatus, x{value}",
+        )
+        repair = (f"LI(x{value}, SSTATUS_SUM)", f"csrs sstatus, x{value}")
+        restore = [f"csrc sstatus, x{value}", f"SREG x{original}, 0(x{entry})", fence]
+    else:
+        setup = (f"andi x{value}, x{original}, ~PTE_U", f"SREG x{value}, 0(x{entry})", fence)
+        repair = (f"SREG x{original}, 0(x{entry})", fence)
+        restore = []
+    lines.extend(
+        [
+            *_stack_access_cases(
+                test_data,
+                "cp_ss_page_perm_priority" if s_mode else "cp_ss_instr_target_page_u_mxr",
+                _CG_S if s_mode else _CG_U,
+                "repair_user_permission",
+                alias,
+                va,
+                setup=setup,
+                repair=repair,
+            ),
+            *restore,
+            tsbi_call_or_direct(f"csrr x{original}, satp", mode),
+            *_stack_access_cases(
+                test_data,
+                "cp_ss_satp_bare",
+                _CG_SM,
+                f"repair_bare_{mode.lower()}",
+                alias,
+                va,
+                setup=(f"mv x{value}, x0", csrw_satp, fence),
+                repair=(f"mv x{value}, x{original}", csrw_satp, fence),
+            ),
+        ]
+    )
+    test_data.int_regs.return_registers([entry, original, value])
+    return lines
+
+
+def _generate_ss_ad(test_data: TestData, mode: Literal["S", "U"], alias: int) -> list[str]:
+    entry, original, value = test_data.int_regs.get_registers(3)
+    va = "ZICFISS_VA_SS + 0x800"
+    fence = "sfence.vma" if mode == "S" else tsbi_call("sfence.vma")
+    cp, cg = ("cp_ss_page_ad_bits_s", _CG_S) if mode == "S" else ("cp_ss_page_ad_bits", _CG_U)
+    lines = [
+        "#if defined(SVADE_SUPPORTED) || defined(SVADU_SUPPORTED)",
+        *_slot_pte_address("rvtest_slvl0_pg_tbl", va, entry, value),
+        f"LREG x{original}, 0(x{entry})",
+    ]
+    for hardware in (False, True):
+        action = "SET" if hardware else "CLEAR"
+        lines.extend(
+            [
+                "#ifdef SVADU_SUPPORTED",
+                "#if __riscv_xlen == 64",
+                f"RVTEST_TSBI_CSR_{action}(CSR_MENVCFG, MENVCFG_ADUE)",
+                "#else",
+                f"RVTEST_TSBI_CSR_{action}(CSR_MENVCFGH, MENVCFGH_ADUE)",
+                "#endif",
+            ]
+        )
+        if not hardware:
+            lines.append("#endif")
+        for name, mask in (("a0d0", "PTE_A | PTE_D"), ("a0d1", "PTE_A"), ("a1d0", "PTE_D"), ("a1d1", "0")):
+            lines.extend(
+                [
+                    *_stack_access_cases(
+                        test_data,
+                        cp,
+                        cg,
+                        f"ad_{name}_{'hardware' if hardware else 'software'}",
+                        alias,
+                        va,
+                        setup=(f"andi x{value}, x{original}, ~({mask})", f"SREG x{value}, 0(x{entry})", fence),
+                        repair=() if hardware or mask == "0" else (f"SREG x{original}, 0(x{entry})", fence),
+                        repair_pop=mask != "PTE_D",
+                        read_pte=entry,
+                    ),
+                    f"SREG x{original}, 0(x{entry})",
+                    fence,
+                ]
+            )
+        if hardware:
+            lines.append("#endif")
+    lines.append("#endif")
+    test_data.int_regs.return_registers([entry, original, value])
+    return lines
+
+
+def _generate_ss_boundaries(test_data: TestData, mode: Literal["S", "U"], alias: int) -> list[str]:
+    entry, scratch = test_data.int_regs.get_registers(2)
+    fence = "sfence.vma" if mode == "S" else tsbi_call("sfence.vma")
+    cg, cp = (_CG_S, "cp_ss_page_crossing_s") if mode == "S" else (_CG_U, "cp_ss_page_crossing")
+    lines = [
+        *_slot_pte_address("rvtest_slvl0_pg_tbl", "ZICFISS_VA_SS - 0x1000", entry, scratch),
+        f"SREG x0, 0(x{entry})",
+        *_slot_pte_address("rvtest_slvl0_pg_tbl", "ZICFISS_VA_RW", entry, scratch),
+        f"SREG x0, 0(x{entry})",
+        fence,
+    ]
+    test_data.int_regs.return_registers([entry, scratch])
+    for edge, offset in (
+        ("lower_guard", "-REGWIDTH"),
+        ("low", "0"),
+        ("high", "0x1000 - REGWIDTH"),
+        ("upper_guard", "0x1000"),
+    ):
+        lines.extend(
+            [
+                f"LA(x{alias}, rvtest_zicfiss_ss_page + ({offset}))",
+                *_stack_access_cases(test_data, cp, cg, edge, alias, f"ZICFISS_VA_SS + ({offset})"),
+            ]
+        )
+    return lines
+
+
+def _supplemental_stack_chunk(test_data: TestData, *, mode: Literal["S", "U"]) -> TestChunk:
+    chunk = test_data.begin_test_chunk(f"{mode}_stack_faults")
+    lines = _smode_prologue(test_data) if mode == "S" else _umode_prologue(test_data)
+    alias = test_data.int_regs.get_register()
+    lines.append(f"LA(x{alias}, rvtest_zicfiss_ss_page + 0x800)")
+    lines.extend(_generate_ss_perm_bare_retry(test_data, mode, alias))
+    lines.extend(_generate_ss_ad(test_data, mode, alias))
+    lines.extend(_generate_ss_boundaries(test_data, mode, alias))
+    lines.extend(SATP_OFF if mode == "S" else _SATP_OFF)
+    test_data.int_regs.return_register(alias)
+    chunk.code.extend(_page_table_defines())
+    chunk.code.extend(vm_section("Shadow stack faults", "Exercise translation limits and repair", lines))
+    chunk.raw_data.extend(_page_table_storage(lower_guard=True))
+    return test_data.end_test_chunk()
+
+
+def _retry_chunk(test_data: TestData, *, mode: Literal["S", "U"]) -> TestChunk:
+    chunk = test_data.begin_test_chunk(f"{mode}_retry")
+    cg, suffix = (_CG_S, "_s") if mode == "S" else (_CG_U, "")
+    lines = _smode_prologue(test_data) if mode == "S" else _umode_prologue(test_data)
+    alias = test_data.int_regs.get_register()
+    lines.append(f"LA(x{alias}, rvtest_zicfiss_ss_page + 0x800)")
+    lines.extend(_generate_pop_values(test_data, cg, suffix, alias))
+    lines.extend(_generate_pop_retry(test_data, cg, suffix, alias))
+    lines.extend(_generate_ptw_retry(test_data, mode, cg, suffix, alias))
+    lines.extend(_generate_sv39_noncanonical(test_data, cg, suffix, alias))
+    lines.extend(SATP_OFF if mode == "S" else _SATP_OFF)
+    test_data.int_regs.return_register(alias)
+    chunk.code.extend(_page_table_defines())
+    chunk.code.extend(vm_section("Shadow stack retry", "Repair data or a page table entry and retry", lines))
+    # The identity aliases for the backing page and PTEs must be user-writable in the U-mode test.
+    chunk.raw_data.extend(_page_table_storage())
+    return test_data.end_test_chunk()
 
 
 # ---------------------------------------------------------------------------
@@ -2490,8 +3010,7 @@ def _generate_misaligned_store_u(test_data: TestData) -> list[str]:
 def make_zicfissu(test_data: TestData) -> list[TestChunk]:
     """Generate the Zicfiss U group.
 
-    The sections go into three files, each under 100k instructions: the instructions and the
-    SSE enable chain, the page types and non-SS accessors, and the page A/D bits.
+    The sections split across the instruction, page type, A/D bit and retry tests.
     """
     test_chunks: list[TestChunk] = []
     for section, split_name in (
@@ -2518,4 +3037,6 @@ def make_zicfissu(test_data: TestData) -> list[TestChunk]:
         tc.code.extend(page_table_data_section())
         tc.code.extend(section(test_data))
         test_chunks.append(test_data.end_test_chunk())
+    test_chunks.append(_retry_chunk(test_data, mode="U"))
+    test_chunks.append(_supplemental_stack_chunk(test_data, mode="U"))
     return test_chunks

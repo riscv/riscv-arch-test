@@ -110,7 +110,10 @@ FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5
 ARG DEBIAN_FRONTEND=noninteractive
 
 # mise needs curl + ca-certificates to download tools.
+# build-essential provides the C++ compiler for Python packages without
+# prebuilt wheels, such as pyjson5 on Python 3.15.
 RUN apt-get update && apt-get install -y --no-install-recommends \
+  build-essential \
   ca-certificates \
   curl \
   && rm -rf /var/lib/apt/lists/*

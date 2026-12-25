@@ -5,11 +5,30 @@ This section describes AIA extension test plans.
 
 ==== ext:smaia[] Machine-Level Advanced Interrupt Architecture
 
-Not tested yet.
+Smaia encompasses the AIA changes at all privilege levels implemented by the hart.
+The Smaia plan covers machine-level CSRs, interrupt handling, and machine control of lower privilege levels.
+Supervisor and virtual-supervisor behavior is covered by the Ssaia plan.
+Planned scope varies with XLEN, supported privilege modes, and implemented extensions.
+The Smaia plan assumes an IMSIC-less and APLIC-less hart and uses platform-provided direct external interrupt hooks; IMSIC message delivery, interrupt-file claims, guest interrupt files, and APLIC-specific control are outside this plan.
+
+* *CSR access.* Direct and indirect access to AIA state on RV32 and RV64, including access control and exceptions with Smcsrind, Smstateen, and H.
+* *Interrupt selection and delivery.* Local and external interrupt pending and enable state, default and programmable priorities, top interrupt reporting, trap delivery, and WFI wakeup.
+* *External interrupts.* Hart interaction with platform-provided direct external interrupt inputs in an IMSIC-less, APLIC-less hart.
+* *Supervisor interrupt control.* Delegation, filtering, and virtual interrupt injection, including interactions with H, Sstc, Smcdeleg, and Sscofpmf.
+
+include::{testplansdir}/priv/Smaia.adoc[]
 
 ==== ext:ssaia[] Supervisor-Level Advanced Interrupt Architecture
 
-Not tested yet.
+The Ssaia plan assumes an IMSIC-less and APLIC-less hart and covers supervisor and virtual-supervisor behavior visible to supervisor software, using platform-provided direct external interrupt hooks.
+Measured accesses execute in S-mode (HS-mode with H); M-mode or T-SBI/environment setup establishes fixtures only.
+IMSIC message delivery, interrupt-file claims, guest interrupt files, and APLIC control are outside this plan, apart from missing-window checks.
+
+* *CSR and state-enable access.* Supervisor and hypervisor AIA CSR access, widths, indirect windows, and state-enable gating.
+* *Supervisor interrupt handling.* Pending/enable state, priorities, stopi/vstopi reporting, delivery, and WFI.
+* *Delegation and virtualization.* Routing, filtering, virtual interrupt injection, hideleg constraints, and LCOFI routing.
+
+include::{testplansdir}/priv/Ssaia.adoc[]
 
 ==== IMSIC Incoming MSI Controller
 

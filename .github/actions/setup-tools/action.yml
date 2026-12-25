@@ -21,7 +21,7 @@ inputs:
   riscv-toolchain-version:
     description: RISC-V GCC toolchain version
     required: false
-    default: "2026.12.08"
+    default: "2026.12.18"
   llvm-version:
     description: LLVM version
     required: false

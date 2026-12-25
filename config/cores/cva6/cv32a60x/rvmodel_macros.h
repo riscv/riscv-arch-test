@@ -1,5 +1,5 @@
 # rvmodel_macros.h
-# RVMODEL macro definitions for the OpenHW CVA6 cv32a65x, cv32a60x, fpga_linux_cv32a6, and fpga_linux_cv64a6 cores
+# RVMODEL macro definitions for the OpenHW CVA6 cv32a65x, cv32a60x, fpga_linux_cv32a6, fpga_linux_cv64a6, and profile_rva23s64 cores
 # SPDX-License-Identifier: Apache-2.0
 
 #ifndef _RVMODEL_MACROS_H

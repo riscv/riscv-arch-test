@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # CI configuration for the OpenHW CVA6 Verilator testharness.
-# cv32a65x, cv32a60x, fpga_linux_cv32a6 and fpga_linux_cv64a6 share this file: one ci.yaml
-# covers every run_cmd.txt in this directory.
+# cv32a65x, cv32a60x, fpga_linux_cv32a6, fpga_linux_cv64a6 and profile_rva23s64 share this file:
+# one ci.yaml covers every run_cmd.txt in this directory.
 
 ci_enabled: true
 
@@ -17,6 +17,50 @@ exclude_extensions:
   - Sv_Zicbom_sv32
   - Sv_Zicbom_sv39
   - PMP_Zicbo_cbom_wr_02
+  # The same bug with the hypervisor (profile_rva23s64): cbo.clean raises a store page fault or
+  # store guest-page fault on a VS-stage leaf (with hgatp Bare or Sv39x4) or a G-stage leaf with
+  # R=1, W=0, and a store access fault in a PMP region with R=1, W=0. The decoder sends CBOs to
+  # the store unit, so the MMU and PMP check them as stores.
+  # https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/decoder.sv#L470-L475
+  # https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/cva6_mmu/cva6_mmu.sv#L682-L684
+  # https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/pmp/src/pmp_data_if.sv#L67
+  # https://github.com/openhwfoundation/cva6/issues/3431
+  - Sv_HZicbo_sv39_zicbom
+  - Sv_HZicbo_sv39x4_zicbom
+  - PMP_HSvZicbo_sv39x4_zicbom_pmp
+  # A PMP access fault on a page-table read writes the transformed store or CBO to mtinst instead
+  # of zero. The spec allows a transformed instruction only for faults on explicit memory accesses.
+  # Seen only with H (profile_rva23s64), where mtinst exists.
+  # https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/cva6_mmu/cva6_mmu.sv#L809-L823
+  # https://github.com/openhwfoundation/cva6/issues/3962
+  - PMP_Sv_sv39_pmp_on_pte
+  - PMP_SvZicbo_sv39_pmp_on_pte
+  # A plain load or store right after an HLV/HSV is translated with the HLV's view: the MMU ORs the
+  # HLV bit of the new request with that of the request in flight, and the CSR file turns it into
+  # the virtualization, privilege and translation enables of the access. A load after hlv.b then
+  # page-faults with GVA=1, also in M-mode. profile_rva23s64.
+  # https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/cva6_mmu/cva6_mmu.sv#L615
+  # https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L2536-L2540
+  # https://github.com/openhwfoundation/cva6/issues/3427
+  - H_inst-
+  - Sm_H_inst-
+  - Sv_H_sv39x4_hlv
+  # On a guest-page fault for a guest physical address above bit 40, htval holds that address cut
+  # to 41 bits, where the spec allows only the full address or zero. The walker builds the address
+  # from the low 29 PPN bits, the range check of the VS leaf raises the fault but keeps that cut
+  # address, and htval holds only 39 bits, so zero is the legal value here. profile_rva23s64.
+  # https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/cva6_mmu/cva6_ptw.sv#L233
+  # https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/cva6_mmu/cva6_ptw.sv#L603-L609
+  # https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L2346
+  # https://github.com/openhwfoundation/cva6/pull/3919
+  - Sv_H_sv39x4_gpa_wide
+  # A VS-stage page-table read through a G-stage leaf with U=0 completes instead of raising a
+  # guest-page fault: the walker checks U on the final G-stage leaf only, and the G_INTERMED_STAGE
+  # leaf checks test R, X and A but not U. profile_rva23s64.
+  # https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/cva6_mmu/cva6_ptw.sv#L559-L560
+  # https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/cva6_mmu/cva6_ptw.sv#L575-L582
+  # https://github.com/openhwfoundation/cva6/issues/3847
+  - Sv_H_sv39x4_implicit-
 
 # device-tree-compiler and the Boost libraries are required by CVA6's Spike build
 # (verif/regress/install-spike.sh). Without them fesvr is not installed and the
@@ -27,3 +71,4 @@ setup_script: ".github/scripts/setup-cva6.sh"
 config_shards:
   fpga_linux_cv32a6: 2
   fpga_linux_cv64a6: 6
+  profile_rva23s64: 6

@@ -15,9 +15,9 @@ mkdir -p "$INSTALL_DIR/bin"
 INSTALL_DIR="$(cd "$INSTALL_DIR" && pwd)"
 CVA6_REPO="https://github.com/openhwfoundation/cva6.git"
 # main, the development branch. master is read-only.
-CVA6_COMMIT="2b5dbdfc09603647e343838f62ab70252d72af1b"
+CVA6_COMMIT="bc70d82da186048a64b95060fb22f388895a2909"
 # Only AXI targets: the Verilator testharness does not support the OBI ones (cv32a65x, cv32a60x).
-TARGETS="fpga_linux_cv32a6 fpga_linux_cv64a6"
+TARGETS="fpga_linux_cv32a6 fpga_linux_cv64a6 profile_rva23s64"
 TRACE_MODE="${CVA6_TRACE_MODE:-notrace}"
 
 CVA6_DIR="$INSTALL_DIR/cva6"
@@ -26,15 +26,15 @@ export VERILATOR_INSTALL_DIR="$INSTALL_DIR/verilator"
 # The testharness recipe links Spike from tools/spike.
 export SPIKE_INSTALL_DIR="$CVA6_DIR/tools/spike"
 
-# 1. Clone CVA6 at the pinned commit. The ISA manual and riscv-dv submodules are not
-#    needed to build the testharness.
+# 1. Clone CVA6 at the pinned commit. The ISA manual, riscv-dv, formal model (Sail) and
+#    unified-db submodules are not needed to build the testharness.
 git init "$CVA6_DIR"
 cd "$CVA6_DIR"
 git remote add origin "$CVA6_REPO"
 git fetch --depth 1 origin "$CVA6_COMMIT"
 git checkout FETCH_HEAD
 mapfile -t submodules < <(git config -f .gitmodules --get-regexp '\.path$' |
-  awk '{ print $2 }' | grep -v -e '^docs/' -e '^verif/sim/dv$')
+  awk '{ print $2 }' | grep -v -e '^docs/' -e '^verif/sim/dv$' -e '^verif/formal-model/' -e '^config/ssot/')
 git submodule update --init --recursive -- "${submodules[@]}"
 
 # 2. Python environment for cook.py, with the Python and package versions CVA6's CI uses.
@@ -43,9 +43,8 @@ uv pip install --python "$INSTALL_DIR/venv/bin/python" \
   -c .github/cook/constraints.txt -r flows/requirements.txt
 export PATH="$VERILATOR_INSTALL_DIR/bin:$INSTALL_DIR/venv/bin:$PATH"
 
-# 3. Apply the submodule patches. git-dependencies applies them whatever --repo it is given,
-#    and riscv-pk is the smallest of the repositories it clones.
-python cook.py git-dependencies --repo riscv-pk
+# 3. Apply the submodule patches, without cloning any of the other dependencies.
+python cook.py git-dependencies --submodules-only
 
 # 4. Verilator and Spike, with CVA6's scripts.
 bash verif/regress/install-verilator.sh

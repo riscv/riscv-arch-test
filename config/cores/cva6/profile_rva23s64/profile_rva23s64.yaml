@@ -1,0 +1,586 @@
+# yaml-language-server: $schema=../../../../external/riscv-unified-db/spec/schemas/config_schema.json
+# SPDX-License-Identifier: Apache-2.0
+# UDB Architecture Configuration for the CVA6 profile_rva23s64 target, run on the CVA6 Verilator
+# testharness. It is the CVA6 target closest to RVA23S64. Started from the fpga_linux_cv64a6
+# configuration.
+#
+# Links below point at openhwfoundation/cva6@bc70d82, the commit pinned in
+# .github/scripts/install-cva6.sh. Parameters of the target come from
+#   https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/config/target/profile_rva23s64/rtl_cfg_pkg.sv
+
+---
+$schema: config_schema.json#
+kind: architecture configuration
+type: fully configured
+name: profile_rva23s64
+description: OpenHW Group CVA6 profile_rva23s64 configuration (Verilator testharness)
+
+implemented_extensions:
+  # misa is read-only (MXL=2): A, B, C, D, F, H, I, M, S, U. X is 0 (no XF16, XF16ALT, XF8, XFVec).
+  #   https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L373-L386
+  #   https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1788
+  - { name: I, version: "= 2.1" }
+  - { name: M, version: "= 2.0" }
+  - { name: Zmmul, version: "= 1.0.0" }
+  # RVA = 1 (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/config/target/profile_rva23s64/rtl_cfg_pkg.sv#L40)
+  - { name: A, version: "= 2.1.0" }
+  - { name: Zaamo, version: "= 1.0.0" }
+  - { name: Zalrsc, version: "= 1.0.0" }
+  # RVF = RVD = 1, XF16 = 0 (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/config/target/profile_rva23s64/rtl_cfg_pkg.sv#L35-L37)
+  - { name: F, version: "= 2.2.0" }
+  - { name: D, version: "= 2.2.0" }
+  # RVC = 1, RVZCB = 1 (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/config/target/profile_rva23s64/rtl_cfg_pkg.sv#L44-L46)
+  - { name: C, version: "= 2.0" }
+  - { name: Zca, version: "= 1.0.0" }
+  - { name: Zcb, version: "= 1.0.0" }
+  - { name: Zcd, version: "= 1.0.0" }
+  # RVZiCond = RVZiCbom = 1 (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/config/target/profile_rva23s64/rtl_cfg_pkg.sv#L52-L53)
+  - { name: Zicbom, version: "= 1.0.0" }
+  - { name: Zicond, version: "= 1.0.0" }
+  - { name: Zicsr, version: "= 2.0" }
+  - { name: Zifencei, version: "= 2.0.0" }
+  # RVB = 1 decodes Zba, Zbb, Zbs and the clmul instructions of Zbc, which include all of Zbkc.
+  # ZKN = 0, so none of Zbkb, Zbkx or Zkn (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/config/target/profile_rva23s64/rtl_cfg_pkg.sv#L41-L42).
+  - { name: B, version: "= 1.0.0" }
+  - { name: Zba, version: "= 1.0.0" }
+  - { name: Zbb, version: "= 1.0.0" }
+  - { name: Zbs, version: "= 1.0.0" }
+  - { name: Zbc, version: "= 1.0.0" }
+  - { name: Zbkc, version: "= 1.0.0" }
+  # Instruction fetches and page-table walks both read the coherent cache hierarchy.
+  - { name: Ziccif, version: "= 1.0.0" }
+  - { name: Ssccptr, version: "= 1.0.0" }
+  # cycle and instret are implemented (RVZicntr = 1). The time CSR is not decoded and traps as an
+  # illegal instruction, see TIME_CSR_IMPLEMENTED below. Zihpm: mhpmcounter3..8.
+  - { name: Zicntr, version: "= 2.0.0" }
+  - { name: Zihpm, version: "= 2.0.0" }
+  # RVS = RVU = RVH = 1 (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/config/target/profile_rva23s64/rtl_cfg_pkg.sv#L45, https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/config/target/profile_rva23s64/rtl_cfg_pkg.sv#L62-L63)
+  - { name: U, version: "= 1.0.0" }
+  - { name: S, version: "= 1.12.0" }
+  - { name: Sm, version: "= 1.12.0" }
+  - { name: H, version: "= 1.0.0" }
+  # satp and vsatp accept only Bare and Sv39, hgatp only Bare and Sv39x4.
+  - { name: Sv39, version: "= 1.0.0" }
+  - { name: Svbare, version: "= 1.0.0" }
+  # SvnapotEn = 1 (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/config/target/profile_rva23s64/rtl_cfg_pkg.sv#L131)
+  - { name: Svnapot, version: "= 1.0.0" }
+  # Svade: the page table walker raises a page fault when A (or D on a store) is clear.
+  - { name: Svade, version: "= 1.0.0" }
+  # TvalEn = 1 (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/config/target/profile_rva23s64/rtl_cfg_pkg.sv#L89); stvec accepts direct and vectored mode.
+  - { name: Sstvala, version: "= 1.0.0" }
+  - { name: Sstvecd, version: "= 1.0.0" }
+  # scounteren is written unmasked from csr_wdata[31:0] (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1518-L1519)
+  - { name: Sscounterenw, version: "= 1.0.0" }
+  - { name: Ssu64xl, version: "= 1.0.0" }
+  # Not implemented on this target, though RVA23S64 requires them: V, Zicboz, Zfhmin, Zfa, Zawrs,
+  # Zimop, Zcmop, Svpbmt, Svinval, Sstc, Sscofpmf, Ssnpm, Supm and Zkt. Zihintpause and Zicbop are
+  # only partial (pause is a fence, prefetches are no-ops), so they are not declared.
+  #   https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/config/README.md#support-of-the-risc-v-profiles
+
+params:
+  NON_STANDARD_EXTENSION_IMPLEMENTED: false
+
+  # ---------------------------------------------------------------- A params
+  MISALIGNED_AMO: false
+  LRSC_RESERVATION_STRATEGY: "reserve exactly enough to cover the access"
+  LRSC_FAIL_ON_VA_SYNONYM: false
+  LRSC_MISALIGNED_BEHAVIOR: "always raise misaligned exception"
+  LRSC_FAIL_ON_NON_EXACT_LRSC: false
+  # misa writes are ignored (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1788)
+  MUTABLE_MISA_A: false
+  MUTABLE_MISA_B: false
+  MUTABLE_MISA_M: false
+  MUTABLE_MISA_F: false
+  MUTABLE_MISA_D: false
+  MUTABLE_MISA_C: false
+  MUTABLE_MISA_U: false
+  MUTABLE_MISA_S: false
+  MUTABLE_MISA_H: false
+
+  # ---------------------------------------------------------------- F/D params
+  HW_MSTATUS_FS_DIRTY_UPDATE: precise
+  MSTATUS_FS_LEGAL_VALUES: [0, 1, 2, 3]
+  MSTATUS_VS_LEGAL_VALUES: [0]
+  # medeleg write mask, with the H causes 10, 20, 21, 22 and 23 (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1791-L1813)
+  MEDELEG_DELEGATABLE:
+    [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]
+  # mideleg: SSIP, STIP and SEIP are writable; VSSIP, VSTIP and VSEIP read as one with H
+  #   https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1818-L1827
+  MIDELEG_DELEGATABLE:
+    [
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]
+
+  # ---------------------------------------------------------------- U params
+  U_MODE_ENDIANNESS: little
+  WFI_U_MODE: false
+  UXLEN: [64]
+  TRAP_ON_ECALL_FROM_U: true
+
+  # ---------------------------------------------------------------- S params
+  # ASID_WIDTH = 16 for XLEN = 64 (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/include/build_config_pkg.sv#L39)
+  ASID_WIDTH: 16
+  S_MODE_ENDIANNESS: little
+  SEI_INTR_IMPL: true
+  SSI_INTR_IMPL: true
+  STI_INTR_IMPL: true
+  SXLEN: [64]
+  REPORT_VA_IN_MTVAL_ON_LOAD_PAGE_FAULT: true
+  REPORT_VA_IN_MTVAL_ON_STORE_AMO_PAGE_FAULT: true
+  REPORT_VA_IN_MTVAL_ON_INSTRUCTION_PAGE_FAULT: true
+  REPORT_VA_IN_STVAL_ON_BREAKPOINT: true
+  REPORT_VA_IN_STVAL_ON_LOAD_MISALIGNED: true
+  REPORT_VA_IN_STVAL_ON_STORE_AMO_MISALIGNED: true
+  REPORT_VA_IN_STVAL_ON_INSTRUCTION_MISALIGNED: true
+  REPORT_VA_IN_STVAL_ON_LOAD_ACCESS_FAULT: true
+  REPORT_VA_IN_STVAL_ON_STORE_AMO_ACCESS_FAULT: true
+  REPORT_VA_IN_STVAL_ON_INSTRUCTION_ACCESS_FAULT: true
+  REPORT_VA_IN_STVAL_ON_LOAD_PAGE_FAULT: true
+  REPORT_VA_IN_STVAL_ON_STORE_AMO_PAGE_FAULT: true
+  REPORT_VA_IN_STVAL_ON_INSTRUCTION_PAGE_FAULT: true
+  REPORT_ENCODING_IN_STVAL_ON_ILLEGAL_INSTRUCTION: true
+  STVAL_WIDTH: 64
+  # scounteren: UDB only allows a bit to be enabled when its counter exists: CY, IR and HPM3..8.
+  SCOUNTENABLE_EN:
+    [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]
+  # stvec and vstvec clear bits 7:2 in vectored mode (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1415-L1420, https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1511-L1516)
+  STVEC_MODES: [0, 1]
+  STVEC_BASE_ALIGNMENT_VECTORED: 256
+  SATP_MODE_BARE: true
+  TRAP_ON_ECALL_FROM_S: true
+
+  # ---------------------------------------------------------------- Sm params
+  # The testharness CLINT drives ipi_i and time_irq_i; nothing drives irq_i[0], so there is no
+  # machine external interrupt source (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L2233-L2237).
+  MEI_INTR_IMPL: false
+  MSI_INTR_IMPL: true
+  MTI_INTR_IMPL: true
+  TIME_CSR_IMPLEMENTED: false
+  CACHE_BLOCK_SIZE: 16
+  FORCE_UPGRADE_CBO_INVAL_TO_FLUSH: false
+  # WFI waits until an enabled interrupt is pending, with no timeout (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L2870-L2885)
+  WFI_FINITE: false
+  MXLEN: 64
+  PRECISE_SYNCHRONOUS_EXCEPTIONS: true
+  TRAP_ON_ECALL_FROM_M: true
+  TRAP_ON_EBREAK: true
+  # mvendorid 0x602, marchid 3, mimpid 0 (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/include/ariane_pkg.sv#L50-L51)
+  MARCHID_IMPLEMENTED: true
+  ARCH_ID_VALUE: 3
+  MIMPID_IMPLEMENTED: false
+  VENDOR_ID_BANK: 0xC
+  VENDOR_ID_OFFSET: 0x2
+  CONFIG_PTR_ADDRESS: 0
+  # Misaligned scalar loads and stores trap. Declared false so the Misalign suites are not selected.
+  MISALIGNED_LDST: false
+  MISALIGNED_LDST_EXCEPTION_PRIORITY: low
+  TRAP_ON_ILLEGAL_WLRL: false
+  TRAP_ON_UNIMPLEMENTED_INSTRUCTION: true
+  TRAP_ON_RESERVED_INSTRUCTION: true
+  TRAP_ON_UNIMPLEMENTED_CSR: true
+  REPORT_VA_IN_MTVAL_ON_BREAKPOINT: true
+  REPORT_VA_IN_MTVAL_ON_LOAD_MISALIGNED: true
+  REPORT_VA_IN_MTVAL_ON_STORE_AMO_MISALIGNED: true
+  REPORT_VA_IN_MTVAL_ON_INSTRUCTION_MISALIGNED: true
+  REPORT_VA_IN_MTVAL_ON_LOAD_ACCESS_FAULT: true
+  REPORT_VA_IN_MTVAL_ON_STORE_AMO_ACCESS_FAULT: true
+  REPORT_VA_IN_MTVAL_ON_INSTRUCTION_ACCESS_FAULT: true
+  REPORT_ENCODING_IN_MTVAL_ON_ILLEGAL_INSTRUCTION: true
+  MTVAL_WIDTH: 64
+  PMA_GRANULARITY: 12
+  # PLEN = 56 for XLEN = 64 (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/include/build_config_pkg.sv#L34)
+  PHYS_ADDR_WIDTH: 56
+  M_MODE_ENDIANNESS: little
+  MISA_CSR_IMPLEMENTED: true
+  MTVEC_ACCESS: rw
+  # Vectored mode clears bits 7:1, so a 256-byte base alignment (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1868-L1874)
+  MTVEC_MODES: [0, 1]
+  MTVEC_BASE_ALIGNMENT_DIRECT: 4
+  MTVEC_BASE_ALIGNMENT_VECTORED: 256
+  MTVEC_ILLEGAL_WRITE_BEHAVIOR: custom
+  # NrPMPEntries = 8, PMPNapotEn = 1, granularity 8 bytes (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/config/target/profile_rva23s64/rtl_cfg_pkg.sv#L91-L95)
+  NUM_PMP_ENTRIES: 16
+  NUM_USABLE_PMP_ENTRIES: 8
+  PMP_GRANULARITY: 3
+  PMP_NA4_SUPPORTED: false
+  PMP_NAPOT_SUPPORTED: true
+  PMP_TOR_SUPPORTED: true
+  HPM_COUNTER_EN:
+    [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]
+  HPM_COUNTER3_WIDTH: 64
+  HPM_COUNTER4_WIDTH: 64
+  HPM_COUNTER5_WIDTH: 64
+  HPM_COUNTER6_WIDTH: 64
+  HPM_COUNTER7_WIDTH: 64
+  HPM_COUNTER8_WIDTH: 64
+  HPM_EVENTS: [0]
+  MCOUNTINHIBIT_IMPLEMENTED: true
+  # mcountinhibit: CY and HPM3..8 are writable, TM is zero (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1933-L1936)
+  COUNTINHIBIT_EN:
+    [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]
+  MCOUNTENABLE_EN:
+    [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]
+
+  # ---------------------------------------------------------------- H params
+  # hstatus.VSXL is not in HSTATUS_WRITE_MASK, so VSXLEN is fixed at 64
+  #   https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/include/ariane_pkg.sv#L133-L140
+  VSXLEN: [64]
+  VUXLEN: [64]
+  VS_MODE_ENDIANNESS: little
+  VU_MODE_ENDIANNESS: little
+  # hedeleg.IAM is in the hedeleg write mask, although C makes IALIGN 16
+  #   https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1586-L1602
+  HEDELEG_IAM_WRITABLE: true
+  # VMID_WIDTH = 14 for XLEN = 64 (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/include/build_config_pkg.sv#L40)
+  VMID_WIDTH: 14
+  # hgeip and hgeie read 0 and ignore writes (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L685-L690, https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1668-L1672)
+  NUM_EXTERNAL_GUEST_INTERRUPTS: 0
+  # hgatp.MODE accepts Bare and Sv39x4; any other value keeps the current mode
+  #   https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1673-L1697
+  GSTAGE_MODE_BARE: true
+  SV39X4_TRANSLATION: true
+  SV48X4_TRANSLATION: false
+  SV57X4_TRANSLATION: false
+  # vsatp is written only when MODE is Bare or Sv39, whatever V (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1440-L1459)
+  VSSTAGE_MODE_BARE: true
+  SV39_VSMODE_TRANSLATION: true
+  SV48_VSMODE_TRANSLATION: false
+  SV57_VSMODE_TRANSLATION: false
+  IGNORE_INVALID_VSATP_MODE_WRITES_WHEN_V_EQ_ZERO: true
+  VSTVEC_MODES: [0, 1]
+  TRAP_ON_ECALL_FROM_VS: true
+  REPORT_VA_IN_VSTVAL_ON_BREAKPOINT: true
+  REPORT_VA_IN_VSTVAL_ON_LOAD_MISALIGNED: true
+  REPORT_VA_IN_VSTVAL_ON_STORE_AMO_MISALIGNED: true
+  REPORT_VA_IN_VSTVAL_ON_INSTRUCTION_MISALIGNED: true
+  REPORT_VA_IN_VSTVAL_ON_LOAD_ACCESS_FAULT: true
+  REPORT_VA_IN_VSTVAL_ON_STORE_AMO_ACCESS_FAULT: true
+  REPORT_VA_IN_VSTVAL_ON_INSTRUCTION_ACCESS_FAULT: true
+  REPORT_VA_IN_VSTVAL_ON_LOAD_PAGE_FAULT: true
+  REPORT_VA_IN_VSTVAL_ON_STORE_AMO_PAGE_FAULT: true
+  REPORT_VA_IN_VSTVAL_ON_INSTRUCTION_PAGE_FAULT: true
+  REPORT_ENCODING_IN_VSTVAL_ON_ILLEGAL_INSTRUCTION: true
+  REPORT_ENCODING_IN_VSTVAL_ON_VIRTUAL_INSTRUCTION: true
+  # htval and mtval2 take tval2, the guest physical address shifted right by 2
+  #   https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L2346, https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L2395
+  REPORT_GPA_IN_HTVAL_ON_GUEST_PAGE_FAULT: true
+  REPORT_GPA_IN_TVAL_ON_LOAD_GUEST_PAGE_FAULT: true
+  REPORT_GPA_IN_TVAL_ON_STORE_AMO_GUEST_PAGE_FAULT: true
+  REPORT_GPA_IN_TVAL_ON_INSTRUCTION_GUEST_PAGE_FAULT: true
+  REPORT_GPA_IN_TVAL_ON_INTERMEDIATE_GUEST_PAGE_FAULT: true
+  # mtinst and htinst take the transformed instruction from the decoder for loads, stores and
+  # AMOs, and zero for the fetch, illegal-instruction, breakpoint, ecall and virtual-instruction
+  # causes (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L2334-L2344, https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L2384-L2394)
+  TINST_VALUE_ON_BREAKPOINT: "always zero"
+  TINST_VALUE_ON_FINAL_INSTRUCTION_GUEST_PAGE_FAULT: "always zero"
+  TINST_VALUE_ON_FINAL_LOAD_GUEST_PAGE_FAULT: always transformed standard instruction
+  TINST_VALUE_ON_FINAL_STORE_AMO_GUEST_PAGE_FAULT: always transformed standard instruction
+  TINST_VALUE_ON_INSTRUCTION_ADDRESS_MISALIGNED: "always zero"
+  TINST_VALUE_ON_LOAD_ACCESS_FAULT: always transformed standard instruction
+  TINST_VALUE_ON_LOAD_ADDRESS_MISALIGNED: always transformed standard instruction
+  TINST_VALUE_ON_LOAD_PAGE_FAULT: always transformed standard instruction
+  TINST_VALUE_ON_MCALL: "always zero"
+  TINST_VALUE_ON_SCALL: "always zero"
+  TINST_VALUE_ON_STORE_AMO_ACCESS_FAULT: always transformed standard instruction
+  TINST_VALUE_ON_STORE_AMO_ADDRESS_MISALIGNED: always transformed standard instruction
+  TINST_VALUE_ON_STORE_AMO_PAGE_FAULT: always transformed standard instruction
+  TINST_VALUE_ON_UCALL: "always zero"
+  TINST_VALUE_ON_VIRTUAL_INSTRUCTION: "always zero"
+  TINST_VALUE_ON_VSCALL: "always zero"
+  # hcounteren is written unmasked (https://github.com/openhwfoundation/cva6/blob/bc70d82da186048a64b95060fb22f388895a2909/core/csr_regfile.sv#L1646-L1651); as for scounteren, only the counters
+  # that exist are declared.
+  HCOUNTENABLE_EN:
+    [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]

@@ -129,6 +129,7 @@ The following top-level keys are recognized. No other keys are permitted
 | `REQUIRED_EXTENSIONS`  | list of strings or lists of strings | **Yes**  | Extensions required by this test. A nested list indicates at least one of the extensions in the sublist must be present. |
 | `FORBIDDEN_EXTENSIONS` | list of strings                     | No       | Extensions that the DUT must NOT implement for the test to be selected.                                                  |
 | `MARCH`                | string                              | **Yes**  | The `-march` string passed to the compiler, such as `rv32i_zba` or `rv64ifd_zfh`.                                        |
+| `NEEDS_SIGNATURE`      | boolean                             | No       | Whether expected results are generated with the Sail model. Defaults to `true`.                                          |
 | `MIN_HARTS`            | positive integer                    | No       | Minimum number of harts required by the test. Defaults to `1`.                                                           |
 | `params`               | mapping                             | No       | Parameter constraints that must match the DUT's UDB configuration for the test to be selected.                           |
 
@@ -187,6 +188,20 @@ MARCH: rv${XLEN}i_zicsr
 
 The framework substitutes the actual XLEN value (32 or 64) at compile time
 based on the DUT configuration.
+
+#### `NEEDS_SIGNATURE`
+
+An optional boolean that controls whether the Sail reference model generates
+expected results for the test. Defaults to `true` when omitted.
+
+```yaml
+NEEDS_SIGNATURE: false
+```
+
+When set to `false`, the framework skips generating `.sig` and `.results`
+files with Sail and compiles the test directly to the final `.elf` with
+`RVTEST_NOSIG`. Use this for self-checking tests that do not compare a
+memory signature against the reference model.
 
 #### `MIN_HARTS`
 

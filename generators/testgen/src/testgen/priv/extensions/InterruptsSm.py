@@ -264,7 +264,8 @@ def _generate_cp_mip_seip(test_data: TestData, test_chunks: list[TestChunk], sui
     """mip.SEIP reads the OR of the software SEIP bit and the platform's SEI, and csrrs and csrrc write back only the
     software bit.
 
-    Needs a platform interrupt controller (RVMODEL_SET/CLR_SEXT_INT) that can drop SEI without touching mip.SEIP.
+    Needs a platform interrupt controller (SEXT_INT_EXTERNAL in the config's dut_environment block: the driver has
+    RVMODEL_SET/CLR_SEXT_INT) that can drop SEI without touching mip.SEIP.
     With SEI asserted and software SEIP = 0, csrrs and csrrc of mip with rs1 = 0 or SSIP return SEIP = 1.  Once the
     platform drops SEI, mip.SEIP reads 0: none of the writes set the software bit.
     """
@@ -279,7 +280,7 @@ def _generate_cp_mip_seip(test_data: TestData, test_chunks: list[TestChunk], sui
     tmp_reg, check_reg = test_data.int_regs.get_registers(2)
 
     tc.code += [
-        "#if defined(UDB_SEI_INTR_IMPL) && defined(RVMODEL_SET_SEXT_INT_M)",
+        "#if defined(UDB_SEI_INTR_IMPL) && defined(RVTEST_DUT_SEXT_INT_EXTERNAL)",
         "csrw mideleg, zero # mideleg = zeros",
         "csrw mie, zero # mie = 0 so SEI and SSI are not taken",
         f"LI(x{tmp_reg}, MIP_SEIP)",
@@ -299,7 +300,7 @@ def _generate_cp_mip_seip(test_data: TestData, test_chunks: list[TestChunk], sui
                 "csrci mip, MIP_SSIP",
             ]
     tc.code += [
-        "RVMODEL_CLR_SEXT_INT_M(a0, a1) # the platform drops SEI; software SEIP is untouched",
+        "RVTEST_CLR_SEXT_INT_PLATFORM_M # the platform drops SEI; software SEIP is untouched",
         f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg})",
         f"csrr x{check_reg}, mip",
         f"LI(x{tmp_reg}, MIP_SEIP)",

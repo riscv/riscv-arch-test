@@ -258,6 +258,10 @@ exclude_extensions:
   - ExceptionsZve64d_rv64-vfmv.s.f
   - ExceptionsZvfh_rv32-vfmv.s.f
   - ExceptionsZvfh_rv64-vfmv.s.f
+  # The configs list Q, but misa.Q reads 0 on -cpu max: QEMU does not implement Q. ConfigCheck's
+  # DUT-only probes report it. Removing Q from the configs changes the Q_SUPPORTED test code of
+  # every suite, so it is a change of its own. Drop this exclusion with it.
+  - ConfigCheck_extensions_dut
 # qemu-rv32-mu, qemu-rv64-mu: U-mode cbo.zero/clean/flush/inval raise illegal-instruction without S-mode
 #   because check_zicbo_envcfg() also requires senvcfg, which does not exist
 #   (https://gitlab.com/qemu-project/qemu/-/work_items/4596)

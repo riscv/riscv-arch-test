@@ -1,5 +1,0 @@
-# yaml-language-server: $schema=testplan.schema.json
-suite: SmnpmH
-notes: |
-  Develop this after baseline pointer masking tests
-coverpoints: []

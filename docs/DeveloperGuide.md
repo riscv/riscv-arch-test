@@ -1,4 +1,4 @@
-# RISC-V Architectural Certification Test Developer's Guide: Developing Certification Test Plan, Coverpoints, and Tests
+# RISC-V Architecture Test Developer's Guide: Developing Certification Test Plan, Coverpoints, and Tests
 
 All extensions require a Certification Test Plan (CTP), coverpoints, and tests.
 The process of developing the CTP, coverpoints, and tests for a new suite differs
@@ -67,7 +67,7 @@ The CTP uses the `norm-rules.json` of one ISA manual release, set by
 Every rule name must be in `norm-rules.json`, or the CTP build fails. A suite
 whose rules are not yet tagged in the ISA manual says where the tags are
 pending with a top-level key, such as
-`untagged_upstream: riscv/riscv-isa-manual#3416`. Its unknown names are then
+`untagged_upstream: riscv/riscv-isa-manual#3279`. Its unknown names are then
 warnings instead of errors. The build fails when all of the suite's rules are
 in `norm-rules.json` and the key is still there, so remove the key then.
 
@@ -766,7 +766,7 @@ A suite can also hold tests that need an extension beyond the suite's own, such 
 
 ## Debugging Coverage
 
-After writing initial drafts of coverpoints and tests, run them with `make coverage EXTENSIONS=Exceptions`. Set `JOBS=1` so they run in order and it is easier to localize which one failed. By giving the name of the test suite (e.g. Exceptions), you only run the new suite of interest, saving runtime.
+After writing initial drafts of coverpoints and tests, run them with `make coverage EXTENSIONS=Exceptions`. Set `JOBS=1` so they run in order and it is easier to localize which one failed. By giving the name of the test suite (e.g. Exceptions), you only run the new suite of interest, saving runtime. `EXTENSIONS` also takes a test group, such as `Sm_mcsr_walk`, to run only that group. Test groups use the same format as `exclude_extensions` entries (see [Adding CI Support for a Simulator](#adding-ci-support-for-a-simulator)).
 
 Set `COVERAGE_SIMULATOR` to `questa` (the default), `vcs`, or `verilator` to choose the coverage simulator, for example `COVERAGE_SIMULATOR=verilator make coverage EXTENSIONS=Exceptions`.
 

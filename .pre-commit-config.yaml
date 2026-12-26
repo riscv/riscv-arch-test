@@ -31,7 +31,7 @@ repos:
 
   # Format pyproject.toml files
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: 02ef6d1c28994054a843e58604e1a343faa42987 # frozen: v2.31.2
+    rev: 57a6a0179af6096bc1f791cf92d4b0c3aaa84c41 # frozen: v2.31.3
     hooks:
       - id: pyproject-fmt
         # pyproject-fmt requires Python 3.11+. The CI job for the oldest supported Python pins 3.10.
@@ -40,7 +40,7 @@ repos:
   # Ruff Python linter
   - repo: https://github.com/astral-sh/ruff-pre-commit
     # Ruff version.
-    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10 # frozen: v0.17.6
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339 # frozen: v0.17.8
     hooks:
       # Run the linter.
       - id: ruff-check
@@ -65,7 +65,7 @@ repos:
 
   # Ensure uv lock file is up to date
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 81f5f4cd875cc74ecfdfae601ae47d3fd200ad8d # frozen: 0.13.10
+    rev: 9c045ec19dc98040ec6b39dc18b1939e9640187a # frozen: 0.14.0
     hooks:
       - id: uv-lock
 
@@ -101,6 +101,15 @@ repos:
     hooks:
       - id: prettier
 
+  # Validate the privileged test plans against their schema
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 5cd68003238a7d47422b94d96a5fa492667cc92c # frozen: 0.40.0
+    hooks:
+      - id: check-jsonschema
+        name: check test plans against testplan.schema.json
+        files: ^testplans/priv/.*\.yaml$
+        args: [--schemafile, testplans/priv/testplan.schema.json]
+
   # Avoid common misspellings
   - repo: https://github.com/codespell-project/codespell
     rev: 57b21406f092110c18776e39b0bda50d37c945c8 # frozen: v2.4.3
@@ -121,7 +130,7 @@ repos:
 
   # Validate Renovate configuration
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 3dcc01282f02204ea9423b668e0c3ec439e846b3 # frozen: 44.258.1
+    rev: bc82da43af5a4bdb81e92d717339ea3c34658e30 # frozen: 45.5.1
     hooks:
       - id: renovate-config-validator
 

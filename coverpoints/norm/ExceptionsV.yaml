@@ -7,7 +7,7 @@ normative_rule_definitions:
   - name: vstart_unmodified
     coverpoint:
       [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
+        "Needs test: no coverpoint checks that vstart is unmodified after an illegal-instruction exception; cp_vstart only checks that the exception is raised.",
       ]
 
   # The use of vstart values greater than the largest element index for the current vtype

@@ -394,7 +394,7 @@ normative_rule_definitions:
   - name: vstart_update
     coverpoint:
       [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
+        "Needs test: check that vstart is zero after vector instructions that start with a nonzero vstart.",
       ]
 
   # vstart is not modified by vector instructions that raise illegal-instruction
@@ -402,7 +402,7 @@ normative_rule_definitions:
   - name: vstart_unmodified
     coverpoint:
       [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
+        "Needs test: no coverpoint checks that vstart is unmodified after an illegal-instruction exception; cp_vstart only checks that the exception is raised.",
       ]
 
   # The vstart CSR is defined to have only enough writable bits to hold the largest
@@ -2266,9 +2266,7 @@ normative_rule_definitions:
   # Traps on vector reduction instructions are always reported with a vstart of 0.
   - name: vreduction_trap
     coverpoint:
-      [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
-      ]
+      ["Needs test: check vstart = 0 after a trap on a vector reduction."]
 
   # Vector reduction operations raise an illegal-instruction exception if vstart is
   # non-zero.
@@ -2547,10 +2545,7 @@ normative_rule_definitions:
 
   # Traps on vcpop.m are always reported with a vstart of 0.
   - name: vcpop_trap
-    coverpoint:
-      [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
-      ]
+    coverpoint: ["Needs test: check vstart = 0 after a trap on vcpop.m."]
 
   # The vcpop.m instruction will raise an illegal-instruction exception if vstart is
   # non-zero.
@@ -2574,10 +2569,7 @@ normative_rule_definitions:
 
   # Traps on vfirst are always reported with a vstart of 0.
   - name: vfirst_trap
-    coverpoint:
-      [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
-      ]
+    coverpoint: ["Needs test: check vstart = 0 after a trap on vfirst.m."]
 
   # The vfirst instruction will raise an illegal-instruction exception if vstart is
   # non-zero.
@@ -2603,10 +2595,7 @@ normative_rule_definitions:
 
   # Traps on vmsbf.m are always reported with a vstart of 0.
   - name: vmsbf_trap
-    coverpoint:
-      [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
-      ]
+    coverpoint: ["Needs test: check vstart = 0 after a trap on vmsbf.m."]
 
   # The vmsbf instruction will raise an illegal-instruction exception if vstart is
   # non-zero.
@@ -2637,10 +2626,7 @@ normative_rule_definitions:
 
   # Traps on vmsif.m are always reported with a vstart of 0.
   - name: vmsif_trap
-    coverpoint:
-      [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
-      ]
+    coverpoint: ["Needs test: check vstart = 0 after a trap on vmsif.m."]
 
   # The vmsif instruction will raise an illegal-instruction exception if vstart is
   # non-zero.
@@ -2671,10 +2657,7 @@ normative_rule_definitions:
 
   # Traps on vmsof.m are always reported with a vstart of 0.
   - name: vmsof_trap
-    coverpoint:
-      [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
-      ]
+    coverpoint: ["Needs test: check vstart = 0 after a trap on vmsof.m."]
 
   # The vmsof instruction will raise an illegal-instruction exception if vstart is
   # non-zero.
@@ -2722,10 +2705,7 @@ normative_rule_definitions:
 
   # Traps on viota.m are always reported with a vstart of 0,
   - name: viota_trap
-    coverpoint:
-      [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
-      ]
+    coverpoint: ["Needs test: check vstart = 0 after a trap on viota.m."]
 
   # An illegal-instruction exception is raised if vstart is non-zero.
   - name: viota_vstart_n0_ill
@@ -3093,10 +3073,7 @@ normative_rule_definitions:
 
   # A trap on a vcompress instruction is always reported with a vstart of 0.
   - name: vcompress_trap
-    coverpoint:
-      [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
-      ]
+    coverpoint: ["Needs test: check vstart = 0 after a trap on vcompress."]
 
   # Executing a vcompress instruction with a non-zero vstart raises an
   # illegal-instruction exception.
@@ -3184,7 +3161,7 @@ normative_rule_definitions:
   - name: Zve_precise_traps
     coverpoint:
       [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
+        "Needs test: check vstart and register state after traps on vector instructions.",
       ]
 
   # ext:zve32x[] provides support for EEW of 8, 16, and 32.
@@ -3260,7 +3237,7 @@ normative_rule_definitions:
   - name: V_precise_traps
     coverpoint:
       [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
+        "Needs test: check vstart and register state after traps on vector instructions.",
       ]
 
   # The V vector extension depends upon the Zvl128b and Zve64d extensions.
@@ -3499,9 +3476,7 @@ normative_rule_definitions:
   # handler.
   - name: viota_restart
     coverpoint:
-      [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
-      ]
+      ["Needs test: restart viota from a nonzero vstart after a trap."]
 
   # vrgather.vv vd, vs2, vs1, vm # vd[i] = (vs1[i] &gt;= VLMAX) ? 0 : vs2[vs1[i]];
   # vrgatherei16.vv vd, vs2, vs1, vm # vd[i] = (vs1[i] &gt;= VLMAX) ? 0 :
@@ -3548,7 +3523,7 @@ normative_rule_definitions:
   - name: vset_vstart
     coverpoint:
       [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
+        "Needs test: vset* with nonzero vstart, checking that the result is unaffected and vstart becomes 0.",
       ]
 
   # Non-idempotent memory regions must not have been updated for indices equal to or greater than

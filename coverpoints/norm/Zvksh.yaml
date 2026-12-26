@@ -32,10 +32,7 @@ normative_rule_definitions:
 
   # Likewise, vstart must be a multiple of EGS=8.
   - name: Zvksh_vstart
-    coverpoint:
-      [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
-      ]
+    coverpoint: ["Needs test: no Zvksh coverpoint samples vstart."]
 
   # SEW is any value other than 32.
   - name: vsm3c-vi_sewn32_rsv

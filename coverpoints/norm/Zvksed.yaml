@@ -34,10 +34,7 @@ normative_rule_definitions:
 
   # Likewise, vstart must be a multiple of EGS=4.
   - name: Zvksed_vstart
-    coverpoint:
-      [
-        "Not tested: the vstart values an implementation allows are platform-dependent.",
-      ]
+    coverpoint: ["Needs test: no Zvksed coverpoint samples vstart."]
 
   # SEW is any value other than 32.
   - name: vsm4k-vi_sewn32_rsv

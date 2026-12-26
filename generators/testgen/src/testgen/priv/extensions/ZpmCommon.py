@@ -15,7 +15,7 @@ test generators.
 from dataclasses import dataclass
 
 from testgen.asm.csr import gen_csr_write_sigupd
-from testgen.asm.helpers import arch_block, comment_banner, write_sigupd
+from testgen.asm.helpers import arch_block, comment_banner, indexed_load, write_sigupd
 from testgen.asm.tsbi import tsbi_call
 from testgen.data.state import TestData
 from testgen.priv.extensions.sv.page_tables import RV64_SV_MODES, SV39, PteFlags, create_page_mapping
@@ -65,6 +65,27 @@ CP_MASKING = "cp_pmlen_masking"
 # Scalar loads and stores. Store entries are (store mnemonic, readback load).
 READS = ["lb", "lbu", "lh", "lhu", "lw", "lwu", "ld"]
 WRITES = [("sb", "lbu"), ("sh", "lhu"), ("sw", "lwu"), ("sd", "ld")]
+ZILX_LOAD_OPS = (
+    "lxh",
+    "lxw",
+    "lxd",
+    "lxhu",
+    "lxwu",
+    "lxsb",
+    "lxsh",
+    "lxsw",
+    "lxsd",
+    "lxsbu",
+    "lxshu",
+    "lxswu",
+    "lxsuwb",
+    "lxsuwh",
+    "lxsuww",
+    "lxsuwd",
+    "lxsuwbu",
+    "lxsuwhu",
+    "lxsuwwu",
+)
 AMO_OPS = ["swap", "add", "xor", "and", "or", "min", "max", "minu", "maxu"]
 # AMO tables contain (mnemonic, readback instruction).
 RV64A_AMOS = [(f"amo{op}.{size}", readback) for op in AMO_OPS for size, readback in (("w", "lw"), ("d", "ld"))]
@@ -845,6 +866,24 @@ def generate_instruction_sweep_tests(
             lines.extend(probe_load(mn, upper, _binname(prefix, upper, mn), test_data, cg))
         for mn, rb in WRITES:
             lines.extend(probe_store(mn, rb, upper, _binname(prefix, upper, mn), test_data, cg))
+        lines.append("#ifdef ZILX_SUPPORTED")
+        for mn in ZILX_LOAD_OPS:
+            addr, base, result, index = test_data.int_regs.get_registers(4)
+            setup, load, cleanup = indexed_load(mn, result, addr, index)
+            lines.extend(
+                [
+                    *_tagged_address(base, addr, "pm_lo_page", upper),
+                    *_seed(base, result),
+                    f"LI(x{result}, {hex(SENTINEL)})",
+                    *setup,
+                    test_data.add_testcase(_binname(prefix, upper, mn), CP_MASKING, cg),
+                    load,
+                    *cleanup,
+                    write_sigupd(result, test_data),
+                ]
+            )
+            test_data.int_regs.return_registers([addr, base, result, index])
+        lines.append("#endif")
 
         amos = []
         for mn, rb in RV64A_AMOS:

@@ -210,6 +210,100 @@ def customize_template(templates: dict[str, str], name: str, arch: str = "", ins
     return result
 
 
+# (bin name, vtype.vlmul encoding, LMUL)
+_LMUL_BINS = (
+    ("eighth", 5, 1 / 8),
+    ("fourth", 6, 1 / 4),
+    ("half", 7, 1 / 2),
+    ("one", 0, 1),
+    ("two", 1, 2),
+    ("four", 2, 4),
+    ("eight", 3, 8),
+)
+
+
+def _max_lmul(cp: str, sew: int) -> float:
+    """Return the largest LMUL at which cr_vl_lmul[_<suffix>] tests its instruction at an SEW.
+
+    e<EEW>[_emul<N>max]: unit-stride or strided data of EEW, so EMUL = EEW / SEW * LMUL <= N (default 8).
+    ei<EEW>_lmul<N>max: indexed segments, so data EMUL = LMUL <= N and index EMUL = EEW / SEW * LMUL <= 8.
+    lmul<N>max: LMUL <= N. Anything else: LMUL <= 8.
+    make_vl_lmul in testgen must generate tests for the same LMULs.
+    """
+    cap = int(m[1]) if (m := re.search(r"mul(\d)max", cp)) else 8
+    if m := re.search(r"_ei(\d+)", cp):
+        return min(cap, 8 * sew / int(m[1]))
+    if m := re.search(r"_e(\d+)", cp):
+        return min(8, cap * sew / int(m[1]))
+    return cap
+
+
+def _ifdef(macro: str, lines: list[str]) -> list[str]:
+    """Wrap lines in `ifdef macro, or return them unchanged if macro is empty."""
+    if not macro:
+        return lines
+    return [f"        `ifdef {macro}", *(f"    {line}" for line in lines), "        `endif"]
+
+
+def _zvl(vlen: float, sew: int) -> str:
+    """Return the ZVL<N>B_SUPPORTED macro that guarantees VLEN >= vlen.
+
+    Returns "" when every hart with this SEW has that VLEN (VLEN >= ELEN >= SEW and VLEN >= 32).
+    """
+    n = 2 ** math.ceil(math.log2(vlen))
+    return "" if n <= max(32, sew) else f"ZVL{n}B_SUPPORTED"
+
+
+def _vl_lmul_bins(cp: str, sew: int, egs: int) -> str:
+    """Return the {vlmul, vl_check} bins of cr_vl_lmul[_<suffix>] at an SEW.
+
+    vl_check codes vl = EGS, VLMAX and a value in between as 1, 2 and 3. VLMAX = VLEN * LMUL / SEW must be at least
+    EGS, 2 * EGS and 3 * EGS for them to be reachable and distinct, so each bin is guarded on that VLEN.
+    """
+    lines: list[str] = []
+    for name, vlmul, lmul in _LMUL_BINS:
+        if not sew / 64 <= lmul <= _max_lmul(cp, sew):
+            continue
+        bins: list[str] = []
+        for code, kind in enumerate(("one", "vlmax", "legal"), 1):
+            line = f"        bins {name}_{kind} = {{6'b{vlmul:03b}_{code:03b}}};"
+            bins += _ifdef(_zvl(code * egs * sew / lmul, sew), [line])
+        # Fractional LMUL >= SEW / ELEN, so a smaller one needs ELEN = 64
+        lines += _ifdef("UDB_ELEN_64" if lmul < min(1, sew / 32) else "", bins)
+    return "\n".join(lines)
+
+
+# Smallest VLMAX at which mask_edges_check tells each of these values from the others
+_MASK_EDGE_MIN_VLMAX = {"vlmaxm1ones": 2, "vlmaxd2p1ones": 8, "random": 2}
+
+
+def _mask_edge_bins(sew: int, lmul: float) -> str:
+    """Return the cp_masking_edges bins that depend on VLEN, for an instruction tested at LMUL = lmul."""
+    lines: list[str] = []
+    for name, vlmax in _MASK_EDGE_MIN_VLMAX.items():
+        lines += _ifdef(_zvl(vlmax * sew / lmul, sew), [f"        bins {name} = {{mask_{name}}};"])
+    return "\n".join(lines)
+
+
+def _render_vector_coverpoint(
+    templates: dict[str, str], cp: str, arch: str, instr: str, sew: int, vl_lmul_cp: str | None
+) -> str:
+    """Render a vector coverpoint, filling in the bins of cr_vl_lmul and cp_masking_edges.
+
+    vl_lmul_cp is the instruction's cr_vl_lmul coverpoint, whose name gives its largest legal LMUL.
+    """
+    if cp.startswith("cr_vl_lmul"):
+        egs = int(m[1]) if (m := re.search(r"_egs(\d)", cp)) else 1
+        rendered = customize_template(templates, "cr_vl_lmul", arch, instr, effew=str(sew))
+        rendered = rendered.replace("@SUFFIX@", cp.removeprefix("cr_vl_lmul")).replace("@EGS@", str(egs))
+        return rendered.replace("@VL_LMUL_BINS@", _vl_lmul_bins(cp, sew, egs))
+    rendered = customize_template(templates, cp, arch, instr)
+    if cp == "cp_masking_edges":
+        assert vl_lmul_cp is not None, f"{instr}: cp_masking_edges needs a cr_vl_lmul column for the largest LMUL"
+        rendered = rendered.replace("@MASK_EDGE_BINS@", _mask_edge_bins(sew, _max_lmul(vl_lmul_cp, sew)))
+    return rendered
+
+
 def _is_priv(arch: str) -> bool:
     """Priv testplans whose covergroups need vector helpers but no SEW expansion."""
     return arch.startswith(PRIV_TESTPLAN_PREFIXES)
@@ -284,8 +378,9 @@ def _resolve_coverpoint(cp: str, instr: str, sew: int | None, templates: dict[st
         if eew >= 32:
             cp += f"_eew{eew}"
 
-    # Append SEW suffix for SEW-dependent coverpoints.
-    if cp not in templates:
+    # Append SEW suffix for SEW-dependent coverpoints. Element-group register bins depend on EGW = EGS * SEW,
+    # so an element-group coverpoint uses its SEW-specific template when there is one.
+    if cp not in templates or "egs" in cp:
         retry_cp = f"{cp}_sew{sew}"
         if retry_cp in templates:
             cp = retry_cp
@@ -366,11 +461,23 @@ def _gen_instrs(
                 cps, key=lambda cp: (0 if cp.startswith(early_cps) else 2 if cp.startswith("cr_") else 1, cp)
             )
 
+            vl_lmul_cp = next(
+                (
+                    r
+                    for cp in cps
+                    if cp.startswith("cr_vl_lmul") and (r := _resolve_coverpoint(cp, instr, sew, templates))
+                ),
+                None,
+            )
             for cp in ordered_cps:
                 resolved = _resolve_coverpoint(cp, instr, sew, templates)
                 if resolved is None:
                     continue
-                covergroup_lines.append(customize_template(templates, resolved, arch, instr) + "\n")
+                if sew is not None:
+                    rendered = _render_vector_coverpoint(templates, resolved, arch, instr, sew, vl_lmul_cp)
+                else:
+                    rendered = customize_template(templates, resolved, arch, instr)
+                covergroup_lines.append(rendered + "\n")
 
             # Instruction footer
             covergroup_lines.append(customize_template(templates, "endgroup", name, instr))

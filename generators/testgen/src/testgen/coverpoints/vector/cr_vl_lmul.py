@@ -29,6 +29,7 @@ def make_vl_lmul(instr_name: str, instr_type: str, coverpoint: str, test_data: T
     sews, coverpoint = extract_coverpoint_sews(coverpoint)
 
     eew = None
+    indexed = False
     max_emul = 8
     egs = 1
     config = get_instruction_type_config(instr_type)
@@ -37,10 +38,11 @@ def make_vl_lmul(instr_name: str, instr_type: str, coverpoint: str, test_data: T
     if coverpoint.startswith("cr_vl_lmul_"):
         suffix = coverpoint[len("cr_vl_lmul_") :]
 
-        # Capture _e8
-        eew_match = re.match(r"^e(\d+)", suffix)
+        # Capture _e8 (data EEW) or _ei8 (index EEW)
+        eew_match = re.match(r"^e(i?)(\d+)", suffix)
         if eew_match is not None:
-            eew = int(eew_match.group(1))
+            indexed = eew_match.group(1) == "i"
+            eew = int(eew_match.group(2))
 
         # Capture _lmulXmax or _emulXmax
         emul_match = re.search(r"[el]mul(\d)max", suffix)
@@ -59,10 +61,10 @@ def make_vl_lmul(instr_name: str, instr_type: str, coverpoint: str, test_data: T
         # Determine maximum supported lmul
         if eew is None:
             max_lmul = max_emul
-        elif eew / sew > 1:
-            max_lmul = max_emul / (eew / sew)
-        else:
-            max_lmul = max_emul
+        elif indexed:  # data EMUL = LMUL, and index EMUL = EEW / SEW * LMUL <= 8
+            max_lmul = min(max_emul, 8 * sew / eew)
+        else:  # data EMUL = EEW / SEW * LMUL
+            max_lmul = min(8, max_emul * sew / eew)
 
         max_lmul = int(math.log2(max_lmul))
         min_lmul = min(get_legal_lmuls(sew))

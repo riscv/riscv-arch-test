@@ -93,11 +93,15 @@ exclude_extensions:
   - ExceptionsZve64d
   - ExceptionsZvfh
   - ExceptionsZvfhmin
-  # Vector loads and stores: indexed segment instructions load or store only field 0 (isa/decoder.isa has
-  # no NF decode for indexed accesses), unit-stride segment instructions place field f at vd + f * the
-  # number of micro-ops instead of vd + f * EMUL (isa/templates/vector_mem.isa), and strided accesses fill
-  # masked-off and tail elements one SEW byte at a time instead of one EEW element (insts/vector.cc
-  # VPinVdMicroInst).
+  # Vector loads and stores: indexed segment instructions load or store only field 0 (isa/decoder.isa has no
+  # NF decode for indexed accesses), unit-stride segment instructions place field f at vd + f * the number of
+  # micro-ops instead of vd + f * EMUL (isa/templates/vector_mem.isa), and strided accesses fill masked-off
+  # and tail elements one SEW byte at a time instead of one EEW element (insts/vector.cc VPinVdMicroInst);
+  # strided store tests fail in the strided load that reads the stored data back. The number of micro-ops is
+  # the number of registers that vl fills, so unit-stride segment loads with EMUL > 1 and a small vl write
+  # fields 1 and up to the wrong registers. Masked unit-stride segment stores with EMUL > 1 also read the mask
+  # bit of the wrong segment, because VsSegMicroExecute indexes v0 with field * the micro-op's vl instead of
+  # the field's offset in memory.
   - Zve32x-vloxseg2ei8.v
   - Zve32x-vloxseg2ei16.v
   - Zve32x-vloxseg2ei32.v
@@ -119,6 +123,7 @@ exclude_extensions:
   - Zve32x-vloxseg8ei8.v
   - Zve32x-vloxseg8ei16.v
   - Zve32x-vloxseg8ei32.v
+  - Zve32x-vlse32.v
   - Zve32x-vlseg2e8.v
   - Zve32x-vlseg2e8ff.v
   - Zve32x-vlseg2e16.v
@@ -137,9 +142,14 @@ exclude_extensions:
   - Zve32x-vlseg4e16ff.v
   - Zve32x-vlseg4e32.v
   - Zve32x-vlseg4e32ff.v
+  - Zve32x-vlsseg2e16.v
   - Zve32x-vlsseg2e32.v
   - Zve32x-vlsseg3e16.v
+  - Zve32x-vlsseg3e32.v
+  - Zve32x-vlsseg4e32.v
+  - Zve32x-vlsseg5e16.v
   - Zve32x-vlsseg6e32.v
+  - Zve32x-vlsseg7e16.v
   - Zve32x-vlsseg8e32.v
   - Zve32x-vluxseg2ei8.v
   - Zve32x-vluxseg2ei16.v
@@ -184,6 +194,7 @@ exclude_extensions:
   - Zve32x-vsoxseg8ei16.v
   - Zve32x-vsoxseg8ei32.v
   - Zve32x-vsse16.v
+  - Zve32x-vsse32.v
   - Zve32x-vsseg2e8.v
   - Zve32x-vsseg2e16.v
   - Zve32x-vsseg2e32.v
@@ -193,7 +204,10 @@ exclude_extensions:
   - Zve32x-vsseg4e8.v
   - Zve32x-vsseg4e16.v
   - Zve32x-vsseg4e32.v
+  - Zve32x-vssseg2e16.v
+  - Zve32x-vssseg2e32.v
   - Zve32x-vssseg4e32.v
+  - Zve32x-vssseg5e32.v
   - Zve32x-vssseg6e16.v
   - Zve32x-vssseg8e16.v
   - Zve32x-vsuxseg2ei8.v
@@ -246,15 +260,26 @@ exclude_extensions:
   - Zve64x-vloxseg8ei32.v
   - Zve64x-vloxseg8ei64.v
   - Zve64x-vlse64.v
+  - Zve64x-vlseg2e16.v
+  - Zve64x-vlseg2e16ff.v
   - Zve64x-vlseg2e32.v
   - Zve64x-vlseg2e32ff.v
   - Zve64x-vlseg2e64.v
   - Zve64x-vlseg2e64ff.v
+  - Zve64x-vlseg3e16.v
+  - Zve64x-vlseg3e16ff.v
+  - Zve64x-vlseg3e32.v
+  - Zve64x-vlseg3e32ff.v
   - Zve64x-vlseg3e64.v
   - Zve64x-vlseg3e64ff.v
+  - Zve64x-vlseg4e16.v
+  - Zve64x-vlseg4e16ff.v
+  - Zve64x-vlseg4e32.v
+  - Zve64x-vlseg4e32ff.v
   - Zve64x-vlseg4e64.v
   - Zve64x-vlseg4e64ff.v
   - Zve64x-vlsseg3e64.v
+  - Zve64x-vlsseg4e64.v
   - Zve64x-vlsseg6e64.v
   - Zve64x-vluxseg2ei8.v
   - Zve64x-vluxseg2ei16.v
@@ -313,12 +338,18 @@ exclude_extensions:
   - Zve64x-vsoxseg8ei32.v
   - Zve64x-vsoxseg8ei64.v
   - Zve64x-vsse64.v
+  - Zve64x-vsseg2e16.v
   - Zve64x-vsseg2e32.v
   - Zve64x-vsseg2e64.v
+  - Zve64x-vsseg3e16.v
+  - Zve64x-vsseg3e32.v
   - Zve64x-vsseg3e64.v
+  - Zve64x-vsseg4e16.v
+  - Zve64x-vsseg4e32.v
   - Zve64x-vsseg4e64.v
   - Zve64x-vssseg2e64.v
   - Zve64x-vssseg3e64.v
+  - Zve64x-vssseg7e64.v
   - Zve64x-vssseg8e64.v
   - Zve64x-vsuxseg2ei8.v
   - Zve64x-vsuxseg2ei16.v

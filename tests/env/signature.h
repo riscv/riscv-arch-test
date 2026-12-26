@@ -53,59 +53,62 @@
 // RVTEST_SIGUPD_FAST_TRAP(sigptr, tempreg, sigreg, csr, offset, mismatch)
 // Reads, records, or compares one CSR field without advancing sigptr.
 // Fast trap handlers use fixed offsets for their cause, EPC, and TVAL fields,
-// then advance sigptr once after all three fields. Both compile modes emit two
-// instructions so the signature and self-check ELFs have identical code layout.
+// then advance sigptr once after all three fields. Both compile modes emit the
+// same number of instructions so the signature and self-check ELFs have
+// identical code layout. RVTEST_SIGUPD_FAST_TRAP_REG records or compares a
+// value already in sigreg.
 #ifdef RVTEST_SELFCHECK
-  #define RVTEST_SIGUPD_FAST_TRAP(_SIG_PTR, _TMPREG, _R, _CSR, _OFF, _MISMATCH) \
-    csrr _R, _CSR                                                           ;\
+  #define RVTEST_SIGUPD_FAST_TRAP_REG(_SIG_PTR, _TMPREG, _R, _OFF, _MISMATCH) \
     LREG _TMPREG, _OFF(_SIG_PTR)                                           ;\
     bne _R, _TMPREG, _MISMATCH
 #else
-  #define RVTEST_SIGUPD_FAST_TRAP(_SIG_PTR, _TMPREG, _R, _CSR, _OFF, _MISMATCH) \
-    csrr _R, _CSR                                                           ;\
+  #define RVTEST_SIGUPD_FAST_TRAP_REG(_SIG_PTR, _TMPREG, _R, _OFF, _MISMATCH) \
     SREG _R, _OFF(_SIG_PTR)                                                ;\
     nop
 #endif
+#define RVTEST_SIGUPD_FAST_TRAP(_SIG_PTR, _TMPREG, _R, _CSR, _OFF, _MISMATCH) \
+    csrr _R, _CSR                                                           ;\
+    RVTEST_SIGUPD_FAST_TRAP_REG(_SIG_PTR, _TMPREG, _R, _OFF, _MISMATCH)
 
-// TRAP_SIGUPD(tempreg, sigreg, offset, instptr, strptr)
+// TRAP_SIGUPD(tempreg, sigreg, offset, instptr, strptr, failure)
 // Used to compare/write signatures while handling traps.
 // In Self Check mode, compare reference and DUT signatures and jump to
-// failedtest_trap_x7_x9 in case of a mismatch.
+// failure, which ends at failedtest_trap_x7_x9, in case of a mismatch.
 // On failure, x6/T1 carries the actual value, DEFAULT_TEMP_REG carries the
 // expected value, x7/T2 is the link register, and x9/T4 is scratch.
 // If not in Self Check mode, just store signatures to the trap signature region
 #ifdef RVTEST_SELFCHECK
-  #define TRAP_SIGUPD(_TMPREG, _R, _OFF, _INST_PTR, _STR_PTR)    \
+  #define TRAP_SIGUPD(_TMPREG, _R, _OFF, _INST_PTR, _STR_PTR, _FAIL)    \
     LREG _TMPREG, _OFF*REGWIDTH(T1)                             ;\
     beq  _TMPREG, _R, 2f                                        ;\
     mv   T1, _R                                                 ;\
     mv   DEFAULT_TEMP_REG, _TMPREG                              ;\
-    jal  T2, failedtest_trap_x7_x9                              ;\
+    jal  T2, _FAIL                                              ;\
     RVTEST_WORD_PTR _INST_PTR                                   ;\
     RVTEST_WORD_PTR _STR_PTR                                    ;\
     .word CSR_XEPC                                              ;\
     2:                                                          ;
 #else
-  #define TRAP_SIGUPD(_TMPREG, _R, _OFF, _INST_PTR, _STR_PTR)    \
+  #define TRAP_SIGUPD(_TMPREG, _R, _OFF, _INST_PTR, _STR_PTR, _FAIL)    \
     SREG _R, _OFF*REGWIDTH(T1)                                  ;\
     beq  x0, x0, 2f                                             ;\
     mv   T1, _R                                                 ;\
     mv   DEFAULT_TEMP_REG, _TMPREG                              ;\
-    jal  T2, failedtest_trap_x7_x9                              ;\
+    jal  T2, _FAIL                                              ;\
     RVTEST_WORD_PTR _INST_PTR                                   ;\
     RVTEST_WORD_PTR _STR_PTR                                    ;\
     .word CSR_XEPC                                              ;\
     2:                                                          ;
 #endif
 
-// TRAP_SIGUPD_ZERO(tempreg, sigreg, offset, zeroreg, instptr, strptr)
+// TRAP_SIGUPD_ZERO(tempreg, sigreg, offset, zeroreg, instptr, strptr, failure)
 // TRAP_SIGUPD for a trap CSR that may hold zero in place of the reference model's value.
 // In Self Check mode, zero in sigreg also matches when zeroreg is nonzero. Each pass path
 // executes four instructions, so the handler's instruction count does not depend on which
 // legal value the hart wrote. Both compile modes emit the same instructions so the signature
 // and self-check ELFs have identical code layout.
 #ifdef RVTEST_SELFCHECK
-  #define TRAP_SIGUPD_ZERO(_TMPREG, _R, _OFF, _ZREG, _INST_PTR, _STR_PTR) \
+  #define TRAP_SIGUPD_ZERO(_TMPREG, _R, _OFF, _ZREG, _INST_PTR, _STR_PTR, _FAIL) \
     .option push                                                ;\
     .option norvc                                               ;\
     LREG _TMPREG, _OFF*REGWIDTH(T1)                             ;\
@@ -115,7 +118,7 @@
     3:                                                          ;\
     mv   T1, _R                                                 ;\
     mv   DEFAULT_TEMP_REG, _TMPREG                              ;\
-    jal  T2, failedtest_trap_x7_x9                              ;\
+    jal  T2, _FAIL                                              ;\
     RVTEST_WORD_PTR _INST_PTR                                   ;\
     RVTEST_WORD_PTR _STR_PTR                                    ;\
     .word CSR_XEPC                                              ;\
@@ -125,7 +128,7 @@
     2:                                                          ;\
     .option pop
 #else
-  #define TRAP_SIGUPD_ZERO(_TMPREG, _R, _OFF, _ZREG, _INST_PTR, _STR_PTR) \
+  #define TRAP_SIGUPD_ZERO(_TMPREG, _R, _OFF, _ZREG, _INST_PTR, _STR_PTR, _FAIL) \
     .option push                                                ;\
     .option norvc                                               ;\
     SREG _R, _OFF*REGWIDTH(T1)                                  ;\
@@ -134,7 +137,7 @@
     nop                                                         ;\
     mv   T1, _R                                                 ;\
     mv   DEFAULT_TEMP_REG, _TMPREG                              ;\
-    jal  T2, failedtest_trap_x7_x9                              ;\
+    jal  T2, _FAIL                                              ;\
     RVTEST_WORD_PTR _INST_PTR                                   ;\
     RVTEST_WORD_PTR _STR_PTR                                    ;\
     .word CSR_XEPC                                              ;\
@@ -145,7 +148,7 @@
     .option pop
 #endif
 
-// TRAP_SIGUPD_ADDR(tempreg, sigreg, offset, instptr, strptr)
+// TRAP_SIGUPD_ADDR(tempreg, sigreg, offset, instptr, strptr, failure)
 // TRAP_SIGUPD for xtval and xepc. An implementation need not hold every invalid address
 // in xtval or xepc and may replace one invalid address with another (norm:mtval_inv_addr_conv,
 // stval_inv_addr_conv, mepc_inv_addr_conv, sepc_acc_invalid_addr). The check passes when
@@ -322,7 +325,7 @@
   #define TRAP_ADDR_NONCANONICAL_CHECK(_TMPREG, _R)
 #endif
 
-#define TRAP_SIGUPD_ADDR(_TMPREG, _R, _OFF, _INST_PTR, _STR_PTR) \
+#define TRAP_SIGUPD_ADDR(_TMPREG, _R, _OFF, _INST_PTR, _STR_PTR, _FAIL) \
     TRAP_SIGUPD_ADDR_PREFIX(_TMPREG, _R, _OFF)                   \
     TRAP_ADDR_OUTSIDE_IMAGE_CHECK(_TMPREG, _R)                   \
     6:                                                          ;\
@@ -330,7 +333,7 @@
     8:                                                          ;\
     mv   T1, _R                    /* actual value */           ;\
     mv   DEFAULT_TEMP_REG, _TMPREG /* expected value */         ;\
-    jal  T2, failedtest_trap_x7_x9 /* report failure */         ;\
+    jal  T2, _FAIL                 /* report failure */         ;\
     RVTEST_WORD_PTR _INST_PTR                                   ;\
     RVTEST_WORD_PTR _STR_PTR                                    ;\
     .word CSR_XEPC                                              ;\
@@ -565,7 +568,7 @@
 //   - For mask producing instructions, the default SEW is 8.
 //   - vfirst.m returns -1 if no bits are set and >=0 otherwise.
 //   - The definition of base suite is testing for the first element of the vector,
-//     as explained in https://github.com/riscv/riscv-arch-test/blob/act4/docs/ctp/src/v.adoc#vector-coverpoints,
+//     as explained in https://github.com/riscv/riscv-arch-test/blob/act4/docs/ctp/src/zv.adoc#vector-coverpoints,
 //     so the macro only checks for mismatches in the first element for simplicity.
 //
 // Parameters:

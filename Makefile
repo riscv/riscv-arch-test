@@ -5,11 +5,11 @@
 
 ########## Runtime Options ##########
 # CONFIG_FILES is required when running `make` and will produce elfs in the `work/<config-name>/elfs` directory.
-# `make coverage` uses CONFIG_FILES if set, otherwise it defaults to the Sail max configs. Only Sail configurations are supported for coverage.
+# `make coverage` uses CONFIG_FILES if set, otherwise it defaults to the Sail max configs.
 CONFIG_FILES ?=
 
-# EXTENSIONS is a comma-separated list of extensions to generate tests for. Leave blank to generate for all tests.
-# EXCLUDE_EXTENSIONS overrides EXTENSIONS to exclude particular extensions from test generation. Applies as a negative filter after EXTENSIONS.
+# EXTENSIONS is a comma-separated list of extensions (Zicfiss) or test groups (Sm_mcsr_walk, I-add) to select. Leave blank to select all tests.
+# EXCLUDE_EXTENSIONS overrides EXTENSIONS to skip the specified extensions or test groups. Applied as a negative filter after EXTENSIONS.
 # CERTIFICATE limits the selected tests to those relevant to the specified certificate.
 # ENABLE_EXPERIMENTAL_EXTENSIONS enables tests for extensions that are not ratified.
 # Each simulator's config/<sim>/ci.yaml lists the extensions its CI skips, with the reasons.
@@ -77,6 +77,9 @@ TESTPLANS_DIR := testplans
 TESTPLANS := $(wildcard $(TESTPLANS_DIR)/*.csv $(TESTPLANS_DIR)/**/*.csv)
 
 STAMP_DIR := $(WORKDIR)/stamps
+# Generator stamps are per extension filter, so a change to the filter reruns the generators.
+# A digest keeps the name short for long filter lists.
+FILTER_STAMP_SUFFIX := $(if $(EXTENSIONS)$(EXCLUDE_EXTENSIONS),-$(shell printf '$(EXTENSIONS)|$(EXCLUDE_EXTENSIONS)' | cksum | tr ' ' '-'))
 $(STAMP_DIR):
 	@mkdir -p $@
 
@@ -85,8 +88,13 @@ $(STAMP_DIR):
 ########## Installation Check ##########
 # Tool management — prefer mise, then uv, then an activated venv with the
 # CLIs already installed. uv/mise always wins over VIRTUAL_ENV.
-MISE := $(shell command -v mise 2> /dev/null)
-UV   := $(shell command -v uv 2> /dev/null)
+# Set MISE or UV (an empty value disables that tool) in the environment or on the command line to override detection.
+ifeq ($(origin MISE),undefined)
+  MISE := $(shell command -v mise 2> /dev/null)
+endif
+ifeq ($(origin UV),undefined)
+  UV := $(shell command -v uv 2> /dev/null)
+endif
 
 ifneq ($(MISE),)
   UV_RUN := $(MISE) exec -- uv run
@@ -104,14 +112,6 @@ else
   $(error Neither uv nor mise found, and no venv is activated. See the README (Prerequisites) for install options.)
 endif
 
-# Ruby/Bundler is required for the UDB gem whenever we are not going through mise.
-ifeq ($(MISE),)
-  BUNDLE := $(shell command -v bundle 2> /dev/null)
-  ifeq ($(BUNDLE),)
-    $(error Bundle not found. Ruby and Bundler are required for UDB. See the README for more information.)
-  endif
-endif
-
 
 
 ########## Help ##########
@@ -125,9 +125,9 @@ help:
 	  'elfs (default)'      'Generate tests and compile self-checking ELFs for $$(CONFIG_FILES)' \
 	  'tests'               'Generate assembly test sources only (no toolchain needed)' \
 	  'vector-tests'        'Generate vector test sources' \
-	  'coverage'            'Build with coverage instrumentation for Sail configs in $$(CONFIG_FILES) (default: Sail max)' \
+	  'coverage'            'Build with coverage instrumentation for $$(CONFIG_FILES) (default: Sail max)' \
 	  'regression'          'Clean, run coverage, then every config with a run_cmd.txt' \
-	  'clean'               'Remove build artifacts (preserves extensions.txt and .validated)' \
+	  'clean'               'Remove build artifacts (preserves extensions.txt)' \
 	@printf '\n\033[1mGenerators:\033[0m\n'
 	@printf '  \033[36m%-20s\033[0m %s\n' \
 	  'testgen'             'Run testgen only' \
@@ -145,8 +145,8 @@ help:
 	@printf '\n\033[1mCommon variables:\033[0m\n'
 	@printf '  \033[36m%-20s\033[0m %s\n' \
 	  'CONFIG_FILES'        'Configs to build (required; coverage defaults to Sail max)' \
-	  'EXTENSIONS'          'Comma-separated extensions to generate (default: all)' \
-	  'EXCLUDE_EXTENSIONS'  'Comma-separated extensions to skip' \
+	  'EXTENSIONS'          'Comma-separated extensions or test groups to select (default: all)' \
+	  'EXCLUDE_EXTENSIONS'  'Comma-separated extensions or test groups to skip' \
 	  'CERTIFICATE'         'Only select tests for the specified certificate' \
 	  'ENABLE_EXPERIMENTAL_EXTENSIONS' 'Enable tests for unratified extensions' \
 	  'JOBS'                'Parallel build jobs (0 = auto, also honors -j)' \
@@ -156,11 +156,11 @@ help:
 	  'COVERAGE_SIMULATOR'  'questa, vcs, or verilator (used with make coverage)'
 	@printf '\n\033[1mExamples:\033[0m\n'
 	@printf '  make CONFIG_FILES=config/spike/spike-rv64-max/test_config.yaml  # build ELFs for one config\n'
-	@printf '  make spike-rv64-max                  # build & run a single config\n'
-	@printf '  make tests EXTENSIONS=I,M            # generate just I and M tests\n'
-	@printf '  make EXCLUDE_EXTENSIONS=Exceptions_Sm # skip an extension\n'
-	@printf '  make CERTIFICATE=RVA23               # build RVA23 tests only\n'
-	@printf '  make coverage                        # coverage build\n'
+	@printf '  make spike-rv64-max                   # build & run a single config\n'
+	@printf '  make tests EXTENSIONS=I,M             # generate just I and M tests\n'
+	@printf '  make EXCLUDE_EXTENSIONS=Sm_mcsr_walk  # skip a test group\n'
+	@printf '  make CERTIFICATE=RVA23                # build RVA23 tests only\n'
+	@printf '  make coverage                         # coverage build\n'
 
 
 
@@ -192,7 +192,7 @@ elfs: check-config-files tests
 .PHONY: clean
 clean:
 	@if [ -d $(WORKDIR) ]; then \
-		find $(WORKDIR) \( -type f -o -type l \) ! -name 'extensions.txt' ! -name '.validated' -delete; \
+		find $(WORKDIR) \( -type f -o -type l \) ! -name 'extensions.txt' -delete; \
 		find $(WORKDIR) -type d -empty -delete; \
 	fi
 
@@ -200,14 +200,14 @@ clean:
 
 ########## Test generation ##########
 .PHONY: covergroupgen
-covergroupgen: $(STAMP_DIR)/covergroupgen.stamp
-$(STAMP_DIR)/covergroupgen.stamp: $(COVERGROUPGEN_DEPS) $(TESTPLANS) Makefile | $(STAMP_DIR)
+covergroupgen: $(STAMP_DIR)/covergroupgen$(FILTER_STAMP_SUFFIX).stamp
+$(STAMP_DIR)/covergroupgen$(FILTER_STAMP_SUFFIX).stamp: $(COVERGROUPGEN_DEPS) $(TESTPLANS) Makefile | $(STAMP_DIR)
 	@$(UV_RUN) covergroupgen testplans $(if $(EXTENSIONS),--extensions $(EXTENSIONS)) $(if $(EXCLUDE_EXTENSIONS),--exclude $(EXCLUDE_EXTENSIONS))
 	@touch $@
 
 .PHONY: testgen
-testgen: $(STAMP_DIR)/testgen.stamp
-$(STAMP_DIR)/testgen.stamp: $(TESTGEN_DEPS) $(TESTPLANS) Makefile | $(STAMP_DIR)
+testgen: $(STAMP_DIR)/testgen$(FILTER_STAMP_SUFFIX).stamp
+$(STAMP_DIR)/testgen$(FILTER_STAMP_SUFFIX).stamp: $(TESTGEN_DEPS) $(TESTPLANS) Makefile | $(STAMP_DIR)
 	@$(UV_RUN) testgen testplans -o tests --jobs $(JOBS) $(if $(EXTENSIONS),--extensions $(EXTENSIONS)) $(if $(EXCLUDE_EXTENSIONS),--exclude $(EXCLUDE_EXTENSIONS))
 	@touch $@
 
@@ -247,7 +247,7 @@ regression: clean
 	CONFIG_FILES="$(patsubst %/run_cmd.txt,%/test_config.yaml,$(RUN_CMD_FILES))" \
 	$(MAKE) elfs || exit_code=1; \
 	$(foreach f,$(RUN_CMD_FILES),\
-	  ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$$(cat $(f))" $(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(f)))/elfs || exit_code=1; ) \
+	  $(UV_RUN) ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$$(cat $(f))" $(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(f)))/elfs || exit_code=1; ) \
 	exit $$exit_code
 
 
@@ -284,7 +284,7 @@ $(1): tests
 	$$(MAKE) elfs
 	@exit_code=0; \
 	$(foreach f,$(_TARGETS_$(1)),\
-	  ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$$$$(cat $(f))" $$(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(f)))/elfs || exit_code=1; ) \
+	  $(UV_RUN) ./run_tests.py $(if $(DEBUG),--debug) $(if $(VERBOSE),--verbose) "$$$$(cat $(f))" $$(WORKDIR)/$(notdir $(patsubst %/run_cmd.txt,%,$(f)))/elfs || exit_code=1; ) \
 	exit $$$$exit_code
 endef
 

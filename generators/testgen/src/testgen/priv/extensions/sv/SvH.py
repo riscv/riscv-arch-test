@@ -448,7 +448,7 @@ def _pte_format_cases(xlen: int, user: bool) -> list[tuple[str, PteExpression]]:
         ("invalid", PteFlags(valid=False, user=user)),
         ("reserved_w", perm_flags("w", user)),
         ("reserved_wx", perm_flags("wx", user)),
-        ("nonleaf_lvl0", PteFlags(user=user, read=False, write=False, execute=False, accessed=False, dirty=False)),
+        ("nonleaf_lvl0", PteFlags.nonleaf()),
         *((f"rsw{number}", PteFlags(user=user, extra=(rsw,))) for number, (rsw, _) in enumerate(PTE_RSW, start=1)),
     ]
     if xlen == 64:

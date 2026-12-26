@@ -14,13 +14,13 @@ normative_rule_definitions:
   - name: Zicclsm_misaligned_support
     # Representative coverpoints; also cp_misalign of the other Zicclsm, ZicclsmZca, ZicclsmF and
     # ZicclsmD covergroups, cp_misalignv_ls_element_misaligned and cp_misalignv_ls_wholereg_misaligned
-    # of the other MisalignV covergroups, and cp_load/store_address_misaligned of the Exceptions*
+    # of the other ExceptionsV* and ExceptionsZve* covergroups, and cp_load/store_address_misaligned of the Exceptions*
     # suites, which must complete without an address-misaligned exception
     coverpoint:
       [
         "{Zicclsm_lw_cg, Zicclsm_sw_cg}/cp_misalign",
         "ZicclsmZca_c_lw_cg/cp_misalign",
-        "MisalignV_vle32_v_cg/cp_misalignv_ls_element_misaligned",
+        "ExceptionsZve32x_vle32_v_sew8_cg/cp_misalignv_ls_element_misaligned",
       ]
 
   # Misaligned loads and stores can be handled in hardware, or via an invisible trap into

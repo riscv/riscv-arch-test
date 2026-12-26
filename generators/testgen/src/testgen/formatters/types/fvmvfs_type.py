@@ -27,6 +27,7 @@ fvmvfs_config = InstructionTypeConfig(
 def format_fvmvfs_type(
     instr_str: str, test_data: TestData, params: InstructionParams
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.maskval is None, "FVMVFS-Type instructions cannot be masked"
     assert params.vs2 is not None and params.vs2_val_pointer is not None, (
         "vs2 and vs2_val_pointer must be provided for FVMVFS-type instructions"
@@ -57,7 +58,7 @@ def format_fvmvfs_type(
 
     check = [write_sigupd(params.fd, test_data, "float", comment=False)]
 
-    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
     # These moves do not need frm to be set or fflags checked
 
     return (setup, test, check)

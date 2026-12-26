@@ -64,7 +64,7 @@ RVTEST_BEGIN
 
 // Test case 1: Level 0 PTE with pointer encoding | Test in U-Mode | expected = RWX fault
   PTE_SETUP_SV32(rvtest_slvl0_pg_tbl, (PTE_V), va_data, LEVEL1)
-  PTE_SETUP_SV32(rvtest_data_1, (PTE_U | PTE_V), va_data, LEVEL0)
+  PTE_SETUP_SV32(rvtest_data_1, (PTE_V), va_data, LEVEL0)
   sfence.vma
 
   LI(x13, va_data)

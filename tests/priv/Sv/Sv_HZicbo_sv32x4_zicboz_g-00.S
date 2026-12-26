@@ -734,7 +734,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv32x4_l0_d0_cbo_zero:
   LA(x15, svhzicbo_data)
   srli x15, x15, 12
   slli x15, x15, 10
-  LI(x14, PTE_U | PTE_V)
+  LI(x14, PTE_V)
   or x15, x15, x14
   SREG x15, 0(x13)
   hfence.gvma
@@ -1662,7 +1662,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv32x4_l0_d0_cbo_zero:
   LA(x15, svhzicbo_data)
   srli x15, x15, 12
   slli x15, x15, 10
-  LI(x8, PTE_U | PTE_V)
+  LI(x8, PTE_V)
   or x15, x15, x8
   SREG x15, 0(x14)
   hfence.gvma

@@ -578,7 +578,8 @@ def gen_coverage_tasks(
 # Top-level build plan construction
 # ---------------------------------------------------------------------------
 
-_COVERAGE_GROUPS_WITHOUT_COVERPOINTS: frozenset[Path] = frozenset()
+# Hand-written self-checking tests with no coverpoints, such as the vector crypto known-answer tests.
+_COVERAGE_GROUPS_WITHOUT_COVERPOINTS: frozenset[Path] = frozenset({Path("rv64i/ZvkKAT")})
 
 
 def generate_build_plan(

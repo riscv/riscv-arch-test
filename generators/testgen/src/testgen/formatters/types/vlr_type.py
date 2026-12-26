@@ -29,6 +29,7 @@ vlr_config = InstructionTypeConfig(
 def format_vlr_type(
     instr_str: str, test_data: TestData, params: InstructionParams
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.rs1 is not None and params.rs1val_pointer is not None, (
         "rs1 and rs1val_pointer must be provided for VLR-type instructions"
     )
@@ -76,6 +77,6 @@ def format_vlr_type(
     else:
         check = [*write_sigupd_v(test_data, params, sew_override=info.load_store_eew)]
 
-    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
 
     return (setup, test, check)

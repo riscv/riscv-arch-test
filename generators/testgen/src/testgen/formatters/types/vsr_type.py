@@ -31,6 +31,7 @@ vsr_config = InstructionTypeConfig(
 def format_vsr_type(
     instr_str: str, test_data: TestData, params: InstructionParams
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.rs1 is not None and params.rs1val_pointer is not None, (
         "rs1 and rs1val_pointer must be provided for VSR-type instructions"
     )
@@ -55,6 +56,7 @@ def format_vsr_type(
 
     # Extract General Instruction Info
     info = parse_vector_instruction_info(instr_str, "VSR")
+    eew = info.load_store_eew
     emul = info.whole_registers
     assert emul is not None, f"Could not extract a number of whole registers from VSR-type instruction {instr_str}"
     segments = info.segments
@@ -69,8 +71,8 @@ def format_vsr_type(
     # Preload vd at vlmax
     vd_vl = params.vl if params.vector_suite == "base" else "vlmax"
     to_load = [
-        VectorLoad(reg="vs3", vl=vd_vl, no_fractional_load=True, segments=segments, lmul=emul),
-        VectorLoad(reg="vd", segments=segments, lmul=emul, no_fractional_load=True, only_setup_tail=True),
+        VectorLoad(reg="vs3", vl=vd_vl, no_fractional_load=True, segments=segments, lmul=emul, sew=eew),
+        VectorLoad(reg="vd", segments=segments, lmul=emul, sew=eew, no_fractional_load=True, only_setup_tail=True),
     ]
     load_code, random_vl_reg = load_vec_regs(to_load, params, test_data)
     setup.extend(load_code)
@@ -92,6 +94,6 @@ def format_vsr_type(
     else:
         check = [*write_sigupd_v(test_data, params, sew_override=info.load_store_eew)]
 
-    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
 
     return (setup, test, check)

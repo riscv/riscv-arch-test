@@ -736,6 +736,8 @@ def handle_parameter_exclusions(
     sew: int,
     setup: list[str],
     check: list[str],
+    test_data: TestData,
+    data_start: int,
     *,
     min_vlen: int | None = None,
 ) -> None:
@@ -755,6 +757,12 @@ def handle_parameter_exclusions(
 
     if parameters_needed:
         setup.insert(0, "#if " + " && ".join(parameters_needed))
+        # A skipped test must still advance the data pointer past the values it would have loaded, so that later
+        # tests in the file load the values generated for them.
+        skipped = test_data.data_count - data_start
+        if skipped:
+            reg = test_data.int_regs.data_reg
+            check.extend(["#else", f"addi x{reg}, x{reg}, {skipped}*SIG_STRIDE # skip test data"])
         check.append("#endif")
 
 

@@ -1,0 +1,42 @@
+
+=== ext:sh[] Hypervisor Extensions
+
+==== ext:shvstvecd[] Direct Mode for vstvec
+
+include::{testplansdir}/priv/Shvstvecd.adoc[]
+
+include::norm/Shvstvecd_norm_rules.adoc[]
+
+==== ext:shcounterenw[] Writable hcounteren for Hardware Performance Counters
+
+include::{testplansdir}/priv/Shcounterenw.adoc[]
+
+include::norm/Shcounterenw_norm_rules.adoc[]
+
+==== ext:shvstvala[] vstval Holds Faulting Address or Instruction
+
+include::{testplansdir}/priv/Shvstvala.adoc[]
+
+include::norm/Shvstvala_norm_rules.adoc[]
+
+==== ext:shtvala[] htval Holds Faulting Guest Physical Address
+
+include::{testplansdir}/priv/Shtvala.adoc[]
+
+include::norm/Shtvala_norm_rules.adoc[]
+
+==== ext:shvsatpa[] vsatp Supports All satp Modes
+
+include::{testplansdir}/priv/Shvsatpa.adoc[]
+
+include::norm/Shvsatpa_norm_rules.adoc[]
+
+==== ext:shgatpa[] hgatp Supports All x4 Modes
+
+include::{testplansdir}/priv/Shgatpa.adoc[]
+
+include::norm/Shgatpa_norm_rules.adoc[]
+
+==== ext:sha[] Augmented Hypervisor
+
+Sha has no tests of its own.  It is tested by H, Ssstateen, Shcounterenw, Shvstvala, Shtvala, Shvstvecd, Shvsatpa, and Shgatpa.

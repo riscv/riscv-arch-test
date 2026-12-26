@@ -230,8 +230,7 @@ covergroup Zvknha_vsha2ch_vv_sew32_cg with function sample(ins_t ins);
 
     cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
-        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        // Each legal LMUL at SEW = 32 with vl = 4, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL256B_SUPPORTED
                 bins half_one = {6'b111_001};
@@ -547,8 +546,7 @@ covergroup Zvknha_vsha2cl_vv_sew32_cg with function sample(ins_t ins);
 
     cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
-        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        // Each legal LMUL at SEW = 32 with vl = 4, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL256B_SUPPORTED
                 bins half_one = {6'b111_001};
@@ -864,8 +862,7 @@ covergroup Zvknha_vsha2ms_vv_sew32_cg with function sample(ins_t ins);
 
     cr_vl_lmul_egs4_sew32 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 4))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32 crossed with vl = 4, VLMAX and a value in between.
-        // VLMAX = VLEN * LMUL / SEW must be at least 4, 8 and 12 to reach them.
+        // Each legal LMUL at SEW = 32 with vl = 4, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL256B_SUPPORTED
                 bins half_one = {6'b111_001};

@@ -27,19 +27,46 @@ def make_vl_lmul(instr_name: str, instr_type: str, coverpoint: str, test_data: T
     Generate tests crossing all valid lmuls with vls chosen from VLMAX, 1 (or EGS), and a random vl.
     """
     sews, coverpoint = extract_coverpoint_sews(coverpoint)
-    suffix = coverpoint.removeprefix("cr_vl_lmul").removeprefix("_")
 
+    eew = None
+    indexed = False
+    max_emul = 8
+    egs = 1
     config = get_instruction_type_config(instr_type)
     assert config.vector_data is not None
     can_mask = config.vector_data.maskable
-    egs_match = re.search(r"egs(\d)", suffix)
-    egs = int(egs_match.group(1)) if egs_match else 1
+    if coverpoint.startswith("cr_vl_lmul_"):
+        suffix = coverpoint[len("cr_vl_lmul_") :]
+
+        # Capture _e8 (data EEW) or _ei8 (index EEW)
+        eew_match = re.match(r"^e(i?)(\d+)", suffix)
+        if eew_match is not None:
+            indexed = eew_match.group(1) == "i"
+            eew = int(eew_match.group(2))
+
+        # Capture _lmulXmax or _emulXmax
+        emul_match = re.search(r"[el]mul(\d)max", suffix)
+        if emul_match is not None:
+            max_emul = int(emul_match.group(1))
+
+        # Capture _egsX
+        egs_match = re.search(r"egs(\d)", suffix)
+        if egs_match:
+            egs = int(egs_match.group(1))
 
     vl_options = ["vlmax", egs, "random"]
 
     test_chunks = []
     for sew in sews:
-        max_lmul = int(math.log2(vl_lmul_max(suffix, sew)))
+        # Determine maximum supported lmul
+        if eew is None:
+            max_lmul = max_emul
+        elif indexed:  # data EMUL = LMUL, and index EMUL = EEW / SEW * LMUL <= 8
+            max_lmul = min(max_emul, 8 * sew / eew)
+        else:  # data EMUL = EEW / SEW * LMUL
+            max_lmul = min(8, max_emul * sew / eew)
+
+        max_lmul = int(math.log2(max_lmul))
         min_lmul = min(get_legal_lmuls(sew))
 
         lmul_exponents = list(range(min_lmul, max_lmul + 1))
@@ -77,19 +104,3 @@ def make_vl_lmul(instr_name: str, instr_type: str, coverpoint: str, test_data: T
                 return_testcase_registers(test_data, params)
 
     return test_chunks
-
-
-def vl_lmul_max(suffix: str, sew: int) -> float:
-    """Return the largest LMUL that the cr_vl_lmul_<suffix> coverpoint covers at an SEW.
-
-    e<EEW>[_emul<N>max]: unit-stride or strided data of EEW, so EMUL = EEW / SEW * LMUL <= N (default 8).
-    ei<EEW>_lmul<N>max: indexed segments, so data EMUL = LMUL <= N and index EMUL = EEW / SEW * LMUL <= 8.
-    lmul<N>max: LMUL <= N. Anything else: LMUL <= 8.
-    """
-    cap_match = re.search(r"[el]mul(\d)max", suffix)
-    cap = int(cap_match.group(1)) if cap_match else 8
-    if index_match := re.match(r"ei(\d+)", suffix):
-        return min(cap, 8 * sew / int(index_match.group(1)))
-    if eew_match := re.match(r"e(\d+)", suffix):
-        return min(8, cap * sew / int(eew_match.group(1)))
-    return cap

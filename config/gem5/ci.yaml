@@ -363,6 +363,58 @@ exclude_extensions:
   - Zve64x-vsaddu.vx
   - Zve64x-vssub.vx
   - Zve64x-vssubu.vx
+  # On RV32, vmv.x.s at SEW = 64 leaves the upper half of the element in gem5's 64-bit register instead of
+  # truncating it to XLEN (isa/decoder.isa writes Rd_ud), and a .vx instruction that reads the register uses it.
+  # The hazard tests pair the two. These tests pass on the RV64 configurations.
+  - V-vmulh.vx
+  - V-vmulhsu.vx
+  - V-vmulhu.vx
+  - V-vsmul.vx
+  - ZvbbZve64x-vandn.vx
+  - ZvbcZve64x-vclmul.vx
+  - ZvbcZve64x-vclmulh.vx
+  - Zve64x-vaadd.vx
+  - Zve64x-vaaddu.vx
+  - Zve64x-vadc.vxm
+  - Zve64x-vadd.vx
+  - Zve64x-vand.vx
+  - Zve64x-vasub.vx
+  - Zve64x-vasubu.vx
+  - Zve64x-vdiv.vx
+  - Zve64x-vdivu.vx
+  - Zve64x-vmacc.vx
+  - Zve64x-vmadc.vx
+  - Zve64x-vmadc.vxm
+  - Zve64x-vmadd.vx
+  - Zve64x-vmax.vx
+  - Zve64x-vmaxu.vx
+  - Zve64x-vmerge.vxm
+  - Zve64x-vmin.vx
+  - Zve64x-vminu.vx
+  - Zve64x-vmsbc.vx
+  - Zve64x-vmsbc.vxm
+  - Zve64x-vmsgtu.vx
+  - Zve64x-vmsle.vx
+  - Zve64x-vmsleu.vx
+  - Zve64x-vmslt.vx
+  - Zve64x-vmsltu.vx
+  - Zve64x-vmul.vx
+  - Zve64x-vmv.s.x
+  - Zve64x-vmv.v.x
+  - Zve64x-vmv.x.s
+  - Zve64x-vnmsac.vx
+  - Zve64x-vnmsub.vx
+  - Zve64x-vor.vx
+  - Zve64x-vrem.vx
+  - Zve64x-vremu.vx
+  - Zve64x-vrsub.vx
+  - Zve64x-vsadd.vx
+  - Zve64x-vsbc.vxm
+  - Zve64x-vslide1down.vx
+  - Zve64x-vslide1up.vx
+  - Zve64x-vsub.vx
+  - Zve64x-vxor.vx
+  - ZvkbZve64x-vandn.vx
   # vslideup.vx, vslidedown.vx and vrgather.vx truncate x[rs1] to SEW instead of using all XLEN bits
   # (isa/formats/vector_arith.isa).
   - Zve32x-vrgather.vx

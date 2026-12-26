@@ -391,6 +391,7 @@ def generate_random_vector_params(
     additional_no_overlap: set[tuple[str, str]] | None = None,
     masked: bool = False,
     suite: Literal["length", "base"] = "base",
+    label_tag: str = "",
     **fixed_params: Any,  # noqa: ANN401
 ) -> InstructionParams:
     """
@@ -410,6 +411,7 @@ def generate_random_vector_params(
             need to be stricter than the spec, like when multiple edge values are needed at the same time.
         masked: Boolean that tells the generate whether or not to generate a mask value and to use mask constraints.
         suite: Sets whether the test is base suite or length suite. Base by default.
+        label_tag: Appended to the data labels, so a second instruction in the same testcase gets its own labels.
         fixed_params: kwargs argument that sets any default value for the resulting InstructionParams object
     """
 
@@ -504,7 +506,7 @@ def generate_random_vector_params(
 
         if register.startswith("v") and params_dict[f"{register}_val_pointer"] is None:
             # Set the label
-            label = f"{register}_random_{suite}_{test_count:03d}"
+            label = f"{register}_random_{suite}_{test_count:03d}{label_tag}"
             setattr(params, f"{register}_val_pointer", label)  # params.register_val_pointer = label
 
             # Register the label
@@ -545,9 +547,9 @@ def generate_random_vector_params(
     ):
         # Generate a whole mask worth of data
         element_count = math.ceil(VLEN_MAX / sew)
-        params.maskval = f"maskval_random_{suite}_{test_count:03d}"
+        params.maskval = f"maskval_random_{suite}_{test_count:03d}{label_tag}"
         test_data.register_vector_data(
-            f"maskval_random_{suite}_{test_count:03d}",
+            params.maskval,
             sew,
             random_elements=element_count,
         )

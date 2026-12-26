@@ -1,0 +1,1 @@
+spike --instructions=100000000 {debug:-l --log-commits --log=__TRACEFILE__} --isa=rv64i_zama16b_zibi_zicclsm_zicsr_zilx_zve32x_zve64x_zvabd_smmpm_smnpm_ssnpm

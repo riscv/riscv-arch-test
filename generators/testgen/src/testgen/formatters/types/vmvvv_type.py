@@ -18,13 +18,14 @@ from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig, add_instruction_formatter
 
 # This is slightly different from vv-like instructions, as the second operand is vs1
-vmvvv_config = InstructionTypeConfig(required_params={"vd", "vs1"}, vector_data=VectorTypeConfig())
+vmvvv_config = InstructionTypeConfig(required_params={"vd", "vs1"}, vector_data=VectorTypeConfig(maskable=False))
 
 
 @add_instruction_formatter("VMVVV", vmvvv_config)
 def format_vmvvv_type(
     instr_str: str, test_data: TestData, params: InstructionParams
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.vs1 is not None and params.vs1_val_pointer is not None, (
         "vs1 and vs1_val_pointer must be provided for VMVVV-type instructions"
     )
@@ -73,6 +74,6 @@ def format_vmvvv_type(
     else:
         check = [*write_sigupd_v(test_data, params)]
 
-    handle_parameter_exclusions(params.lmul, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
 
     return (setup, test, check)

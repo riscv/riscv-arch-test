@@ -18,13 +18,14 @@ from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig, add_instruction_formatter
 
-vid_config = InstructionTypeConfig(required_params={"vd"}, vector_data=VectorTypeConfig())
+vid_config = InstructionTypeConfig(required_params={"vd"}, vector_data=VectorTypeConfig(require_zero_vstart=True))
 
 
 @add_instruction_formatter("VID", vid_config)
 def format_vid(
     instr_str: str, test_data: TestData, params: InstructionParams
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.vd is not None and params.vd_val_pointer is not None, (
         "vd and vd_val_pointer must be provided for VID-type instructions"
     )
@@ -65,6 +66,6 @@ def format_vid(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
 
     return (setup, test, check)

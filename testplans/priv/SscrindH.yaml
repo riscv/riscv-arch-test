@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=testplan.schema.json
+suite: SscrindH
+notes: |
+  Develop this after baseline indirect CSR tests
+coverpoints: []

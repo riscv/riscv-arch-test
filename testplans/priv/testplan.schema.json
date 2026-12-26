@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Privileged test plan",
+  "description": "One privileged test suite: its coverpoints and the prose around them. Rendered into the CTP by ctpgen (generators/ctp).",
+  "type": "object",
+  "required": ["suite", "coverpoints"],
+  "additionalProperties": false,
+  "properties": {
+    "suite": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_]+$",
+      "description": "Suite name, e.g. Interrupts_Sm; must match the covergroup <suite>_cg. Norm rules that name this covergroup map to this plan."
+    },
+    "title": {
+      "type": "string",
+      "description": "Table caption; defaults to '<suite> Coverpoints'."
+    },
+    "covergroups": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[\\w*]+_cg$" },
+      "description": "Covergroups of other suites whose coverpoints this plan's rows describe, for a plan shared by several suites; * matches any characters. Norm rules that name them also map to this plan."
+    },
+    "description": {
+      "type": "string",
+      "description": "AsciiDoc prose placed before the tables."
+    },
+    "setup": {
+      "type": "object",
+      "description": "Optional per-privilege-mode setup table.",
+      "required": ["columns", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["step"],
+            "properties": {
+              "step": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "AsciiDoc prose placed between the setup table and the coverpoints."
+    },
+    "coverpoints": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["heading"],
+            "additionalProperties": false,
+            "properties": {
+              "heading": {
+                "type": "string",
+                "description": "A full-width group heading row."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Coverpoint name (cp_...); several names may be listed on separate lines when one row covers several coverpoints."
+              },
+              "goal": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "expectation": {
+                "type": "string"
+              },
+              "bins": {
+                "type": "string"
+              },
+              "check": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "coverage": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "description": "A coverpoint row; rows without a name carry review notes about a coverpoint that was folded into another."
+          }
+        ]
+      }
+    }
+  }
+}

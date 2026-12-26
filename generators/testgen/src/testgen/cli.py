@@ -11,6 +11,7 @@
 """Top-level command-line interface for test generation."""
 
 import os
+import re
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
@@ -46,7 +47,8 @@ class UnprivTask:
     testsuite: str
     testplan_dir: Path
     output_test_dir: Path
-    is_vector: bool
+    slow_generation: bool
+    is_priv: bool
 
 
 @dataclass
@@ -66,7 +68,10 @@ def generate_all_tests(
         Path, typer.Option("--output_test_dir", "-o", file_okay=False, help="Directory to output generated tests")
     ] = Path("tests"),
     extensions: Annotated[
-        str, typer.Option("--extensions", "-e", help="Comma-separated list of extensions to generate tests for")
+        str,
+        typer.Option(
+            "--extensions", "-e", help="Comma-separated list of extensions or test groups to generate tests for"
+        ),
     ] = "all",
     exclude: Annotated[
         str, typer.Option("--exclude", "-x", help="Comma-separated list of extensions to exclude from test generation")
@@ -95,18 +100,26 @@ def generate_all_tests(
         unpriv_ext_list = available_unpriv_extensions
         priv_ext_list = available_priv_extensions
     else:
-        for ext in extensions.split(","):
-            ext = ext.strip()
-            if ext in available_unpriv_extensions:
+        for entry in extensions.split(","):
+            entry = entry.strip()
+            if not entry:
+                continue
+            # A test group (Sm_mcsr_walk, I-add) selects the suite named before its first _ or -.
+            ext = re.split(r"[_-]", entry, maxsplit=1)[0]
+            # E tests are generated from the I testplan.
+            if ext == "E":
+                ext = "I"
+            # An extension can have both an unprivileged testplan and a privileged generator (e.g. Exceptions).
+            if ext in available_unpriv_extensions and ext not in unpriv_ext_list:
                 unpriv_ext_list.append(ext)
-            elif ext in available_priv_extensions:
+            if ext in available_priv_extensions and ext not in priv_ext_list:
                 priv_ext_list.append(ext)
-            else:
+            if ext not in available_unpriv_extensions and ext not in available_priv_extensions:
                 print(
-                    f"Extension {ext} not found in unpriv testplans at {testplan_dir} or priv test generators. This is normal for handwritten tests."
+                    f"Extension {entry} not found in unpriv testplans at {testplan_dir} or priv test generators. This is normal for handwritten tests."
                 )
 
-    # Handle extension exclusions
+    # Exclude whole suites only. act removes excluded test groups when it selects tests.
     if exclude:
         for ext in exclude.split(","):
             ext = ext.strip()
@@ -123,10 +136,15 @@ def generate_all_tests(
             for testsuite in sorted(unpriv_ext_list):
                 if E_ext and testsuite not in E_EXTENSION_TESTS:
                     continue
-                is_vector = testsuite.startswith(("V", "Zv"))
-                tasks.append(UnprivTask(xlen, E_ext, testsuite, testplan_dir, output_test_dir, is_vector))
+
+                slow_generation = testsuite.startswith(("V", "Zv", "Exceptions"))
+                is_priv = testsuite.startswith("Exceptions")
+                tasks.append(
+                    UnprivTask(xlen, E_ext, testsuite, testplan_dir, output_test_dir, slow_generation, is_priv)
+                )
 
     tasks.extend(PrivTask(testsuite, output_test_dir) for testsuite in sorted(priv_ext_list))
+    tasks.sort(key=lambda task: 0 if isinstance(task, UnprivTask) and task.slow_generation else 1)
 
     # Generate all tests in parallel
     with ProcessPoolExecutor(max_workers=jobs) as executor:
@@ -164,7 +182,7 @@ def _dispatch_test_gen(task: UnprivTask | PrivTask) -> None:
             testsuite=task.testsuite,
             testplan_dir=task.testplan_dir,
             output_test_dir=task.output_test_dir,
-            is_vector=task.is_vector,
+            is_priv=task.is_priv,
         )
     elif isinstance(task, PrivTask):
         generate_priv_test(

@@ -27,8 +27,8 @@ vss_config = InstructionTypeConfig(
 )
 vssseg_config = InstructionTypeConfig(
     required_params={"vs3", "rs1", "rs2"},
-    instruction_class=["store", "strided", "segmented"],
-    vector_data=VectorTypeConfig(),
+    instruction_class=["store", "strided"],
+    vector_data=VectorTypeConfig(segmented_regs={"vs3"}),
 )
 
 
@@ -52,6 +52,7 @@ def format_vssseg_like_type(
     params: InstructionParams,
     instr_type: str,
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.rs1 is not None and params.rs1val_pointer is not None, (
         f"rs1 and rs1val_pointer must be provided for {instr_type}-type instructions"
     )
@@ -69,11 +70,12 @@ def format_vssseg_like_type(
     assert params.lmul is not None, f"lmul must be provided for {instr_type}-type instructions"
     assert test_data.test_chunk is not None, f"format_{instr_type.lower()}_type must be used with an active TestChunk"
 
-    test_data.test_chunk.vector_labels.extend(
-        [
-            (params.rs1val_pointer, *test_data.vector_labels[params.rs1val_pointer]),
-            (params.vs3_val_pointer, *test_data.vector_labels[params.vs3_val_pointer]),
-        ]
+    if params.rs1val_pointer != "RVMODEL_ACCESS_FAULT_ADDRESS_STORE":
+        test_data.test_chunk.vector_labels.append(
+            (params.rs1val_pointer, *test_data.vector_labels[params.rs1val_pointer])
+        )
+    test_data.test_chunk.vector_labels.append(
+        (params.vs3_val_pointer, *test_data.vector_labels[params.vs3_val_pointer])
     )
 
     # Extract General Instruction Info
@@ -89,7 +91,7 @@ def format_vssseg_like_type(
     if params.maskval:
         setup.extend(prep_mask_v(params.maskval, test_data, params))
 
-    reload_register = random.choice(list(test_data.vec_regs.free_registers(int(max(emul, 1)), segments)))
+    reload_register = random.choice(test_data.vec_regs.free_registers(int(max(emul, 1)), segments))
     params.vd = reload_register
     params.vd_val_pointer = "NOT_A_LABEL"  # Placeholder value that should NOT end up in generated code
     test_data.vec_regs.allocate_operand("vd", reload_register, int(max(emul, 1)) * segments)
@@ -121,25 +123,24 @@ def format_vssseg_like_type(
 
     equivalent_load = "vl" + instr_str[2:]
     if params.maskval:
-        test = [
-            f"{instr_str} v{params.vs3}, (x{params.rs1}), x{params.rs2}, v0.t",
-            f"{equivalent_load} v{params.vd}, (x{params.rs1}), x{params.rs2}, v0.t",
-        ]
+        test = [f"{instr_str} v{params.vs3}, (x{params.rs1}), x{params.rs2}, v0.t"]
+        read_back = f"{equivalent_load} v{params.vd}, (x{params.rs1}), x{params.rs2}, v0.t"
     else:
-        test = [
-            f"{instr_str} v{params.vs3}, (x{params.rs1}), x{params.rs2}",
-            f"{equivalent_load} v{params.vd}, (x{params.rs1}), x{params.rs2}",
-        ]
+        test = [f"{instr_str} v{params.vs3}, (x{params.rs1}), x{params.rs2}"]
+        read_back = f"{equivalent_load} v{params.vd}, (x{params.rs1}), x{params.rs2}"
 
     if params.vector_suite == "length":
-        check = [*write_sigupd_v_len(test_data, params, emul, segments=segments, sew_override=info.load_store_eew)]
+        check = [
+            read_back,
+            *write_sigupd_v_len(test_data, params, emul, segments=segments, sew_override=info.load_store_eew),
+        ]
     else:
-        check = [*write_sigupd_v(test_data, params, sew_override=info.load_store_eew)]
+        check = [read_back, *write_sigupd_v(test_data, params, sew_override=info.load_store_eew)]
 
     # This can only be released after sigupd
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, setup, check, encoded_eew=eew)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
 
     return (setup, test, check)

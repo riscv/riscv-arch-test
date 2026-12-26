@@ -12,6 +12,7 @@ from pathlib import Path
 from random import seed
 
 from testgen.asm.helpers import reproducible_hash
+from testgen.constants import PRIV_EXCLUDE_REGS, PRIV_TRAP_SIGUPD_COUNT
 from testgen.data.config import TestConfig
 from testgen.data.state import TestData
 from testgen.data.test_chunk import group_test_chunks
@@ -37,7 +38,9 @@ def generate_priv_test(testsuite: str, output_test_dir: Path) -> None:
         generated_files.update(_generate_priv_test_entry(testsuite, output_test_dir, entry, next_file_indices))
 
     for stale_file in set(output_path.glob("*.S")) - generated_files:
-        stale_file.unlink()
+        # Do not delete files covered by the csv-driven priv tests
+        if stale_file.stem.startswith(f"{testsuite}_"):
+            stale_file.unlink()
 
 
 def _generate_priv_test_entry(
@@ -63,14 +66,7 @@ def _generate_priv_test_entry(
     )
     test_data = TestData(test_config)
 
-    # Reserve registers for priv tests:
-    #   - x0: avoid so desired values are actually loaded into registers
-    #   - x1/ra: used as the return address for function calls
-    #   - x7 is clobbered in rtn_fm_mmode in rvtest_trap_handler.h  Might be freed up if this is redesigned.
-    #   - x10, x11, x12 (a0/a1/a2): Used by T-SBI.
-    #   - x16-x31: ensure the same test can be used for I or E bases
-    priv_exclude_regs = [0, 1, 7, 10, 11, 12, *range(16, 32)]
-    test_data.int_regs.consume_registers(priv_exclude_regs)
+    test_data.int_regs.consume_registers(PRIV_EXCLUDE_REGS)
 
     seed_key = f"{testsuite}-{entry.generator.__name__}-0"
     seed(reproducible_hash(seed_key))
@@ -82,13 +78,16 @@ def _generate_priv_test_entry(
     for split_name, test_files in group_test_chunks(chunks, entry.testcases_per_file):
         first_file_idx = next_file_indices.get(split_name, 0)
         for file_idx, test_file_chunks in enumerate(test_files, start=first_file_idx):
-            extra_defines = entry.extra_defines
+            extra_defines = list(entry.extra_defines)
+            # Set default trap signature size if the chunks do not specify one
+            if not any(tc.trap_sigupd_count for tc in test_file_chunks):
+                extra_defines.append(f"#define TRAP_SIGUPD_COUNT {PRIV_TRAP_SIGUPD_COUNT}")
             generated_files.add(
                 write_test_file(test_config, None, test_file_chunks, output_path, file_idx, extra_defines, split_name)
             )
         next_file_indices[split_name] = first_file_idx + len(test_files)
 
     # Clean up (make sure all registers were returned)
-    test_data.int_regs.return_registers(priv_exclude_regs)
+    test_data.int_regs.return_registers(PRIV_EXCLUDE_REGS)
     test_data.destroy()
     return generated_files

@@ -52,8 +52,16 @@ covergroup Zama16b_cg with function sample(ins_t ins);
             wildcard bins amomin_b  = {AMOMIN_B};
             wildcard bins amominu_b = {AMOMINU_B};
         `endif // ZABHA_SUPPORTED
+        `ifdef ZILX_SUPPORTED
+            wildcard bins lxsb = {LXSB};
+            wildcard bins lxsbu = {LXSBU};
+            `ifdef UDB_MXLEN_64
+                wildcard bins lxsuwb = {LXSUWB};
+                wildcard bins lxsuwbu = {LXSUWBU};
+            `endif
+        `endif
     }
-    offset_1byte: coverpoint ((ins.current.rs1_val + ins.current.imm) & 4'hF) {
+    offset_1byte: coverpoint (ins.current.eff_addr & `UDB_MXLEN'(4'hF)) {
         type_option.weight = 0;
         bins offsets[] = {[0:15]};
     }
@@ -82,8 +90,18 @@ covergroup Zama16b_cg with function sample(ins_t ins);
             wildcard bins amomin_h  = {AMOMIN_H};
             wildcard bins amominu_h = {AMOMINU_H};
         `endif // ZABHA_SUPPORTED
+        `ifdef ZILX_SUPPORTED
+            wildcard bins lxh = {LXH};
+            wildcard bins lxhu = {LXHU};
+            wildcard bins lxsh = {LXSH};
+            wildcard bins lxshu = {LXSHU};
+            `ifdef UDB_MXLEN_64
+                wildcard bins lxsuwh = {LXSUWH};
+                wildcard bins lxsuwhu = {LXSUWHU};
+            `endif
+        `endif
     }
-    offset_2byte: coverpoint ((ins.current.rs1_val + ins.current.imm) & 4'hF) {
+    offset_2byte: coverpoint (ins.current.eff_addr & `UDB_MXLEN'(4'hF)) {
         type_option.weight = 0;
         bins offsets[] = {[0:14]};
     }
@@ -117,8 +135,18 @@ covergroup Zama16b_cg with function sample(ins_t ins);
                 wildcard bins amocas_w = {AMOCAS_W};
             `endif // ZACAS_SUPPORTED
         `endif // ZAAMO_SUPPORTED
+        `ifdef ZILX_SUPPORTED
+            wildcard bins lxw = {LXW};
+            wildcard bins lxsw = {LXSW};
+            `ifdef UDB_MXLEN_64
+                wildcard bins lxwu = {LXWU};
+                wildcard bins lxswu = {LXSWU};
+                wildcard bins lxsuww = {LXSUWW};
+                wildcard bins lxsuwwu = {LXSUWWU};
+            `endif
+        `endif
     }
-    offset_4byte: coverpoint ((ins.current.rs1_val + ins.current.imm) & 4'hF) {
+    offset_4byte: coverpoint (ins.current.eff_addr & `UDB_MXLEN'(4'hF)) {
         type_option.weight = 0;
         bins offsets[] = {[0:12]};
     }
@@ -155,8 +183,15 @@ covergroup Zama16b_cg with function sample(ins_t ins);
                 wildcard bins amocas_d = {AMOCAS_D};
             `endif // ZACAS_SUPPORTED
         `endif // ZAAMO_SUPPORTED
+        `ifdef ZILX_SUPPORTED
+            `ifdef UDB_MXLEN_64
+                wildcard bins lxd = {LXD};
+                wildcard bins lxsd = {LXSD};
+                wildcard bins lxsuwd = {LXSUWD};
+            `endif
+        `endif
     }
-    offset_8byte: coverpoint ((ins.current.rs1_val + ins.current.imm) & 4'hF) {
+    offset_8byte: coverpoint (ins.current.eff_addr & `UDB_MXLEN'(4'hF)) {
         type_option.weight = 0;
         bins offsets[] = {[0:8]};
     }
@@ -171,7 +206,7 @@ covergroup Zama16b_cg with function sample(ins_t ins);
                 type_option.weight = 0;
                 wildcard bins amocas_q = {AMOCAS_Q};
             }
-            offset_16byte: coverpoint ((ins.current.rs1_val + ins.current.imm) & 4'hF) {
+            offset_16byte: coverpoint (ins.current.eff_addr & `UDB_MXLEN'(4'hF)) {
                 type_option.weight = 0;
                 bins offsets[] = {[0:0]};
             }

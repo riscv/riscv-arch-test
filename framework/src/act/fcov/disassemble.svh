@@ -55,7 +55,9 @@ function string disassemble (logic [31:0] instrRaw);
   automatic bit        [5:0]  uimm     = instr[25:20];
   automatic bit        [1:0]  bs       = instr[31:30];
   automatic bit        [4:0]  uimm5    = instr[19:15];
+  automatic bit        [5:0]  uimm6_v  = {instr[26], instr[19:15]};
   automatic bit signed [4:0]  imm5     = instr[19:15];
+  automatic int cimm5 = (instr[24:20] == 0) ? -1 : int'(instr[24:20]);
 
   // Compressed immediates
   automatic bit signed [5:0]  immCIType     = {instr[12], instr[6:2]};
@@ -72,7 +74,7 @@ function string disassemble (logic [31:0] instrRaw);
   automatic bit signed [8:0]  immCBType     = {instr[12], instr[6:5], instr[2], instr[11:10], instr[4:3], 1'b0};
   automatic bit        [5:0]  immCBpType    = {instr[12], instr[6:2]};
   automatic bit signed [11:0] immCJType     = {instr[12], instr[8], instr[10:9], instr[6], instr[7], instr[2], instr[11], instr[5:3], 1'b0};
-  automatic bit        [8:0]  immCSSType    = {instr[8:7], instr[12:9], 2'b0};
+  automatic bit        [7:0]  immCSSType    = {instr[8:7], instr[12:9], 2'b0};
 
   // Other fields
   automatic bit     [2:0] frm  = instr[14:12];
@@ -91,18 +93,17 @@ function string disassemble (logic [31:0] instrRaw);
     PAUSE:   $sformat(decoded, "pause");
   `endif
   `ifdef ZICBOP_COVERAGE
-    // Zicbop Extension (note these are hints)
-    PREFETCH_I: $sformat(decoded, "prefetch.i %0d(%s)", immIType, rs1);
-    PREFETCH_R: $sformat(decoded, "prefetch.r %0d(%s)", immIType, rs1);
-    PREFETCH_W: $sformat(decoded, "prefetch.w %0d(%s)", immIType, rs1);
+    // Zicbop Extension (note these are hints). Bits 24:20 select the prefetch, and the offset is bits
+    // 31:25 shifted left by 5, which is immSType as rd = 0.
+    PREFETCH_I: $sformat(decoded, "prefetch.i %0d(%s)", immSType, rs1);
+    PREFETCH_R: $sformat(decoded, "prefetch.r %0d(%s)", immSType, rs1);
+    PREFETCH_W: $sformat(decoded, "prefetch.w %0d(%s)", immSType, rs1);
   `endif
   `ifdef ZIHINTNTL_COVERAGE
     NTL_ALL: $sformat(decoded, "ntl.all");
     NTL_PALL:$sformat(decoded, "ntl.pall");
     NTL_P1:  $sformat(decoded, "ntl.p1");
     NTL_S1:  $sformat(decoded, "ntl.s1");
-  `endif
-  `ifdef ZIHINTNTLZCA_COVERAGE
     C_NTL_ALL: $sformat(decoded, "c.ntl.all");
     C_NTL_PALL: $sformat(decoded, "c.ntl.pall");
     C_NTL_P1: $sformat(decoded, "c.ntl.p1");
@@ -293,6 +294,9 @@ function string disassemble (logic [31:0] instrRaw);
     CSRRCI: $sformat(decoded, "csrrci %s, %0d, %0d", rd, csr, rs1Bits);
     // Zifencei Extension
     FENCE_I: $sformat(decoded, "fence.i");
+    // Zibi Extension
+    BEQI: $sformat(decoded, "beqi %s, %0d, %0d", rs1, cimm5, immBType);
+    BNEI: $sformat(decoded, "bnei %s, %0d, %0d", rs1, cimm5, immBType);
     // M Extension
     MUL:    $sformat(decoded, "mul %s, %s, %s", rd, rs1, rs2);
     MULH:   $sformat(decoded, "mulh %s, %s, %s", rd, rs1, rs2);
@@ -364,6 +368,29 @@ function string disassemble (logic [31:0] instrRaw);
     AMOCAS_D:  $sformat(decoded, "amocas.d %s, %s, (%s)", rd, rs2, rs1);
   `ifdef UDB_MXLEN_64
     AMOCAS_Q:  $sformat(decoded, "amocas.q %s, %s, (%s)", rd, rs2, rs1);
+  `endif
+
+    // Zilx Extension
+    LXH:      $sformat(decoded, "lxh %s, (%s), %s", rd, rs2, rs1);
+    LXHU:     $sformat(decoded, "lxhu %s, (%s), %s", rd, rs2, rs1);
+    LXW:      $sformat(decoded, "lxw %s, (%s), %s", rd, rs2, rs1);
+    LXSB:     $sformat(decoded, "lxsb %s, (%s), %s", rd, rs2, rs1);
+    LXSBU:    $sformat(decoded, "lxsbu %s, (%s), %s", rd, rs2, rs1);
+    LXSH:     $sformat(decoded, "lxsh %s, (%s), %s", rd, rs2, rs1);
+    LXSHU:    $sformat(decoded, "lxshu %s, (%s), %s", rd, rs2, rs1);
+    LXSW:     $sformat(decoded, "lxsw %s, (%s), %s", rd, rs2, rs1);
+  `ifdef UDB_MXLEN_64
+    LXD:      $sformat(decoded, "lxd %s, (%s), %s", rd, rs2, rs1);
+    LXWU:     $sformat(decoded, "lxwu %s, (%s), %s", rd, rs2, rs1);
+    LXSD:     $sformat(decoded, "lxsd %s, (%s), %s", rd, rs2, rs1);
+    LXSWU:    $sformat(decoded, "lxswu %s, (%s), %s", rd, rs2, rs1);
+    LXSUWB:   $sformat(decoded, "lxsuwb %s, (%s), %s", rd, rs2, rs1);
+    LXSUWBU:  $sformat(decoded, "lxsuwbu %s, (%s), %s", rd, rs2, rs1);
+    LXSUWH:   $sformat(decoded, "lxsuwh %s, (%s), %s", rd, rs2, rs1);
+    LXSUWHU:  $sformat(decoded, "lxsuwhu %s, (%s), %s", rd, rs2, rs1);
+    LXSUWW:   $sformat(decoded, "lxsuww %s, (%s), %s", rd, rs2, rs1);
+    LXSUWWU:  $sformat(decoded, "lxsuwwu %s, (%s), %s", rd, rs2, rs1);
+    LXSUWD:   $sformat(decoded, "lxsuwd %s, (%s), %s", rd, rs2, rs1);
   `endif
 
     // Zalrsc Extension
@@ -1437,7 +1464,7 @@ function string disassemble (logic [31:0] instrRaw);
     VROL_VX:     $sformat(decoded, "vrol.vx %s, %s, %s%s", vd, vs2, rs1, vm);
     VROR_VV:     $sformat(decoded, "vror.vv %s, %s, %s%s", vd, vs2, vs1, vm);
     VROR_VX:     $sformat(decoded, "vror.vx %s, %s, %s%s", vd, vs2, rs1, vm);
-    VROR_VI:     $sformat(decoded, "vror.vi %s, %s, %0d%s", vd, vs2, uimm5, vm);
+    VROR_VI:     $sformat(decoded, "vror.vi %s, %s, %0d%s", vd, vs2, uimm6_v, vm);
     VWSLL_VV:    $sformat(decoded, "vwsll.vv %s, %s, %s%s", vd, vs2, vs1, vm);
     VWSLL_VX:    $sformat(decoded, "vwsll.vx %s, %s, %s%s", vd, vs2, rs1, vm);
     VWSLL_VI:    $sformat(decoded, "vwsll.vi %s, %s, %0d%s", vd, vs2, uimm5, vm);
@@ -1482,6 +1509,15 @@ function string disassemble (logic [31:0] instrRaw);
     VFWMACCBF16_VV:  $sformat(decoded, "vfwmaccbf16.vv %s, %s, %s%s",     vd, vs1, vs2, vm);
     VFWMACCBF16_VF:  $sformat(decoded, "vfwmaccbf16.vf %s, %s, %s%s",     vd, fs1, vs2, vm);
 
+    // Zvabd Extension: Vector Absolute Difference
+    VABD_VV:     $sformat(decoded, "vabd.vv %s, %s, %s%s", vd, vs2, vs1, vm);
+    VABD_VX:     $sformat(decoded, "vabd.vx %s, %s, %s%s", vd, vs2, rs1, vm);
+    VABDU_VV:    $sformat(decoded, "vabdu.vv %s, %s, %s%s", vd, vs2, vs1, vm);
+    VABDU_VX:    $sformat(decoded, "vabdu.vx %s, %s, %s%s", vd, vs2, rs1, vm);
+    VWABDA_VV:   $sformat(decoded, "vwabda.vv %s, %s, %s%s", vd, vs2, vs1, vm);
+    VWABDA_VX:   $sformat(decoded, "vwabda.vx %s, %s, %s%s", vd, vs2, rs1, vm);
+    VWABDAU_VV:  $sformat(decoded, "vwabdau.vv %s, %s, %s%s", vd, vs2, vs1, vm);
+    VWABDAU_VX:  $sformat(decoded, "vwabdau.vx %s, %s, %s%s", vd, vs2, rs1, vm);
 
     default: decoded = "illegal";
   endcase

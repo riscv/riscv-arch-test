@@ -18,13 +18,16 @@ from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig, add_instruction_formatter
 
-vmvvi_config = InstructionTypeConfig(required_params={"vd", "immval"}, imm_bits=5, vector_data=VectorTypeConfig())
+vmvvi_config = InstructionTypeConfig(
+    required_params={"vd", "immval"}, imm_bits=5, vector_data=VectorTypeConfig(maskable=False)
+)
 
 
 @add_instruction_formatter("VMVVI", vmvvi_config)
 def format_vmvvi(
     instr_str: str, test_data: TestData, params: InstructionParams
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.vd is not None and params.vd_val_pointer is not None, (
         "vd and vd_val_pointer must be provided for VMVVI-type instructions"
     )
@@ -68,6 +71,6 @@ def format_vmvvi(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
 
     return (setup, test, check)

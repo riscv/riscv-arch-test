@@ -154,6 +154,12 @@ class TestData:
         """Increment the test count by 1."""
         self._test_count += 1
 
+    @property
+    def data_count(self) -> int:
+        """Number of test data values loaded so far in the active TestChunk."""
+        assert self.test_chunk is not None, "No active test chunk — call begin_test_chunk() first"
+        return len(self.test_chunk.data_values)
+
     def new_test_chunk(self, test_chunks: list[TestChunk], split_name: str | None = None) -> TestChunk:
         """End the current active TestChunk (if any), append it to `test_chunks`, and begin a new active TestChunk."""
         if self.test_chunk is not None:
@@ -208,7 +214,7 @@ class TestData:
         self.increment_test_count()
 
         if covergroup is None:
-            covergroup = f"{self.testsuite}_{self.instr_name}_cg"
+            covergroup = f"{self._config.name_prefix}_{self.instr_name}_cg"
 
         # Construct full coverpoint name
         full_name = f"{covergroup}_{coverpoint}_{bin_name}"
@@ -252,13 +258,11 @@ class TestData:
         )
 
         if random_elements is not None:
-            elements = []
-            for _ in range(random_elements):
-                elements.append(random_int(sew))
-
-        assert elements is not None, "Unreachable Case: Bytes is guaranteed to be set at this point"
-        for element in elements:
-            assert element.bit_length() <= sew, f"Element {element:x} is wider than SEW {sew} for label {label}"
+            elements = [random_int(sew) for _ in range(random_elements)]
+        else:
+            assert elements is not None, "Unreachable Case: elements is guaranteed to be set at this point"
+            for element in elements:
+                assert element.bit_length() <= sew, f"Element {element:x} is wider than SEW {sew} for label {label}"
 
         if label in self._vector_labels and self._vector_labels[label] != (elements, sew):
             raise ValueError(

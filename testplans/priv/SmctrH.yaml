@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=testplan.schema.json
+suite: SmctrH
+notes: |
+  Develop this after baseline control transfer record tests
+coverpoints: []

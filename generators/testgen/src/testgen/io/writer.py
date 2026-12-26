@@ -53,6 +53,8 @@ def write_test_file(
     file_idx: int = 0,
     extra_defines: list[str] | None = None,
     split_name: str | None = None,
+    is_vector: bool = False,
+    csv_driven_priv: bool = False,
 ) -> Path:
     """
     Write a single test file and return its path.
@@ -65,6 +67,8 @@ def write_test_file(
         file_idx: File index for the filename suffix (default 00)
         extra_defines: Additional #define statements for the test (e.g., trap handlers)
         split_name: Named-split label for priv tests (mutually exclusive with instr_name)
+        is_vector: Set for vector tests
+        csv_driven_priv: Set for tests that are csv-driven priv tests
     """
     if instr_name is not None and split_name is not None:
         raise ValueError("instr_name and split_name are mutually exclusive (unpriv tests should not use split_name).")
@@ -86,8 +90,10 @@ def write_test_file(
         extra_defines.append("#define RVTEST_USES_TEST_CSR")
 
     # Construct filename and paths
-    if instr_name is not None:
-        filename = f"{testsuite}-{instr_name}-{file_idx:02d}.S"
+    if csv_driven_priv:
+        filename = f"{test_config.name_prefix}_rv{test_config.xlen}-{instr_name}-{file_idx:02d}.S"
+    elif instr_name is not None:
+        filename = f"{test_config.name_prefix}-{instr_name}-{file_idx:02d}.S"
     elif split_name is not None:
         filename = f"{testsuite}_{split_name}-{file_idx:02d}.S"
     else:
@@ -95,32 +101,43 @@ def write_test_file(
     test_file = output_dir / filename
     if instr_name is None:
         arch_dir = f"rv{test_config.xlen}" if test_config.xlen else ""
-    else:
+    elif not csv_driven_priv:
         arch_dir = f"rv{test_config.xlen}{'e' if test_config.E_ext else 'i'}"
+    else:
+        arch_dir = ""
     test_file_relative = Path(arch_dir) / testsuite / filename
 
     # Test header
-    header = insert_header_template(test_config, test_file_relative, sigupd_count, extra_defines, instr_name)
+    header = insert_header_template(test_config, test_file_relative, sigupd_count, extra_defines)
 
     # Main test body: banner comment before coverpoint sections, 1 blank line between test chunks
     # Apply indent_asm to each line to ensure consistent indentation
-    body = ""
+    body_parts: list[str] = []
     # Re-establish signature/data pointers if the first chunk expects non-default registers
     # (because an earlier file's chunks relocated them via mv)
     reinit = _reinit_pointer_registers(test_chunks[0])
     if reinit:
-        body += reinit + "\n\n"
+        body_parts.append(reinit + "\n\n")
     for i, tc in enumerate(test_chunks):
         if tc.section_header:
             # Banner comment before coverpoint sections
-            body += tc.section_header + "\n\n"
+            body_parts.append(tc.section_header + "\n\n")
         elif i > 0:
-            body += "\n\n"
-        body += "\n".join(indent_asm(line) for line in "\n".join(tc.code).split("\n"))
+            body_parts.append("\n\n")
+        body_parts.append("\n".join(indent_asm(line) for code in tc.code for line in code.split("\n")))
+    body = "".join(body_parts)
 
     # Test footer
-    test_data_section = generate_test_data_section(data_values, test_config.xlen, test_config.flen)
-    test_data_section += generate_vector_data_section(vector_data_labels)
+    test_data_section = generate_test_data_section(
+        data_values,
+        test_config.xlen,
+        test_config.flen,
+        is_vector,
+    )
+    vector_data_section = generate_vector_data_section(vector_data_labels)
+    if test_data_section != "" and vector_data_section != "":
+        test_data_section += "\n"
+    test_data_section += vector_data_section
     if raw_data:
         raw_data_lines = "\n".join(raw_data).splitlines()
         test_data_section += "\n" + "\n".join(indent_asm(line) for line in raw_data_lines)
@@ -131,7 +148,8 @@ def write_test_file(
     test_string = f"{header}\n{body}\n{footer}"
 
     # Write test file if different from existing file. This avoids unnecessary rebuilds.
-    if not test_file.exists() or test_file.read_text() != test_string:
-        test_file.write_text(test_string)
+    test_bytes = test_string.encode()
+    if not test_file.exists() or test_file.read_bytes() != test_bytes:
+        test_file.write_bytes(test_bytes)
 
     return test_file

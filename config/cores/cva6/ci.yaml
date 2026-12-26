@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# CI configuration for the OpenHW CVA6 Verilator testharness.
+# cv32a65x, cv32a60x, fpga_linux_cv32a6 and fpga_linux_cv64a6 share this file: one ci.yaml
+# covers every run_cmd.txt in this directory.
+
+ci_enabled: true
+
+# On CVA6 main, cv32a65x and cv32a60x use the OBI memory subsystem, and the Verilator testharness
+# supports only AXI targets. Run them again once CVA6 has an OBI Verilator testbench.
+# https://github.com/openhwfoundation/cva6/blob/main/flows/utils/target_config.py
+exclude_configs:
+  - cv32a65x
+  - cv32a60x
+
+exclude_extensions:
+  # CBOs are permission-checked as stores: https://github.com/openhwfoundation/cva6/issues/3431
+  - Sv_Zicbom_sv32
+  - Sv_Zicbom_sv39
+  - PMP_Zicbo_cbom_wr_02
+
+# device-tree-compiler and the Boost libraries are required by CVA6's Spike build
+# (verif/regress/install-spike.sh). Without them fesvr is not installed and the
+# testharness fails to compile with "fesvr/dtm.h: No such file or directory".
+apt_packages: "autoconf flex bison help2man libfl-dev ccache zlib1g-dev device-tree-compiler libboost-regex-dev libboost-system-dev"
+install_script: ".github/scripts/install-cva6.sh"
+setup_script: ".github/scripts/setup-cva6.sh"
+config_shards:
+  fpga_linux_cv32a6: 2
+  fpga_linux_cv64a6: 6

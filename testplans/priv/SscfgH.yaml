@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=testplan.schema.json
+suite: SscfgH
+notes: |
+  Develop this after baseline Sscfg tests
+coverpoints: []

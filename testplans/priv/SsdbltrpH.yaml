@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=testplan.schema.json
+suite: SsdbltrpH
+notes: |
+  No tests yet.
+coverpoints: []

@@ -107,7 +107,8 @@ coverpoints:
     description: |-
       Write each exception code 0-31 with interrupt = 0 and each interrupt code 0-31 with interrupt = 1, and read back.
       Before Ss1p12, use the same supported supervisor causes and configuration gates as scause:
-      exclude machine interrupt codes 3, 7 and 11, gate supervisor interrupts on their UDB *_INTR_IMPL
+      exclude machine interrupt codes 3, 7 and 11, gate instruction address misaligned (0) on no Zca,
+      gate supervisor interrupts on their UDB *_INTR_IMPL
       parameters, and gate guest-external interrupts on GEILEN > 0. Codes 32 and up are not tested.
     expectation: Each value reads back as written
     bins: 64 on Ss1p12 or later; otherwise one per supported supervisor exception or interrupt code

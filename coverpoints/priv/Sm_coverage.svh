@@ -770,10 +770,13 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
         }
         // the scause Exception Code is WLRL; Ss1p12 and later must hold the values 0-31, Ss1p11 only the supported codes
         scause_wlrl_values : coverpoint ins.current.rs1_val {
-            bins code[] = {[0:9]};
             `ifdef S1P12P0_OR_LATER_SUPPORTED
-              bins code_ss1p12[] = {[10:31]};
+              bins code[] = {[0:31]};
             `else
+              `ifndef ZCA_SUPPORTED
+                bins code_0_instruction_address_misaligned = {0}; // only IALIGN=32 can raise it
+              `endif
+              bins code[] = {[1:9]};
               `ifdef SV32_SUPPORTED
                 bins code_page_fault[] = {12, 13, 15};
               `elsif SV39_SUPPORTED

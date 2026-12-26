@@ -61,7 +61,8 @@ coverpoints:
       (WLRL)
     description: |-
       Write and read back every code 0-31 with Interrupt = 0 and 1 on Ss1p12 or later.
-      Before Ss1p12, test only supported supervisor causes: gate page faults on Sv32 or Sv39,
+      Before Ss1p12, test only supported supervisor causes: gate instruction address misaligned (0) on no Zca,
+      page faults on Sv32 or Sv39,
       supervisor interrupts on their UDB *_INTR_IMPL parameters, H causes on H (and guest-external
       interrupts on GEILEN > 0), software check on Zicfilp or Zicfiss, and counter overflow on Sscofpmf.
       Do not write machine interrupt codes 3, 7 or 11 before Ss1p12.

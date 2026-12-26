@@ -83,6 +83,42 @@
         wildcard ignore_bins ssamoswap = {6'b01001?}; // ssamoswap can cause amo access-fault exception
     }
 
+    // Reserved Zilx encodings in the AMO opcode space.
+    zilx_aqrl: coverpoint ins.current.insn[31:25]
+        iff (ins.current.insn[6:0] == 7'b0101111 && ins.current.insn[14:12] == 3'b001) {
+        type_option.weight = 0;
+        bins unscaled[] = {[7'b10010_01:7'b10010_11]};
+        bins scaled[] = {[7'b11010_01:7'b11010_11]};
+        `ifdef UDB_MXLEN_64
+            bins unsigned_word_index[] = {[7'b11110_01:7'b11110_11]};
+        `endif
+    }
+    zilx_funct3_rsv: coverpoint ins.current.insn[31:27]
+        iff (ins.current.insn[6:0] == 7'b0101111 && ins.current.insn[26:25] == 0 &&
+             ins.current.insn[14:12] == 3'b111) {
+        type_option.weight = 0;
+        bins unscaled = {5'b10010};
+        bins scaled = {5'b11010};
+        bins unsigned_word_index = {5'b11110};
+    }
+    zilx_unscaled_byte_rsv: coverpoint ins.current.insn[14:12]
+        iff (ins.current.insn[6:0] == 7'b0101111 && ins.current.insn[31:25] == 7'b10010_00) {
+        type_option.weight = 0;
+        bins signed_byte = {3'b000};
+        bins unsigned_byte = {3'b100};
+    }
+    `ifdef UDB_MXLEN_32
+        zilx_rv32_rsv: coverpoint {ins.current.insn[31:27], ins.current.insn[14:12]}
+            iff (ins.current.insn[6:0] == 7'b0101111 && ins.current.insn[26:25] == 0) {
+            type_option.weight = 0;
+            bins unscaled_double = {8'b10010_011};
+            bins unscaled_unsigned_word = {8'b10010_110};
+            bins scaled_double = {8'b11010_011};
+            bins scaled_unsigned_word = {8'b11010_110};
+            bins unsigned_word_index[] = {[8'b11110_000:8'b11110_111]};
+        }
+    `endif
+
     lrsc : coverpoint {ins.current.insn[12], ins.current.insn[24:20]} iff (ins.current.insn[6:0] == 7'b0101111 & ins.current.insn[14:13] == 2'b01 & ins.current.insn[31:27] == 5'b00010) {
         // Check all 2 flavors (w/d) * 2^5 rd values; only rs2 = 0 should be legal
     }

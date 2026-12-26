@@ -76,6 +76,9 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         hstatus_vtw_one: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "vtw")[0] {
             bins one = {1};
         }
+        vsstatus_sie_on: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS)[1] {
+            bins one = {1};
+        }
     `endif
 
     // mideleg delegates every S-level interrupt, as it does from boot. Bits outside INTR_S_LEVEL are
@@ -418,6 +421,23 @@ covergroup Interrupts_cg with function sample(ins_t ins);
                     bins min = {'0};
                 }
             `endif
+            // cp_trigger_vsti_htimedelta: {htimedelta, vstimecmp} pairs that make VSTI pending only because
+            // htimedelta is not zero. This is true while time < 2^60.
+            `ifdef UDB_MXLEN_64
+                htimedelta_vstimecmp: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HTIMEDELTA),
+                                                  get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTIMECMP)} {
+                    bins pos = {128'h1000000000000000_1000000000000000};
+                    bins neg = {128'hF000000000000000_8000000000000000};
+                }
+            `else
+                htimedelta_vstimecmp: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HTIMEDELTAH),
+                                                  get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HTIMEDELTA),
+                                                  get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTIMECMPH),
+                                                  get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTIMECMP)} {
+                    bins pos = {128'h1000000000000000_1000000000000000};
+                    bins neg = {128'hF000000000000000_8000000000000000};
+                }
+            `endif
             `ifdef UDB_MXLEN_64
                 henvcfg_stce_one: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HENVCFG, "stce")[0] {
                     bins one = {1};
@@ -489,6 +509,23 @@ covergroup Interrupts_cg with function sample(ins_t ins);
     `ifdef H_SUPPORTED
         cp_trigger_tsbi_vs:     cross tsbi_return_sret, sip_walking_vs, vsstatus_sie, mideleg_s_ones, sie_ones, vstvec_both;
     `endif
+    // In VS-mode and VU-mode, the SIE bit of the mode that does not take a VS-level interrupt has no effect.
+    // When HS-mode takes the interrupt, this bit is vsstatus.SIE. When hideleg delegates the interrupt to VS-mode,
+    // this bit is sstatus.SIE. The crosses cover all four values of the two SIE bits for each VS-level interrupt.
+    // They sample on the sret into the mode. The sret sets sstatus.SIE to sstatus.SPIE.
+    `ifdef H_SUPPORTED
+        tsbi_return_virt: coverpoint `S_SRET_TO {
+            bins VS_mode = {3'b111};
+            bins VU_mode = {3'b110};
+        }
+        sip_walking_vsi_hs: coverpoint {`INT_TO_VS, get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP)[15:0] & `INTR_BELOW_M} {
+            bins vseip = {17'h00400};
+            bins vstip = {17'h00040};
+            bins vssip = {17'h00004};
+        }
+        cp_trigger_tsbi_other_sie:      cross tsbi_return_virt, sip_walking_vsi_hs, sstatus_sie_on_return, vsstatus_sie;
+        cp_trigger_tsbi_vs_other_sie:   cross tsbi_return_virt, sip_walking_vs, vsstatus_sie, sstatus_sie_on_return;
+    `endif
     // Every interrupt taken into HS-mode from HS-mode writes htinst = 0. The trigger cases preload htinst
     // with a nonzero value, and the trap record checks it afterwards. Below HS-mode the T-SBI calls that
     // enter the mode or raise the interrupt write htinst themselves, so only HS-mode is crossed. Without
@@ -532,6 +569,9 @@ covergroup Interrupts_cg with function sample(ins_t ins);
             cp_trigger_vsti_sstc_vs:   cross priv_mode_vs, csrw_stimecmp_zero, menvcfg_stce_one, henvcfg_stce_one, hie_vstie_one, hideleg_vstip;
             // Taken on the mret into U-mode or VU-mode. U-mode does not take VSTI when hideleg delegates it.
             cp_trigger_vsti_sstc_tsbi: cross mret_to_u_vu, vstimecmp_min, menvcfg_stce_one, henvcfg_stce_one, hie_vstie_one, hideleg_vstip;
+            // time + htimedelta reaches a nonzero vstimecmp. HS-mode takes VSTI (pos, hideleg.VSTI = 0), or VS-mode
+            // takes STI (neg, hideleg.VSTI = 1).
+            cp_trigger_vsti_htimedelta: cross priv_mode_hs, htimedelta_vstimecmp, menvcfg_stce_one, henvcfg_stce_one, hie_vstie_one;
         `endif
     `endif
 
@@ -569,6 +609,17 @@ covergroup Interrupts_cg with function sample(ins_t ins);
     }
 
     cp_enable_zero:             cross priv_mode_s_maybevs_u_maybevu, mideleg_s_ones, sstatus_sie_one, walking_sie_zero, sip_matches_sie_zero;
+    // In VS-mode and VU-mode, hideleg delegates a VS-level interrupt, vsstatus.SIE = 1, and the vsie (hie) bit of
+    // the interrupt is clear. The interrupt is not taken. Bins: {delegated, disabled interrupt}
+    `ifdef H_SUPPORTED
+        walking_sie_zero_vs: coverpoint {(((~get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIE)[15:0]) & get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HIDELEG)[15:0] & 16'h0444) != 16'h0),
+                                         ((~get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIE)[15:0]) & `INTR_BELOW_M)} {
+            bins vseie = {17'h10400};
+            bins vstie = {17'h10040};
+            bins vssie = {17'h10004};
+        }
+        cp_enable_zero_vs:      cross priv_mode_vs_vu, mideleg_s_ones, vsstatus_sie_on, walking_sie_zero_vs, sip_matches_sie_zero;
+    `endif
 
     // The pair is raised with sie = 0, then sie is written. S writes sie directly, so the higher
     // priority interrupt is taken on that csrw. U writes sie through T-SBI, so it is taken on the
@@ -597,6 +648,10 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         cp_wfi:                 cross priv_mode_s, sstatus_sie, sie_stie_one, mstatus_tw_zero, menvcfg_stce_one, mideleg_s_ones, wfi;
         `ifdef H_SUPPORTED
             cp_wfi_vs:          cross priv_mode_vs, sstatus_sie, sie_stie_one, mstatus_tw_zero, hstatus_vtw_zero, menvcfg_stce_one, mideleg_s_ones, wfi;
+            // WFI also wakes up for VSTI (from vstimecmp) when hie.VSTIE = 1. This is true for all values of
+            // hideleg.VSTI and of the global interrupt enable of the waiting mode.
+            cp_wfi_vsti:        cross priv_mode_hs, sstatus_sie, hideleg_vstip, hie_vstie_one, mstatus_tw_zero, menvcfg_stce_one, henvcfg_stce_one, wfi;
+            cp_wfi_vsti_vs:     cross priv_mode_vs, vsstatus_sie, hideleg_vstip, hie_vstie_one, mstatus_tw_zero, hstatus_vtw_zero, menvcfg_stce_one, henvcfg_stce_one, wfi;
         `endif
     `endif
 
@@ -1183,6 +1238,23 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     `ifdef H_SUPPORTED
         cp_trigger_vs:          cross priv_mode_m_s, mip_walking_vs, mstatus_mie, vsstatus_sie, mideleg_both, mie_ones, vstvec_both;
     `endif
+    // In VS-mode and VU-mode, the SIE bit of the mode that does not take a VS-level interrupt has no effect.
+    // When HS-mode takes the interrupt, this bit is vsstatus.SIE. When hideleg delegates the interrupt to VS-mode,
+    // this bit is mstatus.SIE. The crosses cover all four values of the two SIE bits for each VS-level interrupt.
+    // They sample on the mret into the mode. The mret does not change either bit.
+    `ifdef H_SUPPORTED
+        mstatus_mpv_mpp_virt: coverpoint {`INT_MPV, get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0]} {
+            bins VS_mode = {3'b101};
+            bins VU_mode = {3'b100};
+        }
+        mip_walking_vsi_hs: coverpoint {`INT_TO_VS, get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP)[15:0]} {
+            wildcard bins vseip = {17'b0_??0?010?000?000?};
+            wildcard bins vstip = {17'b0_??0?000?010?000?};
+            wildcard bins vssip = {17'b0_??0?000?000?010?};
+        }
+        cp_trigger_tsbi_other_sie:      cross priv_mode_m, mret_insn, mstatus_mpv_mpp_virt, mip_walking_vsi_hs, mstatus_sie, vsstatus_sie;
+        cp_trigger_tsbi_vs_other_sie:   cross priv_mode_m, mret_insn, mstatus_mpv_mpp_virt, mip_walking_vs, vsstatus_sie, mstatus_sie;
+    `endif
     // Every interrupt taken into M-mode from M-mode writes mtinst = 0. The trigger cases preload mtinst with a
     // nonzero value, and the trap record checks it afterwards. Below M-mode the T-SBI ecall that enters the
     // mode writes mtinst itself, so only M-mode is crossed.
@@ -1314,6 +1386,11 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     `ifdef H_SUPPORTED
         `ifdef UDB_MTI_INTR_IMPL
             cp_wfi_vs:          cross priv_mode_vs, mstatus_mie, mie_mtie_one, mstatus_tw_zero, hstatus_vtw_zero, wfi, mideleg_zeros;
+        `endif
+        // WFI in M-mode wakes up for VSTI (from vstimecmp) when hie.VSTIE = 1, but M-mode does not take VSTI.
+        // This is true for all values of hideleg.VSTI and mstatus.MIE.
+        `ifdef SSTC_SUPPORTED
+            cp_wfi_vsti_m:      cross priv_mode_m, mstatus_mie, hideleg_vstip, hie_vstie_one, menvcfg_stce_one, henvcfg_stce_one, wfi;
         `endif
     `endif
 
@@ -1506,6 +1583,18 @@ covergroup Interrupts_Sgei_cg with function sample(ins_t ins);
     cp_trigger_sgei_lower: cross priv_mode_m, mret_insn, mstatus_mpv_mpp_lower, hie_sgeie, sgei_pending;
     // A pending S-level interrupt, or none, is taken before SGEI, which is taken before the VS-level interrupts
     cp_priority_sgei:      cross priv_mode_hs, set_sie, sgei_pending, hie_1444, sie_ones, sip_s, hvip_all, hideleg_none;
+    `ifdef SSCOFPMF_SUPPORTED
+        sie_lcofie_one : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIE)[13] {
+            bins one = {1};
+        }
+        // LCOFI is the only S-level interrupt pending
+        sip_lcofi : coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIP)[13], get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIP)[9],
+                                get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIP)[5], get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIP)[1]} {
+            bins lcofi = {4'b1000};
+        }
+        // SGEI and the VS-level interrupts are taken before LCOFI
+        cp_priority_sgei_lcofi: cross priv_mode_hs, set_sie, sgei_pending, hie_1444, sie_lcofie_one, sip_lcofi, hvip_all, hideleg_none;
+    `endif
 
     // Each guest external interrupt i enabled alone, with hgeip = 0, bit i or every implemented bit
     hgeie_bit : coverpoint $clog2(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGEIE)) iff ($onehot(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGEIE))) {
@@ -1548,6 +1637,66 @@ covergroup Interrupts_Sgei_cg with function sample(ins_t ins);
             ignore_bins no_others = !binsof(vgein.zero) && binsof(hgeip_vs_vgein.others);
         `endif
     }
+
+    // VSEI that only hgeip[VGEIN] makes pending (hvip.VSEIP = 0) is taken like any other VS-level interrupt.
+    // When hideleg[10] = 0, HS-mode takes it. In HS-mode, it is taken on the csrw that sets hie.VSEIE, with
+    // sstatus.SIE = 1. When hideleg[10] = 1, VS-mode and VU-mode take it through vstvec. hgeie has no effect.
+    // The crosses sample on the csrw of hie in HS-mode, or on the mret into U-mode, VS-mode or VU-mode.
+    vseip_from_hgeip : coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS)[17:12] != 0 &&
+                                   ((get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGEIP) >> get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS)[17:12]) & 1) != 0 &&
+                                   get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HVIP)[10] == 0) {
+        bins pending = {1};
+    }
+    hie_write_vseie_one : coverpoint ins.current.rs1_val[10] {
+        bins one = {1};
+    }
+    hie_vseie_one : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HIE)[10] {
+        bins one = {1};
+    }
+    sstatus_sie_one : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS)[1] {
+        bins one = {1};
+    }
+    hideleg_vsei : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HIDELEG)[10];
+    hideleg_vsei_one : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HIDELEG)[10] {
+        bins one = {1};
+    }
+    mstatus_mpv_mpp_virt : coverpoint {`INT_MPV, get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0]} {
+        bins VS_mode = {3'b101};
+        bins VU_mode = {3'b100};
+    }
+    vsstatus_sie_one : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS)[1] {
+        bins one = {1};
+    }
+    vstvec_mode : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTVEC)[1:0] {
+        `ifdef UDB_VSTVEC_MODES_0
+            bins direct = {2'b00};
+        `endif
+        `ifdef UDB_VSTVEC_MODES_1
+            bins vector = {2'b01};
+        `endif
+    }
+    cp_trigger_vsei_hgeip_taken:       cross priv_mode_hs, csrrw, hie, hie_write_vseie_one, sstatus_sie_one, vseip_from_hgeip, hideleg_vsei, hgeie_vgein;
+    cp_trigger_vsei_hgeip_taken_lower: cross priv_mode_m, mret_insn, mstatus_mpv_mpp_lower, hie_vseie_one, vseip_from_hgeip, hideleg_vsei;
+    cp_trigger_vsei_hgeip_taken_vs:    cross priv_mode_m, mret_insn, mstatus_mpv_mpp_virt, hie_vseie_one, vseip_from_hgeip, hideleg_vsei_one, vsstatus_sie_one, vstvec_mode;
+
+    // SGEI through a vectored stvec, at BASE + 48. It is taken on the csrw of hie in HS-mode, or on the mret
+    // into VS-mode.
+    `ifdef UDB_STVEC_MODES_1
+        stvec_vectored : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_STVEC)[1:0] {
+            bins vector = {2'b01};
+        }
+        hie_write_sgeie_one : coverpoint ins.current.rs1_val[12] {
+            bins one = {1};
+        }
+        hie_sgeie_one : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HIE)[12] {
+            bins one = {1};
+        }
+        mstatus_mpv_mpp_vs : coverpoint {`INT_MPV, get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0]} {
+            bins VS_mode = {3'b101};
+        }
+        cp_trigger_sgei_vectored:       cross priv_mode_hs, csrrw, hie, hie_write_sgeie_one, sstatus_sie_one, sgei_pending, stvec_vectored;
+        cp_trigger_sgei_lower_vectored: cross priv_mode_m, mret_insn, mstatus_mpv_mpp_vs, hie_sgeie_one, sgei_pending, stvec_vectored;
+    `endif
 
     // A csrrw, csrrs or csrrc of hstatus that moves VGEIN, after which the test reads hip.VSEIP:
     // {old VGEIN == 0, hgeip[old VGEIN], new VGEIN == 0, hgeip[new VGEIN]}, where hgeip bit 0 reads 0.

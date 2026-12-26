@@ -137,6 +137,7 @@ def _ssnpm_chunk(
                         ("pm_utext_begin", "pm_utext_end"),
                         ("pm_lo_page", 4096),
                         ("pm_hi_page", 4096),
+                        ("fp_sigupd_temp", 16),
                         ("rvtest_data_begin", "end_signature"),
                     ],
                     test_data,

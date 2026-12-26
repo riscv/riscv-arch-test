@@ -772,6 +772,29 @@ endgroup
 
 `endif // U_SUPPORTED
 
+`ifdef ZILX_SUPPORTED
+covergroup Exceptions_Zilx_cg with function sample(ins_t ins);
+    option.per_instance = 0;
+    loadops: coverpoint ins.current.insn {
+        `include "general/RISCV_coverage_zilx_loads.svh"
+    }
+    rd_kind: coverpoint ins.current.insn[11:7] {
+        bins zero = {0};
+        bins nonzero = {[1:31]};
+    }
+    adr_LSBs: coverpoint ins.current.eff_addr[2:0] {
+        bins offsets[] = {[0:7]};
+    }
+    cp_load_address_misaligned: cross loadops, rd_kind, adr_LSBs;
+    `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LOAD
+        illegal_address: coverpoint ins.current.eff_addr {
+            bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_LOAD};
+        }
+        cp_load_access_fault: cross loadops, rd_kind, illegal_address;
+    `endif
+endgroup
+`endif
+
 `ifdef ZAAMO_SUPPORTED
 covergroup Exceptions_Zaamo_cg with function sample(ins_t ins);
     option.per_instance = 0;
@@ -2140,6 +2163,9 @@ endgroup
 `endif // H_SUPPORTED
 
 function void exceptions_handwritten_sample(int hart, int issue, ins_t ins);
+`ifdef ZILX_SUPPORTED
+    Exceptions_Zilx_cg.sample(ins);
+`endif
 `ifdef F_SUPPORTED
     Exceptions_F_cg.sample(ins);
 `endif // F_SUPPORTED

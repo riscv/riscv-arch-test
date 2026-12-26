@@ -21,17 +21,17 @@ inputs:
   riscv-toolchain-version:
     description: RISC-V GCC toolchain version
     required: false
-    default: "2026.10.29"
+    default: "2026.12.18"
   llvm-version:
     description: LLVM version
     required: false
-    default: "23.1.7"
+    default: "23.1.8"
 
 runs:
   using: composite
   steps:
     - name: Set up mise
-      uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca # v5
+      uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
 
     - name: Cache prek hook environments
       id: prek-cache

@@ -68,6 +68,7 @@ def format_fp_mask_producing_type(
     *,
     lmul_aligned_reg: int | None = None,
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.temp_reg is not None, f"temp_reg must be provided for {type_name}-type instructions"
     assert params.sew is not None, f"sew must be provided for {type_name}-type instructions"
     assert params.lmul is not None, f"lmul must be provided for {type_name}-type instructions"
@@ -195,7 +196,7 @@ def format_fp_mask_producing_type(
     if random_vl_reg.startswith("x"):
         test_data.int_regs.return_register(int(random_vl_reg[1:]))
 
-    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
 
     handle_vector_fp(setup, check, params.csr_frm_val, test_data)
 

@@ -384,6 +384,27 @@ def _generate_illegal_instr(
             RawSweep("cp_amocas_odd", "00101RRRRRREBBBBBEEE011RE0101111"),
         ],
         [
+            RawSweep(
+                "cp_zilx_aqrl",
+                f"{mode}EEBBBBB00000001RRRRR0101111",
+                exclusion=(f"{mode}00XXXXXXXXXX001XXXXX0101111",),
+                xlen=64 if mode == "11110" else None,
+            )
+            for mode in ("10010", "11010", "11110")
+        ],
+        [RawSweep("cp_zilx_funct3_rsv", f"{mode}00BBBBB00000111RRRRR0101111") for mode in ("10010", "11010", "11110")],
+        [
+            RawSweep("cp_zilx_unscaled_byte_rsv", "1001000BBBBB00000E00RRRRR0101111"),
+            RawSweep("cp_zilx_rv32_rsv", "1E01000BBBBB00000011RRRRR0101111", xlen=32),
+            RawSweep("cp_zilx_rv32_rsv", "1E01000BBBBB00000110RRRRR0101111", xlen=32),
+            RawSweep(
+                "cp_zilx_rv32_rsv",
+                "1111000BBBBB00000EEERRRRR0101111",
+                exclusion=("1111000XXXXXXXXXX111XXXXX0101111",),
+                xlen=32,
+            ),
+        ],
+        [
             RawSweep("cp_Itype", "EEEEEEEEEEEERRRRRE01RRRRR0010011"),
             RawSweep("cp_Itypef3", "RRRRRRRRRRRRRRRRREEERRRRR0010011"),
             RawSweep("cp_aes64ks1i", "0011000EEEEERRRRR001RRRRR0010011"),

@@ -195,8 +195,7 @@ def _leaf_cases(
         ),
     ]
     if level == 0:
-        pointer = PteFlags.nonleaf(*(["PTE_U"] if flags.user else []))
-        leaves.append(("pointer", f"{fault}: a pointer in place of a leaf", pointer))
+        leaves.append(("pointer", f"{fault}: a pointer in place of a leaf", PteFlags.nonleaf()))
     cases = [(name, expected, mapping(test_data, stage, level, leaf)) for name, expected, leaf in leaves]
     if level < stage.levels - 1:
         for bit in ("D", "A", "U"):

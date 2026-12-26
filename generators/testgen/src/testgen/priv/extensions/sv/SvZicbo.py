@@ -259,7 +259,7 @@ def _add_exception_cases(
                 "Pointer encoding (V only) in the leaf",
                 "Store page fault",
                 f"cp_PTE_nonleaf_lvl0_cbo_{m}",
-                [*walk, leaf(PteFlags.nonleaf("PTE_U") if umode else PteFlags.nonleaf(), level)],
+                [*walk, leaf(PteFlags.nonleaf(), level)],
             )
 
         if not top and level > 0:

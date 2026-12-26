@@ -141,12 +141,10 @@ covergroup Sv_vm_permissions_cg with function sample(ins_t ins);
     }
 
     PTE_nonleaf_lvl0_i: coverpoint ins.current.pte_i[7:0] { //pte.4
-        wildcard bins lvl0_s = {8'b???00001};
-        wildcard bins lvl0_u = {8'b???10001};
+        wildcard bins pointer = {8'b???00001};
     }
     PTE_nonleaf_lvl0_d: coverpoint ins.current.pte_d[7:0] { //pte.4
-        wildcard bins lvl0_s = {8'b???00001};
-        wildcard bins lvl0_u = {8'b???10001};
+        wildcard bins pointer = {8'b???00001};
     }
 
     PTE_x_spage_i: coverpoint ins.current.pte_i[7:0] { //pte.5 & 6
@@ -465,24 +463,12 @@ covergroup Sv_vm_permissions_cg with function sample(ins_t ins);
         ignore_bins ig2 = binsof(PTE_d_res_rwx.leaflvl_noexec_s);
     }
 
-    cp_PTE_nonleaf_lvl0_s_i_exec: cross PTE_nonleaf_lvl0_i, kilo_page_i, mode, ins_page_fault, priv_mode_s, exec_acc { //pte.4
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_i.lvl0_u);
-    }
-    cp_PTE_nonleaf_lvl0_u_i_exec: cross PTE_nonleaf_lvl0_i, kilo_page_i, mode, ins_page_fault, priv_mode_u, exec_acc { //pte.4
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_i.lvl0_s);
-    }
-    cp_PTE_nonleaf_lvl0_s_d_read: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, load_page_fault, priv_mode_s, read_acc { //pte.4
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_d.lvl0_u);
-    }
-    cp_PTE_nonleaf_lvl0_u_d_read: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, load_page_fault, priv_mode_u, read_acc { //pte.4
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_d.lvl0_s);
-    }
-    cp_PTE_nonleaf_lvl0_s_d_write: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, store_page_fault, priv_mode_s, write_acc { //pte.4
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_d.lvl0_u);
-    }
-    cp_PTE_nonleaf_lvl0_u_d_write: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, store_page_fault, priv_mode_u, write_acc { //pte.4
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_d.lvl0_s);
-    }
+    cp_PTE_nonleaf_lvl0_s_i_exec: cross PTE_nonleaf_lvl0_i, kilo_page_i, mode, ins_page_fault, priv_mode_s, exec_acc; //pte.4
+    cp_PTE_nonleaf_lvl0_u_i_exec: cross PTE_nonleaf_lvl0_i, kilo_page_i, mode, ins_page_fault, priv_mode_u, exec_acc; //pte.4
+    cp_PTE_nonleaf_lvl0_s_d_read: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, load_page_fault, priv_mode_s, read_acc; //pte.4
+    cp_PTE_nonleaf_lvl0_u_d_read: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, load_page_fault, priv_mode_u, read_acc; //pte.4
+    cp_PTE_nonleaf_lvl0_s_d_write: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, store_page_fault, priv_mode_s, write_acc; //pte.4
+    cp_PTE_nonleaf_lvl0_u_d_write: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, store_page_fault, priv_mode_u, write_acc; //pte.4
 
     cp_spage_exec_s_i: cross PTE_x_spage_i, PageType_i, exec_acc, priv_mode_s, sum_sstatus { //pte.5 & 6
         ignore_bins ig1 = binsof(PTE_x_spage_i.leaflvl_x_0);

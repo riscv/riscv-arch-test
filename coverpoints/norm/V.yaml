@@ -2421,23 +2421,25 @@ normative_rule_definitions:
   # using the dynamic rounding mode) to the standard floating-point format indicated
   # by SEW.
   - name: vfredusum_op
-    coverpoint: ["Zvfh_vfredusum_vs_sew16_cg/cp_vd"]
+    coverpoint:
+      [
+        "Zvfh_vfredusum_vs_sew16_cg/cp_custom_vfredusum_sweep",
+        "Zvfh_vfredusum_vs_sew16_cg/cp_custom_vfredusum_specials_sew16",
+      ]
 
   # The additive identity is +0.0 when rounding down (towards -{inf}) or -0.0 for
   # all other rounding modes.
   - name: vfredusum_additive_impl
     coverpoint:
       [
-        "Needs test: a vfredusum that could use the additive identity, accepting a result with or without it.",
+        "Zvfh_vfredusum_vs_sew16_cg/cp_custom_vfredusum_noactive_sew16",
+        "Zvfh_vfredusum_vs_sew16_cg/cp_custom_vfredusum_specials_sew16",
       ]
 
   # The reduction tree structure must be deterministic for a given value in vtype
   # and vl.
   - name: vfredusum_redtree
-    coverpoint:
-      [
-        "Needs test: repeat a reduction with the same inputs, vtype, and vl and check that the results match.",
-      ]
+    coverpoint: ["Zvfh_vfredusum_vs_sew16_cg/cp_custom_vfredusum_determinism"]
 
   # The insn:vfredmin[] and insn:vfredmax[] instructions reduce the scalar argument in
   # vs1[0] and active elements in vs2 using the IEEE 754-2019 minimumNumber and
@@ -2452,6 +2454,7 @@ normative_rule_definitions:
       [
         "Zvfh_vfwredosum_vs_sew16_cg/cp_vd_emul2",
         "Zvfh_vfwredusum_vs_sew16_cg/cp_vd_emul2",
+        "Zvfh_vfwredusum_vs_sew16_cg/cp_custom_vfredusum_sweep",
       ]
 
   # The reduction of the SEW-width elements is performed as in the single-width reduction
@@ -2461,7 +2464,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Zvfh_vfwredosum_vs_sew16_cg/cp_vd_emul2",
-        "Zvfh_vfwredusum_vs_sew16_cg/cp_vd_emul2",
+        "Zvfh_vfwredusum_vs_sew16_cg/cp_custom_vfredusum_sweep",
+        "Zvfh_vfwredusum_vs_sew16_cg/cp_custom_vfredusum_specials_w_sew16",
       ]
 
   # Vector mask-register logical operations operate on mask registers. Each element

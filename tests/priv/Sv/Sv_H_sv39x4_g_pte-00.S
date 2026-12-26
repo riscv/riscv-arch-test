@@ -234,7 +234,7 @@ Sv_H_gstage_cg_cp_hgatp_perm_reserved_wx_exec:
   LA(x9, svh_page)
   srli x9, x9, 12
   slli x9, x9, 10
-  LI(x13, PTE_U | PTE_V)
+  LI(x13, PTE_V)
   or x9, x9, x13
   SREG x9, 0(x8)
   hfence.vvma

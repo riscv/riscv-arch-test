@@ -1990,7 +1990,7 @@ def _generate_target_page(test_data: TestData) -> list[str]:
         lines.extend(
             [
                 f"# --- pte.xwr = {xwr} ---",
-                *_umode_prologue(test_data, ss_perms=perms),
+                *_umode_prologue(test_data, ss_perms=perms, ss_page_user=xwr != "000"),
                 *ss_forms_against(test_data, PUSH_FORMS + POP_FORMS, mid, "0xDEADBEEF", f"xwr{xwr}", coverpoint, _CG_U),
                 *ssamoswap_forms(test_data, mid, f"xwr{xwr}", coverpoint, _CG_U),
                 *_SATP_OFF,

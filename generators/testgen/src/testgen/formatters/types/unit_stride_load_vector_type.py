@@ -92,6 +92,7 @@ def format_vlseg_like_type(
     *,
     vd_mask: bool = False,
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.rs1 is not None and params.rs1val_pointer is not None, (
         f"rs1 and rs1val_pointer must be provided for {instr_type}-type instructions"
     )
@@ -161,6 +162,6 @@ def format_vlseg_like_type(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
 
     return (setup, test, check)

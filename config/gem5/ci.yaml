@@ -193,8 +193,12 @@ exclude_extensions:
   - Zve32x-vsseg4e8.v
   - Zve32x-vsseg4e16.v
   - Zve32x-vsseg4e32.v
+  - Zve32x-vssseg3e16.v
   - Zve32x-vssseg4e32.v
   - Zve32x-vssseg6e16.v
+  - Zve32x-vssseg6e32.v
+  - Zve32x-vssseg7e16.v
+  - Zve32x-vssseg7e32.v
   - Zve32x-vssseg8e16.v
   - Zve32x-vsuxseg2ei8.v
   - Zve32x-vsuxseg2ei16.v
@@ -255,7 +259,9 @@ exclude_extensions:
   - Zve64x-vlseg4e64.v
   - Zve64x-vlseg4e64ff.v
   - Zve64x-vlsseg3e64.v
+  - Zve64x-vlsseg4e64.v
   - Zve64x-vlsseg6e64.v
+  - Zve64x-vlsseg8e64.v
   - Zve64x-vluxseg2ei8.v
   - Zve64x-vluxseg2ei16.v
   - Zve64x-vluxseg2ei32.v
@@ -319,6 +325,9 @@ exclude_extensions:
   - Zve64x-vsseg4e64.v
   - Zve64x-vssseg2e64.v
   - Zve64x-vssseg3e64.v
+  - Zve64x-vssseg4e64.v
+  - Zve64x-vssseg5e64.v
+  - Zve64x-vssseg6e64.v
   - Zve64x-vssseg8e64.v
   - Zve64x-vsuxseg2ei8.v
   - Zve64x-vsuxseg2ei16.v

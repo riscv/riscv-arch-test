@@ -9,5 +9,3 @@ coverpoints:
       0 writes 32 bits of 0
       -1 writes 1s to every bit with a non-read-only-zero hpmcounter (HPM_COUNTER_EN); the other bits match the reference model
     bins: "2"
-    rules:
-      - Shcounterenw_hpmcounter_hcounteren

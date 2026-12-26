@@ -85,11 +85,11 @@ coverpoints:
     expectation: No fault; the walk interprets the big-endian PTEs.
     bins: |-
       read_acc x PTE_sbe_d x PageType_d x sbe_mstatus
-      = 28 bins on RV64, 8 on RV32
+      = 28 bins on RV64, 8 on RV32; half that when S-mode endianness is fixed, which fixes mstatus.SBE
   - name: cp_mstatus_sbe_write
     goal: Verify page-table walks use big-endian PTEs when mstatus.SBE=1 (store)
     description: NORUN until a big-endian configuration exists. M-mode sets mstatus.SBE (mstatush.SBE on RV32) and writes the walk, leaf and identity-map PTEs big-endian, at every page-table level (4 KiB page and each superpage size of the Sv mode). S-mode then does the store through va_data (also with SUM=1 on a user page).
     expectation: No fault; the walk interprets the big-endian PTEs.
     bins: |-
       write_acc x PTE_sbe_d x PageType_d x sbe_mstatus
-      = 28 bins on RV64, 8 on RV32
+      = 28 bins on RV64, 8 on RV32; half that when S-mode endianness is fixed, which fixes mstatus.SBE

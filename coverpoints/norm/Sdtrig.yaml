@@ -369,7 +369,7 @@ normative_rule_definitions:
 
   # The reset values listed here apply to every underlying trigger.
   - name: tdata1_rst
-    coverpoint: ["Reset values not tested in this suite"]
+    coverpoint: ["Sm_reset_cg/cp_tdata1_reset"]
 
   # This register is optional if no triggers are implemented.
   - name: tdata1_optional
@@ -832,7 +832,7 @@ normative_rule_definitions:
 
   # The reset values listed here apply to every underlying trigger.
   - name: mcontrol_rst
-    coverpoint: ["Deprecated mcontrol type 2 trigger; not implemented"]
+    coverpoint: ["Sm_reset_cg/cp_tdata1_reset"]
 
   # This register is accessible as tdata1 when type is 2.
   - name: mcontrol_as_tdata1
@@ -1394,7 +1394,7 @@ normative_rule_definitions:
 
   # The reset values listed here apply to every underlying trigger.
   - name: mcontrol6_rst
-    coverpoint: ["Descriptive spec text with no separately testable behavior"]
+    coverpoint: ["Sm_reset_cg/cp_tdata1_reset"]
 
   # This register is accessible as tdata1 when type is 6.
   - name: mcontrol6_as_tdata1
@@ -2015,7 +2015,7 @@ normative_rule_definitions:
 
   # The reset values listed here apply to every underlying trigger.
   - name: icount_rst
-    coverpoint: ["Descriptive spec text with no separately testable behavior"]
+    coverpoint: ["Sm_reset_cg/cp_tdata1_reset"]
 
   # This register is accessible as tdata1 when type is 3.
   - name: icount_as_tdata1
@@ -2265,7 +2265,7 @@ normative_rule_definitions:
 
   # The reset values listed here apply to every underlying trigger.
   - name: itrigger_rst
-    coverpoint: ["Descriptive spec text with no separately testable behavior"]
+    coverpoint: ["Sm_reset_cg/cp_tdata1_reset"]
 
   # This register is accessible as tdata1 when type is 4.
   - name: itrigger_as_tdata1
@@ -2481,7 +2481,7 @@ normative_rule_definitions:
 
   # The reset values listed here apply to every underlying trigger.
   - name: etrigger_rst
-    coverpoint: ["Descriptive spec text with no separately testable behavior"]
+    coverpoint: ["Sm_reset_cg/cp_tdata1_reset"]
 
   # This register is accessible as tdata1 when type is 5.
   - name: etrigger_as_tdata1
@@ -2664,8 +2664,7 @@ normative_rule_definitions:
 
   # The reset values listed here apply to every underlying trigger.
   - name: tmexttrigger_rst
-    coverpoint:
-      ["External trigger inputs are implementation-specific and unspecified"]
+    coverpoint: ["Sm_reset_cg/cp_tdata1_reset"]
 
   # This register is accessible as tdata1 when type is 7.
   - name: tmexttrigger_as_tdata1
@@ -2793,7 +2792,7 @@ normative_rule_definitions:
 
   # The reset values listed here apply to every underlying trigger.
   - name: textra32_rst
-    coverpoint: ["Descriptive spec text with no separately testable behavior"]
+    coverpoint: ["Sm_reset_cg/cp_tdata3_reset"]
 
   # This register is accessible as tdata3 when type is 2, 3, 4, 5, or 6 and XLEN=32.
   - name: textra32_as_tdata3
@@ -2977,7 +2976,7 @@ normative_rule_definitions:
 
   # The reset values listed here apply to every underlying trigger.
   - name: textra64_rst
-    coverpoint: ["Descriptive spec text with no separately testable behavior"]
+    coverpoint: ["Sm_reset_cg/cp_tdata3_reset"]
 
   # This register is accessible as tdata3 when type is 2, 3, 4, 5, or 6 and XLEN=64.
   - name: textra64_as_tdata3

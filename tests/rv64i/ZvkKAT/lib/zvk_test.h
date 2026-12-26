@@ -16,11 +16,7 @@
 #ifndef ZVK_TEST_H
 #define ZVK_TEST_H
 
-#include <stdarg.h>
-
 #include "riscv_arch_test_c.h"
-
-int vprintf(const char *fmt, va_list ap);
 
 void *memcpy(void *dest, const void *src, size_t n);
 void *memset(void *dest, int c, size_t n);
@@ -138,18 +134,8 @@ __asm__(".pushsection .text\n"
         ".popsection\n");
 
 // Report a failure as an RVCP Test Info line, then end the test with the standard
-// "RVCP-SUMMARY: TEST FAILED" line. Printing goes through RVMODEL_IO_WRITE_STR, which
-// may need M-mode, so switch to M-mode first (from whatever mode the test runs in).
-static void __attribute__((noreturn, format(printf, 1, 2))) zvk_fail(const char *fmt, ...)
-{
-  va_list ap;
-  tsbi_goto_mmode();
-  printf("\nRVCP: Test Info: ");
-  va_start(ap, fmt);
-  vprintf(fmt, ap);
-  va_end(ap);
-  rvtest_fail();
-}
+// "RVCP-SUMMARY: TEST FAILED" line. The first argument must be a string literal.
+#define zvk_fail(...) print_error("\nRVCP: Test Info: " __VA_ARGS__)
 
 #define ZVK_ASSERT(cond)                                                                 \
   do                                                                                     \

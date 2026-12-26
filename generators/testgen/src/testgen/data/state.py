@@ -160,6 +160,12 @@ class TestData:
         """Increment the test count by 1."""
         self._test_count += 1
 
+    @property
+    def data_count(self) -> int:
+        """Number of test data values loaded so far in the active TestChunk."""
+        assert self.test_chunk is not None, "No active test chunk — call begin_test_chunk() first"
+        return len(self.test_chunk.data_values)
+
     def new_test_chunk(self, test_chunks: list[TestChunk], split_name: str | None = None) -> TestChunk:
         """End the current active TestChunk (if any), append it to `test_chunks`, and begin a new active TestChunk."""
         if self.test_chunk is not None:

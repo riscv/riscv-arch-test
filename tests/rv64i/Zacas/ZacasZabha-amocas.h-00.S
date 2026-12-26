@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 692
+#define SIGUPD_COUNT 502
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 
@@ -33,4542 +33,3542 @@ RVTEST_BEGIN
 // cp_rs1_nx0
 /////////////////////////////////
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x1, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x3, x27) # load value in memory: x27 = 0x0000000000009f45
-  RVTEST_TESTDATA_LOAD_INT(x3, x15) # load rs2: x15 = 0x000000000000c666
+# Testcase cp_rs1_nx0 (Test source rs1 = x1)
+  RVTEST_TESTDATA_LOAD_INT(x3, x27) # load rd compare value: x27 = 0x47dd42e8c30d0e69
+  RVTEST_TESTDATA_LOAD_INT(x3, x18) # load value in memory: x18 = 0x47dd42e8c30d0e69
+  RVTEST_TESTDATA_LOAD_INT(x3, x8) # load rs2: x8 = 0x1f4cda924feec3c1
   LA(x1, scratch) # load base address into rs1
-  SREG x27, 0(x1) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_equal:
-  amocas.h x8, x15, (x1) # perform operation
-  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x8, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_equal_str)
+  SREG x18, 0(x1) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1:
+  amocas.h x27, x8, (x1) # perform operation
+  # Check if x27 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_str)
   LREG x1, 0(x1) # Load the updated value from memory
   # Check if x1 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_equal_str)
+  RVTEST_SIGUPD(x2, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x1, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x3, x14) # load value in memory: x14 = 0x0000000000005688
-  RVTEST_TESTDATA_LOAD_INT(x3, x25) # load rs2: x25 = 0x000000000000beef
-  LA(x1, scratch) # load base address into rs1
-  SREG x14, 0(x1) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_not_equal:
-  amocas.h x29, x25, (x1) # perform operation
-  # Check if x29 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_not_equal_str)
-  LREG x1, 0(x1) # Load the updated value from memory
-  # Check if x1 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_not_equal_str)
-
-  mv x19, x2 # switch signature pointer register to avoid conflict with test
-# Testcase cp_rs1_nx0 (Test source rs1 = x2, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x3, x18) # load value in memory: x18 = 0x000000000000e10d
-  RVTEST_TESTDATA_LOAD_INT(x3, x6) # load rs2: x6 = 0x0000000000003d42
+  mv x12, x2 # switch signature pointer register to avoid conflict with test
+# Testcase cp_rs1_nx0 (Test source rs1 = x2)
+  RVTEST_TESTDATA_LOAD_INT(x3, x29) # load rd compare value: x29 = 0xa4ee80421ea12da3
+  RVTEST_TESTDATA_LOAD_INT(x3, x18) # load value in memory: x18 = 0xa4ee80421ea12da3
+  RVTEST_TESTDATA_LOAD_INT(x3, x16) # load rs2: x16 = 0x33e36cc2fa86697d
   LA(x2, scratch) # load base address into rs1
   SREG x18, 0(x2) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_equal:
-  amocas.h x8, x6, (x2) # perform operation
-  # Check if x8 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x8, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_equal_str)
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2:
+  amocas.h x29, x16, (x2) # perform operation
+  # Check if x29 contains the expected result. x12 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x12, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_str)
   LREG x2, 0(x2) # Load the updated value from memory
-  # Check if x2 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x2, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_equal_str)
+  # Check if x2 contains the expected result. x12 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x12, x5, x4, x2, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x2, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x3, x10) # load value in memory: x10 = 0x000000000000f38e
-  RVTEST_TESTDATA_LOAD_INT(x3, x16) # load rs2: x16 = 0x000000000000bd95
-  LA(x2, scratch) # load base address into rs1
-  SREG x10, 0(x2) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_not_equal:
-  amocas.h x0, x16, (x2) # perform operation
-  # Check if x0 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x0, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_not_equal_str)
-  LREG x2, 0(x2) # Load the updated value from memory
-  # Check if x2 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x2, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_not_equal_str)
-
-  mv x20, x3 # switch data pointer register to avoid conflict with test
-# Testcase cp_rs1_nx0 (Test source rs1 = x3, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x31) # load value in memory: x31 = 0x000000000000b5d1
-  RVTEST_TESTDATA_LOAD_INT(x20, x16) # load rs2: x16 = 0x000000000000911a
+  mv x30, x3 # switch data pointer register to avoid conflict with test
+# Testcase cp_rs1_nx0 (Test source rs1 = x3)
+  RVTEST_TESTDATA_LOAD_INT(x30, x19) # load rd compare value: x19 = 0x565e428401f7a95e
+  RVTEST_TESTDATA_LOAD_INT(x30, x16) # load value in memory: x16 = 0x565e428401f7a95e
+  RVTEST_TESTDATA_LOAD_INT(x30, x8) # load rs2: x8 = 0xdae8cf0c58dd3f5f
   LA(x3, scratch) # load base address into rs1
-  SREG x31, 0(x3) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_equal:
-  amocas.h x12, x16, (x3) # perform operation
-  # Check if x12 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_equal_str)
+  SREG x16, 0(x3) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3:
+  amocas.h x19, x8, (x3) # perform operation
+  # Check if x19 contains the expected result. x12 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x12, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_str)
   LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x3, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x7) # load value in memory: x7 = 0x00000000000050e0
-  RVTEST_TESTDATA_LOAD_INT(x20, x24) # load rs2: x24 = 0x00000000000067ec
-  LA(x3, scratch) # load base address into rs1
-  SREG x7, 0(x3) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_not_equal:
-  amocas.h x29, x24, (x3) # perform operation
-  # Check if x29 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_not_equal_str)
-  LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_not_equal_str)
+  # Check if x3 contains the expected result. x12 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x12, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_str)
 
   mv x13, x4 # switch temp register to avoid conflict with test
   mv x14, x5 # switch link pointer register to avoid conflict with test
-# Testcase cp_rs1_nx0 (Test source rs1 = x4, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x17) # load value in memory: x17 = 0x0000000000003b4a
-  RVTEST_TESTDATA_LOAD_INT(x20, x18) # load rs2: x18 = 0x0000000000004f41
+# Testcase cp_rs1_nx0 (Test source rs1 = x4)
+  RVTEST_TESTDATA_LOAD_INT(x30, x26) # load rd compare value: x26 = 0x14f48621f210a7c2
+  RVTEST_TESTDATA_LOAD_INT(x30, x19) # load value in memory: x19 = 0x14f48621f210a7c2
+  RVTEST_TESTDATA_LOAD_INT(x30, x7) # load rs2: x7 = 0x50f6952c27a0e412
   LA(x4, scratch) # load base address into rs1
-  SREG x17, 0(x4) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_equal:
-  amocas.h x31, x18, (x4) # perform operation
-  # Check if x31 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x31, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_equal_str)
+  SREG x19, 0(x4) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4:
+  amocas.h x26, x7, (x4) # perform operation
+  # Check if x26 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x26, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_str)
   LREG x4, 0(x4) # Load the updated value from memory
-  # Check if x4 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x4, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_equal_str)
+  # Check if x4 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x4, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x4, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x24) # load value in memory: x24 = 0x000000000000e32d
-  RVTEST_TESTDATA_LOAD_INT(x20, x9) # load rs2: x9 = 0x000000000000c7d8
-  LA(x4, scratch) # load base address into rs1
-  SREG x24, 0(x4) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_not_equal:
-  amocas.h x16, x9, (x4) # perform operation
-  # Check if x16 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x16, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_not_equal_str)
-  LREG x4, 0(x4) # Load the updated value from memory
-  # Check if x4 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x4, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x5, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x6) # load value in memory: x6 = 0x0000000000000c17
-  RVTEST_TESTDATA_LOAD_INT(x20, x28) # load rs2: x28 = 0x00000000000064b7
+# Testcase cp_rs1_nx0 (Test source rs1 = x5)
+  RVTEST_TESTDATA_LOAD_INT(x30, x19) # load rd compare value: x19 = 0x61fb0c34aed73c58
+  RVTEST_TESTDATA_LOAD_INT(x30, x24) # load value in memory: x24 = 0x61fb0c34aed73c58
+  RVTEST_TESTDATA_LOAD_INT(x30, x18) # load rs2: x18 = 0xc39aa24b6f5aa16e
   LA(x5, scratch) # load base address into rs1
-  SREG x6, 0(x5) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_equal:
-  amocas.h x4, x28, (x5) # perform operation
-  # Check if x4 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x4, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_equal_str)
+  SREG x24, 0(x5) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5:
+  amocas.h x19, x18, (x5) # perform operation
+  # Check if x19 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x19, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_str)
   LREG x5, 0(x5) # Load the updated value from memory
-  # Check if x5 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x5, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_equal_str)
+  # Check if x5 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x5, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x5, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x17) # load value in memory: x17 = 0x000000000000c2a8
-  RVTEST_TESTDATA_LOAD_INT(x20, x16) # load rs2: x16 = 0x000000000000fbd6
-  LA(x5, scratch) # load base address into rs1
-  SREG x17, 0(x5) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_not_equal:
-  amocas.h x0, x16, (x5) # perform operation
-  # Check if x0 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x0, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_not_equal_str)
-  LREG x5, 0(x5) # Load the updated value from memory
-  # Check if x5 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x5, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x6, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x17) # load value in memory: x17 = 0x0000000000006d40
-  RVTEST_TESTDATA_LOAD_INT(x20, x24) # load rs2: x24 = 0x000000000000def9
+# Testcase cp_rs1_nx0 (Test source rs1 = x6)
+  RVTEST_TESTDATA_LOAD_INT(x30, x29) # load rd compare value: x29 = 0x860bda778153f9aa
+  RVTEST_TESTDATA_LOAD_INT(x30, x23) # load value in memory: x23 = 0x860bda778153f9aa
+  RVTEST_TESTDATA_LOAD_INT(x30, x4) # load rs2: x4 = 0x94e9dae5b4a2ccdf
   LA(x6, scratch) # load base address into rs1
-  SREG x17, 0(x6) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_equal:
-  amocas.h x21, x24, (x6) # perform operation
-  # Check if x21 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x21, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_equal_str)
+  SREG x23, 0(x6) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6:
+  amocas.h x29, x4, (x6) # perform operation
+  # Check if x29 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x29, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_str)
   LREG x6, 0(x6) # Load the updated value from memory
-  # Check if x6 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x6, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_equal_str)
+  # Check if x6 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x6, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x6, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x24) # load value in memory: x24 = 0x00000000000055c9
-  RVTEST_TESTDATA_LOAD_INT(x20, x2) # load rs2: x2 = 0x0000000000003a0e
-  LA(x6, scratch) # load base address into rs1
-  SREG x24, 0(x6) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_not_equal:
-  amocas.h x16, x2, (x6) # perform operation
-  # Check if x16 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x16, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_not_equal_str)
-  LREG x6, 0(x6) # Load the updated value from memory
-  # Check if x6 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x6, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x7, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x1) # load value in memory: x1 = 0x0000000000005adf
-  RVTEST_TESTDATA_LOAD_INT(x20, x29) # load rs2: x29 = 0x000000000000b308
+# Testcase cp_rs1_nx0 (Test source rs1 = x7)
+  RVTEST_TESTDATA_LOAD_INT(x30, x23) # load rd compare value: x23 = 0xe15443937deb186f
+  RVTEST_TESTDATA_LOAD_INT(x30, x20) # load value in memory: x20 = 0xe15443937deb186f
+  RVTEST_TESTDATA_LOAD_INT(x30, x16) # load rs2: x16 = 0x154ca3fb5f352d0b
   LA(x7, scratch) # load base address into rs1
-  SREG x1, 0(x7) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_equal:
-  amocas.h x23, x29, (x7) # perform operation
-  # Check if x23 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x23, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_equal_str)
+  SREG x20, 0(x7) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7:
+  amocas.h x23, x16, (x7) # perform operation
+  # Check if x23 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x23, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_str)
   LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x7, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_equal_str)
+  # Check if x7 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x7, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x7, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x28) # load value in memory: x28 = 0x000000000000d892
-  RVTEST_TESTDATA_LOAD_INT(x20, x10) # load rs2: x10 = 0x000000000000adb5
-  LA(x7, scratch) # load base address into rs1
-  SREG x28, 0(x7) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_not_equal:
-  amocas.h x21, x10, (x7) # perform operation
-  # Check if x21 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x21, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_not_equal_str)
-  LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x7, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x8, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x4) # load value in memory: x4 = 0x000000000000d44f
-  RVTEST_TESTDATA_LOAD_INT(x20, x23) # load rs2: x23 = 0x000000000000726b
+# Testcase cp_rs1_nx0 (Test source rs1 = x8)
+  RVTEST_TESTDATA_LOAD_INT(x30, x20) # load rd compare value: x20 = 0xe644462591f9acff
+  RVTEST_TESTDATA_LOAD_INT(x30, x5) # load value in memory: x5 = 0xe644462591f9acff
+  RVTEST_TESTDATA_LOAD_INT(x30, x3) # load rs2: x3 = 0xaae48e83e28da96f
   LA(x8, scratch) # load base address into rs1
-  SREG x4, 0(x8) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_equal:
-  amocas.h x6, x23, (x8) # perform operation
-  # Check if x6 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x6, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_equal_str)
+  SREG x5, 0(x8) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8:
+  amocas.h x20, x3, (x8) # perform operation
+  # Check if x20 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x20, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_str)
   LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x8, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_equal_str)
+  # Check if x8 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x8, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x8, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x15) # load value in memory: x15 = 0x0000000000006ce6
-  RVTEST_TESTDATA_LOAD_INT(x20, x31) # load rs2: x31 = 0x000000000000e828
-  LA(x8, scratch) # load base address into rs1
-  SREG x15, 0(x8) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_not_equal:
-  amocas.h x11, x31, (x8) # perform operation
-  # Check if x11 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x11, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_not_equal_str)
-  LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x8, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x9, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x22) # load value in memory: x22 = 0x0000000000002eaf
-  RVTEST_TESTDATA_LOAD_INT(x20, x16) # load rs2: x16 = 0x000000000000de7d
+# Testcase cp_rs1_nx0 (Test source rs1 = x9)
+  RVTEST_TESTDATA_LOAD_INT(x30, x20) # load rd compare value: x20 = 0x823e34acbf411db5
+  RVTEST_TESTDATA_LOAD_INT(x30, x8) # load value in memory: x8 = 0x823e34acbf411db5
+  RVTEST_TESTDATA_LOAD_INT(x30, x31) # load rs2: x31 = 0xea27a927fc1c75d2
   LA(x9, scratch) # load base address into rs1
-  SREG x22, 0(x9) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_equal:
-  amocas.h x4, x16, (x9) # perform operation
-  # Check if x4 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x4, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_equal_str)
+  SREG x8, 0(x9) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9:
+  amocas.h x20, x31, (x9) # perform operation
+  # Check if x20 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x20, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_str)
   LREG x9, 0(x9) # Load the updated value from memory
-  # Check if x9 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x9, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_equal_str)
+  # Check if x9 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x9, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x9, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x24) # load value in memory: x24 = 0x00000000000024f9
-  RVTEST_TESTDATA_LOAD_INT(x20, x28) # load rs2: x28 = 0x0000000000004a25
-  LA(x9, scratch) # load base address into rs1
-  SREG x24, 0(x9) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_not_equal:
-  amocas.h x3, x28, (x9) # perform operation
-  # Check if x3 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x3, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_not_equal_str)
-  LREG x9, 0(x9) # Load the updated value from memory
-  # Check if x9 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x9, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x10, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x1) # load value in memory: x1 = 0x0000000000002cbe
-  RVTEST_TESTDATA_LOAD_INT(x20, x22) # load rs2: x22 = 0x000000000000eca6
-  LA(x10, scratch) # load base address into rs1
-  SREG x1, 0(x10) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_equal:
-  amocas.h x12, x22, (x10) # perform operation
-  # Check if x12 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x12, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_equal_str)
-  LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x10, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x10, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x6) # load value in memory: x6 = 0x0000000000007c98
-  RVTEST_TESTDATA_LOAD_INT(x20, x8) # load rs2: x8 = 0x000000000000da89
+# Testcase cp_rs1_nx0 (Test source rs1 = x10)
+  RVTEST_TESTDATA_LOAD_INT(x30, x21) # load rd compare value: x21 = 0x900076c0f26c6b9b
+  RVTEST_TESTDATA_LOAD_INT(x30, x6) # load value in memory: x6 = 0x900076c0f26c6b9b
+  RVTEST_TESTDATA_LOAD_INT(x30, x18) # load rs2: x18 = 0x9757d969a1a211a6
   LA(x10, scratch) # load base address into rs1
   SREG x6, 0(x10) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_not_equal:
-  amocas.h x27, x8, (x10) # perform operation
-  # Check if x27 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x27, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_not_equal_str)
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10:
+  amocas.h x21, x18, (x10) # perform operation
+  # Check if x21 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x21, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_str)
   LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x10, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_not_equal_str)
+  # Check if x10 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x10, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x11, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x23) # load value in memory: x23 = 0x0000000000007451
-  RVTEST_TESTDATA_LOAD_INT(x20, x3) # load rs2: x3 = 0x000000000000cbaf
+# Testcase cp_rs1_nx0 (Test source rs1 = x11)
+  RVTEST_TESTDATA_LOAD_INT(x30, x16) # load rd compare value: x16 = 0xa512ea4b20290348
+  RVTEST_TESTDATA_LOAD_INT(x30, x22) # load value in memory: x22 = 0xa512ea4b20290348
+  RVTEST_TESTDATA_LOAD_INT(x30, x3) # load rs2: x3 = 0x067fbcd1b2468653
   LA(x11, scratch) # load base address into rs1
-  SREG x23, 0(x11) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_equal:
-  amocas.h x9, x3, (x11) # perform operation
-  # Check if x9 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x9, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_equal_str)
+  SREG x22, 0(x11) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11:
+  amocas.h x16, x3, (x11) # perform operation
+  # Check if x16 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x16, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_str)
   LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x11, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_equal_str)
+  # Check if x11 contains the expected result. x12 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x12, x14, x13, x11, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x11, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x25) # load value in memory: x25 = 0x000000000000d729
-  RVTEST_TESTDATA_LOAD_INT(x20, x0) # load rs2: x0 = 0x0000000000009925
-  LA(x11, scratch) # load base address into rs1
-  SREG x25, 0(x11) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_not_equal:
-  amocas.h x17, x0, (x11) # perform operation
-  # Check if x17 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x17, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_not_equal_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x11, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x12, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x23) # load value in memory: x23 = 0x000000000000e5dd
-  RVTEST_TESTDATA_LOAD_INT(x20, x31) # load rs2: x31 = 0x000000000000c36f
+  mv x19, x12 # switch signature pointer register to avoid conflict with test
+# Testcase cp_rs1_nx0 (Test source rs1 = x12)
+  RVTEST_TESTDATA_LOAD_INT(x30, x20) # load rd compare value: x20 = 0xed44922974d2f266
+  RVTEST_TESTDATA_LOAD_INT(x30, x11) # load value in memory: x11 = 0xed44922974d2f266
+  RVTEST_TESTDATA_LOAD_INT(x30, x27) # load rs2: x27 = 0xba288a48e2116ed6
   LA(x12, scratch) # load base address into rs1
-  SREG x23, 0(x12) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_equal:
-  amocas.h x18, x31, (x12) # perform operation
-  # Check if x18 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x18, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_equal_str)
+  SREG x11, 0(x12) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12:
+  amocas.h x20, x27, (x12) # perform operation
+  # Check if x20 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x19, x14, x13, x20, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_str)
   LREG x12, 0(x12) # Load the updated value from memory
   # Check if x12 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x12, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_equal_str)
+  RVTEST_SIGUPD(x19, x14, x13, x12, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x12, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x7) # load value in memory: x7 = 0x0000000000008902
-  RVTEST_TESTDATA_LOAD_INT(x20, x30) # load rs2: x30 = 0x000000000000d550
-  LA(x12, scratch) # load base address into rs1
-  SREG x7, 0(x12) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_not_equal:
-  amocas.h x1, x30, (x12) # perform operation
-  # Check if x1 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x1, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_not_equal_str)
-  LREG x12, 0(x12) # Load the updated value from memory
-  # Check if x12 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x12, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_not_equal_str)
-
-  mv x7, x13 # switch temp register to avoid conflict with test
-  mv x8, x14 # switch link pointer register to avoid conflict with test
-# Testcase cp_rs1_nx0 (Test source rs1 = x13, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x4) # load value in memory: x4 = 0x000000000000dcf8
-  RVTEST_TESTDATA_LOAD_INT(x20, x18) # load rs2: x18 = 0x000000000000244e
+  mv x4, x13 # switch temp register to avoid conflict with test
+  mv x5, x14 # switch link pointer register to avoid conflict with test
+# Testcase cp_rs1_nx0 (Test source rs1 = x13)
+  RVTEST_TESTDATA_LOAD_INT(x30, x17) # load rd compare value: x17 = 0xeb94d7cab0e8ef9e
+  RVTEST_TESTDATA_LOAD_INT(x30, x22) # load value in memory: x22 = 0xeb94d7cab0e8ef9e
+  RVTEST_TESTDATA_LOAD_INT(x30, x0) # load rs2: x0 = 0xe1b7bc0d72eed26d
   LA(x13, scratch) # load base address into rs1
-  SREG x4, 0(x13) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_equal:
-  amocas.h x16, x18, (x13) # perform operation
-  # Check if x16 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x16, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_equal_str)
+  SREG x22, 0(x13) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13:
+  amocas.h x17, x0, (x13) # perform operation
+  # Check if x17 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x19, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_str)
   LREG x13, 0(x13) # Load the updated value from memory
-  # Check if x13 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x13, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_equal_str)
+  # Check if x13 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x19, x5, x4, x13, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x13, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x21) # load value in memory: x21 = 0x0000000000006319
-  RVTEST_TESTDATA_LOAD_INT(x20, x18) # load rs2: x18 = 0x0000000000002c06
-  LA(x13, scratch) # load base address into rs1
-  SREG x21, 0(x13) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_not_equal:
-  amocas.h x27, x18, (x13) # perform operation
-  # Check if x27 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x27, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_not_equal_str)
-  LREG x13, 0(x13) # Load the updated value from memory
-  # Check if x13 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x13, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x14, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x28) # load value in memory: x28 = 0x000000000000476b
-  RVTEST_TESTDATA_LOAD_INT(x20, x22) # load rs2: x22 = 0x0000000000009e6c
+# Testcase cp_rs1_nx0 (Test source rs1 = x14)
+  RVTEST_TESTDATA_LOAD_INT(x30, x21) # load rd compare value: x21 = 0x4a5ab385289e9c3a
+  RVTEST_TESTDATA_LOAD_INT(x30, x31) # load value in memory: x31 = 0x4a5ab385289e9c3a
+  RVTEST_TESTDATA_LOAD_INT(x30, x10) # load rs2: x10 = 0x945478fa77299ae0
   LA(x14, scratch) # load base address into rs1
-  SREG x28, 0(x14) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_equal:
-  amocas.h x9, x22, (x14) # perform operation
-  # Check if x9 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x9, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_equal_str)
+  SREG x31, 0(x14) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14:
+  amocas.h x21, x10, (x14) # perform operation
+  # Check if x21 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x19, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_str)
   LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x14, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_equal_str)
+  # Check if x14 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x19, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x14, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x26) # load value in memory: x26 = 0x0000000000007c51
-  RVTEST_TESTDATA_LOAD_INT(x20, x2) # load rs2: x2 = 0x000000000000db71
-  LA(x14, scratch) # load base address into rs1
-  SREG x26, 0(x14) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_not_equal:
-  amocas.h x5, x2, (x14) # perform operation
-  # Check if x5 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x5, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_not_equal_str)
-  LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x14, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x15, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x23) # load value in memory: x23 = 0x000000000000bcfd
-  RVTEST_TESTDATA_LOAD_INT(x20, x1) # load rs2: x1 = 0x000000000000d2e2
+# Testcase cp_rs1_nx0 (Test source rs1 = x15)
+  RVTEST_TESTDATA_LOAD_INT(x30, x27) # load rd compare value: x27 = 0x96030a81f2d3b581
+  RVTEST_TESTDATA_LOAD_INT(x30, x13) # load value in memory: x13 = 0x96030a81f2d3b581
+  RVTEST_TESTDATA_LOAD_INT(x30, x26) # load rs2: x26 = 0xeac846957fb8df9d
   LA(x15, scratch) # load base address into rs1
-  SREG x23, 0(x15) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_equal:
-  amocas.h x10, x1, (x15) # perform operation
-  # Check if x10 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x10, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_equal_str)
+  SREG x13, 0(x15) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15:
+  amocas.h x27, x26, (x15) # perform operation
+  # Check if x27 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x19, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_str)
   LREG x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x15, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_equal_str)
+  # Check if x15 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x19, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x15, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x30) # load value in memory: x30 = 0x000000000000e307
-  RVTEST_TESTDATA_LOAD_INT(x20, x17) # load rs2: x17 = 0x0000000000001486
-  LA(x15, scratch) # load base address into rs1
-  SREG x30, 0(x15) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_not_equal:
-  amocas.h x14, x17, (x15) # perform operation
-  # Check if x14 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x14, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_not_equal_str)
-  LREG x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x15, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x16, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x28) # load value in memory: x28 = 0x000000000000014d
-  RVTEST_TESTDATA_LOAD_INT(x20, x29) # load rs2: x29 = 0x0000000000001afa
+# Testcase cp_rs1_nx0 (Test source rs1 = x16)
+  RVTEST_TESTDATA_LOAD_INT(x30, x9) # load rd compare value: x9 = 0x43587e089e845a65
+  RVTEST_TESTDATA_LOAD_INT(x30, x1) # load value in memory: x1 = 0x43587e089e845a65
+  RVTEST_TESTDATA_LOAD_INT(x30, x10) # load rs2: x10 = 0x888b452247865740
   LA(x16, scratch) # load base address into rs1
-  SREG x28, 0(x16) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_equal:
-  amocas.h x27, x29, (x16) # perform operation
-  # Check if x27 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x27, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_equal_str)
+  SREG x1, 0(x16) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16:
+  amocas.h x9, x10, (x16) # perform operation
+  # Check if x9 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x19, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_str)
   LREG x16, 0(x16) # Load the updated value from memory
-  # Check if x16 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x16, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_equal_str)
+  # Check if x16 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x19, x5, x4, x16, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x16, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x17) # load value in memory: x17 = 0x000000000000bc2d
-  RVTEST_TESTDATA_LOAD_INT(x20, x22) # load rs2: x22 = 0x000000000000c50b
-  LA(x16, scratch) # load base address into rs1
-  SREG x17, 0(x16) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_not_equal:
-  amocas.h x25, x22, (x16) # perform operation
-  # Check if x25 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x25, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_not_equal_str)
-  LREG x16, 0(x16) # Load the updated value from memory
-  # Check if x16 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x16, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x17, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x16) # load value in memory: x16 = 0x000000000000c04e
-  RVTEST_TESTDATA_LOAD_INT(x20, x25) # load rs2: x25 = 0x0000000000000f2a
+# Testcase cp_rs1_nx0 (Test source rs1 = x17)
+  RVTEST_TESTDATA_LOAD_INT(x30, x1) # load rd compare value: x1 = 0x7b1abf46aab7a555
+  RVTEST_TESTDATA_LOAD_INT(x30, x28) # load value in memory: x28 = 0x7b1abf46aab7a555
+  RVTEST_TESTDATA_LOAD_INT(x30, x15) # load rs2: x15 = 0xe1b6d763a0ebc4c5
   LA(x17, scratch) # load base address into rs1
-  SREG x16, 0(x17) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_equal:
-  amocas.h x13, x25, (x17) # perform operation
-  # Check if x13 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x13, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_equal_str)
+  SREG x28, 0(x17) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17:
+  amocas.h x1, x15, (x17) # perform operation
+  # Check if x1 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x19, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_str)
   LREG x17, 0(x17) # Load the updated value from memory
-  # Check if x17 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x17, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_equal_str)
+  # Check if x17 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x19, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x17, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x13) # load value in memory: x13 = 0x00000000000077de
-  RVTEST_TESTDATA_LOAD_INT(x20, x5) # load rs2: x5 = 0x00000000000090db
-  LA(x17, scratch) # load base address into rs1
-  SREG x13, 0(x17) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_not_equal:
-  amocas.h x4, x5, (x17) # perform operation
-  # Check if x4 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x4, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_not_equal_str)
-  LREG x17, 0(x17) # Load the updated value from memory
-  # Check if x17 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x17, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x18, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x28) # load value in memory: x28 = 0x0000000000001a88
-  RVTEST_TESTDATA_LOAD_INT(x20, x6) # load rs2: x6 = 0x0000000000009206
+# Testcase cp_rs1_nx0 (Test source rs1 = x18)
+  RVTEST_TESTDATA_LOAD_INT(x30, x20) # load rd compare value: x20 = 0xe1da4ffc8a6d1fc1
+  RVTEST_TESTDATA_LOAD_INT(x30, x15) # load value in memory: x15 = 0xe1da4ffc8a6d1fc1
+  RVTEST_TESTDATA_LOAD_INT(x30, x24) # load rs2: x24 = 0x5125cd8d946aea33
   LA(x18, scratch) # load base address into rs1
-  SREG x28, 0(x18) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_equal:
-  amocas.h x26, x6, (x18) # perform operation
-  # Check if x26 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x26, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_equal_str)
+  SREG x15, 0(x18) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18:
+  amocas.h x20, x24, (x18) # perform operation
+  # Check if x20 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x19, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_str)
   LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x18, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_equal_str)
+  # Check if x18 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x19, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x18, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x23) # load value in memory: x23 = 0x000000000000e698
-  RVTEST_TESTDATA_LOAD_INT(x20, x29) # load rs2: x29 = 0x00000000000042cb
-  LA(x18, scratch) # load base address into rs1
-  SREG x23, 0(x18) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_not_equal:
-  amocas.h x6, x29, (x18) # perform operation
-  # Check if x6 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x6, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_not_equal_str)
-  LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x18, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_not_equal_str)
-
-  mv x6, x19 # switch signature pointer register to avoid conflict with test
-# Testcase cp_rs1_nx0 (Test source rs1 = x19, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x24) # load value in memory: x24 = 0x000000000000eb6f
-  RVTEST_TESTDATA_LOAD_INT(x20, x28) # load rs2: x28 = 0x00000000000072e3
+  mv x27, x19 # switch signature pointer register to avoid conflict with test
+# Testcase cp_rs1_nx0 (Test source rs1 = x19)
+  RVTEST_TESTDATA_LOAD_INT(x30, x13) # load rd compare value: x13 = 0x24bd477a84b0b977
+  RVTEST_TESTDATA_LOAD_INT(x30, x8) # load value in memory: x8 = 0x24bd477a84b0b977
+  RVTEST_TESTDATA_LOAD_INT(x30, x26) # load rs2: x26 = 0xbbef5abf486da691
   LA(x19, scratch) # load base address into rs1
-  SREG x24, 0(x19) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_equal:
-  amocas.h x21, x28, (x19) # perform operation
-  # Check if x21 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x21, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_equal_str)
+  SREG x8, 0(x19) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19:
+  amocas.h x13, x26, (x19) # perform operation
+  # Check if x13 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x13, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_str)
   LREG x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x19, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_equal_str)
+  # Check if x19 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x19, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x20, x5) # load value in memory: x5 = 0x0000000000000d30
-  RVTEST_TESTDATA_LOAD_INT(x20, x27) # load rs2: x27 = 0x0000000000005c8d
-  LA(x19, scratch) # load base address into rs1
-  SREG x5, 0(x19) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_not_equal:
-  amocas.h x4, x27, (x19) # perform operation
-  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x4, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_not_equal_str)
-  LREG x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x19, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_not_equal_str)
-
-  mv x25, x20 # switch data pointer register to avoid conflict with test
-# Testcase cp_rs1_nx0 (Test source rs1 = x20, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x25, x24) # load value in memory: x24 = 0x0000000000008d9b
-  RVTEST_TESTDATA_LOAD_INT(x25, x15) # load rs2: x15 = 0x000000000000cfb2
+# Testcase cp_rs1_nx0 (Test source rs1 = x20)
+  RVTEST_TESTDATA_LOAD_INT(x30, x9) # load rd compare value: x9 = 0x01a65e05b465533a
+  RVTEST_TESTDATA_LOAD_INT(x30, x21) # load value in memory: x21 = 0x01a65e05b465533a
+  RVTEST_TESTDATA_LOAD_INT(x30, x25) # load rs2: x25 = 0xf34c3921dcaf38ab
   LA(x20, scratch) # load base address into rs1
-  SREG x24, 0(x20) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_equal:
-  amocas.h x2, x15, (x20) # perform operation
-  # Check if x2 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x2, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_equal_str)
+  SREG x21, 0(x20) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20:
+  amocas.h x9, x25, (x20) # perform operation
+  # Check if x9 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_str)
   LREG x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x20, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_equal_str)
+  # Check if x20 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x20, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x25, x12) # load value in memory: x12 = 0x000000000000baed
-  RVTEST_TESTDATA_LOAD_INT(x25, x15) # load rs2: x15 = 0x0000000000001afb
-  LA(x20, scratch) # load base address into rs1
-  SREG x12, 0(x20) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_not_equal:
-  amocas.h x17, x15, (x20) # perform operation
-  # Check if x17 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x17, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_not_equal_str)
-  LREG x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x20, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x21, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x25, x10) # load value in memory: x10 = 0x000000000000cf5c
-  RVTEST_TESTDATA_LOAD_INT(x25, x3) # load rs2: x3 = 0x0000000000005bad
+# Testcase cp_rs1_nx0 (Test source rs1 = x21)
+  RVTEST_TESTDATA_LOAD_INT(x30, x3) # load rd compare value: x3 = 0xc6cdbec2b9c16084
+  RVTEST_TESTDATA_LOAD_INT(x30, x6) # load value in memory: x6 = 0xc6cdbec2b9c16084
+  RVTEST_TESTDATA_LOAD_INT(x30, x2) # load rs2: x2 = 0x08597f135a0892d3
   LA(x21, scratch) # load base address into rs1
-  SREG x10, 0(x21) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_equal:
-  amocas.h x14, x3, (x21) # perform operation
-  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x14, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_equal_str)
+  SREG x6, 0(x21) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21:
+  amocas.h x3, x2, (x21) # perform operation
+  # Check if x3 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_str)
   LREG x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x21, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_equal_str)
+  # Check if x21 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x21, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x25, x9) # load value in memory: x9 = 0x00000000000017e9
-  RVTEST_TESTDATA_LOAD_INT(x25, x15) # load rs2: x15 = 0x00000000000049d4
-  LA(x21, scratch) # load base address into rs1
-  SREG x9, 0(x21) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_not_equal:
-  amocas.h x0, x15, (x21) # perform operation
-  # Check if x0 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x0, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_not_equal_str)
-  LREG x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x21, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x22, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x25, x11) # load value in memory: x11 = 0x000000000000bee0
-  RVTEST_TESTDATA_LOAD_INT(x25, x28) # load rs2: x28 = 0x0000000000005090
+# Testcase cp_rs1_nx0 (Test source rs1 = x22)
+  RVTEST_TESTDATA_LOAD_INT(x30, x18) # load rd compare value: x18 = 0xdd76aea5e390e6fb
+  RVTEST_TESTDATA_LOAD_INT(x30, x29) # load value in memory: x29 = 0xdd76aea5e390e6fb
+  RVTEST_TESTDATA_LOAD_INT(x30, x14) # load rs2: x14 = 0x42afd5433ec63d11
   LA(x22, scratch) # load base address into rs1
-  SREG x11, 0(x22) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_equal:
-  amocas.h x12, x28, (x22) # perform operation
-  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x12, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_equal_str)
+  SREG x29, 0(x22) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22:
+  amocas.h x18, x14, (x22) # perform operation
+  # Check if x18 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_str)
   LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x22, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_equal_str)
+  # Check if x22 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x22, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x25, x16) # load value in memory: x16 = 0x0000000000009ac1
-  RVTEST_TESTDATA_LOAD_INT(x25, x27) # load rs2: x27 = 0x00000000000084e2
-  LA(x22, scratch) # load base address into rs1
-  SREG x16, 0(x22) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_not_equal:
-  amocas.h x5, x27, (x22) # perform operation
-  # Check if x5 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x5, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_not_equal_str)
-  LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x22, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x23, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x25, x19) # load value in memory: x19 = 0x000000000000d3f7
-  RVTEST_TESTDATA_LOAD_INT(x25, x4) # load rs2: x4 = 0x0000000000005b62
+# Testcase cp_rs1_nx0 (Test source rs1 = x23)
+  RVTEST_TESTDATA_LOAD_INT(x30, x7) # load rd compare value: x7 = 0x57fbe5e124113c53
+  RVTEST_TESTDATA_LOAD_INT(x30, x17) # load value in memory: x17 = 0x57fbe5e124113c53
+  RVTEST_TESTDATA_LOAD_INT(x30, x6) # load rs2: x6 = 0x8bf48917fd446870
   LA(x23, scratch) # load base address into rs1
-  SREG x19, 0(x23) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_equal:
-  amocas.h x20, x4, (x23) # perform operation
-  # Check if x20 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x20, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_equal_str)
+  SREG x17, 0(x23) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23:
+  amocas.h x7, x6, (x23) # perform operation
+  # Check if x7 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_str)
   LREG x23, 0(x23) # Load the updated value from memory
-  # Check if x23 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x23, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_equal_str)
+  # Check if x23 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x23, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x25, x20) # load value in memory: x20 = 0x0000000000005a5b
-  RVTEST_TESTDATA_LOAD_INT(x25, x4) # load rs2: x4 = 0x000000000000bbdb
-  LA(x23, scratch) # load base address into rs1
-  SREG x20, 0(x23) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_not_equal:
-  amocas.h x17, x4, (x23) # perform operation
-  # Check if x17 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x17, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_not_equal_str)
-  LREG x23, 0(x23) # Load the updated value from memory
-  # Check if x23 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x23, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x24, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x25, x11) # load value in memory: x11 = 0x0000000000000c05
-  RVTEST_TESTDATA_LOAD_INT(x25, x14) # load rs2: x14 = 0x0000000000005c4c
+# Testcase cp_rs1_nx0 (Test source rs1 = x24)
+  RVTEST_TESTDATA_LOAD_INT(x30, x6) # load rd compare value: x6 = 0xdf70276dc994325a
+  RVTEST_TESTDATA_LOAD_INT(x30, x7) # load value in memory: x7 = 0xdf70276dc994325a
+  RVTEST_TESTDATA_LOAD_INT(x30, x12) # load rs2: x12 = 0x5fb79c76b13d586b
   LA(x24, scratch) # load base address into rs1
-  SREG x11, 0(x24) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_equal:
-  amocas.h x18, x14, (x24) # perform operation
-  # Check if x18 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x18, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_equal_str)
+  SREG x7, 0(x24) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24:
+  amocas.h x6, x12, (x24) # perform operation
+  # Check if x6 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x6, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_str)
   LREG x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x24, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_equal_str)
+  # Check if x24 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x24, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x24, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x25, x17) # load value in memory: x17 = 0x0000000000006309
-  RVTEST_TESTDATA_LOAD_INT(x25, x27) # load rs2: x27 = 0x0000000000009ab3
-  LA(x24, scratch) # load base address into rs1
-  SREG x17, 0(x24) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_not_equal:
-  amocas.h x14, x27, (x24) # perform operation
-  # Check if x14 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x14, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_not_equal_str)
-  LREG x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x24, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_not_equal_str)
-
-  mv x24, x25 # switch data pointer register to avoid conflict with test
-# Testcase cp_rs1_nx0 (Test source rs1 = x25, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x11) # load value in memory: x11 = 0x0000000000005035
-  RVTEST_TESTDATA_LOAD_INT(x24, x3) # load rs2: x3 = 0x0000000000003563
+# Testcase cp_rs1_nx0 (Test source rs1 = x25)
+  RVTEST_TESTDATA_LOAD_INT(x30, x19) # load rd compare value: x19 = 0xc271315fb5a7984d
+  RVTEST_TESTDATA_LOAD_INT(x30, x18) # load value in memory: x18 = 0xc271315fb5a7984d
+  RVTEST_TESTDATA_LOAD_INT(x30, x7) # load rs2: x7 = 0x4320dabfaaf830f7
   LA(x25, scratch) # load base address into rs1
-  SREG x11, 0(x25) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_equal:
-  amocas.h x27, x3, (x25) # perform operation
-  # Check if x27 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x27, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_equal_str)
+  SREG x18, 0(x25) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25:
+  amocas.h x19, x7, (x25) # perform operation
+  # Check if x19 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_str)
   LREG x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x25, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_equal_str)
+  # Check if x25 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x25, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x27) # load value in memory: x27 = 0x0000000000000e64
-  RVTEST_TESTDATA_LOAD_INT(x24, x31) # load rs2: x31 = 0x000000000000fe78
-  LA(x25, scratch) # load base address into rs1
-  SREG x27, 0(x25) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_not_equal:
-  amocas.h x3, x31, (x25) # perform operation
-  # Check if x3 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x3, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_not_equal_str)
-  LREG x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x25, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x26, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x1) # load value in memory: x1 = 0x0000000000006d3a
-  RVTEST_TESTDATA_LOAD_INT(x24, x25) # load rs2: x25 = 0x00000000000086a9
+# Testcase cp_rs1_nx0 (Test source rs1 = x26)
+  RVTEST_TESTDATA_LOAD_INT(x30, x7) # load rd compare value: x7 = 0x5932ba578fc6cda4
+  RVTEST_TESTDATA_LOAD_INT(x30, x20) # load value in memory: x20 = 0x5932ba578fc6cda4
+  RVTEST_TESTDATA_LOAD_INT(x30, x16) # load rs2: x16 = 0xddedd13ac4f96722
   LA(x26, scratch) # load base address into rs1
-  SREG x1, 0(x26) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_equal:
-  amocas.h x10, x25, (x26) # perform operation
-  # Check if x10 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x10, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_equal_str)
+  SREG x20, 0(x26) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26:
+  amocas.h x7, x16, (x26) # perform operation
+  # Check if x7 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_str)
   LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x26, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_equal_str)
+  # Check if x26 contains the expected result. x27 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x27, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x26, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x31) # load value in memory: x31 = 0x00000000000093e6
-  RVTEST_TESTDATA_LOAD_INT(x24, x29) # load rs2: x29 = 0x000000000000d238
-  LA(x26, scratch) # load base address into rs1
-  SREG x31, 0(x26) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_not_equal:
-  amocas.h x0, x29, (x26) # perform operation
-  # Check if x0 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x0, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_not_equal_str)
-  LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x26, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x27, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x20) # load value in memory: x20 = 0x0000000000006cec
-  RVTEST_TESTDATA_LOAD_INT(x24, x30) # load rs2: x30 = 0x000000000000f5d4
+  mv x9, x27 # switch signature pointer register to avoid conflict with test
+# Testcase cp_rs1_nx0 (Test source rs1 = x27)
+  RVTEST_TESTDATA_LOAD_INT(x30, x16) # load rd compare value: x16 = 0x2904d37ee6816f7a
+  RVTEST_TESTDATA_LOAD_INT(x30, x11) # load value in memory: x11 = 0x2904d37ee6816f7a
+  RVTEST_TESTDATA_LOAD_INT(x30, x25) # load rs2: x25 = 0xf9d64ca22e267630
   LA(x27, scratch) # load base address into rs1
-  SREG x20, 0(x27) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_equal:
-  amocas.h x18, x30, (x27) # perform operation
-  # Check if x18 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x18, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_equal_str)
+  SREG x11, 0(x27) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27:
+  amocas.h x16, x25, (x27) # perform operation
+  # Check if x16 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x16, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_str)
   LREG x27, 0(x27) # Load the updated value from memory
-  # Check if x27 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x27, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_equal_str)
+  # Check if x27 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x27, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x9) # load value in memory: x9 = 0x000000000000effa
-  RVTEST_TESTDATA_LOAD_INT(x24, x20) # load rs2: x20 = 0x0000000000004a9f
-  LA(x27, scratch) # load base address into rs1
-  SREG x9, 0(x27) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_not_equal:
-  amocas.h x15, x20, (x27) # perform operation
-  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x15, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_not_equal_str)
-  LREG x27, 0(x27) # Load the updated value from memory
-  # Check if x27 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x27, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x28, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x22) # load value in memory: x22 = 0x0000000000001d5a
-  RVTEST_TESTDATA_LOAD_INT(x24, x0) # load rs2: x0 = 0x000000000000198d
+# Testcase cp_rs1_nx0 (Test source rs1 = x28)
+  RVTEST_TESTDATA_LOAD_INT(x30, x25) # load rd compare value: x25 = 0x3a57703187ce2a84
+  RVTEST_TESTDATA_LOAD_INT(x30, x22) # load value in memory: x22 = 0x3a57703187ce2a84
+  RVTEST_TESTDATA_LOAD_INT(x30, x8) # load rs2: x8 = 0x2f1896f55a7010b7
   LA(x28, scratch) # load base address into rs1
   SREG x22, 0(x28) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_equal:
-  amocas.h x12, x0, (x28) # perform operation
-  # Check if x12 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x12, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_equal_str)
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28:
+  amocas.h x25, x8, (x28) # perform operation
+  # Check if x25 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_str)
   LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x28, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_equal_str)
+  # Check if x28 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x28, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x11) # load value in memory: x11 = 0x0000000000004dc0
-  RVTEST_TESTDATA_LOAD_INT(x24, x27) # load rs2: x27 = 0x0000000000003efd
-  LA(x28, scratch) # load base address into rs1
-  SREG x11, 0(x28) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_not_equal:
-  amocas.h x9, x27, (x28) # perform operation
-  # Check if x9 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x9, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_not_equal_str)
-  LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x28, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x29, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x1) # load value in memory: x1 = 0x0000000000005fd7
-  RVTEST_TESTDATA_LOAD_INT(x24, x21) # load rs2: x21 = 0x000000000000601f
+# Testcase cp_rs1_nx0 (Test source rs1 = x29)
+  RVTEST_TESTDATA_LOAD_INT(x30, x7) # load rd compare value: x7 = 0xff3c33e398cd6796
+  RVTEST_TESTDATA_LOAD_INT(x30, x14) # load value in memory: x14 = 0xff3c33e398cd6796
+  RVTEST_TESTDATA_LOAD_INT(x30, x3) # load rs2: x3 = 0x56312a55d5ba3adc
   LA(x29, scratch) # load base address into rs1
-  SREG x1, 0(x29) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_equal:
-  amocas.h x5, x21, (x29) # perform operation
-  # Check if x5 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x5, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_equal_str)
+  SREG x14, 0(x29) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29:
+  amocas.h x7, x3, (x29) # perform operation
+  # Check if x7 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_str)
   LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x29, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_equal_str)
+  # Check if x29 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x29, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x22) # load value in memory: x22 = 0x000000000000f66c
-  RVTEST_TESTDATA_LOAD_INT(x24, x21) # load rs2: x21 = 0x000000000000647a
-  LA(x29, scratch) # load base address into rs1
-  SREG x22, 0(x29) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_not_equal:
-  amocas.h x5, x21, (x29) # perform operation
-  # Check if x5 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x5, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_not_equal_str)
-  LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x29, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x30, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x17) # load value in memory: x17 = 0x000000000000c1e9
-  RVTEST_TESTDATA_LOAD_INT(x24, x29) # load rs2: x29 = 0x0000000000000599
+  mv x28, x30 # switch data pointer register to avoid conflict with test
+# Testcase cp_rs1_nx0 (Test source rs1 = x30)
+  RVTEST_TESTDATA_LOAD_INT(x28, x26) # load rd compare value: x26 = 0x5a5e3ebb036b4d97
+  RVTEST_TESTDATA_LOAD_INT(x28, x1) # load value in memory: x1 = 0x5a5e3ebb036b4d97
+  RVTEST_TESTDATA_LOAD_INT(x28, x29) # load rs2: x29 = 0x09a4ddca691c2288
   LA(x30, scratch) # load base address into rs1
-  SREG x17, 0(x30) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_equal:
-  amocas.h x21, x29, (x30) # perform operation
-  # Check if x21 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x21, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_equal_str)
+  SREG x1, 0(x30) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30:
+  amocas.h x26, x29, (x30) # perform operation
+  # Check if x26 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_str)
   LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x30, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_equal_str)
+  # Check if x30 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_str)
 
-# Testcase cp_rs1_nx0 (Test source rs1 = x30, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x27) # load value in memory: x27 = 0x000000000000a207
-  RVTEST_TESTDATA_LOAD_INT(x24, x4) # load rs2: x4 = 0x0000000000007a2e
-  LA(x30, scratch) # load base address into rs1
-  SREG x27, 0(x30) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_not_equal:
-  amocas.h x23, x4, (x30) # perform operation
-  # Check if x23 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x23, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_not_equal_str)
-  LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x30, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_not_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x31, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x28) # load value in memory: x28 = 0x000000000000f47c
-  RVTEST_TESTDATA_LOAD_INT(x24, x13) # load rs2: x13 = 0x000000000000e7b8
+# Testcase cp_rs1_nx0 (Test source rs1 = x31)
+  RVTEST_TESTDATA_LOAD_INT(x28, x26) # load rd compare value: x26 = 0xfaea44b7c3ba3df6
+  RVTEST_TESTDATA_LOAD_INT(x28, x19) # load value in memory: x19 = 0xfaea44b7c3ba3df6
+  RVTEST_TESTDATA_LOAD_INT(x28, x29) # load rs2: x29 = 0xc40df08e739926ed
   LA(x31, scratch) # load base address into rs1
-  SREG x28, 0(x31) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_equal:
-  amocas.h x22, x13, (x31) # perform operation
-  # Check if x22 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x22, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_equal_str)
+  SREG x19, 0(x31) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31:
+  amocas.h x26, x29, (x31) # perform operation
+  # Check if x26 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_str)
   LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x31, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_equal_str)
-
-# Testcase cp_rs1_nx0 (Test source rs1 = x31, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x28) # load value in memory: x28 = 0x00000000000015c1
-  RVTEST_TESTDATA_LOAD_INT(x24, x9) # load rs2: x9 = 0x0000000000008607
-  LA(x31, scratch) # load base address into rs1
-  SREG x28, 0(x31) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_not_equal:
-  amocas.h x4, x9, (x31) # perform operation
-  # Check if x4 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x4, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_not_equal_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x31, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_not_equal, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_not_equal_str)
+  # Check if x31 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31, ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_str)
 
 /////////////////////////////////
 // cp_rs2
 /////////////////////////////////
 
-# Testcase cp_rs2 (Test source rs2 = x0, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x12) # load value in memory: x12 = 0x000000000000fac1
-  RVTEST_TESTDATA_LOAD_INT(x24, x0) # load rs2: x0 = 0x00000000000034b3
-  LA(x16, scratch) # load base address into rs1
-  SREG x12, 0(x16) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b0_equal:
-  amocas.h x15, x0, (x16) # perform operation
-  # Check if x15 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x15, ZacasZabha_amocas_h_cg_cp_rs2_b0_equal, ZacasZabha_amocas_h_cg_cp_rs2_b0_equal_str)
-  LREG x16, 0(x16) # Load the updated value from memory
-  # Check if x16 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x16, ZacasZabha_amocas_h_cg_cp_rs2_b0_equal, ZacasZabha_amocas_h_cg_cp_rs2_b0_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x0, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x4) # load value in memory: x4 = 0x000000000000ace4
-  RVTEST_TESTDATA_LOAD_INT(x24, x0) # load rs2: x0 = 0x0000000000001882
-  LA(x1, scratch) # load base address into rs1
-  SREG x4, 0(x1) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b0_not_equal:
-  amocas.h x28, x0, (x1) # perform operation
-  # Check if x28 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x28, ZacasZabha_amocas_h_cg_cp_rs2_b0_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b0_not_equal_str)
-  LREG x1, 0(x1) # Load the updated value from memory
-  # Check if x1 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x1, ZacasZabha_amocas_h_cg_cp_rs2_b0_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b0_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x1, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x19) # load value in memory: x19 = 0x000000000000192d
-  RVTEST_TESTDATA_LOAD_INT(x24, x1) # load rs2: x1 = 0x000000000000027b
-  LA(x31, scratch) # load base address into rs1
-  SREG x19, 0(x31) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b1_equal:
-  amocas.h x0, x1, (x31) # perform operation
-  # Check if x0 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x0, ZacasZabha_amocas_h_cg_cp_rs2_b1_equal, ZacasZabha_amocas_h_cg_cp_rs2_b1_equal_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x31, ZacasZabha_amocas_h_cg_cp_rs2_b1_equal, ZacasZabha_amocas_h_cg_cp_rs2_b1_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x1, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x3) # load value in memory: x3 = 0x0000000000001bd6
-  RVTEST_TESTDATA_LOAD_INT(x24, x1) # load rs2: x1 = 0x0000000000004ed0
-  LA(x16, scratch) # load base address into rs1
-  SREG x3, 0(x16) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b1_not_equal:
-  amocas.h x2, x1, (x16) # perform operation
-  # Check if x2 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x2, ZacasZabha_amocas_h_cg_cp_rs2_b1_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b1_not_equal_str)
-  LREG x16, 0(x16) # Load the updated value from memory
-  # Check if x16 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x16, ZacasZabha_amocas_h_cg_cp_rs2_b1_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b1_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x2, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x23) # load value in memory: x23 = 0x000000000000bb46
-  RVTEST_TESTDATA_LOAD_INT(x24, x2) # load rs2: x2 = 0x000000000000f515
+# Testcase cp_rs2 (Test source rs2 = x0)
+  RVTEST_TESTDATA_LOAD_INT(x28, x29) # load rd compare value: x29 = 0xde058b741a59e367
+  RVTEST_TESTDATA_LOAD_INT(x28, x3) # load value in memory: x3 = 0xde058b741a59e367
+  RVTEST_TESTDATA_LOAD_INT(x28, x0) # load rs2: x0 = 0x3cbaa97256721f5d
   LA(x11, scratch) # load base address into rs1
-  SREG x23, 0(x11) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b2_equal:
-  amocas.h x29, x2, (x11) # perform operation
-  # Check if x29 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x29, ZacasZabha_amocas_h_cg_cp_rs2_b2_equal, ZacasZabha_amocas_h_cg_cp_rs2_b2_equal_str)
+  SREG x3, 0(x11) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b0:
+  amocas.h x29, x0, (x11) # perform operation
+  # Check if x29 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rs2_b0, ZacasZabha_amocas_h_cg_cp_rs2_b0_str)
   LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x11, ZacasZabha_amocas_h_cg_cp_rs2_b2_equal, ZacasZabha_amocas_h_cg_cp_rs2_b2_equal_str)
+  # Check if x11 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rs2_b0, ZacasZabha_amocas_h_cg_cp_rs2_b0_str)
 
-# Testcase cp_rs2 (Test source rs2 = x2, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x21) # load value in memory: x21 = 0x000000000000bb3c
-  RVTEST_TESTDATA_LOAD_INT(x24, x2) # load rs2: x2 = 0x000000000000455e
-  LA(x22, scratch) # load base address into rs1
-  SREG x21, 0(x22) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b2_not_equal:
-  amocas.h x18, x2, (x22) # perform operation
-  # Check if x18 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x18, ZacasZabha_amocas_h_cg_cp_rs2_b2_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b2_not_equal_str)
-  LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x22, ZacasZabha_amocas_h_cg_cp_rs2_b2_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b2_not_equal_str)
+# Testcase cp_rs2 (Test source rs2 = x1)
+  RVTEST_TESTDATA_LOAD_INT(x28, x2) # load rd compare value: x2 = 0x39cbcbd9ab2791eb
+  RVTEST_TESTDATA_LOAD_INT(x28, x17) # load value in memory: x17 = 0x39cbcbd9ab2791eb
+  RVTEST_TESTDATA_LOAD_INT(x28, x1) # load rs2: x1 = 0x8deb098427680eae
+  LA(x3, scratch) # load base address into rs1
+  SREG x17, 0(x3) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b1:
+  amocas.h x2, x1, (x3) # perform operation
+  # Check if x2 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x2, ZacasZabha_amocas_h_cg_cp_rs2_b1, ZacasZabha_amocas_h_cg_cp_rs2_b1_str)
+  LREG x3, 0(x3) # Load the updated value from memory
+  # Check if x3 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rs2_b1, ZacasZabha_amocas_h_cg_cp_rs2_b1_str)
 
-# Testcase cp_rs2 (Test source rs2 = x3, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x11) # load value in memory: x11 = 0x0000000000000304
-  RVTEST_TESTDATA_LOAD_INT(x24, x3) # load rs2: x3 = 0x0000000000001e4f
-  LA(x1, scratch) # load base address into rs1
-  SREG x11, 0(x1) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b3_equal:
-  amocas.h x17, x3, (x1) # perform operation
-  # Check if x17 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x17, ZacasZabha_amocas_h_cg_cp_rs2_b3_equal, ZacasZabha_amocas_h_cg_cp_rs2_b3_equal_str)
-  LREG x1, 0(x1) # Load the updated value from memory
-  # Check if x1 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x1, ZacasZabha_amocas_h_cg_cp_rs2_b3_equal, ZacasZabha_amocas_h_cg_cp_rs2_b3_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x3, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x15) # load value in memory: x15 = 0x000000000000d9a4
-  RVTEST_TESTDATA_LOAD_INT(x24, x3) # load rs2: x3 = 0x000000000000a8d0
-  LA(x26, scratch) # load base address into rs1
-  SREG x15, 0(x26) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b3_not_equal:
-  amocas.h x17, x3, (x26) # perform operation
-  # Check if x17 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x17, ZacasZabha_amocas_h_cg_cp_rs2_b3_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b3_not_equal_str)
-  LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x26, ZacasZabha_amocas_h_cg_cp_rs2_b3_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b3_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x4, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x9) # load value in memory: x9 = 0x0000000000004eba
-  RVTEST_TESTDATA_LOAD_INT(x24, x4) # load rs2: x4 = 0x0000000000008822
-  LA(x30, scratch) # load base address into rs1
-  SREG x9, 0(x30) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b4_equal:
-  amocas.h x1, x4, (x30) # perform operation
-  # Check if x1 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x1, ZacasZabha_amocas_h_cg_cp_rs2_b4_equal, ZacasZabha_amocas_h_cg_cp_rs2_b4_equal_str)
-  LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x30, ZacasZabha_amocas_h_cg_cp_rs2_b4_equal, ZacasZabha_amocas_h_cg_cp_rs2_b4_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x4, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x12) # load value in memory: x12 = 0x000000000000f7a1
-  RVTEST_TESTDATA_LOAD_INT(x24, x4) # load rs2: x4 = 0x000000000000cb7b
-  LA(x9, scratch) # load base address into rs1
-  SREG x12, 0(x9) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b4_not_equal:
-  amocas.h x27, x4, (x9) # perform operation
-  # Check if x27 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x27, ZacasZabha_amocas_h_cg_cp_rs2_b4_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b4_not_equal_str)
-  LREG x9, 0(x9) # Load the updated value from memory
-  # Check if x9 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x9, ZacasZabha_amocas_h_cg_cp_rs2_b4_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b4_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x5, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x29) # load value in memory: x29 = 0x00000000000015b6
-  RVTEST_TESTDATA_LOAD_INT(x24, x5) # load rs2: x5 = 0x000000000000bf7a
-  LA(x18, scratch) # load base address into rs1
-  SREG x29, 0(x18) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b5_equal:
-  amocas.h x22, x5, (x18) # perform operation
-  # Check if x22 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x22, ZacasZabha_amocas_h_cg_cp_rs2_b5_equal, ZacasZabha_amocas_h_cg_cp_rs2_b5_equal_str)
-  LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x18, ZacasZabha_amocas_h_cg_cp_rs2_b5_equal, ZacasZabha_amocas_h_cg_cp_rs2_b5_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x5, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x4) # load value in memory: x4 = 0x000000000000b809
-  RVTEST_TESTDATA_LOAD_INT(x24, x5) # load rs2: x5 = 0x00000000000052de
-  LA(x20, scratch) # load base address into rs1
-  SREG x4, 0(x20) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b5_not_equal:
-  amocas.h x1, x5, (x20) # perform operation
-  # Check if x1 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x1, ZacasZabha_amocas_h_cg_cp_rs2_b5_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b5_not_equal_str)
-  LREG x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x6 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x6, x8, x7, x20, ZacasZabha_amocas_h_cg_cp_rs2_b5_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b5_not_equal_str)
-
-  mv x18, x6 # switch signature pointer register to avoid conflict with test
-# Testcase cp_rs2 (Test source rs2 = x6, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x1) # load value in memory: x1 = 0x00000000000098dc
-  RVTEST_TESTDATA_LOAD_INT(x24, x6) # load rs2: x6 = 0x000000000000e878
-  LA(x26, scratch) # load base address into rs1
-  SREG x1, 0(x26) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b6_equal:
-  amocas.h x20, x6, (x26) # perform operation
-  # Check if x20 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x20, ZacasZabha_amocas_h_cg_cp_rs2_b6_equal, ZacasZabha_amocas_h_cg_cp_rs2_b6_equal_str)
-  LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x26, ZacasZabha_amocas_h_cg_cp_rs2_b6_equal, ZacasZabha_amocas_h_cg_cp_rs2_b6_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x6, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x30) # load value in memory: x30 = 0x000000000000b0c5
-  RVTEST_TESTDATA_LOAD_INT(x24, x6) # load rs2: x6 = 0x0000000000007e69
-  LA(x28, scratch) # load base address into rs1
-  SREG x30, 0(x28) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b6_not_equal:
-  amocas.h x23, x6, (x28) # perform operation
-  # Check if x23 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x23, ZacasZabha_amocas_h_cg_cp_rs2_b6_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b6_not_equal_str)
-  LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x28, ZacasZabha_amocas_h_cg_cp_rs2_b6_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b6_not_equal_str)
-
-  mv x13, x7 # switch temp register to avoid conflict with test
-  mv x14, x8 # switch link pointer register to avoid conflict with test
-# Testcase cp_rs2 (Test source rs2 = x7, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x17) # load value in memory: x17 = 0x000000000000469a
-  RVTEST_TESTDATA_LOAD_INT(x24, x7) # load rs2: x7 = 0x000000000000f779
-  LA(x1, scratch) # load base address into rs1
-  SREG x17, 0(x1) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b7_equal:
-  amocas.h x25, x7, (x1) # perform operation
-  # Check if x25 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x25, ZacasZabha_amocas_h_cg_cp_rs2_b7_equal, ZacasZabha_amocas_h_cg_cp_rs2_b7_equal_str)
-  LREG x1, 0(x1) # Load the updated value from memory
-  # Check if x1 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x1, ZacasZabha_amocas_h_cg_cp_rs2_b7_equal, ZacasZabha_amocas_h_cg_cp_rs2_b7_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x7, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x10) # load value in memory: x10 = 0x0000000000003208
-  RVTEST_TESTDATA_LOAD_INT(x24, x7) # load rs2: x7 = 0x000000000000faa0
-  LA(x20, scratch) # load base address into rs1
-  SREG x10, 0(x20) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b7_not_equal:
-  amocas.h x0, x7, (x20) # perform operation
-  # Check if x0 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x0, ZacasZabha_amocas_h_cg_cp_rs2_b7_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b7_not_equal_str)
-  LREG x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x20, ZacasZabha_amocas_h_cg_cp_rs2_b7_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b7_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x8, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x29) # load value in memory: x29 = 0x0000000000005216
-  RVTEST_TESTDATA_LOAD_INT(x24, x8) # load rs2: x8 = 0x000000000000ef9f
-  LA(x19, scratch) # load base address into rs1
-  SREG x29, 0(x19) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b8_equal:
-  amocas.h x27, x8, (x19) # perform operation
-  # Check if x27 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x27, ZacasZabha_amocas_h_cg_cp_rs2_b8_equal, ZacasZabha_amocas_h_cg_cp_rs2_b8_equal_str)
-  LREG x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x19, ZacasZabha_amocas_h_cg_cp_rs2_b8_equal, ZacasZabha_amocas_h_cg_cp_rs2_b8_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x8, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x10) # load value in memory: x10 = 0x00000000000089b5
-  RVTEST_TESTDATA_LOAD_INT(x24, x8) # load rs2: x8 = 0x000000000000afae
-  LA(x28, scratch) # load base address into rs1
-  SREG x10, 0(x28) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b8_not_equal:
-  amocas.h x3, x8, (x28) # perform operation
-  # Check if x3 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x3, ZacasZabha_amocas_h_cg_cp_rs2_b8_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b8_not_equal_str)
-  LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x28, ZacasZabha_amocas_h_cg_cp_rs2_b8_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b8_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x9, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x7) # load value in memory: x7 = 0x000000000000ade5
-  RVTEST_TESTDATA_LOAD_INT(x24, x9) # load rs2: x9 = 0x0000000000008751
-  LA(x29, scratch) # load base address into rs1
-  SREG x7, 0(x29) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b9_equal:
-  amocas.h x10, x9, (x29) # perform operation
-  # Check if x10 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x10, ZacasZabha_amocas_h_cg_cp_rs2_b9_equal, ZacasZabha_amocas_h_cg_cp_rs2_b9_equal_str)
-  LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x29, ZacasZabha_amocas_h_cg_cp_rs2_b9_equal, ZacasZabha_amocas_h_cg_cp_rs2_b9_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x9, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x17) # load value in memory: x17 = 0x000000000000bd99
-  RVTEST_TESTDATA_LOAD_INT(x24, x9) # load rs2: x9 = 0x000000000000c13c
-  LA(x25, scratch) # load base address into rs1
-  SREG x17, 0(x25) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b9_not_equal:
-  amocas.h x2, x9, (x25) # perform operation
-  # Check if x2 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x2, ZacasZabha_amocas_h_cg_cp_rs2_b9_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b9_not_equal_str)
-  LREG x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x25, ZacasZabha_amocas_h_cg_cp_rs2_b9_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b9_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x10, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x3) # load value in memory: x3 = 0x0000000000006cd5
-  RVTEST_TESTDATA_LOAD_INT(x24, x10) # load rs2: x10 = 0x0000000000006d1c
-  LA(x12, scratch) # load base address into rs1
-  SREG x3, 0(x12) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b10_equal:
-  amocas.h x27, x10, (x12) # perform operation
-  # Check if x27 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x27, ZacasZabha_amocas_h_cg_cp_rs2_b10_equal, ZacasZabha_amocas_h_cg_cp_rs2_b10_equal_str)
-  LREG x12, 0(x12) # Load the updated value from memory
-  # Check if x12 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x12, ZacasZabha_amocas_h_cg_cp_rs2_b10_equal, ZacasZabha_amocas_h_cg_cp_rs2_b10_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x10, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x28) # load value in memory: x28 = 0x000000000000d412
-  RVTEST_TESTDATA_LOAD_INT(x24, x10) # load rs2: x10 = 0x0000000000007bea
-  LA(x21, scratch) # load base address into rs1
-  SREG x28, 0(x21) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b10_not_equal:
-  amocas.h x19, x10, (x21) # perform operation
-  # Check if x19 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x19, ZacasZabha_amocas_h_cg_cp_rs2_b10_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b10_not_equal_str)
-  LREG x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x21, ZacasZabha_amocas_h_cg_cp_rs2_b10_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b10_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x11, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x1) # load value in memory: x1 = 0x000000000000b64f
-  RVTEST_TESTDATA_LOAD_INT(x24, x11) # load rs2: x11 = 0x000000000000e2f3
-  LA(x28, scratch) # load base address into rs1
-  SREG x1, 0(x28) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b11_equal:
-  amocas.h x16, x11, (x28) # perform operation
-  # Check if x16 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x16, ZacasZabha_amocas_h_cg_cp_rs2_b11_equal, ZacasZabha_amocas_h_cg_cp_rs2_b11_equal_str)
-  LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x28, ZacasZabha_amocas_h_cg_cp_rs2_b11_equal, ZacasZabha_amocas_h_cg_cp_rs2_b11_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x11, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x19) # load value in memory: x19 = 0x0000000000001150
-  RVTEST_TESTDATA_LOAD_INT(x24, x11) # load rs2: x11 = 0x000000000000e8a1
-  LA(x22, scratch) # load base address into rs1
-  SREG x19, 0(x22) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b11_not_equal:
-  amocas.h x16, x11, (x22) # perform operation
-  # Check if x16 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x16, ZacasZabha_amocas_h_cg_cp_rs2_b11_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b11_not_equal_str)
-  LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x22, ZacasZabha_amocas_h_cg_cp_rs2_b11_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b11_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x12, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x1) # load value in memory: x1 = 0x0000000000009d3d
-  RVTEST_TESTDATA_LOAD_INT(x24, x12) # load rs2: x12 = 0x000000000000bd1d
-  LA(x16, scratch) # load base address into rs1
-  SREG x1, 0(x16) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b12_equal:
-  amocas.h x5, x12, (x16) # perform operation
-  # Check if x5 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x5, ZacasZabha_amocas_h_cg_cp_rs2_b12_equal, ZacasZabha_amocas_h_cg_cp_rs2_b12_equal_str)
-  LREG x16, 0(x16) # Load the updated value from memory
-  # Check if x16 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x16, ZacasZabha_amocas_h_cg_cp_rs2_b12_equal, ZacasZabha_amocas_h_cg_cp_rs2_b12_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x12, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x11) # load value in memory: x11 = 0x000000000000e6ff
-  RVTEST_TESTDATA_LOAD_INT(x24, x12) # load rs2: x12 = 0x000000000000fd0f
-  LA(x7, scratch) # load base address into rs1
-  SREG x11, 0(x7) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b12_not_equal:
-  amocas.h x6, x12, (x7) # perform operation
-  # Check if x6 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x6, ZacasZabha_amocas_h_cg_cp_rs2_b12_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b12_not_equal_str)
-  LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x7, ZacasZabha_amocas_h_cg_cp_rs2_b12_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b12_not_equal_str)
-
-  mv x4, x13 # switch temp register to avoid conflict with test
-  mv x5, x14 # switch link pointer register to avoid conflict with test
-# Testcase cp_rs2 (Test source rs2 = x13, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x3) # load value in memory: x3 = 0x000000000000f770
-  RVTEST_TESTDATA_LOAD_INT(x24, x13) # load rs2: x13 = 0x00000000000097e4
+# Testcase cp_rs2 (Test source rs2 = x2)
+  RVTEST_TESTDATA_LOAD_INT(x28, x15) # load rd compare value: x15 = 0xdd9e0ebd22af7e2a
+  RVTEST_TESTDATA_LOAD_INT(x28, x3) # load value in memory: x3 = 0xdd9e0ebd22af7e2a
+  RVTEST_TESTDATA_LOAD_INT(x28, x2) # load rs2: x2 = 0x49335d7f79081abf
   LA(x22, scratch) # load base address into rs1
   SREG x3, 0(x22) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b13_equal:
-  amocas.h x31, x13, (x22) # perform operation
-  # Check if x31 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rs2_b13_equal, ZacasZabha_amocas_h_cg_cp_rs2_b13_equal_str)
+ZacasZabha_amocas_h_cg_cp_rs2_b2:
+  amocas.h x15, x2, (x22) # perform operation
+  # Check if x15 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rs2_b2, ZacasZabha_amocas_h_cg_cp_rs2_b2_str)
   LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rs2_b13_equal, ZacasZabha_amocas_h_cg_cp_rs2_b13_equal_str)
+  # Check if x22 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rs2_b2, ZacasZabha_amocas_h_cg_cp_rs2_b2_str)
 
-# Testcase cp_rs2 (Test source rs2 = x13, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x8) # load value in memory: x8 = 0x0000000000002830
-  RVTEST_TESTDATA_LOAD_INT(x24, x13) # load rs2: x13 = 0x0000000000009973
-  LA(x2, scratch) # load base address into rs1
-  SREG x8, 0(x2) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b13_not_equal:
-  amocas.h x23, x13, (x2) # perform operation
-  # Check if x23 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_b13_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b13_not_equal_str)
-  LREG x2, 0(x2) # Load the updated value from memory
-  # Check if x2 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x2, ZacasZabha_amocas_h_cg_cp_rs2_b13_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b13_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x14, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x13) # load value in memory: x13 = 0x0000000000000209
-  RVTEST_TESTDATA_LOAD_INT(x24, x14) # load rs2: x14 = 0x0000000000005e99
-  LA(x16, scratch) # load base address into rs1
-  SREG x13, 0(x16) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b14_equal:
-  amocas.h x22, x14, (x16) # perform operation
-  # Check if x22 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rs2_b14_equal, ZacasZabha_amocas_h_cg_cp_rs2_b14_equal_str)
-  LREG x16, 0(x16) # Load the updated value from memory
-  # Check if x16 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x16, ZacasZabha_amocas_h_cg_cp_rs2_b14_equal, ZacasZabha_amocas_h_cg_cp_rs2_b14_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x14, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x3) # load value in memory: x3 = 0x000000000000cf92
-  RVTEST_TESTDATA_LOAD_INT(x24, x14) # load rs2: x14 = 0x00000000000080d4
-  LA(x20, scratch) # load base address into rs1
-  SREG x3, 0(x20) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b14_not_equal:
-  amocas.h x28, x14, (x20) # perform operation
-  # Check if x28 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rs2_b14_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b14_not_equal_str)
-  LREG x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rs2_b14_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b14_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x15, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x31) # load value in memory: x31 = 0x0000000000003f13
-  RVTEST_TESTDATA_LOAD_INT(x24, x15) # load rs2: x15 = 0x0000000000005db6
-  LA(x3, scratch) # load base address into rs1
-  SREG x31, 0(x3) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b15_equal:
-  amocas.h x10, x15, (x3) # perform operation
-  # Check if x10 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rs2_b15_equal, ZacasZabha_amocas_h_cg_cp_rs2_b15_equal_str)
-  LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rs2_b15_equal, ZacasZabha_amocas_h_cg_cp_rs2_b15_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x15, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x20) # load value in memory: x20 = 0x000000000000e5c0
-  RVTEST_TESTDATA_LOAD_INT(x24, x15) # load rs2: x15 = 0x0000000000006626
-  LA(x7, scratch) # load base address into rs1
-  SREG x20, 0(x7) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b15_not_equal:
-  amocas.h x23, x15, (x7) # perform operation
-  # Check if x23 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_b15_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b15_not_equal_str)
-  LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs2_b15_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b15_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x16, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x1) # load value in memory: x1 = 0x0000000000001567
-  RVTEST_TESTDATA_LOAD_INT(x24, x16) # load rs2: x16 = 0x0000000000001046
-  LA(x11, scratch) # load base address into rs1
-  SREG x1, 0(x11) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b16_equal:
-  amocas.h x19, x16, (x11) # perform operation
-  # Check if x19 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rs2_b16_equal, ZacasZabha_amocas_h_cg_cp_rs2_b16_equal_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rs2_b16_equal, ZacasZabha_amocas_h_cg_cp_rs2_b16_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x16, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x12) # load value in memory: x12 = 0x00000000000078e6
-  RVTEST_TESTDATA_LOAD_INT(x24, x16) # load rs2: x16 = 0x0000000000004a68
+# Testcase cp_rs2 (Test source rs2 = x3)
+  RVTEST_TESTDATA_LOAD_INT(x28, x17) # load rd compare value: x17 = 0xa0d2c3630c944af4
+  RVTEST_TESTDATA_LOAD_INT(x28, x15) # load value in memory: x15 = 0xa0d2c3630c944af4
+  RVTEST_TESTDATA_LOAD_INT(x28, x3) # load rs2: x3 = 0xc8f25f6aa5e407af
   LA(x14, scratch) # load base address into rs1
-  SREG x12, 0(x14) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b16_not_equal:
-  amocas.h x0, x16, (x14) # perform operation
-  # Check if x0 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x0, ZacasZabha_amocas_h_cg_cp_rs2_b16_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b16_not_equal_str)
+  SREG x15, 0(x14) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b3:
+  amocas.h x17, x3, (x14) # perform operation
+  # Check if x17 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rs2_b3, ZacasZabha_amocas_h_cg_cp_rs2_b3_str)
   LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rs2_b16_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b16_not_equal_str)
+  # Check if x14 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rs2_b3, ZacasZabha_amocas_h_cg_cp_rs2_b3_str)
 
-# Testcase cp_rs2 (Test source rs2 = x17, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x31) # load value in memory: x31 = 0x000000000000790b
-  RVTEST_TESTDATA_LOAD_INT(x24, x17) # load rs2: x17 = 0x00000000000070c6
-  LA(x11, scratch) # load base address into rs1
-  SREG x31, 0(x11) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b17_equal:
-  amocas.h x23, x17, (x11) # perform operation
-  # Check if x23 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_b17_equal, ZacasZabha_amocas_h_cg_cp_rs2_b17_equal_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rs2_b17_equal, ZacasZabha_amocas_h_cg_cp_rs2_b17_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x17, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x26) # load value in memory: x26 = 0x0000000000009ee3
-  RVTEST_TESTDATA_LOAD_INT(x24, x17) # load rs2: x17 = 0x0000000000007a75
-  LA(x22, scratch) # load base address into rs1
-  SREG x26, 0(x22) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b17_not_equal:
-  amocas.h x10, x17, (x22) # perform operation
-  # Check if x10 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rs2_b17_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b17_not_equal_str)
-  LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x18 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x18, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rs2_b17_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b17_not_equal_str)
-
-  mv x15, x18 # switch signature pointer register to avoid conflict with test
-# Testcase cp_rs2 (Test source rs2 = x18, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x6) # load value in memory: x6 = 0x0000000000009308
-  RVTEST_TESTDATA_LOAD_INT(x24, x18) # load rs2: x18 = 0x0000000000000295
-  LA(x12, scratch) # load base address into rs1
-  SREG x6, 0(x12) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b18_equal:
-  amocas.h x0, x18, (x12) # perform operation
-  # Check if x0 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x0, ZacasZabha_amocas_h_cg_cp_rs2_b18_equal, ZacasZabha_amocas_h_cg_cp_rs2_b18_equal_str)
-  LREG x12, 0(x12) # Load the updated value from memory
-  # Check if x12 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_rs2_b18_equal, ZacasZabha_amocas_h_cg_cp_rs2_b18_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x18, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x14) # load value in memory: x14 = 0x0000000000007a8d
-  RVTEST_TESTDATA_LOAD_INT(x24, x18) # load rs2: x18 = 0x000000000000ba3f
-  LA(x26, scratch) # load base address into rs1
-  SREG x14, 0(x26) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b18_not_equal:
-  amocas.h x21, x18, (x26) # perform operation
-  # Check if x21 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rs2_b18_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b18_not_equal_str)
-  LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rs2_b18_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b18_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x19, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x16) # load value in memory: x16 = 0x000000000000dcdd
-  RVTEST_TESTDATA_LOAD_INT(x24, x19) # load rs2: x19 = 0x0000000000008b14
-  LA(x11, scratch) # load base address into rs1
-  SREG x16, 0(x11) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b19_equal:
-  amocas.h x22, x19, (x11) # perform operation
-  # Check if x22 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rs2_b19_equal, ZacasZabha_amocas_h_cg_cp_rs2_b19_equal_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rs2_b19_equal, ZacasZabha_amocas_h_cg_cp_rs2_b19_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x19, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x14) # load value in memory: x14 = 0x000000000000b72d
-  RVTEST_TESTDATA_LOAD_INT(x24, x19) # load rs2: x19 = 0x000000000000c8b5
-  LA(x20, scratch) # load base address into rs1
-  SREG x14, 0(x20) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b19_not_equal:
-  amocas.h x1, x19, (x20) # perform operation
-  # Check if x1 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rs2_b19_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b19_not_equal_str)
-  LREG x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rs2_b19_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b19_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x20, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x22) # load value in memory: x22 = 0x000000000000f964
-  RVTEST_TESTDATA_LOAD_INT(x24, x20) # load rs2: x20 = 0x0000000000006581
-  LA(x31, scratch) # load base address into rs1
-  SREG x22, 0(x31) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b20_equal:
-  amocas.h x23, x20, (x31) # perform operation
-  # Check if x23 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_b20_equal, ZacasZabha_amocas_h_cg_cp_rs2_b20_equal_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rs2_b20_equal, ZacasZabha_amocas_h_cg_cp_rs2_b20_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x20, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x14) # load value in memory: x14 = 0x0000000000007d55
-  RVTEST_TESTDATA_LOAD_INT(x24, x20) # load rs2: x20 = 0x000000000000e272
-  LA(x8, scratch) # load base address into rs1
-  SREG x14, 0(x8) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b20_not_equal:
-  amocas.h x19, x20, (x8) # perform operation
-  # Check if x19 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rs2_b20_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b20_not_equal_str)
-  LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x8, ZacasZabha_amocas_h_cg_cp_rs2_b20_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b20_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x21, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x14) # load value in memory: x14 = 0x000000000000b0fa
-  RVTEST_TESTDATA_LOAD_INT(x24, x21) # load rs2: x21 = 0x000000000000860c
-  LA(x12, scratch) # load base address into rs1
-  SREG x14, 0(x12) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b21_equal:
-  amocas.h x19, x21, (x12) # perform operation
-  # Check if x19 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rs2_b21_equal, ZacasZabha_amocas_h_cg_cp_rs2_b21_equal_str)
-  LREG x12, 0(x12) # Load the updated value from memory
-  # Check if x12 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_rs2_b21_equal, ZacasZabha_amocas_h_cg_cp_rs2_b21_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x21, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x17) # load value in memory: x17 = 0x00000000000028d6
-  RVTEST_TESTDATA_LOAD_INT(x24, x21) # load rs2: x21 = 0x000000000000c421
-  LA(x27, scratch) # load base address into rs1
-  SREG x17, 0(x27) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b21_not_equal:
-  amocas.h x7, x21, (x27) # perform operation
-  # Check if x7 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs2_b21_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b21_not_equal_str)
-  LREG x27, 0(x27) # Load the updated value from memory
-  # Check if x27 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rs2_b21_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b21_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x22, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x23) # load value in memory: x23 = 0x0000000000005b39
-  RVTEST_TESTDATA_LOAD_INT(x24, x22) # load rs2: x22 = 0x000000000000b189
-  LA(x9, scratch) # load base address into rs1
-  SREG x23, 0(x9) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b22_equal:
-  amocas.h x27, x22, (x9) # perform operation
-  # Check if x27 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rs2_b22_equal, ZacasZabha_amocas_h_cg_cp_rs2_b22_equal_str)
-  LREG x9, 0(x9) # Load the updated value from memory
-  # Check if x9 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rs2_b22_equal, ZacasZabha_amocas_h_cg_cp_rs2_b22_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x22, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x25) # load value in memory: x25 = 0x000000000000afdc
-  RVTEST_TESTDATA_LOAD_INT(x24, x22) # load rs2: x22 = 0x0000000000006773
-  LA(x9, scratch) # load base address into rs1
-  SREG x25, 0(x9) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b22_not_equal:
-  amocas.h x23, x22, (x9) # perform operation
-  # Check if x23 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_b22_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b22_not_equal_str)
-  LREG x9, 0(x9) # Load the updated value from memory
-  # Check if x9 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rs2_b22_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b22_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x23, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x29) # load value in memory: x29 = 0x000000000000b4ca
-  RVTEST_TESTDATA_LOAD_INT(x24, x23) # load rs2: x23 = 0x000000000000b609
-  LA(x27, scratch) # load base address into rs1
-  SREG x29, 0(x27) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b23_equal:
-  amocas.h x25, x23, (x27) # perform operation
-  # Check if x25 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_rs2_b23_equal, ZacasZabha_amocas_h_cg_cp_rs2_b23_equal_str)
-  LREG x27, 0(x27) # Load the updated value from memory
-  # Check if x27 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rs2_b23_equal, ZacasZabha_amocas_h_cg_cp_rs2_b23_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x23, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x24, x26) # load value in memory: x26 = 0x0000000000007a41
-  RVTEST_TESTDATA_LOAD_INT(x24, x23) # load rs2: x23 = 0x000000000000e72c
-  LA(x6, scratch) # load base address into rs1
-  SREG x26, 0(x6) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b23_not_equal:
-  amocas.h x19, x23, (x6) # perform operation
-  # Check if x19 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rs2_b23_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b23_not_equal_str)
-  LREG x6, 0(x6) # Load the updated value from memory
-  # Check if x6 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x6, ZacasZabha_amocas_h_cg_cp_rs2_b23_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b23_not_equal_str)
-
-  mv x1, x24 # switch data pointer register to avoid conflict with test
-# Testcase cp_rs2 (Test source rs2 = x24, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x17) # load value in memory: x17 = 0x0000000000007a77
-  RVTEST_TESTDATA_LOAD_INT(x1, x24) # load rs2: x24 = 0x000000000000ef0f
-  LA(x10, scratch) # load base address into rs1
-  SREG x17, 0(x10) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b24_equal:
-  amocas.h x29, x24, (x10) # perform operation
-  # Check if x29 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rs2_b24_equal, ZacasZabha_amocas_h_cg_cp_rs2_b24_equal_str)
-  LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rs2_b24_equal, ZacasZabha_amocas_h_cg_cp_rs2_b24_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x24, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x11) # load value in memory: x11 = 0x0000000000004a4b
-  RVTEST_TESTDATA_LOAD_INT(x1, x24) # load rs2: x24 = 0x0000000000002a7c
-  LA(x25, scratch) # load base address into rs1
-  SREG x11, 0(x25) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b24_not_equal:
-  amocas.h x14, x24, (x25) # perform operation
-  # Check if x14 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rs2_b24_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b24_not_equal_str)
-  LREG x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_rs2_b24_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b24_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x25, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x11) # load value in memory: x11 = 0x0000000000007345
-  RVTEST_TESTDATA_LOAD_INT(x1, x25) # load rs2: x25 = 0x00000000000056d9
-  LA(x26, scratch) # load base address into rs1
-  SREG x11, 0(x26) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b25_equal:
-  amocas.h x0, x25, (x26) # perform operation
-  # Check if x0 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x0, ZacasZabha_amocas_h_cg_cp_rs2_b25_equal, ZacasZabha_amocas_h_cg_cp_rs2_b25_equal_str)
-  LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rs2_b25_equal, ZacasZabha_amocas_h_cg_cp_rs2_b25_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x25, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x31) # load value in memory: x31 = 0x0000000000008d6e
-  RVTEST_TESTDATA_LOAD_INT(x1, x25) # load rs2: x25 = 0x000000000000fac4
-  LA(x21, scratch) # load base address into rs1
-  SREG x31, 0(x21) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b25_not_equal:
-  amocas.h x26, x25, (x21) # perform operation
-  # Check if x26 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rs2_b25_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b25_not_equal_str)
-  LREG x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rs2_b25_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b25_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x26, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x21) # load value in memory: x21 = 0x000000000000b56c
-  RVTEST_TESTDATA_LOAD_INT(x1, x26) # load rs2: x26 = 0x00000000000007da
-  LA(x11, scratch) # load base address into rs1
-  SREG x21, 0(x11) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b26_equal:
-  amocas.h x6, x26, (x11) # perform operation
-  # Check if x6 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x6, ZacasZabha_amocas_h_cg_cp_rs2_b26_equal, ZacasZabha_amocas_h_cg_cp_rs2_b26_equal_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rs2_b26_equal, ZacasZabha_amocas_h_cg_cp_rs2_b26_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x26, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x22) # load value in memory: x22 = 0x000000000000f20d
-  RVTEST_TESTDATA_LOAD_INT(x1, x26) # load rs2: x26 = 0x000000000000fe09
-  LA(x23, scratch) # load base address into rs1
-  SREG x22, 0(x23) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b26_not_equal:
-  amocas.h x3, x26, (x23) # perform operation
-  # Check if x3 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rs2_b26_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b26_not_equal_str)
-  LREG x23, 0(x23) # Load the updated value from memory
-  # Check if x23 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_b26_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b26_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x27, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x11) # load value in memory: x11 = 0x000000000000564b
-  RVTEST_TESTDATA_LOAD_INT(x1, x27) # load rs2: x27 = 0x000000000000dd4c
-  LA(x7, scratch) # load base address into rs1
-  SREG x11, 0(x7) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b27_equal:
-  amocas.h x18, x27, (x7) # perform operation
-  # Check if x18 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rs2_b27_equal, ZacasZabha_amocas_h_cg_cp_rs2_b27_equal_str)
-  LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs2_b27_equal, ZacasZabha_amocas_h_cg_cp_rs2_b27_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x27, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x25) # load value in memory: x25 = 0x000000000000dc97
-  RVTEST_TESTDATA_LOAD_INT(x1, x27) # load rs2: x27 = 0x000000000000571f
-  LA(x13, scratch) # load base address into rs1
-  SREG x25, 0(x13) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b27_not_equal:
-  amocas.h x23, x27, (x13) # perform operation
-  # Check if x23 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_b27_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b27_not_equal_str)
-  LREG x13, 0(x13) # Load the updated value from memory
-  # Check if x13 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x13, ZacasZabha_amocas_h_cg_cp_rs2_b27_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b27_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x28, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x3) # load value in memory: x3 = 0x0000000000000282
-  RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rs2: x28 = 0x000000000000eae9
-  LA(x10, scratch) # load base address into rs1
-  SREG x3, 0(x10) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b28_equal:
-  amocas.h x20, x28, (x10) # perform operation
-  # Check if x20 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rs2_b28_equal, ZacasZabha_amocas_h_cg_cp_rs2_b28_equal_str)
-  LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rs2_b28_equal, ZacasZabha_amocas_h_cg_cp_rs2_b28_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x28, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x14) # load value in memory: x14 = 0x000000000000db13
-  RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rs2: x28 = 0x000000000000f2fe
-  LA(x29, scratch) # load base address into rs1
-  SREG x14, 0(x29) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b28_not_equal:
-  amocas.h x10, x28, (x29) # perform operation
-  # Check if x10 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rs2_b28_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b28_not_equal_str)
-  LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rs2_b28_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b28_not_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x29, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x13) # load value in memory: x13 = 0x00000000000018ae
-  RVTEST_TESTDATA_LOAD_INT(x1, x29) # load rs2: x29 = 0x0000000000002996
-  LA(x3, scratch) # load base address into rs1
-  SREG x13, 0(x3) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b29_equal:
-  amocas.h x18, x29, (x3) # perform operation
-  # Check if x18 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rs2_b29_equal, ZacasZabha_amocas_h_cg_cp_rs2_b29_equal_str)
-  LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rs2_b29_equal, ZacasZabha_amocas_h_cg_cp_rs2_b29_equal_str)
-
-# Testcase cp_rs2 (Test source rs2 = x29, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x28) # load value in memory: x28 = 0x000000000000e627
-  RVTEST_TESTDATA_LOAD_INT(x1, x29) # load rs2: x29 = 0x000000000000f626
+  mv x7, x4 # switch temp register to avoid conflict with test
+  mv x8, x5 # switch link pointer register to avoid conflict with test
+# Testcase cp_rs2 (Test source rs2 = x4)
+  RVTEST_TESTDATA_LOAD_INT(x28, x29) # load rd compare value: x29 = 0x129337055fbd3c97
+  RVTEST_TESTDATA_LOAD_INT(x28, x22) # load value in memory: x22 = 0x129337055fbd3c97
+  RVTEST_TESTDATA_LOAD_INT(x28, x4) # load rs2: x4 = 0x55b8f09aa21fe922
   LA(x30, scratch) # load base address into rs1
-  SREG x28, 0(x30) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b29_not_equal:
-  amocas.h x24, x29, (x30) # perform operation
-  # Check if x24 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x24, ZacasZabha_amocas_h_cg_cp_rs2_b29_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b29_not_equal_str)
+  SREG x22, 0(x30) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b4:
+  amocas.h x29, x4, (x30) # perform operation
+  # Check if x29 contains the expected result. x9 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x9, x8, x7, x29, ZacasZabha_amocas_h_cg_cp_rs2_b4, ZacasZabha_amocas_h_cg_cp_rs2_b4_str)
   LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rs2_b29_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b29_not_equal_str)
+  # Check if x30 contains the expected result. x9 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x9, x8, x7, x30, ZacasZabha_amocas_h_cg_cp_rs2_b4, ZacasZabha_amocas_h_cg_cp_rs2_b4_str)
 
-# Testcase cp_rs2 (Test source rs2 = x30, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x11) # load value in memory: x11 = 0x0000000000000d9d
-  RVTEST_TESTDATA_LOAD_INT(x1, x30) # load rs2: x30 = 0x0000000000007a4d
+# Testcase cp_rs2 (Test source rs2 = x5)
+  RVTEST_TESTDATA_LOAD_INT(x28, x15) # load rd compare value: x15 = 0xf822cec7085a1874
+  RVTEST_TESTDATA_LOAD_INT(x28, x21) # load value in memory: x21 = 0xf822cec7085a1874
+  RVTEST_TESTDATA_LOAD_INT(x28, x5) # load rs2: x5 = 0x37da7c23531a7367
+  LA(x31, scratch) # load base address into rs1
+  SREG x21, 0(x31) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b5:
+  amocas.h x15, x5, (x31) # perform operation
+  # Check if x15 contains the expected result. x9 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x9, x8, x7, x15, ZacasZabha_amocas_h_cg_cp_rs2_b5, ZacasZabha_amocas_h_cg_cp_rs2_b5_str)
+  LREG x31, 0(x31) # Load the updated value from memory
+  # Check if x31 contains the expected result. x9 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x9, x8, x7, x31, ZacasZabha_amocas_h_cg_cp_rs2_b5, ZacasZabha_amocas_h_cg_cp_rs2_b5_str)
+
+# Testcase cp_rs2 (Test source rs2 = x6)
+  RVTEST_TESTDATA_LOAD_INT(x28, x20) # load rd compare value: x20 = 0x81a6eb96a6b93548
+  RVTEST_TESTDATA_LOAD_INT(x28, x22) # load value in memory: x22 = 0x81a6eb96a6b93548
+  RVTEST_TESTDATA_LOAD_INT(x28, x6) # load rs2: x6 = 0xe56ad417acbc8f8e
+  LA(x30, scratch) # load base address into rs1
+  SREG x22, 0(x30) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b6:
+  amocas.h x20, x6, (x30) # perform operation
+  # Check if x20 contains the expected result. x9 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x9, x8, x7, x20, ZacasZabha_amocas_h_cg_cp_rs2_b6, ZacasZabha_amocas_h_cg_cp_rs2_b6_str)
+  LREG x30, 0(x30) # Load the updated value from memory
+  # Check if x30 contains the expected result. x9 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x9, x8, x7, x30, ZacasZabha_amocas_h_cg_cp_rs2_b6, ZacasZabha_amocas_h_cg_cp_rs2_b6_str)
+
+  mv x4, x7 # switch temp register to avoid conflict with test
+  mv x5, x8 # switch link pointer register to avoid conflict with test
+# Testcase cp_rs2 (Test source rs2 = x7)
+  RVTEST_TESTDATA_LOAD_INT(x28, x15) # load rd compare value: x15 = 0xa9bc25b6ee9ea9ed
+  RVTEST_TESTDATA_LOAD_INT(x28, x22) # load value in memory: x22 = 0xa9bc25b6ee9ea9ed
+  RVTEST_TESTDATA_LOAD_INT(x28, x7) # load rs2: x7 = 0xb9bd8f02e34f3d2c
+  LA(x3, scratch) # load base address into rs1
+  SREG x22, 0(x3) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b7:
+  amocas.h x15, x7, (x3) # perform operation
+  # Check if x15 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rs2_b7, ZacasZabha_amocas_h_cg_cp_rs2_b7_str)
+  LREG x3, 0(x3) # Load the updated value from memory
+  # Check if x3 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rs2_b7, ZacasZabha_amocas_h_cg_cp_rs2_b7_str)
+
+# Testcase cp_rs2 (Test source rs2 = x8)
+  RVTEST_TESTDATA_LOAD_INT(x28, x26) # load rd compare value: x26 = 0x70ee7cfe44dad148
+  RVTEST_TESTDATA_LOAD_INT(x28, x15) # load value in memory: x15 = 0x70ee7cfe44dad148
+  RVTEST_TESTDATA_LOAD_INT(x28, x8) # load rs2: x8 = 0x4e71533756f2ff87
+  LA(x27, scratch) # load base address into rs1
+  SREG x15, 0(x27) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b8:
+  amocas.h x26, x8, (x27) # perform operation
+  # Check if x26 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rs2_b8, ZacasZabha_amocas_h_cg_cp_rs2_b8_str)
+  LREG x27, 0(x27) # Load the updated value from memory
+  # Check if x27 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rs2_b8, ZacasZabha_amocas_h_cg_cp_rs2_b8_str)
+
+  mv x11, x9 # switch signature pointer register to avoid conflict with test
+# Testcase cp_rs2 (Test source rs2 = x9)
+  RVTEST_TESTDATA_LOAD_INT(x28, x12) # load rd compare value: x12 = 0xe09e0ac2afaf5770
+  RVTEST_TESTDATA_LOAD_INT(x28, x31) # load value in memory: x31 = 0xe09e0ac2afaf5770
+  RVTEST_TESTDATA_LOAD_INT(x28, x9) # load rs2: x9 = 0x36bf6425368e51bd
+  LA(x2, scratch) # load base address into rs1
+  SREG x31, 0(x2) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b9:
+  amocas.h x12, x9, (x2) # perform operation
+  # Check if x12 contains the expected result. x11 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x11, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_rs2_b9, ZacasZabha_amocas_h_cg_cp_rs2_b9_str)
+  LREG x2, 0(x2) # Load the updated value from memory
+  # Check if x2 contains the expected result. x11 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x11, x5, x4, x2, ZacasZabha_amocas_h_cg_cp_rs2_b9, ZacasZabha_amocas_h_cg_cp_rs2_b9_str)
+
+# Testcase cp_rs2 (Test source rs2 = x10)
+  RVTEST_TESTDATA_LOAD_INT(x28, x1) # load rd compare value: x1 = 0xbdf51ad0f3657865
+  RVTEST_TESTDATA_LOAD_INT(x28, x31) # load value in memory: x31 = 0xbdf51ad0f3657865
+  RVTEST_TESTDATA_LOAD_INT(x28, x10) # load rs2: x10 = 0x16846b428853184a
+  LA(x20, scratch) # load base address into rs1
+  SREG x31, 0(x20) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b10:
+  amocas.h x1, x10, (x20) # perform operation
+  # Check if x1 contains the expected result. x11 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x11, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rs2_b10, ZacasZabha_amocas_h_cg_cp_rs2_b10_str)
+  LREG x20, 0(x20) # Load the updated value from memory
+  # Check if x20 contains the expected result. x11 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x11, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rs2_b10, ZacasZabha_amocas_h_cg_cp_rs2_b10_str)
+
+  mv x2, x11 # switch signature pointer register to avoid conflict with test
+# Testcase cp_rs2 (Test source rs2 = x11)
+  RVTEST_TESTDATA_LOAD_INT(x28, x17) # load rd compare value: x17 = 0x08590d88fdee4bc7
+  RVTEST_TESTDATA_LOAD_INT(x28, x21) # load value in memory: x21 = 0x08590d88fdee4bc7
+  RVTEST_TESTDATA_LOAD_INT(x28, x11) # load rs2: x11 = 0x81c3b0ea63ef7920
+  LA(x29, scratch) # load base address into rs1
+  SREG x21, 0(x29) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b11:
+  amocas.h x17, x11, (x29) # perform operation
+  # Check if x17 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rs2_b11, ZacasZabha_amocas_h_cg_cp_rs2_b11_str)
+  LREG x29, 0(x29) # Load the updated value from memory
+  # Check if x29 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rs2_b11, ZacasZabha_amocas_h_cg_cp_rs2_b11_str)
+
+# Testcase cp_rs2 (Test source rs2 = x12)
+  RVTEST_TESTDATA_LOAD_INT(x28, x23) # load rd compare value: x23 = 0xf37fbe96cb6a47fd
+  RVTEST_TESTDATA_LOAD_INT(x28, x21) # load value in memory: x21 = 0xf37fbe96cb6a47fd
+  RVTEST_TESTDATA_LOAD_INT(x28, x12) # load rs2: x12 = 0x53a6091b810e422e
+  LA(x9, scratch) # load base address into rs1
+  SREG x21, 0(x9) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b12:
+  amocas.h x23, x12, (x9) # perform operation
+  # Check if x23 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_b12, ZacasZabha_amocas_h_cg_cp_rs2_b12_str)
+  LREG x9, 0(x9) # Load the updated value from memory
+  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rs2_b12, ZacasZabha_amocas_h_cg_cp_rs2_b12_str)
+
+# Testcase cp_rs2 (Test source rs2 = x13)
+  RVTEST_TESTDATA_LOAD_INT(x28, x21) # load rd compare value: x21 = 0x8fc91b2e93e3b867
+  RVTEST_TESTDATA_LOAD_INT(x28, x9) # load value in memory: x9 = 0x8fc91b2e93e3b867
+  RVTEST_TESTDATA_LOAD_INT(x28, x13) # load rs2: x13 = 0xa5fab8c115e25cfc
+  LA(x12, scratch) # load base address into rs1
+  SREG x9, 0(x12) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b13:
+  amocas.h x21, x13, (x12) # perform operation
+  # Check if x21 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rs2_b13, ZacasZabha_amocas_h_cg_cp_rs2_b13_str)
+  LREG x12, 0(x12) # Load the updated value from memory
+  # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_rs2_b13, ZacasZabha_amocas_h_cg_cp_rs2_b13_str)
+
+# Testcase cp_rs2 (Test source rs2 = x14)
+  RVTEST_TESTDATA_LOAD_INT(x28, x22) # load rd compare value: x22 = 0x5945caabbf02b49d
+  RVTEST_TESTDATA_LOAD_INT(x28, x7) # load value in memory: x7 = 0x5945caabbf02b49d
+  RVTEST_TESTDATA_LOAD_INT(x28, x14) # load rs2: x14 = 0x02de2d30b8b780de
+  LA(x16, scratch) # load base address into rs1
+  SREG x7, 0(x16) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b14:
+  amocas.h x22, x14, (x16) # perform operation
+  # Check if x22 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rs2_b14, ZacasZabha_amocas_h_cg_cp_rs2_b14_str)
+  LREG x16, 0(x16) # Load the updated value from memory
+  # Check if x16 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x16, ZacasZabha_amocas_h_cg_cp_rs2_b14, ZacasZabha_amocas_h_cg_cp_rs2_b14_str)
+
+# Testcase cp_rs2 (Test source rs2 = x15)
+  RVTEST_TESTDATA_LOAD_INT(x28, x25) # load rd compare value: x25 = 0x6fde9ec5e53ea73f
+  RVTEST_TESTDATA_LOAD_INT(x28, x10) # load value in memory: x10 = 0x6fde9ec5e53ea73f
+  RVTEST_TESTDATA_LOAD_INT(x28, x15) # load rs2: x15 = 0x331af6041906c8f6
+  LA(x11, scratch) # load base address into rs1
+  SREG x10, 0(x11) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b15:
+  amocas.h x25, x15, (x11) # perform operation
+  # Check if x25 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_rs2_b15, ZacasZabha_amocas_h_cg_cp_rs2_b15_str)
+  LREG x11, 0(x11) # Load the updated value from memory
+  # Check if x11 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rs2_b15, ZacasZabha_amocas_h_cg_cp_rs2_b15_str)
+
+# Testcase cp_rs2 (Test source rs2 = x16)
+  RVTEST_TESTDATA_LOAD_INT(x28, x18) # load rd compare value: x18 = 0xa8d7206f99bd5967
+  RVTEST_TESTDATA_LOAD_INT(x28, x24) # load value in memory: x24 = 0xa8d7206f99bd5967
+  RVTEST_TESTDATA_LOAD_INT(x28, x16) # load rs2: x16 = 0x4bbd20499422f33d
+  LA(x26, scratch) # load base address into rs1
+  SREG x24, 0(x26) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b16:
+  amocas.h x18, x16, (x26) # perform operation
+  # Check if x18 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rs2_b16, ZacasZabha_amocas_h_cg_cp_rs2_b16_str)
+  LREG x26, 0(x26) # Load the updated value from memory
+  # Check if x26 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rs2_b16, ZacasZabha_amocas_h_cg_cp_rs2_b16_str)
+
+# Testcase cp_rs2 (Test source rs2 = x17)
+  RVTEST_TESTDATA_LOAD_INT(x28, x27) # load rd compare value: x27 = 0x781d9916082332f6
+  RVTEST_TESTDATA_LOAD_INT(x28, x30) # load value in memory: x30 = 0x781d9916082332f6
+  RVTEST_TESTDATA_LOAD_INT(x28, x17) # load rs2: x17 = 0x81943cb9ec083b14
+  LA(x12, scratch) # load base address into rs1
+  SREG x30, 0(x12) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b17:
+  amocas.h x27, x17, (x12) # perform operation
+  # Check if x27 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rs2_b17, ZacasZabha_amocas_h_cg_cp_rs2_b17_str)
+  LREG x12, 0(x12) # Load the updated value from memory
+  # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_rs2_b17, ZacasZabha_amocas_h_cg_cp_rs2_b17_str)
+
+# Testcase cp_rs2 (Test source rs2 = x18)
+  RVTEST_TESTDATA_LOAD_INT(x28, x7) # load rd compare value: x7 = 0x6bb8ecce3c737be0
+  RVTEST_TESTDATA_LOAD_INT(x28, x26) # load value in memory: x26 = 0x6bb8ecce3c737be0
+  RVTEST_TESTDATA_LOAD_INT(x28, x18) # load rs2: x18 = 0xbc85820541315203
+  LA(x15, scratch) # load base address into rs1
+  SREG x26, 0(x15) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b18:
+  amocas.h x7, x18, (x15) # perform operation
+  # Check if x7 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs2_b18, ZacasZabha_amocas_h_cg_cp_rs2_b18_str)
+  LREG x15, 0(x15) # Load the updated value from memory
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rs2_b18, ZacasZabha_amocas_h_cg_cp_rs2_b18_str)
+
+# Testcase cp_rs2 (Test source rs2 = x19)
+  RVTEST_TESTDATA_LOAD_INT(x28, x31) # load rd compare value: x31 = 0xe4273f73bbcd547e
+  RVTEST_TESTDATA_LOAD_INT(x28, x30) # load value in memory: x30 = 0xe4273f73bbcd547e
+  RVTEST_TESTDATA_LOAD_INT(x28, x19) # load rs2: x19 = 0xc325d7f3898b68a9
+  LA(x12, scratch) # load base address into rs1
+  SREG x30, 0(x12) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b19:
+  amocas.h x31, x19, (x12) # perform operation
+  # Check if x31 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rs2_b19, ZacasZabha_amocas_h_cg_cp_rs2_b19_str)
+  LREG x12, 0(x12) # Load the updated value from memory
+  # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_rs2_b19, ZacasZabha_amocas_h_cg_cp_rs2_b19_str)
+
+# Testcase cp_rs2 (Test source rs2 = x20)
+  RVTEST_TESTDATA_LOAD_INT(x28, x0) # load rd compare value: x0 = 0xc9d4e34d07de6dcd
+  RVTEST_TESTDATA_LOAD_INT(x28, x27) # load value in memory: x27 = 0x0000000000000000
+  RVTEST_TESTDATA_LOAD_INT(x28, x20) # load rs2: x20 = 0x1acbd0289b33f214
+  LA(x15, scratch) # load base address into rs1
+  SREG x27, 0(x15) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b20:
+  amocas.h x0, x20, (x15) # perform operation
+  # Check if x0 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x0, ZacasZabha_amocas_h_cg_cp_rs2_b20, ZacasZabha_amocas_h_cg_cp_rs2_b20_str)
+  LREG x15, 0(x15) # Load the updated value from memory
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rs2_b20, ZacasZabha_amocas_h_cg_cp_rs2_b20_str)
+
+# Testcase cp_rs2 (Test source rs2 = x21)
+  RVTEST_TESTDATA_LOAD_INT(x28, x22) # load rd compare value: x22 = 0xdb969d89645acc2f
+  RVTEST_TESTDATA_LOAD_INT(x28, x15) # load value in memory: x15 = 0xdb969d89645acc2f
+  RVTEST_TESTDATA_LOAD_INT(x28, x21) # load rs2: x21 = 0xb11018c287010505
+  LA(x18, scratch) # load base address into rs1
+  SREG x15, 0(x18) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b21:
+  amocas.h x22, x21, (x18) # perform operation
+  # Check if x22 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rs2_b21, ZacasZabha_amocas_h_cg_cp_rs2_b21_str)
+  LREG x18, 0(x18) # Load the updated value from memory
+  # Check if x18 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rs2_b21, ZacasZabha_amocas_h_cg_cp_rs2_b21_str)
+
+# Testcase cp_rs2 (Test source rs2 = x22)
+  RVTEST_TESTDATA_LOAD_INT(x28, x11) # load rd compare value: x11 = 0x02f8412ff446b000
+  RVTEST_TESTDATA_LOAD_INT(x28, x6) # load value in memory: x6 = 0x02f8412ff446b000
+  RVTEST_TESTDATA_LOAD_INT(x28, x22) # load rs2: x22 = 0xac282b69f2bd610e
+  LA(x13, scratch) # load base address into rs1
+  SREG x6, 0(x13) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b22:
+  amocas.h x11, x22, (x13) # perform operation
+  # Check if x11 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rs2_b22, ZacasZabha_amocas_h_cg_cp_rs2_b22_str)
+  LREG x13, 0(x13) # Load the updated value from memory
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, ZacasZabha_amocas_h_cg_cp_rs2_b22, ZacasZabha_amocas_h_cg_cp_rs2_b22_str)
+
+# Testcase cp_rs2 (Test source rs2 = x23)
+  RVTEST_TESTDATA_LOAD_INT(x28, x8) # load rd compare value: x8 = 0xdab50fe3a8c0eeee
+  RVTEST_TESTDATA_LOAD_INT(x28, x22) # load value in memory: x22 = 0xdab50fe3a8c0eeee
+  RVTEST_TESTDATA_LOAD_INT(x28, x23) # load rs2: x23 = 0x6c57d5b8b6d0bbcf
+  LA(x15, scratch) # load base address into rs1
+  SREG x22, 0(x15) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b23:
+  amocas.h x8, x23, (x15) # perform operation
+  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x8, ZacasZabha_amocas_h_cg_cp_rs2_b23, ZacasZabha_amocas_h_cg_cp_rs2_b23_str)
+  LREG x15, 0(x15) # Load the updated value from memory
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rs2_b23, ZacasZabha_amocas_h_cg_cp_rs2_b23_str)
+
+# Testcase cp_rs2 (Test source rs2 = x24)
+  RVTEST_TESTDATA_LOAD_INT(x28, x9) # load rd compare value: x9 = 0xb3b9d737e0ded097
+  RVTEST_TESTDATA_LOAD_INT(x28, x19) # load value in memory: x19 = 0xb3b9d737e0ded097
+  RVTEST_TESTDATA_LOAD_INT(x28, x24) # load rs2: x24 = 0x2ae3ba93a46ddebc
   LA(x23, scratch) # load base address into rs1
-  SREG x11, 0(x23) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b30_equal:
-  amocas.h x17, x30, (x23) # perform operation
-  # Check if x17 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rs2_b30_equal, ZacasZabha_amocas_h_cg_cp_rs2_b30_equal_str)
+  SREG x19, 0(x23) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b24:
+  amocas.h x9, x24, (x23) # perform operation
+  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rs2_b24, ZacasZabha_amocas_h_cg_cp_rs2_b24_str)
   LREG x23, 0(x23) # Load the updated value from memory
-  # Check if x23 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_b30_equal, ZacasZabha_amocas_h_cg_cp_rs2_b30_equal_str)
+  # Check if x23 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_b24, ZacasZabha_amocas_h_cg_cp_rs2_b24_str)
 
-# Testcase cp_rs2 (Test source rs2 = x30, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x9) # load value in memory: x9 = 0x000000000000b32d
-  RVTEST_TESTDATA_LOAD_INT(x1, x30) # load rs2: x30 = 0x000000000000f334
+# Testcase cp_rs2 (Test source rs2 = x25)
+  RVTEST_TESTDATA_LOAD_INT(x28, x31) # load rd compare value: x31 = 0x042232cf3d20cba4
+  RVTEST_TESTDATA_LOAD_INT(x28, x30) # load value in memory: x30 = 0x042232cf3d20cba4
+  RVTEST_TESTDATA_LOAD_INT(x28, x25) # load rs2: x25 = 0xd181f03439ec13b8
+  LA(x20, scratch) # load base address into rs1
+  SREG x30, 0(x20) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b25:
+  amocas.h x31, x25, (x20) # perform operation
+  # Check if x31 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rs2_b25, ZacasZabha_amocas_h_cg_cp_rs2_b25_str)
+  LREG x20, 0(x20) # Load the updated value from memory
+  # Check if x20 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rs2_b25, ZacasZabha_amocas_h_cg_cp_rs2_b25_str)
+
+# Testcase cp_rs2 (Test source rs2 = x26)
+  RVTEST_TESTDATA_LOAD_INT(x28, x24) # load rd compare value: x24 = 0xa525ede5153e054a
+  RVTEST_TESTDATA_LOAD_INT(x28, x27) # load value in memory: x27 = 0xa525ede5153e054a
+  RVTEST_TESTDATA_LOAD_INT(x28, x26) # load rs2: x26 = 0xab6c84f639a2a6da
+  LA(x22, scratch) # load base address into rs1
+  SREG x27, 0(x22) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b26:
+  amocas.h x24, x26, (x22) # perform operation
+  # Check if x24 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x24, ZacasZabha_amocas_h_cg_cp_rs2_b26, ZacasZabha_amocas_h_cg_cp_rs2_b26_str)
+  LREG x22, 0(x22) # Load the updated value from memory
+  # Check if x22 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rs2_b26, ZacasZabha_amocas_h_cg_cp_rs2_b26_str)
+
+# Testcase cp_rs2 (Test source rs2 = x27)
+  RVTEST_TESTDATA_LOAD_INT(x28, x9) # load rd compare value: x9 = 0xb57d2aeff78ce94c
+  RVTEST_TESTDATA_LOAD_INT(x28, x1) # load value in memory: x1 = 0xb57d2aeff78ce94c
+  RVTEST_TESTDATA_LOAD_INT(x28, x27) # load rs2: x27 = 0x37ffa506d35f87e2
+  LA(x21, scratch) # load base address into rs1
+  SREG x1, 0(x21) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b27:
+  amocas.h x9, x27, (x21) # perform operation
+  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rs2_b27, ZacasZabha_amocas_h_cg_cp_rs2_b27_str)
+  LREG x21, 0(x21) # Load the updated value from memory
+  # Check if x21 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rs2_b27, ZacasZabha_amocas_h_cg_cp_rs2_b27_str)
+
+  mv x9, x28 # switch data pointer register to avoid conflict with test
+# Testcase cp_rs2 (Test source rs2 = x28)
+  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load rd compare value: x11 = 0x55ee5ce17df1028e
+  RVTEST_TESTDATA_LOAD_INT(x9, x27) # load value in memory: x27 = 0x55ee5ce17df1028e
+  RVTEST_TESTDATA_LOAD_INT(x9, x28) # load rs2: x28 = 0x12f982f87dda3929
+  LA(x20, scratch) # load base address into rs1
+  SREG x27, 0(x20) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b28:
+  amocas.h x11, x28, (x20) # perform operation
+  # Check if x11 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rs2_b28, ZacasZabha_amocas_h_cg_cp_rs2_b28_str)
+  LREG x20, 0(x20) # Load the updated value from memory
+  # Check if x20 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rs2_b28, ZacasZabha_amocas_h_cg_cp_rs2_b28_str)
+
+# Testcase cp_rs2 (Test source rs2 = x29)
+  RVTEST_TESTDATA_LOAD_INT(x9, x23) # load rd compare value: x23 = 0xeea638a7af15fda6
+  RVTEST_TESTDATA_LOAD_INT(x9, x30) # load value in memory: x30 = 0xeea638a7af15fda6
+  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs2: x29 = 0xa845d9dc2ab09254
   LA(x7, scratch) # load base address into rs1
-  SREG x9, 0(x7) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b30_not_equal:
-  amocas.h x22, x30, (x7) # perform operation
-  # Check if x22 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rs2_b30_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b30_not_equal_str)
+  SREG x30, 0(x7) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b29:
+  amocas.h x23, x29, (x7) # perform operation
+  # Check if x23 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_b29, ZacasZabha_amocas_h_cg_cp_rs2_b29_str)
   LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs2_b30_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b30_not_equal_str)
+  # Check if x7 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs2_b29, ZacasZabha_amocas_h_cg_cp_rs2_b29_str)
 
-# Testcase cp_rs2 (Test source rs2 = x31, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x27) # load value in memory: x27 = 0x000000000000f819
-  RVTEST_TESTDATA_LOAD_INT(x1, x31) # load rs2: x31 = 0x0000000000003559
-  LA(x28, scratch) # load base address into rs1
-  SREG x27, 0(x28) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b31_equal:
-  amocas.h x17, x31, (x28) # perform operation
-  # Check if x17 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rs2_b31_equal, ZacasZabha_amocas_h_cg_cp_rs2_b31_equal_str)
-  LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rs2_b31_equal, ZacasZabha_amocas_h_cg_cp_rs2_b31_equal_str)
+# Testcase cp_rs2 (Test source rs2 = x30)
+  RVTEST_TESTDATA_LOAD_INT(x9, x26) # load rd compare value: x26 = 0x81415c5abe35b26c
+  RVTEST_TESTDATA_LOAD_INT(x9, x21) # load value in memory: x21 = 0x81415c5abe35b26c
+  RVTEST_TESTDATA_LOAD_INT(x9, x30) # load rs2: x30 = 0x8155c62f3a05c2db
+  LA(x20, scratch) # load base address into rs1
+  SREG x21, 0(x20) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b30:
+  amocas.h x26, x30, (x20) # perform operation
+  # Check if x26 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rs2_b30, ZacasZabha_amocas_h_cg_cp_rs2_b30_str)
+  LREG x20, 0(x20) # Load the updated value from memory
+  # Check if x20 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rs2_b30, ZacasZabha_amocas_h_cg_cp_rs2_b30_str)
 
-# Testcase cp_rs2 (Test source rs2 = x31, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x24) # load value in memory: x24 = 0x000000000000ca0c
-  RVTEST_TESTDATA_LOAD_INT(x1, x31) # load rs2: x31 = 0x000000000000d8f8
-  LA(x8, scratch) # load base address into rs1
-  SREG x24, 0(x8) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_b31_not_equal:
-  amocas.h x6, x31, (x8) # perform operation
-  # Check if x6 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x6, ZacasZabha_amocas_h_cg_cp_rs2_b31_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b31_not_equal_str)
-  LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x8, ZacasZabha_amocas_h_cg_cp_rs2_b31_not_equal, ZacasZabha_amocas_h_cg_cp_rs2_b31_not_equal_str)
+# Testcase cp_rs2 (Test source rs2 = x31)
+  RVTEST_TESTDATA_LOAD_INT(x9, x17) # load rd compare value: x17 = 0x80a2b2403b8b289d
+  RVTEST_TESTDATA_LOAD_INT(x9, x6) # load value in memory: x6 = 0x80a2b2403b8b289d
+  RVTEST_TESTDATA_LOAD_INT(x9, x31) # load rs2: x31 = 0x94cb06d5ab36491b
+  LA(x26, scratch) # load base address into rs1
+  SREG x6, 0(x26) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_b31:
+  amocas.h x17, x31, (x26) # perform operation
+  # Check if x17 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rs2_b31, ZacasZabha_amocas_h_cg_cp_rs2_b31_str)
+  LREG x26, 0(x26) # Load the updated value from memory
+  # Check if x26 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rs2_b31, ZacasZabha_amocas_h_cg_cp_rs2_b31_str)
 
 /////////////////////////////////
 // cp_rd
 /////////////////////////////////
 
-# Testcase cp_rd (Test destination rd = x0, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x19) # load value in memory: x19 = 0x0000000000006d46
-  RVTEST_TESTDATA_LOAD_INT(x1, x28) # load rs2: x28 = 0x0000000000006674
-  LA(x3, scratch) # load base address into rs1
-  SREG x19, 0(x3) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b0_equal:
-  amocas.h x0, x28, (x3) # perform operation
-  # Check if x0 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x0, ZacasZabha_amocas_h_cg_cp_rd_b0_equal, ZacasZabha_amocas_h_cg_cp_rd_b0_equal_str)
-  LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rd_b0_equal, ZacasZabha_amocas_h_cg_cp_rd_b0_equal_str)
-
-# Testcase cp_rd (Test destination rd = x0, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x1, x3) # load value in memory: x3 = 0x0000000000001eea
-  RVTEST_TESTDATA_LOAD_INT(x1, x22) # load rs2: x22 = 0x000000000000c1ba
+# Testcase cp_rd (Test destination rd = x0)
+  RVTEST_TESTDATA_LOAD_INT(x9, x0) # load rd compare value: x0 = 0x308873c309fd4323
+  RVTEST_TESTDATA_LOAD_INT(x9, x16) # load value in memory: x16 = 0x0000000000000000
+  RVTEST_TESTDATA_LOAD_INT(x9, x24) # load rs2: x24 = 0x270fcdf260dd7616
   LA(x14, scratch) # load base address into rs1
-  SREG x3, 0(x14) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b0_not_equal:
-  amocas.h x0, x22, (x14) # perform operation
-  # Check if x0 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x0, ZacasZabha_amocas_h_cg_cp_rd_b0_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b0_not_equal_str)
+  SREG x16, 0(x14) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b0:
+  amocas.h x0, x24, (x14) # perform operation
+  # Check if x0 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x0, ZacasZabha_amocas_h_cg_cp_rd_b0, ZacasZabha_amocas_h_cg_cp_rd_b0_str)
   LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rd_b0_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b0_not_equal_str)
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rd_b0, ZacasZabha_amocas_h_cg_cp_rd_b0_str)
 
-  mv x27, x1 # switch data pointer register to avoid conflict with test
-# Testcase cp_rd (Test destination rd = x1, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x10) # load value in memory: x10 = 0x000000000000eafb
-  RVTEST_TESTDATA_LOAD_INT(x27, x0) # load rs2: x0 = 0x0000000000008329
-  LA(x9, scratch) # load base address into rs1
-  SREG x10, 0(x9) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b1_equal:
-  amocas.h x1, x0, (x9) # perform operation
-  # Check if x1 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rd_b1_equal, ZacasZabha_amocas_h_cg_cp_rd_b1_equal_str)
-  LREG x9, 0(x9) # Load the updated value from memory
-  # Check if x9 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rd_b1_equal, ZacasZabha_amocas_h_cg_cp_rd_b1_equal_str)
+# Testcase cp_rd (Test destination rd = x1)
+  RVTEST_TESTDATA_LOAD_INT(x9, x1) # load rd compare value: x1 = 0x6b7cf5fd757dc7fa
+  RVTEST_TESTDATA_LOAD_INT(x9, x20) # load value in memory: x20 = 0x6b7cf5fd757dc7fa
+  RVTEST_TESTDATA_LOAD_INT(x9, x0) # load rs2: x0 = 0x9c5d3da826ba9090
+  LA(x11, scratch) # load base address into rs1
+  SREG x20, 0(x11) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b1:
+  amocas.h x1, x0, (x11) # perform operation
+  # Check if x1 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rd_b1, ZacasZabha_amocas_h_cg_cp_rd_b1_str)
+  LREG x11, 0(x11) # Load the updated value from memory
+  # Check if x11 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rd_b1, ZacasZabha_amocas_h_cg_cp_rd_b1_str)
 
-# Testcase cp_rd (Test destination rd = x1, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x18) # load value in memory: x18 = 0x000000000000dd8f
-  RVTEST_TESTDATA_LOAD_INT(x27, x29) # load rs2: x29 = 0x000000000000dbb4
+  mv x21, x2 # switch signature pointer register to avoid conflict with test
+# Testcase cp_rd (Test destination rd = x2)
+  RVTEST_TESTDATA_LOAD_INT(x9, x2) # load rd compare value: x2 = 0x3f5c12ec61769fdf
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load value in memory: x3 = 0x3f5c12ec61769fdf
+  RVTEST_TESTDATA_LOAD_INT(x9, x7) # load rs2: x7 = 0x94a8572acf163d99
+  LA(x8, scratch) # load base address into rs1
+  SREG x3, 0(x8) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b2:
+  amocas.h x2, x7, (x8) # perform operation
+  # Check if x2 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x2, ZacasZabha_amocas_h_cg_cp_rd_b2, ZacasZabha_amocas_h_cg_cp_rd_b2_str)
+  LREG x8, 0(x8) # Load the updated value from memory
+  # Check if x8 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x8, ZacasZabha_amocas_h_cg_cp_rd_b2, ZacasZabha_amocas_h_cg_cp_rd_b2_str)
+
+# Testcase cp_rd (Test destination rd = x3)
+  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load rd compare value: x3 = 0xd250b133846659b6
+  RVTEST_TESTDATA_LOAD_INT(x9, x7) # load value in memory: x7 = 0xd250b133846659b6
+  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs2: x29 = 0x0dc203ac2df59fa6
   LA(x28, scratch) # load base address into rs1
-  SREG x18, 0(x28) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b1_not_equal:
-  amocas.h x1, x29, (x28) # perform operation
-  # Check if x1 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rd_b1_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b1_not_equal_str)
+  SREG x7, 0(x28) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b3:
+  amocas.h x3, x29, (x28) # perform operation
+  # Check if x3 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rd_b3, ZacasZabha_amocas_h_cg_cp_rd_b3_str)
   LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rd_b1_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b1_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x2, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x31) # load value in memory: x31 = 0x00000000000044c8
-  RVTEST_TESTDATA_LOAD_INT(x27, x16) # load rs2: x16 = 0x0000000000000ebc
-  LA(x28, scratch) # load base address into rs1
-  SREG x31, 0(x28) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b2_equal:
-  amocas.h x2, x16, (x28) # perform operation
-  # Check if x2 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x2, ZacasZabha_amocas_h_cg_cp_rd_b2_equal, ZacasZabha_amocas_h_cg_cp_rd_b2_equal_str)
-  LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rd_b2_equal, ZacasZabha_amocas_h_cg_cp_rd_b2_equal_str)
-
-# Testcase cp_rd (Test destination rd = x2, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x16) # load value in memory: x16 = 0x0000000000004bde
-  RVTEST_TESTDATA_LOAD_INT(x27, x3) # load rs2: x3 = 0x0000000000005e9f
-  LA(x30, scratch) # load base address into rs1
-  SREG x16, 0(x30) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b2_not_equal:
-  amocas.h x2, x3, (x30) # perform operation
-  # Check if x2 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x2, ZacasZabha_amocas_h_cg_cp_rd_b2_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b2_not_equal_str)
-  LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rd_b2_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b2_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x3, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x11) # load value in memory: x11 = 0x00000000000018a7
-  RVTEST_TESTDATA_LOAD_INT(x27, x29) # load rs2: x29 = 0x000000000000a4a1
-  LA(x10, scratch) # load base address into rs1
-  SREG x11, 0(x10) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b3_equal:
-  amocas.h x3, x29, (x10) # perform operation
-  # Check if x3 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rd_b3_equal, ZacasZabha_amocas_h_cg_cp_rd_b3_equal_str)
-  LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rd_b3_equal, ZacasZabha_amocas_h_cg_cp_rd_b3_equal_str)
-
-# Testcase cp_rd (Test destination rd = x3, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x8) # load value in memory: x8 = 0x0000000000006999
-  RVTEST_TESTDATA_LOAD_INT(x27, x31) # load rs2: x31 = 0x00000000000020a3
-  LA(x10, scratch) # load base address into rs1
-  SREG x8, 0(x10) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b3_not_equal:
-  amocas.h x3, x31, (x10) # perform operation
-  # Check if x3 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rd_b3_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b3_not_equal_str)
-  LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rd_b3_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b3_not_equal_str)
+  # Check if x28 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rd_b3, ZacasZabha_amocas_h_cg_cp_rd_b3_str)
 
   mv x7, x4 # switch temp register to avoid conflict with test
   mv x8, x5 # switch link pointer register to avoid conflict with test
-# Testcase cp_rd (Test destination rd = x4, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x5) # load value in memory: x5 = 0x000000000000b497
-  RVTEST_TESTDATA_LOAD_INT(x27, x19) # load rs2: x19 = 0x0000000000004840
-  LA(x26, scratch) # load base address into rs1
-  SREG x5, 0(x26) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b4_equal:
-  amocas.h x4, x19, (x26) # perform operation
-  # Check if x4 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x15, x8, x7, x4, ZacasZabha_amocas_h_cg_cp_rd_b4_equal, ZacasZabha_amocas_h_cg_cp_rd_b4_equal_str)
-  LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x15, x8, x7, x26, ZacasZabha_amocas_h_cg_cp_rd_b4_equal, ZacasZabha_amocas_h_cg_cp_rd_b4_equal_str)
+# Testcase cp_rd (Test destination rd = x4)
+  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load rd compare value: x4 = 0x48a9d19d3bd31eac
+  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load value in memory: x29 = 0x48a9d19d3bd31eac
+  RVTEST_TESTDATA_LOAD_INT(x9, x27) # load rs2: x27 = 0xfe7f7818e34c9d67
+  LA(x1, scratch) # load base address into rs1
+  SREG x29, 0(x1) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b4:
+  amocas.h x4, x27, (x1) # perform operation
+  # Check if x4 contains the expected result. x21 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x21, x8, x7, x4, ZacasZabha_amocas_h_cg_cp_rd_b4, ZacasZabha_amocas_h_cg_cp_rd_b4_str)
+  LREG x1, 0(x1) # Load the updated value from memory
+  # Check if x1 contains the expected result. x21 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x21, x8, x7, x1, ZacasZabha_amocas_h_cg_cp_rd_b4, ZacasZabha_amocas_h_cg_cp_rd_b4_str)
 
-# Testcase cp_rd (Test destination rd = x4, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x26) # load value in memory: x26 = 0x000000000000f482
-  RVTEST_TESTDATA_LOAD_INT(x27, x12) # load rs2: x12 = 0x00000000000018ce
+# Testcase cp_rd (Test destination rd = x5)
+  RVTEST_TESTDATA_LOAD_INT(x9, x5) # load rd compare value: x5 = 0x8c674f20974a70f7
+  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load value in memory: x4 = 0x8c674f20974a70f7
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x148f6497e3d6e170
   LA(x29, scratch) # load base address into rs1
-  SREG x26, 0(x29) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b4_not_equal:
-  amocas.h x4, x12, (x29) # perform operation
-  # Check if x4 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x15, x8, x7, x4, ZacasZabha_amocas_h_cg_cp_rd_b4_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b4_not_equal_str)
+  SREG x4, 0(x29) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b5:
+  amocas.h x5, x13, (x29) # perform operation
+  # Check if x5 contains the expected result. x21 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x21, x8, x7, x5, ZacasZabha_amocas_h_cg_cp_rd_b5, ZacasZabha_amocas_h_cg_cp_rd_b5_str)
   LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x15, x8, x7, x29, ZacasZabha_amocas_h_cg_cp_rd_b4_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b4_not_equal_str)
+  # Check if x29 contains the expected result. x21 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x21, x8, x7, x29, ZacasZabha_amocas_h_cg_cp_rd_b5, ZacasZabha_amocas_h_cg_cp_rd_b5_str)
 
-# Testcase cp_rd (Test destination rd = x5, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x31) # load value in memory: x31 = 0x000000000000d264
-  RVTEST_TESTDATA_LOAD_INT(x27, x30) # load rs2: x30 = 0x000000000000274a
-  LA(x26, scratch) # load base address into rs1
-  SREG x31, 0(x26) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b5_equal:
-  amocas.h x5, x30, (x26) # perform operation
-  # Check if x5 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x15, x8, x7, x5, ZacasZabha_amocas_h_cg_cp_rd_b5_equal, ZacasZabha_amocas_h_cg_cp_rd_b5_equal_str)
-  LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x15, x8, x7, x26, ZacasZabha_amocas_h_cg_cp_rd_b5_equal, ZacasZabha_amocas_h_cg_cp_rd_b5_equal_str)
-
-# Testcase cp_rd (Test destination rd = x5, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x1) # load value in memory: x1 = 0x00000000000098d7
-  RVTEST_TESTDATA_LOAD_INT(x27, x26) # load rs2: x26 = 0x000000000000ddc6
-  LA(x22, scratch) # load base address into rs1
-  SREG x1, 0(x22) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b5_not_equal:
-  amocas.h x5, x26, (x22) # perform operation
-  # Check if x5 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x15, x8, x7, x5, ZacasZabha_amocas_h_cg_cp_rd_b5_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b5_not_equal_str)
-  LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x15, x8, x7, x22, ZacasZabha_amocas_h_cg_cp_rd_b5_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b5_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x6, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x14) # load value in memory: x14 = 0x000000000000a213
-  RVTEST_TESTDATA_LOAD_INT(x27, x24) # load rs2: x24 = 0x0000000000004eca
-  LA(x4, scratch) # load base address into rs1
-  SREG x14, 0(x4) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b6_equal:
-  amocas.h x6, x24, (x4) # perform operation
-  # Check if x6 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x15, x8, x7, x6, ZacasZabha_amocas_h_cg_cp_rd_b6_equal, ZacasZabha_amocas_h_cg_cp_rd_b6_equal_str)
-  LREG x4, 0(x4) # Load the updated value from memory
-  # Check if x4 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x15, x8, x7, x4, ZacasZabha_amocas_h_cg_cp_rd_b6_equal, ZacasZabha_amocas_h_cg_cp_rd_b6_equal_str)
-
-# Testcase cp_rd (Test destination rd = x6, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x5) # load value in memory: x5 = 0x000000000000a0cd
-  RVTEST_TESTDATA_LOAD_INT(x27, x30) # load rs2: x30 = 0x0000000000009b4d
-  LA(x20, scratch) # load base address into rs1
-  SREG x5, 0(x20) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b6_not_equal:
-  amocas.h x6, x30, (x20) # perform operation
-  # Check if x6 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x15, x8, x7, x6, ZacasZabha_amocas_h_cg_cp_rd_b6_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b6_not_equal_str)
-  LREG x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x15, x8, x7, x20, ZacasZabha_amocas_h_cg_cp_rd_b6_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b6_not_equal_str)
+# Testcase cp_rd (Test destination rd = x6)
+  RVTEST_TESTDATA_LOAD_INT(x9, x6) # load rd compare value: x6 = 0xeee31ea7e4f6d7fd
+  RVTEST_TESTDATA_LOAD_INT(x9, x10) # load value in memory: x10 = 0xeee31ea7e4f6d7fd
+  RVTEST_TESTDATA_LOAD_INT(x9, x27) # load rs2: x27 = 0x527ddf1daccb0e4b
+  LA(x23, scratch) # load base address into rs1
+  SREG x10, 0(x23) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b6:
+  amocas.h x6, x27, (x23) # perform operation
+  # Check if x6 contains the expected result. x21 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x21, x8, x7, x6, ZacasZabha_amocas_h_cg_cp_rd_b6, ZacasZabha_amocas_h_cg_cp_rd_b6_str)
+  LREG x23, 0(x23) # Load the updated value from memory
+  # Check if x23 contains the expected result. x21 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x21, x8, x7, x23, ZacasZabha_amocas_h_cg_cp_rd_b6, ZacasZabha_amocas_h_cg_cp_rd_b6_str)
 
   mv x4, x7 # switch temp register to avoid conflict with test
   mv x5, x8 # switch link pointer register to avoid conflict with test
-# Testcase cp_rd (Test destination rd = x7, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x20) # load value in memory: x20 = 0x0000000000003878
-  RVTEST_TESTDATA_LOAD_INT(x27, x8) # load rs2: x8 = 0x0000000000002fee
-  LA(x29, scratch) # load base address into rs1
-  SREG x20, 0(x29) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b7_equal:
-  amocas.h x7, x8, (x29) # perform operation
-  # Check if x7 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rd_b7_equal, ZacasZabha_amocas_h_cg_cp_rd_b7_equal_str)
-  LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rd_b7_equal, ZacasZabha_amocas_h_cg_cp_rd_b7_equal_str)
-
-# Testcase cp_rd (Test destination rd = x7, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x19) # load value in memory: x19 = 0x0000000000008850
-  RVTEST_TESTDATA_LOAD_INT(x27, x20) # load rs2: x20 = 0x000000000000df58
-  LA(x31, scratch) # load base address into rs1
-  SREG x19, 0(x31) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b7_not_equal:
-  amocas.h x7, x20, (x31) # perform operation
-  # Check if x7 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rd_b7_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b7_not_equal_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rd_b7_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b7_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x8, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x7) # load value in memory: x7 = 0x00000000000019e9
-  RVTEST_TESTDATA_LOAD_INT(x27, x13) # load rs2: x13 = 0x0000000000001ead
-  LA(x1, scratch) # load base address into rs1
-  SREG x7, 0(x1) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b8_equal:
-  amocas.h x8, x13, (x1) # perform operation
-  # Check if x8 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x8, ZacasZabha_amocas_h_cg_cp_rd_b8_equal, ZacasZabha_amocas_h_cg_cp_rd_b8_equal_str)
-  LREG x1, 0(x1) # Load the updated value from memory
-  # Check if x1 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rd_b8_equal, ZacasZabha_amocas_h_cg_cp_rd_b8_equal_str)
-
-# Testcase cp_rd (Test destination rd = x8, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x31) # load value in memory: x31 = 0x0000000000005939
-  RVTEST_TESTDATA_LOAD_INT(x27, x28) # load rs2: x28 = 0x000000000000194e
-  LA(x29, scratch) # load base address into rs1
-  SREG x31, 0(x29) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b8_not_equal:
-  amocas.h x8, x28, (x29) # perform operation
-  # Check if x8 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x8, ZacasZabha_amocas_h_cg_cp_rd_b8_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b8_not_equal_str)
-  LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rd_b8_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b8_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x9, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x16) # load value in memory: x16 = 0x00000000000039d7
-  RVTEST_TESTDATA_LOAD_INT(x27, x25) # load rs2: x25 = 0x0000000000007331
-  LA(x20, scratch) # load base address into rs1
-  SREG x16, 0(x20) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b9_equal:
-  amocas.h x9, x25, (x20) # perform operation
-  # Check if x9 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rd_b9_equal, ZacasZabha_amocas_h_cg_cp_rd_b9_equal_str)
-  LREG x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rd_b9_equal, ZacasZabha_amocas_h_cg_cp_rd_b9_equal_str)
-
-# Testcase cp_rd (Test destination rd = x9, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x19) # load value in memory: x19 = 0x000000000000ac1a
-  RVTEST_TESTDATA_LOAD_INT(x27, x1) # load rs2: x1 = 0x000000000000a5fb
-  LA(x24, scratch) # load base address into rs1
-  SREG x19, 0(x24) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b9_not_equal:
-  amocas.h x9, x1, (x24) # perform operation
-  # Check if x9 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rd_b9_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b9_not_equal_str)
-  LREG x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x24, ZacasZabha_amocas_h_cg_cp_rd_b9_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b9_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x10, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x21) # load value in memory: x21 = 0x000000000000b65a
-  RVTEST_TESTDATA_LOAD_INT(x27, x1) # load rs2: x1 = 0x0000000000004b3c
-  LA(x17, scratch) # load base address into rs1
-  SREG x21, 0(x17) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b10_equal:
-  amocas.h x10, x1, (x17) # perform operation
-  # Check if x10 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rd_b10_equal, ZacasZabha_amocas_h_cg_cp_rd_b10_equal_str)
-  LREG x17, 0(x17) # Load the updated value from memory
-  # Check if x17 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rd_b10_equal, ZacasZabha_amocas_h_cg_cp_rd_b10_equal_str)
-
-# Testcase cp_rd (Test destination rd = x10, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x25) # load value in memory: x25 = 0x0000000000005356
-  RVTEST_TESTDATA_LOAD_INT(x27, x20) # load rs2: x20 = 0x0000000000000cb2
-  LA(x22, scratch) # load base address into rs1
-  SREG x25, 0(x22) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b10_not_equal:
-  amocas.h x10, x20, (x22) # perform operation
-  # Check if x10 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rd_b10_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b10_not_equal_str)
-  LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rd_b10_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b10_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x11, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x26) # load value in memory: x26 = 0x0000000000003913
-  RVTEST_TESTDATA_LOAD_INT(x27, x25) # load rs2: x25 = 0x000000000000ced3
-  LA(x3, scratch) # load base address into rs1
-  SREG x26, 0(x3) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b11_equal:
-  amocas.h x11, x25, (x3) # perform operation
-  # Check if x11 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rd_b11_equal, ZacasZabha_amocas_h_cg_cp_rd_b11_equal_str)
-  LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rd_b11_equal, ZacasZabha_amocas_h_cg_cp_rd_b11_equal_str)
-
-# Testcase cp_rd (Test destination rd = x11, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x7) # load value in memory: x7 = 0x0000000000007d75
-  RVTEST_TESTDATA_LOAD_INT(x27, x16) # load rs2: x16 = 0x000000000000043c
-  LA(x21, scratch) # load base address into rs1
-  SREG x7, 0(x21) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b11_not_equal:
-  amocas.h x11, x16, (x21) # perform operation
-  # Check if x11 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rd_b11_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b11_not_equal_str)
-  LREG x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rd_b11_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b11_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x12, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x1) # load value in memory: x1 = 0x000000000000e3c6
-  RVTEST_TESTDATA_LOAD_INT(x27, x6) # load rs2: x6 = 0x00000000000051ed
-  LA(x11, scratch) # load base address into rs1
-  SREG x1, 0(x11) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b12_equal:
-  amocas.h x12, x6, (x11) # perform operation
-  # Check if x12 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_rd_b12_equal, ZacasZabha_amocas_h_cg_cp_rd_b12_equal_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rd_b12_equal, ZacasZabha_amocas_h_cg_cp_rd_b12_equal_str)
-
-# Testcase cp_rd (Test destination rd = x12, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x24) # load value in memory: x24 = 0x0000000000009d1a
-  RVTEST_TESTDATA_LOAD_INT(x27, x10) # load rs2: x10 = 0x000000000000b5f7
-  LA(x31, scratch) # load base address into rs1
-  SREG x24, 0(x31) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b12_not_equal:
-  amocas.h x12, x10, (x31) # perform operation
-  # Check if x12 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_rd_b12_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b12_not_equal_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rd_b12_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b12_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x13, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x3) # load value in memory: x3 = 0x00000000000047a1
-  RVTEST_TESTDATA_LOAD_INT(x27, x6) # load rs2: x6 = 0x0000000000007640
-  LA(x10, scratch) # load base address into rs1
-  SREG x3, 0(x10) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b13_equal:
-  amocas.h x13, x6, (x10) # perform operation
-  # Check if x13 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x13, ZacasZabha_amocas_h_cg_cp_rd_b13_equal, ZacasZabha_amocas_h_cg_cp_rd_b13_equal_str)
-  LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rd_b13_equal, ZacasZabha_amocas_h_cg_cp_rd_b13_equal_str)
-
-# Testcase cp_rd (Test destination rd = x13, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x31) # load value in memory: x31 = 0x0000000000002348
-  RVTEST_TESTDATA_LOAD_INT(x27, x30) # load rs2: x30 = 0x000000000000eddc
-  LA(x10, scratch) # load base address into rs1
-  SREG x31, 0(x10) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b13_not_equal:
-  amocas.h x13, x30, (x10) # perform operation
-  # Check if x13 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x13, ZacasZabha_amocas_h_cg_cp_rd_b13_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b13_not_equal_str)
-  LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rd_b13_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b13_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x14, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x8) # load value in memory: x8 = 0x0000000000008f63
-  RVTEST_TESTDATA_LOAD_INT(x27, x13) # load rs2: x13 = 0x000000000000c25e
-  LA(x28, scratch) # load base address into rs1
-  SREG x8, 0(x28) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b14_equal:
-  amocas.h x14, x13, (x28) # perform operation
-  # Check if x14 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rd_b14_equal, ZacasZabha_amocas_h_cg_cp_rd_b14_equal_str)
-  LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rd_b14_equal, ZacasZabha_amocas_h_cg_cp_rd_b14_equal_str)
-
-# Testcase cp_rd (Test destination rd = x14, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x29) # load value in memory: x29 = 0x00000000000043d9
-  RVTEST_TESTDATA_LOAD_INT(x27, x1) # load rs2: x1 = 0x000000000000122c
-  LA(x18, scratch) # load base address into rs1
-  SREG x29, 0(x18) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b14_not_equal:
-  amocas.h x14, x1, (x18) # perform operation
-  # Check if x14 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rd_b14_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b14_not_equal_str)
-  LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x15, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rd_b14_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b14_not_equal_str)
-
-  mv x21, x15 # switch signature pointer register to avoid conflict with test
-# Testcase cp_rd (Test destination rd = x15, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x13) # load value in memory: x13 = 0x0000000000001e5a
-  RVTEST_TESTDATA_LOAD_INT(x27, x10) # load rs2: x10 = 0x0000000000006a6c
-  LA(x11, scratch) # load base address into rs1
-  SREG x13, 0(x11) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b15_equal:
-  amocas.h x15, x10, (x11) # perform operation
-  # Check if x15 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rd_b15_equal, ZacasZabha_amocas_h_cg_cp_rd_b15_equal_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rd_b15_equal, ZacasZabha_amocas_h_cg_cp_rd_b15_equal_str)
-
-# Testcase cp_rd (Test destination rd = x15, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x14) # load value in memory: x14 = 0x0000000000009690
-  RVTEST_TESTDATA_LOAD_INT(x27, x20) # load rs2: x20 = 0x00000000000005fb
-  LA(x8, scratch) # load base address into rs1
-  SREG x14, 0(x8) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b15_not_equal:
-  amocas.h x15, x20, (x8) # perform operation
-  # Check if x15 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rd_b15_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b15_not_equal_str)
-  LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x8, ZacasZabha_amocas_h_cg_cp_rd_b15_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b15_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x16, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x1) # load value in memory: x1 = 0x0000000000000b6a
-  RVTEST_TESTDATA_LOAD_INT(x27, x10) # load rs2: x10 = 0x0000000000005dc7
-  LA(x24, scratch) # load base address into rs1
-  SREG x1, 0(x24) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b16_equal:
-  amocas.h x16, x10, (x24) # perform operation
-  # Check if x16 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x16, ZacasZabha_amocas_h_cg_cp_rd_b16_equal, ZacasZabha_amocas_h_cg_cp_rd_b16_equal_str)
-  LREG x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x24, ZacasZabha_amocas_h_cg_cp_rd_b16_equal, ZacasZabha_amocas_h_cg_cp_rd_b16_equal_str)
-
-# Testcase cp_rd (Test destination rd = x16, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x8) # load value in memory: x8 = 0x0000000000009524
-  RVTEST_TESTDATA_LOAD_INT(x27, x15) # load rs2: x15 = 0x0000000000003e2e
-  LA(x10, scratch) # load base address into rs1
-  SREG x8, 0(x10) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b16_not_equal:
-  amocas.h x16, x15, (x10) # perform operation
-  # Check if x16 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x16, ZacasZabha_amocas_h_cg_cp_rd_b16_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b16_not_equal_str)
-  LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rd_b16_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b16_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x17, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x12) # load value in memory: x12 = 0x00000000000030a8
-  RVTEST_TESTDATA_LOAD_INT(x27, x29) # load rs2: x29 = 0x000000000000bc15
-  LA(x3, scratch) # load base address into rs1
-  SREG x12, 0(x3) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b17_equal:
-  amocas.h x17, x29, (x3) # perform operation
-  # Check if x17 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rd_b17_equal, ZacasZabha_amocas_h_cg_cp_rd_b17_equal_str)
-  LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rd_b17_equal, ZacasZabha_amocas_h_cg_cp_rd_b17_equal_str)
-
-# Testcase cp_rd (Test destination rd = x17, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x13) # load value in memory: x13 = 0x0000000000004995
-  RVTEST_TESTDATA_LOAD_INT(x27, x14) # load rs2: x14 = 0x000000000000458c
-  LA(x26, scratch) # load base address into rs1
-  SREG x13, 0(x26) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b17_not_equal:
-  amocas.h x17, x14, (x26) # perform operation
-  # Check if x17 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rd_b17_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b17_not_equal_str)
-  LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rd_b17_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b17_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x18, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x26) # load value in memory: x26 = 0x0000000000008526
-  RVTEST_TESTDATA_LOAD_INT(x27, x7) # load rs2: x7 = 0x0000000000007815
-  LA(x12, scratch) # load base address into rs1
-  SREG x26, 0(x12) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b18_equal:
-  amocas.h x18, x7, (x12) # perform operation
-  # Check if x18 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rd_b18_equal, ZacasZabha_amocas_h_cg_cp_rd_b18_equal_str)
-  LREG x12, 0(x12) # Load the updated value from memory
-  # Check if x12 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_rd_b18_equal, ZacasZabha_amocas_h_cg_cp_rd_b18_equal_str)
-
-# Testcase cp_rd (Test destination rd = x18, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x13) # load value in memory: x13 = 0x000000000000c76b
-  RVTEST_TESTDATA_LOAD_INT(x27, x8) # load rs2: x8 = 0x0000000000001f83
-  LA(x26, scratch) # load base address into rs1
-  SREG x13, 0(x26) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b18_not_equal:
-  amocas.h x18, x8, (x26) # perform operation
-  # Check if x18 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rd_b18_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b18_not_equal_str)
-  LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rd_b18_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b18_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x19, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x8) # load value in memory: x8 = 0x0000000000003630
-  RVTEST_TESTDATA_LOAD_INT(x27, x12) # load rs2: x12 = 0x00000000000009e0
-  LA(x18, scratch) # load base address into rs1
-  SREG x8, 0(x18) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b19_equal:
-  amocas.h x19, x12, (x18) # perform operation
-  # Check if x19 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rd_b19_equal, ZacasZabha_amocas_h_cg_cp_rd_b19_equal_str)
-  LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rd_b19_equal, ZacasZabha_amocas_h_cg_cp_rd_b19_equal_str)
-
-# Testcase cp_rd (Test destination rd = x19, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x22) # load value in memory: x22 = 0x00000000000039ed
-  RVTEST_TESTDATA_LOAD_INT(x27, x31) # load rs2: x31 = 0x0000000000000bda
-  LA(x3, scratch) # load base address into rs1
-  SREG x22, 0(x3) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b19_not_equal:
-  amocas.h x19, x31, (x3) # perform operation
-  # Check if x19 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rd_b19_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b19_not_equal_str)
-  LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rd_b19_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b19_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x20, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x30) # load value in memory: x30 = 0x0000000000002b38
-  RVTEST_TESTDATA_LOAD_INT(x27, x0) # load rs2: x0 = 0x000000000000133c
-  LA(x23, scratch) # load base address into rs1
-  SREG x30, 0(x23) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b20_equal:
-  amocas.h x20, x0, (x23) # perform operation
-  # Check if x20 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rd_b20_equal, ZacasZabha_amocas_h_cg_cp_rd_b20_equal_str)
-  LREG x23, 0(x23) # Load the updated value from memory
-  # Check if x23 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rd_b20_equal, ZacasZabha_amocas_h_cg_cp_rd_b20_equal_str)
-
-# Testcase cp_rd (Test destination rd = x20, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x8) # load value in memory: x8 = 0x000000000000a019
-  RVTEST_TESTDATA_LOAD_INT(x27, x29) # load rs2: x29 = 0x00000000000022a8
-  LA(x31, scratch) # load base address into rs1
-  SREG x8, 0(x31) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b20_not_equal:
-  amocas.h x20, x29, (x31) # perform operation
-  # Check if x20 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rd_b20_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b20_not_equal_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rd_b20_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b20_not_equal_str)
-
-  mv x2, x21 # switch signature pointer register to avoid conflict with test
-# Testcase cp_rd (Test destination rd = x21, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x12) # load value in memory: x12 = 0x000000000000437e
-  RVTEST_TESTDATA_LOAD_INT(x27, x17) # load rs2: x17 = 0x000000000000889b
-  LA(x23, scratch) # load base address into rs1
-  SREG x12, 0(x23) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b21_equal:
-  amocas.h x21, x17, (x23) # perform operation
-  # Check if x21 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rd_b21_equal, ZacasZabha_amocas_h_cg_cp_rd_b21_equal_str)
-  LREG x23, 0(x23) # Load the updated value from memory
-  # Check if x23 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rd_b21_equal, ZacasZabha_amocas_h_cg_cp_rd_b21_equal_str)
-
-# Testcase cp_rd (Test destination rd = x21, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x13) # load value in memory: x13 = 0x00000000000027d9
-  RVTEST_TESTDATA_LOAD_INT(x27, x6) # load rs2: x6 = 0x000000000000951c
+# Testcase cp_rd (Test destination rd = x7)
+  RVTEST_TESTDATA_LOAD_INT(x9, x7) # load rd compare value: x7 = 0xc6ab2a1b9aaedea6
+  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load value in memory: x11 = 0xc6ab2a1b9aaedea6
+  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x0465dd991c3c3338
   LA(x30, scratch) # load base address into rs1
-  SREG x13, 0(x30) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b21_not_equal:
-  amocas.h x21, x6, (x30) # perform operation
-  # Check if x21 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rd_b21_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b21_not_equal_str)
+  SREG x11, 0(x30) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b7:
+  amocas.h x7, x13, (x30) # perform operation
+  # Check if x7 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rd_b7, ZacasZabha_amocas_h_cg_cp_rd_b7_str)
   LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rd_b21_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b21_not_equal_str)
+  # Check if x30 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rd_b7, ZacasZabha_amocas_h_cg_cp_rd_b7_str)
 
-# Testcase cp_rd (Test destination rd = x22, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x8) # load value in memory: x8 = 0x0000000000006b49
-  RVTEST_TESTDATA_LOAD_INT(x27, x31) # load rs2: x31 = 0x0000000000003d38
-  LA(x19, scratch) # load base address into rs1
-  SREG x8, 0(x19) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b22_equal:
-  amocas.h x22, x31, (x19) # perform operation
-  # Check if x22 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rd_b22_equal, ZacasZabha_amocas_h_cg_cp_rd_b22_equal_str)
-  LREG x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rd_b22_equal, ZacasZabha_amocas_h_cg_cp_rd_b22_equal_str)
+# Testcase cp_rd (Test destination rd = x8)
+  RVTEST_TESTDATA_LOAD_INT(x9, x8) # load rd compare value: x8 = 0x544a479bb226ff01
+  RVTEST_TESTDATA_LOAD_INT(x9, x28) # load value in memory: x28 = 0x544a479bb226ff01
+  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs2: x12 = 0x04a1395cd381a443
+  LA(x17, scratch) # load base address into rs1
+  SREG x28, 0(x17) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b8:
+  amocas.h x8, x12, (x17) # perform operation
+  # Check if x8 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x8, ZacasZabha_amocas_h_cg_cp_rd_b8, ZacasZabha_amocas_h_cg_cp_rd_b8_str)
+  LREG x17, 0(x17) # Load the updated value from memory
+  # Check if x17 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rd_b8, ZacasZabha_amocas_h_cg_cp_rd_b8_str)
 
-# Testcase cp_rd (Test destination rd = x22, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x13) # load value in memory: x13 = 0x0000000000004882
-  RVTEST_TESTDATA_LOAD_INT(x27, x21) # load rs2: x21 = 0x000000000000821f
-  LA(x18, scratch) # load base address into rs1
-  SREG x13, 0(x18) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b22_not_equal:
-  amocas.h x22, x21, (x18) # perform operation
-  # Check if x22 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rd_b22_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b22_not_equal_str)
-  LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rd_b22_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b22_not_equal_str)
+  mv x2, x9 # switch data pointer register to avoid conflict with test
+# Testcase cp_rd (Test destination rd = x9)
+  RVTEST_TESTDATA_LOAD_INT(x2, x9) # load rd compare value: x9 = 0x16b5ee3db17f4861
+  RVTEST_TESTDATA_LOAD_INT(x2, x6) # load value in memory: x6 = 0x16b5ee3db17f4861
+  RVTEST_TESTDATA_LOAD_INT(x2, x14) # load rs2: x14 = 0x748c0ac517e38cbe
+  LA(x1, scratch) # load base address into rs1
+  SREG x6, 0(x1) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b9:
+  amocas.h x9, x14, (x1) # perform operation
+  # Check if x9 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rd_b9, ZacasZabha_amocas_h_cg_cp_rd_b9_str)
+  LREG x1, 0(x1) # Load the updated value from memory
+  # Check if x1 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rd_b9, ZacasZabha_amocas_h_cg_cp_rd_b9_str)
 
-# Testcase cp_rd (Test destination rd = x23, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x19) # load value in memory: x19 = 0x00000000000009a2
-  RVTEST_TESTDATA_LOAD_INT(x27, x24) # load rs2: x24 = 0x000000000000dd5e
-  LA(x21, scratch) # load base address into rs1
-  SREG x19, 0(x21) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b23_equal:
-  amocas.h x23, x24, (x21) # perform operation
-  # Check if x23 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rd_b23_equal, ZacasZabha_amocas_h_cg_cp_rd_b23_equal_str)
-  LREG x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rd_b23_equal, ZacasZabha_amocas_h_cg_cp_rd_b23_equal_str)
-
-# Testcase cp_rd (Test destination rd = x23, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x31) # load value in memory: x31 = 0x000000000000a193
-  RVTEST_TESTDATA_LOAD_INT(x27, x13) # load rs2: x13 = 0x000000000000b7a7
-  LA(x28, scratch) # load base address into rs1
-  SREG x31, 0(x28) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b23_not_equal:
-  amocas.h x23, x13, (x28) # perform operation
-  # Check if x23 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rd_b23_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b23_not_equal_str)
-  LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rd_b23_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b23_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x24, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x12) # load value in memory: x12 = 0x000000000000404e
-  RVTEST_TESTDATA_LOAD_INT(x27, x10) # load rs2: x10 = 0x000000000000e95e
-  LA(x7, scratch) # load base address into rs1
-  SREG x12, 0(x7) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b24_equal:
-  amocas.h x24, x10, (x7) # perform operation
-  # Check if x24 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x24, ZacasZabha_amocas_h_cg_cp_rd_b24_equal, ZacasZabha_amocas_h_cg_cp_rd_b24_equal_str)
-  LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rd_b24_equal, ZacasZabha_amocas_h_cg_cp_rd_b24_equal_str)
-
-# Testcase cp_rd (Test destination rd = x24, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x10) # load value in memory: x10 = 0x00000000000075bd
-  RVTEST_TESTDATA_LOAD_INT(x27, x1) # load rs2: x1 = 0x000000000000d7d1
+# Testcase cp_rd (Test destination rd = x10)
+  RVTEST_TESTDATA_LOAD_INT(x2, x10) # load rd compare value: x10 = 0xd356636ca739d55a
+  RVTEST_TESTDATA_LOAD_INT(x2, x19) # load value in memory: x19 = 0xd356636ca739d55a
+  RVTEST_TESTDATA_LOAD_INT(x2, x15) # load rs2: x15 = 0x23431aefe7a52f83
   LA(x14, scratch) # load base address into rs1
-  SREG x10, 0(x14) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b24_not_equal:
-  amocas.h x24, x1, (x14) # perform operation
-  # Check if x24 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x24, ZacasZabha_amocas_h_cg_cp_rd_b24_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b24_not_equal_str)
+  SREG x19, 0(x14) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b10:
+  amocas.h x10, x15, (x14) # perform operation
+  # Check if x10 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rd_b10, ZacasZabha_amocas_h_cg_cp_rd_b10_str)
   LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rd_b24_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b24_not_equal_str)
+  # Check if x14 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rd_b10, ZacasZabha_amocas_h_cg_cp_rd_b10_str)
 
-# Testcase cp_rd (Test destination rd = x25, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x12) # load value in memory: x12 = 0x0000000000006b05
-  RVTEST_TESTDATA_LOAD_INT(x27, x18) # load rs2: x18 = 0x0000000000006ea7
-  LA(x31, scratch) # load base address into rs1
-  SREG x12, 0(x31) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b25_equal:
-  amocas.h x25, x18, (x31) # perform operation
-  # Check if x25 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_rd_b25_equal, ZacasZabha_amocas_h_cg_cp_rd_b25_equal_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rd_b25_equal, ZacasZabha_amocas_h_cg_cp_rd_b25_equal_str)
+# Testcase cp_rd (Test destination rd = x11)
+  RVTEST_TESTDATA_LOAD_INT(x2, x11) # load rd compare value: x11 = 0xa59e4563dbaf3ae2
+  RVTEST_TESTDATA_LOAD_INT(x2, x26) # load value in memory: x26 = 0xa59e4563dbaf3ae2
+  RVTEST_TESTDATA_LOAD_INT(x2, x18) # load rs2: x18 = 0xbf83c0c8e1dc1efb
+  LA(x1, scratch) # load base address into rs1
+  SREG x26, 0(x1) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b11:
+  amocas.h x11, x18, (x1) # perform operation
+  # Check if x11 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rd_b11, ZacasZabha_amocas_h_cg_cp_rd_b11_str)
+  LREG x1, 0(x1) # Load the updated value from memory
+  # Check if x1 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rd_b11, ZacasZabha_amocas_h_cg_cp_rd_b11_str)
 
-# Testcase cp_rd (Test destination rd = x25, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x11) # load value in memory: x11 = 0x000000000000d608
-  RVTEST_TESTDATA_LOAD_INT(x27, x1) # load rs2: x1 = 0x000000000000756b
+# Testcase cp_rd (Test destination rd = x12)
+  RVTEST_TESTDATA_LOAD_INT(x2, x12) # load rd compare value: x12 = 0xe769f8ae1c89cffd
+  RVTEST_TESTDATA_LOAD_INT(x2, x19) # load value in memory: x19 = 0xe769f8ae1c89cffd
+  RVTEST_TESTDATA_LOAD_INT(x2, x23) # load rs2: x23 = 0x6ed54f26637e801a
+  LA(x25, scratch) # load base address into rs1
+  SREG x19, 0(x25) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b12:
+  amocas.h x12, x23, (x25) # perform operation
+  # Check if x12 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_rd_b12, ZacasZabha_amocas_h_cg_cp_rd_b12_str)
+  LREG x25, 0(x25) # Load the updated value from memory
+  # Check if x25 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_rd_b12, ZacasZabha_amocas_h_cg_cp_rd_b12_str)
+
+# Testcase cp_rd (Test destination rd = x13)
+  RVTEST_TESTDATA_LOAD_INT(x2, x13) # load rd compare value: x13 = 0xa8f6ccf0919a8f37
+  RVTEST_TESTDATA_LOAD_INT(x2, x23) # load value in memory: x23 = 0xa8f6ccf0919a8f37
+  RVTEST_TESTDATA_LOAD_INT(x2, x0) # load rs2: x0 = 0x5cd8524fc8f348f0
+  LA(x7, scratch) # load base address into rs1
+  SREG x23, 0(x7) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b13:
+  amocas.h x13, x0, (x7) # perform operation
+  # Check if x13 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x13, ZacasZabha_amocas_h_cg_cp_rd_b13, ZacasZabha_amocas_h_cg_cp_rd_b13_str)
+  LREG x7, 0(x7) # Load the updated value from memory
+  # Check if x7 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rd_b13, ZacasZabha_amocas_h_cg_cp_rd_b13_str)
+
+# Testcase cp_rd (Test destination rd = x14)
+  RVTEST_TESTDATA_LOAD_INT(x2, x14) # load rd compare value: x14 = 0x5742e0274e8d1aa5
+  RVTEST_TESTDATA_LOAD_INT(x2, x12) # load value in memory: x12 = 0x5742e0274e8d1aa5
+  RVTEST_TESTDATA_LOAD_INT(x2, x25) # load rs2: x25 = 0x2291b106e28350f0
+  LA(x22, scratch) # load base address into rs1
+  SREG x12, 0(x22) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b14:
+  amocas.h x14, x25, (x22) # perform operation
+  # Check if x14 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rd_b14, ZacasZabha_amocas_h_cg_cp_rd_b14_str)
+  LREG x22, 0(x22) # Load the updated value from memory
+  # Check if x22 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rd_b14, ZacasZabha_amocas_h_cg_cp_rd_b14_str)
+
+# Testcase cp_rd (Test destination rd = x15)
+  RVTEST_TESTDATA_LOAD_INT(x2, x15) # load rd compare value: x15 = 0x492d8444465e5f95
+  RVTEST_TESTDATA_LOAD_INT(x2, x6) # load value in memory: x6 = 0x492d8444465e5f95
+  RVTEST_TESTDATA_LOAD_INT(x2, x12) # load rs2: x12 = 0xa459f3d15894e0d4
+  LA(x3, scratch) # load base address into rs1
+  SREG x6, 0(x3) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b15:
+  amocas.h x15, x12, (x3) # perform operation
+  # Check if x15 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rd_b15, ZacasZabha_amocas_h_cg_cp_rd_b15_str)
+  LREG x3, 0(x3) # Load the updated value from memory
+  # Check if x3 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rd_b15, ZacasZabha_amocas_h_cg_cp_rd_b15_str)
+
+# Testcase cp_rd (Test destination rd = x16)
+  RVTEST_TESTDATA_LOAD_INT(x2, x16) # load rd compare value: x16 = 0x20674dc9cb20f7b8
+  RVTEST_TESTDATA_LOAD_INT(x2, x11) # load value in memory: x11 = 0x20674dc9cb20f7b8
+  RVTEST_TESTDATA_LOAD_INT(x2, x1) # load rs2: x1 = 0xefce255da621666a
   LA(x18, scratch) # load base address into rs1
   SREG x11, 0(x18) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b25_not_equal:
-  amocas.h x25, x1, (x18) # perform operation
-  # Check if x25 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_rd_b25_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b25_not_equal_str)
+ZacasZabha_amocas_h_cg_cp_rd_b16:
+  amocas.h x16, x1, (x18) # perform operation
+  # Check if x16 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x16, ZacasZabha_amocas_h_cg_cp_rd_b16, ZacasZabha_amocas_h_cg_cp_rd_b16_str)
   LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rd_b25_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b25_not_equal_str)
+  # Check if x18 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rd_b16, ZacasZabha_amocas_h_cg_cp_rd_b16_str)
 
-# Testcase cp_rd (Test destination rd = x26, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x18) # load value in memory: x18 = 0x000000000000e9e5
-  RVTEST_TESTDATA_LOAD_INT(x27, x14) # load rs2: x14 = 0x00000000000036b8
-  LA(x15, scratch) # load base address into rs1
-  SREG x18, 0(x15) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b26_equal:
-  amocas.h x26, x14, (x15) # perform operation
-  # Check if x26 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rd_b26_equal, ZacasZabha_amocas_h_cg_cp_rd_b26_equal_str)
-  LREG x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rd_b26_equal, ZacasZabha_amocas_h_cg_cp_rd_b26_equal_str)
+# Testcase cp_rd (Test destination rd = x17)
+  RVTEST_TESTDATA_LOAD_INT(x2, x17) # load rd compare value: x17 = 0x0e818b753be36d46
+  RVTEST_TESTDATA_LOAD_INT(x2, x1) # load value in memory: x1 = 0x0e818b753be36d46
+  RVTEST_TESTDATA_LOAD_INT(x2, x13) # load rs2: x13 = 0x0254582431db01a8
+  LA(x10, scratch) # load base address into rs1
+  SREG x1, 0(x10) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b17:
+  amocas.h x17, x13, (x10) # perform operation
+  # Check if x17 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rd_b17, ZacasZabha_amocas_h_cg_cp_rd_b17_str)
+  LREG x10, 0(x10) # Load the updated value from memory
+  # Check if x10 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rd_b17, ZacasZabha_amocas_h_cg_cp_rd_b17_str)
 
-# Testcase cp_rd (Test destination rd = x26, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x27, x29) # load value in memory: x29 = 0x000000000000d86b
-  RVTEST_TESTDATA_LOAD_INT(x27, x23) # load rs2: x23 = 0x000000000000550e
-  LA(x15, scratch) # load base address into rs1
-  SREG x29, 0(x15) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b26_not_equal:
-  amocas.h x26, x23, (x15) # perform operation
-  # Check if x26 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rd_b26_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b26_not_equal_str)
-  LREG x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rd_b26_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b26_not_equal_str)
+# Testcase cp_rd (Test destination rd = x18)
+  RVTEST_TESTDATA_LOAD_INT(x2, x18) # load rd compare value: x18 = 0x6d39a29840ccd31a
+  RVTEST_TESTDATA_LOAD_INT(x2, x29) # load value in memory: x29 = 0x6d39a29840ccd31a
+  RVTEST_TESTDATA_LOAD_INT(x2, x22) # load rs2: x22 = 0x350f209eadf85dc2
+  LA(x12, scratch) # load base address into rs1
+  SREG x29, 0(x12) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b18:
+  amocas.h x18, x22, (x12) # perform operation
+  # Check if x18 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rd_b18, ZacasZabha_amocas_h_cg_cp_rd_b18_str)
+  LREG x12, 0(x12) # Load the updated value from memory
+  # Check if x12 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_rd_b18, ZacasZabha_amocas_h_cg_cp_rd_b18_str)
 
-  mv x12, x27 # switch data pointer register to avoid conflict with test
-# Testcase cp_rd (Test destination rd = x27, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x12, x8) # load value in memory: x8 = 0x00000000000039e7
-  RVTEST_TESTDATA_LOAD_INT(x12, x18) # load rs2: x18 = 0x000000000000440e
-  LA(x14, scratch) # load base address into rs1
-  SREG x8, 0(x14) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b27_equal:
-  amocas.h x27, x18, (x14) # perform operation
-  # Check if x27 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rd_b27_equal, ZacasZabha_amocas_h_cg_cp_rd_b27_equal_str)
-  LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rd_b27_equal, ZacasZabha_amocas_h_cg_cp_rd_b27_equal_str)
-
-# Testcase cp_rd (Test destination rd = x27, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x12, x7) # load value in memory: x7 = 0x0000000000008b4f
-  RVTEST_TESTDATA_LOAD_INT(x12, x23) # load rs2: x23 = 0x00000000000045b9
-  LA(x30, scratch) # load base address into rs1
-  SREG x7, 0(x30) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b27_not_equal:
-  amocas.h x27, x23, (x30) # perform operation
-  # Check if x27 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rd_b27_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b27_not_equal_str)
-  LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rd_b27_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b27_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x28, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x12, x16) # load value in memory: x16 = 0x0000000000005351
-  RVTEST_TESTDATA_LOAD_INT(x12, x0) # load rs2: x0 = 0x000000000000044b
-  LA(x26, scratch) # load base address into rs1
-  SREG x16, 0(x26) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b28_equal:
-  amocas.h x28, x0, (x26) # perform operation
-  # Check if x28 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rd_b28_equal, ZacasZabha_amocas_h_cg_cp_rd_b28_equal_str)
-  LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rd_b28_equal, ZacasZabha_amocas_h_cg_cp_rd_b28_equal_str)
-
-# Testcase cp_rd (Test destination rd = x28, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x12, x27) # load value in memory: x27 = 0x00000000000017cd
-  RVTEST_TESTDATA_LOAD_INT(x12, x16) # load rs2: x16 = 0x00000000000086a4
-  LA(x20, scratch) # load base address into rs1
-  SREG x27, 0(x20) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b28_not_equal:
-  amocas.h x28, x16, (x20) # perform operation
-  # Check if x28 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rd_b28_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b28_not_equal_str)
-  LREG x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rd_b28_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b28_not_equal_str)
-
-# Testcase cp_rd (Test destination rd = x29, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x12, x15) # load value in memory: x15 = 0x00000000000074ce
-  RVTEST_TESTDATA_LOAD_INT(x12, x1) # load rs2: x1 = 0x0000000000001305
-  LA(x11, scratch) # load base address into rs1
-  SREG x15, 0(x11) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b29_equal:
-  amocas.h x29, x1, (x11) # perform operation
-  # Check if x29 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rd_b29_equal, ZacasZabha_amocas_h_cg_cp_rd_b29_equal_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rd_b29_equal, ZacasZabha_amocas_h_cg_cp_rd_b29_equal_str)
-
-# Testcase cp_rd (Test destination rd = x29, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x12, x25) # load value in memory: x25 = 0x00000000000078c8
-  RVTEST_TESTDATA_LOAD_INT(x12, x30) # load rs2: x30 = 0x0000000000004e83
+# Testcase cp_rd (Test destination rd = x19)
+  RVTEST_TESTDATA_LOAD_INT(x2, x19) # load rd compare value: x19 = 0xde0afb92185460bf
+  RVTEST_TESTDATA_LOAD_INT(x2, x14) # load value in memory: x14 = 0xde0afb92185460bf
+  RVTEST_TESTDATA_LOAD_INT(x2, x10) # load rs2: x10 = 0x30551d6024ca91ee
   LA(x28, scratch) # load base address into rs1
-  SREG x25, 0(x28) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b29_not_equal:
-  amocas.h x29, x30, (x28) # perform operation
-  # Check if x29 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rd_b29_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b29_not_equal_str)
+  SREG x14, 0(x28) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b19:
+  amocas.h x19, x10, (x28) # perform operation
+  # Check if x19 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rd_b19, ZacasZabha_amocas_h_cg_cp_rd_b19_str)
   LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rd_b29_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b29_not_equal_str)
+  # Check if x28 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rd_b19, ZacasZabha_amocas_h_cg_cp_rd_b19_str)
 
-# Testcase cp_rd (Test destination rd = x30, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x12, x26) # load value in memory: x26 = 0x0000000000005938
-  RVTEST_TESTDATA_LOAD_INT(x12, x14) # load rs2: x14 = 0x000000000000e2ec
-  LA(x19, scratch) # load base address into rs1
-  SREG x26, 0(x19) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b30_equal:
-  amocas.h x30, x14, (x19) # perform operation
-  # Check if x30 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rd_b30_equal, ZacasZabha_amocas_h_cg_cp_rd_b30_equal_str)
-  LREG x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rd_b30_equal, ZacasZabha_amocas_h_cg_cp_rd_b30_equal_str)
-
-# Testcase cp_rd (Test destination rd = x30, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x12, x14) # load value in memory: x14 = 0x000000000000721d
-  RVTEST_TESTDATA_LOAD_INT(x12, x22) # load rs2: x22 = 0x00000000000061ca
+# Testcase cp_rd (Test destination rd = x20)
+  RVTEST_TESTDATA_LOAD_INT(x2, x20) # load rd compare value: x20 = 0x60dc9f37429368cb
+  RVTEST_TESTDATA_LOAD_INT(x2, x25) # load value in memory: x25 = 0x60dc9f37429368cb
+  RVTEST_TESTDATA_LOAD_INT(x2, x8) # load rs2: x8 = 0xf08a0f679540d717
   LA(x13, scratch) # load base address into rs1
-  SREG x14, 0(x13) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b30_not_equal:
-  amocas.h x30, x22, (x13) # perform operation
-  # Check if x30 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rd_b30_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b30_not_equal_str)
+  SREG x25, 0(x13) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b20:
+  amocas.h x20, x8, (x13) # perform operation
+  # Check if x20 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rd_b20, ZacasZabha_amocas_h_cg_cp_rd_b20_str)
   LREG x13, 0(x13) # Load the updated value from memory
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, ZacasZabha_amocas_h_cg_cp_rd_b30_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b30_not_equal_str)
+  # Check if x13 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x21, x5, x4, x13, ZacasZabha_amocas_h_cg_cp_rd_b20, ZacasZabha_amocas_h_cg_cp_rd_b20_str)
 
-# Testcase cp_rd (Test destination rd = x31, matching (rd_val == mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x12, x25) # load value in memory: x25 = 0x000000000000af92
-  RVTEST_TESTDATA_LOAD_INT(x12, x23) # load rs2: x23 = 0x00000000000030df
+  mv x28, x21 # switch signature pointer register to avoid conflict with test
+# Testcase cp_rd (Test destination rd = x21)
+  RVTEST_TESTDATA_LOAD_INT(x2, x21) # load rd compare value: x21 = 0x37fad3dc63b5f984
+  RVTEST_TESTDATA_LOAD_INT(x2, x22) # load value in memory: x22 = 0x37fad3dc63b5f984
+  RVTEST_TESTDATA_LOAD_INT(x2, x31) # load rs2: x31 = 0x9b1846988f1c57a2
   LA(x11, scratch) # load base address into rs1
-  SREG x25, 0(x11) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b31_equal:
-  amocas.h x31, x23, (x11) # perform operation
-  # Check if x31 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rd_b31_equal, ZacasZabha_amocas_h_cg_cp_rd_b31_equal_str)
+  SREG x22, 0(x11) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b21:
+  amocas.h x21, x31, (x11) # perform operation
+  # Check if x21 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rd_b21, ZacasZabha_amocas_h_cg_cp_rd_b21_str)
   LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rd_b31_equal, ZacasZabha_amocas_h_cg_cp_rd_b31_equal_str)
+  # Check if x11 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rd_b21, ZacasZabha_amocas_h_cg_cp_rd_b21_str)
 
-# Testcase cp_rd (Test destination rd = x31, non-matching (rd_val != mem_val))
-  RVTEST_TESTDATA_LOAD_INT(x12, x20) # load value in memory: x20 = 0x0000000000005746
-  RVTEST_TESTDATA_LOAD_INT(x12, x24) # load rs2: x24 = 0x0000000000003a37
+# Testcase cp_rd (Test destination rd = x22)
+  RVTEST_TESTDATA_LOAD_INT(x2, x22) # load rd compare value: x22 = 0x9cf6b73d818bc42e
+  RVTEST_TESTDATA_LOAD_INT(x2, x8) # load value in memory: x8 = 0x9cf6b73d818bc42e
+  RVTEST_TESTDATA_LOAD_INT(x2, x18) # load rs2: x18 = 0x6848cb6e11541657
+  LA(x30, scratch) # load base address into rs1
+  SREG x8, 0(x30) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b22:
+  amocas.h x22, x18, (x30) # perform operation
+  # Check if x22 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rd_b22, ZacasZabha_amocas_h_cg_cp_rd_b22_str)
+  LREG x30, 0(x30) # Load the updated value from memory
+  # Check if x30 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rd_b22, ZacasZabha_amocas_h_cg_cp_rd_b22_str)
+
+# Testcase cp_rd (Test destination rd = x23)
+  RVTEST_TESTDATA_LOAD_INT(x2, x23) # load rd compare value: x23 = 0x1d137539444d94f1
+  RVTEST_TESTDATA_LOAD_INT(x2, x7) # load value in memory: x7 = 0x1d137539444d94f1
+  RVTEST_TESTDATA_LOAD_INT(x2, x11) # load rs2: x11 = 0xca8e4ca75eccf060
   LA(x29, scratch) # load base address into rs1
-  SREG x20, 0(x29) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rd_b31_not_equal:
-  amocas.h x31, x24, (x29) # perform operation
-  # Check if x31 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rd_b31_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b31_not_equal_str)
+  SREG x7, 0(x29) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b23:
+  amocas.h x23, x11, (x29) # perform operation
+  # Check if x23 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rd_b23, ZacasZabha_amocas_h_cg_cp_rd_b23_str)
   LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rd_b31_not_equal, ZacasZabha_amocas_h_cg_cp_rd_b31_not_equal_str)
+  # Check if x29 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rd_b23, ZacasZabha_amocas_h_cg_cp_rd_b23_str)
+
+# Testcase cp_rd (Test destination rd = x24)
+  RVTEST_TESTDATA_LOAD_INT(x2, x24) # load rd compare value: x24 = 0x5f3246c635a4a698
+  RVTEST_TESTDATA_LOAD_INT(x2, x27) # load value in memory: x27 = 0x5f3246c635a4a698
+  RVTEST_TESTDATA_LOAD_INT(x2, x31) # load rs2: x31 = 0x1e17439c27474fde
+  LA(x19, scratch) # load base address into rs1
+  SREG x27, 0(x19) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b24:
+  amocas.h x24, x31, (x19) # perform operation
+  # Check if x24 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x24, ZacasZabha_amocas_h_cg_cp_rd_b24, ZacasZabha_amocas_h_cg_cp_rd_b24_str)
+  LREG x19, 0(x19) # Load the updated value from memory
+  # Check if x19 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rd_b24, ZacasZabha_amocas_h_cg_cp_rd_b24_str)
+
+# Testcase cp_rd (Test destination rd = x25)
+  RVTEST_TESTDATA_LOAD_INT(x2, x25) # load rd compare value: x25 = 0x48d7627a410fc930
+  RVTEST_TESTDATA_LOAD_INT(x2, x15) # load value in memory: x15 = 0x48d7627a410fc930
+  RVTEST_TESTDATA_LOAD_INT(x2, x21) # load rs2: x21 = 0x63ee9222c753dba6
+  LA(x18, scratch) # load base address into rs1
+  SREG x15, 0(x18) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b25:
+  amocas.h x25, x21, (x18) # perform operation
+  # Check if x25 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_rd_b25, ZacasZabha_amocas_h_cg_cp_rd_b25_str)
+  LREG x18, 0(x18) # Load the updated value from memory
+  # Check if x18 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rd_b25, ZacasZabha_amocas_h_cg_cp_rd_b25_str)
+
+# Testcase cp_rd (Test destination rd = x26)
+  RVTEST_TESTDATA_LOAD_INT(x2, x26) # load rd compare value: x26 = 0x395a6ba55584238f
+  RVTEST_TESTDATA_LOAD_INT(x2, x10) # load value in memory: x10 = 0x395a6ba55584238f
+  RVTEST_TESTDATA_LOAD_INT(x2, x7) # load rs2: x7 = 0xd9b1b90e3ade9fa6
+  LA(x17, scratch) # load base address into rs1
+  SREG x10, 0(x17) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b26:
+  amocas.h x26, x7, (x17) # perform operation
+  # Check if x26 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rd_b26, ZacasZabha_amocas_h_cg_cp_rd_b26_str)
+  LREG x17, 0(x17) # Load the updated value from memory
+  # Check if x17 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rd_b26, ZacasZabha_amocas_h_cg_cp_rd_b26_str)
+
+# Testcase cp_rd (Test destination rd = x27)
+  RVTEST_TESTDATA_LOAD_INT(x2, x27) # load rd compare value: x27 = 0x5673bb8d37539f5e
+  RVTEST_TESTDATA_LOAD_INT(x2, x10) # load value in memory: x10 = 0x5673bb8d37539f5e
+  RVTEST_TESTDATA_LOAD_INT(x2, x12) # load rs2: x12 = 0xfa15dc2a6b0476d4
+  LA(x11, scratch) # load base address into rs1
+  SREG x10, 0(x11) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b27:
+  amocas.h x27, x12, (x11) # perform operation
+  # Check if x27 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rd_b27, ZacasZabha_amocas_h_cg_cp_rd_b27_str)
+  LREG x11, 0(x11) # Load the updated value from memory
+  # Check if x11 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x28, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rd_b27, ZacasZabha_amocas_h_cg_cp_rd_b27_str)
+
+  mv x22, x28 # switch signature pointer register to avoid conflict with test
+# Testcase cp_rd (Test destination rd = x28)
+  RVTEST_TESTDATA_LOAD_INT(x2, x28) # load rd compare value: x28 = 0x55d5e856e3a6fda8
+  RVTEST_TESTDATA_LOAD_INT(x2, x19) # load value in memory: x19 = 0x55d5e856e3a6fda8
+  RVTEST_TESTDATA_LOAD_INT(x2, x14) # load rs2: x14 = 0xa391da3d60d405e9
+  LA(x15, scratch) # load base address into rs1
+  SREG x19, 0(x15) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b28:
+  amocas.h x28, x14, (x15) # perform operation
+  # Check if x28 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rd_b28, ZacasZabha_amocas_h_cg_cp_rd_b28_str)
+  LREG x15, 0(x15) # Load the updated value from memory
+  # Check if x15 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rd_b28, ZacasZabha_amocas_h_cg_cp_rd_b28_str)
+
+# Testcase cp_rd (Test destination rd = x29)
+  RVTEST_TESTDATA_LOAD_INT(x2, x29) # load rd compare value: x29 = 0x409c2c37a6e83baa
+  RVTEST_TESTDATA_LOAD_INT(x2, x8) # load value in memory: x8 = 0x409c2c37a6e83baa
+  RVTEST_TESTDATA_LOAD_INT(x2, x17) # load rs2: x17 = 0x16cf1fe72316d08e
+  LA(x13, scratch) # load base address into rs1
+  SREG x8, 0(x13) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b29:
+  amocas.h x29, x17, (x13) # perform operation
+  # Check if x29 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rd_b29, ZacasZabha_amocas_h_cg_cp_rd_b29_str)
+  LREG x13, 0(x13) # Load the updated value from memory
+  # Check if x13 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x13, ZacasZabha_amocas_h_cg_cp_rd_b29, ZacasZabha_amocas_h_cg_cp_rd_b29_str)
+
+# Testcase cp_rd (Test destination rd = x30)
+  RVTEST_TESTDATA_LOAD_INT(x2, x30) # load rd compare value: x30 = 0x9c1224a3ecf972be
+  RVTEST_TESTDATA_LOAD_INT(x2, x31) # load value in memory: x31 = 0x9c1224a3ecf972be
+  RVTEST_TESTDATA_LOAD_INT(x2, x0) # load rs2: x0 = 0x87c34338b0df2e45
+  LA(x24, scratch) # load base address into rs1
+  SREG x31, 0(x24) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b30:
+  amocas.h x30, x0, (x24) # perform operation
+  # Check if x30 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rd_b30, ZacasZabha_amocas_h_cg_cp_rd_b30_str)
+  LREG x24, 0(x24) # Load the updated value from memory
+  # Check if x24 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x24, ZacasZabha_amocas_h_cg_cp_rd_b30, ZacasZabha_amocas_h_cg_cp_rd_b30_str)
+
+# Testcase cp_rd (Test destination rd = x31)
+  RVTEST_TESTDATA_LOAD_INT(x2, x31) # load rd compare value: x31 = 0xb2528ac78c648388
+  RVTEST_TESTDATA_LOAD_INT(x2, x6) # load value in memory: x6 = 0xb2528ac78c648388
+  RVTEST_TESTDATA_LOAD_INT(x2, x1) # load rs2: x1 = 0x89828432e1a2ba71
+  LA(x20, scratch) # load base address into rs1
+  SREG x6, 0(x20) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rd_b31:
+  amocas.h x31, x1, (x20) # perform operation
+  # Check if x31 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rd_b31, ZacasZabha_amocas_h_cg_cp_rd_b31_str)
+  LREG x20, 0(x20) # Load the updated value from memory
+  # Check if x20 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_rd_b31, ZacasZabha_amocas_h_cg_cp_rd_b31_str)
 
 /////////////////////////////////
 // cp_rs2_edges
 /////////////////////////////////
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0x0000000000000000)
-  RVTEST_TESTDATA_LOAD_INT(x12, x3) # load value in memory: x3 = 0x1cefa4cce5457709
-  RVTEST_TESTDATA_LOAD_INT(x12, x8) # load rs2: x8 = 0x0000000000000000
-  LA(x15, scratch) # load base address into rs1
-  SREG x3, 0(x15) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x9) # load rd compare value: x9 = 0x6cb1c734ef006a10
+  RVTEST_TESTDATA_LOAD_INT(x2, x10) # load value in memory: x10 = 0x6cb1c734ef006a10
+  RVTEST_TESTDATA_LOAD_INT(x2, x1) # load rs2: x1 = 0x0000000000000000
+  LA(x25, scratch) # load base address into rs1
+  SREG x10, 0(x25) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0x0:
-  amocas.h x9, x8, (x15) # perform operation
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x0, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x0_str)
-  LREG x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x0, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x0_str)
+  amocas.h x9, x1, (x25) # perform operation
+  # Check if x9 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x0, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x0_str)
+  LREG x25, 0(x25) # Load the updated value from memory
+  # Check if x25 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x0, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x0_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0x0000000000000001)
-  RVTEST_TESTDATA_LOAD_INT(x12, x17) # load value in memory: x17 = 0x04b0394458b11f0c
-  RVTEST_TESTDATA_LOAD_INT(x12, x29) # load rs2: x29 = 0x0000000000000001
-  LA(x30, scratch) # load base address into rs1
-  SREG x17, 0(x30) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x3) # load rd compare value: x3 = 0x04b0394458b11f0c
+  RVTEST_TESTDATA_LOAD_INT(x2, x6) # load value in memory: x6 = 0x04b0394458b11f0c
+  RVTEST_TESTDATA_LOAD_INT(x2, x16) # load rs2: x16 = 0x0000000000000001
+  LA(x29, scratch) # load base address into rs1
+  SREG x6, 0(x29) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0x1:
-  amocas.h x15, x29, (x30) # perform operation
-  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x1, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x1_str)
-  LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x1, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x1_str)
+  amocas.h x3, x16, (x29) # perform operation
+  # Check if x3 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x1, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x1_str)
+  LREG x29, 0(x29) # Load the updated value from memory
+  # Check if x29 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x1, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x1_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0x0000000000000002)
-  RVTEST_TESTDATA_LOAD_INT(x12, x11) # load value in memory: x11 = 0x20bb633f56b00ba5
-  RVTEST_TESTDATA_LOAD_INT(x12, x28) # load rs2: x28 = 0x0000000000000002
-  LA(x30, scratch) # load base address into rs1
-  SREG x11, 0(x30) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x29) # load rd compare value: x29 = 0x20bb633f56b00ba5
+  RVTEST_TESTDATA_LOAD_INT(x2, x1) # load value in memory: x1 = 0x20bb633f56b00ba5
+  RVTEST_TESTDATA_LOAD_INT(x2, x10) # load rs2: x10 = 0x0000000000000002
+  LA(x27, scratch) # load base address into rs1
+  SREG x1, 0(x27) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0x2:
-  amocas.h x3, x28, (x30) # perform operation
-  # Check if x3 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x2, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x2_str)
-  LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x2, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x2_str)
+  amocas.h x29, x10, (x27) # perform operation
+  # Check if x29 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x2, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x2_str)
+  LREG x27, 0(x27) # Load the updated value from memory
+  # Check if x27 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x2, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x2_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0x8000000000000000)
-  RVTEST_TESTDATA_LOAD_INT(x12, x13) # load value in memory: x13 = 0xc240989146b597ea
-  RVTEST_TESTDATA_LOAD_INT(x12, x24) # load rs2: x24 = 0x8000000000000000
-  LA(x25, scratch) # load base address into rs1
-  SREG x13, 0(x25) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x24) # load rd compare value: x24 = 0xc240989146b597ea
+  RVTEST_TESTDATA_LOAD_INT(x2, x19) # load value in memory: x19 = 0xc240989146b597ea
+  RVTEST_TESTDATA_LOAD_INT(x2, x11) # load rs2: x11 = 0x8000000000000000
+  LA(x23, scratch) # load base address into rs1
+  SREG x19, 0(x23) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000000:
-  amocas.h x1, x24, (x25) # perform operation
-  # Check if x1 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000000, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000000_str)
-  LREG x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000000, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000000_str)
+  amocas.h x24, x11, (x23) # perform operation
+  # Check if x24 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x24, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000000, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000000_str)
+  LREG x23, 0(x23) # Load the updated value from memory
+  # Check if x23 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000000, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000000_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0x8000000000000001)
-  RVTEST_TESTDATA_LOAD_INT(x12, x30) # load value in memory: x30 = 0x1224bb932ccbc1e3
-  RVTEST_TESTDATA_LOAD_INT(x12, x17) # load rs2: x17 = 0x8000000000000001
-  LA(x18, scratch) # load base address into rs1
-  SREG x30, 0(x18) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x31) # load rd compare value: x31 = 0x7f15588d9c7da379
+  RVTEST_TESTDATA_LOAD_INT(x2, x21) # load value in memory: x21 = 0x7f15588d9c7da379
+  RVTEST_TESTDATA_LOAD_INT(x2, x17) # load rs2: x17 = 0x8000000000000001
+  LA(x23, scratch) # load base address into rs1
+  SREG x21, 0(x23) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000001:
-  amocas.h x19, x17, (x18) # perform operation
-  # Check if x19 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x19, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000001, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000001_str)
-  LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000001, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000001_str)
+  amocas.h x31, x17, (x23) # perform operation
+  # Check if x31 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000001, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000001_str)
+  LREG x23, 0(x23) # Load the updated value from memory
+  # Check if x23 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000001, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000001_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0x7fffffffffffffff)
-  RVTEST_TESTDATA_LOAD_INT(x12, x25) # load value in memory: x25 = 0x88128bf0ae475df4
-  RVTEST_TESTDATA_LOAD_INT(x12, x26) # load rs2: x26 = 0x7fffffffffffffff
-  LA(x31, scratch) # load base address into rs1
-  SREG x25, 0(x31) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x23) # load rd compare value: x23 = 0x88128bf0ae475df4
+  RVTEST_TESTDATA_LOAD_INT(x2, x9) # load value in memory: x9 = 0x88128bf0ae475df4
+  RVTEST_TESTDATA_LOAD_INT(x2, x25) # load rs2: x25 = 0x7fffffffffffffff
+  LA(x26, scratch) # load base address into rs1
+  SREG x9, 0(x26) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffffffffffff:
-  amocas.h x13, x26, (x31) # perform operation
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffffffffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffffffffffff_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffffffffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffffffffffff_str)
+  amocas.h x23, x25, (x26) # perform operation
+  # Check if x23 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffffffffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffffffffffff_str)
+  LREG x26, 0(x26) # Load the updated value from memory
+  # Check if x26 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffffffffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffffffffffff_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0x7ffffffffffffffe)
-  RVTEST_TESTDATA_LOAD_INT(x12, x19) # load value in memory: x19 = 0xa39d406144047086
-  RVTEST_TESTDATA_LOAD_INT(x12, x15) # load rs2: x15 = 0x7ffffffffffffffe
-  LA(x11, scratch) # load base address into rs1
-  SREG x19, 0(x11) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x10) # load rd compare value: x10 = 0xa39d406144047086
+  RVTEST_TESTDATA_LOAD_INT(x2, x25) # load value in memory: x25 = 0xa39d406144047086
+  RVTEST_TESTDATA_LOAD_INT(x2, x17) # load rs2: x17 = 0x7ffffffffffffffe
+  LA(x13, scratch) # load base address into rs1
+  SREG x25, 0(x13) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7ffffffffffffffe:
-  amocas.h x9, x15, (x11) # perform operation
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7ffffffffffffffe, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7ffffffffffffffe_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7ffffffffffffffe, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7ffffffffffffffe_str)
+  amocas.h x10, x17, (x13) # perform operation
+  # Check if x10 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7ffffffffffffffe, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7ffffffffffffffe_str)
+  LREG x13, 0(x13) # Load the updated value from memory
+  # Check if x13 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x13, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7ffffffffffffffe, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7ffffffffffffffe_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0xffffffffffffffff)
-  RVTEST_TESTDATA_LOAD_INT(x12, x20) # load value in memory: x20 = 0x90ef0e25b090a440
-  RVTEST_TESTDATA_LOAD_INT(x12, x11) # load rs2: x11 = 0xffffffffffffffff
-  LA(x14, scratch) # load base address into rs1
-  SREG x20, 0(x14) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x13) # load rd compare value: x13 = 0x90ef0e25b090a440
+  RVTEST_TESTDATA_LOAD_INT(x2, x7) # load value in memory: x7 = 0x90ef0e25b090a440
+  RVTEST_TESTDATA_LOAD_INT(x2, x19) # load rs2: x19 = 0xffffffffffffffff
+  LA(x11, scratch) # load base address into rs1
+  SREG x7, 0(x11) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffffffffffff:
-  amocas.h x22, x11, (x14) # perform operation
-  # Check if x22 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffffffffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffffffffffff_str)
-  LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffffffffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffffffffffff_str)
+  amocas.h x13, x19, (x11) # perform operation
+  # Check if x13 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x13, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffffffffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffffffffffff_str)
+  LREG x11, 0(x11) # Load the updated value from memory
+  # Check if x11 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffffffffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffffffffffff_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0xfffffffffffffffe)
-  RVTEST_TESTDATA_LOAD_INT(x12, x30) # load value in memory: x30 = 0x0fb10b59a0e0ffea
-  RVTEST_TESTDATA_LOAD_INT(x12, x28) # load rs2: x28 = 0xfffffffffffffffe
-  LA(x18, scratch) # load base address into rs1
-  SREG x30, 0(x18) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x16) # load rd compare value: x16 = 0x0fb10b59a0e0ffea
+  RVTEST_TESTDATA_LOAD_INT(x2, x15) # load value in memory: x15 = 0x0fb10b59a0e0ffea
+  RVTEST_TESTDATA_LOAD_INT(x2, x29) # load rs2: x29 = 0xfffffffffffffffe
+  LA(x27, scratch) # load base address into rs1
+  SREG x15, 0(x27) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffffffffffe:
-  amocas.h x7, x28, (x18) # perform operation
-  # Check if x7 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffffffffffe, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffffffffffe_str)
-  LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffffffffffe, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffffffffffe_str)
+  amocas.h x16, x29, (x27) # perform operation
+  # Check if x16 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x16, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffffffffffe, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffffffffffe_str)
+  LREG x27, 0(x27) # Load the updated value from memory
+  # Check if x27 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffffffffffe, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffffffffffe_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0x5bbc887763ae86f2)
-  RVTEST_TESTDATA_LOAD_INT(x12, x9) # load value in memory: x9 = 0x6a7e0e313429068d
-  RVTEST_TESTDATA_LOAD_INT(x12, x17) # load rs2: x17 = 0x5bbc887763ae86f2
-  LA(x8, scratch) # load base address into rs1
-  SREG x9, 0(x8) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5bbc887763ae86f2:
-  amocas.h x16, x17, (x8) # perform operation
-  # Check if x16 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x16, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5bbc887763ae86f2, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5bbc887763ae86f2_str)
-  LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x8, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5bbc887763ae86f2, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5bbc887763ae86f2_str)
-
-# Testcase cp_rs2_edges (Test source rs2 value = 0xaaaaaaaaaaaaaaaa)
-  RVTEST_TESTDATA_LOAD_INT(x12, x28) # load value in memory: x28 = 0xa4bf4cd11fe1e08c
-  RVTEST_TESTDATA_LOAD_INT(x12, x20) # load rs2: x20 = 0xaaaaaaaaaaaaaaaa
-  LA(x24, scratch) # load base address into rs1
-  SREG x28, 0(x24) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0xaaaaaaaaaaaaaaaa:
-  amocas.h x11, x20, (x24) # perform operation
-  # Check if x11 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xaaaaaaaaaaaaaaaa, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xaaaaaaaaaaaaaaaa_str)
-  LREG x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x24, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xaaaaaaaaaaaaaaaa, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xaaaaaaaaaaaaaaaa_str)
-
-# Testcase cp_rs2_edges (Test source rs2 value = 0x5555555555555555)
-  RVTEST_TESTDATA_LOAD_INT(x12, x15) # load value in memory: x15 = 0x2f31518d30ae33ff
-  RVTEST_TESTDATA_LOAD_INT(x12, x7) # load rs2: x7 = 0x5555555555555555
-  LA(x23, scratch) # load base address into rs1
-  SREG x15, 0(x23) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5555555555555555:
-  amocas.h x18, x7, (x23) # perform operation
-  # Check if x18 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5555555555555555, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5555555555555555_str)
-  LREG x23, 0(x23) # Load the updated value from memory
-  # Check if x23 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5555555555555555, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5555555555555555_str)
-
-# Testcase cp_rs2_edges (Test source rs2 value = 0x00000000ffffffff)
-  RVTEST_TESTDATA_LOAD_INT(x12, x13) # load value in memory: x13 = 0x8fd62fe4cb67e2b5
-  RVTEST_TESTDATA_LOAD_INT(x12, x17) # load rs2: x17 = 0x00000000ffffffff
+  RVTEST_TESTDATA_LOAD_INT(x2, x8) # load rd compare value: x8 = 0x6a7e0e313429068d
+  RVTEST_TESTDATA_LOAD_INT(x2, x13) # load value in memory: x13 = 0x6a7e0e313429068d
+  RVTEST_TESTDATA_LOAD_INT(x2, x9) # load rs2: x9 = 0x5bbc887763ae86f2
   LA(x15, scratch) # load base address into rs1
   SREG x13, 0(x15) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffff:
-  amocas.h x22, x17, (x15) # perform operation
-  # Check if x22 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffff_str)
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5bbc887763ae86f2:
+  amocas.h x8, x9, (x15) # perform operation
+  # Check if x8 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x8, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5bbc887763ae86f2, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5bbc887763ae86f2_str)
   LREG x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffff_str)
+  # Check if x15 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5bbc887763ae86f2, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5bbc887763ae86f2_str)
+
+# Testcase cp_rs2_edges (Test source rs2 value = 0xaaaaaaaaaaaaaaaa)
+  RVTEST_TESTDATA_LOAD_INT(x2, x23) # load rd compare value: x23 = 0xa4bf4cd11fe1e08c
+  RVTEST_TESTDATA_LOAD_INT(x2, x17) # load value in memory: x17 = 0xa4bf4cd11fe1e08c
+  RVTEST_TESTDATA_LOAD_INT(x2, x27) # load rs2: x27 = 0xaaaaaaaaaaaaaaaa
+  LA(x18, scratch) # load base address into rs1
+  SREG x17, 0(x18) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0xaaaaaaaaaaaaaaaa:
+  amocas.h x23, x27, (x18) # perform operation
+  # Check if x23 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xaaaaaaaaaaaaaaaa, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xaaaaaaaaaaaaaaaa_str)
+  LREG x18, 0(x18) # Load the updated value from memory
+  # Check if x18 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xaaaaaaaaaaaaaaaa, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xaaaaaaaaaaaaaaaa_str)
+
+# Testcase cp_rs2_edges (Test source rs2 value = 0x5555555555555555)
+  RVTEST_TESTDATA_LOAD_INT(x2, x21) # load rd compare value: x21 = 0x2f31518d30ae33ff
+  RVTEST_TESTDATA_LOAD_INT(x2, x25) # load value in memory: x25 = 0x2f31518d30ae33ff
+  RVTEST_TESTDATA_LOAD_INT(x2, x14) # load rs2: x14 = 0x5555555555555555
+  LA(x7, scratch) # load base address into rs1
+  SREG x25, 0(x7) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5555555555555555:
+  amocas.h x21, x14, (x7) # perform operation
+  # Check if x21 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5555555555555555, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5555555555555555_str)
+  LREG x7, 0(x7) # Load the updated value from memory
+  # Check if x7 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5555555555555555, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5555555555555555_str)
+
+# Testcase cp_rs2_edges (Test source rs2 value = 0x00000000ffffffff)
+  RVTEST_TESTDATA_LOAD_INT(x2, x14) # load rd compare value: x14 = 0x8fd62fe4cb67e2b5
+  RVTEST_TESTDATA_LOAD_INT(x2, x28) # load value in memory: x28 = 0x8fd62fe4cb67e2b5
+  RVTEST_TESTDATA_LOAD_INT(x2, x12) # load rs2: x12 = 0x00000000ffffffff
+  LA(x16, scratch) # load base address into rs1
+  SREG x28, 0(x16) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffff:
+  amocas.h x14, x12, (x16) # perform operation
+  # Check if x14 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffff_str)
+  LREG x16, 0(x16) # Load the updated value from memory
+  # Check if x16 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x16, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffff_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0x00000000fffffffe)
-  RVTEST_TESTDATA_LOAD_INT(x12, x19) # load value in memory: x19 = 0x83f8ee5c1dfaef8e
-  RVTEST_TESTDATA_LOAD_INT(x12, x11) # load rs2: x11 = 0x00000000fffffffe
-  LA(x31, scratch) # load base address into rs1
-  SREG x19, 0(x31) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x30) # load rd compare value: x30 = 0x83f8ee5c1dfaef8e
+  RVTEST_TESTDATA_LOAD_INT(x2, x7) # load value in memory: x7 = 0x83f8ee5c1dfaef8e
+  RVTEST_TESTDATA_LOAD_INT(x2, x18) # load rs2: x18 = 0x00000000fffffffe
+  LA(x11, scratch) # load base address into rs1
+  SREG x7, 0(x11) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffe:
-  amocas.h x25, x11, (x31) # perform operation
-  # Check if x25 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffe, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffe_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffe, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffe_str)
+  amocas.h x30, x18, (x11) # perform operation
+  # Check if x30 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffe, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffe_str)
+  LREG x11, 0(x11) # Load the updated value from memory
+  # Check if x11 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x11, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffe, ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffe_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0x0000000100000000)
-  RVTEST_TESTDATA_LOAD_INT(x12, x20) # load value in memory: x20 = 0x56090392d43bb553
-  RVTEST_TESTDATA_LOAD_INT(x12, x1) # load rs2: x1 = 0x0000000100000000
-  LA(x29, scratch) # load base address into rs1
-  SREG x20, 0(x29) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x28) # load rd compare value: x28 = 0x56090392d43bb553
+  RVTEST_TESTDATA_LOAD_INT(x2, x17) # load value in memory: x17 = 0x56090392d43bb553
+  RVTEST_TESTDATA_LOAD_INT(x2, x18) # load rs2: x18 = 0x0000000100000000
+  LA(x1, scratch) # load base address into rs1
+  SREG x17, 0(x1) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000000:
-  amocas.h x7, x1, (x29) # perform operation
-  # Check if x7 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000000, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000000_str)
-  LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000000, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000000_str)
+  amocas.h x28, x18, (x1) # perform operation
+  # Check if x28 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000000, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000000_str)
+  LREG x1, 0(x1) # Load the updated value from memory
+  # Check if x1 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000000, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000000_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0x0000000100000001)
-  RVTEST_TESTDATA_LOAD_INT(x12, x29) # load value in memory: x29 = 0xf1c54480c7e09a13
-  RVTEST_TESTDATA_LOAD_INT(x12, x23) # load rs2: x23 = 0x0000000100000001
-  LA(x7, scratch) # load base address into rs1
-  SREG x29, 0(x7) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x7) # load rd compare value: x7 = 0xf1c54480c7e09a13
+  RVTEST_TESTDATA_LOAD_INT(x2, x18) # load value in memory: x18 = 0xf1c54480c7e09a13
+  RVTEST_TESTDATA_LOAD_INT(x2, x28) # load rs2: x28 = 0x0000000100000001
+  LA(x21, scratch) # load base address into rs1
+  SREG x18, 0(x21) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000001:
-  amocas.h x17, x23, (x7) # perform operation
-  # Check if x17 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x17, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000001, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000001_str)
-  LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000001, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000001_str)
+  amocas.h x7, x28, (x21) # perform operation
+  # Check if x7 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000001, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000001_str)
+  LREG x21, 0(x21) # Load the updated value from memory
+  # Check if x21 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000001, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000001_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0x0000000080000000)
-  RVTEST_TESTDATA_LOAD_INT(x12, x27) # load value in memory: x27 = 0x495699f98c3aff6e
-  RVTEST_TESTDATA_LOAD_INT(x12, x19) # load rs2: x19 = 0x0000000080000000
-  LA(x30, scratch) # load base address into rs1
-  SREG x27, 0(x30) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x21) # load rd compare value: x21 = 0xcb6d34a3c95699f9
+  RVTEST_TESTDATA_LOAD_INT(x2, x13) # load value in memory: x13 = 0xcb6d34a3c95699f9
+  RVTEST_TESTDATA_LOAD_INT(x2, x24) # load rs2: x24 = 0x0000000080000000
+  LA(x27, scratch) # load base address into rs1
+  SREG x13, 0(x27) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0x80000000:
-  amocas.h x29, x19, (x30) # perform operation
-  # Check if x29 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x80000000, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x80000000_str)
-  LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x80000000, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x80000000_str)
+  amocas.h x21, x24, (x27) # perform operation
+  # Check if x21 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x80000000, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x80000000_str)
+  LREG x27, 0(x27) # Load the updated value from memory
+  # Check if x27 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x80000000, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x80000000_str)
 
 # Testcase cp_rs2_edges (Test source rs2 value = 0x000000007fffffff)
-  RVTEST_TESTDATA_LOAD_INT(x12, x6) # load value in memory: x6 = 0xfbbcd59f14dfa83a
-  RVTEST_TESTDATA_LOAD_INT(x12, x19) # load rs2: x19 = 0x000000007fffffff
-  LA(x31, scratch) # load base address into rs1
-  SREG x6, 0(x31) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x2, x28) # load rd compare value: x28 = 0xfbbcd59f14dfa83a
+  RVTEST_TESTDATA_LOAD_INT(x2, x11) # load value in memory: x11 = 0xfbbcd59f14dfa83a
+  RVTEST_TESTDATA_LOAD_INT(x2, x6) # load rs2: x6 = 0x000000007fffffff
+  LA(x18, scratch) # load base address into rs1
+  SREG x11, 0(x18) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffff:
-  amocas.h x23, x19, (x31) # perform operation
-  # Check if x23 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffff_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffff_str)
+  amocas.h x28, x6, (x18) # perform operation
+  # Check if x28 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffff_str)
+  LREG x18, 0(x18) # Load the updated value from memory
+  # Check if x18 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x18, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffff, ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffff_str)
 
 /////////////////////////////////
 // cmp_rs1_rs2_nx0
 /////////////////////////////////
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x1)
-  RVTEST_TESTDATA_LOAD_INT(x12, x8) # load value in memory: x8 = 0x44dfa2889825e1eb
-  RVTEST_TESTDATA_LOAD_INT(x12, x1) # load rs2: x1 = 0xd4261da2bb0fa7ba
+  RVTEST_TESTDATA_LOAD_INT(x2, x15) # load rd compare value: x15 = 0x44dfa2889825e1eb
+  RVTEST_TESTDATA_LOAD_INT(x2, x8) # load value in memory: x8 = 0x44dfa2889825e1eb
+  RVTEST_TESTDATA_LOAD_INT(x2, x1) # load rs2: x1 = 0xd4261da2bb0fa7ba
   LA(x1, scratch) # load base address into rs1
   SREG x8, 0(x1) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b1:
-  amocas.h x16, x1, (x1) # perform operation
-  # Check if x16 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x16, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b1, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b1_str)
+  amocas.h x15, x1, (x1) # perform operation
+  # Check if x15 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x15, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b1, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b1_str)
   LREG x1, 0(x1) # Load the updated value from memory
-  # Check if x1 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x1, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b1, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b1_str)
+  # Check if x1 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x1, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b1, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b1_str)
 
-  mv x30, x2 # switch signature pointer register to avoid conflict with test
+  mv x30, x2 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x2)
-  RVTEST_TESTDATA_LOAD_INT(x12, x7) # load value in memory: x7 = 0xc6e7cf6f2a7d5472
-  RVTEST_TESTDATA_LOAD_INT(x12, x2) # load rs2: x2 = 0xd9be3f89c442f3f6
+  RVTEST_TESTDATA_LOAD_INT(x30, x15) # load rd compare value: x15 = 0xc6e7cf6f2a7d5472
+  RVTEST_TESTDATA_LOAD_INT(x30, x7) # load value in memory: x7 = 0xc6e7cf6f2a7d5472
+  RVTEST_TESTDATA_LOAD_INT(x30, x2) # load rs2: x2 = 0xd9be3f89c442f3f6
   LA(x2, scratch) # load base address into rs1
   SREG x7, 0(x2) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b2:
-  amocas.h x16, x2, (x2) # perform operation
-  # Check if x16 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x16, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b2, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b2_str)
+  amocas.h x15, x2, (x2) # perform operation
+  # Check if x15 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x15, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b2, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b2_str)
   LREG x2, 0(x2) # Load the updated value from memory
-  # Check if x2 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x2, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b2, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b2_str)
+  # Check if x2 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x2, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b2, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b2_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x3)
-  RVTEST_TESTDATA_LOAD_INT(x12, x14) # load value in memory: x14 = 0xfb4d163b57f85f57
-  RVTEST_TESTDATA_LOAD_INT(x12, x3) # load rs2: x3 = 0x6cfed3d1c6c4a5fc
+  RVTEST_TESTDATA_LOAD_INT(x30, x31) # load rd compare value: x31 = 0xfb4d163b57f85f57
+  RVTEST_TESTDATA_LOAD_INT(x30, x13) # load value in memory: x13 = 0xfb4d163b57f85f57
+  RVTEST_TESTDATA_LOAD_INT(x30, x3) # load rs2: x3 = 0x6cfed3d1c6c4a5fc
   LA(x3, scratch) # load base address into rs1
-  SREG x14, 0(x3) # store value into memory at address in rs1
+  SREG x13, 0(x3) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b3:
   amocas.h x31, x3, (x3) # perform operation
-  # Check if x31 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x31, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b3, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b3_str)
+  # Check if x31 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x31, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b3, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b3_str)
   LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x30, x5, x4, x3, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b3, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b3_str)
+  # Check if x3 contains the expected result. x22 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x22, x5, x4, x3, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b3, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b3_str)
 
   mv x13, x4 # switch temp register to avoid conflict with test
   mv x14, x5 # switch link pointer register to avoid conflict with test
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x4)
-  RVTEST_TESTDATA_LOAD_INT(x12, x11) # load value in memory: x11 = 0x52e291f109ce2cc0
-  RVTEST_TESTDATA_LOAD_INT(x12, x4) # load rs2: x4 = 0xba7e87801d8affca
+  RVTEST_TESTDATA_LOAD_INT(x30, x27) # load rd compare value: x27 = 0x52e291f109ce2cc0
+  RVTEST_TESTDATA_LOAD_INT(x30, x11) # load value in memory: x11 = 0x52e291f109ce2cc0
+  RVTEST_TESTDATA_LOAD_INT(x30, x4) # load rs2: x4 = 0xba7e87801d8affca
   LA(x4, scratch) # load base address into rs1
   SREG x11, 0(x4) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b4:
   amocas.h x27, x4, (x4) # perform operation
-  # Check if x27 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x27, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b4, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b4_str)
+  # Check if x27 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x27, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b4, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b4_str)
   LREG x4, 0(x4) # Load the updated value from memory
-  # Check if x4 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x4, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b4, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b4_str)
+  # Check if x4 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x4, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b4, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b4_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x5)
-  RVTEST_TESTDATA_LOAD_INT(x12, x4) # load value in memory: x4 = 0x6587d54915e73415
-  RVTEST_TESTDATA_LOAD_INT(x12, x5) # load rs2: x5 = 0x0ddde7e6f35c4450
+  RVTEST_TESTDATA_LOAD_INT(x30, x29) # load rd compare value: x29 = 0x6587d54915e73415
+  RVTEST_TESTDATA_LOAD_INT(x30, x4) # load value in memory: x4 = 0x6587d54915e73415
+  RVTEST_TESTDATA_LOAD_INT(x30, x5) # load rs2: x5 = 0x0ddde7e6f35c4450
   LA(x5, scratch) # load base address into rs1
   SREG x4, 0(x5) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b5:
   amocas.h x29, x5, (x5) # perform operation
-  # Check if x29 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x29, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b5, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b5_str)
+  # Check if x29 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x29, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b5, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b5_str)
   LREG x5, 0(x5) # Load the updated value from memory
-  # Check if x5 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x5, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b5, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b5_str)
+  # Check if x5 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x5, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b5, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b5_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x6)
-  RVTEST_TESTDATA_LOAD_INT(x12, x25) # load value in memory: x25 = 0xa659289d6dc7178d
-  RVTEST_TESTDATA_LOAD_INT(x12, x6) # load rs2: x6 = 0xca8b95f16f504c64
+  RVTEST_TESTDATA_LOAD_INT(x30, x3) # load rd compare value: x3 = 0xa659289d6dc7178d
+  RVTEST_TESTDATA_LOAD_INT(x30, x25) # load value in memory: x25 = 0xa659289d6dc7178d
+  RVTEST_TESTDATA_LOAD_INT(x30, x6) # load rs2: x6 = 0xca8b95f16f504c64
   LA(x6, scratch) # load base address into rs1
   SREG x25, 0(x6) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b6:
   amocas.h x3, x6, (x6) # perform operation
-  # Check if x3 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x3, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b6, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b6_str)
+  # Check if x3 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x3, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b6, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b6_str)
   LREG x6, 0(x6) # Load the updated value from memory
-  # Check if x6 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x6, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b6, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b6_str)
+  # Check if x6 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x6, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b6, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b6_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x7)
-  RVTEST_TESTDATA_LOAD_INT(x12, x4) # load value in memory: x4 = 0x133306b9733adb5d
-  RVTEST_TESTDATA_LOAD_INT(x12, x7) # load rs2: x7 = 0x409cd36d92502152
+  RVTEST_TESTDATA_LOAD_INT(x30, x11) # load rd compare value: x11 = 0x133306b9733adb5d
+  RVTEST_TESTDATA_LOAD_INT(x30, x4) # load value in memory: x4 = 0x133306b9733adb5d
+  RVTEST_TESTDATA_LOAD_INT(x30, x7) # load rs2: x7 = 0x409cd36d92502152
   LA(x7, scratch) # load base address into rs1
   SREG x4, 0(x7) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b7:
   amocas.h x11, x7, (x7) # perform operation
-  # Check if x11 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x11, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b7, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b7_str)
+  # Check if x11 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x11, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b7, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b7_str)
   LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x7, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b7, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b7_str)
+  # Check if x7 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x7, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b7, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b7_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x8)
-  RVTEST_TESTDATA_LOAD_INT(x12, x4) # load value in memory: x4 = 0x1152a3b79844f39f
-  RVTEST_TESTDATA_LOAD_INT(x12, x8) # load rs2: x8 = 0x40958153af4adb59
+  RVTEST_TESTDATA_LOAD_INT(x30, x11) # load rd compare value: x11 = 0x1152a3b79844f39f
+  RVTEST_TESTDATA_LOAD_INT(x30, x4) # load value in memory: x4 = 0x1152a3b79844f39f
+  RVTEST_TESTDATA_LOAD_INT(x30, x8) # load rs2: x8 = 0x40958153af4adb59
   LA(x8, scratch) # load base address into rs1
   SREG x4, 0(x8) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b8:
   amocas.h x11, x8, (x8) # perform operation
-  # Check if x11 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x11, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b8, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b8_str)
+  # Check if x11 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x11, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b8, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b8_str)
   LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x8, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b8, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b8_str)
+  # Check if x8 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x8, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b8, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b8_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x9)
-  RVTEST_TESTDATA_LOAD_INT(x12, x18) # load value in memory: x18 = 0x656601f3603b5d31
-  RVTEST_TESTDATA_LOAD_INT(x12, x9) # load rs2: x9 = 0xf94e15a3f5e49be0
+  RVTEST_TESTDATA_LOAD_INT(x30, x5) # load rd compare value: x5 = 0x656601f3603b5d31
+  RVTEST_TESTDATA_LOAD_INT(x30, x17) # load value in memory: x17 = 0x656601f3603b5d31
+  RVTEST_TESTDATA_LOAD_INT(x30, x9) # load rs2: x9 = 0xf94e15a3f5e49be0
   LA(x9, scratch) # load base address into rs1
-  SREG x18, 0(x9) # store value into memory at address in rs1
+  SREG x17, 0(x9) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b9:
   amocas.h x5, x9, (x9) # perform operation
-  # Check if x5 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x5, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b9, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b9_str)
+  # Check if x5 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x5, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b9, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b9_str)
   LREG x9, 0(x9) # Load the updated value from memory
-  # Check if x9 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x9, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b9, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b9_str)
+  # Check if x9 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x9, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b9, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b9_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x10)
-  RVTEST_TESTDATA_LOAD_INT(x12, x15) # load value in memory: x15 = 0x4d3b915f6e979ad0
-  RVTEST_TESTDATA_LOAD_INT(x12, x10) # load rs2: x10 = 0x10c9f0a8bed304f3
+  RVTEST_TESTDATA_LOAD_INT(x30, x31) # load rd compare value: x31 = 0x4d3b915f6e979ad0
+  RVTEST_TESTDATA_LOAD_INT(x30, x12) # load value in memory: x12 = 0x4d3b915f6e979ad0
+  RVTEST_TESTDATA_LOAD_INT(x30, x10) # load rs2: x10 = 0x10c9f0a8bed304f3
   LA(x10, scratch) # load base address into rs1
-  SREG x15, 0(x10) # store value into memory at address in rs1
+  SREG x12, 0(x10) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b10:
   amocas.h x31, x10, (x10) # perform operation
-  # Check if x31 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x31, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b10, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b10_str)
+  # Check if x31 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x31, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b10, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b10_str)
   LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x10, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b10, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b10_str)
+  # Check if x10 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x10, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b10, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b10_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x11)
-  RVTEST_TESTDATA_LOAD_INT(x12, x5) # load value in memory: x5 = 0x56784e58fec4d22c
-  RVTEST_TESTDATA_LOAD_INT(x12, x11) # load rs2: x11 = 0x4469e4913b79f448
+  RVTEST_TESTDATA_LOAD_INT(x30, x18) # load rd compare value: x18 = 0x56784e58fec4d22c
+  RVTEST_TESTDATA_LOAD_INT(x30, x5) # load value in memory: x5 = 0x56784e58fec4d22c
+  RVTEST_TESTDATA_LOAD_INT(x30, x11) # load rs2: x11 = 0x4469e4913b79f448
   LA(x11, scratch) # load base address into rs1
   SREG x5, 0(x11) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b11:
-  amocas.h x19, x11, (x11) # perform operation
-  # Check if x19 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x19, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b11, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b11_str)
+  amocas.h x18, x11, (x11) # perform operation
+  # Check if x18 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x18, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b11, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b11_str)
   LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x11, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b11, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b11_str)
+  # Check if x11 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x11, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b11, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b11_str)
 
-  mv x9, x12 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x12)
-  RVTEST_TESTDATA_LOAD_INT(x9, x21) # load value in memory: x21 = 0x121fd15fc8380c17
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load rs2: x12 = 0x140beaf4a61c1d5d
+  RVTEST_TESTDATA_LOAD_INT(x30, x4) # load rd compare value: x4 = 0x70cd3ac590266da7
+  RVTEST_TESTDATA_LOAD_INT(x30, x31) # load value in memory: x31 = 0x70cd3ac590266da7
+  RVTEST_TESTDATA_LOAD_INT(x30, x12) # load rs2: x12 = 0x93f7f079d966cccf
   LA(x12, scratch) # load base address into rs1
-  SREG x21, 0(x12) # store value into memory at address in rs1
+  SREG x31, 0(x12) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b12:
-  amocas.h x19, x12, (x12) # perform operation
-  # Check if x19 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x19, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b12, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b12_str)
+  amocas.h x4, x12, (x12) # perform operation
+  # Check if x4 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x4, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b12, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b12_str)
   LREG x12, 0(x12) # Load the updated value from memory
-  # Check if x12 contains the expected result. x30 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x30, x14, x13, x12, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b12, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b12_str)
+  # Check if x12 contains the expected result. x22 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x22, x14, x13, x12, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b12, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b12_str)
 
   mv x7, x13 # switch temp register to avoid conflict with test
   mv x8, x14 # switch link pointer register to avoid conflict with test
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x13)
-  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load value in memory: x11 = 0x3a2b20871b704dc6
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load rs2: x13 = 0x57011bf1f71f5439
+  RVTEST_TESTDATA_LOAD_INT(x30, x9) # load rd compare value: x9 = 0xe0486cbf85ef3f3a
+  RVTEST_TESTDATA_LOAD_INT(x30, x17) # load value in memory: x17 = 0xe0486cbf85ef3f3a
+  RVTEST_TESTDATA_LOAD_INT(x30, x13) # load rs2: x13 = 0x7ce938617ef06cb4
   LA(x13, scratch) # load base address into rs1
-  SREG x11, 0(x13) # store value into memory at address in rs1
+  SREG x17, 0(x13) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b13:
-  amocas.h x2, x13, (x13) # perform operation
-  # Check if x2 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x2, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b13, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b13_str)
+  amocas.h x9, x13, (x13) # perform operation
+  # Check if x9 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x9, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b13, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b13_str)
   LREG x13, 0(x13) # Load the updated value from memory
-  # Check if x13 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x13, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b13, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b13_str)
+  # Check if x13 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x13, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b13, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b13_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x14)
-  RVTEST_TESTDATA_LOAD_INT(x9, x23) # load value in memory: x23 = 0x6861b9289684f3c5
-  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs2: x14 = 0x0ffaa9aa60fa3840
+  RVTEST_TESTDATA_LOAD_INT(x30, x31) # load rd compare value: x31 = 0xae0246d8e861b928
+  RVTEST_TESTDATA_LOAD_INT(x30, x28) # load value in memory: x28 = 0xae0246d8e861b928
+  RVTEST_TESTDATA_LOAD_INT(x30, x14) # load rs2: x14 = 0xd45158a757810c51
   LA(x14, scratch) # load base address into rs1
-  SREG x23, 0(x14) # store value into memory at address in rs1
+  SREG x28, 0(x14) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b14:
-  amocas.h x15, x14, (x14) # perform operation
-  # Check if x15 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x15, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b14, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b14_str)
+  amocas.h x31, x14, (x14) # perform operation
+  # Check if x31 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x31, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b14, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b14_str)
   LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x14, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b14, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b14_str)
+  # Check if x14 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x14, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b14, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b14_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x15)
-  RVTEST_TESTDATA_LOAD_INT(x9, x11) # load value in memory: x11 = 0xd82a061a41ac5c87
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load rs2: x15 = 0xe4c5931b9056afc9
+  RVTEST_TESTDATA_LOAD_INT(x30, x10) # load rd compare value: x10 = 0x9b271b2c582a061a
+  RVTEST_TESTDATA_LOAD_INT(x30, x14) # load value in memory: x14 = 0x9b271b2c582a061a
+  RVTEST_TESTDATA_LOAD_INT(x30, x15) # load rs2: x15 = 0x8e2b668764c5931b
   LA(x15, scratch) # load base address into rs1
-  SREG x11, 0(x15) # store value into memory at address in rs1
+  SREG x14, 0(x15) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b15:
-  amocas.h x13, x15, (x15) # perform operation
-  # Check if x13 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x13, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b15, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b15_str)
+  amocas.h x10, x15, (x15) # perform operation
+  # Check if x10 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x10, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b15, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b15_str)
   LREG x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x15, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b15, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b15_str)
+  # Check if x15 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x15, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b15, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b15_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x16)
-  RVTEST_TESTDATA_LOAD_INT(x9, x28) # load value in memory: x28 = 0xd13ff2729fadd87c
-  RVTEST_TESTDATA_LOAD_INT(x9, x16) # load rs2: x16 = 0xa07699c450282924
+  RVTEST_TESTDATA_LOAD_INT(x30, x9) # load rd compare value: x9 = 0x1fadd87cd13b8efc
+  RVTEST_TESTDATA_LOAD_INT(x30, x15) # load value in memory: x15 = 0x1fadd87cd13b8efc
+  RVTEST_TESTDATA_LOAD_INT(x30, x16) # load rs2: x16 = 0x88ff73248c95876d
   LA(x16, scratch) # load base address into rs1
-  SREG x28, 0(x16) # store value into memory at address in rs1
+  SREG x15, 0(x16) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b16:
-  amocas.h x12, x16, (x16) # perform operation
-  # Check if x12 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x12, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b16, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b16_str)
+  amocas.h x9, x16, (x16) # perform operation
+  # Check if x9 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x9, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b16, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b16_str)
   LREG x16, 0(x16) # Load the updated value from memory
-  # Check if x16 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x16, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b16, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b16_str)
+  # Check if x16 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x16, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b16, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b16_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x17)
-  RVTEST_TESTDATA_LOAD_INT(x9, x4) # load value in memory: x4 = 0xc521a76fcc2e0180
-  RVTEST_TESTDATA_LOAD_INT(x9, x17) # load rs2: x17 = 0x6d89e9a045a2d8c6
+  RVTEST_TESTDATA_LOAD_INT(x30, x4) # load rd compare value: x4 = 0xc521a76fcc2e0180
+  RVTEST_TESTDATA_LOAD_INT(x30, x5) # load value in memory: x5 = 0xc521a76fcc2e0180
+  RVTEST_TESTDATA_LOAD_INT(x30, x17) # load rs2: x17 = 0x6d89e9a045a2d8c6
   LA(x17, scratch) # load base address into rs1
-  SREG x4, 0(x17) # store value into memory at address in rs1
+  SREG x5, 0(x17) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b17:
-  amocas.h x21, x17, (x17) # perform operation
-  # Check if x21 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x21, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b17, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b17_str)
+  amocas.h x4, x17, (x17) # perform operation
+  # Check if x4 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b17, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b17_str)
   LREG x17, 0(x17) # Load the updated value from memory
-  # Check if x17 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x17, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b17, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b17_str)
+  # Check if x17 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x17, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b17, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b17_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x18)
-  RVTEST_TESTDATA_LOAD_INT(x9, x16) # load value in memory: x16 = 0xd6393f82d95fb778
-  RVTEST_TESTDATA_LOAD_INT(x9, x18) # load rs2: x18 = 0x329fd2cc0ddb43ed
+  RVTEST_TESTDATA_LOAD_INT(x30, x9) # load rd compare value: x9 = 0xd6393f82d95fb778
+  RVTEST_TESTDATA_LOAD_INT(x30, x15) # load value in memory: x15 = 0xd6393f82d95fb778
+  RVTEST_TESTDATA_LOAD_INT(x30, x18) # load rs2: x18 = 0x329fd2cc0ddb43ed
   LA(x18, scratch) # load base address into rs1
-  SREG x16, 0(x18) # store value into memory at address in rs1
+  SREG x15, 0(x18) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b18:
-  amocas.h x10, x18, (x18) # perform operation
-  # Check if x10 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x10, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b18, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b18_str)
+  amocas.h x9, x18, (x18) # perform operation
+  # Check if x9 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x9, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b18, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b18_str)
   LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x18, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b18, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b18_str)
+  # Check if x18 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x18, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b18, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b18_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x19)
-  RVTEST_TESTDATA_LOAD_INT(x9, x6) # load value in memory: x6 = 0x39bd5c3927f0d01c
-  RVTEST_TESTDATA_LOAD_INT(x9, x19) # load rs2: x19 = 0x7885657c39eac354
+  RVTEST_TESTDATA_LOAD_INT(x30, x20) # load rd compare value: x20 = 0x39bd5c3927f0d01c
+  RVTEST_TESTDATA_LOAD_INT(x30, x6) # load value in memory: x6 = 0x39bd5c3927f0d01c
+  RVTEST_TESTDATA_LOAD_INT(x30, x19) # load rs2: x19 = 0x7885657c39eac354
   LA(x19, scratch) # load base address into rs1
   SREG x6, 0(x19) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b19:
-  amocas.h x21, x19, (x19) # perform operation
-  # Check if x21 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x21, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b19, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b19_str)
+  amocas.h x20, x19, (x19) # perform operation
+  # Check if x20 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x20, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b19, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b19_str)
   LREG x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x19, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b19, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b19_str)
+  # Check if x19 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x19, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b19, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b19_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x20)
-  RVTEST_TESTDATA_LOAD_INT(x9, x1) # load value in memory: x1 = 0x6fab3f8d48cd7616
-  RVTEST_TESTDATA_LOAD_INT(x9, x20) # load rs2: x20 = 0x06e5ccf827f10075
+  RVTEST_TESTDATA_LOAD_INT(x30, x4) # load rd compare value: x4 = 0x6fab3f8d48cd7616
+  RVTEST_TESTDATA_LOAD_INT(x30, x1) # load value in memory: x1 = 0x6fab3f8d48cd7616
+  RVTEST_TESTDATA_LOAD_INT(x30, x20) # load rs2: x20 = 0x06e5ccf827f10075
   LA(x20, scratch) # load base address into rs1
   SREG x1, 0(x20) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b20:
   amocas.h x4, x20, (x20) # perform operation
-  # Check if x4 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b20, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b20_str)
+  # Check if x4 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b20, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b20_str)
   LREG x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x20, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b20, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b20_str)
+  # Check if x20 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x20, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b20, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b20_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x21)
-  RVTEST_TESTDATA_LOAD_INT(x9, x20) # load value in memory: x20 = 0xcbc862396c26c763
-  RVTEST_TESTDATA_LOAD_INT(x9, x21) # load rs2: x21 = 0x3e137efa4a6168da
+  RVTEST_TESTDATA_LOAD_INT(x30, x0) # load rd compare value: x0 = 0xcbc862396c26c763
+  RVTEST_TESTDATA_LOAD_INT(x30, x19) # load value in memory: x19 = 0x0000000000000000
+  RVTEST_TESTDATA_LOAD_INT(x30, x21) # load rs2: x21 = 0x3e137efa4a6168da
   LA(x21, scratch) # load base address into rs1
-  SREG x20, 0(x21) # store value into memory at address in rs1
+  SREG x19, 0(x21) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b21:
   amocas.h x0, x21, (x21) # perform operation
-  # Check if x0 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x0, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b21, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b21_str)
+  # Check if x0 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x0, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b21, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b21_str)
   LREG x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x21, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b21, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b21_str)
+  # Check if x21 contains the expected result. x22 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x22, x8, x7, x21, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b21, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b21_str)
 
+  mv x2, x22 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x22)
-  RVTEST_TESTDATA_LOAD_INT(x9, x17) # load value in memory: x17 = 0x648fd3c6dc298e35
-  RVTEST_TESTDATA_LOAD_INT(x9, x22) # load rs2: x22 = 0xbfc294377f2efa7d
+  RVTEST_TESTDATA_LOAD_INT(x30, x18) # load rd compare value: x18 = 0xce0bc4053fc29437
+  RVTEST_TESTDATA_LOAD_INT(x30, x31) # load value in memory: x31 = 0xce0bc4053fc29437
+  RVTEST_TESTDATA_LOAD_INT(x30, x22) # load rs2: x22 = 0x1878d3816e35af88
   LA(x22, scratch) # load base address into rs1
-  SREG x17, 0(x22) # store value into memory at address in rs1
+  SREG x31, 0(x22) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b22:
-  amocas.h x29, x22, (x22) # perform operation
-  # Check if x29 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x29, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b22, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b22_str)
+  amocas.h x18, x22, (x22) # perform operation
+  # Check if x18 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x18, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b22, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b22_str)
   LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x22, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b22, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b22_str)
+  # Check if x22 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x22, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b22, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b22_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x23)
-  RVTEST_TESTDATA_LOAD_INT(x9, x26) # load value in memory: x26 = 0x22589c54bf9676e9
-  RVTEST_TESTDATA_LOAD_INT(x9, x23) # load rs2: x23 = 0x725557a2c323d791
+  RVTEST_TESTDATA_LOAD_INT(x30, x18) # load rd compare value: x18 = 0xa42a1f5dafebedc4
+  RVTEST_TESTDATA_LOAD_INT(x30, x26) # load value in memory: x26 = 0xa42a1f5dafebedc4
+  RVTEST_TESTDATA_LOAD_INT(x30, x23) # load rs2: x23 = 0x34265eefc29720f0
   LA(x23, scratch) # load base address into rs1
   SREG x26, 0(x23) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b23:
-  amocas.h x5, x23, (x23) # perform operation
-  # Check if x5 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x5, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b23, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b23_str)
+  amocas.h x18, x23, (x23) # perform operation
+  # Check if x18 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x18, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b23, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b23_str)
   LREG x23, 0(x23) # Load the updated value from memory
-  # Check if x23 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x23, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b23, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b23_str)
+  # Check if x23 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x23, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b23, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b23_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x24)
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load value in memory: x13 = 0x669295023254d1f0
-  RVTEST_TESTDATA_LOAD_INT(x9, x24) # load rs2: x24 = 0xd9a09b45abda9467
+  RVTEST_TESTDATA_LOAD_INT(x30, x3) # load rd compare value: x3 = 0x76ae0bbaa71750d4
+  RVTEST_TESTDATA_LOAD_INT(x30, x19) # load value in memory: x19 = 0x76ae0bbaa71750d4
+  RVTEST_TESTDATA_LOAD_INT(x30, x24) # load rs2: x24 = 0x06c1ce898dd6d316
   LA(x24, scratch) # load base address into rs1
-  SREG x13, 0(x24) # store value into memory at address in rs1
+  SREG x19, 0(x24) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b24:
-  amocas.h x5, x24, (x24) # perform operation
-  # Check if x5 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x5, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b24, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b24_str)
+  amocas.h x3, x24, (x24) # perform operation
+  # Check if x3 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x3, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b24, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b24_str)
   LREG x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x24, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b24, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b24_str)
+  # Check if x24 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x24, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b24, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b24_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x25)
-  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load value in memory: x3 = 0xd95e6b6688fd7629
-  RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs2: x25 = 0xe9a2b4f20300c83b
+  RVTEST_TESTDATA_LOAD_INT(x30, x9) # load rd compare value: x9 = 0xb5851ef6595e6b66
+  RVTEST_TESTDATA_LOAD_INT(x30, x24) # load value in memory: x24 = 0xb5851ef6595e6b66
+  RVTEST_TESTDATA_LOAD_INT(x30, x25) # load rs2: x25 = 0x3da920600d19eb72
   LA(x25, scratch) # load base address into rs1
-  SREG x3, 0(x25) # store value into memory at address in rs1
+  SREG x24, 0(x25) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b25:
-  amocas.h x4, x25, (x25) # perform operation
-  # Check if x4 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b25, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b25_str)
+  amocas.h x9, x25, (x25) # perform operation
+  # Check if x9 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x9, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b25, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b25_str)
   LREG x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x25, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b25, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b25_str)
+  # Check if x25 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x25, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b25, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b25_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x26)
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load value in memory: x13 = 0x1caf39df2f4b370a
-  RVTEST_TESTDATA_LOAD_INT(x9, x26) # load rs2: x26 = 0x2b8a6e09cee01a67
+  RVTEST_TESTDATA_LOAD_INT(x30, x12) # load rd compare value: x12 = 0x2b8a6e09cee01a67
+  RVTEST_TESTDATA_LOAD_INT(x30, x31) # load value in memory: x31 = 0x2b8a6e09cee01a67
+  RVTEST_TESTDATA_LOAD_INT(x30, x26) # load rs2: x26 = 0x50281fd2a77b392d
   LA(x26, scratch) # load base address into rs1
-  SREG x13, 0(x26) # store value into memory at address in rs1
+  SREG x31, 0(x26) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b26:
-  amocas.h x27, x26, (x26) # perform operation
-  # Check if x27 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x27, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b26, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b26_str)
+  amocas.h x12, x26, (x26) # perform operation
+  # Check if x12 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x12, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b26, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b26_str)
   LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x26, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b26, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b26_str)
+  # Check if x26 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x26, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b26, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b26_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x27)
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load value in memory: x12 = 0x3fdbe49f2fc0e037
-  RVTEST_TESTDATA_LOAD_INT(x9, x27) # load rs2: x27 = 0x6b75dbdff4d5a13d
+  RVTEST_TESTDATA_LOAD_INT(x30, x21) # load rd compare value: x21 = 0x61b04fc87a120952
+  RVTEST_TESTDATA_LOAD_INT(x30, x29) # load value in memory: x29 = 0x61b04fc87a120952
+  RVTEST_TESTDATA_LOAD_INT(x30, x27) # load rs2: x27 = 0x2698efd94a2ba078
   LA(x27, scratch) # load base address into rs1
-  SREG x12, 0(x27) # store value into memory at address in rs1
+  SREG x29, 0(x27) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b27:
   amocas.h x21, x27, (x27) # perform operation
-  # Check if x21 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x21, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b27, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b27_str)
+  # Check if x21 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x21, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b27, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b27_str)
   LREG x27, 0(x27) # Load the updated value from memory
-  # Check if x27 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x27, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b27, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b27_str)
+  # Check if x27 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x27, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b27, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b27_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x28)
-  RVTEST_TESTDATA_LOAD_INT(x9, x23) # load value in memory: x23 = 0xc65b51d8aa6238cf
-  RVTEST_TESTDATA_LOAD_INT(x9, x28) # load rs2: x28 = 0xf163c750f2665bac
+  RVTEST_TESTDATA_LOAD_INT(x30, x14) # load rd compare value: x14 = 0x6b75dbdff4d5a13d
+  RVTEST_TESTDATA_LOAD_INT(x30, x11) # load value in memory: x11 = 0x6b75dbdff4d5a13d
+  RVTEST_TESTDATA_LOAD_INT(x30, x28) # load rs2: x28 = 0x6fd12bd53b312a48
   LA(x28, scratch) # load base address into rs1
-  SREG x23, 0(x28) # store value into memory at address in rs1
+  SREG x11, 0(x28) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b28:
-  amocas.h x13, x28, (x28) # perform operation
-  # Check if x13 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x13, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b28, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b28_str)
+  amocas.h x14, x28, (x28) # perform operation
+  # Check if x14 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x14, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b28, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b28_str)
   LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x28, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b28, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b28_str)
+  # Check if x28 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x28, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b28, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b28_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x29)
-  RVTEST_TESTDATA_LOAD_INT(x9, x18) # load value in memory: x18 = 0x1b067d21de75fdff
-  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs2: x29 = 0x74cbe3e2dc107f5e
+  RVTEST_TESTDATA_LOAD_INT(x30, x17) # load rd compare value: x17 = 0x2186a735ff636edf
+  RVTEST_TESTDATA_LOAD_INT(x30, x26) # load value in memory: x26 = 0x2186a735ff636edf
+  RVTEST_TESTDATA_LOAD_INT(x30, x29) # load rs2: x29 = 0x082baf14f74362db
   LA(x29, scratch) # load base address into rs1
-  SREG x18, 0(x29) # store value into memory at address in rs1
+  SREG x26, 0(x29) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b29:
-  amocas.h x24, x29, (x29) # perform operation
-  # Check if x24 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x24, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b29, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b29_str)
+  amocas.h x17, x29, (x29) # perform operation
+  # Check if x17 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x17, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b29, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b29_str)
   LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x29, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b29, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b29_str)
+  # Check if x29 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x29, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b29, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b29_str)
 
-  mv x18, x30 # switch signature pointer register to avoid conflict with test
+  mv x16, x30 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x30)
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load value in memory: x13 = 0x30edc5e3809da9b5
-  RVTEST_TESTDATA_LOAD_INT(x9, x30) # load rs2: x30 = 0x2082fe7fb2d87661
+  RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rd compare value: x9 = 0xf163c750f2665bac
+  RVTEST_TESTDATA_LOAD_INT(x16, x20) # load value in memory: x20 = 0xf163c750f2665bac
+  RVTEST_TESTDATA_LOAD_INT(x16, x30) # load rs2: x30 = 0x29f357438f932d47
   LA(x30, scratch) # load base address into rs1
-  SREG x13, 0(x30) # store value into memory at address in rs1
+  SREG x20, 0(x30) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b30:
-  amocas.h x19, x30, (x30) # perform operation
-  # Check if x19 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x19, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b30, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b30_str)
+  amocas.h x9, x30, (x30) # perform operation
+  # Check if x9 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x9, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b30, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b30_str)
   LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x30, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b30, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b30_str)
+  # Check if x30 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x30, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b30, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b30_str)
 
 # Testcase cmp_rs1_rs2_nx0 (Test rs1 = rs2 = x31)
-  RVTEST_TESTDATA_LOAD_INT(x9, x12) # load value in memory: x12 = 0x4297cd0d289ea897
-  RVTEST_TESTDATA_LOAD_INT(x9, x31) # load rs2: x31 = 0x79a68fa347c2e793
+  RVTEST_TESTDATA_LOAD_INT(x16, x22) # load rd compare value: x22 = 0x1b067d21de75fdff
+  RVTEST_TESTDATA_LOAD_INT(x16, x18) # load value in memory: x18 = 0x1b067d21de75fdff
+  RVTEST_TESTDATA_LOAD_INT(x16, x31) # load rs2: x31 = 0x74cbe3e2dc107f5e
   LA(x31, scratch) # load base address into rs1
-  SREG x12, 0(x31) # store value into memory at address in rs1
+  SREG x18, 0(x31) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b31:
-  amocas.h x27, x31, (x31) # perform operation
-  # Check if x27 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x27, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b31, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b31_str)
+  amocas.h x22, x31, (x31) # perform operation
+  # Check if x22 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x22, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b31, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b31_str)
   LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x31, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b31, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b31_str)
+  # Check if x31 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x31, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b31, ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b31_str)
 
 /////////////////////////////////
 // cmp_rd_rs1_nx0
 /////////////////////////////////
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x1)
-  RVTEST_TESTDATA_LOAD_INT(x9, x19) # load value in memory: x19 = 0xe46ddb5b8190774e
-  RVTEST_TESTDATA_LOAD_INT(x9, x22) # load rs2: x22 = 0xc447fd1fc7bf6818
+  RVTEST_TESTDATA_LOAD_INT(x16, x1) # load rd compare value: x1 = 0xe46ddb5b8190774e
+  RVTEST_TESTDATA_LOAD_INT(x16, x18) # load value in memory: x18 = 0xe46ddb5b8190774e
+  RVTEST_TESTDATA_LOAD_INT(x16, x22) # load rs2: x22 = 0xc447fd1fc7bf6818
   LA(x1, scratch) # load base address into rs1
-  SREG x19, 0(x1) # store value into memory at address in rs1
+  SREG x18, 0(x1) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b1:
   amocas.h x1, x22, (x1) # perform operation
-  # Check if x1 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b1_str)
+  # Check if x1 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b1_str)
   LA(x1, scratch) # reload base address into rs1
   LREG x1, 0(x1) # Load the updated value from memory
-  # Check if x1 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b1_str)
+  # Check if x1 contains the expected result. x2 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x2, x8, x7, x1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b1_str)
 
+  mv x23, x2 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x2)
-  RVTEST_TESTDATA_LOAD_INT(x9, x24) # load value in memory: x24 = 0xfaf6ed0d75b2b8e4
-  RVTEST_TESTDATA_LOAD_INT(x9, x25) # load rs2: x25 = 0x13ddb8832fb5c1dc
+  RVTEST_TESTDATA_LOAD_INT(x16, x2) # load rd compare value: x2 = 0x13ddb8832fb5c1dc
+  RVTEST_TESTDATA_LOAD_INT(x16, x31) # load value in memory: x31 = 0x13ddb8832fb5c1dc
+  RVTEST_TESTDATA_LOAD_INT(x16, x22) # load rs2: x22 = 0x83f58312c17acf5e
   LA(x2, scratch) # load base address into rs1
-  SREG x24, 0(x2) # store value into memory at address in rs1
+  SREG x31, 0(x2) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b2:
-  amocas.h x2, x25, (x2) # perform operation
-  # Check if x2 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b2_str)
+  amocas.h x2, x22, (x2) # perform operation
+  # Check if x2 contains the expected result. x23 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x23, x8, x7, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b2_str)
   LA(x2, scratch) # reload base address into rs1
   LREG x2, 0(x2) # Load the updated value from memory
-  # Check if x2 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b2_str)
+  # Check if x2 contains the expected result. x23 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x23, x8, x7, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b2_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x3)
-  RVTEST_TESTDATA_LOAD_INT(x9, x24) # load value in memory: x24 = 0x83f58312c17acf5e
-  RVTEST_TESTDATA_LOAD_INT(x9, x29) # load rs2: x29 = 0x9aed8483564df796
+  RVTEST_TESTDATA_LOAD_INT(x16, x3) # load rd compare value: x3 = 0x9aed8483564df796
+  RVTEST_TESTDATA_LOAD_INT(x16, x15) # load value in memory: x15 = 0x9aed8483564df796
+  RVTEST_TESTDATA_LOAD_INT(x16, x21) # load rs2: x21 = 0xf199b80f637954e5
   LA(x3, scratch) # load base address into rs1
-  SREG x24, 0(x3) # store value into memory at address in rs1
+  SREG x15, 0(x3) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b3:
-  amocas.h x3, x29, (x3) # perform operation
-  # Check if x3 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b3_str)
+  amocas.h x3, x21, (x3) # perform operation
+  # Check if x3 contains the expected result. x23 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x23, x8, x7, x3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b3_str)
   LA(x3, scratch) # reload base address into rs1
   LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b3_str)
+  # Check if x3 contains the expected result. x23 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x23, x8, x7, x3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b3_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x4)
-  RVTEST_TESTDATA_LOAD_INT(x9, x21) # load value in memory: x21 = 0xf199b80f637954e5
-  RVTEST_TESTDATA_LOAD_INT(x9, x14) # load rs2: x14 = 0x4ea73352ea37f99e
+  RVTEST_TESTDATA_LOAD_INT(x16, x4) # load rd compare value: x4 = 0x4ea73352ea37f99e
+  RVTEST_TESTDATA_LOAD_INT(x16, x29) # load value in memory: x29 = 0x4ea73352ea37f99e
+  RVTEST_TESTDATA_LOAD_INT(x16, x17) # load rs2: x17 = 0x9f8e03ecba317a18
   LA(x4, scratch) # load base address into rs1
-  SREG x21, 0(x4) # store value into memory at address in rs1
+  SREG x29, 0(x4) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b4:
-  amocas.h x4, x14, (x4) # perform operation
-  # Check if x4 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b4_str)
+  amocas.h x4, x17, (x4) # perform operation
+  # Check if x4 contains the expected result. x23 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x23, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b4_str)
   LA(x4, scratch) # reload base address into rs1
   LREG x4, 0(x4) # Load the updated value from memory
-  # Check if x4 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b4_str)
+  # Check if x4 contains the expected result. x23 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x23, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b4_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x5)
-  RVTEST_TESTDATA_LOAD_INT(x9, x15) # load value in memory: x15 = 0x9f8e03ecba317a18
-  RVTEST_TESTDATA_LOAD_INT(x9, x26) # load rs2: x26 = 0x884347a2a7fc6c5f
+  RVTEST_TESTDATA_LOAD_INT(x16, x5) # load rd compare value: x5 = 0x884347a2a7fc6c5f
+  RVTEST_TESTDATA_LOAD_INT(x16, x26) # load value in memory: x26 = 0x884347a2a7fc6c5f
+  RVTEST_TESTDATA_LOAD_INT(x16, x12) # load rs2: x12 = 0xbad5a61d51a93e4f
   LA(x5, scratch) # load base address into rs1
-  SREG x15, 0(x5) # store value into memory at address in rs1
+  SREG x26, 0(x5) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b5:
-  amocas.h x5, x26, (x5) # perform operation
-  # Check if x5 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b5_str)
+  amocas.h x5, x12, (x5) # perform operation
+  # Check if x5 contains the expected result. x23 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x23, x8, x7, x5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b5_str)
   LA(x5, scratch) # reload base address into rs1
   LREG x5, 0(x5) # Load the updated value from memory
-  # Check if x5 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b5_str)
+  # Check if x5 contains the expected result. x23 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x23, x8, x7, x5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b5_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x6)
-  RVTEST_TESTDATA_LOAD_INT(x9, x13) # load value in memory: x13 = 0xbad5a61d51a93e4f
-  RVTEST_TESTDATA_LOAD_INT(x9, x23) # load rs2: x23 = 0xd29a2f6836fb80d5
+  RVTEST_TESTDATA_LOAD_INT(x16, x6) # load rd compare value: x6 = 0xd29a2f6836fb80d5
+  RVTEST_TESTDATA_LOAD_INT(x16, x17) # load value in memory: x17 = 0xd29a2f6836fb80d5
+  RVTEST_TESTDATA_LOAD_INT(x16, x10) # load rs2: x10 = 0xe9a2b482575a04ea
   LA(x6, scratch) # load base address into rs1
-  SREG x13, 0(x6) # store value into memory at address in rs1
+  SREG x17, 0(x6) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b6:
-  amocas.h x6, x23, (x6) # perform operation
-  # Check if x6 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b6_str)
+  amocas.h x6, x10, (x6) # perform operation
+  # Check if x6 contains the expected result. x23 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x23, x8, x7, x6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b6_str)
   LA(x6, scratch) # reload base address into rs1
   LREG x6, 0(x6) # Load the updated value from memory
-  # Check if x6 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b6_str)
+  # Check if x6 contains the expected result. x23 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x23, x8, x7, x6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b6_str)
 
-  mv x13, x7 # switch temp register to avoid conflict with test
-  mv x14, x8 # switch link pointer register to avoid conflict with test
+  mv x4, x7 # switch temp register to avoid conflict with test
+  mv x5, x8 # switch link pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x7)
-  RVTEST_TESTDATA_LOAD_INT(x9, x19) # load value in memory: x19 = 0xd38e200b69a2b482
-  RVTEST_TESTDATA_LOAD_INT(x9, x24) # load rs2: x24 = 0x6b2925aad70cd370
+  RVTEST_TESTDATA_LOAD_INT(x16, x7) # load rd compare value: x7 = 0x90a487b44e7e8c80
+  RVTEST_TESTDATA_LOAD_INT(x16, x12) # load value in memory: x12 = 0x90a487b44e7e8c80
+  RVTEST_TESTDATA_LOAD_INT(x16, x26) # load rs2: x26 = 0x6c453856f4e544e3
   LA(x7, scratch) # load base address into rs1
-  SREG x19, 0(x7) # store value into memory at address in rs1
+  SREG x12, 0(x7) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b7:
-  amocas.h x7, x24, (x7) # perform operation
-  # Check if x7 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b7_str)
+  amocas.h x7, x26, (x7) # perform operation
+  # Check if x7 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b7_str)
   LA(x7, scratch) # reload base address into rs1
   LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b7_str)
+  # Check if x7 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b7_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x8)
-  RVTEST_TESTDATA_LOAD_INT(x9, x3) # load value in memory: x3 = 0x167bcca25af9c4ba
-  RVTEST_TESTDATA_LOAD_INT(x9, x2) # load rs2: x2 = 0x9d99ed83ec453856
+  RVTEST_TESTDATA_LOAD_INT(x16, x8) # load rd compare value: x8 = 0xd53d7379d75cda4d
+  RVTEST_TESTDATA_LOAD_INT(x16, x21) # load value in memory: x21 = 0xd53d7379d75cda4d
+  RVTEST_TESTDATA_LOAD_INT(x16, x25) # load rs2: x25 = 0x673c75c45b9ebdb4
   LA(x8, scratch) # load base address into rs1
-  SREG x3, 0(x8) # store value into memory at address in rs1
+  SREG x21, 0(x8) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b8:
-  amocas.h x8, x2, (x8) # perform operation
-  # Check if x8 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b8_str)
+  amocas.h x8, x25, (x8) # perform operation
+  # Check if x8 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b8_str)
   LA(x8, scratch) # reload base address into rs1
   LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b8_str)
+  # Check if x8 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b8_str)
 
-  mv x25, x9 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x9)
-  RVTEST_TESTDATA_LOAD_INT(x25, x21) # load value in memory: x21 = 0xd53d7379d75cda4d
-  RVTEST_TESTDATA_LOAD_INT(x25, x24) # load rs2: x24 = 0x673c75c45b9ebdb4
+  RVTEST_TESTDATA_LOAD_INT(x16, x9) # load rd compare value: x9 = 0x217648c62cc5b631
+  RVTEST_TESTDATA_LOAD_INT(x16, x18) # load value in memory: x18 = 0x217648c62cc5b631
+  RVTEST_TESTDATA_LOAD_INT(x16, x14) # load rs2: x14 = 0x2dc6746cd8b91cc7
   LA(x9, scratch) # load base address into rs1
-  SREG x21, 0(x9) # store value into memory at address in rs1
+  SREG x18, 0(x9) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b9:
-  amocas.h x9, x24, (x9) # perform operation
-  # Check if x9 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b9_str)
+  amocas.h x9, x14, (x9) # perform operation
+  # Check if x9 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b9_str)
   LA(x9, scratch) # reload base address into rs1
   LREG x9, 0(x9) # Load the updated value from memory
-  # Check if x9 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b9_str)
+  # Check if x9 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b9_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x10)
-  RVTEST_TESTDATA_LOAD_INT(x25, x17) # load value in memory: x17 = 0x217648c62cc5b631
-  RVTEST_TESTDATA_LOAD_INT(x25, x12) # load rs2: x12 = 0x2dc6746cd8b91cc7
+  RVTEST_TESTDATA_LOAD_INT(x16, x10) # load rd compare value: x10 = 0xfce680725b34d854
+  RVTEST_TESTDATA_LOAD_INT(x16, x30) # load value in memory: x30 = 0xfce680725b34d854
+  RVTEST_TESTDATA_LOAD_INT(x16, x14) # load rs2: x14 = 0x2053d68c9bac28a6
   LA(x10, scratch) # load base address into rs1
-  SREG x17, 0(x10) # store value into memory at address in rs1
+  SREG x30, 0(x10) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b10:
-  amocas.h x10, x12, (x10) # perform operation
-  # Check if x10 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b10_str)
+  amocas.h x10, x14, (x10) # perform operation
+  # Check if x10 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b10_str)
   LA(x10, scratch) # reload base address into rs1
   LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b10_str)
+  # Check if x10 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b10_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x11)
-  RVTEST_TESTDATA_LOAD_INT(x25, x30) # load value in memory: x30 = 0xfce680725b34d854
-  RVTEST_TESTDATA_LOAD_INT(x25, x12) # load rs2: x12 = 0x2053d68c9bac28a6
+  RVTEST_TESTDATA_LOAD_INT(x16, x11) # load rd compare value: x11 = 0x149651fb9e64cf5f
+  RVTEST_TESTDATA_LOAD_INT(x16, x28) # load value in memory: x28 = 0x149651fb9e64cf5f
+  RVTEST_TESTDATA_LOAD_INT(x16, x1) # load rs2: x1 = 0x2b8668e5bef3b164
   LA(x11, scratch) # load base address into rs1
-  SREG x30, 0(x11) # store value into memory at address in rs1
+  SREG x28, 0(x11) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b11:
-  amocas.h x11, x12, (x11) # perform operation
-  # Check if x11 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b11_str)
+  amocas.h x11, x1, (x11) # perform operation
+  # Check if x11 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b11_str)
   LA(x11, scratch) # reload base address into rs1
   LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b11_str)
+  # Check if x11 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b11_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x12)
-  RVTEST_TESTDATA_LOAD_INT(x25, x28) # load value in memory: x28 = 0x149651fb9e64cf5f
-  RVTEST_TESTDATA_LOAD_INT(x25, x1) # load rs2: x1 = 0x2b8668e5bef3b164
+  RVTEST_TESTDATA_LOAD_INT(x16, x12) # load rd compare value: x12 = 0x5f418d77547cf7b3
+  RVTEST_TESTDATA_LOAD_INT(x16, x20) # load value in memory: x20 = 0x5f418d77547cf7b3
+  RVTEST_TESTDATA_LOAD_INT(x16, x0) # load rs2: x0 = 0xad05fbeb292a4065
   LA(x12, scratch) # load base address into rs1
-  SREG x28, 0(x12) # store value into memory at address in rs1
+  SREG x20, 0(x12) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b12:
-  amocas.h x12, x1, (x12) # perform operation
-  # Check if x12 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b12_str)
+  amocas.h x12, x0, (x12) # perform operation
+  # Check if x12 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b12_str)
   LA(x12, scratch) # reload base address into rs1
   LREG x12, 0(x12) # Load the updated value from memory
-  # Check if x12 contains the expected result. x18 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x18, x14, x13, x12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b12_str)
+  # Check if x12 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b12_str)
 
-  mv x7, x13 # switch temp register to avoid conflict with test
-  mv x8, x14 # switch link pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x13)
-  RVTEST_TESTDATA_LOAD_INT(x25, x9) # load value in memory: x9 = 0xa249ff64df418d77
-  RVTEST_TESTDATA_LOAD_INT(x25, x0) # load rs2: x0 = 0x62e7a95dd47ded6b
+  RVTEST_TESTDATA_LOAD_INT(x16, x13) # load rd compare value: x13 = 0xc69385965d780cd6
+  RVTEST_TESTDATA_LOAD_INT(x16, x7) # load value in memory: x7 = 0xc69385965d780cd6
+  RVTEST_TESTDATA_LOAD_INT(x16, x2) # load rs2: x2 = 0x5f48465efee0586f
   LA(x13, scratch) # load base address into rs1
-  SREG x9, 0(x13) # store value into memory at address in rs1
+  SREG x7, 0(x13) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b13:
-  amocas.h x13, x0, (x13) # perform operation
-  # Check if x13 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b13_str)
+  amocas.h x13, x2, (x13) # perform operation
+  # Check if x13 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b13_str)
   LA(x13, scratch) # reload base address into rs1
   LREG x13, 0(x13) # Load the updated value from memory
-  # Check if x13 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b13_str)
+  # Check if x13 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b13_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x14)
-  RVTEST_TESTDATA_LOAD_INT(x25, x17) # load value in memory: x17 = 0x5808a0485ddccbbb
-  RVTEST_TESTDATA_LOAD_INT(x25, x13) # load rs2: x13 = 0x8fd12f0846938596
+  RVTEST_TESTDATA_LOAD_INT(x16, x14) # load rd compare value: x14 = 0x17cf75912a207a97
+  RVTEST_TESTDATA_LOAD_INT(x16, x28) # load value in memory: x28 = 0x17cf75912a207a97
+  RVTEST_TESTDATA_LOAD_INT(x16, x12) # load rs2: x12 = 0xd31f0b55dea90b11
   LA(x14, scratch) # load base address into rs1
-  SREG x17, 0(x14) # store value into memory at address in rs1
+  SREG x28, 0(x14) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b14:
-  amocas.h x14, x13, (x14) # perform operation
-  # Check if x14 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b14_str)
+  amocas.h x14, x12, (x14) # perform operation
+  # Check if x14 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b14_str)
   LA(x14, scratch) # reload base address into rs1
   LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b14_str)
+  # Check if x14 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b14_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x15)
-  RVTEST_TESTDATA_LOAD_INT(x25, x31) # load value in memory: x31 = 0x8a970894df48465e
-  RVTEST_TESTDATA_LOAD_INT(x25, x6) # load rs2: x6 = 0x57877f26694cb6e1
+  RVTEST_TESTDATA_LOAD_INT(x16, x15) # load rd compare value: x15 = 0xfec8da178949e4a1
+  RVTEST_TESTDATA_LOAD_INT(x16, x31) # load value in memory: x31 = 0xfec8da178949e4a1
+  RVTEST_TESTDATA_LOAD_INT(x16, x26) # load rs2: x26 = 0x03f8fc91aa144f68
   LA(x15, scratch) # load base address into rs1
   SREG x31, 0(x15) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b15:
-  amocas.h x15, x6, (x15) # perform operation
-  # Check if x15 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b15_str)
+  amocas.h x15, x26, (x15) # perform operation
+  # Check if x15 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b15_str)
   LA(x15, scratch) # reload base address into rs1
   LREG x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b15_str)
+  # Check if x15 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b15_str)
 
+  mv x19, x16 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x16)
-  RVTEST_TESTDATA_LOAD_INT(x25, x14) # load value in memory: x14 = 0xdcd7f6dfc0524b21
-  RVTEST_TESTDATA_LOAD_INT(x25, x30) # load rs2: x30 = 0x17cf75912a207a97
+  RVTEST_TESTDATA_LOAD_INT(x19, x16) # load rd compare value: x16 = 0xf02a859586522f42
+  RVTEST_TESTDATA_LOAD_INT(x19, x6) # load value in memory: x6 = 0xf02a859586522f42
+  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load rs2: x21 = 0xf052c929f0169c10
   LA(x16, scratch) # load base address into rs1
-  SREG x14, 0(x16) # store value into memory at address in rs1
+  SREG x6, 0(x16) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b16:
-  amocas.h x16, x30, (x16) # perform operation
-  # Check if x16 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b16_str)
+  amocas.h x16, x21, (x16) # perform operation
+  # Check if x16 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b16_str)
   LA(x16, scratch) # reload base address into rs1
   LREG x16, 0(x16) # Load the updated value from memory
-  # Check if x16 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b16_str)
+  # Check if x16 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b16_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x17)
-  RVTEST_TESTDATA_LOAD_INT(x25, x29) # load value in memory: x29 = 0xd31f0b55dea90b11
-  RVTEST_TESTDATA_LOAD_INT(x25, x24) # load rs2: x24 = 0xfec8da178949e4a1
+  RVTEST_TESTDATA_LOAD_INT(x19, x17) # load rd compare value: x17 = 0x8e6212c4ac85eaed
+  RVTEST_TESTDATA_LOAD_INT(x19, x28) # load value in memory: x28 = 0x8e6212c4ac85eaed
+  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load rs2: x21 = 0x09b44537817354f5
   LA(x17, scratch) # load base address into rs1
-  SREG x29, 0(x17) # store value into memory at address in rs1
+  SREG x28, 0(x17) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b17:
-  amocas.h x17, x24, (x17) # perform operation
-  # Check if x17 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b17_str)
+  amocas.h x17, x21, (x17) # perform operation
+  # Check if x17 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b17_str)
   LA(x17, scratch) # reload base address into rs1
   LREG x17, 0(x17) # Load the updated value from memory
-  # Check if x17 contains the expected result. x18 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x18, x8, x7, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b17_str)
+  # Check if x17 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b17_str)
 
-  mv x30, x18 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x18)
-  RVTEST_TESTDATA_LOAD_INT(x25, x20) # load value in memory: x20 = 0x06522f4258545c73
-  RVTEST_TESTDATA_LOAD_INT(x25, x5) # load rs2: x5 = 0x770999d5ac7adf5b
+  RVTEST_TESTDATA_LOAD_INT(x19, x18) # load rd compare value: x18 = 0x86d069f7dcf40692
+  RVTEST_TESTDATA_LOAD_INT(x19, x17) # load value in memory: x17 = 0x86d069f7dcf40692
+  RVTEST_TESTDATA_LOAD_INT(x19, x16) # load rs2: x16 = 0xd46d25fc3aa125a7
   LA(x18, scratch) # load base address into rs1
-  SREG x20, 0(x18) # store value into memory at address in rs1
+  SREG x17, 0(x18) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b18:
-  amocas.h x18, x5, (x18) # perform operation
-  # Check if x18 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b18_str)
+  amocas.h x18, x16, (x18) # perform operation
+  # Check if x18 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b18_str)
   LA(x18, scratch) # reload base address into rs1
   LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b18_str)
+  # Check if x18 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b18_str)
 
+  mv x27, x19 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x19)
-  RVTEST_TESTDATA_LOAD_INT(x25, x18) # load value in memory: x18 = 0x09b44537817354f5
-  RVTEST_TESTDATA_LOAD_INT(x25, x23) # load rs2: x23 = 0x86d069f7dcf40692
+  RVTEST_TESTDATA_LOAD_INT(x27, x19) # load rd compare value: x19 = 0x0bbf54007bf7bd39
+  RVTEST_TESTDATA_LOAD_INT(x27, x15) # load value in memory: x15 = 0x0bbf54007bf7bd39
+  RVTEST_TESTDATA_LOAD_INT(x27, x12) # load rs2: x12 = 0x58e87d31692f2dfa
   LA(x19, scratch) # load base address into rs1
-  SREG x18, 0(x19) # store value into memory at address in rs1
+  SREG x15, 0(x19) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b19:
-  amocas.h x19, x23, (x19) # perform operation
-  # Check if x19 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b19_str)
+  amocas.h x19, x12, (x19) # perform operation
+  # Check if x19 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b19_str)
   LA(x19, scratch) # reload base address into rs1
   LREG x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b19_str)
+  # Check if x19 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b19_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x20)
-  RVTEST_TESTDATA_LOAD_INT(x25, x23) # load value in memory: x23 = 0xd46d25fc3aa125a7
-  RVTEST_TESTDATA_LOAD_INT(x25, x14) # load rs2: x14 = 0x13002756e9b2a1e1
+  RVTEST_TESTDATA_LOAD_INT(x27, x20) # load rd compare value: x20 = 0xcb93e8309ed31e72
+  RVTEST_TESTDATA_LOAD_INT(x27, x30) # load value in memory: x30 = 0xcb93e8309ed31e72
+  RVTEST_TESTDATA_LOAD_INT(x27, x16) # load rs2: x16 = 0xf7ffd227cbe68836
   LA(x20, scratch) # load base address into rs1
-  SREG x23, 0(x20) # store value into memory at address in rs1
+  SREG x30, 0(x20) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b20:
-  amocas.h x20, x14, (x20) # perform operation
-  # Check if x20 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b20_str)
+  amocas.h x20, x16, (x20) # perform operation
+  # Check if x20 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b20_str)
   LA(x20, scratch) # reload base address into rs1
   LREG x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b20_str)
+  # Check if x20 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b20_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x21)
-  RVTEST_TESTDATA_LOAD_INT(x25, x19) # load value in memory: x19 = 0xd4ad40cb37f2a20c
-  RVTEST_TESTDATA_LOAD_INT(x25, x12) # load rs2: x12 = 0xea2a8ba74b93e830
+  RVTEST_TESTDATA_LOAD_INT(x27, x21) # load rd compare value: x21 = 0xeef0f96e7ae2d0b8
+  RVTEST_TESTDATA_LOAD_INT(x27, x1) # load value in memory: x1 = 0xeef0f96e7ae2d0b8
+  RVTEST_TESTDATA_LOAD_INT(x27, x18) # load rs2: x18 = 0xb93f65e9e9c7ec12
   LA(x21, scratch) # load base address into rs1
-  SREG x19, 0(x21) # store value into memory at address in rs1
+  SREG x1, 0(x21) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b21:
-  amocas.h x21, x12, (x21) # perform operation
-  # Check if x21 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b21_str)
+  amocas.h x21, x18, (x21) # perform operation
+  # Check if x21 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b21_str)
   LA(x21, scratch) # reload base address into rs1
   LREG x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b21_str)
+  # Check if x21 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b21_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x22)
-  RVTEST_TESTDATA_LOAD_INT(x25, x21) # load value in memory: x21 = 0x443e56d9b62ed0e3
-  RVTEST_TESTDATA_LOAD_INT(x25, x19) # load rs2: x19 = 0xeef0f96e7ae2d0b8
+  RVTEST_TESTDATA_LOAD_INT(x27, x22) # load rd compare value: x22 = 0x95590d1709ec1566
+  RVTEST_TESTDATA_LOAD_INT(x27, x8) # load value in memory: x8 = 0x95590d1709ec1566
+  RVTEST_TESTDATA_LOAD_INT(x27, x6) # load rs2: x6 = 0xb898a65e8cfe3a6f
   LA(x22, scratch) # load base address into rs1
-  SREG x21, 0(x22) # store value into memory at address in rs1
+  SREG x8, 0(x22) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b22:
-  amocas.h x22, x19, (x22) # perform operation
-  # Check if x22 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b22_str)
+  amocas.h x22, x6, (x22) # perform operation
+  # Check if x22 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b22_str)
   LA(x22, scratch) # reload base address into rs1
   LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b22_str)
+  # Check if x22 contains the expected result. x23 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x23, x5, x4, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b22_str)
 
+  mv x25, x23 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x23)
-  RVTEST_TESTDATA_LOAD_INT(x25, x6) # load value in memory: x6 = 0xb93f65e9e9c7ec12
-  RVTEST_TESTDATA_LOAD_INT(x25, x0) # load rs2: x0 = 0x95590d1709ec1566
+  RVTEST_TESTDATA_LOAD_INT(x27, x23) # load rd compare value: x23 = 0x4278f9c7fc215e62
+  RVTEST_TESTDATA_LOAD_INT(x27, x29) # load value in memory: x29 = 0x4278f9c7fc215e62
+  RVTEST_TESTDATA_LOAD_INT(x27, x18) # load rs2: x18 = 0x281c0f8223d79498
   LA(x23, scratch) # load base address into rs1
-  SREG x6, 0(x23) # store value into memory at address in rs1
+  SREG x29, 0(x23) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b23:
-  amocas.h x23, x0, (x23) # perform operation
-  # Check if x23 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b23_str)
+  amocas.h x23, x18, (x23) # perform operation
+  # Check if x23 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x25, x5, x4, x23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b23_str)
   LA(x23, scratch) # reload base address into rs1
   LREG x23, 0(x23) # Load the updated value from memory
-  # Check if x23 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b23_str)
+  # Check if x23 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x25, x5, x4, x23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b23_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x24)
-  RVTEST_TESTDATA_LOAD_INT(x25, x28) # load value in memory: x28 = 0xb898a65e8cfe3a6f
-  RVTEST_TESTDATA_LOAD_INT(x25, x3) # load rs2: x3 = 0x0795cea3743b9bdc
+  RVTEST_TESTDATA_LOAD_INT(x27, x24) # load rd compare value: x24 = 0x898711d229e71e36
+  RVTEST_TESTDATA_LOAD_INT(x27, x29) # load value in memory: x29 = 0x898711d229e71e36
+  RVTEST_TESTDATA_LOAD_INT(x27, x19) # load rs2: x19 = 0x437e0b61da470396
   LA(x24, scratch) # load base address into rs1
-  SREG x28, 0(x24) # store value into memory at address in rs1
+  SREG x29, 0(x24) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b24:
-  amocas.h x24, x3, (x24) # perform operation
-  # Check if x24 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b24_str)
+  amocas.h x24, x19, (x24) # perform operation
+  # Check if x24 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x25, x5, x4, x24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b24_str)
   LA(x24, scratch) # reload base address into rs1
   LREG x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b24_str)
+  # Check if x24 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x25, x5, x4, x24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b24_str)
 
-  mv x6, x25 # switch data pointer register to avoid conflict with test
+  mv x9, x25 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x25)
-  RVTEST_TESTDATA_LOAD_INT(x6, x23) # load value in memory: x23 = 0xa9e71e36abd7f9b4
-  RVTEST_TESTDATA_LOAD_INT(x6, x0) # load rs2: x0 = 0x9f66b0c3b64c37af
+  RVTEST_TESTDATA_LOAD_INT(x27, x25) # load rd compare value: x25 = 0x364c37afe00bc348
+  RVTEST_TESTDATA_LOAD_INT(x27, x15) # load value in memory: x15 = 0x364c37afe00bc348
+  RVTEST_TESTDATA_LOAD_INT(x27, x10) # load rs2: x10 = 0x20f82ed490be7f6a
   LA(x25, scratch) # load base address into rs1
-  SREG x23, 0(x25) # store value into memory at address in rs1
+  SREG x15, 0(x25) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b25:
-  amocas.h x25, x0, (x25) # perform operation
-  # Check if x25 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b25_str)
+  amocas.h x25, x10, (x25) # perform operation
+  # Check if x25 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b25_str)
   LA(x25, scratch) # reload base address into rs1
   LREG x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b25_str)
+  # Check if x25 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b25_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x26)
-  RVTEST_TESTDATA_LOAD_INT(x6, x9) # load value in memory: x9 = 0xc2b911faa0f82ed4
-  RVTEST_TESTDATA_LOAD_INT(x6, x10) # load rs2: x10 = 0xd59b4e1443d4d1f2
+  RVTEST_TESTDATA_LOAD_INT(x27, x26) # load rd compare value: x26 = 0xcf3e56093eb17cf4
+  RVTEST_TESTDATA_LOAD_INT(x27, x16) # load value in memory: x16 = 0xcf3e56093eb17cf4
+  RVTEST_TESTDATA_LOAD_INT(x27, x6) # load rs2: x6 = 0x32bf766e8c49abd2
   LA(x26, scratch) # load base address into rs1
-  SREG x9, 0(x26) # store value into memory at address in rs1
+  SREG x16, 0(x26) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b26:
-  amocas.h x26, x10, (x26) # perform operation
-  # Check if x26 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b26_str)
+  amocas.h x26, x6, (x26) # perform operation
+  # Check if x26 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b26_str)
   LA(x26, scratch) # reload base address into rs1
   LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b26_str)
+  # Check if x26 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b26_str)
 
+  mv x20, x27 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x27)
-  RVTEST_TESTDATA_LOAD_INT(x6, x15) # load value in memory: x15 = 0xbb35fe41142b97cf
-  RVTEST_TESTDATA_LOAD_INT(x6, x16) # load rs2: x16 = 0xaa5e3bcf7ca40522
+  RVTEST_TESTDATA_LOAD_INT(x20, x27) # load rd compare value: x27 = 0x942b97cf227e890b
+  RVTEST_TESTDATA_LOAD_INT(x20, x7) # load value in memory: x7 = 0x942b97cf227e890b
+  RVTEST_TESTDATA_LOAD_INT(x20, x6) # load rs2: x6 = 0xfca4052269a188a1
   LA(x27, scratch) # load base address into rs1
-  SREG x15, 0(x27) # store value into memory at address in rs1
+  SREG x7, 0(x27) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b27:
-  amocas.h x27, x16, (x27) # perform operation
-  # Check if x27 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b27_str)
+  amocas.h x27, x6, (x27) # perform operation
+  # Check if x27 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b27_str)
   LA(x27, scratch) # reload base address into rs1
   LREG x27, 0(x27) # Load the updated value from memory
-  # Check if x27 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b27_str)
+  # Check if x27 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b27_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x28)
-  RVTEST_TESTDATA_LOAD_INT(x6, x25) # load value in memory: x25 = 0x828fb1fdc8d8aa1e
-  RVTEST_TESTDATA_LOAD_INT(x6, x1) # load rs2: x1 = 0xdff8798f792fd450
+  RVTEST_TESTDATA_LOAD_INT(x20, x28) # load rd compare value: x28 = 0x78ce199155da2e96
+  RVTEST_TESTDATA_LOAD_INT(x20, x3) # load value in memory: x3 = 0x78ce199155da2e96
+  RVTEST_TESTDATA_LOAD_INT(x20, x26) # load rs2: x26 = 0x828fb1fdc8d8aa1e
   LA(x28, scratch) # load base address into rs1
-  SREG x25, 0(x28) # store value into memory at address in rs1
+  SREG x3, 0(x28) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b28:
-  amocas.h x28, x1, (x28) # perform operation
-  # Check if x28 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b28_str)
+  amocas.h x28, x26, (x28) # perform operation
+  # Check if x28 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b28_str)
   LA(x28, scratch) # reload base address into rs1
   LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b28_str)
+  # Check if x28 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b28_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x29)
-  RVTEST_TESTDATA_LOAD_INT(x6, x4) # load value in memory: x4 = 0xf65e147e8a40e134
-  RVTEST_TESTDATA_LOAD_INT(x6, x11) # load rs2: x11 = 0x043cf0e54c7402dd
+  RVTEST_TESTDATA_LOAD_INT(x20, x29) # load rd compare value: x29 = 0xdff8798f792fd450
+  RVTEST_TESTDATA_LOAD_INT(x20, x13) # load value in memory: x13 = 0xdff8798f792fd450
+  RVTEST_TESTDATA_LOAD_INT(x20, x23) # load rs2: x23 = 0xf65e147e8a40e134
   LA(x29, scratch) # load base address into rs1
-  SREG x4, 0(x29) # store value into memory at address in rs1
+  SREG x13, 0(x29) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b29:
-  amocas.h x29, x11, (x29) # perform operation
-  # Check if x29 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b29_str)
+  amocas.h x29, x23, (x29) # perform operation
+  # Check if x29 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b29_str)
   LA(x29, scratch) # reload base address into rs1
   LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x30 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x30, x8, x7, x29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b29_str)
+  # Check if x29 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b29_str)
 
-  mv x19, x30 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x30)
-  RVTEST_TESTDATA_LOAD_INT(x6, x11) # load value in memory: x11 = 0x5cace40bff4fc886
-  RVTEST_TESTDATA_LOAD_INT(x6, x16) # load rs2: x16 = 0x306653ea4d344780
+  RVTEST_TESTDATA_LOAD_INT(x20, x30) # load rd compare value: x30 = 0x043cf0e54c7402dd
+  RVTEST_TESTDATA_LOAD_INT(x20, x29) # load value in memory: x29 = 0x043cf0e54c7402dd
+  RVTEST_TESTDATA_LOAD_INT(x20, x2) # load rs2: x2 = 0xda72d52ddd323a3c
   LA(x30, scratch) # load base address into rs1
-  SREG x11, 0(x30) # store value into memory at address in rs1
+  SREG x29, 0(x30) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b30:
-  amocas.h x30, x16, (x30) # perform operation
-  # Check if x30 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b30_str)
+  amocas.h x30, x2, (x30) # perform operation
+  # Check if x30 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b30_str)
   LA(x30, scratch) # reload base address into rs1
   LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b30_str)
+  # Check if x30 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b30_str)
 
 # Testcase cmp_rd_rs1_nx0 (Test rd = rs1 = x31)
-  RVTEST_TESTDATA_LOAD_INT(x6, x18) # load value in memory: x18 = 0x0e0a9711f5aa10e8
-  RVTEST_TESTDATA_LOAD_INT(x6, x24) # load rs2: x24 = 0xf116ed09c2dcf8e1
+  RVTEST_TESTDATA_LOAD_INT(x20, x31) # load rd compare value: x31 = 0x54a0f5f599285c8b
+  RVTEST_TESTDATA_LOAD_INT(x20, x18) # load value in memory: x18 = 0x54a0f5f599285c8b
+  RVTEST_TESTDATA_LOAD_INT(x20, x28) # load rs2: x28 = 0x5cace40bff4fc886
   LA(x31, scratch) # load base address into rs1
   SREG x18, 0(x31) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b31:
-  amocas.h x31, x24, (x31) # perform operation
-  # Check if x31 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b31_str)
+  amocas.h x31, x28, (x31) # perform operation
+  # Check if x31 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b31_str)
   LA(x31, scratch) # reload base address into rs1
   LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b31_str)
+  # Check if x31 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b31_str)
 
 /////////////////////////////////
 // cmp_rd_rs2
 /////////////////////////////////
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x0)
-  RVTEST_TESTDATA_LOAD_INT(x6, x22) # load value in memory: x22 = 0x8e1971cdeb1f0d99
-  RVTEST_TESTDATA_LOAD_INT(x6, x0) # load rs2: x0 = 0x77dfe3d6f9c65e24
-  LA(x17, scratch) # load base address into rs1
-  SREG x22, 0(x17) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x0) # load rd compare value: x0 = 0x6b1f0d999b78312f
+  RVTEST_TESTDATA_LOAD_INT(x20, x22) # load value in memory: x22 = 0x6b1f0d999b78312f
+  RVTEST_TESTDATA_LOAD_INT(x20, x0) # load rs2: x0 = 0x77dfe3d6f9c65e24
+  LA(x1, scratch) # load base address into rs1
+  SREG x22, 0(x1) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b0:
-  amocas.h x0, x0, (x17) # perform operation
-  # Check if x0 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x0, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b0, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b0_str)
-  LREG x17, 0(x17) # Load the updated value from memory
-  # Check if x17 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b0, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b0_str)
+  amocas.h x0, x0, (x1) # perform operation
+  # Check if x0 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x0, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b0, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b0_str)
+  LREG x1, 0(x1) # Load the updated value from memory
+  # Check if x1 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x1, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b0, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b0_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x1)
-  RVTEST_TESTDATA_LOAD_INT(x6, x26) # load value in memory: x26 = 0xa84880bea498e19c
-  RVTEST_TESTDATA_LOAD_INT(x6, x1) # load rs2: x1 = 0xf2006466122d8084
-  LA(x24, scratch) # load base address into rs1
-  SREG x26, 0(x24) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x1) # load rd compare value: x1 = 0xb57522409edd3e2e
+  RVTEST_TESTDATA_LOAD_INT(x20, x21) # load value in memory: x21 = 0xb57522409edd3e2e
+  RVTEST_TESTDATA_LOAD_INT(x20, x1) # load rs2: x1 = 0xe9b48d3a284880be
+  LA(x25, scratch) # load base address into rs1
+  SREG x21, 0(x25) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b1:
-  amocas.h x1, x1, (x24) # perform operation
-  # Check if x1 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x1, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b1, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b1_str)
-  LREG x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x24, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b1, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b1_str)
+  amocas.h x1, x1, (x25) # perform operation
+  # Check if x1 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x1, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b1, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b1_str)
+  LREG x25, 0(x25) # Load the updated value from memory
+  # Check if x25 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x25, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b1, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b1_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x2)
-  RVTEST_TESTDATA_LOAD_INT(x6, x27) # load value in memory: x27 = 0x4ae90da213ba8036
-  RVTEST_TESTDATA_LOAD_INT(x6, x2) # load rs2: x2 = 0xa568dcfe8e965ac5
-  LA(x31, scratch) # load base address into rs1
-  SREG x27, 0(x31) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x2) # load rd compare value: x2 = 0x4ae90da213ba8036
+  RVTEST_TESTDATA_LOAD_INT(x20, x7) # load value in memory: x7 = 0x4ae90da213ba8036
+  RVTEST_TESTDATA_LOAD_INT(x20, x2) # load rs2: x2 = 0x65d2ef87444f2efc
+  LA(x22, scratch) # load base address into rs1
+  SREG x7, 0(x22) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b2:
-  amocas.h x2, x2, (x31) # perform operation
-  # Check if x2 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b2, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b2_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x31, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b2, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b2_str)
+  amocas.h x2, x2, (x22) # perform operation
+  # Check if x2 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b2, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b2_str)
+  LREG x22, 0(x22) # Load the updated value from memory
+  # Check if x22 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b2, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b2_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x3)
-  RVTEST_TESTDATA_LOAD_INT(x6, x20) # load value in memory: x20 = 0x7cab023d1b85eb74
-  RVTEST_TESTDATA_LOAD_INT(x6, x3) # load rs2: x3 = 0x267429dbf848f2a5
-  LA(x12, scratch) # load base address into rs1
-  SREG x20, 0(x12) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x3) # load rd compare value: x3 = 0xc8227ed6a67429db
+  RVTEST_TESTDATA_LOAD_INT(x20, x6) # load value in memory: x6 = 0xc8227ed6a67429db
+  RVTEST_TESTDATA_LOAD_INT(x20, x3) # load rs2: x3 = 0xb6fa7a334cb0c932
+  LA(x8, scratch) # load base address into rs1
+  SREG x6, 0(x8) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b3:
-  amocas.h x3, x3, (x12) # perform operation
-  # Check if x3 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x3, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b3, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b3_str)
-  LREG x12, 0(x12) # Load the updated value from memory
-  # Check if x12 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x12, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b3, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b3_str)
+  amocas.h x3, x3, (x8) # perform operation
+  # Check if x3 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x3, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b3, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b3_str)
+  LREG x8, 0(x8) # Load the updated value from memory
+  # Check if x8 contains the expected result. x9 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x9, x5, x4, x8, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b3, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b3_str)
 
+  mv x13, x4 # switch temp register to avoid conflict with test
+  mv x14, x5 # switch link pointer register to avoid conflict with test
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x4)
-  RVTEST_TESTDATA_LOAD_INT(x6, x27) # load value in memory: x27 = 0xb6fa7a334cb0c932
-  RVTEST_TESTDATA_LOAD_INT(x6, x4) # load rs2: x4 = 0xfea4ea1008ec77f4
-  LA(x9, scratch) # load base address into rs1
-  SREG x27, 0(x9) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x4) # load rd compare value: x4 = 0x1cf2aa5927244668
+  RVTEST_TESTDATA_LOAD_INT(x20, x29) # load value in memory: x29 = 0x1cf2aa5927244668
+  RVTEST_TESTDATA_LOAD_INT(x20, x4) # load rs2: x4 = 0xef38b242d8f93651
+  LA(x12, scratch) # load base address into rs1
+  SREG x29, 0(x12) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b4:
-  amocas.h x4, x4, (x9) # perform operation
-  # Check if x4 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b4, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b4_str)
-  LREG x9, 0(x9) # Load the updated value from memory
-  # Check if x9 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x9, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b4, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b4_str)
+  amocas.h x4, x4, (x12) # perform operation
+  # Check if x4 contains the expected result. x9 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x9, x14, x13, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b4, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b4_str)
+  LREG x12, 0(x12) # Load the updated value from memory
+  # Check if x12 contains the expected result. x9 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x9, x14, x13, x12, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b4, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b4_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x5)
-  RVTEST_TESTDATA_LOAD_INT(x6, x9) # load value in memory: x9 = 0x58f9365150eda2ff
-  RVTEST_TESTDATA_LOAD_INT(x6, x5) # load rs2: x5 = 0x24ba23beaf0ef1fd
-  LA(x11, scratch) # load base address into rs1
-  SREG x9, 0(x11) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x5) # load rd compare value: x5 = 0x7c2089e7379d6431
+  RVTEST_TESTDATA_LOAD_INT(x20, x4) # load value in memory: x4 = 0x7c2089e7379d6431
+  RVTEST_TESTDATA_LOAD_INT(x20, x5) # load rs2: x5 = 0x9d7feee969961b48
+  LA(x23, scratch) # load base address into rs1
+  SREG x4, 0(x23) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b5:
-  amocas.h x5, x5, (x11) # perform operation
-  # Check if x5 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x5, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b5, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b5_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x11, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b5, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b5_str)
+  amocas.h x5, x5, (x23) # perform operation
+  # Check if x5 contains the expected result. x9 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x9, x14, x13, x5, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b5, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b5_str)
+  LREG x23, 0(x23) # Load the updated value from memory
+  # Check if x23 contains the expected result. x9 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x9, x14, x13, x23, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b5, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b5_str)
 
-  mv x23, x6 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x6)
-  RVTEST_TESTDATA_LOAD_INT(x23, x30) # load value in memory: x30 = 0x9ee0b9e19ec8f279
-  RVTEST_TESTDATA_LOAD_INT(x23, x6) # load rs2: x6 = 0x74a44a73d0995a39
-  LA(x2, scratch) # load base address into rs1
-  SREG x30, 0(x2) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x6) # load rd compare value: x6 = 0x9ee0b9e19ec8f279
+  RVTEST_TESTDATA_LOAD_INT(x20, x7) # load value in memory: x7 = 0x9ee0b9e19ec8f279
+  RVTEST_TESTDATA_LOAD_INT(x20, x6) # load rs2: x6 = 0x2903e0d277067821
+  LA(x18, scratch) # load base address into rs1
+  SREG x7, 0(x18) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b6:
-  amocas.h x6, x6, (x2) # perform operation
-  # Check if x6 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x6, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b6, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b6_str)
-  LREG x2, 0(x2) # Load the updated value from memory
-  # Check if x2 contains the expected result. x19 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x19, x8, x7, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b6, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b6_str)
+  amocas.h x6, x6, (x18) # perform operation
+  # Check if x6 contains the expected result. x9 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x9, x14, x13, x6, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b6, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b6_str)
+  LREG x18, 0(x18) # Load the updated value from memory
+  # Check if x18 contains the expected result. x9 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x9, x14, x13, x18, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b6, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b6_str)
 
-  mv x13, x7 # switch temp register to avoid conflict with test
-  mv x14, x8 # switch link pointer register to avoid conflict with test
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x7)
-  RVTEST_TESTDATA_LOAD_INT(x23, x27) # load value in memory: x27 = 0x34f751547f3ef22c
-  RVTEST_TESTDATA_LOAD_INT(x23, x7) # load rs2: x7 = 0x8fe8a0b3cc4f6994
-  LA(x26, scratch) # load base address into rs1
-  SREG x27, 0(x26) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x7) # load rd compare value: x7 = 0xb6d18129b278ecc2
+  RVTEST_TESTDATA_LOAD_INT(x20, x3) # load value in memory: x3 = 0xb6d18129b278ecc2
+  RVTEST_TESTDATA_LOAD_INT(x20, x7) # load rs2: x7 = 0x34f751547f3ef22c
+  LA(x22, scratch) # load base address into rs1
+  SREG x3, 0(x22) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b7:
-  amocas.h x7, x7, (x26) # perform operation
-  # Check if x7 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x7, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b7, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b7_str)
-  LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x26, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b7, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b7_str)
+  amocas.h x7, x7, (x22) # perform operation
+  # Check if x7 contains the expected result. x9 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x9, x14, x13, x7, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b7, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b7_str)
+  LREG x22, 0(x22) # Load the updated value from memory
+  # Check if x22 contains the expected result. x9 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x9, x14, x13, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b7, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b7_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x8)
-  RVTEST_TESTDATA_LOAD_INT(x23, x24) # load value in memory: x24 = 0xfc7e5fcce7b23ae9
-  RVTEST_TESTDATA_LOAD_INT(x23, x8) # load rs2: x8 = 0x17017cd0d58db4ac
-  LA(x10, scratch) # load base address into rs1
-  SREG x24, 0(x10) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x8) # load rd compare value: x8 = 0x1b0708831e335a22
+  RVTEST_TESTDATA_LOAD_INT(x20, x15) # load value in memory: x15 = 0x1b0708831e335a22
+  RVTEST_TESTDATA_LOAD_INT(x20, x8) # load rs2: x8 = 0x1292127dd3ff7989
+  LA(x17, scratch) # load base address into rs1
+  SREG x15, 0(x17) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b8:
-  amocas.h x8, x8, (x10) # perform operation
-  # Check if x8 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x8, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b8, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b8_str)
-  LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x10, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b8, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b8_str)
+  amocas.h x8, x8, (x17) # perform operation
+  # Check if x8 contains the expected result. x9 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x9, x14, x13, x8, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b8, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b8_str)
+  LREG x17, 0(x17) # Load the updated value from memory
+  # Check if x17 contains the expected result. x9 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x9, x14, x13, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b8, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b8_str)
 
+  mv x15, x9 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x9)
-  RVTEST_TESTDATA_LOAD_INT(x23, x29) # load value in memory: x29 = 0xcf11cdeb1df67498
-  RVTEST_TESTDATA_LOAD_INT(x23, x9) # load rs2: x9 = 0x7067d277d718219a
-  LA(x27, scratch) # load base address into rs1
-  SREG x29, 0(x27) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x9) # load rd compare value: x9 = 0xa4ad51c47c7e5fcc
+  RVTEST_TESTDATA_LOAD_INT(x20, x3) # load value in memory: x3 = 0xa4ad51c47c7e5fcc
+  RVTEST_TESTDATA_LOAD_INT(x20, x9) # load rs2: x9 = 0xcf11cdeb1df67498
+  LA(x16, scratch) # load base address into rs1
+  SREG x3, 0(x16) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b9:
-  amocas.h x9, x9, (x27) # perform operation
-  # Check if x9 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x9, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b9, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b9_str)
-  LREG x27, 0(x27) # Load the updated value from memory
-  # Check if x27 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x27, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b9, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b9_str)
+  amocas.h x9, x9, (x16) # perform operation
+  # Check if x9 contains the expected result. x15 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x15, x14, x13, x9, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b9, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b9_str)
+  LREG x16, 0(x16) # Load the updated value from memory
+  # Check if x16 contains the expected result. x15 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x15, x14, x13, x16, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b9, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b9_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x10)
-  RVTEST_TESTDATA_LOAD_INT(x23, x26) # load value in memory: x26 = 0xcb7841dacd824c26
-  RVTEST_TESTDATA_LOAD_INT(x23, x10) # load rs2: x10 = 0x4735dcbeec036f9c
-  LA(x22, scratch) # load base address into rs1
-  SREG x26, 0(x22) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x10) # load rd compare value: x10 = 0x837dd73ef9bdd96c
+  RVTEST_TESTDATA_LOAD_INT(x20, x24) # load value in memory: x24 = 0x837dd73ef9bdd96c
+  RVTEST_TESTDATA_LOAD_INT(x20, x10) # load rs2: x10 = 0xd6f30f9f6f497889
+  LA(x4, scratch) # load base address into rs1
+  SREG x24, 0(x4) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b10:
-  amocas.h x10, x10, (x22) # perform operation
-  # Check if x10 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x10, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b10, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b10_str)
-  LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b10, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b10_str)
+  amocas.h x10, x10, (x4) # perform operation
+  # Check if x10 contains the expected result. x15 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x15, x14, x13, x10, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b10, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b10_str)
+  LREG x4, 0(x4) # Load the updated value from memory
+  # Check if x4 contains the expected result. x15 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x15, x14, x13, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b10, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b10_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x11)
-  RVTEST_TESTDATA_LOAD_INT(x23, x18) # load value in memory: x18 = 0xef49788920bbbbeb
-  RVTEST_TESTDATA_LOAD_INT(x23, x11) # load rs2: x11 = 0x01a4ae5a169780af
-  LA(x8, scratch) # load base address into rs1
-  SREG x18, 0(x8) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x11) # load rd compare value: x11 = 0xecb8843b12a24c8c
+  RVTEST_TESTDATA_LOAD_INT(x20, x8) # load value in memory: x8 = 0xecb8843b12a24c8c
+  RVTEST_TESTDATA_LOAD_INT(x20, x11) # load rs2: x11 = 0x69e33072850379cb
+  LA(x7, scratch) # load base address into rs1
+  SREG x8, 0(x7) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b11:
-  amocas.h x11, x11, (x8) # perform operation
-  # Check if x11 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x11, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b11, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b11_str)
-  LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x8, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b11, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b11_str)
+  amocas.h x11, x11, (x7) # perform operation
+  # Check if x11 contains the expected result. x15 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x15, x14, x13, x11, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b11, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b11_str)
+  LREG x7, 0(x7) # Load the updated value from memory
+  # Check if x7 contains the expected result. x15 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x15, x14, x13, x7, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b11, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b11_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x12)
-  RVTEST_TESTDATA_LOAD_INT(x23, x9) # load value in memory: x9 = 0x69e33072850379cb
-  RVTEST_TESTDATA_LOAD_INT(x23, x12) # load rs2: x12 = 0xee1b748eb744a9b0
-  LA(x7, scratch) # load base address into rs1
-  SREG x9, 0(x7) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x12) # load rd compare value: x12 = 0xa8ca962f6e1b748e
+  RVTEST_TESTDATA_LOAD_INT(x20, x27) # load value in memory: x27 = 0xa8ca962f6e1b748e
+  RVTEST_TESTDATA_LOAD_INT(x20, x12) # load rs2: x12 = 0xd59ab24e715476f1
+  LA(x2, scratch) # load base address into rs1
+  SREG x27, 0(x2) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b12:
-  amocas.h x12, x12, (x7) # perform operation
-  # Check if x12 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x12, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b12, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b12_str)
-  LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x19 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
-  RVTEST_SIGUPD(x19, x14, x13, x7, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b12, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b12_str)
+  amocas.h x12, x12, (x2) # perform operation
+  # Check if x12 contains the expected result. x15 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x15, x14, x13, x12, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b12, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b12_str)
+  LREG x2, 0(x2) # Load the updated value from memory
+  # Check if x2 contains the expected result. x15 is the signature ptr, x14 is the link ptr, x13 is a temp reg.
+  RVTEST_SIGUPD(x15, x14, x13, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b12, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b12_str)
 
-  mv x4, x13 # switch temp register to avoid conflict with test
-  mv x5, x14 # switch link pointer register to avoid conflict with test
+  mv x7, x13 # switch temp register to avoid conflict with test
+  mv x8, x14 # switch link pointer register to avoid conflict with test
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x13)
-  RVTEST_TESTDATA_LOAD_INT(x23, x29) # load value in memory: x29 = 0x2bf83cb8aec494c6
-  RVTEST_TESTDATA_LOAD_INT(x23, x13) # load rs2: x13 = 0xcf102eeb8a949771
-  LA(x20, scratch) # load base address into rs1
-  SREG x29, 0(x20) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x13) # load rd compare value: x13 = 0x2d4be4cb61a75557
+  RVTEST_TESTDATA_LOAD_INT(x20, x5) # load value in memory: x5 = 0x2d4be4cb61a75557
+  RVTEST_TESTDATA_LOAD_INT(x20, x13) # load rs2: x13 = 0x09a10d424c6fe08f
+  LA(x11, scratch) # load base address into rs1
+  SREG x5, 0(x11) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b13:
-  amocas.h x13, x13, (x20) # perform operation
-  # Check if x13 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x13, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b13, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b13_str)
-  LREG x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x20, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b13, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b13_str)
+  amocas.h x13, x13, (x11) # perform operation
+  # Check if x13 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x13, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b13, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b13_str)
+  LREG x11, 0(x11) # Load the updated value from memory
+  # Check if x11 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x11, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b13, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b13_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x14)
-  RVTEST_TESTDATA_LOAD_INT(x23, x25) # load value in memory: x25 = 0x7c34ea174f7675c3
-  RVTEST_TESTDATA_LOAD_INT(x23, x14) # load rs2: x14 = 0x9e2b9a45284b918c
-  LA(x17, scratch) # load base address into rs1
-  SREG x25, 0(x17) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x14) # load rd compare value: x14 = 0x0adba5eef25f6845
+  RVTEST_TESTDATA_LOAD_INT(x20, x17) # load value in memory: x17 = 0x0adba5eef25f6845
+  RVTEST_TESTDATA_LOAD_INT(x20, x14) # load rs2: x14 = 0xa5ba5673c22cbc08
+  LA(x1, scratch) # load base address into rs1
+  SREG x17, 0(x1) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b14:
-  amocas.h x14, x14, (x17) # perform operation
-  # Check if x14 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x14, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b14, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b14_str)
-  LREG x17, 0(x17) # Load the updated value from memory
-  # Check if x17 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b14, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b14_str)
+  amocas.h x14, x14, (x1) # perform operation
+  # Check if x14 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x14, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b14, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b14_str)
+  LREG x1, 0(x1) # Load the updated value from memory
+  # Check if x1 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x1, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b14, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b14_str)
 
+  mv x25, x15 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x15)
-  RVTEST_TESTDATA_LOAD_INT(x23, x26) # load value in memory: x26 = 0x422cbc08e82592ca
-  RVTEST_TESTDATA_LOAD_INT(x23, x15) # load rs2: x15 = 0x06b592fd142b3382
-  LA(x25, scratch) # load base address into rs1
-  SREG x26, 0(x25) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x15) # load rd compare value: x15 = 0x06b592fd142b3382
+  RVTEST_TESTDATA_LOAD_INT(x20, x22) # load value in memory: x22 = 0x06b592fd142b3382
+  RVTEST_TESTDATA_LOAD_INT(x20, x15) # load rs2: x15 = 0x6cf1e0641e58d427
+  LA(x23, scratch) # load base address into rs1
+  SREG x22, 0(x23) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b15:
-  amocas.h x15, x15, (x25) # perform operation
-  # Check if x15 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x15, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b15, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b15_str)
-  LREG x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x25, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b15, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b15_str)
+  amocas.h x15, x15, (x23) # perform operation
+  # Check if x15 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x15, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b15, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b15_str)
+  LREG x23, 0(x23) # Load the updated value from memory
+  # Check if x23 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x23, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b15, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b15_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x16)
-  RVTEST_TESTDATA_LOAD_INT(x23, x15) # load value in memory: x15 = 0x643b25e08876a670
-  RVTEST_TESTDATA_LOAD_INT(x23, x16) # load rs2: x16 = 0x32de1f4e1067dcb1
-  LA(x13, scratch) # load base address into rs1
-  SREG x15, 0(x13) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x16) # load rd compare value: x16 = 0xd523847a15275e52
+  RVTEST_TESTDATA_LOAD_INT(x20, x10) # load value in memory: x10 = 0xd523847a15275e52
+  RVTEST_TESTDATA_LOAD_INT(x20, x16) # load rs2: x16 = 0x8bc07710f5a08019
+  LA(x28, scratch) # load base address into rs1
+  SREG x10, 0(x28) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b16:
-  amocas.h x16, x16, (x13) # perform operation
-  # Check if x16 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x16, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b16, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b16_str)
-  LREG x13, 0(x13) # Load the updated value from memory
-  # Check if x13 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x13, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b16, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b16_str)
+  amocas.h x16, x16, (x28) # perform operation
+  # Check if x16 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x16, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b16, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b16_str)
+  LREG x28, 0(x28) # Load the updated value from memory
+  # Check if x28 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x28, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b16, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b16_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x17)
-  RVTEST_TESTDATA_LOAD_INT(x23, x30) # load value in memory: x30 = 0x6ed1144cbc3f0605
-  RVTEST_TESTDATA_LOAD_INT(x23, x17) # load rs2: x17 = 0x71d29882acc8184b
-  LA(x7, scratch) # load base address into rs1
-  SREG x30, 0(x7) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x17) # load rd compare value: x17 = 0x85d4b27747922fd2
+  RVTEST_TESTDATA_LOAD_INT(x20, x18) # load value in memory: x18 = 0x85d4b27747922fd2
+  RVTEST_TESTDATA_LOAD_INT(x20, x17) # load rs2: x17 = 0x83ee5496b51ee07c
+  LA(x9, scratch) # load base address into rs1
+  SREG x18, 0(x9) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b17:
-  amocas.h x17, x17, (x7) # perform operation
-  # Check if x17 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b17, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b17_str)
-  LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x7, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b17, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b17_str)
+  amocas.h x17, x17, (x9) # perform operation
+  # Check if x17 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b17, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b17_str)
+  LREG x9, 0(x9) # Load the updated value from memory
+  # Check if x9 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x9, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b17, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b17_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x18)
-  RVTEST_TESTDATA_LOAD_INT(x23, x31) # load value in memory: x31 = 0x268dc4ab9f686b03
-  RVTEST_TESTDATA_LOAD_INT(x23, x18) # load rs2: x18 = 0x835fe6020bc07710
-  LA(x6, scratch) # load base address into rs1
-  SREG x31, 0(x6) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x18) # load rd compare value: x18 = 0x3cd137ef4b9dea38
+  RVTEST_TESTDATA_LOAD_INT(x20, x31) # load value in memory: x31 = 0x3cd137ef4b9dea38
+  RVTEST_TESTDATA_LOAD_INT(x20, x18) # load rs2: x18 = 0x0b020f34fd86b04b
+  LA(x4, scratch) # load base address into rs1
+  SREG x31, 0(x4) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b18:
-  amocas.h x18, x18, (x6) # perform operation
-  # Check if x18 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x18, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b18, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b18_str)
-  LREG x6, 0(x6) # Load the updated value from memory
-  # Check if x6 contains the expected result. x19 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x19, x5, x4, x6, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b18, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b18_str)
+  amocas.h x18, x18, (x4) # perform operation
+  # Check if x18 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x18, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b18, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b18_str)
+  LREG x4, 0(x4) # Load the updated value from memory
+  # Check if x4 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b18, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b18_str)
 
-  mv x21, x19 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x19)
-  RVTEST_TESTDATA_LOAD_INT(x23, x24) # load value in memory: x24 = 0x85d4b27747922fd2
-  RVTEST_TESTDATA_LOAD_INT(x23, x19) # load rs2: x19 = 0xda9e84623de9474b
-  LA(x31, scratch) # load base address into rs1
-  SREG x24, 0(x31) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x20, x19) # load rd compare value: x19 = 0x342a9322d3700817
+  RVTEST_TESTDATA_LOAD_INT(x20, x26) # load value in memory: x26 = 0x342a9322d3700817
+  RVTEST_TESTDATA_LOAD_INT(x20, x19) # load rs2: x19 = 0x154368fca26487c5
+  LA(x14, scratch) # load base address into rs1
+  SREG x26, 0(x14) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b19:
-  amocas.h x19, x19, (x31) # perform operation
-  # Check if x19 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x19, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b19, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b19_str)
-  LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x31, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b19, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b19_str)
+  amocas.h x19, x19, (x14) # perform operation
+  # Check if x19 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x19, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b19, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b19_str)
+  LREG x14, 0(x14) # Load the updated value from memory
+  # Check if x14 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x14, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b19, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b19_str)
 
+  mv x3, x20 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x20)
-  RVTEST_TESTDATA_LOAD_INT(x23, x16) # load value in memory: x16 = 0x490ec26e92e5d32c
-  RVTEST_TESTDATA_LOAD_INT(x23, x20) # load rs2: x20 = 0xe13e71be03ee5496
-  LA(x8, scratch) # load base address into rs1
-  SREG x16, 0(x8) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x3, x20) # load rd compare value: x20 = 0x93fe9355fb0a5107
+  RVTEST_TESTDATA_LOAD_INT(x3, x12) # load value in memory: x12 = 0x93fe9355fb0a5107
+  RVTEST_TESTDATA_LOAD_INT(x3, x20) # load rs2: x20 = 0xa5483972246112de
+  LA(x4, scratch) # load base address into rs1
+  SREG x12, 0(x4) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b20:
-  amocas.h x20, x20, (x8) # perform operation
-  # Check if x20 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x20, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b20, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b20_str)
-  LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x8, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b20, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b20_str)
+  amocas.h x20, x20, (x4) # perform operation
+  # Check if x20 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x20, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b20, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b20_str)
+  LREG x4, 0(x4) # Load the updated value from memory
+  # Check if x4 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b20, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b20_str)
 
-  mv x28, x21 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x21)
-  RVTEST_TESTDATA_LOAD_INT(x23, x22) # load value in memory: x22 = 0x3cd137ef4b9dea38
-  RVTEST_TESTDATA_LOAD_INT(x23, x21) # load rs2: x21 = 0xf824be7120ffabe7
-  LA(x24, scratch) # load base address into rs1
-  SREG x22, 0(x24) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x3, x21) # load rd compare value: x21 = 0x5b853d68ce9fea98
+  RVTEST_TESTDATA_LOAD_INT(x3, x24) # load value in memory: x24 = 0x5b853d68ce9fea98
+  RVTEST_TESTDATA_LOAD_INT(x3, x21) # load rs2: x21 = 0x0670f2dd3af85009
+  LA(x18, scratch) # load base address into rs1
+  SREG x24, 0(x18) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b21:
-  amocas.h x21, x21, (x24) # perform operation
-  # Check if x21 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x21, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b21, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b21_str)
-  LREG x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x24, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b21, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b21_str)
+  amocas.h x21, x21, (x18) # perform operation
+  # Check if x21 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x21, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b21, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b21_str)
+  LREG x18, 0(x18) # Load the updated value from memory
+  # Check if x18 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x18, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b21, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b21_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x22)
-  RVTEST_TESTDATA_LOAD_INT(x23, x24) # load value in memory: x24 = 0xab75e95cba930dd6
-  RVTEST_TESTDATA_LOAD_INT(x23, x22) # load rs2: x22 = 0x686e51f5c8413029
-  LA(x6, scratch) # load base address into rs1
-  SREG x24, 0(x6) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b22:
-  amocas.h x22, x22, (x6) # perform operation
-  # Check if x22 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b22, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b22_str)
-  LREG x6, 0(x6) # Load the updated value from memory
-  # Check if x6 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x6, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b22, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b22_str)
-
-  mv x24, x23 # switch data pointer register to avoid conflict with test
-# Testcase cmp_rd_rs2 (Test rd = rs2 = x23)
-  RVTEST_TESTDATA_LOAD_INT(x24, x13) # load value in memory: x13 = 0x4913e5d600c83293
-  RVTEST_TESTDATA_LOAD_INT(x24, x23) # load rs2: x23 = 0x142913ec3a04f0de
-  LA(x18, scratch) # load base address into rs1
-  SREG x13, 0(x18) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b23:
-  amocas.h x23, x23, (x18) # perform operation
-  # Check if x23 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x23, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b23, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b23_str)
-  LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x18, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b23, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b23_str)
-
-  mv x29, x24 # switch data pointer register to avoid conflict with test
-# Testcase cmp_rd_rs2 (Test rd = rs2 = x24)
-  RVTEST_TESTDATA_LOAD_INT(x29, x10) # load value in memory: x10 = 0x965c5bbd13fe9355
-  RVTEST_TESTDATA_LOAD_INT(x29, x24) # load rs2: x24 = 0xa5483972246112de
+  RVTEST_TESTDATA_LOAD_INT(x3, x22) # load rd compare value: x22 = 0x68be123f3b7bd1a4
+  RVTEST_TESTDATA_LOAD_INT(x3, x5) # load value in memory: x5 = 0x68be123f3b7bd1a4
+  RVTEST_TESTDATA_LOAD_INT(x3, x22) # load rs2: x22 = 0x3474f729730cd3de
   LA(x19, scratch) # load base address into rs1
-  SREG x10, 0(x19) # store value into memory at address in rs1
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b24:
-  amocas.h x24, x24, (x19) # perform operation
-  # Check if x24 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x24, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b24, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b24_str)
+  SREG x5, 0(x19) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b22:
+  amocas.h x22, x22, (x19) # perform operation
+  # Check if x22 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b22, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b22_str)
   LREG x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x19, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b24, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b24_str)
+  # Check if x19 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x19, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b22, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b22_str)
 
+# Testcase cmp_rd_rs2 (Test rd = rs2 = x23)
+  RVTEST_TESTDATA_LOAD_INT(x3, x23) # load rd compare value: x23 = 0xcd940cb37d72c380
+  RVTEST_TESTDATA_LOAD_INT(x3, x9) # load value in memory: x9 = 0xcd940cb37d72c380
+  RVTEST_TESTDATA_LOAD_INT(x3, x23) # load rs2: x23 = 0xe7c34e161dd8a1dc
+  LA(x17, scratch) # load base address into rs1
+  SREG x9, 0(x17) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b23:
+  amocas.h x23, x23, (x17) # perform operation
+  # Check if x23 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x23, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b23, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b23_str)
+  LREG x17, 0(x17) # Load the updated value from memory
+  # Check if x17 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b23, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b23_str)
+
+# Testcase cmp_rd_rs2 (Test rd = rs2 = x24)
+  RVTEST_TESTDATA_LOAD_INT(x3, x24) # load rd compare value: x24 = 0x1316942f90f06700
+  RVTEST_TESTDATA_LOAD_INT(x3, x31) # load value in memory: x31 = 0x1316942f90f06700
+  RVTEST_TESTDATA_LOAD_INT(x3, x24) # load rs2: x24 = 0xfe72e327860624b2
+  LA(x30, scratch) # load base address into rs1
+  SREG x31, 0(x30) # store value into memory at address in rs1
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b24:
+  amocas.h x24, x24, (x30) # perform operation
+  # Check if x24 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x24, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b24, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b24_str)
+  LREG x30, 0(x30) # Load the updated value from memory
+  # Check if x30 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x25, x8, x7, x30, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b24, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b24_str)
+
+  mv x15, x25 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x25)
-  RVTEST_TESTDATA_LOAD_INT(x29, x21) # load value in memory: x21 = 0xccedc74cdb853d68
-  RVTEST_TESTDATA_LOAD_INT(x29, x25) # load rs2: x25 = 0x0670f2dd3af85009
-  LA(x2, scratch) # load base address into rs1
-  SREG x21, 0(x2) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x3, x25) # load rd compare value: x25 = 0x9aef4ed4d88243d3
+  RVTEST_TESTDATA_LOAD_INT(x3, x27) # load value in memory: x27 = 0x9aef4ed4d88243d3
+  RVTEST_TESTDATA_LOAD_INT(x3, x25) # load rs2: x25 = 0x201f6d88ffc0c582
+  LA(x10, scratch) # load base address into rs1
+  SREG x27, 0(x10) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b25:
-  amocas.h x25, x25, (x2) # perform operation
-  # Check if x25 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x25, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b25, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b25_str)
-  LREG x2, 0(x2) # Load the updated value from memory
-  # Check if x2 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b25, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b25_str)
+  amocas.h x25, x25, (x10) # perform operation
+  # Check if x25 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x25, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b25, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b25_str)
+  LREG x10, 0(x10) # Load the updated value from memory
+  # Check if x10 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x10, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b25, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b25_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x26)
-  RVTEST_TESTDATA_LOAD_INT(x29, x20) # load value in memory: x20 = 0x02d4954ce9229929
-  RVTEST_TESTDATA_LOAD_INT(x29, x26) # load rs2: x26 = 0x8cab502ab474f729
-  LA(x9, scratch) # load base address into rs1
-  SREG x20, 0(x9) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x3, x26) # load rd compare value: x26 = 0x806b2ffda7a09735
+  RVTEST_TESTDATA_LOAD_INT(x3, x10) # load value in memory: x10 = 0x806b2ffda7a09735
+  RVTEST_TESTDATA_LOAD_INT(x3, x26) # load rs2: x26 = 0x7f3934f1dd77b8c1
+  LA(x30, scratch) # load base address into rs1
+  SREG x10, 0(x30) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b26:
-  amocas.h x26, x26, (x9) # perform operation
-  # Check if x26 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x26, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b26, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b26_str)
-  LREG x9, 0(x9) # Load the updated value from memory
-  # Check if x9 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x9, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b26, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b26_str)
+  amocas.h x26, x26, (x30) # perform operation
+  # Check if x26 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x26, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b26, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b26_str)
+  LREG x30, 0(x30) # Load the updated value from memory
+  # Check if x30 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x30, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b26, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b26_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x27)
-  RVTEST_TESTDATA_LOAD_INT(x29, x23) # load value in memory: x23 = 0xf6992d722221df72
-  RVTEST_TESTDATA_LOAD_INT(x29, x27) # load rs2: x27 = 0xd1a8657167c34e16
-  LA(x11, scratch) # load base address into rs1
-  SREG x23, 0(x11) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x3, x27) # load rd compare value: x27 = 0x5dcdb4862e026950
+  RVTEST_TESTDATA_LOAD_INT(x3, x20) # load value in memory: x20 = 0x5dcdb4862e026950
+  RVTEST_TESTDATA_LOAD_INT(x3, x27) # load rs2: x27 = 0x715f90111d23dd49
+  LA(x4, scratch) # load base address into rs1
+  SREG x20, 0(x4) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b27:
-  amocas.h x27, x27, (x11) # perform operation
-  # Check if x27 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x27, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b27, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b27_str)
-  LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x28 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x28, x5, x4, x11, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b27, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b27_str)
+  amocas.h x27, x27, (x4) # perform operation
+  # Check if x27 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x27, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b27, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b27_str)
+  LREG x4, 0(x4) # Load the updated value from memory
+  # Check if x4 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b27, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b27_str)
 
-  mv x25, x28 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x28)
-  RVTEST_TESTDATA_LOAD_INT(x29, x19) # load value in memory: x19 = 0x060624b28f3d2fd8
-  RVTEST_TESTDATA_LOAD_INT(x29, x28) # load rs2: x28 = 0x588243d33f549630
-  LA(x3, scratch) # load base address into rs1
-  SREG x19, 0(x3) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x3, x28) # load rd compare value: x28 = 0x57c8f39ae90966d7
+  RVTEST_TESTDATA_LOAD_INT(x3, x22) # load value in memory: x22 = 0x57c8f39ae90966d7
+  RVTEST_TESTDATA_LOAD_INT(x3, x28) # load rs2: x28 = 0x040cc303583e0e0e
+  LA(x17, scratch) # load base address into rs1
+  SREG x22, 0(x17) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b28:
-  amocas.h x28, x28, (x3) # perform operation
-  # Check if x28 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x28, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b28, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b28_str)
-  LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x3, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b28, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b28_str)
+  amocas.h x28, x28, (x17) # perform operation
+  # Check if x28 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x28, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b28, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b28_str)
+  LREG x17, 0(x17) # Load the updated value from memory
+  # Check if x17 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b28, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b28_str)
 
-  mv x12, x29 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x29)
-  RVTEST_TESTDATA_LOAD_INT(x12, x9) # load value in memory: x9 = 0x23deda9c80dd1cd4
-  RVTEST_TESTDATA_LOAD_INT(x12, x29) # load rs2: x29 = 0x806b2ffda7a09735
-  LA(x24, scratch) # load base address into rs1
-  SREG x9, 0(x24) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x3, x29) # load rd compare value: x29 = 0xaef256020838a5e3
+  RVTEST_TESTDATA_LOAD_INT(x3, x23) # load value in memory: x23 = 0xaef256020838a5e3
+  RVTEST_TESTDATA_LOAD_INT(x3, x29) # load rs2: x29 = 0xb72b91eab073d59a
+  LA(x10, scratch) # load base address into rs1
+  SREG x23, 0(x10) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b29:
-  amocas.h x29, x29, (x24) # perform operation
-  # Check if x29 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x29, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b29, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b29_str)
-  LREG x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x24, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b29, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b29_str)
+  amocas.h x29, x29, (x10) # perform operation
+  # Check if x29 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x29, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b29, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b29_str)
+  LREG x10, 0(x10) # Load the updated value from memory
+  # Check if x10 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x10, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b29, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b29_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x30)
-  RVTEST_TESTDATA_LOAD_INT(x12, x22) # load value in memory: x22 = 0x9c023c9491a5cf8a
-  RVTEST_TESTDATA_LOAD_INT(x12, x30) # load rs2: x30 = 0x2d4e5dceca2b6da4
-  LA(x15, scratch) # load base address into rs1
-  SREG x22, 0(x15) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x3, x30) # load rd compare value: x30 = 0x7d1989e96a05bd78
+  RVTEST_TESTDATA_LOAD_INT(x3, x11) # load value in memory: x11 = 0x7d1989e96a05bd78
+  RVTEST_TESTDATA_LOAD_INT(x3, x30) # load rs2: x30 = 0xf5a6157e9b8966fe
+  LA(x22, scratch) # load base address into rs1
+  SREG x11, 0(x22) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b30:
-  amocas.h x30, x30, (x15) # perform operation
-  # Check if x30 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x30, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b30, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b30_str)
-  LREG x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x15, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b30, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b30_str)
+  amocas.h x30, x30, (x22) # perform operation
+  # Check if x30 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x30, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b30, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b30_str)
+  LREG x22, 0(x22) # Load the updated value from memory
+  # Check if x22 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b30, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b30_str)
 
 # Testcase cmp_rd_rs2 (Test rd = rs2 = x31)
-  RVTEST_TESTDATA_LOAD_INT(x12, x7) # load value in memory: x7 = 0x62374b4daa533985
-  RVTEST_TESTDATA_LOAD_INT(x12, x31) # load rs2: x31 = 0x8d29649cddcdb486
-  LA(x2, scratch) # load base address into rs1
-  SREG x7, 0(x2) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x3, x31) # load rd compare value: x31 = 0xf0b17c2bfbb9cbdc
+  RVTEST_TESTDATA_LOAD_INT(x3, x10) # load value in memory: x10 = 0xf0b17c2bfbb9cbdc
+  RVTEST_TESTDATA_LOAD_INT(x3, x31) # load rs2: x31 = 0x112e7411806e8b5b
+  LA(x17, scratch) # load base address into rs1
+  SREG x10, 0(x17) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs2_b31:
-  amocas.h x31, x31, (x2) # perform operation
-  # Check if x31 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x31, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b31, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b31_str)
-  LREG x2, 0(x2) # Load the updated value from memory
-  # Check if x2 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b31, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b31_str)
+  amocas.h x31, x31, (x17) # perform operation
+  # Check if x31 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x31, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b31, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b31_str)
+  LREG x17, 0(x17) # Load the updated value from memory
+  # Check if x17 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b31, ZacasZabha_amocas_h_cg_cmp_rd_rs2_b31_str)
 
 /////////////////////////////////
 // cmp_rd_rs1_rs2_nx0
 /////////////////////////////////
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x1)
-  RVTEST_TESTDATA_LOAD_INT(x12, x15) # load value in memory: x15 = 0x825beadc873eb67a
-  RVTEST_TESTDATA_LOAD_INT(x12, x1) # load rs2: x1 = 0xd39257d6230c65f3
+  RVTEST_TESTDATA_LOAD_INT(x3, x1) # load rd compare value: x1 = 0x825beadc873eb67a
+  RVTEST_TESTDATA_LOAD_INT(x3, x16) # load value in memory: x16 = 0x825beadc873eb67a
+  RVTEST_TESTDATA_LOAD_INT(x3, x1) # load rs2: x1 = 0xd39257d6230c65f3
   LA(x1, scratch) # load base address into rs1
-  SREG x15, 0(x1) # store value into memory at address in rs1
+  SREG x16, 0(x1) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b1:
   amocas.h x1, x1, (x1) # perform operation
-  # Check if x1 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b1_str)
+  # Check if x1 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b1_str)
   LA(x1, scratch) # reload base address into rs1
   LREG x1, 0(x1) # Load the updated value from memory
-  # Check if x1 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b1_str)
+  # Check if x1 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b1, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b1_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x2)
-  RVTEST_TESTDATA_LOAD_INT(x12, x14) # load value in memory: x14 = 0xf7f7ed31f18b946b
-  RVTEST_TESTDATA_LOAD_INT(x12, x2) # load rs2: x2 = 0xfa68da1ec6e7eeec
+  RVTEST_TESTDATA_LOAD_INT(x3, x2) # load rd compare value: x2 = 0xf7f7ed31f18b946b
+  RVTEST_TESTDATA_LOAD_INT(x3, x14) # load value in memory: x14 = 0xf7f7ed31f18b946b
+  RVTEST_TESTDATA_LOAD_INT(x3, x2) # load rs2: x2 = 0xfa68da1ec6e7eeec
   LA(x2, scratch) # load base address into rs1
   SREG x14, 0(x2) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b2:
   amocas.h x2, x2, (x2) # perform operation
-  # Check if x2 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b2_str)
+  # Check if x2 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b2_str)
   LA(x2, scratch) # reload base address into rs1
   LREG x2, 0(x2) # Load the updated value from memory
-  # Check if x2 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b2_str)
+  # Check if x2 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b2, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b2_str)
 
+  mv x17, x3 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x3)
-  RVTEST_TESTDATA_LOAD_INT(x12, x18) # load value in memory: x18 = 0xb4f8f14640599c5a
-  RVTEST_TESTDATA_LOAD_INT(x12, x3) # load rs2: x3 = 0x51f1ea0d0f308f0a
+  RVTEST_TESTDATA_LOAD_INT(x17, x3) # load rd compare value: x3 = 0xc6c9530434f8f146
+  RVTEST_TESTDATA_LOAD_INT(x17, x9) # load value in memory: x9 = 0xc6c9530434f8f146
+  RVTEST_TESTDATA_LOAD_INT(x17, x3) # load rs2: x3 = 0x1b341f20ca60e709
   LA(x3, scratch) # load base address into rs1
-  SREG x18, 0(x3) # store value into memory at address in rs1
+  SREG x9, 0(x3) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b3:
   amocas.h x3, x3, (x3) # perform operation
-  # Check if x3 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b3_str)
+  # Check if x3 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b3_str)
   LA(x3, scratch) # reload base address into rs1
   LREG x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b3_str)
+  # Check if x3 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b3, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b3_str)
 
-  mv x7, x4 # switch temp register to avoid conflict with test
-  mv x8, x5 # switch link pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x4)
-  RVTEST_TESTDATA_LOAD_INT(x12, x23) # load value in memory: x23 = 0xd0d3f0749b341f20
-  RVTEST_TESTDATA_LOAD_INT(x12, x4) # load rs2: x4 = 0xa2fdfba00920102e
+  RVTEST_TESTDATA_LOAD_INT(x17, x4) # load rd compare value: x4 = 0xa2fdfba00920102e
+  RVTEST_TESTDATA_LOAD_INT(x17, x29) # load value in memory: x29 = 0xa2fdfba00920102e
+  RVTEST_TESTDATA_LOAD_INT(x17, x4) # load rs2: x4 = 0x0992180af22ca0da
   LA(x4, scratch) # load base address into rs1
-  SREG x23, 0(x4) # store value into memory at address in rs1
+  SREG x29, 0(x4) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b4:
   amocas.h x4, x4, (x4) # perform operation
-  # Check if x4 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x25, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b4_str)
+  # Check if x4 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b4_str)
   LA(x4, scratch) # reload base address into rs1
   LREG x4, 0(x4) # Load the updated value from memory
-  # Check if x4 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x25, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b4_str)
+  # Check if x4 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b4, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b4_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x5)
-  RVTEST_TESTDATA_LOAD_INT(x12, x28) # load value in memory: x28 = 0x242d06d35c6df755
-  RVTEST_TESTDATA_LOAD_INT(x12, x5) # load rs2: x5 = 0xe4bfd3d0b30cc4cd
+  RVTEST_TESTDATA_LOAD_INT(x17, x5) # load rd compare value: x5 = 0xc2e50d19f5e6d8cb
+  RVTEST_TESTDATA_LOAD_INT(x17, x6) # load value in memory: x6 = 0xc2e50d19f5e6d8cb
+  RVTEST_TESTDATA_LOAD_INT(x17, x5) # load rs2: x5 = 0xac9f365d529246ba
   LA(x5, scratch) # load base address into rs1
-  SREG x28, 0(x5) # store value into memory at address in rs1
+  SREG x6, 0(x5) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b5:
   amocas.h x5, x5, (x5) # perform operation
-  # Check if x5 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x25, x8, x7, x5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b5_str)
+  # Check if x5 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b5_str)
   LA(x5, scratch) # reload base address into rs1
   LREG x5, 0(x5) # Load the updated value from memory
-  # Check if x5 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x25, x8, x7, x5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b5_str)
+  # Check if x5 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b5, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b5_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x6)
-  RVTEST_TESTDATA_LOAD_INT(x12, x20) # load value in memory: x20 = 0x24a46b2328d9360d
-  RVTEST_TESTDATA_LOAD_INT(x12, x6) # load rs2: x6 = 0x7fac6bc7cc398816
+  RVTEST_TESTDATA_LOAD_INT(x17, x6) # load rd compare value: x6 = 0x330cc4cdfae25651
+  RVTEST_TESTDATA_LOAD_INT(x17, x27) # load value in memory: x27 = 0x330cc4cdfae25651
+  RVTEST_TESTDATA_LOAD_INT(x17, x6) # load rs2: x6 = 0x2a72b92676442dba
   LA(x6, scratch) # load base address into rs1
-  SREG x20, 0(x6) # store value into memory at address in rs1
+  SREG x27, 0(x6) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b6:
   amocas.h x6, x6, (x6) # perform operation
-  # Check if x6 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x25, x8, x7, x6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b6_str)
+  # Check if x6 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b6_str)
   LA(x6, scratch) # reload base address into rs1
   LREG x6, 0(x6) # Load the updated value from memory
-  # Check if x6 contains the expected result. x25 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
-  RVTEST_SIGUPD(x25, x8, x7, x6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b6_str)
+  # Check if x6 contains the expected result. x15 is the signature ptr, x8 is the link ptr, x7 is a temp reg.
+  RVTEST_SIGUPD(x15, x8, x7, x6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b6, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b6_str)
 
   mv x4, x7 # switch temp register to avoid conflict with test
   mv x5, x8 # switch link pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x7)
-  RVTEST_TESTDATA_LOAD_INT(x12, x19) # load value in memory: x19 = 0x95179fbb88c13e71
-  RVTEST_TESTDATA_LOAD_INT(x12, x7) # load rs2: x7 = 0x5eb43cb26af46250
+  RVTEST_TESTDATA_LOAD_INT(x17, x7) # load rd compare value: x7 = 0x7fac6bc7cc398816
+  RVTEST_TESTDATA_LOAD_INT(x17, x30) # load value in memory: x30 = 0x7fac6bc7cc398816
+  RVTEST_TESTDATA_LOAD_INT(x17, x7) # load rs2: x7 = 0x4b3f6bc7ccad8443
   LA(x7, scratch) # load base address into rs1
-  SREG x19, 0(x7) # store value into memory at address in rs1
+  SREG x30, 0(x7) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b7:
   amocas.h x7, x7, (x7) # perform operation
-  # Check if x7 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b7_str)
+  # Check if x7 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b7_str)
   LA(x7, scratch) # reload base address into rs1
   LREG x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b7_str)
+  # Check if x7 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b7, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b7_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x8)
-  RVTEST_TESTDATA_LOAD_INT(x12, x10) # load value in memory: x10 = 0x7091b5909cffd8cc
-  RVTEST_TESTDATA_LOAD_INT(x12, x8) # load rs2: x8 = 0xf0fe5cac3bc346e1
+  RVTEST_TESTDATA_LOAD_INT(x17, x8) # load rd compare value: x8 = 0x08c13e711a82928e
+  RVTEST_TESTDATA_LOAD_INT(x17, x27) # load value in memory: x27 = 0x08c13e711a82928e
+  RVTEST_TESTDATA_LOAD_INT(x17, x8) # load rs2: x8 = 0x0c8713da929f4d45
   LA(x8, scratch) # load base address into rs1
-  SREG x10, 0(x8) # store value into memory at address in rs1
+  SREG x27, 0(x8) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b8:
   amocas.h x8, x8, (x8) # perform operation
-  # Check if x8 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b8_str)
+  # Check if x8 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b8_str)
   LA(x8, scratch) # reload base address into rs1
   LREG x8, 0(x8) # Load the updated value from memory
-  # Check if x8 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b8_str)
+  # Check if x8 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b8, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b8_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x9)
-  RVTEST_TESTDATA_LOAD_INT(x12, x27) # load value in memory: x27 = 0x2ddcc51051d96f2b
-  RVTEST_TESTDATA_LOAD_INT(x12, x9) # load rs2: x9 = 0xaae101aad6eac4b7
+  RVTEST_TESTDATA_LOAD_INT(x17, x9) # load rd compare value: x9 = 0xbbc346e1b590bc19
+  RVTEST_TESTDATA_LOAD_INT(x17, x16) # load value in memory: x16 = 0xbbc346e1b590bc19
+  RVTEST_TESTDATA_LOAD_INT(x17, x9) # load rs2: x9 = 0x728ab1fd06aaadae
   LA(x9, scratch) # load base address into rs1
-  SREG x27, 0(x9) # store value into memory at address in rs1
+  SREG x16, 0(x9) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b9:
   amocas.h x9, x9, (x9) # perform operation
-  # Check if x9 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b9_str)
+  # Check if x9 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b9_str)
   LA(x9, scratch) # reload base address into rs1
   LREG x9, 0(x9) # Load the updated value from memory
-  # Check if x9 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b9_str)
+  # Check if x9 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b9, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b9_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x10)
-  RVTEST_TESTDATA_LOAD_INT(x12, x24) # load value in memory: x24 = 0x0a6c62a1be8efbd6
-  RVTEST_TESTDATA_LOAD_INT(x12, x10) # load rs2: x10 = 0xa57e8a0a47763f99
+  RVTEST_TESTDATA_LOAD_INT(x17, x10) # load rd compare value: x10 = 0x0a6c62a1be8efbd6
+  RVTEST_TESTDATA_LOAD_INT(x17, x25) # load value in memory: x25 = 0x0a6c62a1be8efbd6
+  RVTEST_TESTDATA_LOAD_INT(x17, x10) # load rs2: x10 = 0xa57e8a0a47763f99
   LA(x10, scratch) # load base address into rs1
-  SREG x24, 0(x10) # store value into memory at address in rs1
+  SREG x25, 0(x10) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b10:
   amocas.h x10, x10, (x10) # perform operation
-  # Check if x10 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b10_str)
+  # Check if x10 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b10_str)
   LA(x10, scratch) # reload base address into rs1
   LREG x10, 0(x10) # Load the updated value from memory
-  # Check if x10 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b10_str)
+  # Check if x10 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b10, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b10_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x11)
-  RVTEST_TESTDATA_LOAD_INT(x12, x7) # load value in memory: x7 = 0x44c8958efe2fadb8
-  RVTEST_TESTDATA_LOAD_INT(x12, x11) # load rs2: x11 = 0xbf924992aa24d171
+  RVTEST_TESTDATA_LOAD_INT(x17, x11) # load rd compare value: x11 = 0x44c8958efe2fadb8
+  RVTEST_TESTDATA_LOAD_INT(x17, x7) # load value in memory: x7 = 0x44c8958efe2fadb8
+  RVTEST_TESTDATA_LOAD_INT(x17, x11) # load rs2: x11 = 0xbf924992aa24d171
   LA(x11, scratch) # load base address into rs1
   SREG x7, 0(x11) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b11:
   amocas.h x11, x11, (x11) # perform operation
-  # Check if x11 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b11_str)
+  # Check if x11 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b11_str)
   LA(x11, scratch) # reload base address into rs1
   LREG x11, 0(x11) # Load the updated value from memory
-  # Check if x11 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b11_str)
+  # Check if x11 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b11, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b11_str)
 
-  mv x19, x12 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x12)
-  RVTEST_TESTDATA_LOAD_INT(x19, x21) # load value in memory: x21 = 0xa8d4a40e679ad18d
-  RVTEST_TESTDATA_LOAD_INT(x19, x12) # load rs2: x12 = 0xa77344a03f65ca86
+  RVTEST_TESTDATA_LOAD_INT(x17, x12) # load rd compare value: x12 = 0xe79ad18d5b80bf4b
+  RVTEST_TESTDATA_LOAD_INT(x17, x11) # load value in memory: x11 = 0xe79ad18d5b80bf4b
+  RVTEST_TESTDATA_LOAD_INT(x17, x12) # load rs2: x12 = 0xbf65ca860e59f29e
   LA(x12, scratch) # load base address into rs1
-  SREG x21, 0(x12) # store value into memory at address in rs1
+  SREG x11, 0(x12) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b12:
   amocas.h x12, x12, (x12) # perform operation
-  # Check if x12 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b12_str)
+  # Check if x12 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b12_str)
   LA(x12, scratch) # reload base address into rs1
   LREG x12, 0(x12) # Load the updated value from memory
-  # Check if x12 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b12_str)
+  # Check if x12 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b12, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b12_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x13)
-  RVTEST_TESTDATA_LOAD_INT(x19, x18) # load value in memory: x18 = 0x6be50d0c5c084950
-  RVTEST_TESTDATA_LOAD_INT(x19, x13) # load rs2: x13 = 0x3565315363f8d328
+  RVTEST_TESTDATA_LOAD_INT(x17, x13) # load rd compare value: x13 = 0x4790f6898e017948
+  RVTEST_TESTDATA_LOAD_INT(x17, x21) # load value in memory: x21 = 0x4790f6898e017948
+  RVTEST_TESTDATA_LOAD_INT(x17, x13) # load rs2: x13 = 0xe930b42417e9bb7f
   LA(x13, scratch) # load base address into rs1
-  SREG x18, 0(x13) # store value into memory at address in rs1
+  SREG x21, 0(x13) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b13:
   amocas.h x13, x13, (x13) # perform operation
-  # Check if x13 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b13_str)
+  # Check if x13 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b13_str)
   LA(x13, scratch) # reload base address into rs1
   LREG x13, 0(x13) # Load the updated value from memory
-  # Check if x13 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b13_str)
+  # Check if x13 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b13, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b13_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x14)
-  RVTEST_TESTDATA_LOAD_INT(x19, x11) # load value in memory: x11 = 0x3b588f96a3929760
-  RVTEST_TESTDATA_LOAD_INT(x19, x14) # load rs2: x14 = 0x243b6b9e52b92a7b
+  RVTEST_TESTDATA_LOAD_INT(x17, x14) # load rd compare value: x14 = 0xdceecaa41c905cde
+  RVTEST_TESTDATA_LOAD_INT(x17, x1) # load value in memory: x1 = 0xdceecaa41c905cde
+  RVTEST_TESTDATA_LOAD_INT(x17, x14) # load rs2: x14 = 0x2307b364ad2faea5
   LA(x14, scratch) # load base address into rs1
-  SREG x11, 0(x14) # store value into memory at address in rs1
+  SREG x1, 0(x14) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b14:
   amocas.h x14, x14, (x14) # perform operation
-  # Check if x14 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b14_str)
+  # Check if x14 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b14_str)
   LA(x14, scratch) # reload base address into rs1
   LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b14_str)
+  # Check if x14 contains the expected result. x15 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x15, x5, x4, x14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b14, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b14_str)
 
+  mv x24, x15 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x15)
-  RVTEST_TESTDATA_LOAD_INT(x19, x14) # load value in memory: x14 = 0x9c905cdea7a41706
-  RVTEST_TESTDATA_LOAD_INT(x19, x15) # load rs2: x15 = 0x85a609f7597e5c51
+  RVTEST_TESTDATA_LOAD_INT(x17, x15) # load rd compare value: x15 = 0x120f408454332ef6
+  RVTEST_TESTDATA_LOAD_INT(x17, x20) # load value in memory: x20 = 0x120f408454332ef6
+  RVTEST_TESTDATA_LOAD_INT(x17, x15) # load rs2: x15 = 0xe1c11fcf4e0b4a32
   LA(x15, scratch) # load base address into rs1
-  SREG x14, 0(x15) # store value into memory at address in rs1
+  SREG x20, 0(x15) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b15:
   amocas.h x15, x15, (x15) # perform operation
-  # Check if x15 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b15_str)
+  # Check if x15 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b15_str)
   LA(x15, scratch) # reload base address into rs1
   LREG x15, 0(x15) # Load the updated value from memory
-  # Check if x15 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b15_str)
+  # Check if x15 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b15, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b15_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x16)
-  RVTEST_TESTDATA_LOAD_INT(x19, x17) # load value in memory: x17 = 0x6b8c2085745a5d54
-  RVTEST_TESTDATA_LOAD_INT(x19, x16) # load rs2: x16 = 0x4d4d135820a4c5ab
+  RVTEST_TESTDATA_LOAD_INT(x17, x16) # load rd compare value: x16 = 0xbed4b50af8beea6e
+  RVTEST_TESTDATA_LOAD_INT(x17, x20) # load value in memory: x20 = 0xbed4b50af8beea6e
+  RVTEST_TESTDATA_LOAD_INT(x17, x16) # load rs2: x16 = 0x6e8a0c81754d0e33
   LA(x16, scratch) # load base address into rs1
-  SREG x17, 0(x16) # store value into memory at address in rs1
+  SREG x20, 0(x16) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b16:
   amocas.h x16, x16, (x16) # perform operation
-  # Check if x16 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b16_str)
+  # Check if x16 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b16_str)
   LA(x16, scratch) # reload base address into rs1
   LREG x16, 0(x16) # Load the updated value from memory
-  # Check if x16 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b16_str)
+  # Check if x16 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b16, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b16_str)
 
+  mv x25, x17 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x17)
-  RVTEST_TESTDATA_LOAD_INT(x19, x12) # load value in memory: x12 = 0xa5aaad213ed4b50a
-  RVTEST_TESTDATA_LOAD_INT(x19, x17) # load rs2: x17 = 0x6b0a7946643dcab3
+  RVTEST_TESTDATA_LOAD_INT(x25, x17) # load rd compare value: x17 = 0x88deacf68807498c
+  RVTEST_TESTDATA_LOAD_INT(x25, x23) # load value in memory: x23 = 0x88deacf68807498c
+  RVTEST_TESTDATA_LOAD_INT(x25, x17) # load rs2: x17 = 0x88af9e699d706ebf
   LA(x17, scratch) # load base address into rs1
-  SREG x12, 0(x17) # store value into memory at address in rs1
+  SREG x23, 0(x17) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b17:
   amocas.h x17, x17, (x17) # perform operation
-  # Check if x17 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b17_str)
+  # Check if x17 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b17_str)
   LA(x17, scratch) # reload base address into rs1
   LREG x17, 0(x17) # Load the updated value from memory
-  # Check if x17 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b17_str)
+  # Check if x17 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b17, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b17_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x18)
-  RVTEST_TESTDATA_LOAD_INT(x19, x26) # load value in memory: x26 = 0x5d811707e5b44156
-  RVTEST_TESTDATA_LOAD_INT(x19, x18) # load rs2: x18 = 0x88deacf68807498c
+  RVTEST_TESTDATA_LOAD_INT(x25, x18) # load rd compare value: x18 = 0x73e7800f912dd368
+  RVTEST_TESTDATA_LOAD_INT(x25, x19) # load value in memory: x19 = 0x73e7800f912dd368
+  RVTEST_TESTDATA_LOAD_INT(x25, x18) # load rs2: x18 = 0x8242708db1fef91f
   LA(x18, scratch) # load base address into rs1
-  SREG x26, 0(x18) # store value into memory at address in rs1
+  SREG x19, 0(x18) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b18:
   amocas.h x18, x18, (x18) # perform operation
-  # Check if x18 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b18_str)
+  # Check if x18 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b18_str)
   LA(x18, scratch) # reload base address into rs1
   LREG x18, 0(x18) # Load the updated value from memory
-  # Check if x18 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b18_str)
+  # Check if x18 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b18, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b18_str)
 
-  mv x2, x19 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x19)
-  RVTEST_TESTDATA_LOAD_INT(x2, x12) # load value in memory: x12 = 0xbab18165f3e7800f
-  RVTEST_TESTDATA_LOAD_INT(x2, x19) # load rs2: x19 = 0x418a578279134aa9
+  RVTEST_TESTDATA_LOAD_INT(x25, x19) # load rd compare value: x19 = 0x20fd408bfc60c6b3
+  RVTEST_TESTDATA_LOAD_INT(x25, x20) # load value in memory: x20 = 0x20fd408bfc60c6b3
+  RVTEST_TESTDATA_LOAD_INT(x25, x19) # load rs2: x19 = 0x3ba7a5f2c7e6c364
   LA(x19, scratch) # load base address into rs1
-  SREG x12, 0(x19) # store value into memory at address in rs1
+  SREG x20, 0(x19) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b19:
   amocas.h x19, x19, (x19) # perform operation
-  # Check if x19 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b19_str)
+  # Check if x19 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b19_str)
   LA(x19, scratch) # reload base address into rs1
   LREG x19, 0(x19) # Load the updated value from memory
-  # Check if x19 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b19_str)
+  # Check if x19 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b19, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b19_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x20)
-  RVTEST_TESTDATA_LOAD_INT(x2, x19) # load value in memory: x19 = 0x31fef91fd63440f4
-  RVTEST_TESTDATA_LOAD_INT(x2, x20) # load rs2: x20 = 0xe779c349bba7a5f2
+  RVTEST_TESTDATA_LOAD_INT(x25, x20) # load rd compare value: x20 = 0x72fef5fc78cd4dc9
+  RVTEST_TESTDATA_LOAD_INT(x25, x21) # load value in memory: x21 = 0x72fef5fc78cd4dc9
+  RVTEST_TESTDATA_LOAD_INT(x25, x20) # load rs2: x20 = 0xc8798581e9ed280a
   LA(x20, scratch) # load base address into rs1
-  SREG x19, 0(x20) # store value into memory at address in rs1
+  SREG x21, 0(x20) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b20:
   amocas.h x20, x20, (x20) # perform operation
-  # Check if x20 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b20_str)
+  # Check if x20 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b20_str)
   LA(x20, scratch) # reload base address into rs1
   LREG x20, 0(x20) # Load the updated value from memory
-  # Check if x20 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b20_str)
+  # Check if x20 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b20, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b20_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x21)
-  RVTEST_TESTDATA_LOAD_INT(x2, x12) # load value in memory: x12 = 0xff685632f2fef5fc
-  RVTEST_TESTDATA_LOAD_INT(x2, x21) # load rs2: x21 = 0x47cdf8a76c0875c4
+  RVTEST_TESTDATA_LOAD_INT(x25, x21) # load rd compare value: x21 = 0x3a6a2a951d45c187
+  RVTEST_TESTDATA_LOAD_INT(x25, x12) # load value in memory: x12 = 0x3a6a2a951d45c187
+  RVTEST_TESTDATA_LOAD_INT(x25, x21) # load rs2: x21 = 0x1c4f15f6abf87e8a
   LA(x21, scratch) # load base address into rs1
   SREG x12, 0(x21) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b21:
   amocas.h x21, x21, (x21) # perform operation
-  # Check if x21 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b21_str)
+  # Check if x21 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b21_str)
   LA(x21, scratch) # reload base address into rs1
   LREG x21, 0(x21) # Load the updated value from memory
-  # Check if x21 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b21_str)
+  # Check if x21 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b21, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b21_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x22)
-  RVTEST_TESTDATA_LOAD_INT(x2, x29) # load value in memory: x29 = 0x69ed280abb419ea5
-  RVTEST_TESTDATA_LOAD_INT(x2, x22) # load rs2: x22 = 0x0745120b194d4fa6
+  RVTEST_TESTDATA_LOAD_INT(x25, x22) # load rd compare value: x22 = 0xe70b8c27a9e37de9
+  RVTEST_TESTDATA_LOAD_INT(x25, x7) # load value in memory: x7 = 0xe70b8c27a9e37de9
+  RVTEST_TESTDATA_LOAD_INT(x25, x22) # load rs2: x22 = 0x9ae103f73542bef1
   LA(x22, scratch) # load base address into rs1
-  SREG x29, 0(x22) # store value into memory at address in rs1
+  SREG x7, 0(x22) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b22:
   amocas.h x22, x22, (x22) # perform operation
-  # Check if x22 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b22_str)
+  # Check if x22 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b22_str)
   LA(x22, scratch) # reload base address into rs1
   LREG x22, 0(x22) # Load the updated value from memory
-  # Check if x22 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b22_str)
+  # Check if x22 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b22, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b22_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x23)
-  RVTEST_TESTDATA_LOAD_INT(x2, x7) # load value in memory: x7 = 0xee1586c5670b8c27
-  RVTEST_TESTDATA_LOAD_INT(x2, x23) # load rs2: x23 = 0x76e0987e77230b38
+  RVTEST_TESTDATA_LOAD_INT(x25, x23) # load rd compare value: x23 = 0xec588b4610be7ab1
+  RVTEST_TESTDATA_LOAD_INT(x25, x10) # load value in memory: x10 = 0xec588b4610be7ab1
+  RVTEST_TESTDATA_LOAD_INT(x25, x23) # load rs2: x23 = 0x6a9156b65037c90d
   LA(x23, scratch) # load base address into rs1
-  SREG x7, 0(x23) # store value into memory at address in rs1
+  SREG x10, 0(x23) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b23:
   amocas.h x23, x23, (x23) # perform operation
-  # Check if x23 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b23_str)
+  # Check if x23 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b23_str)
   LA(x23, scratch) # reload base address into rs1
   LREG x23, 0(x23) # Load the updated value from memory
-  # Check if x23 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b23_str)
+  # Check if x23 contains the expected result. x24 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x24, x5, x4, x23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b23, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b23_str)
 
+  mv x17, x24 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x24)
-  RVTEST_TESTDATA_LOAD_INT(x2, x1) # load value in memory: x1 = 0x50bc388d30883b49
-  RVTEST_TESTDATA_LOAD_INT(x2, x24) # load rs2: x24 = 0xec588b4610be7ab1
+  RVTEST_TESTDATA_LOAD_INT(x25, x24) # load rd compare value: x24 = 0x25e1898aebf8ccac
+  RVTEST_TESTDATA_LOAD_INT(x25, x28) # load value in memory: x28 = 0x25e1898aebf8ccac
+  RVTEST_TESTDATA_LOAD_INT(x25, x24) # load rs2: x24 = 0x87c48161978a5746
   LA(x24, scratch) # load base address into rs1
-  SREG x1, 0(x24) # store value into memory at address in rs1
+  SREG x28, 0(x24) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b24:
   amocas.h x24, x24, (x24) # perform operation
-  # Check if x24 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b24_str)
+  # Check if x24 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b24_str)
   LA(x24, scratch) # reload base address into rs1
   LREG x24, 0(x24) # Load the updated value from memory
-  # Check if x24 contains the expected result. x25 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x25, x5, x4, x24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b24_str)
+  # Check if x24 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b24, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b24_str)
 
-  mv x29, x25 # switch signature pointer register to avoid conflict with test
+  mv x19, x25 # switch data pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x25)
-  RVTEST_TESTDATA_LOAD_INT(x2, x10) # load value in memory: x10 = 0x6a9156b65037c90d
-  RVTEST_TESTDATA_LOAD_INT(x2, x25) # load rs2: x25 = 0xfa86549ca5e1898a
+  RVTEST_TESTDATA_LOAD_INT(x19, x25) # load rd compare value: x25 = 0x18657353a3a48e2b
+  RVTEST_TESTDATA_LOAD_INT(x19, x14) # load value in memory: x14 = 0x18657353a3a48e2b
+  RVTEST_TESTDATA_LOAD_INT(x19, x25) # load rs2: x25 = 0xc207e3fdd0d84440
   LA(x25, scratch) # load base address into rs1
-  SREG x10, 0(x25) # store value into memory at address in rs1
+  SREG x14, 0(x25) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b25:
   amocas.h x25, x25, (x25) # perform operation
-  # Check if x25 contains the expected result. x29 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x29, x5, x4, x25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b25_str)
+  # Check if x25 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b25_str)
   LA(x25, scratch) # reload base address into rs1
   LREG x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x29 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x29, x5, x4, x25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b25_str)
+  # Check if x25 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b25, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b25_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x26)
-  RVTEST_TESTDATA_LOAD_INT(x2, x31) # load value in memory: x31 = 0xde7cecf8e8c53a79
-  RVTEST_TESTDATA_LOAD_INT(x2, x26) # load rs2: x26 = 0x8e9e01f2fa07e733
+  RVTEST_TESTDATA_LOAD_INT(x19, x26) # load rd compare value: x26 = 0x1654ec5828e72c4b
+  RVTEST_TESTDATA_LOAD_INT(x19, x29) # load value in memory: x29 = 0x1654ec5828e72c4b
+  RVTEST_TESTDATA_LOAD_INT(x19, x26) # load rs2: x26 = 0xe3671de963233e29
   LA(x26, scratch) # load base address into rs1
-  SREG x31, 0(x26) # store value into memory at address in rs1
+  SREG x29, 0(x26) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b26:
   amocas.h x26, x26, (x26) # perform operation
-  # Check if x26 contains the expected result. x29 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x29, x5, x4, x26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b26_str)
+  # Check if x26 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b26_str)
   LA(x26, scratch) # reload base address into rs1
   LREG x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x29 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x29, x5, x4, x26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b26_str)
+  # Check if x26 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b26, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b26_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x27)
-  RVTEST_TESTDATA_LOAD_INT(x2, x9) # load value in memory: x9 = 0x87c48161978a5746
-  RVTEST_TESTDATA_LOAD_INT(x2, x27) # load rs2: x27 = 0xe6b1cdec4207e3fd
+  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rd compare value: x27 = 0x0dc27772c49e4414
+  RVTEST_TESTDATA_LOAD_INT(x19, x15) # load value in memory: x15 = 0x0dc27772c49e4414
+  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2: x27 = 0x6e9a3e90bd0a0759
   LA(x27, scratch) # load base address into rs1
-  SREG x9, 0(x27) # store value into memory at address in rs1
+  SREG x15, 0(x27) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b27:
   amocas.h x27, x27, (x27) # perform operation
-  # Check if x27 contains the expected result. x29 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x29, x5, x4, x27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b27_str)
+  # Check if x27 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b27_str)
   LA(x27, scratch) # reload base address into rs1
   LREG x27, 0(x27) # Load the updated value from memory
-  # Check if x27 contains the expected result. x29 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x29, x5, x4, x27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b27_str)
+  # Check if x27 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b27, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b27_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x28)
-  RVTEST_TESTDATA_LOAD_INT(x2, x16) # load value in memory: x16 = 0xf82fc3429654ec58
-  RVTEST_TESTDATA_LOAD_INT(x2, x28) # load rs2: x28 = 0x39d30ba9a8846a34
+  RVTEST_TESTDATA_LOAD_INT(x19, x28) # load rd compare value: x28 = 0xb7290c54be372729
+  RVTEST_TESTDATA_LOAD_INT(x19, x31) # load value in memory: x31 = 0xb7290c54be372729
+  RVTEST_TESTDATA_LOAD_INT(x19, x28) # load rs2: x28 = 0x3eb94ed54bfe2e62
   LA(x28, scratch) # load base address into rs1
-  SREG x16, 0(x28) # store value into memory at address in rs1
+  SREG x31, 0(x28) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b28:
   amocas.h x28, x28, (x28) # perform operation
-  # Check if x28 contains the expected result. x29 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x29, x5, x4, x28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b28_str)
+  # Check if x28 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b28_str)
   LA(x28, scratch) # reload base address into rs1
   LREG x28, 0(x28) # Load the updated value from memory
-  # Check if x28 contains the expected result. x29 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x29, x5, x4, x28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b28_str)
+  # Check if x28 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b28, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b28_str)
 
-  mv x21, x29 # switch signature pointer register to avoid conflict with test
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x29)
-  RVTEST_TESTDATA_LOAD_INT(x2, x19) # load value in memory: x19 = 0xceff8f4521a84cad
-  RVTEST_TESTDATA_LOAD_INT(x2, x29) # load rs2: x29 = 0x8241af9b37290c54
+  RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rd compare value: x29 = 0xac1e01b8e7d8005a
+  RVTEST_TESTDATA_LOAD_INT(x19, x18) # load value in memory: x18 = 0xac1e01b8e7d8005a
+  RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rs2: x29 = 0x21ea1eb57647899e
   LA(x29, scratch) # load base address into rs1
-  SREG x19, 0(x29) # store value into memory at address in rs1
+  SREG x18, 0(x29) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b29:
   amocas.h x29, x29, (x29) # perform operation
-  # Check if x29 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b29_str)
+  # Check if x29 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b29_str)
   LA(x29, scratch) # reload base address into rs1
   LREG x29, 0(x29) # Load the updated value from memory
-  # Check if x29 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b29_str)
+  # Check if x29 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b29, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b29_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x30)
-  RVTEST_TESTDATA_LOAD_INT(x2, x25) # load value in memory: x25 = 0xeaa7ecd52c1e01b8
-  RVTEST_TESTDATA_LOAD_INT(x2, x30) # load rs2: x30 = 0x7c9dee58fbfd0e73
+  RVTEST_TESTDATA_LOAD_INT(x19, x30) # load rd compare value: x30 = 0x490260acfc8bebb2
+  RVTEST_TESTDATA_LOAD_INT(x19, x11) # load value in memory: x11 = 0x490260acfc8bebb2
+  RVTEST_TESTDATA_LOAD_INT(x19, x30) # load rs2: x30 = 0xdd5df119138baf7a
   LA(x30, scratch) # load base address into rs1
-  SREG x25, 0(x30) # store value into memory at address in rs1
+  SREG x11, 0(x30) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b30:
   amocas.h x30, x30, (x30) # perform operation
-  # Check if x30 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b30_str)
+  # Check if x30 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b30_str)
   LA(x30, scratch) # reload base address into rs1
   LREG x30, 0(x30) # Load the updated value from memory
-  # Check if x30 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b30_str)
+  # Check if x30 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b30, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b30_str)
 
 # Testcase cmp_rd_rs1_rs2_nx0 (Test rd = rs1 = rs2 = x31)
-  RVTEST_TESTDATA_LOAD_INT(x2, x14) # load value in memory: x14 = 0x5eb44e463e4670eb
-  RVTEST_TESTDATA_LOAD_INT(x2, x31) # load rs2: x31 = 0x490260acfc8bebb2
+  RVTEST_TESTDATA_LOAD_INT(x19, x31) # load rd compare value: x31 = 0xe4f8ab0753545daa
+  RVTEST_TESTDATA_LOAD_INT(x19, x15) # load value in memory: x15 = 0xe4f8ab0753545daa
+  RVTEST_TESTDATA_LOAD_INT(x19, x31) # load rs2: x31 = 0xdb43cb72abeee4a0
   LA(x31, scratch) # load base address into rs1
-  SREG x14, 0(x31) # store value into memory at address in rs1
+  SREG x15, 0(x31) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b31:
   amocas.h x31, x31, (x31) # perform operation
-  # Check if x31 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b31_str)
+  # Check if x31 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b31_str)
   LA(x31, scratch) # reload base address into rs1
   LREG x31, 0(x31) # Load the updated value from memory
-  # Check if x31 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b31_str)
+  # Check if x31 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b31, ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b31_str)
 
 /////////////////////////////////
 // cp_align_hword
 /////////////////////////////////
 
 # Testcase: cp_align_hword (address[2:0] = 000)
-  RVTEST_TESTDATA_LOAD_INT(x2, x26) # load value in memory: x26 = 0xa6c88f666f297d11
-  RVTEST_TESTDATA_LOAD_INT(x2, x11) # load rs2: x11 = 0x761340f481d91ff9
-  LA(x3, scratch) # load base address into rs1
-  addi x3, x3, 0 # adjust for alignment
-  sh x26, 0(x3) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x19, x7) # load value in memory: x7 = 0xef297d110f02c5a9
+  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2: x27 = 0xf3126a96ee8286cb
+  LA(x21, scratch) # load base address into rs1
+  addi x21, x21, 0 # adjust for alignment
+  sh x7, 0(x21) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_align_hword_b0:
-  amocas.h x28, x11, (x3) # perform operation
-  # Check if x28 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x28, ZacasZabha_amocas_h_cg_cp_align_hword_b0, ZacasZabha_amocas_h_cg_cp_align_hword_b0_str)
-  lh x3, 0(x3) # Load the updated value from memory
-  # Check if x3 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x3, ZacasZabha_amocas_h_cg_cp_align_hword_b0, ZacasZabha_amocas_h_cg_cp_align_hword_b0_str)
+  amocas.h x2, x27, (x21) # perform operation
+  # Check if x2 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x2, ZacasZabha_amocas_h_cg_cp_align_hword_b0, ZacasZabha_amocas_h_cg_cp_align_hword_b0_str)
+  lh x21, 0(x21) # Load the updated value from memory
+  # Check if x21 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x21, ZacasZabha_amocas_h_cg_cp_align_hword_b0, ZacasZabha_amocas_h_cg_cp_align_hword_b0_str)
 
 # Testcase: cp_align_hword (address[2:0] = 010)
-  RVTEST_TESTDATA_LOAD_INT(x2, x19) # load value in memory: x19 = 0x4011690ab2e3b1ff
-  RVTEST_TESTDATA_LOAD_INT(x2, x20) # load rs2: x20 = 0x6e8286cb9f9fc158
-  LA(x25, scratch) # load base address into rs1
-  addi x25, x25, 2 # adjust for alignment
-  sh x19, 0(x25) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load value in memory: x27 = 0xcc60988e3dbdda83
+  RVTEST_TESTDATA_LOAD_INT(x19, x18) # load rs2: x18 = 0x7282c46ca2504576
+  LA(x10, scratch) # load base address into rs1
+  addi x10, x10, 2 # adjust for alignment
+  sh x27, 0(x10) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_align_hword_b2:
-  amocas.h x15, x20, (x25) # perform operation
-  # Check if x15 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x15, ZacasZabha_amocas_h_cg_cp_align_hword_b2, ZacasZabha_amocas_h_cg_cp_align_hword_b2_str)
-  lh x25, 0(x25) # Load the updated value from memory
-  # Check if x25 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x25, ZacasZabha_amocas_h_cg_cp_align_hword_b2, ZacasZabha_amocas_h_cg_cp_align_hword_b2_str)
+  amocas.h x31, x18, (x10) # perform operation
+  # Check if x31 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_align_hword_b2, ZacasZabha_amocas_h_cg_cp_align_hword_b2_str)
+  lh x10, 0(x10) # Load the updated value from memory
+  # Check if x10 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_align_hword_b2, ZacasZabha_amocas_h_cg_cp_align_hword_b2_str)
 
 # Testcase: cp_align_hword (address[2:0] = 100)
-  RVTEST_TESTDATA_LOAD_INT(x2, x19) # load value in memory: x19 = 0xcc60988e3dbdda83
-  RVTEST_TESTDATA_LOAD_INT(x2, x14) # load rs2: x14 = 0xbee3dd6f755e99bc
-  LA(x7, scratch) # load base address into rs1
-  addi x7, x7, 4 # adjust for alignment
-  sh x19, 0(x7) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x19, x18) # load value in memory: x18 = 0x31a307a759de12e9
+  RVTEST_TESTDATA_LOAD_INT(x19, x13) # load rs2: x13 = 0xbf27099aa59c2d48
+  LA(x14, scratch) # load base address into rs1
+  addi x14, x14, 4 # adjust for alignment
+  sh x18, 0(x14) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_align_hword_b4:
-  amocas.h x30, x14, (x7) # perform operation
-  # Check if x30 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_align_hword_b4, ZacasZabha_amocas_h_cg_cp_align_hword_b4_str)
-  lh x7, 0(x7) # Load the updated value from memory
-  # Check if x7 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_align_hword_b4, ZacasZabha_amocas_h_cg_cp_align_hword_b4_str)
+  amocas.h x10, x13, (x14) # perform operation
+  # Check if x10 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x10, ZacasZabha_amocas_h_cg_cp_align_hword_b4, ZacasZabha_amocas_h_cg_cp_align_hword_b4_str)
+  lh x14, 0(x14) # Load the updated value from memory
+  # Check if x14 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_align_hword_b4, ZacasZabha_amocas_h_cg_cp_align_hword_b4_str)
 
 # Testcase: cp_align_hword (address[2:0] = 110)
-  RVTEST_TESTDATA_LOAD_INT(x2, x15) # load value in memory: x15 = 0x31a307a759de12e9
-  RVTEST_TESTDATA_LOAD_INT(x2, x11) # load rs2: x11 = 0x7cc8ad18f363bd59
-  LA(x26, scratch) # load base address into rs1
-  addi x26, x26, 6 # adjust for alignment
-  sh x15, 0(x26) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x19, x25) # load value in memory: x25 = 0xe81985f35f155965
+  RVTEST_TESTDATA_LOAD_INT(x19, x27) # load rs2: x27 = 0x7ba63577c2bb3e5c
+  LA(x31, scratch) # load base address into rs1
+  addi x31, x31, 6 # adjust for alignment
+  sh x25, 0(x31) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_align_hword_b6:
-  amocas.h x23, x11, (x26) # perform operation
-  # Check if x23 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x23, ZacasZabha_amocas_h_cg_cp_align_hword_b6, ZacasZabha_amocas_h_cg_cp_align_hword_b6_str)
-  lh x26, 0(x26) # Load the updated value from memory
-  # Check if x26 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x26, ZacasZabha_amocas_h_cg_cp_align_hword_b6, ZacasZabha_amocas_h_cg_cp_align_hword_b6_str)
+  amocas.h x24, x27, (x31) # perform operation
+  # Check if x24 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x24, ZacasZabha_amocas_h_cg_cp_align_hword_b6, ZacasZabha_amocas_h_cg_cp_align_hword_b6_str)
+  lh x31, 0(x31) # Load the updated value from memory
+  # Check if x31 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_align_hword_b6, ZacasZabha_amocas_h_cg_cp_align_hword_b6_str)
 
 
 /////////////////////////////////
@@ -4576,58 +3576,62 @@ ZacasZabha_amocas_h_cg_cp_align_hword_b6:
 /////////////////////////////////
 
 # Testcase cp_custom_aqrl (ordering suffix = '')
-  RVTEST_TESTDATA_LOAD_INT(x2, x28) # load value in memory: x28 = 0x44ba290530a7b95c
-  RVTEST_TESTDATA_LOAD_INT(x2, x19) # load rs2: x19 = 0xb47d9f3f068d07b3
-  LA(x27, scratch) # load base address into rs1
-  SREG x28, 0(x27) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rd compare value: x29 = 0xfa1f62a860fb4494
+  RVTEST_TESTDATA_LOAD_INT(x19, x23) # load value in memory: x23 = 0xfa1f62a860fb4494
+  RVTEST_TESTDATA_LOAD_INT(x19, x16) # load rs2: x16 = 0xae755a147a90491a
+  LA(x9, scratch) # load base address into rs1
+  SREG x23, 0(x9) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_custom_aqrl:
-  amocas.h x29, x19, (x27) # perform operation
-  # Check if x29 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_custom_aqrl, ZacasZabha_amocas_h_cg_cp_custom_aqrl_str)
-  LREG x27, 0(x27) # Load the updated value from memory
-  # Check if x27 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x27, ZacasZabha_amocas_h_cg_cp_custom_aqrl, ZacasZabha_amocas_h_cg_cp_custom_aqrl_str)
+  amocas.h x29, x16, (x9) # perform operation
+  # Check if x29 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_custom_aqrl, ZacasZabha_amocas_h_cg_cp_custom_aqrl_str)
+  LREG x9, 0(x9) # Load the updated value from memory
+  # Check if x9 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x9, ZacasZabha_amocas_h_cg_cp_custom_aqrl, ZacasZabha_amocas_h_cg_cp_custom_aqrl_str)
 
 # Testcase cp_custom_aqrl (ordering suffix = '.aq')
-  RVTEST_TESTDATA_LOAD_INT(x2, x26) # load value in memory: x26 = 0xfa90491aaf262baa
-  RVTEST_TESTDATA_LOAD_INT(x2, x10) # load rs2: x10 = 0xf8548154cfeeaae1
-  LA(x12, scratch) # load base address into rs1
-  SREG x26, 0(x12) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x19, x20) # load rd compare value: x20 = 0x9b10a96d9aecc337
+  RVTEST_TESTDATA_LOAD_INT(x19, x24) # load value in memory: x24 = 0x9b10a96d9aecc337
+  RVTEST_TESTDATA_LOAD_INT(x19, x26) # load rs2: x26 = 0x5b152382cf8eb8d6
+  LA(x7, scratch) # load base address into rs1
+  SREG x24, 0(x7) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_custom_aqrl_aq:
-  amocas.h.aq x30, x10, (x12) # perform operation
-  # Check if x30 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x30, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aq, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aq_str)
-  LREG x12, 0(x12) # Load the updated value from memory
-  # Check if x12 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aq, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aq_str)
+  amocas.h.aq x20, x26, (x7) # perform operation
+  # Check if x20 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aq, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aq_str)
+  LREG x7, 0(x7) # Load the updated value from memory
+  # Check if x7 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aq, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aq_str)
 
 # Testcase cp_custom_aqrl (ordering suffix = '.rl')
-  RVTEST_TESTDATA_LOAD_INT(x2, x22) # load value in memory: x22 = 0x5b152382cf8eb8d6
-  RVTEST_TESTDATA_LOAD_INT(x2, x23) # load rs2: x23 = 0x97910befc71c2d27
-  LA(x1, scratch) # load base address into rs1
-  SREG x22, 0(x1) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x19, x29) # load rd compare value: x29 = 0x7e6df31298b86ae7
+  RVTEST_TESTDATA_LOAD_INT(x19, x28) # load value in memory: x28 = 0x7e6df31298b86ae7
+  RVTEST_TESTDATA_LOAD_INT(x19, x24) # load rs2: x24 = 0x2b7b3eb876aa2c01
+  LA(x12, scratch) # load base address into rs1
+  SREG x28, 0(x12) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_custom_aqrl_rl:
-  amocas.h.rl x7, x23, (x1) # perform operation
-  # Check if x7 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x7, ZacasZabha_amocas_h_cg_cp_custom_aqrl_rl, ZacasZabha_amocas_h_cg_cp_custom_aqrl_rl_str)
-  LREG x1, 0(x1) # Load the updated value from memory
-  # Check if x1 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x1, ZacasZabha_amocas_h_cg_cp_custom_aqrl_rl, ZacasZabha_amocas_h_cg_cp_custom_aqrl_rl_str)
+  amocas.h.rl x29, x24, (x12) # perform operation
+  # Check if x29 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x29, ZacasZabha_amocas_h_cg_cp_custom_aqrl_rl, ZacasZabha_amocas_h_cg_cp_custom_aqrl_rl_str)
+  LREG x12, 0(x12) # Load the updated value from memory
+  # Check if x12 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x12, ZacasZabha_amocas_h_cg_cp_custom_aqrl_rl, ZacasZabha_amocas_h_cg_cp_custom_aqrl_rl_str)
 
 # Testcase cp_custom_aqrl (ordering suffix = '.aqrl')
-  RVTEST_TESTDATA_LOAD_INT(x2, x31) # load value in memory: x31 = 0xa9bc46fba7a832da
-  RVTEST_TESTDATA_LOAD_INT(x2, x27) # load rs2: x27 = 0x89c8a2f9f5f6c769
-  LA(x14, scratch) # load base address into rs1
-  SREG x31, 0(x14) # store value into memory at address in rs1
+  RVTEST_TESTDATA_LOAD_INT(x19, x31) # load rd compare value: x31 = 0x97910befc71c2d27
+  RVTEST_TESTDATA_LOAD_INT(x19, x11) # load value in memory: x11 = 0x97910befc71c2d27
+  RVTEST_TESTDATA_LOAD_INT(x19, x23) # load rs2: x23 = 0x27a832da54409cc6
+  LA(x20, scratch) # load base address into rs1
+  SREG x11, 0(x20) # store value into memory at address in rs1
 ZacasZabha_amocas_h_cg_cp_custom_aqrl_aqrl:
-  amocas.h.aqrl x22, x27, (x14) # perform operation
-  # Check if x22 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x22, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aqrl, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aqrl_str)
-  LREG x14, 0(x14) # Load the updated value from memory
-  # Check if x14 contains the expected result. x21 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x21, x5, x4, x14, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aqrl, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aqrl_str)
+  amocas.h.aqrl x31, x23, (x20) # perform operation
+  # Check if x31 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x31, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aqrl, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aqrl_str)
+  LREG x20, 0(x20) # Load the updated value from memory
+  # Check if x20 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x20, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aqrl, ZacasZabha_amocas_h_cg_cp_custom_aqrl_aqrl_str)
 
-  mv x2, x21 # restore signature pointer to default register for teardown
+  mv x2, x17 # restore signature pointer to default register for teardown
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
 RVTEST_CODE_END
@@ -4636,1031 +3640,988 @@ RVTEST_CODE_END
 RVTEST_DATA_BEGIN
 
 // Test data
-.dword 0x0000000000009f45
-.dword 0x000000000000c666
-.dword 0x0000000000005688
-.dword 0x000000000000beef
-.dword 0x000000000000e10d
-.dword 0x0000000000003d42
-.dword 0x000000000000f38e
-.dword 0x000000000000bd95
-.dword 0x000000000000b5d1
-.dword 0x000000000000911a
-.dword 0x00000000000050e0
-.dword 0x00000000000067ec
-.dword 0x0000000000003b4a
-.dword 0x0000000000004f41
-.dword 0x000000000000e32d
-.dword 0x000000000000c7d8
-.dword 0x0000000000000c17
-.dword 0x00000000000064b7
-.dword 0x000000000000c2a8
-.dword 0x000000000000fbd6
-.dword 0x0000000000006d40
-.dword 0x000000000000def9
-.dword 0x00000000000055c9
-.dword 0x0000000000003a0e
-.dword 0x0000000000005adf
-.dword 0x000000000000b308
-.dword 0x000000000000d892
-.dword 0x000000000000adb5
-.dword 0x000000000000d44f
-.dword 0x000000000000726b
-.dword 0x0000000000006ce6
-.dword 0x000000000000e828
-.dword 0x0000000000002eaf
-.dword 0x000000000000de7d
-.dword 0x00000000000024f9
-.dword 0x0000000000004a25
-.dword 0x0000000000002cbe
-.dword 0x000000000000eca6
-.dword 0x0000000000007c98
-.dword 0x000000000000da89
-.dword 0x0000000000007451
-.dword 0x000000000000cbaf
-.dword 0x000000000000d729
-.dword 0x0000000000009925
-.dword 0x000000000000e5dd
-.dword 0x000000000000c36f
-.dword 0x0000000000008902
-.dword 0x000000000000d550
-.dword 0x000000000000dcf8
-.dword 0x000000000000244e
-.dword 0x0000000000006319
-.dword 0x0000000000002c06
-.dword 0x000000000000476b
-.dword 0x0000000000009e6c
-.dword 0x0000000000007c51
-.dword 0x000000000000db71
-.dword 0x000000000000bcfd
-.dword 0x000000000000d2e2
-.dword 0x000000000000e307
-.dword 0x0000000000001486
-.dword 0x000000000000014d
-.dword 0x0000000000001afa
-.dword 0x000000000000bc2d
-.dword 0x000000000000c50b
-.dword 0x000000000000c04e
-.dword 0x0000000000000f2a
-.dword 0x00000000000077de
-.dword 0x00000000000090db
-.dword 0x0000000000001a88
-.dword 0x0000000000009206
-.dword 0x000000000000e698
-.dword 0x00000000000042cb
-.dword 0x000000000000eb6f
-.dword 0x00000000000072e3
-.dword 0x0000000000000d30
-.dword 0x0000000000005c8d
-.dword 0x0000000000008d9b
-.dword 0x000000000000cfb2
-.dword 0x000000000000baed
-.dword 0x0000000000001afb
-.dword 0x000000000000cf5c
-.dword 0x0000000000005bad
-.dword 0x00000000000017e9
-.dword 0x00000000000049d4
-.dword 0x000000000000bee0
-.dword 0x0000000000005090
-.dword 0x0000000000009ac1
-.dword 0x00000000000084e2
-.dword 0x000000000000d3f7
-.dword 0x0000000000005b62
-.dword 0x0000000000005a5b
-.dword 0x000000000000bbdb
-.dword 0x0000000000000c05
-.dword 0x0000000000005c4c
-.dword 0x0000000000006309
-.dword 0x0000000000009ab3
-.dword 0x0000000000005035
-.dword 0x0000000000003563
-.dword 0x0000000000000e64
-.dword 0x000000000000fe78
-.dword 0x0000000000006d3a
-.dword 0x00000000000086a9
-.dword 0x00000000000093e6
-.dword 0x000000000000d238
-.dword 0x0000000000006cec
-.dword 0x000000000000f5d4
-.dword 0x000000000000effa
-.dword 0x0000000000004a9f
-.dword 0x0000000000001d5a
-.dword 0x000000000000198d
-.dword 0x0000000000004dc0
-.dword 0x0000000000003efd
-.dword 0x0000000000005fd7
-.dword 0x000000000000601f
-.dword 0x000000000000f66c
-.dword 0x000000000000647a
-.dword 0x000000000000c1e9
-.dword 0x0000000000000599
-.dword 0x000000000000a207
-.dword 0x0000000000007a2e
-.dword 0x000000000000f47c
-.dword 0x000000000000e7b8
-.dword 0x00000000000015c1
-.dword 0x0000000000008607
-.dword 0x000000000000fac1
-.dword 0x00000000000034b3
-.dword 0x000000000000ace4
-.dword 0x0000000000001882
-.dword 0x000000000000192d
-.dword 0x000000000000027b
-.dword 0x0000000000001bd6
-.dword 0x0000000000004ed0
-.dword 0x000000000000bb46
-.dword 0x000000000000f515
-.dword 0x000000000000bb3c
-.dword 0x000000000000455e
-.dword 0x0000000000000304
-.dword 0x0000000000001e4f
-.dword 0x000000000000d9a4
-.dword 0x000000000000a8d0
-.dword 0x0000000000004eba
-.dword 0x0000000000008822
-.dword 0x000000000000f7a1
-.dword 0x000000000000cb7b
-.dword 0x00000000000015b6
-.dword 0x000000000000bf7a
-.dword 0x000000000000b809
-.dword 0x00000000000052de
-.dword 0x00000000000098dc
-.dword 0x000000000000e878
-.dword 0x000000000000b0c5
-.dword 0x0000000000007e69
-.dword 0x000000000000469a
-.dword 0x000000000000f779
-.dword 0x0000000000003208
-.dword 0x000000000000faa0
-.dword 0x0000000000005216
-.dword 0x000000000000ef9f
-.dword 0x00000000000089b5
-.dword 0x000000000000afae
-.dword 0x000000000000ade5
-.dword 0x0000000000008751
-.dword 0x000000000000bd99
-.dword 0x000000000000c13c
-.dword 0x0000000000006cd5
-.dword 0x0000000000006d1c
-.dword 0x000000000000d412
-.dword 0x0000000000007bea
-.dword 0x000000000000b64f
-.dword 0x000000000000e2f3
-.dword 0x0000000000001150
-.dword 0x000000000000e8a1
-.dword 0x0000000000009d3d
-.dword 0x000000000000bd1d
-.dword 0x000000000000e6ff
-.dword 0x000000000000fd0f
-.dword 0x000000000000f770
-.dword 0x00000000000097e4
-.dword 0x0000000000002830
-.dword 0x0000000000009973
-.dword 0x0000000000000209
-.dword 0x0000000000005e99
-.dword 0x000000000000cf92
-.dword 0x00000000000080d4
-.dword 0x0000000000003f13
-.dword 0x0000000000005db6
-.dword 0x000000000000e5c0
-.dword 0x0000000000006626
-.dword 0x0000000000001567
-.dword 0x0000000000001046
-.dword 0x00000000000078e6
-.dword 0x0000000000004a68
-.dword 0x000000000000790b
-.dword 0x00000000000070c6
-.dword 0x0000000000009ee3
-.dword 0x0000000000007a75
-.dword 0x0000000000009308
-.dword 0x0000000000000295
-.dword 0x0000000000007a8d
-.dword 0x000000000000ba3f
-.dword 0x000000000000dcdd
-.dword 0x0000000000008b14
-.dword 0x000000000000b72d
-.dword 0x000000000000c8b5
-.dword 0x000000000000f964
-.dword 0x0000000000006581
-.dword 0x0000000000007d55
-.dword 0x000000000000e272
-.dword 0x000000000000b0fa
-.dword 0x000000000000860c
-.dword 0x00000000000028d6
-.dword 0x000000000000c421
-.dword 0x0000000000005b39
-.dword 0x000000000000b189
-.dword 0x000000000000afdc
-.dword 0x0000000000006773
-.dword 0x000000000000b4ca
-.dword 0x000000000000b609
-.dword 0x0000000000007a41
-.dword 0x000000000000e72c
-.dword 0x0000000000007a77
-.dword 0x000000000000ef0f
-.dword 0x0000000000004a4b
-.dword 0x0000000000002a7c
-.dword 0x0000000000007345
-.dword 0x00000000000056d9
-.dword 0x0000000000008d6e
-.dword 0x000000000000fac4
-.dword 0x000000000000b56c
-.dword 0x00000000000007da
-.dword 0x000000000000f20d
-.dword 0x000000000000fe09
-.dword 0x000000000000564b
-.dword 0x000000000000dd4c
-.dword 0x000000000000dc97
-.dword 0x000000000000571f
-.dword 0x0000000000000282
-.dword 0x000000000000eae9
-.dword 0x000000000000db13
-.dword 0x000000000000f2fe
-.dword 0x00000000000018ae
-.dword 0x0000000000002996
-.dword 0x000000000000e627
-.dword 0x000000000000f626
-.dword 0x0000000000000d9d
-.dword 0x0000000000007a4d
-.dword 0x000000000000b32d
-.dword 0x000000000000f334
-.dword 0x000000000000f819
-.dword 0x0000000000003559
-.dword 0x000000000000ca0c
-.dword 0x000000000000d8f8
-.dword 0x0000000000006d46
-.dword 0x0000000000006674
-.dword 0x0000000000001eea
-.dword 0x000000000000c1ba
-.dword 0x000000000000eafb
-.dword 0x0000000000008329
-.dword 0x000000000000dd8f
-.dword 0x000000000000dbb4
-.dword 0x00000000000044c8
-.dword 0x0000000000000ebc
-.dword 0x0000000000004bde
-.dword 0x0000000000005e9f
-.dword 0x00000000000018a7
-.dword 0x000000000000a4a1
-.dword 0x0000000000006999
-.dword 0x00000000000020a3
-.dword 0x000000000000b497
-.dword 0x0000000000004840
-.dword 0x000000000000f482
-.dword 0x00000000000018ce
-.dword 0x000000000000d264
-.dword 0x000000000000274a
-.dword 0x00000000000098d7
-.dword 0x000000000000ddc6
-.dword 0x000000000000a213
-.dword 0x0000000000004eca
-.dword 0x000000000000a0cd
-.dword 0x0000000000009b4d
-.dword 0x0000000000003878
-.dword 0x0000000000002fee
-.dword 0x0000000000008850
-.dword 0x000000000000df58
-.dword 0x00000000000019e9
-.dword 0x0000000000001ead
-.dword 0x0000000000005939
-.dword 0x000000000000194e
-.dword 0x00000000000039d7
-.dword 0x0000000000007331
-.dword 0x000000000000ac1a
-.dword 0x000000000000a5fb
-.dword 0x000000000000b65a
-.dword 0x0000000000004b3c
-.dword 0x0000000000005356
-.dword 0x0000000000000cb2
-.dword 0x0000000000003913
-.dword 0x000000000000ced3
-.dword 0x0000000000007d75
-.dword 0x000000000000043c
-.dword 0x000000000000e3c6
-.dword 0x00000000000051ed
-.dword 0x0000000000009d1a
-.dword 0x000000000000b5f7
-.dword 0x00000000000047a1
-.dword 0x0000000000007640
-.dword 0x0000000000002348
-.dword 0x000000000000eddc
-.dword 0x0000000000008f63
-.dword 0x000000000000c25e
-.dword 0x00000000000043d9
-.dword 0x000000000000122c
-.dword 0x0000000000001e5a
-.dword 0x0000000000006a6c
-.dword 0x0000000000009690
-.dword 0x00000000000005fb
-.dword 0x0000000000000b6a
-.dword 0x0000000000005dc7
-.dword 0x0000000000009524
-.dword 0x0000000000003e2e
-.dword 0x00000000000030a8
-.dword 0x000000000000bc15
-.dword 0x0000000000004995
-.dword 0x000000000000458c
-.dword 0x0000000000008526
-.dword 0x0000000000007815
-.dword 0x000000000000c76b
-.dword 0x0000000000001f83
-.dword 0x0000000000003630
-.dword 0x00000000000009e0
-.dword 0x00000000000039ed
-.dword 0x0000000000000bda
-.dword 0x0000000000002b38
-.dword 0x000000000000133c
-.dword 0x000000000000a019
-.dword 0x00000000000022a8
-.dword 0x000000000000437e
-.dword 0x000000000000889b
-.dword 0x00000000000027d9
-.dword 0x000000000000951c
-.dword 0x0000000000006b49
-.dword 0x0000000000003d38
-.dword 0x0000000000004882
-.dword 0x000000000000821f
-.dword 0x00000000000009a2
-.dword 0x000000000000dd5e
-.dword 0x000000000000a193
-.dword 0x000000000000b7a7
-.dword 0x000000000000404e
-.dword 0x000000000000e95e
-.dword 0x00000000000075bd
-.dword 0x000000000000d7d1
-.dword 0x0000000000006b05
-.dword 0x0000000000006ea7
-.dword 0x000000000000d608
-.dword 0x000000000000756b
-.dword 0x000000000000e9e5
-.dword 0x00000000000036b8
-.dword 0x000000000000d86b
-.dword 0x000000000000550e
-.dword 0x00000000000039e7
-.dword 0x000000000000440e
-.dword 0x0000000000008b4f
-.dword 0x00000000000045b9
-.dword 0x0000000000005351
-.dword 0x000000000000044b
-.dword 0x00000000000017cd
-.dword 0x00000000000086a4
-.dword 0x00000000000074ce
-.dword 0x0000000000001305
-.dword 0x00000000000078c8
-.dword 0x0000000000004e83
-.dword 0x0000000000005938
-.dword 0x000000000000e2ec
-.dword 0x000000000000721d
-.dword 0x00000000000061ca
-.dword 0x000000000000af92
-.dword 0x00000000000030df
-.dword 0x0000000000005746
-.dword 0x0000000000003a37
-.dword 0x1cefa4cce5457709
+.dword 0x47dd42e8c30d0e69
+.dword 0x47dd42e8c30d0e69
+.dword 0x1f4cda924feec3c1
+.dword 0xa4ee80421ea12da3
+.dword 0xa4ee80421ea12da3
+.dword 0x33e36cc2fa86697d
+.dword 0x565e428401f7a95e
+.dword 0x565e428401f7a95e
+.dword 0xdae8cf0c58dd3f5f
+.dword 0x14f48621f210a7c2
+.dword 0x14f48621f210a7c2
+.dword 0x50f6952c27a0e412
+.dword 0x61fb0c34aed73c58
+.dword 0x61fb0c34aed73c58
+.dword 0xc39aa24b6f5aa16e
+.dword 0x860bda778153f9aa
+.dword 0x860bda778153f9aa
+.dword 0x94e9dae5b4a2ccdf
+.dword 0xe15443937deb186f
+.dword 0xe15443937deb186f
+.dword 0x154ca3fb5f352d0b
+.dword 0xe644462591f9acff
+.dword 0xe644462591f9acff
+.dword 0xaae48e83e28da96f
+.dword 0x823e34acbf411db5
+.dword 0x823e34acbf411db5
+.dword 0xea27a927fc1c75d2
+.dword 0x900076c0f26c6b9b
+.dword 0x900076c0f26c6b9b
+.dword 0x9757d969a1a211a6
+.dword 0xa512ea4b20290348
+.dword 0xa512ea4b20290348
+.dword 0x067fbcd1b2468653
+.dword 0xed44922974d2f266
+.dword 0xed44922974d2f266
+.dword 0xba288a48e2116ed6
+.dword 0xeb94d7cab0e8ef9e
+.dword 0xeb94d7cab0e8ef9e
+.dword 0xe1b7bc0d72eed26d
+.dword 0x4a5ab385289e9c3a
+.dword 0x4a5ab385289e9c3a
+.dword 0x945478fa77299ae0
+.dword 0x96030a81f2d3b581
+.dword 0x96030a81f2d3b581
+.dword 0xeac846957fb8df9d
+.dword 0x43587e089e845a65
+.dword 0x43587e089e845a65
+.dword 0x888b452247865740
+.dword 0x7b1abf46aab7a555
+.dword 0x7b1abf46aab7a555
+.dword 0xe1b6d763a0ebc4c5
+.dword 0xe1da4ffc8a6d1fc1
+.dword 0xe1da4ffc8a6d1fc1
+.dword 0x5125cd8d946aea33
+.dword 0x24bd477a84b0b977
+.dword 0x24bd477a84b0b977
+.dword 0xbbef5abf486da691
+.dword 0x01a65e05b465533a
+.dword 0x01a65e05b465533a
+.dword 0xf34c3921dcaf38ab
+.dword 0xc6cdbec2b9c16084
+.dword 0xc6cdbec2b9c16084
+.dword 0x08597f135a0892d3
+.dword 0xdd76aea5e390e6fb
+.dword 0xdd76aea5e390e6fb
+.dword 0x42afd5433ec63d11
+.dword 0x57fbe5e124113c53
+.dword 0x57fbe5e124113c53
+.dword 0x8bf48917fd446870
+.dword 0xdf70276dc994325a
+.dword 0xdf70276dc994325a
+.dword 0x5fb79c76b13d586b
+.dword 0xc271315fb5a7984d
+.dword 0xc271315fb5a7984d
+.dword 0x4320dabfaaf830f7
+.dword 0x5932ba578fc6cda4
+.dword 0x5932ba578fc6cda4
+.dword 0xddedd13ac4f96722
+.dword 0x2904d37ee6816f7a
+.dword 0x2904d37ee6816f7a
+.dword 0xf9d64ca22e267630
+.dword 0x3a57703187ce2a84
+.dword 0x3a57703187ce2a84
+.dword 0x2f1896f55a7010b7
+.dword 0xff3c33e398cd6796
+.dword 0xff3c33e398cd6796
+.dword 0x56312a55d5ba3adc
+.dword 0x5a5e3ebb036b4d97
+.dword 0x5a5e3ebb036b4d97
+.dword 0x09a4ddca691c2288
+.dword 0xfaea44b7c3ba3df6
+.dword 0xfaea44b7c3ba3df6
+.dword 0xc40df08e739926ed
+.dword 0xde058b741a59e367
+.dword 0xde058b741a59e367
+.dword 0x3cbaa97256721f5d
+.dword 0x39cbcbd9ab2791eb
+.dword 0x39cbcbd9ab2791eb
+.dword 0x8deb098427680eae
+.dword 0xdd9e0ebd22af7e2a
+.dword 0xdd9e0ebd22af7e2a
+.dword 0x49335d7f79081abf
+.dword 0xa0d2c3630c944af4
+.dword 0xa0d2c3630c944af4
+.dword 0xc8f25f6aa5e407af
+.dword 0x129337055fbd3c97
+.dword 0x129337055fbd3c97
+.dword 0x55b8f09aa21fe922
+.dword 0xf822cec7085a1874
+.dword 0xf822cec7085a1874
+.dword 0x37da7c23531a7367
+.dword 0x81a6eb96a6b93548
+.dword 0x81a6eb96a6b93548
+.dword 0xe56ad417acbc8f8e
+.dword 0xa9bc25b6ee9ea9ed
+.dword 0xa9bc25b6ee9ea9ed
+.dword 0xb9bd8f02e34f3d2c
+.dword 0x70ee7cfe44dad148
+.dword 0x70ee7cfe44dad148
+.dword 0x4e71533756f2ff87
+.dword 0xe09e0ac2afaf5770
+.dword 0xe09e0ac2afaf5770
+.dword 0x36bf6425368e51bd
+.dword 0xbdf51ad0f3657865
+.dword 0xbdf51ad0f3657865
+.dword 0x16846b428853184a
+.dword 0x08590d88fdee4bc7
+.dword 0x08590d88fdee4bc7
+.dword 0x81c3b0ea63ef7920
+.dword 0xf37fbe96cb6a47fd
+.dword 0xf37fbe96cb6a47fd
+.dword 0x53a6091b810e422e
+.dword 0x8fc91b2e93e3b867
+.dword 0x8fc91b2e93e3b867
+.dword 0xa5fab8c115e25cfc
+.dword 0x5945caabbf02b49d
+.dword 0x5945caabbf02b49d
+.dword 0x02de2d30b8b780de
+.dword 0x6fde9ec5e53ea73f
+.dword 0x6fde9ec5e53ea73f
+.dword 0x331af6041906c8f6
+.dword 0xa8d7206f99bd5967
+.dword 0xa8d7206f99bd5967
+.dword 0x4bbd20499422f33d
+.dword 0x781d9916082332f6
+.dword 0x781d9916082332f6
+.dword 0x81943cb9ec083b14
+.dword 0x6bb8ecce3c737be0
+.dword 0x6bb8ecce3c737be0
+.dword 0xbc85820541315203
+.dword 0xe4273f73bbcd547e
+.dword 0xe4273f73bbcd547e
+.dword 0xc325d7f3898b68a9
+.dword 0xc9d4e34d07de6dcd
 .dword 0x0000000000000000
+.dword 0x1acbd0289b33f214
+.dword 0xdb969d89645acc2f
+.dword 0xdb969d89645acc2f
+.dword 0xb11018c287010505
+.dword 0x02f8412ff446b000
+.dword 0x02f8412ff446b000
+.dword 0xac282b69f2bd610e
+.dword 0xdab50fe3a8c0eeee
+.dword 0xdab50fe3a8c0eeee
+.dword 0x6c57d5b8b6d0bbcf
+.dword 0xb3b9d737e0ded097
+.dword 0xb3b9d737e0ded097
+.dword 0x2ae3ba93a46ddebc
+.dword 0x042232cf3d20cba4
+.dword 0x042232cf3d20cba4
+.dword 0xd181f03439ec13b8
+.dword 0xa525ede5153e054a
+.dword 0xa525ede5153e054a
+.dword 0xab6c84f639a2a6da
+.dword 0xb57d2aeff78ce94c
+.dword 0xb57d2aeff78ce94c
+.dword 0x37ffa506d35f87e2
+.dword 0x55ee5ce17df1028e
+.dword 0x55ee5ce17df1028e
+.dword 0x12f982f87dda3929
+.dword 0xeea638a7af15fda6
+.dword 0xeea638a7af15fda6
+.dword 0xa845d9dc2ab09254
+.dword 0x81415c5abe35b26c
+.dword 0x81415c5abe35b26c
+.dword 0x8155c62f3a05c2db
+.dword 0x80a2b2403b8b289d
+.dword 0x80a2b2403b8b289d
+.dword 0x94cb06d5ab36491b
+.dword 0x308873c309fd4323
+.dword 0x0000000000000000
+.dword 0x270fcdf260dd7616
+.dword 0x6b7cf5fd757dc7fa
+.dword 0x6b7cf5fd757dc7fa
+.dword 0x9c5d3da826ba9090
+.dword 0x3f5c12ec61769fdf
+.dword 0x3f5c12ec61769fdf
+.dword 0x94a8572acf163d99
+.dword 0xd250b133846659b6
+.dword 0xd250b133846659b6
+.dword 0x0dc203ac2df59fa6
+.dword 0x48a9d19d3bd31eac
+.dword 0x48a9d19d3bd31eac
+.dword 0xfe7f7818e34c9d67
+.dword 0x8c674f20974a70f7
+.dword 0x8c674f20974a70f7
+.dword 0x148f6497e3d6e170
+.dword 0xeee31ea7e4f6d7fd
+.dword 0xeee31ea7e4f6d7fd
+.dword 0x527ddf1daccb0e4b
+.dword 0xc6ab2a1b9aaedea6
+.dword 0xc6ab2a1b9aaedea6
+.dword 0x0465dd991c3c3338
+.dword 0x544a479bb226ff01
+.dword 0x544a479bb226ff01
+.dword 0x04a1395cd381a443
+.dword 0x16b5ee3db17f4861
+.dword 0x16b5ee3db17f4861
+.dword 0x748c0ac517e38cbe
+.dword 0xd356636ca739d55a
+.dword 0xd356636ca739d55a
+.dword 0x23431aefe7a52f83
+.dword 0xa59e4563dbaf3ae2
+.dword 0xa59e4563dbaf3ae2
+.dword 0xbf83c0c8e1dc1efb
+.dword 0xe769f8ae1c89cffd
+.dword 0xe769f8ae1c89cffd
+.dword 0x6ed54f26637e801a
+.dword 0xa8f6ccf0919a8f37
+.dword 0xa8f6ccf0919a8f37
+.dword 0x5cd8524fc8f348f0
+.dword 0x5742e0274e8d1aa5
+.dword 0x5742e0274e8d1aa5
+.dword 0x2291b106e28350f0
+.dword 0x492d8444465e5f95
+.dword 0x492d8444465e5f95
+.dword 0xa459f3d15894e0d4
+.dword 0x20674dc9cb20f7b8
+.dword 0x20674dc9cb20f7b8
+.dword 0xefce255da621666a
+.dword 0x0e818b753be36d46
+.dword 0x0e818b753be36d46
+.dword 0x0254582431db01a8
+.dword 0x6d39a29840ccd31a
+.dword 0x6d39a29840ccd31a
+.dword 0x350f209eadf85dc2
+.dword 0xde0afb92185460bf
+.dword 0xde0afb92185460bf
+.dword 0x30551d6024ca91ee
+.dword 0x60dc9f37429368cb
+.dword 0x60dc9f37429368cb
+.dword 0xf08a0f679540d717
+.dword 0x37fad3dc63b5f984
+.dword 0x37fad3dc63b5f984
+.dword 0x9b1846988f1c57a2
+.dword 0x9cf6b73d818bc42e
+.dword 0x9cf6b73d818bc42e
+.dword 0x6848cb6e11541657
+.dword 0x1d137539444d94f1
+.dword 0x1d137539444d94f1
+.dword 0xca8e4ca75eccf060
+.dword 0x5f3246c635a4a698
+.dword 0x5f3246c635a4a698
+.dword 0x1e17439c27474fde
+.dword 0x48d7627a410fc930
+.dword 0x48d7627a410fc930
+.dword 0x63ee9222c753dba6
+.dword 0x395a6ba55584238f
+.dword 0x395a6ba55584238f
+.dword 0xd9b1b90e3ade9fa6
+.dword 0x5673bb8d37539f5e
+.dword 0x5673bb8d37539f5e
+.dword 0xfa15dc2a6b0476d4
+.dword 0x55d5e856e3a6fda8
+.dword 0x55d5e856e3a6fda8
+.dword 0xa391da3d60d405e9
+.dword 0x409c2c37a6e83baa
+.dword 0x409c2c37a6e83baa
+.dword 0x16cf1fe72316d08e
+.dword 0x9c1224a3ecf972be
+.dword 0x9c1224a3ecf972be
+.dword 0x87c34338b0df2e45
+.dword 0xb2528ac78c648388
+.dword 0xb2528ac78c648388
+.dword 0x89828432e1a2ba71
+.dword 0x6cb1c734ef006a10
+.dword 0x6cb1c734ef006a10
+.dword 0x0000000000000000
+.dword 0x04b0394458b11f0c
 .dword 0x04b0394458b11f0c
 .dword 0x0000000000000001
 .dword 0x20bb633f56b00ba5
+.dword 0x20bb633f56b00ba5
 .dword 0x0000000000000002
 .dword 0xc240989146b597ea
+.dword 0xc240989146b597ea
 .dword 0x8000000000000000
-.dword 0x1224bb932ccbc1e3
+.dword 0x7f15588d9c7da379
+.dword 0x7f15588d9c7da379
 .dword 0x8000000000000001
+.dword 0x88128bf0ae475df4
 .dword 0x88128bf0ae475df4
 .dword 0x7fffffffffffffff
 .dword 0xa39d406144047086
+.dword 0xa39d406144047086
 .dword 0x7ffffffffffffffe
+.dword 0x90ef0e25b090a440
 .dword 0x90ef0e25b090a440
 .dword 0xffffffffffffffff
 .dword 0x0fb10b59a0e0ffea
+.dword 0x0fb10b59a0e0ffea
 .dword 0xfffffffffffffffe
+.dword 0x6a7e0e313429068d
 .dword 0x6a7e0e313429068d
 .dword 0x5bbc887763ae86f2
 .dword 0xa4bf4cd11fe1e08c
+.dword 0xa4bf4cd11fe1e08c
 .dword 0xaaaaaaaaaaaaaaaa
+.dword 0x2f31518d30ae33ff
 .dword 0x2f31518d30ae33ff
 .dword 0x5555555555555555
 .dword 0x8fd62fe4cb67e2b5
+.dword 0x8fd62fe4cb67e2b5
 .dword 0x00000000ffffffff
+.dword 0x83f8ee5c1dfaef8e
 .dword 0x83f8ee5c1dfaef8e
 .dword 0x00000000fffffffe
 .dword 0x56090392d43bb553
+.dword 0x56090392d43bb553
 .dword 0x0000000100000000
 .dword 0xf1c54480c7e09a13
+.dword 0xf1c54480c7e09a13
 .dword 0x0000000100000001
-.dword 0x495699f98c3aff6e
+.dword 0xcb6d34a3c95699f9
+.dword 0xcb6d34a3c95699f9
 .dword 0x0000000080000000
+.dword 0xfbbcd59f14dfa83a
 .dword 0xfbbcd59f14dfa83a
 .dword 0x000000007fffffff
 .dword 0x44dfa2889825e1eb
+.dword 0x44dfa2889825e1eb
 .dword 0xd4261da2bb0fa7ba
+.dword 0xc6e7cf6f2a7d5472
 .dword 0xc6e7cf6f2a7d5472
 .dword 0xd9be3f89c442f3f6
 .dword 0xfb4d163b57f85f57
+.dword 0xfb4d163b57f85f57
 .dword 0x6cfed3d1c6c4a5fc
+.dword 0x52e291f109ce2cc0
 .dword 0x52e291f109ce2cc0
 .dword 0xba7e87801d8affca
 .dword 0x6587d54915e73415
+.dword 0x6587d54915e73415
 .dword 0x0ddde7e6f35c4450
+.dword 0xa659289d6dc7178d
 .dword 0xa659289d6dc7178d
 .dword 0xca8b95f16f504c64
 .dword 0x133306b9733adb5d
+.dword 0x133306b9733adb5d
 .dword 0x409cd36d92502152
+.dword 0x1152a3b79844f39f
 .dword 0x1152a3b79844f39f
 .dword 0x40958153af4adb59
 .dword 0x656601f3603b5d31
+.dword 0x656601f3603b5d31
 .dword 0xf94e15a3f5e49be0
+.dword 0x4d3b915f6e979ad0
 .dword 0x4d3b915f6e979ad0
 .dword 0x10c9f0a8bed304f3
 .dword 0x56784e58fec4d22c
+.dword 0x56784e58fec4d22c
 .dword 0x4469e4913b79f448
-.dword 0x121fd15fc8380c17
-.dword 0x140beaf4a61c1d5d
-.dword 0x3a2b20871b704dc6
-.dword 0x57011bf1f71f5439
-.dword 0x6861b9289684f3c5
-.dword 0x0ffaa9aa60fa3840
-.dword 0xd82a061a41ac5c87
-.dword 0xe4c5931b9056afc9
-.dword 0xd13ff2729fadd87c
-.dword 0xa07699c450282924
+.dword 0x70cd3ac590266da7
+.dword 0x70cd3ac590266da7
+.dword 0x93f7f079d966cccf
+.dword 0xe0486cbf85ef3f3a
+.dword 0xe0486cbf85ef3f3a
+.dword 0x7ce938617ef06cb4
+.dword 0xae0246d8e861b928
+.dword 0xae0246d8e861b928
+.dword 0xd45158a757810c51
+.dword 0x9b271b2c582a061a
+.dword 0x9b271b2c582a061a
+.dword 0x8e2b668764c5931b
+.dword 0x1fadd87cd13b8efc
+.dword 0x1fadd87cd13b8efc
+.dword 0x88ff73248c95876d
+.dword 0xc521a76fcc2e0180
 .dword 0xc521a76fcc2e0180
 .dword 0x6d89e9a045a2d8c6
 .dword 0xd6393f82d95fb778
+.dword 0xd6393f82d95fb778
 .dword 0x329fd2cc0ddb43ed
+.dword 0x39bd5c3927f0d01c
 .dword 0x39bd5c3927f0d01c
 .dword 0x7885657c39eac354
 .dword 0x6fab3f8d48cd7616
+.dword 0x6fab3f8d48cd7616
 .dword 0x06e5ccf827f10075
 .dword 0xcbc862396c26c763
+.dword 0x0000000000000000
 .dword 0x3e137efa4a6168da
-.dword 0x648fd3c6dc298e35
-.dword 0xbfc294377f2efa7d
-.dword 0x22589c54bf9676e9
-.dword 0x725557a2c323d791
-.dword 0x669295023254d1f0
-.dword 0xd9a09b45abda9467
-.dword 0xd95e6b6688fd7629
-.dword 0xe9a2b4f20300c83b
-.dword 0x1caf39df2f4b370a
+.dword 0xce0bc4053fc29437
+.dword 0xce0bc4053fc29437
+.dword 0x1878d3816e35af88
+.dword 0xa42a1f5dafebedc4
+.dword 0xa42a1f5dafebedc4
+.dword 0x34265eefc29720f0
+.dword 0x76ae0bbaa71750d4
+.dword 0x76ae0bbaa71750d4
+.dword 0x06c1ce898dd6d316
+.dword 0xb5851ef6595e6b66
+.dword 0xb5851ef6595e6b66
+.dword 0x3da920600d19eb72
 .dword 0x2b8a6e09cee01a67
-.dword 0x3fdbe49f2fc0e037
+.dword 0x2b8a6e09cee01a67
+.dword 0x50281fd2a77b392d
+.dword 0x61b04fc87a120952
+.dword 0x61b04fc87a120952
+.dword 0x2698efd94a2ba078
 .dword 0x6b75dbdff4d5a13d
-.dword 0xc65b51d8aa6238cf
+.dword 0x6b75dbdff4d5a13d
+.dword 0x6fd12bd53b312a48
+.dword 0x2186a735ff636edf
+.dword 0x2186a735ff636edf
+.dword 0x082baf14f74362db
 .dword 0xf163c750f2665bac
+.dword 0xf163c750f2665bac
+.dword 0x29f357438f932d47
+.dword 0x1b067d21de75fdff
 .dword 0x1b067d21de75fdff
 .dword 0x74cbe3e2dc107f5e
-.dword 0x30edc5e3809da9b5
-.dword 0x2082fe7fb2d87661
-.dword 0x4297cd0d289ea897
-.dword 0x79a68fa347c2e793
+.dword 0xe46ddb5b8190774e
 .dword 0xe46ddb5b8190774e
 .dword 0xc447fd1fc7bf6818
-.dword 0xfaf6ed0d75b2b8e4
+.dword 0x13ddb8832fb5c1dc
 .dword 0x13ddb8832fb5c1dc
 .dword 0x83f58312c17acf5e
 .dword 0x9aed8483564df796
+.dword 0x9aed8483564df796
 .dword 0xf199b80f637954e5
+.dword 0x4ea73352ea37f99e
 .dword 0x4ea73352ea37f99e
 .dword 0x9f8e03ecba317a18
 .dword 0x884347a2a7fc6c5f
+.dword 0x884347a2a7fc6c5f
 .dword 0xbad5a61d51a93e4f
 .dword 0xd29a2f6836fb80d5
-.dword 0xd38e200b69a2b482
-.dword 0x6b2925aad70cd370
-.dword 0x167bcca25af9c4ba
-.dword 0x9d99ed83ec453856
+.dword 0xd29a2f6836fb80d5
+.dword 0xe9a2b482575a04ea
+.dword 0x90a487b44e7e8c80
+.dword 0x90a487b44e7e8c80
+.dword 0x6c453856f4e544e3
+.dword 0xd53d7379d75cda4d
 .dword 0xd53d7379d75cda4d
 .dword 0x673c75c45b9ebdb4
 .dword 0x217648c62cc5b631
+.dword 0x217648c62cc5b631
 .dword 0x2dc6746cd8b91cc7
+.dword 0xfce680725b34d854
 .dword 0xfce680725b34d854
 .dword 0x2053d68c9bac28a6
 .dword 0x149651fb9e64cf5f
+.dword 0x149651fb9e64cf5f
 .dword 0x2b8668e5bef3b164
-.dword 0xa249ff64df418d77
-.dword 0x62e7a95dd47ded6b
-.dword 0x5808a0485ddccbbb
-.dword 0x8fd12f0846938596
-.dword 0x8a970894df48465e
-.dword 0x57877f26694cb6e1
-.dword 0xdcd7f6dfc0524b21
+.dword 0x5f418d77547cf7b3
+.dword 0x5f418d77547cf7b3
+.dword 0xad05fbeb292a4065
+.dword 0xc69385965d780cd6
+.dword 0xc69385965d780cd6
+.dword 0x5f48465efee0586f
+.dword 0x17cf75912a207a97
 .dword 0x17cf75912a207a97
 .dword 0xd31f0b55dea90b11
 .dword 0xfec8da178949e4a1
-.dword 0x06522f4258545c73
-.dword 0x770999d5ac7adf5b
+.dword 0xfec8da178949e4a1
+.dword 0x03f8fc91aa144f68
+.dword 0xf02a859586522f42
+.dword 0xf02a859586522f42
+.dword 0xf052c929f0169c10
+.dword 0x8e6212c4ac85eaed
+.dword 0x8e6212c4ac85eaed
 .dword 0x09b44537817354f5
 .dword 0x86d069f7dcf40692
+.dword 0x86d069f7dcf40692
 .dword 0xd46d25fc3aa125a7
-.dword 0x13002756e9b2a1e1
-.dword 0xd4ad40cb37f2a20c
-.dword 0xea2a8ba74b93e830
-.dword 0x443e56d9b62ed0e3
+.dword 0x0bbf54007bf7bd39
+.dword 0x0bbf54007bf7bd39
+.dword 0x58e87d31692f2dfa
+.dword 0xcb93e8309ed31e72
+.dword 0xcb93e8309ed31e72
+.dword 0xf7ffd227cbe68836
+.dword 0xeef0f96e7ae2d0b8
 .dword 0xeef0f96e7ae2d0b8
 .dword 0xb93f65e9e9c7ec12
 .dword 0x95590d1709ec1566
+.dword 0x95590d1709ec1566
 .dword 0xb898a65e8cfe3a6f
-.dword 0x0795cea3743b9bdc
-.dword 0xa9e71e36abd7f9b4
-.dword 0x9f66b0c3b64c37af
-.dword 0xc2b911faa0f82ed4
-.dword 0xd59b4e1443d4d1f2
-.dword 0xbb35fe41142b97cf
-.dword 0xaa5e3bcf7ca40522
+.dword 0x4278f9c7fc215e62
+.dword 0x4278f9c7fc215e62
+.dword 0x281c0f8223d79498
+.dword 0x898711d229e71e36
+.dword 0x898711d229e71e36
+.dword 0x437e0b61da470396
+.dword 0x364c37afe00bc348
+.dword 0x364c37afe00bc348
+.dword 0x20f82ed490be7f6a
+.dword 0xcf3e56093eb17cf4
+.dword 0xcf3e56093eb17cf4
+.dword 0x32bf766e8c49abd2
+.dword 0x942b97cf227e890b
+.dword 0x942b97cf227e890b
+.dword 0xfca4052269a188a1
+.dword 0x78ce199155da2e96
+.dword 0x78ce199155da2e96
 .dword 0x828fb1fdc8d8aa1e
+.dword 0xdff8798f792fd450
 .dword 0xdff8798f792fd450
 .dword 0xf65e147e8a40e134
 .dword 0x043cf0e54c7402dd
+.dword 0x043cf0e54c7402dd
+.dword 0xda72d52ddd323a3c
+.dword 0x54a0f5f599285c8b
+.dword 0x54a0f5f599285c8b
 .dword 0x5cace40bff4fc886
-.dword 0x306653ea4d344780
-.dword 0x0e0a9711f5aa10e8
-.dword 0xf116ed09c2dcf8e1
-.dword 0x8e1971cdeb1f0d99
+.dword 0x6b1f0d999b78312f
+.dword 0x6b1f0d999b78312f
 .dword 0x77dfe3d6f9c65e24
-.dword 0xa84880bea498e19c
-.dword 0xf2006466122d8084
+.dword 0xb57522409edd3e2e
+.dword 0xb57522409edd3e2e
+.dword 0xe9b48d3a284880be
 .dword 0x4ae90da213ba8036
-.dword 0xa568dcfe8e965ac5
-.dword 0x7cab023d1b85eb74
-.dword 0x267429dbf848f2a5
+.dword 0x4ae90da213ba8036
+.dword 0x65d2ef87444f2efc
+.dword 0xc8227ed6a67429db
+.dword 0xc8227ed6a67429db
 .dword 0xb6fa7a334cb0c932
-.dword 0xfea4ea1008ec77f4
-.dword 0x58f9365150eda2ff
-.dword 0x24ba23beaf0ef1fd
+.dword 0x1cf2aa5927244668
+.dword 0x1cf2aa5927244668
+.dword 0xef38b242d8f93651
+.dword 0x7c2089e7379d6431
+.dword 0x7c2089e7379d6431
+.dword 0x9d7feee969961b48
 .dword 0x9ee0b9e19ec8f279
-.dword 0x74a44a73d0995a39
+.dword 0x9ee0b9e19ec8f279
+.dword 0x2903e0d277067821
+.dword 0xb6d18129b278ecc2
+.dword 0xb6d18129b278ecc2
 .dword 0x34f751547f3ef22c
-.dword 0x8fe8a0b3cc4f6994
-.dword 0xfc7e5fcce7b23ae9
-.dword 0x17017cd0d58db4ac
+.dword 0x1b0708831e335a22
+.dword 0x1b0708831e335a22
+.dword 0x1292127dd3ff7989
+.dword 0xa4ad51c47c7e5fcc
+.dword 0xa4ad51c47c7e5fcc
 .dword 0xcf11cdeb1df67498
-.dword 0x7067d277d718219a
-.dword 0xcb7841dacd824c26
-.dword 0x4735dcbeec036f9c
-.dword 0xef49788920bbbbeb
-.dword 0x01a4ae5a169780af
+.dword 0x837dd73ef9bdd96c
+.dword 0x837dd73ef9bdd96c
+.dword 0xd6f30f9f6f497889
+.dword 0xecb8843b12a24c8c
+.dword 0xecb8843b12a24c8c
 .dword 0x69e33072850379cb
-.dword 0xee1b748eb744a9b0
-.dword 0x2bf83cb8aec494c6
-.dword 0xcf102eeb8a949771
-.dword 0x7c34ea174f7675c3
-.dword 0x9e2b9a45284b918c
-.dword 0x422cbc08e82592ca
+.dword 0xa8ca962f6e1b748e
+.dword 0xa8ca962f6e1b748e
+.dword 0xd59ab24e715476f1
+.dword 0x2d4be4cb61a75557
+.dword 0x2d4be4cb61a75557
+.dword 0x09a10d424c6fe08f
+.dword 0x0adba5eef25f6845
+.dword 0x0adba5eef25f6845
+.dword 0xa5ba5673c22cbc08
 .dword 0x06b592fd142b3382
-.dword 0x643b25e08876a670
-.dword 0x32de1f4e1067dcb1
-.dword 0x6ed1144cbc3f0605
-.dword 0x71d29882acc8184b
-.dword 0x268dc4ab9f686b03
-.dword 0x835fe6020bc07710
+.dword 0x06b592fd142b3382
+.dword 0x6cf1e0641e58d427
+.dword 0xd523847a15275e52
+.dword 0xd523847a15275e52
+.dword 0x8bc07710f5a08019
 .dword 0x85d4b27747922fd2
-.dword 0xda9e84623de9474b
-.dword 0x490ec26e92e5d32c
-.dword 0xe13e71be03ee5496
+.dword 0x85d4b27747922fd2
+.dword 0x83ee5496b51ee07c
 .dword 0x3cd137ef4b9dea38
-.dword 0xf824be7120ffabe7
-.dword 0xab75e95cba930dd6
-.dword 0x686e51f5c8413029
-.dword 0x4913e5d600c83293
-.dword 0x142913ec3a04f0de
-.dword 0x965c5bbd13fe9355
+.dword 0x3cd137ef4b9dea38
+.dword 0x0b020f34fd86b04b
+.dword 0x342a9322d3700817
+.dword 0x342a9322d3700817
+.dword 0x154368fca26487c5
+.dword 0x93fe9355fb0a5107
+.dword 0x93fe9355fb0a5107
 .dword 0xa5483972246112de
-.dword 0xccedc74cdb853d68
+.dword 0x5b853d68ce9fea98
+.dword 0x5b853d68ce9fea98
 .dword 0x0670f2dd3af85009
-.dword 0x02d4954ce9229929
-.dword 0x8cab502ab474f729
-.dword 0xf6992d722221df72
-.dword 0xd1a8657167c34e16
-.dword 0x060624b28f3d2fd8
-.dword 0x588243d33f549630
-.dword 0x23deda9c80dd1cd4
+.dword 0x68be123f3b7bd1a4
+.dword 0x68be123f3b7bd1a4
+.dword 0x3474f729730cd3de
+.dword 0xcd940cb37d72c380
+.dword 0xcd940cb37d72c380
+.dword 0xe7c34e161dd8a1dc
+.dword 0x1316942f90f06700
+.dword 0x1316942f90f06700
+.dword 0xfe72e327860624b2
+.dword 0x9aef4ed4d88243d3
+.dword 0x9aef4ed4d88243d3
+.dword 0x201f6d88ffc0c582
 .dword 0x806b2ffda7a09735
-.dword 0x9c023c9491a5cf8a
-.dword 0x2d4e5dceca2b6da4
-.dword 0x62374b4daa533985
-.dword 0x8d29649cddcdb486
+.dword 0x806b2ffda7a09735
+.dword 0x7f3934f1dd77b8c1
+.dword 0x5dcdb4862e026950
+.dword 0x5dcdb4862e026950
+.dword 0x715f90111d23dd49
+.dword 0x57c8f39ae90966d7
+.dword 0x57c8f39ae90966d7
+.dword 0x040cc303583e0e0e
+.dword 0xaef256020838a5e3
+.dword 0xaef256020838a5e3
+.dword 0xb72b91eab073d59a
+.dword 0x7d1989e96a05bd78
+.dword 0x7d1989e96a05bd78
+.dword 0xf5a6157e9b8966fe
+.dword 0xf0b17c2bfbb9cbdc
+.dword 0xf0b17c2bfbb9cbdc
+.dword 0x112e7411806e8b5b
+.dword 0x825beadc873eb67a
 .dword 0x825beadc873eb67a
 .dword 0xd39257d6230c65f3
 .dword 0xf7f7ed31f18b946b
+.dword 0xf7f7ed31f18b946b
 .dword 0xfa68da1ec6e7eeec
-.dword 0xb4f8f14640599c5a
-.dword 0x51f1ea0d0f308f0a
-.dword 0xd0d3f0749b341f20
+.dword 0xc6c9530434f8f146
+.dword 0xc6c9530434f8f146
+.dword 0x1b341f20ca60e709
 .dword 0xa2fdfba00920102e
-.dword 0x242d06d35c6df755
-.dword 0xe4bfd3d0b30cc4cd
-.dword 0x24a46b2328d9360d
+.dword 0xa2fdfba00920102e
+.dword 0x0992180af22ca0da
+.dword 0xc2e50d19f5e6d8cb
+.dword 0xc2e50d19f5e6d8cb
+.dword 0xac9f365d529246ba
+.dword 0x330cc4cdfae25651
+.dword 0x330cc4cdfae25651
+.dword 0x2a72b92676442dba
 .dword 0x7fac6bc7cc398816
-.dword 0x95179fbb88c13e71
-.dword 0x5eb43cb26af46250
-.dword 0x7091b5909cffd8cc
-.dword 0xf0fe5cac3bc346e1
-.dword 0x2ddcc51051d96f2b
-.dword 0xaae101aad6eac4b7
+.dword 0x7fac6bc7cc398816
+.dword 0x4b3f6bc7ccad8443
+.dword 0x08c13e711a82928e
+.dword 0x08c13e711a82928e
+.dword 0x0c8713da929f4d45
+.dword 0xbbc346e1b590bc19
+.dword 0xbbc346e1b590bc19
+.dword 0x728ab1fd06aaadae
+.dword 0x0a6c62a1be8efbd6
 .dword 0x0a6c62a1be8efbd6
 .dword 0xa57e8a0a47763f99
 .dword 0x44c8958efe2fadb8
+.dword 0x44c8958efe2fadb8
 .dword 0xbf924992aa24d171
-.dword 0xa8d4a40e679ad18d
-.dword 0xa77344a03f65ca86
-.dword 0x6be50d0c5c084950
-.dword 0x3565315363f8d328
-.dword 0x3b588f96a3929760
-.dword 0x243b6b9e52b92a7b
-.dword 0x9c905cdea7a41706
-.dword 0x85a609f7597e5c51
-.dword 0x6b8c2085745a5d54
-.dword 0x4d4d135820a4c5ab
-.dword 0xa5aaad213ed4b50a
-.dword 0x6b0a7946643dcab3
-.dword 0x5d811707e5b44156
+.dword 0xe79ad18d5b80bf4b
+.dword 0xe79ad18d5b80bf4b
+.dword 0xbf65ca860e59f29e
+.dword 0x4790f6898e017948
+.dword 0x4790f6898e017948
+.dword 0xe930b42417e9bb7f
+.dword 0xdceecaa41c905cde
+.dword 0xdceecaa41c905cde
+.dword 0x2307b364ad2faea5
+.dword 0x120f408454332ef6
+.dword 0x120f408454332ef6
+.dword 0xe1c11fcf4e0b4a32
+.dword 0xbed4b50af8beea6e
+.dword 0xbed4b50af8beea6e
+.dword 0x6e8a0c81754d0e33
 .dword 0x88deacf68807498c
-.dword 0xbab18165f3e7800f
-.dword 0x418a578279134aa9
-.dword 0x31fef91fd63440f4
-.dword 0xe779c349bba7a5f2
-.dword 0xff685632f2fef5fc
-.dword 0x47cdf8a76c0875c4
-.dword 0x69ed280abb419ea5
-.dword 0x0745120b194d4fa6
-.dword 0xee1586c5670b8c27
-.dword 0x76e0987e77230b38
-.dword 0x50bc388d30883b49
+.dword 0x88deacf68807498c
+.dword 0x88af9e699d706ebf
+.dword 0x73e7800f912dd368
+.dword 0x73e7800f912dd368
+.dword 0x8242708db1fef91f
+.dword 0x20fd408bfc60c6b3
+.dword 0x20fd408bfc60c6b3
+.dword 0x3ba7a5f2c7e6c364
+.dword 0x72fef5fc78cd4dc9
+.dword 0x72fef5fc78cd4dc9
+.dword 0xc8798581e9ed280a
+.dword 0x3a6a2a951d45c187
+.dword 0x3a6a2a951d45c187
+.dword 0x1c4f15f6abf87e8a
+.dword 0xe70b8c27a9e37de9
+.dword 0xe70b8c27a9e37de9
+.dword 0x9ae103f73542bef1
+.dword 0xec588b4610be7ab1
 .dword 0xec588b4610be7ab1
 .dword 0x6a9156b65037c90d
-.dword 0xfa86549ca5e1898a
-.dword 0xde7cecf8e8c53a79
-.dword 0x8e9e01f2fa07e733
+.dword 0x25e1898aebf8ccac
+.dword 0x25e1898aebf8ccac
 .dword 0x87c48161978a5746
-.dword 0xe6b1cdec4207e3fd
-.dword 0xf82fc3429654ec58
-.dword 0x39d30ba9a8846a34
-.dword 0xceff8f4521a84cad
-.dword 0x8241af9b37290c54
-.dword 0xeaa7ecd52c1e01b8
-.dword 0x7c9dee58fbfd0e73
-.dword 0x5eb44e463e4670eb
+.dword 0x18657353a3a48e2b
+.dword 0x18657353a3a48e2b
+.dword 0xc207e3fdd0d84440
+.dword 0x1654ec5828e72c4b
+.dword 0x1654ec5828e72c4b
+.dword 0xe3671de963233e29
+.dword 0x0dc27772c49e4414
+.dword 0x0dc27772c49e4414
+.dword 0x6e9a3e90bd0a0759
+.dword 0xb7290c54be372729
+.dword 0xb7290c54be372729
+.dword 0x3eb94ed54bfe2e62
+.dword 0xac1e01b8e7d8005a
+.dword 0xac1e01b8e7d8005a
+.dword 0x21ea1eb57647899e
 .dword 0x490260acfc8bebb2
-.dword 0xa6c88f666f297d11
-.dword 0x761340f481d91ff9
-.dword 0x4011690ab2e3b1ff
-.dword 0x6e8286cb9f9fc158
+.dword 0x490260acfc8bebb2
+.dword 0xdd5df119138baf7a
+.dword 0xe4f8ab0753545daa
+.dword 0xe4f8ab0753545daa
+.dword 0xdb43cb72abeee4a0
+.dword 0xef297d110f02c5a9
+.dword 0xf3126a96ee8286cb
 .dword 0xcc60988e3dbdda83
-.dword 0xbee3dd6f755e99bc
+.dword 0x7282c46ca2504576
 .dword 0x31a307a759de12e9
-.dword 0x7cc8ad18f363bd59
-.dword 0x44ba290530a7b95c
-.dword 0xb47d9f3f068d07b3
-.dword 0xfa90491aaf262baa
-.dword 0xf8548154cfeeaae1
+.dword 0xbf27099aa59c2d48
+.dword 0xe81985f35f155965
+.dword 0x7ba63577c2bb3e5c
+.dword 0xfa1f62a860fb4494
+.dword 0xfa1f62a860fb4494
+.dword 0xae755a147a90491a
+.dword 0x9b10a96d9aecc337
+.dword 0x9b10a96d9aecc337
 .dword 0x5b152382cf8eb8d6
+.dword 0x7e6df31298b86ae7
+.dword 0x7e6df31298b86ae7
+.dword 0x2b7b3eb876aa2c01
 .dword 0x97910befc71c2d27
-.dword 0xa9bc46fba7a832da
-.dword 0x89c8a2f9f5f6c769
+.dword 0x97910befc71c2d27
+.dword 0x27a832da54409cc6
 
 // Testcase strings
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_equal_str: .string "\"test: 1; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b1_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_not_equal_str: .string "\"test: 2; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b1_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_equal_str: .string "\"test: 3; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b2_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_not_equal_str: .string "\"test: 4; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b2_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_equal_str: .string "\"test: 5; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b3_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_not_equal_str: .string "\"test: 6; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b3_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_equal_str: .string "\"test: 7; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b4_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_not_equal_str: .string "\"test: 8; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b4_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_equal_str: .string "\"test: 9; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b5_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_not_equal_str: .string "\"test: 10; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b5_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_equal_str: .string "\"test: 11; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b6_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_not_equal_str: .string "\"test: 12; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b6_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_equal_str: .string "\"test: 13; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b7_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_not_equal_str: .string "\"test: 14; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b7_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_equal_str: .string "\"test: 15; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b8_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_not_equal_str: .string "\"test: 16; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b8_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_equal_str: .string "\"test: 17; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b9_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_not_equal_str: .string "\"test: 18; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b9_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_equal_str: .string "\"test: 19; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b10_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_not_equal_str: .string "\"test: 20; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b10_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_equal_str: .string "\"test: 21; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b11_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_not_equal_str: .string "\"test: 22; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b11_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_equal_str: .string "\"test: 23; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b12_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_not_equal_str: .string "\"test: 24; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b12_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_equal_str: .string "\"test: 25; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b13_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_not_equal_str: .string "\"test: 26; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b13_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_equal_str: .string "\"test: 27; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b14_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_not_equal_str: .string "\"test: 28; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b14_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_equal_str: .string "\"test: 29; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b15_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_not_equal_str: .string "\"test: 30; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b15_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_equal_str: .string "\"test: 31; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b16_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_not_equal_str: .string "\"test: 32; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b16_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_equal_str: .string "\"test: 33; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b17_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_not_equal_str: .string "\"test: 34; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b17_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_equal_str: .string "\"test: 35; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b18_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_not_equal_str: .string "\"test: 36; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b18_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_equal_str: .string "\"test: 37; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b19_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_not_equal_str: .string "\"test: 38; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b19_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_equal_str: .string "\"test: 39; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b20_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_not_equal_str: .string "\"test: 40; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b20_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_equal_str: .string "\"test: 41; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b21_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_not_equal_str: .string "\"test: 42; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b21_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_equal_str: .string "\"test: 43; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b22_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_not_equal_str: .string "\"test: 44; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b22_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_equal_str: .string "\"test: 45; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b23_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_not_equal_str: .string "\"test: 46; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b23_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_equal_str: .string "\"test: 47; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b24_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_not_equal_str: .string "\"test: 48; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b24_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_equal_str: .string "\"test: 49; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b25_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_not_equal_str: .string "\"test: 50; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b25_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_equal_str: .string "\"test: 51; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b26_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_not_equal_str: .string "\"test: 52; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b26_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_equal_str: .string "\"test: 53; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b27_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_not_equal_str: .string "\"test: 54; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b27_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_equal_str: .string "\"test: 55; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b28_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_not_equal_str: .string "\"test: 56; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b28_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_equal_str: .string "\"test: 57; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b29_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_not_equal_str: .string "\"test: 58; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b29_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_equal_str: .string "\"test: 59; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b30_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_not_equal_str: .string "\"test: 60; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b30_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_equal_str: .string "\"test: 61; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b31_equal\""
-ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_not_equal_str: .string "\"test: 62; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b31_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b0_equal_str: .string "\"test: 63; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b0_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b0_not_equal_str: .string "\"test: 64; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b0_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b1_equal_str: .string "\"test: 65; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b1_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b1_not_equal_str: .string "\"test: 66; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b1_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b2_equal_str: .string "\"test: 67; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b2_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b2_not_equal_str: .string "\"test: 68; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b2_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b3_equal_str: .string "\"test: 69; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b3_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b3_not_equal_str: .string "\"test: 70; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b3_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b4_equal_str: .string "\"test: 71; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b4_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b4_not_equal_str: .string "\"test: 72; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b4_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b5_equal_str: .string "\"test: 73; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b5_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b5_not_equal_str: .string "\"test: 74; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b5_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b6_equal_str: .string "\"test: 75; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b6_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b6_not_equal_str: .string "\"test: 76; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b6_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b7_equal_str: .string "\"test: 77; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b7_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b7_not_equal_str: .string "\"test: 78; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b7_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b8_equal_str: .string "\"test: 79; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b8_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b8_not_equal_str: .string "\"test: 80; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b8_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b9_equal_str: .string "\"test: 81; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b9_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b9_not_equal_str: .string "\"test: 82; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b9_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b10_equal_str: .string "\"test: 83; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b10_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b10_not_equal_str: .string "\"test: 84; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b10_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b11_equal_str: .string "\"test: 85; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b11_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b11_not_equal_str: .string "\"test: 86; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b11_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b12_equal_str: .string "\"test: 87; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b12_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b12_not_equal_str: .string "\"test: 88; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b12_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b13_equal_str: .string "\"test: 89; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b13_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b13_not_equal_str: .string "\"test: 90; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b13_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b14_equal_str: .string "\"test: 91; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b14_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b14_not_equal_str: .string "\"test: 92; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b14_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b15_equal_str: .string "\"test: 93; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b15_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b15_not_equal_str: .string "\"test: 94; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b15_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b16_equal_str: .string "\"test: 95; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b16_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b16_not_equal_str: .string "\"test: 96; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b16_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b17_equal_str: .string "\"test: 97; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b17_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b17_not_equal_str: .string "\"test: 98; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b17_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b18_equal_str: .string "\"test: 99; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b18_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b18_not_equal_str: .string "\"test: 100; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b18_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b19_equal_str: .string "\"test: 101; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b19_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b19_not_equal_str: .string "\"test: 102; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b19_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b20_equal_str: .string "\"test: 103; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b20_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b20_not_equal_str: .string "\"test: 104; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b20_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b21_equal_str: .string "\"test: 105; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b21_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b21_not_equal_str: .string "\"test: 106; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b21_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b22_equal_str: .string "\"test: 107; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b22_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b22_not_equal_str: .string "\"test: 108; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b22_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b23_equal_str: .string "\"test: 109; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b23_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b23_not_equal_str: .string "\"test: 110; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b23_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b24_equal_str: .string "\"test: 111; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b24_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b24_not_equal_str: .string "\"test: 112; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b24_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b25_equal_str: .string "\"test: 113; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b25_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b25_not_equal_str: .string "\"test: 114; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b25_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b26_equal_str: .string "\"test: 115; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b26_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b26_not_equal_str: .string "\"test: 116; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b26_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b27_equal_str: .string "\"test: 117; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b27_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b27_not_equal_str: .string "\"test: 118; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b27_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b28_equal_str: .string "\"test: 119; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b28_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b28_not_equal_str: .string "\"test: 120; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b28_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b29_equal_str: .string "\"test: 121; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b29_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b29_not_equal_str: .string "\"test: 122; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b29_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b30_equal_str: .string "\"test: 123; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b30_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b30_not_equal_str: .string "\"test: 124; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b30_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b31_equal_str: .string "\"test: 125; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b31_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_b31_not_equal_str: .string "\"test: 126; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b31_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b0_equal_str: .string "\"test: 127; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b0_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b0_not_equal_str: .string "\"test: 128; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b0_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b1_equal_str: .string "\"test: 129; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b1_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b1_not_equal_str: .string "\"test: 130; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b1_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b2_equal_str: .string "\"test: 131; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b2_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b2_not_equal_str: .string "\"test: 132; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b2_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b3_equal_str: .string "\"test: 133; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b3_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b3_not_equal_str: .string "\"test: 134; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b3_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b4_equal_str: .string "\"test: 135; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b4_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b4_not_equal_str: .string "\"test: 136; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b4_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b5_equal_str: .string "\"test: 137; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b5_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b5_not_equal_str: .string "\"test: 138; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b5_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b6_equal_str: .string "\"test: 139; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b6_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b6_not_equal_str: .string "\"test: 140; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b6_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b7_equal_str: .string "\"test: 141; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b7_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b7_not_equal_str: .string "\"test: 142; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b7_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b8_equal_str: .string "\"test: 143; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b8_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b8_not_equal_str: .string "\"test: 144; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b8_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b9_equal_str: .string "\"test: 145; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b9_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b9_not_equal_str: .string "\"test: 146; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b9_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b10_equal_str: .string "\"test: 147; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b10_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b10_not_equal_str: .string "\"test: 148; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b10_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b11_equal_str: .string "\"test: 149; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b11_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b11_not_equal_str: .string "\"test: 150; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b11_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b12_equal_str: .string "\"test: 151; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b12_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b12_not_equal_str: .string "\"test: 152; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b12_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b13_equal_str: .string "\"test: 153; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b13_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b13_not_equal_str: .string "\"test: 154; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b13_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b14_equal_str: .string "\"test: 155; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b14_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b14_not_equal_str: .string "\"test: 156; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b14_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b15_equal_str: .string "\"test: 157; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b15_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b15_not_equal_str: .string "\"test: 158; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b15_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b16_equal_str: .string "\"test: 159; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b16_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b16_not_equal_str: .string "\"test: 160; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b16_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b17_equal_str: .string "\"test: 161; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b17_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b17_not_equal_str: .string "\"test: 162; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b17_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b18_equal_str: .string "\"test: 163; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b18_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b18_not_equal_str: .string "\"test: 164; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b18_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b19_equal_str: .string "\"test: 165; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b19_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b19_not_equal_str: .string "\"test: 166; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b19_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b20_equal_str: .string "\"test: 167; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b20_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b20_not_equal_str: .string "\"test: 168; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b20_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b21_equal_str: .string "\"test: 169; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b21_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b21_not_equal_str: .string "\"test: 170; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b21_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b22_equal_str: .string "\"test: 171; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b22_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b22_not_equal_str: .string "\"test: 172; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b22_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b23_equal_str: .string "\"test: 173; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b23_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b23_not_equal_str: .string "\"test: 174; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b23_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b24_equal_str: .string "\"test: 175; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b24_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b24_not_equal_str: .string "\"test: 176; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b24_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b25_equal_str: .string "\"test: 177; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b25_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b25_not_equal_str: .string "\"test: 178; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b25_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b26_equal_str: .string "\"test: 179; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b26_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b26_not_equal_str: .string "\"test: 180; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b26_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b27_equal_str: .string "\"test: 181; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b27_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b27_not_equal_str: .string "\"test: 182; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b27_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b28_equal_str: .string "\"test: 183; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b28_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b28_not_equal_str: .string "\"test: 184; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b28_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b29_equal_str: .string "\"test: 185; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b29_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b29_not_equal_str: .string "\"test: 186; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b29_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b30_equal_str: .string "\"test: 187; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b30_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b30_not_equal_str: .string "\"test: 188; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b30_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b31_equal_str: .string "\"test: 189; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b31_equal\""
-ZacasZabha_amocas_h_cg_cp_rd_b31_not_equal_str: .string "\"test: 190; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b31_not_equal\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x0_str: .string "\"test: 191; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x0\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x1_str: .string "\"test: 192; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x1\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x2_str: .string "\"test: 193; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x2\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000000_str: .string "\"test: 194; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x8000000000000000\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000001_str: .string "\"test: 195; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x8000000000000001\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffffffffffff_str: .string "\"test: 196; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x7fffffffffffffff\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7ffffffffffffffe_str: .string "\"test: 197; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x7ffffffffffffffe\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffffffffffff_str: .string "\"test: 198; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0xffffffffffffffff\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffffffffffe_str: .string "\"test: 199; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0xfffffffffffffffe\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5bbc887763ae86f2_str: .string "\"test: 200; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x5bbc887763ae86f2\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0xaaaaaaaaaaaaaaaa_str: .string "\"test: 201; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0xaaaaaaaaaaaaaaaa\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5555555555555555_str: .string "\"test: 202; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x5555555555555555\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffff_str: .string "\"test: 203; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0xffffffff\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffe_str: .string "\"test: 204; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0xfffffffe\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000000_str: .string "\"test: 205; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x100000000\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000001_str: .string "\"test: 206; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x100000001\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x80000000_str: .string "\"test: 207; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x80000000\""
-ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffff_str: .string "\"test: 208; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x7fffffff\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b1_str: .string "\"test: 209; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b1\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b2_str: .string "\"test: 210; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b2\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b3_str: .string "\"test: 211; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b3\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b4_str: .string "\"test: 212; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b4\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b5_str: .string "\"test: 213; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b5\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b6_str: .string "\"test: 214; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b6\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b7_str: .string "\"test: 215; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b7\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b8_str: .string "\"test: 216; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b8\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b9_str: .string "\"test: 217; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b9\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b10_str: .string "\"test: 218; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b10\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b11_str: .string "\"test: 219; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b11\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b12_str: .string "\"test: 220; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b12\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b13_str: .string "\"test: 221; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b13\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b14_str: .string "\"test: 222; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b14\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b15_str: .string "\"test: 223; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b15\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b16_str: .string "\"test: 224; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b16\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b17_str: .string "\"test: 225; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b17\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b18_str: .string "\"test: 226; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b18\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b19_str: .string "\"test: 227; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b19\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b20_str: .string "\"test: 228; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b20\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b21_str: .string "\"test: 229; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b21\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b22_str: .string "\"test: 230; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b22\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b23_str: .string "\"test: 231; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b23\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b24_str: .string "\"test: 232; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b24\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b25_str: .string "\"test: 233; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b25\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b26_str: .string "\"test: 234; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b26\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b27_str: .string "\"test: 235; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b27\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b28_str: .string "\"test: 236; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b28\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b29_str: .string "\"test: 237; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b29\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b30_str: .string "\"test: 238; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b30\""
-ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b31_str: .string "\"test: 239; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b31\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b1_str: .string "\"test: 240; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b1\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b2_str: .string "\"test: 241; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b2\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b3_str: .string "\"test: 242; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b3\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b4_str: .string "\"test: 243; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b4\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b5_str: .string "\"test: 244; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b5\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b6_str: .string "\"test: 245; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b6\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b7_str: .string "\"test: 246; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b7\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b8_str: .string "\"test: 247; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b8\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b9_str: .string "\"test: 248; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b9\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b10_str: .string "\"test: 249; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b10\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b11_str: .string "\"test: 250; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b11\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b12_str: .string "\"test: 251; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b12\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b13_str: .string "\"test: 252; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b13\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b14_str: .string "\"test: 253; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b14\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b15_str: .string "\"test: 254; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b15\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b16_str: .string "\"test: 255; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b16\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b17_str: .string "\"test: 256; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b17\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b18_str: .string "\"test: 257; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b18\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b19_str: .string "\"test: 258; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b19\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b20_str: .string "\"test: 259; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b20\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b21_str: .string "\"test: 260; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b21\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b22_str: .string "\"test: 261; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b22\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b23_str: .string "\"test: 262; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b23\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b24_str: .string "\"test: 263; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b24\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b25_str: .string "\"test: 264; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b25\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b26_str: .string "\"test: 265; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b26\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b27_str: .string "\"test: 266; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b27\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b28_str: .string "\"test: 267; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b28\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b29_str: .string "\"test: 268; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b29\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b30_str: .string "\"test: 269; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b30\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b31_str: .string "\"test: 270; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b31\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b0_str: .string "\"test: 271; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b0\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b1_str: .string "\"test: 272; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b1\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b2_str: .string "\"test: 273; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b2\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b3_str: .string "\"test: 274; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b3\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b4_str: .string "\"test: 275; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b4\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b5_str: .string "\"test: 276; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b5\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b6_str: .string "\"test: 277; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b6\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b7_str: .string "\"test: 278; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b7\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b8_str: .string "\"test: 279; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b8\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b9_str: .string "\"test: 280; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b9\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b10_str: .string "\"test: 281; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b10\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b11_str: .string "\"test: 282; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b11\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b12_str: .string "\"test: 283; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b12\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b13_str: .string "\"test: 284; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b13\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b14_str: .string "\"test: 285; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b14\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b15_str: .string "\"test: 286; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b15\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b16_str: .string "\"test: 287; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b16\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b17_str: .string "\"test: 288; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b17\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b18_str: .string "\"test: 289; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b18\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b19_str: .string "\"test: 290; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b19\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b20_str: .string "\"test: 291; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b20\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b21_str: .string "\"test: 292; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b21\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b22_str: .string "\"test: 293; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b22\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b23_str: .string "\"test: 294; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b23\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b24_str: .string "\"test: 295; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b24\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b25_str: .string "\"test: 296; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b25\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b26_str: .string "\"test: 297; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b26\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b27_str: .string "\"test: 298; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b27\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b28_str: .string "\"test: 299; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b28\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b29_str: .string "\"test: 300; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b29\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b30_str: .string "\"test: 301; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b30\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs2_b31_str: .string "\"test: 302; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b31\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b1_str: .string "\"test: 303; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b1\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b2_str: .string "\"test: 304; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b2\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b3_str: .string "\"test: 305; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b3\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b4_str: .string "\"test: 306; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b4\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b5_str: .string "\"test: 307; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b5\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b6_str: .string "\"test: 308; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b6\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b7_str: .string "\"test: 309; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b7\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b8_str: .string "\"test: 310; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b8\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b9_str: .string "\"test: 311; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b9\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b10_str: .string "\"test: 312; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b10\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b11_str: .string "\"test: 313; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b11\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b12_str: .string "\"test: 314; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b12\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b13_str: .string "\"test: 315; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b13\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b14_str: .string "\"test: 316; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b14\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b15_str: .string "\"test: 317; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b15\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b16_str: .string "\"test: 318; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b16\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b17_str: .string "\"test: 319; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b17\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b18_str: .string "\"test: 320; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b18\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b19_str: .string "\"test: 321; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b19\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b20_str: .string "\"test: 322; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b20\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b21_str: .string "\"test: 323; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b21\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b22_str: .string "\"test: 324; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b22\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b23_str: .string "\"test: 325; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b23\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b24_str: .string "\"test: 326; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b24\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b25_str: .string "\"test: 327; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b25\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b26_str: .string "\"test: 328; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b26\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b27_str: .string "\"test: 329; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b27\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b28_str: .string "\"test: 330; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b28\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b29_str: .string "\"test: 331; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b29\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b30_str: .string "\"test: 332; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b30\""
-ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b31_str: .string "\"test: 333; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b31\""
-ZacasZabha_amocas_h_cg_cp_align_hword_b0_str: .string "\"test: 334; cg: ZacasZabha_amocas.h_cg; cp: cp_align_hword; bin: b0\""
-ZacasZabha_amocas_h_cg_cp_align_hword_b2_str: .string "\"test: 335; cg: ZacasZabha_amocas.h_cg; cp: cp_align_hword; bin: b2\""
-ZacasZabha_amocas_h_cg_cp_align_hword_b4_str: .string "\"test: 336; cg: ZacasZabha_amocas.h_cg; cp: cp_align_hword; bin: b4\""
-ZacasZabha_amocas_h_cg_cp_align_hword_b6_str: .string "\"test: 337; cg: ZacasZabha_amocas.h_cg; cp: cp_align_hword; bin: b6\""
-ZacasZabha_amocas_h_cg_cp_custom_aqrl_str: .string "\"test: 338; cg: ZacasZabha_amocas.h_cg; cp: cp_custom_aqrl; bin: \""
-ZacasZabha_amocas_h_cg_cp_custom_aqrl_aq_str: .string "\"test: 339; cg: ZacasZabha_amocas.h_cg; cp: cp_custom_aqrl; bin: .aq\""
-ZacasZabha_amocas_h_cg_cp_custom_aqrl_rl_str: .string "\"test: 340; cg: ZacasZabha_amocas.h_cg; cp: cp_custom_aqrl; bin: .rl\""
-ZacasZabha_amocas_h_cg_cp_custom_aqrl_aqrl_str: .string "\"test: 341; cg: ZacasZabha_amocas.h_cg; cp: cp_custom_aqrl; bin: .aqrl\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b1_str: .string "\"test: 1; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b1\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b2_str: .string "\"test: 2; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b2\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b3_str: .string "\"test: 3; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b3\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b4_str: .string "\"test: 4; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b4\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b5_str: .string "\"test: 5; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b5\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b6_str: .string "\"test: 6; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b6\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b7_str: .string "\"test: 7; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b7\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b8_str: .string "\"test: 8; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b8\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b9_str: .string "\"test: 9; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b9\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b10_str: .string "\"test: 10; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b10\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b11_str: .string "\"test: 11; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b11\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b12_str: .string "\"test: 12; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b12\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b13_str: .string "\"test: 13; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b13\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b14_str: .string "\"test: 14; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b14\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b15_str: .string "\"test: 15; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b15\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b16_str: .string "\"test: 16; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b16\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b17_str: .string "\"test: 17; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b17\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b18_str: .string "\"test: 18; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b18\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b19_str: .string "\"test: 19; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b19\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b20_str: .string "\"test: 20; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b20\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b21_str: .string "\"test: 21; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b21\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b22_str: .string "\"test: 22; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b22\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b23_str: .string "\"test: 23; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b23\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b24_str: .string "\"test: 24; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b24\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b25_str: .string "\"test: 25; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b25\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b26_str: .string "\"test: 26; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b26\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b27_str: .string "\"test: 27; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b27\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b28_str: .string "\"test: 28; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b28\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b29_str: .string "\"test: 29; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b29\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b30_str: .string "\"test: 30; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b30\""
+ZacasZabha_amocas_h_cg_cp_rs1_nx0_b31_str: .string "\"test: 31; cg: ZacasZabha_amocas.h_cg; cp: cp_rs1_nx0; bin: b31\""
+ZacasZabha_amocas_h_cg_cp_rs2_b0_str: .string "\"test: 32; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b0\""
+ZacasZabha_amocas_h_cg_cp_rs2_b1_str: .string "\"test: 33; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b1\""
+ZacasZabha_amocas_h_cg_cp_rs2_b2_str: .string "\"test: 34; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b2\""
+ZacasZabha_amocas_h_cg_cp_rs2_b3_str: .string "\"test: 35; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b3\""
+ZacasZabha_amocas_h_cg_cp_rs2_b4_str: .string "\"test: 36; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b4\""
+ZacasZabha_amocas_h_cg_cp_rs2_b5_str: .string "\"test: 37; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b5\""
+ZacasZabha_amocas_h_cg_cp_rs2_b6_str: .string "\"test: 38; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b6\""
+ZacasZabha_amocas_h_cg_cp_rs2_b7_str: .string "\"test: 39; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b7\""
+ZacasZabha_amocas_h_cg_cp_rs2_b8_str: .string "\"test: 40; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b8\""
+ZacasZabha_amocas_h_cg_cp_rs2_b9_str: .string "\"test: 41; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b9\""
+ZacasZabha_amocas_h_cg_cp_rs2_b10_str: .string "\"test: 42; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b10\""
+ZacasZabha_amocas_h_cg_cp_rs2_b11_str: .string "\"test: 43; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b11\""
+ZacasZabha_amocas_h_cg_cp_rs2_b12_str: .string "\"test: 44; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b12\""
+ZacasZabha_amocas_h_cg_cp_rs2_b13_str: .string "\"test: 45; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b13\""
+ZacasZabha_amocas_h_cg_cp_rs2_b14_str: .string "\"test: 46; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b14\""
+ZacasZabha_amocas_h_cg_cp_rs2_b15_str: .string "\"test: 47; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b15\""
+ZacasZabha_amocas_h_cg_cp_rs2_b16_str: .string "\"test: 48; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b16\""
+ZacasZabha_amocas_h_cg_cp_rs2_b17_str: .string "\"test: 49; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b17\""
+ZacasZabha_amocas_h_cg_cp_rs2_b18_str: .string "\"test: 50; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b18\""
+ZacasZabha_amocas_h_cg_cp_rs2_b19_str: .string "\"test: 51; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b19\""
+ZacasZabha_amocas_h_cg_cp_rs2_b20_str: .string "\"test: 52; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b20\""
+ZacasZabha_amocas_h_cg_cp_rs2_b21_str: .string "\"test: 53; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b21\""
+ZacasZabha_amocas_h_cg_cp_rs2_b22_str: .string "\"test: 54; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b22\""
+ZacasZabha_amocas_h_cg_cp_rs2_b23_str: .string "\"test: 55; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b23\""
+ZacasZabha_amocas_h_cg_cp_rs2_b24_str: .string "\"test: 56; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b24\""
+ZacasZabha_amocas_h_cg_cp_rs2_b25_str: .string "\"test: 57; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b25\""
+ZacasZabha_amocas_h_cg_cp_rs2_b26_str: .string "\"test: 58; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b26\""
+ZacasZabha_amocas_h_cg_cp_rs2_b27_str: .string "\"test: 59; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b27\""
+ZacasZabha_amocas_h_cg_cp_rs2_b28_str: .string "\"test: 60; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b28\""
+ZacasZabha_amocas_h_cg_cp_rs2_b29_str: .string "\"test: 61; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b29\""
+ZacasZabha_amocas_h_cg_cp_rs2_b30_str: .string "\"test: 62; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b30\""
+ZacasZabha_amocas_h_cg_cp_rs2_b31_str: .string "\"test: 63; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2; bin: b31\""
+ZacasZabha_amocas_h_cg_cp_rd_b0_str: .string "\"test: 64; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b0\""
+ZacasZabha_amocas_h_cg_cp_rd_b1_str: .string "\"test: 65; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b1\""
+ZacasZabha_amocas_h_cg_cp_rd_b2_str: .string "\"test: 66; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b2\""
+ZacasZabha_amocas_h_cg_cp_rd_b3_str: .string "\"test: 67; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b3\""
+ZacasZabha_amocas_h_cg_cp_rd_b4_str: .string "\"test: 68; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b4\""
+ZacasZabha_amocas_h_cg_cp_rd_b5_str: .string "\"test: 69; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b5\""
+ZacasZabha_amocas_h_cg_cp_rd_b6_str: .string "\"test: 70; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b6\""
+ZacasZabha_amocas_h_cg_cp_rd_b7_str: .string "\"test: 71; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b7\""
+ZacasZabha_amocas_h_cg_cp_rd_b8_str: .string "\"test: 72; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b8\""
+ZacasZabha_amocas_h_cg_cp_rd_b9_str: .string "\"test: 73; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b9\""
+ZacasZabha_amocas_h_cg_cp_rd_b10_str: .string "\"test: 74; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b10\""
+ZacasZabha_amocas_h_cg_cp_rd_b11_str: .string "\"test: 75; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b11\""
+ZacasZabha_amocas_h_cg_cp_rd_b12_str: .string "\"test: 76; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b12\""
+ZacasZabha_amocas_h_cg_cp_rd_b13_str: .string "\"test: 77; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b13\""
+ZacasZabha_amocas_h_cg_cp_rd_b14_str: .string "\"test: 78; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b14\""
+ZacasZabha_amocas_h_cg_cp_rd_b15_str: .string "\"test: 79; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b15\""
+ZacasZabha_amocas_h_cg_cp_rd_b16_str: .string "\"test: 80; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b16\""
+ZacasZabha_amocas_h_cg_cp_rd_b17_str: .string "\"test: 81; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b17\""
+ZacasZabha_amocas_h_cg_cp_rd_b18_str: .string "\"test: 82; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b18\""
+ZacasZabha_amocas_h_cg_cp_rd_b19_str: .string "\"test: 83; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b19\""
+ZacasZabha_amocas_h_cg_cp_rd_b20_str: .string "\"test: 84; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b20\""
+ZacasZabha_amocas_h_cg_cp_rd_b21_str: .string "\"test: 85; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b21\""
+ZacasZabha_amocas_h_cg_cp_rd_b22_str: .string "\"test: 86; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b22\""
+ZacasZabha_amocas_h_cg_cp_rd_b23_str: .string "\"test: 87; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b23\""
+ZacasZabha_amocas_h_cg_cp_rd_b24_str: .string "\"test: 88; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b24\""
+ZacasZabha_amocas_h_cg_cp_rd_b25_str: .string "\"test: 89; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b25\""
+ZacasZabha_amocas_h_cg_cp_rd_b26_str: .string "\"test: 90; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b26\""
+ZacasZabha_amocas_h_cg_cp_rd_b27_str: .string "\"test: 91; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b27\""
+ZacasZabha_amocas_h_cg_cp_rd_b28_str: .string "\"test: 92; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b28\""
+ZacasZabha_amocas_h_cg_cp_rd_b29_str: .string "\"test: 93; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b29\""
+ZacasZabha_amocas_h_cg_cp_rd_b30_str: .string "\"test: 94; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b30\""
+ZacasZabha_amocas_h_cg_cp_rd_b31_str: .string "\"test: 95; cg: ZacasZabha_amocas.h_cg; cp: cp_rd; bin: b31\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x0_str: .string "\"test: 96; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x0\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x1_str: .string "\"test: 97; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x1\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x2_str: .string "\"test: 98; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x2\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000000_str: .string "\"test: 99; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x8000000000000000\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x8000000000000001_str: .string "\"test: 100; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x8000000000000001\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffffffffffff_str: .string "\"test: 101; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x7fffffffffffffff\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7ffffffffffffffe_str: .string "\"test: 102; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x7ffffffffffffffe\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffffffffffff_str: .string "\"test: 103; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0xffffffffffffffff\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffffffffffe_str: .string "\"test: 104; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0xfffffffffffffffe\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5bbc887763ae86f2_str: .string "\"test: 105; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x5bbc887763ae86f2\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0xaaaaaaaaaaaaaaaa_str: .string "\"test: 106; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0xaaaaaaaaaaaaaaaa\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x5555555555555555_str: .string "\"test: 107; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x5555555555555555\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0xffffffff_str: .string "\"test: 108; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0xffffffff\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0xfffffffe_str: .string "\"test: 109; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0xfffffffe\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000000_str: .string "\"test: 110; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x100000000\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x100000001_str: .string "\"test: 111; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x100000001\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x80000000_str: .string "\"test: 112; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x80000000\""
+ZacasZabha_amocas_h_cg_cp_rs2_edges_0x7fffffff_str: .string "\"test: 113; cg: ZacasZabha_amocas.h_cg; cp: cp_rs2_edges; bin: 0x7fffffff\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b1_str: .string "\"test: 114; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b1\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b2_str: .string "\"test: 115; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b2\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b3_str: .string "\"test: 116; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b3\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b4_str: .string "\"test: 117; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b4\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b5_str: .string "\"test: 118; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b5\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b6_str: .string "\"test: 119; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b6\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b7_str: .string "\"test: 120; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b7\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b8_str: .string "\"test: 121; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b8\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b9_str: .string "\"test: 122; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b9\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b10_str: .string "\"test: 123; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b10\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b11_str: .string "\"test: 124; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b11\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b12_str: .string "\"test: 125; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b12\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b13_str: .string "\"test: 126; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b13\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b14_str: .string "\"test: 127; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b14\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b15_str: .string "\"test: 128; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b15\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b16_str: .string "\"test: 129; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b16\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b17_str: .string "\"test: 130; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b17\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b18_str: .string "\"test: 131; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b18\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b19_str: .string "\"test: 132; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b19\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b20_str: .string "\"test: 133; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b20\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b21_str: .string "\"test: 134; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b21\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b22_str: .string "\"test: 135; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b22\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b23_str: .string "\"test: 136; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b23\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b24_str: .string "\"test: 137; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b24\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b25_str: .string "\"test: 138; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b25\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b26_str: .string "\"test: 139; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b26\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b27_str: .string "\"test: 140; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b27\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b28_str: .string "\"test: 141; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b28\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b29_str: .string "\"test: 142; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b29\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b30_str: .string "\"test: 143; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b30\""
+ZacasZabha_amocas_h_cg_cmp_rs1_rs2_nx0_b31_str: .string "\"test: 144; cg: ZacasZabha_amocas.h_cg; cp: cmp_rs1_rs2_nx0; bin: b31\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b1_str: .string "\"test: 145; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b1\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b2_str: .string "\"test: 146; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b2\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b3_str: .string "\"test: 147; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b3\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b4_str: .string "\"test: 148; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b4\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b5_str: .string "\"test: 149; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b5\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b6_str: .string "\"test: 150; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b6\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b7_str: .string "\"test: 151; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b7\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b8_str: .string "\"test: 152; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b8\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b9_str: .string "\"test: 153; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b9\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b10_str: .string "\"test: 154; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b10\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b11_str: .string "\"test: 155; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b11\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b12_str: .string "\"test: 156; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b12\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b13_str: .string "\"test: 157; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b13\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b14_str: .string "\"test: 158; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b14\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b15_str: .string "\"test: 159; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b15\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b16_str: .string "\"test: 160; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b16\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b17_str: .string "\"test: 161; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b17\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b18_str: .string "\"test: 162; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b18\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b19_str: .string "\"test: 163; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b19\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b20_str: .string "\"test: 164; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b20\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b21_str: .string "\"test: 165; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b21\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b22_str: .string "\"test: 166; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b22\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b23_str: .string "\"test: 167; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b23\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b24_str: .string "\"test: 168; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b24\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b25_str: .string "\"test: 169; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b25\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b26_str: .string "\"test: 170; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b26\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b27_str: .string "\"test: 171; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b27\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b28_str: .string "\"test: 172; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b28\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b29_str: .string "\"test: 173; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b29\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b30_str: .string "\"test: 174; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b30\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_nx0_b31_str: .string "\"test: 175; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_nx0; bin: b31\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b0_str: .string "\"test: 176; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b0\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b1_str: .string "\"test: 177; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b1\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b2_str: .string "\"test: 178; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b2\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b3_str: .string "\"test: 179; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b3\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b4_str: .string "\"test: 180; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b4\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b5_str: .string "\"test: 181; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b5\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b6_str: .string "\"test: 182; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b6\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b7_str: .string "\"test: 183; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b7\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b8_str: .string "\"test: 184; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b8\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b9_str: .string "\"test: 185; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b9\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b10_str: .string "\"test: 186; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b10\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b11_str: .string "\"test: 187; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b11\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b12_str: .string "\"test: 188; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b12\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b13_str: .string "\"test: 189; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b13\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b14_str: .string "\"test: 190; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b14\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b15_str: .string "\"test: 191; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b15\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b16_str: .string "\"test: 192; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b16\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b17_str: .string "\"test: 193; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b17\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b18_str: .string "\"test: 194; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b18\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b19_str: .string "\"test: 195; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b19\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b20_str: .string "\"test: 196; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b20\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b21_str: .string "\"test: 197; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b21\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b22_str: .string "\"test: 198; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b22\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b23_str: .string "\"test: 199; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b23\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b24_str: .string "\"test: 200; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b24\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b25_str: .string "\"test: 201; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b25\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b26_str: .string "\"test: 202; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b26\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b27_str: .string "\"test: 203; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b27\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b28_str: .string "\"test: 204; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b28\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b29_str: .string "\"test: 205; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b29\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b30_str: .string "\"test: 206; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b30\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs2_b31_str: .string "\"test: 207; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs2; bin: b31\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b1_str: .string "\"test: 208; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b1\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b2_str: .string "\"test: 209; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b2\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b3_str: .string "\"test: 210; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b3\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b4_str: .string "\"test: 211; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b4\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b5_str: .string "\"test: 212; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b5\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b6_str: .string "\"test: 213; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b6\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b7_str: .string "\"test: 214; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b7\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b8_str: .string "\"test: 215; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b8\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b9_str: .string "\"test: 216; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b9\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b10_str: .string "\"test: 217; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b10\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b11_str: .string "\"test: 218; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b11\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b12_str: .string "\"test: 219; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b12\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b13_str: .string "\"test: 220; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b13\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b14_str: .string "\"test: 221; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b14\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b15_str: .string "\"test: 222; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b15\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b16_str: .string "\"test: 223; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b16\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b17_str: .string "\"test: 224; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b17\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b18_str: .string "\"test: 225; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b18\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b19_str: .string "\"test: 226; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b19\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b20_str: .string "\"test: 227; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b20\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b21_str: .string "\"test: 228; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b21\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b22_str: .string "\"test: 229; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b22\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b23_str: .string "\"test: 230; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b23\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b24_str: .string "\"test: 231; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b24\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b25_str: .string "\"test: 232; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b25\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b26_str: .string "\"test: 233; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b26\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b27_str: .string "\"test: 234; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b27\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b28_str: .string "\"test: 235; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b28\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b29_str: .string "\"test: 236; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b29\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b30_str: .string "\"test: 237; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b30\""
+ZacasZabha_amocas_h_cg_cmp_rd_rs1_rs2_nx0_b31_str: .string "\"test: 238; cg: ZacasZabha_amocas.h_cg; cp: cmp_rd_rs1_rs2_nx0; bin: b31\""
+ZacasZabha_amocas_h_cg_cp_align_hword_b0_str: .string "\"test: 239; cg: ZacasZabha_amocas.h_cg; cp: cp_align_hword; bin: b0\""
+ZacasZabha_amocas_h_cg_cp_align_hword_b2_str: .string "\"test: 240; cg: ZacasZabha_amocas.h_cg; cp: cp_align_hword; bin: b2\""
+ZacasZabha_amocas_h_cg_cp_align_hword_b4_str: .string "\"test: 241; cg: ZacasZabha_amocas.h_cg; cp: cp_align_hword; bin: b4\""
+ZacasZabha_amocas_h_cg_cp_align_hword_b6_str: .string "\"test: 242; cg: ZacasZabha_amocas.h_cg; cp: cp_align_hword; bin: b6\""
+ZacasZabha_amocas_h_cg_cp_custom_aqrl_str: .string "\"test: 243; cg: ZacasZabha_amocas.h_cg; cp: cp_custom_aqrl; bin: \""
+ZacasZabha_amocas_h_cg_cp_custom_aqrl_aq_str: .string "\"test: 244; cg: ZacasZabha_amocas.h_cg; cp: cp_custom_aqrl; bin: .aq\""
+ZacasZabha_amocas_h_cg_cp_custom_aqrl_rl_str: .string "\"test: 245; cg: ZacasZabha_amocas.h_cg; cp: cp_custom_aqrl; bin: .rl\""
+ZacasZabha_amocas_h_cg_cp_custom_aqrl_aqrl_str: .string "\"test: 246; cg: ZacasZabha_amocas.h_cg; cp: cp_custom_aqrl; bin: .aqrl\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

@@ -7,8 +7,11 @@
 
 Unprivileged tests exercise every instruction using every applicable source and destination register, and reasonable architectural edge values of sources.  They are intended for certification, not verification. For example, they do not stress interrupts arriving in the midst of multicycle instructions.
 
-The unprivileged test plan is written to be easily reviewed by a human, and to be automatically converted to machine-readable coverpoints and tests.
-It is defined with spreadsheets in comma-separated value (CSV) format.
+The extension sections follow the chapter order of the Unprivileged ISA Manual.
+Some of these extensions, such as Zawrs, Zama16b, and Zkr, have privileged test suites.
+
+The unprivileged testplan is written to be easily reviewed by a human, and to be automatically converted to machine-readable coverpoints and tests.
+It is defined in comma-separated value (CSV) files in `testplans/`, which are converted into the tables in this appendix.
 A testplan may have an ExtraExtensions column.  A non-empty entry names one or more extensions, separated by colons, that the row requires in addition to the testplan's own, such as D in <<t-Zfhmin-coverpoints>> or Zfh:D in <<t-Zfa-coverpoints>>.  The row's tests are in the testplan's test suite directory, but they run only on configurations that also implement those extensions.  Its tests and covergroups are named after the testplan followed by the extensions, such as ZfhminD-fcvt.d.h-00.S and ZfhminD_fcvt_d_h_cg, and the covergroups are compiled only when the extensions are supported.
 
 === Unprivileged Tests
@@ -17,14 +20,14 @@ Every bin in every coverpoint is associated with a specific test footnote:[cp_as
 
 [NOTE]
 ====
-The random values are preferably selected in a deterministic way so that regenerating tests use the same random values where possible, minimizing differences between tests.  This can be done by seeding the random number generator with a has of the instruction and coverpoint name.
+The random values are preferably selected in a deterministic way so that regenerating tests use the same random values where possible, minimizing differences between tests.  This can be done by seeding the random number generator with a hash of the instruction and coverpoint name.
 ====
 
-Unprivileged tests are designed to never trap. Their results are independent of the privilege mode in which they are run, so they generally are run only in machine mode.  They generally involve no privileged instructions, except that floating-point and vector tests turn on the mstatus.{FS/VS} bits to enable these extensions.
+Unprivileged tests are designed to never trap. They run in U-mode when supported, and in M-mode (possibly custom) otherwise. The boot code enables access to the features under test, including setting mstatus.{FS/VS} for floating-point and vector tests, before entering the test's privilege mode. The unprivileged test instructions themselves do not require M-mode.
 
 === Unprivileged Coverpoints
 
-The coverpoints in <<t-unprivileged-coverpoints>> are used in most of the unprivileged test plans in subsequent sections.
+The coverpoints in <<t-unprivileged-coverpoints>> are used in most of the unprivileged testplans in subsequent sections.
 
 [[t-unprivileged-coverpoints]]
 .Coverpoint Definitions
@@ -68,7 +71,7 @@ The coverpoints in <<t-unprivileged-coverpoints>> are used in most of the unpriv
 |cmp_fd_fs1|32|The fd register has the same register number as the fs1 register.
 |cmp_fd_fs2|32|The fd register has the same register number as the fs2 register.
 |cmp_fd_fs3|32|The fd register has the same register number as the fs3 register.
-|cp_frm|5|The floating-point rounding mode used in the instruction: rne, rdn, rup, rtz, rmm, dyn.
+|cp_frm|6|The floating-point rounding mode used in the instruction: rne, rdn, rup, rtz, rmm, dyn.
 |cp_csr_fflags|10|The instruction sets the {NV, DZ, OF, UF, NX} flags in the fflags CSR.
 |cp_csr_frm|5|Dynamic rounding mode in the frm CSR: rne, rdn, rup, rtz, rmm
 |cr_fs1_fs2_edges|26*26|Cross product of edges of fs1 and fs2 registers.
@@ -78,7 +81,7 @@ The coverpoints in <<t-unprivileged-coverpoints>> are used in most of the unpriv
 |cp_fs1_badNB|12|The fs1 register contains an incorrectly-NaN-boxed lower-precision value.
 |cp_fs2_badNB|12|The fs2 register contains an incorrectly-NaN-boxed lower-precision value.
 |cp_fs3_badNB|12|The fs3 register contains an incorrectly-NaN-boxed lower-precision value.
-|cp_fpr_hazard|4|Floating-point register hazard detection: RAW, WAR, WAW, and no hazard. [TODO: this should be dropped when full hazards are implemented]
+|cp_fpr_hazard|4|Floating-point register hazard detection: RAW, WAR, WAW, and no hazard. Planned; no testplan uses it yet.
 3+^|Miscellaneous Coverpoints
 |cp_bs|4|Byte select field for 32-bit AES instructions
 |cp_rnum|11|Round number for AES instructions
@@ -96,11 +99,11 @@ Notes:
 
 * Each of these coverpoints can optionally have a modifier appended.  For example, cp_rs1_nx0 is a modified version of cp_rs1, covering all 31 rs1 register numbers excluding x0.  It is used for load/store/jalr instructions that can't rely on address 0 specified by x0 being legal. Modifiers are defined in the extensions that they apply to.
 
-* The cmp_* and cp_*_hazard coverpoints occupy the fuzzy land at the edge of certification and verification.  They are included because they are easy.
+* The cmp_* and planned cp_*_hazard coverpoints occupy the fuzzy land at the edge of certification and verification.  They are included because they are easy.
 
 * It would be possible to add more floating-point coverpoints such as cmp_fd_fs1_fs2_fs3 but the value is considered low.
 
-* The riscvISACOV test plan had cmp_rd_{rs1/rs2}_eqval coverpoints that compare if rd and one of the sources have the same value.  These are generally hit by the cr_rs1_rs2_edges tests, so they don't add interesting additional coverage and were dropped.  riscvISACOV also had cp_{rs1/rs2/rd}_toggle tests that checked if each bit changed from 1 to 0 and vice versa.  This is trivially exercised by providing all 0s followed by all 1s followed by all 0s again, so they were dropped.
+* The riscvISACOV testplan had cmp_rd_{rs1/rs2}_eqval coverpoints that compare if rd and one of the sources have the same value.  These are generally hit by the cr_rs1_rs2_edges tests, so they don't add interesting additional coverage and were dropped.  riscvISACOV also had cp_{rs1/rs2/rd}_toggle tests that checked if each bit changed from 1 to 0 and vice versa.  This is trivially exercised by providing all 0s followed by all 1s followed by all 0s again, so they were dropped.
 
 
 
@@ -203,10 +206,12 @@ The register edge cases are selected to include extreme values and their immedia
 
 ==== Hazards
 
-Hazard tests are applied to every unprivileged _Instruction Under Test_ (IUT) that uses a source or destination.
-The hazard receives the source from _Secondary_Producer_Instruction_ (SPI) or sends the destination value to a _Secondary Consumer Instruction_ (SCI).  All relevant
+Hazard tests are planned but not implemented yet.  No testplan uses the hazard coverpoints described in this section.
+
+Hazard tests are to be applied to every unprivileged _Instruction Under Test_ (IUT) that uses a source or destination.
+The hazard receives the source from a _Secondary Producer Instruction_ (SPI) or sends the destination value to a _Secondary Consumer Instruction_ (SCI).  All relevant
 Read-After-Write (RAW), Write-After-Read (WAR), and Write-After-Write (WAW) hazards are exercised.  They are tested
-with the SI being adjacent to the IUT, and being separated by a small amount.  The SI is selected as a representative
+with the SPI or SCI being adjacent to the IUT, and being separated by a small amount.  The SPI or SCI is selected as a representative
 instruction from each of many categories of instructions to exercise forwarding between different functional units.
 
 The categories of SPI and SCI are given in <<t-secondary-producer-instruction-categories>> and <<t-secondary-consumer-instruction-categories>>, respectively.
@@ -231,7 +236,7 @@ The categories of SPI and SCI are given in <<t-secondary-producer-instruction-ca
 [%autowidth]
 |===
 |Category|ALU|Complex|Memory|Control|CSR (Zicsr)|Mult (Zmmul/M)|Float (F)|VectorInt (Zve32x + Zvl64b)|VectorFloat (Zve32f+Zvl64b)
-|Int|add (rs1/2), addi (rs1)|srl, sh1add (Zba), binv (Zbs), aes32dsmi (Zknd32), aes64dsm (Zknd32)|sw (rs2), amoswap.w (rs2, Zaamo)|beq (rs1/2)|csrw (rs1)|mul (rs1/2), div (rs1/2)|fcvt.s.w (rs1), fmv.w.x (rs1)|vadd.vx (rs1), vmv.v.x (rs1)|
+|Int|add (rs1/2), addi (rs1)|srl, sh1add (Zba), binv (Zbs), aes32dsmi (Zknd32), aes64dsm (Zknd64)|sw (rs2), amoswap.w (rs2, Zaamo)|beq (rs1/2)|csrw (rs1)|mul (rs1/2), div (rs1/2)|fcvt.s.w (rs1), fmv.w.x (rs1)|vadd.vx (rs1), vmv.v.x (rs1)|
 |PC|auipc (implicit)|||jal, jalr (implicit)|||||
 |FP|||fsw (fs2)||||fmadd.s (fs1/2/3), fdiv.s (fs1/2), fli.s (fs1), fsqrt.d (fs1, D), fsqrt.h (fs1, Zfh), fsqrt.q (fs1, Q)||vfadd.vf (fs1), vmv.v.f (fs1)
 |Vector|||vse32.v(vs2)|||||vadd.vv (vs1/2), vadd.vi (vs2), vmacc.vv (vs1/2/vd)|vfadd.vv (vs1/2), vfsqrt.v (vs2), vfmacc.vv (vs1/2/vd)
@@ -239,7 +244,7 @@ The categories of SPI and SCI are given in <<t-secondary-producer-instruction-ca
 |CSR|||||||csrw fflags|csrw vcsr|
 |===
 
-The types of hazards exercised are given in <<t-hazard-types>>. Not all IUT have a source or destination, so not all hazard types are exercised for every IUT.
+The types of hazards exercised are given in <<t-hazard-types>>. Not all IUTs have a source or destination, so not all hazard types are exercised for every IUT.
 
 [[t-hazard-types]]
 .Hazard Types
@@ -261,7 +266,7 @@ The test cases are as follows:
 *** For each hazard_type in {RAW, WAR}
 **** For each supported SPI category that can produce the source category (gated by #ifdef EXT_SUPPORTED)
 ***** For each delay in (0, random[1,3])
-****** Pick random unused registers for IUT source(s) and destination from X1-x31 (-x15 for E), f0-f31, v0-v31.  Ok to duplicate source registers.
+****** Pick random unused registers for IUT source(s) and destination from x1-x31 (-x15 for E), f0-f31, v0-v31.  Ok to duplicate source registers.
 ****** Pick random representative SPI from category, and random unused source registers for SPI.
 ****** Initialize IUT and SPI sources to random values
 ****** If hazard_type = RAW // SPI dest -> IUT source
@@ -280,9 +285,9 @@ The test cases are as follows:
 
 * If the IUT has {int/pc/fp/vector/memory/CSR} destination operand:
 ** For each hazard_type in {RAW, WAR}
-*** For each supported SCI category that can read the source category (gated by #ifdef EXT_SUPPORTED)
+*** For each supported SCI category that can read the destination category (gated by #ifdef EXT_SUPPORTED)
 **** For each delay in (0, random[1,3])
-***** Pick random unused registers for IUT source(s) and destination from X1-x15, f0-f31, v0-v31.  Ok to duplicate source registers.
+***** Pick random unused registers for IUT source(s) and destination from x1-x31 (-x15 for E), f0-f31, v0-v31.  Ok to duplicate source registers.
 ***** Pick random representative SCI from category, and random unused source registers for SCI.
 ***** Initialize IUT and SCI sources to random values
 ***** If hazard_type = RAW // IUT dest -> SCI source
@@ -290,7 +295,7 @@ The test cases are as follows:
 ****** Perform IUT
 ****** If delay > 0, perform delay dependent instructions
 ****** Perform SCI
-****** SIGUPD SI dest or otherwise test SI result
+****** SIGUPD SCI dest or otherwise test SCI result
 ***** If hazard_type = WAR // SCI source -> IUT dest
 ****** random SCI source = IUT dest
 ****** Perform SCI
@@ -301,7 +306,7 @@ The test cases are as follows:
 ** For hazard_type = WAW
 **** For each supported SPI category that can produce the source category (gated by #ifdef EXT_SUPPORTED)
 ***** For each delay in (0, random[1,3])
-****** Pick random unused registers for IUT source(s) and destination from X1-x31 (-x15 for E), f0-f31, v0-v31.  Ok to duplicate source registers.
+****** Pick random unused registers for IUT source(s) and destination from x1-x31 (-x15 for E), f0-f31, v0-v31.  Ok to duplicate source registers.
 ****** Pick random representative SPI from category, and random unused source registers for SPI.
 ****** Initialize IUT and SPI sources to random values
 ****** SPI dest = IUT dest
@@ -318,29 +323,23 @@ Hazard coverpoints are named cp_hazard_{hazard_type}_{IUT source/dest}_{to/from}
 
 The number of hazard bins for a typical R-type integer IUT is ((2 sources) * (2 hazard types) + (1 destination) * (4 hazard types)) * (8 categories) * (2 delays) = 128 bins.
 
-include::i.adoc[]
+include::base.adoc[]
 
-include::m.adoc[]
-
-include::c.adoc[]
-
-include::a.adoc[]
-
-include::f.adoc[]
-
-include::b.adoc[]
-
-include::k.adoc[]
+include::memory.adoc[]
 
 include::zi.adoc[]
 
-include::v.adoc[]
+include::za.adoc[]
 
-include::unprivmisc23.adoc[]
+include::zf.adoc[]
 
-include::unprivmisc.adoc[]
+include::zc.adoc[]
 
-include::e.adoc[]
+include::zb.adoc[]
+
+include::zv.adoc[]
+
+include::crypto.adoc[]
 
 [page-layout=portrait]
 <<<

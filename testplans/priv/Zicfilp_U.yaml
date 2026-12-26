@@ -1,8 +1,7 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Zicfilp_U
-source: https://docs.google.com/spreadsheets/d/1ED9ontJZP-Dg2MAF-4mkhqKFgpjf6Fp6yeXKuW61FOY/edit?gid=84584846#gid=84584846
 description: |
-  In this sheet, all Zicfilp tests from the Zicfilp_Common sheet are
+  In this testplan, all Zicfilp tests from the Zicfilp_common testplan are
   re-executed in User Mode (U-mode).
 
   Environment:
@@ -14,14 +13,14 @@ description: |
 
   Execution Notes:
   - All indirect branch instructions (JALR, C.JALR, C.JR) are exercised
-    as in the Common sheet.
+    as in the Common testplan.
   - LPAD behavior, label matching, immediate encoding, and software-check
     exceptions are tested as per normative rules defined in the spec.
   - ELP state is observed via sstatus.SPELP when S-mode is implemented, because U-mode software-check exceptions are delegated to S-mode (medeleg[18]=1 in the ACT4 boot code). When S-mode is not implemented the trap is taken in M-mode and ELP is observed via mstatus.MPELP (RV64) or mstatush.MPELP (RV32).
-  - Trap entry and return coverpoints from the M-mode sheet are not
+  - Trap entry and return coverpoints from the M-mode testplan are not
     repeated here as they are M-mode specific by spec.
   - All other assumptions, instruction types, and execution conditions
-    are identical to the Zicfilp_Common sheet.
+    are identical to the Zicfilp_common testplan.
 coverpoints:
   - name: |-
       cp_zicfilp_indirect_elp_state_update

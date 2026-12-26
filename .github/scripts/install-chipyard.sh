@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Build the Chipyard Verilator simulator of one ACT configuration for CI:
 #   rocket  Rocket + Saturn + H (ACTRocketSaturnHConfig)
-# Usage: install-chipyard.sh <install-dir> [rocket]
+#   boom    BOOM v3, 2-wide (ACTMediumBoomV3Config)
+# Usage: install-chipyard.sh <install-dir> [rocket|boom]
 #        Without a core, the core comes from the install directory's name: CI installs each
 #        simulator in a directory named after its config/cores directory, so each job builds and
 #        caches only its own core.
@@ -16,7 +17,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-INSTALL_DIR="${1:?Usage: install-chipyard.sh <install-dir> [rocket]}"
+INSTALL_DIR="${1:?Usage: install-chipyard.sh <install-dir> [rocket|boom]}"
 mkdir -p "$INSTALL_DIR/bin"
 INSTALL_DIR="$(cd "$INSTALL_DIR" && pwd)"
 CORE="${2:-$(basename "$INSTALL_DIR")}"
@@ -50,8 +51,20 @@ rocket)
   new freechips.rocketchip.rocket.WithSV48 ++"
   BASE_CONFIG="chipyard.MINV128D64RocketConfig"
   ;;
+boom)
+  # Chipyard 1.14.0 with the BOOM and rocket-chip it pins, unpatched.
+  BOOM_COMMIT="5223e44cfeb26f41380057a2eb4d651197475f69" # generators/boom at Chipyard 1.14.0
+  init_generators() {
+    ./scripts/init-submodules-no-riscv-tools.sh
+    test "$(git -C generators/boom rev-parse HEAD)" = "$BOOM_COMMIT"
+  }
+  # Chipyard's MediumBoomV3Config (2-wide BOOM v3).
+  CONFIG="ACTMediumBoomV3Config"
+  CONFIG_FRAGMENTS=""
+  BASE_CONFIG="chipyard.MediumBoomV3Config"
+  ;;
 *)
-  echo "install-chipyard.sh: give the core (rocket) as the second argument" >&2
+  echo "install-chipyard.sh: give the core (rocket or boom) as the second argument" >&2
   exit 2
   ;;
 esac

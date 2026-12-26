@@ -268,6 +268,9 @@ def write_pte(
         )
     else:
         pte_value = f"(({physical_address}) >> {ppn_shift}) << {ppn_shift - 2}"
+        if mode.xlen == 64 and "RVMODEL_" in physical_address:
+            # An RVMODEL_* address may be 2^56 or above; keep PA[55:12] so the PPN stays out of reserved bits 63:54
+            pte_value = f"({pte_value}) & 0x3ffffffffffc00"
         lines.append(load_constant(f"x{pte}", f"({pte_value}) | ({_pte_expression(flags)})"))
     lines.append(f"SREG x{pte}, 0(x{addr})")
     return lines

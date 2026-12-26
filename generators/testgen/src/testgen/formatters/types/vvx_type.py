@@ -182,6 +182,7 @@ def format_vvx_like_type(
     *,
     widen: set[str] | None = None,
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.rs1 is not None and params.rs1val is not None, (
         f"rs1 and rs1val must be provided for {type_name}-type instructions"
     )
@@ -261,6 +262,6 @@ def format_vvx_like_type(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
 
     return (setup, test, check)

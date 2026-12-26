@@ -151,7 +151,7 @@ coverpoints:
       = 3 bins on RV64, 1 on RV32
   - name: cp_PTE_nonleaf_lvl0_u_i_exec
     goal: Verify a level-0 pointer PTE (V=1, R=W=X=0) raises an instruction page fault on an instruction fetch from U-mode
-    description: "U-mode: level-0 PTE with V=1, R=W=X=0 and PTE.U=1, so the walk needs another level that does not exist. Jump (jalr) into the page through va_data."
+    description: "U-mode: level-0 PTE with V=1, R=W=X=0 and PTE.U=0 (U is reserved in a non-leaf PTE), so the walk needs another level that does not exist. Jump (jalr) into the page through va_data."
     expectation: Instruction page fault (scause = 12); stval = faulting virtual address.
     bins: |-
       PTE_nonleaf_lvl0_i x kilo_page_i x mode x ins_page_fault x exec_acc x mode {U-mode}
@@ -165,7 +165,7 @@ coverpoints:
       = 3 bins on RV64, 1 on RV32
   - name: cp_PTE_nonleaf_lvl0_u_d_read
     goal: Verify a level-0 pointer PTE (V=1, R=W=X=0) raises a load page fault on a load from U-mode
-    description: "U-mode: level-0 PTE with V=1, R=W=X=0 and PTE.U=1, so the walk needs another level that does not exist. Load (lw) from the page through va_data."
+    description: "U-mode: level-0 PTE with V=1, R=W=X=0 and PTE.U=0 (U is reserved in a non-leaf PTE), so the walk needs another level that does not exist. Load (lw) from the page through va_data."
     expectation: Load page fault (scause = 13); stval = faulting virtual address.
     bins: |-
       PTE_nonleaf_lvl0_d x kilo_page_d x mode x load_page_fault x read_acc x mode {U-mode}
@@ -179,7 +179,7 @@ coverpoints:
       = 3 bins on RV64, 1 on RV32
   - name: cp_PTE_nonleaf_lvl0_u_d_write
     goal: Verify a level-0 pointer PTE (V=1, R=W=X=0) raises a store/AMO page fault on a store from U-mode
-    description: "U-mode: level-0 PTE with V=1, R=W=X=0 and PTE.U=1, so the walk needs another level that does not exist. Store (sw) to the page through va_data."
+    description: "U-mode: level-0 PTE with V=1, R=W=X=0 and PTE.U=0 (U is reserved in a non-leaf PTE), so the walk needs another level that does not exist. Store (sw) to the page through va_data."
     expectation: Store/AMO page fault (scause = 15); stval = faulting virtual address.
     bins: |-
       PTE_nonleaf_lvl0_d x kilo_page_d x mode x store_page_fault x write_acc x mode {U-mode}

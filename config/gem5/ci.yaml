@@ -40,6 +40,7 @@ exclude_extensions:
   # The instruction page-fault stval of an instruction at a 2-byte offset is rounded down to 4 bytes, because
   # the fault takes the fetch request address (pagetable_walker.cc, tlb.cc).
   - Sv_Exceptions_sv39_exceptions
+  - Sv_sv39_fetch_straddle
   # fflags, frm, fcsr and the vector CSRs do not trap when mstatus.FS or VS is Off and do not set them Dirty on
   # a write (isa/formats/standard.isa CSRExecute). vset{i}vl{i} does not set VS Dirty
   # (isa/formats/vector_conf.isa). Vector FP instructions ignore mstatus.FS (isa/templates/vector_arith.isa).

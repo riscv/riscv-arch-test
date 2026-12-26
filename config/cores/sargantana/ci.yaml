@@ -36,6 +36,8 @@ exclude_extensions:
   # only to explicit loads (norm:vsstatus_mxr_vm): mmu:ptw/ptw.sv#L611-L614
   # (https://github.com/bsc-loca/sargantana/issues/184)
   - Sv_H_sv39x4_implicit_mxr
+  # VS-mode reads of scountovf ignore hcounteren (norm:scountovf_vsmode_read_access): csr:csr_bsc.sv#L879-L884
+  - Sscofpmf_H_scountovf
 
 apt_packages: "autoconf flex bison help2man libfl-dev ccache device-tree-compiler libboost-dev libboost-regex-dev libboost-system-dev"
 install_script: ".github/scripts/install-sargantana.sh"

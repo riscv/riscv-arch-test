@@ -13,7 +13,7 @@
       "implemented": true,
       // Whether non-standard extensions are supported.  This affects
       // the value of the `misa.X` bit, which is currently read-only.
-      "has_non_standard_extensions": false
+      "has_non_standard_extensions": true
     },
     // Whether a `mhpmcounter` increments if the event it is counting
     // was generated during a write to its corresponding `mhpmevent`

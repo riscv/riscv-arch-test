@@ -17,7 +17,7 @@ from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase
 from testgen.formatters.registry import get_instruction_type_config
 from testgen.instructions.vector import get_base_lmul, parse_vector_instruction_info
-from testgen.instructions.vector_params import generate_random_vector_params
+from testgen.instructions.vector_params import generate_random_vector_params, vlmax_label_length
 
 
 @add_coverpoint_generator("cp_vs2_edges")
@@ -77,7 +77,9 @@ def make_vs_edges(instr_name: str, instr_type: str, coverpoint: str, test_data: 
                 ignore_vector_safety = True
 
         for edge in edges:
-            label = make_and_register_edge_label(register, edge, suffix, test_data, sew)
+            label = make_and_register_edge_label(
+                register, edge, suffix, test_data, sew, vlmax_label_length(instr_type, register, lmul, sew)
+            )
 
             presets = {f"{register}_val_pointer": label}
 

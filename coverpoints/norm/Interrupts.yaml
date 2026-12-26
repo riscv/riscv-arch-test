@@ -121,6 +121,7 @@ normative_rule_definitions:
       [
         "Interrupts_cg/cp_wfi_timeout",
         "Not tested: permission; no test executes WFI below M-mode with TW=1 while an interrupt is pending, so both behaviors pass",
+        "Interrupts_Sm_cg/cp_wfi_timeout",
       ]
 
   # Interrupt cause number i (as reported in CSR csr:mcause[], &lt;&lt;mcause&gt;&gt;)
@@ -226,14 +227,20 @@ normative_rule_definitions:
   # the interrupt signal from the interrupt controller
   - name: mip_seip_rdcsr
     coverpoint:
-      ["Interrupts_Sm_cg/cp_mip_seip", "Interrupts_Sm_cg/cp_trigger_reg"]
+      [
+        "Interrupts_Sm_cg/cp_mip_seip",
+        "Interrupts_Sm_cg/cp_trigger_reg_mip_seip",
+      ]
 
   # the signal from the interrupt controller is not used to calculate the value
   # written to SEIP. Only the software-writable SEIP bit participates in the
   # read-modify-write sequence of a CSRRS or CSRRC instruction.
   - name: mip_seip_wrcsr
     coverpoint:
-      ["Interrupts_Sm_cg/cp_mip_seip", "Interrupts_Sm_cg/cp_trigger_reg"]
+      [
+        "Interrupts_Sm_cg/cp_mip_seip",
+        "Interrupts_Sm_cg/cp_trigger_reg_mip_seip",
+      ]
 
   # If the stimecmp register is not implemented, STIP is writable in mip
   - name: mip_stip_no_stimecmp_acc
@@ -326,8 +333,9 @@ normative_rule_definitions:
   - name: hideleg_op
     coverpoint:
       [
-        "Interrupts_cg/{cp_trigger, cp_trigger_tsbi, cp_trigger_vs, cp_trigger_tsbi_vs, cp_priority_sip_tsbi}",
-        "Interrupts_Sm_cg/{cp_trigger, cp_trigger_tsbi, cp_trigger_vs, cp_trigger_tsbi_vs}",
+        "Interrupts_cg/{cp_trigger, cp_trigger_tsbi, cp_trigger_vs, cp_trigger_tsbi_vs, cp_priority_sip_tsbi, cp_enable_zero_vs}",
+        "Interrupts_cg/cp_trigger_tsbi_vs_other_sie",
+        "Interrupts_Sm_cg/{cp_trigger, cp_trigger_tsbi, cp_trigger_vs, cp_trigger_tsbi_vs, cp_trigger_tsbi_vs_other_sie}",
         "Interrupts_Sm_cg/{cp_trigger, cp_enable_one}",
         "Interrupts_Sm_cg/{cp_trigger, cp_priority_mip}",
         "Interrupts_Sm_cg/{cp_trigger_reg_mip_ssip, cp_trigger_reg_mip_seip}",
@@ -346,8 +354,8 @@ normative_rule_definitions:
   - name: hideleg_hs
     coverpoint:
       [
-        "Interrupts_cg/{cp_trigger, cp_trigger_tsbi, cp_priority_sip}",
-        "Interrupts_Sm_cg/{cp_trigger, cp_trigger_tsbi, cp_priority_levels}",
+        "Interrupts_cg/{cp_trigger, cp_trigger_tsbi, cp_priority_sip, cp_trigger_tsbi_other_sie}",
+        "Interrupts_Sm_cg/{cp_trigger, cp_trigger_tsbi, cp_priority_levels, cp_trigger_tsbi_other_sie}",
       ]
 
     # Representative coverpoints; raised in HS-mode with sstatus.SIE, hideleg and hie = 0/1, and
@@ -360,6 +368,7 @@ normative_rule_definitions:
       [
         "Interrupts_cg/{cp_trigger, cp_enable_zero, cp_hip_write}",
         "Interrupts_Sgei_cg/{cp_trigger_vsei_hgeip, cp_vgein_switch_csrrw, cp_vgein_switch_csrrs, cp_vgein_switch_csrrc}",
+        "Interrupts_Sgei_cg/{cp_trigger_vsei_hgeip_taken, cp_trigger_vsei_hgeip_taken_lower, cp_trigger_vsei_hgeip_taken_vs}",
       ]
 
   # Bits csr:hip[vstip] and csr:hie[vstie] are the interrupt-pending and interrupt-enable
@@ -400,7 +409,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Interrupts_cg/cp_priority_{sip, sip_tsbi, sip_split_tsbi, sie, sie_tsbi, sie_split_tsbi}",
-        "Interrupts_Sgei_cg/cp_priority_sgei",
+        "Interrupts_Sgei_cg/cp_priority_{sgei, sgei_lcofi}",
       ]
 
   # Bits SGEIP, VSEIP, VSTIP, and VSSIP in mip are aliases for the same bits in hypervisor
@@ -434,17 +443,17 @@ normative_rule_definitions:
   # When bit 10 of hideleg is zero, vsip.SEIP and vsie.SEIE are read-only zeros. Else,
   # vsip.SEIP and vsie.SEIE are aliases of hip.VSEIP and hie.VSEIE.
   - name: vsip_vsie_sei
-    coverpoint: ["Interrupts_cg/cp_vsip_vsie"]
+    coverpoint: ["Interrupts_cg/{cp_vsip_vsie, cp_enable_zero_vs}"]
 
   # When bit 6 of hideleg is zero, vsip.STIP and vsie.STIE are read-only zeros. Else,
   # vsip.STIP and vsie.STIE are aliases of hip.VSTIP and hie.VSTIE.
   - name: vsip_vsie_sti
-    coverpoint: ["Interrupts_cg/cp_vsip_vsie"]
+    coverpoint: ["Interrupts_cg/{cp_vsip_vsie, cp_enable_zero_vs}"]
 
   # When bit 2 of hideleg is zero, vsip.SSIP and vsie.SSIE are read-only zeros. Else,
   # vsip.SSIP and vsie.SSIE are aliases of hip.VSSIP and hie.VSSIE.
   - name: vsip_vsie_ssi
-    coverpoint: ["Interrupts_cg/cp_{vsip_vsie, sip_vs}"]
+    coverpoint: ["Interrupts_cg/cp_{vsip_vsie, sip_vs, enable_zero_vs}"]
 
   # Register hideleg is an HSXLEN-bit read/write register, formatted as shown in
   # &lt;&lt;norm:hideleg_img&gt;&gt;.
@@ -500,6 +509,7 @@ normative_rule_definitions:
       [
         "Interrupts_cg/{cp_trigger_tsbi_vs, cp_priority_sip_tsbi}",
         "Interrupts_Sm_cg/cp_trigger_tsbi_vs",
+        "Interrupts_Sgei_cg/cp_trigger_vsei_hgeip_taken_vs",
       ]
 
     # Representative coverpoints; delegated VS-level interrupts taken in VS and VU, and through a
@@ -521,6 +531,7 @@ normative_rule_definitions:
       [
         "Interrupts_cg/cp_vsip_vsie (vsie and vsip bit 13 read zero while hideleg bit 13 is zero)",
         "Interrupts_Shlcofideleg_cg/cp_{vsip_vsie_lcofi, trigger_lcofi_vs}",
+        "{H_hscsr_cg, Sm_H_mcsr_cg}/cp_{hcsr_access, hcsrwalk}/hideleg (bit 13)",
       ]
 
   # mip holds hip.SGEIP, read from M-mode with a guest external interrupt pending
@@ -557,7 +568,7 @@ normative_rule_definitions:
   - name: hgeie_op
     coverpoint:
       [
-        "Interrupts_Sgei_cg/cp_{trigger_sgei, trigger_sgei_lower, hgeie, trigger_vsei_hgeip}",
+        "Interrupts_Sgei_cg/cp_{trigger_sgei, trigger_sgei_lower, hgeie, trigger_vsei_hgeip, trigger_vsei_hgeip_taken}",
       ]
 
   # Guest external interrupt number i corresponds with bit i in both hgeip and hgeie.
@@ -792,11 +803,13 @@ normative_rule_definitions:
   # pending but not locally enabled).
   - name: wfi_unaffected_conditions
     # Covers mstatus.MIE = 0/1 with mideleg = 0, and S-mode WFI with sstatus.SIE = 0 woken by a
-    # delegated supervisor interrupt. The "should" on local enables cannot be checked because WFI
+    # delegated supervisor interrupt. Also covers WFI in HS-mode, VS-mode and M-mode that VSTI wakes up,
+    # with hideleg.VSTI = 0/1. The "should" on local enables cannot be checked because WFI
     # may resume for any reason
     coverpoint:
       [
-        "Interrupts_Sm_cg/{cp_wfi_m, cp_wfi}",
+        "Interrupts_Sm_cg/{cp_wfi_m, cp_wfi, cp_wfi_vsti_m}",
+        "Interrupts_cg/{cp_wfi_vsti, cp_wfi_vsti_vs}",
         "S_Zicntr_cg/{cp_instret_wfi_pending, cp_instret_wfi_wake}",
       ]
 

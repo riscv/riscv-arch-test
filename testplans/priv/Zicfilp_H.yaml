@@ -30,9 +30,9 @@ coverpoints:
       cp_pelp_trap_entry_guarded_zicfilp_c
     goal: Re-run the common Zicfilp coverpoints and the S-mode trap entry coverpoints in VS-mode and VU-mode
     description: |-
-      The coverpoints described in the Zicfilp Common Coverpoints table, and the trap entry coverpoints of the Zicfilp_S sheet, executed in VS-mode and in VU-mode.
+      The coverpoints described in the Zicfilp Common Coverpoints table, and the trap entry coverpoints of the Zicfilp_S testplan, executed in VS-mode and in VU-mode.
       The landing pad enable is henvcfg.LPE in VS-mode and senvcfg.LPE in VU-mode.  Software-check, illegal-instruction and instruction access-fault exceptions are taken in HS-mode, so sstatus.SPELP holds the previous ELP and stval the software-check code.
-    expectation: As in the Common table and the Zicfilp_S sheet, with the trap taken in HS-mode.
+    expectation: As in the Common table and the Zicfilp_S testplan, with the trap taken in HS-mode.
     bins: priv_mode {VS, VU} x (the bins of each re-run coverpoint)
   - name: cp_vs_lpe
     goal: henvcfg.LPE, not menvcfg.LPE, enables landing pads in VS-mode

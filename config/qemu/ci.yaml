@@ -22,8 +22,9 @@ exclude_extensions:
   # clears mstateen0h.ENVCFG, so S-mode senvcfg accesses raise an illegal instruction
   # (https://gitlab.com/qemu-project/qemu/-/issues/4611).
   - S_scsr-
-  # qemu#4200, qemu#4201
+  # The same RV32 mstateen0h.ENVCFG bug (qemu#4611) makes S-mode senvcfg and henvcfg accesses trap.
   - Ssstrict_S_CSR
+  # qemu#4200, qemu#4201
   - Ssstrict_S_IllegalInstr
   - Ssstrict_U_IllegalInstr
   # TODO: Remove SsstrictV when sail SsstrictV is implemented
@@ -70,6 +71,9 @@ exclude_extensions:
   - Interrupts_wfi_VS
   - Interrupts_wfi_timeout_VS
   - Interrupts_wfi_timeout_VU
+  # On RV32, QEMU raises an illegal-instruction exception for the henvcfgh write in HS-mode in cp_wfi_vsti. The cause
+  # is a QEMU bug: a write to mstateen0 clears mstateen0h.ENVCFG (https://gitlab.com/qemu-project/qemu/-/issues/4611).
+  - Interrupts_wfi_S
   # qemu-rv32-m, qemu-rv32-mu and qemu-rv64-mu: mstatus.SIE and mstatus.SPIE are writable without S-mode (not filed
   # separately; the reproducer output in https://gitlab.com/qemu-project/qemu/-/work_items/4456 shows it).
   - Interrupts_Sm_trigger_M
@@ -158,6 +162,9 @@ exclude_extensions:
   - Sstc_HSm
   # Runs in VS-mode and VU-mode, which QEMU never enters (see H above).
   - Ssnpm_H
+  # The same mstatus.MPV bug keeps the VS-mode and VU-mode WRS tests in HS-mode
+  # (https://gitlab.com/qemu-project/qemu/-/work_items/4588).
+  - Zawrs_H
   # QEMU CBOs do not fault on inaccessible addresses in bare mode, shifting trap signatures;
   # same issue as Exceptions_ZicboU/Exceptions_ZicboS and Sv_Zicbom/Sv_Zicboz (https://gitlab.com/qemu-project/qemu/-/work_items/3501).
   - Ssnpm_bare_pmm00_sweep

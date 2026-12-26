@@ -9,8 +9,6 @@ coverpoints:
     description: In VS-mode and VU-mode, cause load guest-page faults on the final access and on the implicit VS-stage PTE read
     expectation: htval written with the faulting guest physical address >> 2
     bins: "{VS, VU} x lw x load guest-page fault x {final access, implicit PTE read}"
-    rules:
-      - Shtvala_htval_faulting_gpa
   - name: cp_store_guest_page_fault
     goal: Fault writes GPA >> 2 to htval
     description: In VS-mode and VU-mode, cause store guest-page faults on the final access and on the implicit VS-stage PTE read

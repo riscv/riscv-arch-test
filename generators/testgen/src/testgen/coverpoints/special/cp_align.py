@@ -10,6 +10,7 @@
 from testgen.asm.helpers import (
     check_store_target,
     fill_store_target,
+    indexed_load,
     load_int_reg,
     write_sigupd,
 )
@@ -23,7 +24,6 @@ from testgen.instructions.params import generate_random_params
 @add_coverpoint_generator("cp_align")
 def make_align(instr_name: str, instr_type: str, coverpoint: str, test_data: TestData) -> list[TestChunk]:
     """Generate tests for alignment coverpoints."""
-    tc = test_data.begin_test_chunk()
     if coverpoint == "cp_align_byte":
         alignments = [0, 1, 2, 3, 4, 5, 6, 7]
     elif coverpoint == "cp_align_hword":
@@ -33,6 +33,7 @@ def make_align(instr_name: str, instr_type: str, coverpoint: str, test_data: Tes
     else:
         raise ValueError(f"Unknown cp_align coverpoint variant: {coverpoint} for {instr_name}")
 
+    tc = test_data.begin_test_chunk()
     for alignment in alignments:
         if instr_type == "L":
             params = generate_random_params(test_data, instr_type, exclude_regs=[0], immval=alignment)
@@ -56,6 +57,26 @@ def make_align(instr_name: str, instr_type: str, coverpoint: str, test_data: Tes
                     "",
                 ]
             )
+
+        elif instr_type in ("XL", "XLS", "XLUW"):
+            rd, base, index, value = test_data.int_regs.get_registers(4, exclude_regs=[0])
+            setup, load, _ = indexed_load(instr_name, rd, base, index, alignment)
+            tc.code.extend(
+                [
+                    f"# Testcase: {coverpoint} (address[2:0] = {alignment:03b})",
+                    f"LA(x{base}, scratch)",
+                    load_int_reg("value in memory", value, random_int(bits=test_data.xlen), test_data),
+                    f"SREG x{value}, 0(x{base})",
+                    f"SREG x{value}, REGWIDTH(x{base})",
+                    *setup,
+                    test_data.add_testcase(f"b{alignment}", coverpoint),
+                    load,
+                    write_sigupd(rd, test_data),
+                    "",
+                ]
+            )
+            test_data.int_regs.return_registers([rd, base, index, value])
+            continue
 
         elif instr_type == "S":
             params = generate_random_params(test_data, instr_type, exclude_regs=[0], immval=alignment)

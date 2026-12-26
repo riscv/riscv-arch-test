@@ -722,22 +722,29 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_trig_module_reg_cg/cp_csr_unimplemented",
-        "Without H, hcontext is not implemented and raises an illegal instruction; behavior with H is deferred to the SdtrigH suite on the hypervisor branch",
+        "Sdtrig_H_cg/cp_hcontext_hs",
+        "Sdtrig_HSm_cg/cp_hcontext_m",
       ]
 
   # This register is only accessible in HS-Mode, M-mode and Debug Mode.
   - name: hcontext_mode
-    coverpoint: ["Needs test: Sdtrig tests in VS/VU-mode (needs H)."]
+    coverpoint:
+      [
+        "Sdtrig_H_cg/cp_hcontext_hs",
+        "Sdtrig_HSm_cg/cp_hcontext_m",
+        "Smstateen_cg/cp_context",
+        "From VU, cp_csr_insufficient_priv of H_vucsr_cg reads hcontext (0x6A8) and expects a virtual instruction",
+      ]
 
   # If Smstateen is implemented, then accessibility in HS-Mode is controlled by
   # mstateen0[57].
   - name: hcontext_Smstateen
-    coverpoint: ["Needs test: Sdtrig tests in VS/VU-mode (needs H)."]
+    coverpoint: ["Smstateen_cg/cp_context"]
 
   # This register is an alias of the mcontext register, providing access to the
   # hcontext field from HS-Mode.
   - name: hcontext_alias
-    coverpoint: ["Needs test: Sdtrig tests in VS/VU-mode (needs H)."]
+    coverpoint: ["Sdtrig_H_cg/cp_hcontext_hs", "Sdtrig_HSm_cg/cp_hcontext_m"]
 
   # This optional register is only accessible in S/HS-mode, VS-mode, M-mode and Debug
   # Mode.
@@ -746,17 +753,13 @@ normative_rule_definitions:
       [
         "Sdtrig_Sm_trig_module_reg_cg/cp_csr_access_global",
         "Smstateen_cg/cp_context",
-        "From U, cp_csr_insufficient_priv of the U suite reads scontext (0x5A8) and expects an illegal instruction; VS-mode access is deferred to the SdtrigH suite on the hypervisor branch",
+        "From U, cp_csr_insufficient_priv of the U suite reads scontext (0x5A8) and expects an illegal instruction",
       ]
 
   # Accessibility of this CSR is controlled by mstateen0[57] and hstateen0[57] in the
   # Smstateen extension.
   - name: scontext_Smstateen
-    coverpoint:
-      [
-        "Smstateen_cg/cp_context",
-        "hstateen0 (VS-mode access) is deferred to the SdtrigH suite on the hypervisor branch",
-      ]
+    coverpoint: ["Smstateen_cg/cp_context", "Ssstateen_cg/cp_hstateen_context"]
 
   # This CSR is read/write.
   - name: scontext_acc
@@ -782,7 +785,7 @@ normative_rule_definitions:
   # This register must be implemented if hcontext is implemented, and is optional
   # otherwise.
   - name: mcontext_optional
-    coverpoint: ["Needs test: Sdtrig tests in VS/VU-mode (needs H)."]
+    coverpoint: ["Sdtrig_H_cg/cp_hcontext_hs", "Sdtrig_HSm_cg/cp_hcontext_m"]
 
   # It is only accessible in M-mode and Debug mode.
   - name: mcontext_mode
@@ -808,6 +811,7 @@ normative_rule_definitions:
       [
         "Sdtrig_Sm_access_cg/cp_csr_access_common_disabled",
         "Sdtrig_Sm_textra_cg/cp_textra_mcontext_{icount, mcontrol6}",
+        "Sdtrig_H_cg/cp_hcontext_hs",
         "Reset values not tested in this suite",
       ]
 
@@ -1498,7 +1502,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_{Sm, S}_trig_module_reg_cg/cp_tdata1_mode_hardwired",
-        "Firing in VS-mode is deferred to the SdtrigH suite on the hypervisor branch",
+        "Sdtrig_H_cg/cp_mcontrol6_vs",
+        "Sdtrig_{H, HSm}_cg/cp_mcontrol6_delegate_vs",
       ]
 
   # This bit is hard-wired to 0 if the hart does not support virtualization mode.
@@ -1518,7 +1523,8 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_{Sm, S}_trig_module_reg_cg/cp_tdata1_mode_hardwired",
-        "Firing in VU-mode is deferred to the SdtrigH suite on the hypervisor branch",
+        "Sdtrig_H_cg/cp_mcontrol6_vu",
+        "Sdtrig_{H, HSm}_cg/cp_mcontrol6_delegate_vu",
       ]
 
   # This bit is hard-wired to 0 if the hart does not support virtualization mode.
@@ -2084,7 +2090,10 @@ normative_rule_definitions:
   # breakpoint trap.
   - name: icount_tval_zero
     coverpoint:
-      ["Sdtrig_Sm_icount_cg/cp_icount_{instr_fire, trap_fire, eq0_fire}"]
+      [
+        "Sdtrig_Sm_icount_cg/cp_icount_{instr_fire, trap_fire, eq0_fire}",
+        "Sdtrig_{H, HSm}_cg/{cp_icount_delegate_vs, cp_icount_delegate_vu}",
+      ]
 
   # If textra32 or textra64 are implemented for this trigger, it only matches when the
   # conditions set there are satisfied.
@@ -2114,7 +2123,8 @@ normative_rule_definitions:
 
   # When set, enable this trigger in VS-mode.
   - name: icount_vs_op
-    coverpoint: ["Needs test: Sdtrig tests in VS/VU-mode (needs H)."]
+    coverpoint:
+      ["Sdtrig_H_cg/cp_icount_vs", "Sdtrig_{H, HSm}_cg/cp_icount_delegate_vs"]
 
   # This bit is hard-wired to 0 if the hart does not support virtualization mode.
   - name: icount_vs_rdonly0_no_H
@@ -2130,7 +2140,8 @@ normative_rule_definitions:
 
   # When set, enable this trigger in VU-mode.
   - name: icount_vu_op
-    coverpoint: ["Needs test: Sdtrig tests in VS/VU-mode (needs H)."]
+    coverpoint:
+      ["Sdtrig_H_cg/cp_icount_vu", "Sdtrig_{H, HSm}_cg/cp_icount_delegate_vu"]
 
   # This bit is hard-wired to 0 if the hart does not support virtualization mode.
   - name: icount_vu_rdonly0_no_H
@@ -2364,7 +2375,7 @@ normative_rule_definitions:
 
   # When set, enable this trigger for interrupts that are taken from VS mode.
   - name: itrigger_vs_op
-    coverpoint: ["Needs test: Sdtrig tests in VS/VU-mode (needs H)."]
+    coverpoint: ["Sdtrig_HSm_cg/cp_itrigger_vs"]
 
   # This bit is hard-wired to 0 if the hart does not support virtualization mode.
   - name: itrigger_vs_rdonly0_no_H
@@ -2380,7 +2391,7 @@ normative_rule_definitions:
 
   # When set, enable this trigger for interrupts that are taken from VU mode.
   - name: itrigger_vu_op
-    coverpoint: ["Needs test: Sdtrig tests in VS/VU-mode (needs H)."]
+    coverpoint: ["Sdtrig_HSm_cg/cp_itrigger_vu"]
 
   # This bit is hard-wired to 0 if the hart does not support virtualization mode.
   - name: itrigger_vu_rdonly0_no_H
@@ -2560,7 +2571,7 @@ normative_rule_definitions:
 
   # When set, enable this trigger for exceptions that are taken from VS mode.
   - name: etrigger_vs_op
-    coverpoint: ["Needs test: Sdtrig tests in VS/VU-mode (needs H)."]
+    coverpoint: ["Sdtrig_HSm_cg/cp_etrigger_vs"]
 
   # This bit is hard-wired to 0 if the hart does not support virtualization mode.
   - name: etrigger_vs_rdonly0_no_H
@@ -2576,7 +2587,7 @@ normative_rule_definitions:
 
   # When set, enable this trigger for exceptions that are taken from VU mode.
   - name: etrigger_vu_op
-    coverpoint: ["Needs test: Sdtrig tests in VS/VU-mode (needs H)."]
+    coverpoint: ["Sdtrig_HSm_cg/cp_etrigger_vu"]
 
   # This bit is hard-wired to 0 if the hart does not support virtualization mode.
   - name: etrigger_vu_rdonly0_no_H
@@ -2880,14 +2891,12 @@ normative_rule_definitions:
   # 1, 5 (mcontext_select): This trigger will only match or fire if the low bits of
   # mcontext/hcontext equal {mhvalue, mhselect[2]}.
   - name: textra32_mhselect_mcx_select
-    coverpoint:
-      ["Needs H; deferred to the SdtrigH suite on the hypervisor branch"]
+    coverpoint: ["Sdtrig_H_cg/cp_textra_mctx_sel"]
 
   # 2, 6 (vmid_select): This trigger will only match or fire if VMID in hgatp equals
   # the lower VMIDMAX (defined in the Privileged Spec) bits of {mhvalue, mhselect[2]}.
   - name: textra32_mhselect_vmid_select
-    coverpoint:
-      ["Needs H; deferred to the SdtrigH suite on the hypervisor branch"]
+    coverpoint: ["Sdtrig_H_cg/cp_textra_vmid_sel"]
 
   # 3, 7 (reserved): Reserved.
   - name: textra32_mhselect_rsv
@@ -2965,7 +2974,7 @@ normative_rule_definitions:
       [
         "Sdtrig_Sm_textra_cg/cp_textra_asid_{icount, mcontrol6}",
         "Sdtrig_S_textra_cg/cp_textra_asid_{icount, mcontrol6}",
-        "vsatp ASID matching in VS/VU-mode needs H; deferred to the SdtrigH suite on the hypervisor branch",
+        "Sdtrig_H_cg/cp_textra_vsatp_asid",
       ]
 
   # This register provides access to the trigger selected by tselect.

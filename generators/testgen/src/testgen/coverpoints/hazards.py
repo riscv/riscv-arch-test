@@ -685,6 +685,11 @@ def _hoist_exclusion(block: Block) -> str | None:
         if _EXCLUSION.match(line):
             del block.setup[i]
             del block.check[max(j for j, check_line in enumerate(block.check) if check_line == "#endif")]
+            # Its #else skips the block's test data, which the whole testcase's #else also does.
+            for j, check_line in enumerate(block.check):
+                if check_line.endswith("# skip test data"):
+                    del block.check[j - 1 : j + 1]
+                    break
             return line.removeprefix("#if ")
     return None
 

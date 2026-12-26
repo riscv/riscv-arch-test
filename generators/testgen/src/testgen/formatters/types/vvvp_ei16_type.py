@@ -29,6 +29,7 @@ vvvp_ei16_config = InstructionTypeConfig(
 def format_vvvp_ei16_type(
     instr_str: str, test_data: TestData, params: InstructionParams
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.vs1 is not None and params.vs1_val_pointer is not None, (
         "vs1 and vs1_val_pointer must be provided for VVVP_EI16-type instructions"
     )
@@ -55,7 +56,7 @@ def format_vvvp_ei16_type(
 
     # Setup Mask
     if params.maskval:
-        setup.extend(prep_mask_v(params.maskval, test_data, params, clobber_vd=True))
+        setup.extend(prep_mask_v(params.maskval, test_data, params, clobber_reg=params.vd))
 
     vd_vl = params.vl if params.vector_suite == "base" else "vlmax"
     vs1_vl = "vlmax" if params.vs1 == params.vs2 else params.vl
@@ -96,6 +97,6 @@ def format_vvvp_ei16_type(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
 
     return (setup, test, check)

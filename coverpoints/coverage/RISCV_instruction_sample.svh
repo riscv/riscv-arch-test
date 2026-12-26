@@ -1315,6 +1315,62 @@
             ins.current.inst_category = INST_CAT_LOAD;
             ins.add_eff_addr();
         end
+        "lxh"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(0, 0);
+        end
+        "lxhu"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(0, 0);
+        end
+        "lxsb"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 0);
+        end
+        "lxsbu"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 0);
+        end
+        "lxsh"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 0);
+        end
+        "lxshu"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 0);
+        end
+        "lxsw"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 0);
+        end
+        "lxw"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(0, 0);
+        end
         "max"     : begin
             ins.add_rd(0);
             ins.add_rs1(1);
@@ -1819,6 +1875,34 @@
             ins.add_v0();
         end
         "vaaddu.vx"     : begin
+            ins.add_vd(0);
+            ins.add_vs2(1);
+            ins.add_rs1(2);
+            ins.add_vm(3);
+            ins.add_v0();
+        end
+        "vabd.vv"     : begin
+            ins.add_vd(0);
+            ins.add_vs2(1);
+            ins.add_vs1(2);
+            ins.add_vm(3);
+            ins.add_v0();
+        end
+        "vabd.vx"     : begin
+            ins.add_vd(0);
+            ins.add_vs2(1);
+            ins.add_rs1(2);
+            ins.add_vm(3);
+            ins.add_v0();
+        end
+        "vabdu.vv"     : begin
+            ins.add_vd(0);
+            ins.add_vs2(1);
+            ins.add_vs1(2);
+            ins.add_vm(3);
+            ins.add_v0();
+        end
+        "vabdu.vx"     : begin
             ins.add_vd(0);
             ins.add_vs2(1);
             ins.add_rs1(2);
@@ -6194,6 +6278,34 @@
             ins.add_v0();
             ins.add_eff_addr();
         end
+        "vwabda.vv"     : begin
+            ins.add_vd(0);
+            ins.add_vs2(1);
+            ins.add_vs1(2);
+            ins.add_vm(3);
+            ins.add_v0();
+        end
+        "vwabda.vx"     : begin
+            ins.add_vd(0);
+            ins.add_vs2(1);
+            ins.add_rs1(2);
+            ins.add_vm(3);
+            ins.add_v0();
+        end
+        "vwabdau.vv"     : begin
+            ins.add_vd(0);
+            ins.add_vs2(1);
+            ins.add_vs1(2);
+            ins.add_vm(3);
+            ins.add_v0();
+        end
+        "vwabdau.vx"     : begin
+            ins.add_vd(0);
+            ins.add_vs2(1);
+            ins.add_rs1(2);
+            ins.add_vm(3);
+            ins.add_v0();
+        end
         "vwadd.vv"     : begin
             ins.add_vd(0);
             ins.add_vs2(1);
@@ -6887,6 +6999,83 @@
             ins.add_rs1(2);
             ins.current.inst_category = INST_CAT_LOAD;
             ins.add_eff_addr();
+        end
+        "lxd"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(0, 0);
+        end
+        "lxsd"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 0);
+        end
+        "lxsuwb"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 1);
+        end
+        "lxsuwbu"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 1);
+        end
+        "lxsuwd"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 1);
+        end
+        "lxsuwh"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 1);
+        end
+        "lxsuwhu"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 1);
+        end
+        "lxsuww"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 1);
+        end
+        "lxsuwwu"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 1);
+        end
+        "lxswu"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(1, 0);
+        end
+        "lxwu"     : begin
+            ins.add_rd(0);
+            ins.add_rs2(1);
+            ins.add_rs1(2);
+            ins.current.inst_category = INST_CAT_LOAD;
+            ins.add_zilx_eff_address(0, 0);
         end
         "mulw"     : begin
             ins.add_rd(0);

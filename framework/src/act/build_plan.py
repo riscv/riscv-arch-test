@@ -17,6 +17,7 @@ import pyjson5
 from act.build_types import COVERAGE_STEP_TIMEOUT_SECONDS, BuildTask, PythonAction, SubprocessAction
 from act.config import Config, CoverageSimulator, RefModelType
 from act.coverreport import generate_report, merge_summaries
+from act.dut_macros import generate_rvmodel_svh
 from act.parse_test_constraints import TestMetadata
 from act.sail_to_rvvi import sailLog2Trace
 from act.sig_modify import process_signature_file
@@ -72,9 +73,11 @@ def _sail_platform_defines(sail_config_path: Path) -> tuple[str, ...]:
 
     clint_base = _sail_platform_base(config_data, "clint", sail_config_path)
     sig_base = _sail_platform_base(config_data, "simple_interrupt_generator", sail_config_path)
+    hartid = config_data["platform"]["hartid"]
     return (
         f"-DSAIL_CLINT_BASE_ADDRESS=0x{clint_base:x}",
         f"-DSAIL_SIMPLE_INTERRUPT_GENERATOR_BASE_ADDRESS=0x{sig_base:x}",
+        f"-DSAIL_HARTID={hartid}",
     )
 
 
@@ -443,7 +446,10 @@ def gen_coverage_tasks(
         )
     )
     fcov_files = tuple(sorted(p.absolute() for p in fcov_path.rglob("*") if p.is_file()))
-    udb_svh_files = tuple(sorted(p.absolute() for p in udb_header_dir.iterdir() if p.suffix == ".svh"))
+    rvmodel_svh = udb_header_dir / "rvmodel_macros.svh"
+    udb_svh_files = tuple(
+        sorted(p.absolute() for p in udb_header_dir.iterdir() if p.suffix == ".svh" and p.name != "rvmodel_macros.svh")
+    )
     env_svh_files = tuple(sorted(p.absolute() for p in env_header_dir.iterdir() if p.suffix == ".svh"))
     shared_coverage_inputs = (*shared_coverpoint_files, *fcov_files, *udb_svh_files, *env_svh_files, sim_script)
 
@@ -531,7 +537,7 @@ def gen_coverage_tasks(
         tasks.append(
             BuildTask(
                 outputs=(simulator_artifact,),
-                deps=rvvi_deps,
+                deps=(*rvvi_deps, rvmodel_svh),
                 extra_inputs=coverage_inputs if dry_run else (*coverage_inputs, tracelist_file),
                 action=SubprocessAction(
                     cmd=coverage_cmd, stdout_file=simulator_log, cwd=coverage_dir, env=simulator_build_env
@@ -615,14 +621,14 @@ def generate_build_plan(
     c_runtime_sources = tuple((env_dir / name).absolute() for name in ("c_test_start.S", "c_test_support.c"))
     dut_headers = tuple(sorted(p.absolute() for p in config.dut_include_dir.iterdir() if p.suffix == ".h"))
     udb_headers = tuple(sorted(p.absolute() for p in (config_wkdir / "env").iterdir() if p.suffix == ".h"))
-    compile_inputs = (*env_files, *dut_headers, *udb_headers, config.linker_script.absolute())
+    # sail_macros.h is included by every test, so the platform defines from the Sail config are needed
+    # whatever the reference model is, and a change to the Sail config must recompile every test.
+    sail_config = config.dut_include_dir / "sail.json"
+    signature_compile_flags = _sail_platform_defines(sail_config)
+    compile_inputs = (*env_files, *dut_headers, *udb_headers, config.linker_script.absolute(), sail_config.absolute())
 
     # Sail config affects reference model output.
     ref_model_inputs: tuple[Path, ...] = ()
-    # sail_macros.h is included by every test, so the platform defines are needed
-    # whatever the reference model is; only the model's own inputs are Sail-specific.
-    sail_config = config.dut_include_dir / "sail.json"
-    signature_compile_flags = _sail_platform_defines(sail_config)
     if config.ref_model_type == RefModelType.SAIL:
         ref_model_inputs = (sail_config.absolute(),)
 
@@ -684,6 +690,25 @@ def generate_build_plan(
 
     # Coverage report tasks
     if coverage_enabled and coverage_targets:
+        # rvmodel_macros.svh mirrors values from the preprocessed rvmodel_macros.h, so it needs the compiler.
+        rvmodel_svh = config_wkdir / "env" / "rvmodel_macros.svh"
+        cpp_cmd = (
+            *toolchain.compile_prefix(xlen),
+            f"-march=rv{xlen}i",
+            f"-mabi={'ilp32' if xlen == 32 else 'lp64'}",
+            f"-I{config.dut_include_dir.absolute()}",
+            f"-I{(config_wkdir / 'env').absolute()}",
+        )
+        tasks.append(
+            BuildTask(
+                outputs=(rvmodel_svh,),
+                action=PythonAction(
+                    fn=generate_rvmodel_svh,
+                    args=(cpp_cmd, rvmodel_svh, config.dut_include_dir.name),
+                ),
+                extra_inputs=(*dut_headers, *udb_headers),
+            )
+        )
         tasks.extend(
             gen_coverage_tasks(
                 coverage_targets,

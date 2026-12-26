@@ -901,7 +901,10 @@ normative_rule_definitions:
   # instructions, a nonzero htval corresponds to the faulting portion of the instruction as
   # indicated by the virtual address in stval.
   - name: htval_trapval_other
-    coverpoint: ["Sv_H_twostage_cg/{cp_ldst_straddle, cp_straddle}"]
+    coverpoint:
+      [
+        "Sv_H_twostage_cg/{cp_misaligned_instr_page_fault_vs, cp_misaligned_load_page_fault_vs, cp_misaligned_store_page_fault_vs}",
+      ]
 
   # HSXLEN=32 === Value|Name|Description¶ 0 1|Bare Sv32x4|No translation or protection. Page-based
   # 34-bit virtual addressing (2-bit extension of Sv32).¶ HSXLEN=64¶ Value|Name|Description¶ 0 1-7 8

@@ -50,7 +50,8 @@ changes nothing in either. These commits have fixes that ACT needs:
 - [ucb-bar/saturn-vectors#113](https://github.com/ucb-bar/saturn-vectors/pull/113): vector FP flag
   fixes.
 
-`ci.yaml` excludes the test groups that still fail and gives the cause of each.
+`ci.yaml` excludes the test groups that still fail and gives the cause of each. CI does not run this
+configuration because it takes too long on a GitHub runner.
 
 ## Building and running
 

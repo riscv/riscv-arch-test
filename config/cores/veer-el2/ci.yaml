@@ -16,6 +16,7 @@ exclude_extensions:
   # exactly with Sail's (only mtval2/htval and xtinst also accept 0), and Sail's one
   # xtval_nonzero.illegal_instruction flag covers both cases: design/dec/el2_dec_tlu_ctl.sv
   - U_ucsr-
+  - U_ucsr_variants
   - PMP_U_csr
   # PMP checks only a fetch's start, missing a non-executable second half: design/el2_veer.sv
   - PMP_Zca_misaligned_na4

@@ -1826,13 +1826,11 @@ normative_rule_definitions:
   # the state of a hart’s interrupt enable bits. The mepc register is written with the virtual
   # address of the instruction that was interrupted,
   - name: nmi_op
-    coverpoint:
-      ["TODO: needs a platform mechanism (RVMODEL macro) to raise an NMI"]
+    coverpoint: ["Not tested: software has no standard way to raise an NMI."]
 
   # mcause is set to a value indicating the source of the NMI.
   - name: nmi_mcause_source
-    coverpoint:
-      ["TODO: needs a platform mechanism (RVMODEL macro) to raise an NMI"]
+    coverpoint: ["Not tested: software has no standard way to raise an NMI."]
 
   # The values written to mcause on an NMI are implementation-defined.
   - name: nmi_mcause_impl_def
@@ -1842,13 +1840,11 @@ normative_rule_definitions:
   # Exception Code of 0 is reserved to mean unknown cause and implementations that do not
   # distinguish sources of NMIs via the mcause register should return 0 in the Exception Code.
   - name: nmi_mcause_restrictions
-    coverpoint:
-      ["TODO: needs a platform mechanism (RVMODEL macro) to raise an NMI"]
+    coverpoint: ["Not tested: software has no standard way to raise an NMI."]
 
   # NMIs do not reset processor state
   - name: nmi_no_rst
-    coverpoint:
-      ["TODO: needs a platform mechanism (RVMODEL macro) to raise an NMI"]
+    coverpoint: ["Not tested: software has no standard way to raise an NMI."]
 
   # controls the availability of the hardware performance-monitoring counters to the next-lower
   # privileged mode.

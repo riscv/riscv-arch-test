@@ -16,7 +16,10 @@ normative_rule_definitions:
   # To help avoid side-channel timing attacks, these instructions shall be implemented with data-
   # independent timing.
   - name: Zvksh_dataindeptiming
-    coverpoint: ["Needs infrastructure: execution-latency measurement."]
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
 
   # The number of element groups to be processed is vl/EGS. vl must be set to the number of SEW=32
   # elements to be processed and therefore must be a multiple of EGS=8.

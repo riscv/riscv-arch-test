@@ -30,7 +30,10 @@ normative_rule_definitions:
   # To help avoid side-channel timing attacks, these instructions shall be implemented
   # with data-independent timing.
   - name: Zvkned_dataindeptiming
-    coverpoint: ["Needs infrastructure: execution-latency measurement."]
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
 
   # The number of element groups to be processed is vl/EGS. vl must be set to the
   # number of SEW=32 elements to be processed and therefore must be a multiple of
@@ -301,7 +304,10 @@ normative_rule_definitions:
   # All instructions shall be implemented with data-independent timing. That is, the latency of the
   # execution of these instructions shall not vary with different input values.
   - name: zvk_dataindep_timing
-    coverpoint: ["Needs infrastructure: execution-latency measurement."]
+    coverpoint:
+      [
+        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+      ]
 
   # For all of the vector crypto instructions in this specification, EEW=SEW.
   - name: veccrypto_eeweqsew

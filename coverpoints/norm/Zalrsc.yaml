@@ -70,7 +70,9 @@ normative_rule_definitions:
 
   - name: sc_device_write_failure
     coverpoint:
-      ["Needs infrastructure: a non-coherent agent such as a DMA device."]
+      [
+        "Not tested: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
+      ]
 
   - name: sc_addr_not_in_reservation_fail
     coverpoint: ["Zalrsc_sc_w_cg/cp_custom_sc_addresses"]
@@ -80,7 +82,9 @@ normative_rule_definitions:
 
   - name: sc_other_device_write_fail
     coverpoint:
-      ["Needs infrastructure: a non-coherent agent such as a DMA device."]
+      [
+        "Not tested: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
+      ]
 
   - name: sc_intervening_sc_fail
     coverpoint: ["Zalrsc_sc_w_cg/cp_custom_sc_after_sc"]

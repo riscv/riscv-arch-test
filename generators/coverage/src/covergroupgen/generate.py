@@ -462,7 +462,11 @@ def _gen_instrs(
             )
 
             vl_lmul_cp = next(
-                (r for cp in cps if cp.startswith("cr_vl_lmul") and (r := _resolve_coverpoint(cp, instr, sew, templates))),
+                (
+                    r
+                    for cp in cps
+                    if cp.startswith("cr_vl_lmul") and (r := _resolve_coverpoint(cp, instr, sew, templates))
+                ),
                 None,
             )
             for cp in ordered_cps:

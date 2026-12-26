@@ -226,7 +226,7 @@ _MCONTEXT_TEST_VALUE_RV32 = 0b010101
 _MCONTEXT_TEST_VALUE_RV64 = 0x1555
 _SCONTEXT_TEST_VALUE_RV32 = 0x1234
 _SCONTEXT_TEST_VALUE_RV64 = 0x12345678
-# (case name, rv32 mhvalue, rv64 mhvalue), per the test plan. mcontext holds the match value; "other" differs from it
+# (case name, rv32 mhvalue, rv64 mhvalue), per the testplan. mcontext holds the match value; "other" differs from it
 # in bit 0, so it still differs with a single implemented mhvalue bit.
 _TEXTRA_MCONTEXT_CASES = (
     ("match", _MCONTEXT_TEST_VALUE_RV32, _MCONTEXT_TEST_VALUE_RV64),
@@ -289,13 +289,13 @@ def _size_legal(size: int) -> str:
 
 def _size_open(size: int) -> list[str]:
     """Gates for writing mcontrol6.size = ``size`` (nothing for 0, which every hart supports): the DUT supports it,
-    and it is at most XLEN bits, because Sail 0.16, the reference model, turns a trigger with a larger size into a
+    and it is at most XLEN bits, because Sail, the reference model, turns a trigger with a larger size into a
     disabled one. Close them with _size_close()."""
     if not size:
         return []
     gates = [f"#ifdef {_size_legal(size)}"]
     if _SIZE_BITS[size] > 32:
-        gates.append(f"#if __riscv_xlen >= {_SIZE_BITS[size]} // Sail 0.16 accepts sizes up to XLEN")
+        gates.append(f"#if __riscv_xlen >= {_SIZE_BITS[size]} // Sail accepts sizes up to XLEN")
     return gates
 
 
@@ -1970,7 +1970,7 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     tselect keeps reads tinfo.info = 1 and tdata1 = 0, a write to one tdata register leaves the other two and the
     other trigger's tdata registers unchanged and a write to tinfo has no effect (before ^ after = 0), a disabled
     trigger takes tdata2 = tdata3 = 0, an mcontrol6 tdata1 keeps type and the writable mode bits while the others
-    read 0, and dmode reads 0 after an M-mode write of 1. Values that are WARL choices are not recorded: Sail 0.16, Spike, Whisper and Imperas differ
+    read 0, and dmode reads 0 after an M-mode write of 1. Values that are WARL choices are not recorded: Sail, Spike, Whisper and Imperas differ
     on tselect after an all-ones write, on the ignored bits of an all-ones tdata1 (type 15), and on whether tinfo
     has type 2.
     """
@@ -2030,7 +2030,7 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     coverpoint = "cp_tselect_nonexistent"
     ######################################
     # Same file as cp_tselect_trigs. tselect is WARL, so a write of the first unimplemented index may leave it
-    # holding another index (Sail 0.16 legalizes it to the last trigger). Only when it keeps the index is there a
+    # holding another index (Sail legalizes it to the last trigger). Only when it keeps the index is there a
     # nonexistent trigger to check: tinfo.info = 1 (norm:Sdtrig_tinfo_no_trigger) and tdata1 = 0, that is type 0
     # with dmode and data hard-wired to 0 (norm:Sdtrig_tdata1_dmode_type_0, norm:Sdtrig_tdata1_data), also after
     # writing dmode = 1. The signature word is 0 on every hart that meets these rules.
@@ -2077,7 +2077,7 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
             coverpoint,
             "Write all 0s and all 1s to tselect and to each implemented global trigger CSR from M-mode.\n"
             "All 1s is past the trigger count of any hart. tselect is WARL and the Debug spec leaves what it\n"
-            "then holds open (Sail 0.16 reads 3, Spike/Whisper/Imperas 0), so only the absence of a trap and\n"
+            "then holds open (Sail reads 3, Spike/Whisper/Imperas 0), so only the absence of a trap and\n"
             "the restore to index 0 are checked",
         )
     )
@@ -2780,7 +2780,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     ######################################
     coverpoint = "cp_mcontrol6_execute_adr_size"
     ######################################
-    # A select = 0 execute trigger with size = N matches only the execution of N-bit instructions. Sail 0.16 fires one
+    # A select = 0 execute trigger with size = N matches only the execution of N-bit instructions. Sail fires one
     # with size = 2 or 3 on an instruction of either width (sail-riscv#2033), so only the cases where it agrees with
     # the Debug spec are generated: size 2 on c.nop and size 3 on addi fire, and sizes 1, 4 and 5 fire on neither.
     # Add size 2 on addi and size 3 on c.nop once Sail honors size (ACT #2921). A c.nop target sits at an address
@@ -3242,7 +3242,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
         )
     )
     # (size, store of that width, store of another width, N-bit value); tdata2 holds the value zero-extended,
-    # because Sail 0.16 compares the zero-extended access data with all of tdata2
+    # because Sail compares the zero-extended access data with all of tdata2
     size_cases = (
         (1, "sb", "sh", 0x5A),
         (2, "sh", "sw", 0xA55A),
@@ -3335,13 +3335,13 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
 #   - accesses of another width, with a tdata2 their own value would match, never fire (only accesses of size N
 #     can), as they would on a hart that ignored size or matched the access's own width.
 # The mask matches (4, 5, 12, 13) and NAPOT (1, 9) follow the XLEN-half reading of riscv-isa-manual#3461 that
-# Sail 0.16, Whisper and ImperasDV implement; the other matches compare the low N bits of the value and tdata2.
+# Sail, Whisper and ImperasDV implement; the other matches compare the low N bits of the value and tdata2.
 
 _MS_MATCHES = (0, 1, 2, 3, 4, 5, 8, 9, 12, 13)
 _MS_SIZE_CODE = {8: 1, 16: 2, 32: 3, 64: 5}
 _MS_DATA = {8: 0xB6, 16: 0xB65A, 32: 0xB65A3C96, 64: 0xB65A3C960F1E2D4B}  # bit N-1 set
 # TODO: set to 0xA5A5A5A5A5A5A5A5 once ACT moves to a Sail release that compares only the low N bits of tdata2
-# (sail-riscv#2038). Sail 0.16 compares all of tdata2, so its expected signatures would fail a correct DUT
+# (sail-riscv#2038). Sail compares all of tdata2, so its expected signatures would fail a correct DUT
 _MS_TDATA2_ABOVE = 0  # tdata2 bits above N
 _MS_DATA_ABOVE = 0x5A5A5A5A5A5A5A5A  # stored register / loaded word bits above N
 _MS_STORE = {8: "sb", 16: "sh", 32: "sw", 64: "sd"}
@@ -3424,7 +3424,7 @@ def _ms_exec_groups(match: int, n: int, xlen: int, rd: int) -> list[tuple[int, l
     fire on almost every instruction (not-equal, not-NAPOT, not-mask) are built around it, with targets that are
     other harmless writes of tdata1 (csrrw x{rd}, tdata1, x0 and csrrwi x0, tdata1, 0)."""
     half = xlen // 2
-    # tdata2 bits above 32 stay clear for 32-bit instructions: a hart (or Sail 0.16, sail-riscv#2038) that compared
+    # tdata2 bits above 32 stay clear for 32-bit instructions: a hart (or Sail, sail-riscv#2038) that compared
     # them would see the disarming csrw match ge/lt/not-equal and skip it. The load and store groups test those bits
     above = _MS_TDATA2_ABOVE & _ms_mask(xlen) & ~_ms_mask(n) if n == 16 else 0
     if n == 16:

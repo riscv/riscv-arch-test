@@ -11,6 +11,7 @@
 """Top-level command-line interface for test generation."""
 
 import os
+import re
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
@@ -67,7 +68,10 @@ def generate_all_tests(
         Path, typer.Option("--output_test_dir", "-o", file_okay=False, help="Directory to output generated tests")
     ] = Path("tests"),
     extensions: Annotated[
-        str, typer.Option("--extensions", "-e", help="Comma-separated list of extensions to generate tests for")
+        str,
+        typer.Option(
+            "--extensions", "-e", help="Comma-separated list of extensions or test groups to generate tests for"
+        ),
     ] = "all",
     exclude: Annotated[
         str, typer.Option("--exclude", "-x", help="Comma-separated list of extensions to exclude from test generation")
@@ -96,20 +100,26 @@ def generate_all_tests(
         unpriv_ext_list = available_unpriv_extensions
         priv_ext_list = available_priv_extensions
     else:
-        for ext in extensions.split(","):
-            ext = ext.strip()
-            if not ext:
+        for entry in extensions.split(","):
+            entry = entry.strip()
+            if not entry:
                 continue
-            if ext in available_unpriv_extensions:
+            # A test group (Sm_mcsr_walk, I-add) selects the suite named before its first _ or -.
+            ext = re.split(r"[_-]", entry, maxsplit=1)[0]
+            # E tests are generated from the I testplan.
+            if ext == "E":
+                ext = "I"
+            # An extension can have both an unprivileged testplan and a privileged generator (e.g. Exceptions).
+            if ext in available_unpriv_extensions and ext not in unpriv_ext_list:
                 unpriv_ext_list.append(ext)
-            elif ext in available_priv_extensions:
+            if ext in available_priv_extensions and ext not in priv_ext_list:
                 priv_ext_list.append(ext)
-            else:
+            if ext not in available_unpriv_extensions and ext not in available_priv_extensions:
                 print(
-                    f"Extension {ext} not found in unpriv testplans at {testplan_dir} or priv test generators. This is normal for handwritten tests."
+                    f"Extension {entry} not found in unpriv testplans at {testplan_dir} or priv test generators. This is normal for handwritten tests."
                 )
 
-    # Handle extension exclusions
+    # Exclude whole suites only. act removes excluded test groups when it selects tests.
     if exclude:
         for ext in exclude.split(","):
             ext = ext.strip()

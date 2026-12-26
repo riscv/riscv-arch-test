@@ -38,7 +38,7 @@ def docs(
     norm_files = norm.load_norm_files(root / "coverpoints/norm", rules)
     params.write_tables(root, out / "param")
     norm.write_tables(root, rules, norm_files, out / "norm")
-    testplans.write_tables(root, rules, norm_files, out / "testplans")
+    testplans.write_tables(root, norm_files, out / "testplans")
 
 
 @app.command()

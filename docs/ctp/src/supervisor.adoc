@@ -1,0 +1,127 @@
+
+=== Supervisor-Level ISA
+
+==== S Supervisor-Mode CSRs and Instructions
+
+These test additional CSRs that exist in supervisor mode, and privileged instructions in supervisor mode.
+The S suite also contains the S_F, S_V, and S_VF tests, which repeat the Sm_F, Sm_V, and Sm_VF tests from supervisor mode using `sstatus.FS` and `sstatus.VS` when F, Zve32x, or Zve32f is also supported.
+The S_Zicntr group runs when Zicntr is also supported. It reads the counters from S-mode and U-mode under walking `mcounteren` and `scounteren` values, and checks `instret` across retiring instructions, exceptions, `wfi` and `wrs` in S-mode.
+
+include::{testplansdir}/priv/S.adoc[]
+
+include::norm/S_norm_rules.adoc[]
+
+[NOTE]
+====
+sie_sip_strap_time_constraint is not tested yet.  How to handle timing constraints in certification?
+How to handle interrupts that don't get evaluated immediately after the macro sets them? The
+macro could spin until they fire, but needs to know if they should fire (e.g. not blocked by xstatus.xIE).
+====
+
+==== ext:ss1p13[] Supervisor-Level ISA Version 1.13
+
+include::{testplansdir}/priv/Ss1p13.adoc[]
+
+include::norm/Ss1p13_norm_rules.adoc[]
+
+==== Sv Virtual Memory
+
+The Sv suite has one covergroup and testplan per group: the base `Sv` group, then the `Sm`, `Zicbom`, `Zicboz`, `Zicbop`, `Exceptions`, and hypervisor (`H`, `HSm`, and `HZicbo`) groups.
+The UDB configuration file determines whether to run tests for Sv32, or for Sv39 and possibly Sv48 and Sv57.
+
+Coverpoints that need M-mode state (`mstatus.MPRV`, `mstatus.TVM`, `mstatus.SBE`, or an M-mode CSR access)
+are in the `Sm` groups.
+The `PMP_Sv`, `PMP_SvZicbo` and `PMP_Svadu` groups of the PMP suite boot to M-mode because they program PMP entries.
+
+include::{testplansdir}/priv/Sv.adoc[]
+
+*UDB Parameters:*
+
+* REPORT_VA_IN_{MTVAL/STVAL}_ON_{INSTRUCTION/LOAD/STORE_AMO}_PAGE_FAULT affects the value of `mtval` and `stval` on page-fault exceptions.
+* SATP_MODE_BARE and TRAP_ON_SFENCE_VMA_WHEN_SATP_MODE_IS_READ_ONLY also apply.
+
+These parameters are not mapped to coverpoints yet.
+
+===== Sv_Sm Virtual Memory with M-mode State
+
+The `Sm` group runs only on configurations with `Sm`, so it is not part of a certificate without `Sm`, such as RVA23.
+It covers `mstatus.MPRV` accesses, `mstatus.TVM` trapping of `satp` and `SFENCE.VMA`, `mstatus.SBE` for implicit
+page-table accesses, and M-mode access to `satp`. The `mstatus.SBE` tests are generated but not run until a
+big-endian configuration is available.
+
+include::{testplansdir}/priv/Sv_Sm.adoc[]
+
+===== Sv_Zicbom VirtMem + CBOM
+
+include::{testplansdir}/priv/Sv_Zicbom.adoc[]
+
+===== Sv_Zicboz VirtMem + CBOZ
+
+include::{testplansdir}/priv/Sv_Zicboz.adoc[]
+
+===== Sv_Zicbop VirtMem + CBOP
+
+include::{testplansdir}/priv/Sv_Zicbop.adoc[]
+
+===== Sv_Exceptions Virtual Memory Exceptions
+
+include::{testplansdir}/priv/Sv_Exceptions.adoc[]
+
+===== Sv_ExceptionsSm Virtual Memory Exceptions with M-mode State
+
+include::{testplansdir}/priv/Sv_ExceptionsSm.adoc[]
+
+===== Sv_ExceptionsZalrsc Virtual Memory LR/SC Exceptions
+
+include::{testplansdir}/priv/Sv_ExceptionsZalrsc.adoc[]
+
+===== Sv_ExceptionsZalrscSm Virtual Memory LR/SC Exceptions with M-mode State
+
+include::{testplansdir}/priv/Sv_ExceptionsZalrscSm.adoc[]
+
+===== Sv_ExceptionsZaamo Virtual Memory AMO Exceptions
+
+include::{testplansdir}/priv/Sv_ExceptionsZaamo.adoc[]
+
+===== Sv_ExceptionsZaamoSm Virtual Memory AMO Exceptions with M-mode State
+
+include::{testplansdir}/priv/Sv_ExceptionsZaamoSm.adoc[]
+
+===== Sv_H Hypervisor 2-Stage Virtual Memory
+
+include::{testplansdir}/priv/Sv_H.adoc[]
+
+===== Sv_HSm Hypervisor 2-Stage Virtual Memory with M-mode State
+
+include::{testplansdir}/priv/Sv_HSm.adoc[]
+
+===== Sv_HZicbo Hypervisor VirtMem + CBOM/CBOZ
+
+include::{testplansdir}/priv/Sv_HZicbo.adoc[]
+
+===== Sv Normative Rules
+
+The rules apply to all Sv groups.
+
+include::norm/Sv_norm_rules.adoc[]
+
+==== ext:svbare[] Bare Address Translation
+
+The Svbare suite has two covergroups: Svbare_cg (S-mode and U-mode) and Svbare_Sm_cg (M-mode with MPRV).
+The Svbare_Sm tests require Sm, so they are not part of a certificate without Sm, such as RVA23.
+
+include::{testplansdir}/priv/Svbare.adoc[]
+
+===== Svbare_Sm Virtual Memory Off with MPRV
+
+include::{testplansdir}/priv/Svbare_Sm.adoc[]
+
+===== ext:svbare[] Normative Rules
+
+include::norm/Svbare_norm_rules.adoc[]
+
+==== ext:svade[] Page Faults on A/D Bit Updates
+
+include::{testplansdir}/priv/Svade.adoc[]
+
+include::norm/Svade_norm_rules.adoc[]

@@ -46,11 +46,8 @@
     `ifdef COVER_I
         i_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_INTERRUPTSS
-        interruptss_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_INTERRUPTSSM
-        interruptssm_sample(hart, issue, ins);
+    `ifdef COVER_INTERRUPTS
+        interrupts_sample(hart, issue, ins);
     `endif
     `ifdef COVER_M
         m_sample(hart, issue, ins);
@@ -61,14 +58,8 @@
     `ifdef COVER_S
         s_sample(hart, issue, ins);
     `endif
-    `ifdef COVER_SDTRIGS
-        sdtrigs_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SDTRIGSM
-        sdtrigsm_sample(hart, issue, ins);
-    `endif
-    `ifdef COVER_SDTRIGU
-        sdtrigu_sample(hart, issue, ins);
+    `ifdef COVER_SDTRIG
+        sdtrig_sample(hart, issue, ins);
     `endif
     `ifdef COVER_SHCOUNTERENW
         shcounterenw_sample(hart, issue, ins);
@@ -312,6 +303,9 @@
     `endif
     `ifdef COVER_ZIHPM
         zihpm_sample(hart, issue, ins);
+    `endif
+    `ifdef COVER_ZILX
+        zilx_sample(hart, issue, ins);
     `endif
     `ifdef COVER_ZIMOP
         zimop_sample(hart, issue, ins);

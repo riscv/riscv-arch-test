@@ -17,7 +17,7 @@ Alliance. The configuration runs the RTL under Verilator.
 
 ## RTL configuration
 
-`.github/scripts/install-veer-el2.sh` builds commit `925f3a34` with these options:
+`.github/scripts/install-veer-el2.sh` builds commit `d83591a` with these options:
 
 - `user_mode=1`: U-mode.
 - `pmp_entries=16`, the default.

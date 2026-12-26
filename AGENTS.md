@@ -25,15 +25,14 @@ These rules apply when your user is not a maintainer of this repository. [CONTRI
 - This repository implements ACT4. It generates RISC-V architectural certification tests and builds self-checking ELFs with expected signatures from a reference model.
 - Python is a `uv` workspace with three packages: `framework/` provides `act`, `generators/testgen/` provides `testgen`, and `generators/coverage/` provides `covergroupgen`.
 - Files under `tests/` and generated parts of `coverpoints/` can be generated but checked in. Do not edit generated files directly. Change `testplans/`, generators, or templates, run `make tests`, and commit the tracked generated results.
-- `work/` contains build output. `make clean` removes most artifacts but preserves `extensions.txt` and `.validated` files.
+- `work/` contains build output. `make clean` removes most artifacts but preserves `extensions.txt` files.
 - Configurations are under `config/`. A directory with `run_cmd.txt` creates Make run targets for its directory name and each ancestor name, such as `make spike-rv64-max`, `make spike`, and `make cores`.
 
 ## Tooling
 
-- Prefer `mise`; `.mise.toml` pins `uv`, Ruby, Bundler, and `prek`.
+- Prefer `mise`; `.mise.toml` pins `uv` and `prek`.
 - Use `uv run` or Make targets for Python commands. Do not use bare `python` or `pip`.
-- Keep Python compatible with 3.10. CI tests the oldest supported version.
-- UDB Ruby dependencies are in `framework/src/act/data/Gemfile*`. The first ACT/UDB run can install them.
+- Keep Python compatible with 3.11. CI tests the oldest supported version.
 - Python must pass Ruff and Pyright. Ruff uses a 120-character line length. Pyright uses standard mode.
 - `.editorconfig` uses two spaces by default, four spaces for Python, and tabs for Make recipes.
 - Use `mise run prek-install` to install hooks and `mise exec -- prek run` to run them on staged files.

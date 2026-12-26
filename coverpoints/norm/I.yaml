@@ -545,9 +545,9 @@ normative_rule_definitions:
   - name: slliw_srliw_sraiw_imm5_rsv
     coverpoint:
       [
-        "I_slliw_cg/cp_uimm_5, See also Ssstrict in <<Ssstrict>>",
-        "I_sraiw_cg/cp_uimm_5, See also Ssstrict in <<Ssstrict>>",
-        "I_srliw_cg/cp_uimm_5, See also Ssstrict in <<Ssstrict>>",
+        "I_slliw_cg/cp_uimm_5, See also Ssstrict in <<ssstrict>>",
+        "I_sraiw_cg/cp_uimm_5, See also Ssstrict in <<ssstrict>>",
+        "I_srliw_cg/cp_uimm_5, See also Ssstrict in <<ssstrict>>",
       ]
   # insn:slliw[], insn:srliw[], and insn:sraiw[] are RV64I-only instructions that are
   # analogously defined but operate on 32-bit values and sign-extend their 32-bit results
@@ -681,7 +681,7 @@ normative_rule_definitions:
       [
         "I_{lw,fence,addi,auipc,addiw,sw,add,lui,addw,beq,jalr,jal}_cg/cp_asm_count",
         "F_{flw,fsw,fmadd_s,fmsub_s,fnmsub_s,fnmadd_s,fadd_s}_cg/cp_asm_count",
-        "{Zaamo_amoadd_w,Zicsr_csrrw,Vx32_vadd_vv,Zvkned_vaesef_vv}_cg/cp_asm_count",
+        "{Zaamo_amoadd_w,Zicsr_csrrw,Zve32x_vadd_vv_sew32,Zvkned_vaesef_vv_sew32}_cg/cp_asm_count",
         "Ssstrict_S_instr_cg/cp_illegal",
         "No independent assertion: custom-0 to custom-3 are designated for custom use.",
       ]

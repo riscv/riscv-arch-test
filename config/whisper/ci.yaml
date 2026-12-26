@@ -4,15 +4,10 @@
 
 ci_enabled: true
 exclude_extensions:
-  # Max configs: Whisper uses mstatus.MIE/SIE for breakpoint reentrancy but keeps tcontrol.mte/mpte
-  # writable (https://github.com/tenstorrent/whisper/issues/445). Sail hardwires them to 0.
-  - Sdtrig_Sm_tcontrol
-  # RV32: hfence.gvma (and hinval.gvma, which reuses it) computes the guest physical address as rs1 << 2 in
-  # XLEN bits, dropping Sv32x4 guest physical address bits 33:32, so it removes the wrong page's translation and
-  # the next load reads the stale page (https://github.com/tenstorrent/whisper/issues/225, fix
-  # https://github.com/tenstorrent/whisper/pull/226).
-  - Sv_H_sv32x4_fence_x4
-  - Svinval_H_sv32x4_inval_x4
+  # When XLEN < SEW, Whisper zero-extends the scalar operand of vclmul.vx and vclmulh.vx, but Sail incorrectly
+  # sign-extends it (https://github.com/riscv/sail-riscv/issues/2229).
+  - ZvbcZve64x-vclmul.vx
+  - ZvbcZve64x-vclmulh.vx
 install_script: ".github/scripts/install-whisper.sh"
 apt_packages: "libboost-program-options-dev"
 shards: 2

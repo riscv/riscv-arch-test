@@ -67,7 +67,7 @@ The CTP uses the `norm-rules.json` of one ISA manual release, set by
 Every rule name must be in `norm-rules.json`, or the CTP build fails. A suite
 whose rules are not yet tagged in the ISA manual says where the tags are
 pending with a top-level key, such as
-`untagged_upstream: riscv/riscv-isa-manual#3416`. Its unknown names are then
+`untagged_upstream: riscv/riscv-isa-manual#3279`. Its unknown names are then
 warnings instead of errors. The build fails when all of the suite's rules are
 in `norm-rules.json` and the key is still there, so remove the key then.
 

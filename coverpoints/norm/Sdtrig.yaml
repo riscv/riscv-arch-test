@@ -1443,7 +1443,11 @@ normative_rule_definitions:
   # supported. All NAPOT ranges between 2^1 and 2^maskmax6 are supported where
   # maskmax6 ≥ 1.
   - name: mcontrol6_match_napot_range
-    coverpoint: ["Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_match_napot"]
+    coverpoint:
+      [
+        "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_match_napot",
+        "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_match_napot_adr",
+      ]
 
   # If textra32 or textra64 are implemented for this trigger, it only matches when the
   # conditions set there are satisfied.
@@ -1778,6 +1782,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_match_napot",
+        "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_match_napot_adr",
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_{match_size_store, match_size_load, match_size_execute}",
       ]
 
@@ -1792,7 +1797,11 @@ normative_rule_definitions:
 
   # Legal values for tdata2 require M + maskmax6 ≥ XLEN and M > 0.
   - name: mcontrol6_match_napot_legal
-    coverpoint: ["Sdtrig_{Sm, S, U}_mcontrol6_cg/cp_mcontrol6_match_napot"]
+    coverpoint:
+      [
+        "Sdtrig_{Sm, S, U}_mcontrol6_cg/cp_mcontrol6_match_napot",
+        "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_match_napot_adr",
+      ]
 
   # 2 (ge): Matches when any compare value is greater than (unsigned) or equal to
   # tdata2.
@@ -1844,6 +1853,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_match_napot",
+        "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_match_napot_adr",
         "Sdtrig_Sm_mcontrol6_cg/cp_mcontrol6_{match_size_store, match_size_load, match_size_execute}",
       ]
 

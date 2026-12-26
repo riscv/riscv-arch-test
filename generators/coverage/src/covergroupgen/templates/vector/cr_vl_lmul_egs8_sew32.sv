@@ -32,11 +32,13 @@
     cr_vl_lmul_egs8_sew32 : cross cp_csr_vtype_lmul_egs8_sew32, cp_csr_vl_edges_egs8  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2)  {
         // Cross coverage of LMUL and VL edges for EGS=8 instructions at SEW=32
         `ifdef ZVL512B_SUPPORTED
-            `ifndef ZVL1024B_SUPPORTED
-                ignore_bins vleight_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs8_sew32.half) && binsof(cp_csr_vl_edges_egs8.vlmax);
-            `endif
-            `ifndef ZVL2048B_SUPPORTED
-                ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs8_sew32.half) && binsof(cp_csr_vl_edges_egs8.vl_legal);
+            `ifdef UDB_ELEN_64
+                `ifndef ZVL1024B_SUPPORTED
+                    ignore_bins vleight_eq_vlmax_lmulf2 = binsof(cp_csr_vtype_lmul_egs8_sew32.half) && binsof(cp_csr_vl_edges_egs8.vlmax);
+                `endif
+                `ifndef ZVL2048B_SUPPORTED
+                    ignore_bins impossible_vl_legal_lmulf2 = binsof(cp_csr_vtype_lmul_egs8_sew32.half) && binsof(cp_csr_vl_edges_egs8.vl_legal);
+                `endif
             `endif
         `endif
         `ifdef ZVL256B_SUPPORTED

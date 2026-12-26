@@ -210,6 +210,39 @@ def customize_template(templates: dict[str, str], name: str, arch: str = "", ins
     return result
 
 
+# (bin name, vtype.vlmul encoding, LMUL)
+_LMUL_BINS = (
+    ("eighth", 5, 1 / 8),
+    ("fourth", 6, 1 / 4),
+    ("half", 7, 1 / 2),
+    ("one", 0, 1),
+    ("two", 1, 2),
+    ("four", 2, 4),
+    ("eight", 3, 8),
+)
+
+
+def _vl_lmul_bins(cp: str, sew: int) -> str:
+    """Return the LMUL bins of cr_vl_lmul[_e<EEW>][_emul<N>max|_lmul<N>max] at an SEW.
+
+    The largest LMUL has EMUL <= N (default 8), where EMUL = LMUL * EEW / SEW if EEW > SEW and LMUL otherwise.
+    These must be the LMULs that make_vl_lmul in testgen generates tests for.
+    """
+    cap = re.search(r"mul(\d)max", cp)
+    eew = re.search(r"_e(\d+)", cp)
+    max_lmul = (int(cap[1]) if cap else 8) * min(1, sew / int(eew[1]) if eew else 1)
+
+    lines: list[str] = []
+    for name, vlmul, lmul in _LMUL_BINS:
+        if not sew / 64 <= lmul <= max_lmul:
+            continue
+        if lmul < min(1, sew / 32):  # fractional LMUL >= SEW / ELEN, so this one needs ELEN = 64
+            lines += ["        `ifdef UDB_ELEN_64", f"            bins {name} = {{{vlmul}}};", "        `endif"]
+        else:
+            lines.append(f"        bins {name} = {{{vlmul}}};")
+    return "\n".join(lines)
+
+
 def _is_priv(arch: str) -> bool:
     """Priv testplans whose covergroups need vector helpers but no SEW expansion."""
     return arch.startswith(PRIV_TESTPLAN_PREFIXES)
@@ -370,7 +403,13 @@ def _gen_instrs(
                 resolved = _resolve_coverpoint(cp, instr, sew, templates)
                 if resolved is None:
                     continue
-                covergroup_lines.append(customize_template(templates, resolved, arch, instr) + "\n")
+                if sew is not None and re.fullmatch(r"cr_vl_lmul(_e\d+)?(_[el]mul\dmax)?", resolved):
+                    rendered = customize_template(templates, "cr_vl_lmul", arch, instr, effew=str(sew))
+                    rendered = rendered.replace("@SUFFIX@", resolved.removeprefix("cr_vl_lmul"))
+                    rendered = rendered.replace("@LMUL_BINS@", _vl_lmul_bins(resolved, sew))
+                else:
+                    rendered = customize_template(templates, resolved, arch, instr)
+                covergroup_lines.append(rendered + "\n")
 
             # Instruction footer
             covergroup_lines.append(customize_template(templates, "endgroup", name, instr))

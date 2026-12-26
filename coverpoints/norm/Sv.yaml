@@ -965,6 +965,7 @@ normative_rule_definitions:
         "PMP_SvZicbo_cg/cp_PTE_PMP_rw_unset_cbo_u",
         "Sv_Zicbop_cg/cp_zicbop_no_fault_s",
         "Sv_Zicbop_cg/cp_zicbop_no_fault_u",
+        "PMP_SvZicbo_cg/{cp_PTE_PMP_rw_unset_cbo_s_tor, cp_PTE_PMP_rw_unset_cbo_u_tor}",
       ]
 
   # A cache-block management instruction is permitted to access the specified cache block

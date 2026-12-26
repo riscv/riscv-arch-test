@@ -12,14 +12,6 @@
 
 `define COVER_SV
 
-`ifdef ZICBOM_SUPPORTED
-    `define SV_ZICBO_ANY
-`elsif ZICBOZ_SUPPORTED
-    `define SV_ZICBO_ANY
-`elsif ZICBOP_SUPPORTED
-    `define SV_ZICBO_ANY
-`endif
-
 covergroup Sv_satp_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include  "general/RISCV_coverage_standard_coverpoints.svh"
@@ -36,15 +28,12 @@ covergroup Sv_satp_cg with function sample(ins_t ins);
         }
     `endif
 
-    `ifdef UDB_MXLEN_64
-        asid_length: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "asid")[15:0] { //sat.5
-            bins values = {16'h0001, 16'h0002, 16'h0004, 16'h0008, 16'h0010, 16'h0020, 16'h0040, 16'h0080, 16'h0100, 16'h0200, 16'h0400, 16'h0800, 16'h1000, 16'h2000, 16'h0400, 16'h8000};
-        }
-    `else
-        asid_length: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "asid")[8:0] {
-            bins values = {9'h001, 9'h002, 9'h004, 9'h008, 9'h010, 9'h020, 9'h040, 9'h080, 9'h100};
-        }
-    `endif
+    // One bin per implemented ASID bit: the UDB_ASID_WIDTH least-significant bits, none when ASIDLEN = 0
+    asid_length: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "asid")[15:0] { //sat.5
+        bins values[] = {16'h0001, 16'h0002, 16'h0004, 16'h0008, 16'h0010, 16'h0020, 16'h0040, 16'h0080,
+                         16'h0100, 16'h0200, 16'h0400, 16'h0800, 16'h1000, 16'h2000, 16'h4000, 16'h8000}
+                        with (item < (1 << `UDB_ASID_WIDTH));
+    }
 
     tvm_mstatus: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MSTATUS, "tvm")[0]{
         bins zero = {0};
@@ -152,12 +141,10 @@ covergroup Sv_vm_permissions_cg with function sample(ins_t ins);
     }
 
     PTE_nonleaf_lvl0_i: coverpoint ins.current.pte_i[7:0] { //pte.4
-        wildcard bins lvl0_s = {8'b???00001};
-        wildcard bins lvl0_u = {8'b???10001};
+        wildcard bins pointer = {8'b???00001};
     }
     PTE_nonleaf_lvl0_d: coverpoint ins.current.pte_d[7:0] { //pte.4
-        wildcard bins lvl0_s = {8'b???00001};
-        wildcard bins lvl0_u = {8'b???10001};
+        wildcard bins pointer = {8'b???00001};
     }
 
     PTE_x_spage_i: coverpoint ins.current.pte_i[7:0] { //pte.5 & 6
@@ -476,24 +463,12 @@ covergroup Sv_vm_permissions_cg with function sample(ins_t ins);
         ignore_bins ig2 = binsof(PTE_d_res_rwx.leaflvl_noexec_s);
     }
 
-    cp_PTE_nonleaf_lvl0_s_i_exec: cross PTE_nonleaf_lvl0_i, kilo_page_i, mode, ins_page_fault, priv_mode_s, exec_acc { //pte.4
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_i.lvl0_u);
-    }
-    cp_PTE_nonleaf_lvl0_u_i_exec: cross PTE_nonleaf_lvl0_i, kilo_page_i, mode, ins_page_fault, priv_mode_u, exec_acc { //pte.4
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_i.lvl0_s);
-    }
-    cp_PTE_nonleaf_lvl0_s_d_read: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, load_page_fault, priv_mode_s, read_acc { //pte.4
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_d.lvl0_u);
-    }
-    cp_PTE_nonleaf_lvl0_u_d_read: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, load_page_fault, priv_mode_u, read_acc { //pte.4
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_d.lvl0_s);
-    }
-    cp_PTE_nonleaf_lvl0_s_d_write: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, store_page_fault, priv_mode_s, write_acc { //pte.4
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_d.lvl0_u);
-    }
-    cp_PTE_nonleaf_lvl0_u_d_write: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, store_page_fault, priv_mode_u, write_acc { //pte.4
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_d.lvl0_s);
-    }
+    cp_PTE_nonleaf_lvl0_s_i_exec: cross PTE_nonleaf_lvl0_i, kilo_page_i, mode, ins_page_fault, priv_mode_s, exec_acc; //pte.4
+    cp_PTE_nonleaf_lvl0_u_i_exec: cross PTE_nonleaf_lvl0_i, kilo_page_i, mode, ins_page_fault, priv_mode_u, exec_acc; //pte.4
+    cp_PTE_nonleaf_lvl0_s_d_read: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, load_page_fault, priv_mode_s, read_acc; //pte.4
+    cp_PTE_nonleaf_lvl0_u_d_read: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, load_page_fault, priv_mode_u, read_acc; //pte.4
+    cp_PTE_nonleaf_lvl0_s_d_write: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, store_page_fault, priv_mode_s, write_acc; //pte.4
+    cp_PTE_nonleaf_lvl0_u_d_write: cross PTE_nonleaf_lvl0_d, kilo_page_d, mode, store_page_fault, priv_mode_u, write_acc; //pte.4
 
     cp_spage_exec_s_i: cross PTE_x_spage_i, PageType_i, exec_acc, priv_mode_s, sum_sstatus { //pte.5 & 6
         ignore_bins ig1 = binsof(PTE_x_spage_i.leaflvl_x_0);
@@ -839,8 +814,11 @@ covergroup Sv_add_feature_cg with function sample(ins_t ins);
             bins reserved_bit_56 = {7'b0000100};
             bins reserved_bit_57 = {7'b0001000};
             bins reserved_bit_58 = {7'b0010000};
-            bins reserved_bit_59 = {7'b0100000};
-            bins reserved_bit_60 = {7'b1000000};
+            // With Svrsw60t59b, bits 60:59 are ignored and the access does not fault
+            `ifndef SVRSW60T59B_SUPPORTED
+                bins reserved_bit_59 = {7'b0100000};
+                bins reserved_bit_60 = {7'b1000000};
+            `endif
         }
         reserved_PTE_d: coverpoint ins.current.pte_d[60:54] {
             bins reserved_bit_54 = {7'b0000001};
@@ -848,8 +826,11 @@ covergroup Sv_add_feature_cg with function sample(ins_t ins);
             bins reserved_bit_56 = {7'b0000100};
             bins reserved_bit_57 = {7'b0001000};
             bins reserved_bit_58 = {7'b0010000};
-            bins reserved_bit_59 = {7'b0100000};
-            bins reserved_bit_60 = {7'b1000000};
+            // With Svrsw60t59b, bits 60:59 are ignored and the access does not fault
+            `ifndef SVRSW60T59B_SUPPORTED
+                bins reserved_bit_59 = {7'b0100000};
+                bins reserved_bit_60 = {7'b1000000};
+            `endif
         }
 
         PBMTE_unset: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFG, "pbmte")[0] {
@@ -1095,76 +1076,60 @@ covergroup Sv_Sm_mstatus_mprv_cg with function sample(ins_t ins);
 endgroup
 `endif // EXCLUDE_SM
 
-`ifdef SV_ZICBO_ANY
-covergroup Sv_Zicbo_cg with function sample(ins_t ins);
+`ifdef ZICBOM_SUPPORTED
+covergroup Sv_Zicbom_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include  "general/RISCV_coverage_standard_coverpoints.svh"
-    //pte permission for leaf PTEs
-    PTE_d_inv: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins leaflvl_u_w = {8'b11?1?110};
-        wildcard bins leaflvl_s_w = {8'b11?0?110};
+
+    cbo_ins: coverpoint ins.current.insn {
+        wildcard bins any_zicbom_ins = {CBO_INVAL, CBO_CLEAN, CBO_FLUSH};
     }
 
-    PTE_d_res_rwx: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins leaflvl_exec_u = {8'b11?11101};
-        wildcard bins leaflvl_noexec_u = {8'b11?10101};
-        wildcard bins leaflvl_exec_s = {8'b11?01101};
-        wildcard bins leaflvl_noexec_s = {8'b11?00101};
+    `include "general/RISCV_coverage_sv_zicbo_coverpoints.svh"
+
+    // A Zicbom instruction is allowed if a load or store instruction is permitted to access the corresponding physical addresses
+    cp_PTE_r_set_w_unset_zicbom_s: cross PTE_r_set_w_unset_spage_d, PageType_d, cbo_ins, priv_mode_s, sum_sstatus;
+    cp_PTE_r_set_w_unset_zicbom_u: cross PTE_r_set_w_unset_upage_d, PageType_d, cbo_ins, priv_mode_u;
+
+    // A Zicbom instruction does not check the dirty bit and neither raises an exception nor sets the bit
+    cp_Dbit_unset_zicbom_s: cross PTE_Dbit_unset_d, PageType_d, cbo_ins, priv_mode_s {
+        ignore_bins ig1 = binsof(PTE_Dbit_unset_d.leaflvl_u);
+    }
+    cp_Dbit_unset_zicbom_u: cross PTE_Dbit_unset_d, PageType_d, cbo_ins, priv_mode_u {
+        ignore_bins ig1 = binsof(PTE_Dbit_unset_d.leaflvl_s);
+    }
+endgroup
+`endif // ZICBOM_SUPPORTED
+
+`ifdef ZICBOZ_SUPPORTED
+covergroup Sv_Zicboz_cg with function sample(ins_t ins);
+    option.per_instance = 0;
+    `include  "general/RISCV_coverage_standard_coverpoints.svh"
+
+    cbo_ins: coverpoint ins.current.insn {
+        wildcard bins zicboz_ins = {CBO_ZERO};
     }
 
-    PTE_nonleaf_lvl0_d: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins lvl0_s = {8'b???00001};
-        wildcard bins lvl0_u = {8'b???10001};
-    }
+    `include "general/RISCV_coverage_sv_zicbo_coverpoints.svh"
 
-    PTE_r_set_w_unset_spage_d: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins leaflvl_r_s = {8'b11?0?011};
-    }
+    // A Zicboz instruction is allowed if a store instruction is permitted to access the corresponding physical addresses
+    cp_PTE_w_unset_zicboz_s: cross PTE_w_unset_spage_d, PageType_d, store_page_fault, cbo_ins, priv_mode_s, sum_sstatus;
+    cp_PTE_w_unset_zicboz_u: cross PTE_w_unset_upage_d, PageType_d, store_page_fault, cbo_ins, priv_mode_u;
 
-    PTE_w_unset_spage_d: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins leaflvl_w_0 = {8'b11?0?0?1};
+    // A Zicboz instruction checks the dirty bit and may raise an exception and set the bit as required
+    cp_Dbit_unset_zicboz_s: cross PTE_Dbit_unset_d, PageType_d, store_page_fault, cbo_ins, priv_mode_s {
+        ignore_bins ig1 = binsof(PTE_Dbit_unset_d.leaflvl_u);
     }
+    cp_Dbit_unset_zicboz_u: cross PTE_Dbit_unset_d, PageType_d, store_page_fault, cbo_ins, priv_mode_u {
+        ignore_bins ig1 = binsof(PTE_Dbit_unset_d.leaflvl_s);
+    }
+endgroup
+`endif // ZICBOZ_SUPPORTED
 
-    PTE_spage_d: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins leaflvl_s = {8'b11?01111};
-    }
-
-    PTE_upage_d: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins leaflvl_u = {8'b11?11111};
-    }
-
-    PTE_r_set_w_unset_upage_d: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins leaflvl_r_u = {8'b11?1?011};
-    }
-
-    PTE_w_unset_upage_d: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins leaflvl_w_0 = {8'b11?1?0?1};
-    }
-
-    PTE_Abit_unset_d: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins leaflvl_u = {8'b?0?11111};
-        wildcard bins leaflvl_s = {8'b?0?01111};
-    }
-
-    PTE_Dbit_unset_d: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins leaflvl_u = {8'b01?1?111};
-        wildcard bins leaflvl_s = {8'b01?0?111};
-    }
-
-    PTE_RWX_d: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins leaflvl_u = {8'b11?11111};
-        wildcard bins leaflvl_s = {8'b11?01111};
-    }
-
-    pointer_PTE_d: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins pointer = {8'b00?00001};
-    }
-
-    PTE_DAU_d: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins nonleaf_D_bit = {8'b10?00001};
-        wildcard bins nonleaf_A_bit = {8'b01?00001};
-        wildcard bins nonleaf_U_bit = {8'b00?10001};
-    }
+`ifdef ZICBOP_SUPPORTED
+covergroup Sv_Zicbop_cg with function sample(ins_t ins);
+    option.per_instance = 0;
+    `include  "general/RISCV_coverage_standard_coverpoints.svh"
 
     // satp.mode for coverage of SV32, SV39, SV48 & SV57
     `ifdef UDB_MXLEN_64
@@ -1185,74 +1150,6 @@ covergroup Sv_Zicbo_cg with function sample(ins_t ins);
         }
     `endif
 
-    `ifdef UDB_MXLEN_64
-        PageType_d: coverpoint ins.current.page_type_d {
-            `ifdef SV48_SUPPORTED
-                bins sv48_tera = {2'b11} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001);
-                bins sv48_giga = {2'b10} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001);
-                bins sv48_mega = {2'b01} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001);
-                bins sv48_kilo = {2'b00} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001);
-            `endif
-            `ifdef SV39_SUPPORTED
-                bins sv39_giga = {2'b10} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1000);
-                bins sv39_mega = {2'b01} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1000);
-                bins sv39_kilo = {2'b00} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1000);
-            `endif
-        }
-    `else
-        PageType_d: coverpoint ins.current.page_type_d {
-            bins sv32_mega = {2'b01} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[0] == 1'b1);
-            bins sv32_kilo = {2'b00} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[0] == 1'b1);
-        }
-    `endif
-
-    kilo_page: coverpoint ins.current.page_type_d {
-        bins kilo_page = {2'b00};
-    }
-
-    `ifdef UDB_MXLEN_64
-        misaligned_PPN_d: coverpoint ins.current.page_type_d {
-            `ifdef SV48_SUPPORTED
-                bins sv48_tera_misaligned = {2'b11} iff ((ins.current.ppn_d[26:0] != 27'b0) && (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001));
-                bins sv48_giga_misaligned = {2'b10} iff ((ins.current.ppn_d[17:0] != 18'b0) && (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001));
-                bins sv48_mega_misaligned = {2'b01} iff ((ins.current.ppn_d[8:0]  !=  9'b0) && (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001));
-            `endif
-            `ifdef SV39_SUPPORTED
-                bins sv39_giga_misaligned = {2'b10} iff ((ins.current.ppn_d[17:0] != 18'b0) && (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1000));
-                bins sv39_mega_misaligned = {2'b01} iff ((ins.current.ppn_d[8:0]  !=  9'b0) && (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1000));
-            `endif
-        }
-    `else
-        misaligned_PPN_d: coverpoint ins.current.page_type_d {
-            bins sv32_mega_misaligned = {2'b01} iff ((ins.current.ppn_d[9:0] != 10'b0) && (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[0] == 1'b1));
-        }
-    `endif
-
-    store_page_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE) iff (ins.trap == 1) {
-        bins store_amo_page_fault = {STORE_AMO_PAGE_FAULT};
-    }
-    // Only reachable when the DUT has an address that faults: its sole bin is the
-    // store/AMO access fault cause, and its only consumers are the guarded
-    // cp_*_to_nonexistent_pa_cbo_* crosses below.
-    `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
-        store_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE) iff (ins.trap == 1) {
-            bins store_amo_access_fault = {STORE_AMO_ACCESS_FAULT};
-        }
-    `endif
-    sum_sstatus: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SSTATUS, "sum")[0]{
-        bins notset = {0};
-        bins set = {1};
-    }
-
-    cbo_ins: coverpoint ins.current.insn {
-        `ifdef ZICBOM_SUPPORTED
-            wildcard bins any_zicbom_ins = {CBO_INVAL, CBO_CLEAN, CBO_FLUSH};
-        `endif
-        `ifdef ZICBOZ_SUPPORTED
-            wildcard bins zicboz_ins = {CBO_ZERO};
-        `endif
-    }
-
     zicbop_ins: coverpoint ins.current.insn {
         wildcard bins any_prefetch_ins = {PREFETCH_I, PREFETCH_R, PREFETCH_W};
     }
@@ -1260,135 +1157,8 @@ covergroup Sv_Zicbo_cg with function sample(ins_t ins);
     // A prefetch is a hint that need not translate, so it has no PTE or page type to cross with
     cp_zicbop_no_fault_s: cross zicbop_ins, mode, priv_mode_s iff (ins.trap == 0);
     cp_zicbop_no_fault_u: cross zicbop_ins, mode, priv_mode_u iff (ins.trap == 0);
-
-    cp_PTE_inv_cbo_s: cross PTE_d_inv, PageType_d, store_page_fault, cbo_ins, priv_mode_s {
-        ignore_bins ig1 = binsof(PTE_d_inv.leaflvl_u_w);
-    }
-    cp_PTE_inv_cbo_u: cross PTE_d_inv, PageType_d, store_page_fault, cbo_ins, priv_mode_u {
-        ignore_bins ig1 = binsof(PTE_d_inv.leaflvl_s_w);
-    }
-
-    cp_PTE_res_rwx_cbo_s: cross PTE_d_res_rwx, PageType_d, store_page_fault, cbo_ins, priv_mode_s {
-        ignore_bins ig1 = binsof(PTE_d_res_rwx.leaflvl_exec_u);
-        ignore_bins ig2 = binsof(PTE_d_res_rwx.leaflvl_noexec_u);
-    }
-    cp_PTE_res_rwx_cbo_u: cross PTE_d_res_rwx, PageType_d, store_page_fault, cbo_ins, priv_mode_u  {
-        ignore_bins ig1 = binsof(PTE_d_res_rwx.leaflvl_exec_s);
-        ignore_bins ig2 = binsof(PTE_d_res_rwx.leaflvl_noexec_s);
-    }
-
-    cp_PTE_nonleaf_lvl0_cbo_s: cross PTE_nonleaf_lvl0_d, kilo_page, mode, store_page_fault, cbo_ins, priv_mode_s {
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_d.lvl0_u);
-    }
-
-    cp_PTE_nonleaf_lvl0_cbo_u: cross PTE_nonleaf_lvl0_d, kilo_page, mode, store_page_fault, cbo_ins, priv_mode_u {
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_d.lvl0_s);
-    }
-
-    // A Zicbom instruction is allowed if a load or store instruction is permitted to access the corresponding physical addresses
-    cp_PTE_r_set_w_unset_zicbom_s: cross PTE_r_set_w_unset_spage_d, PageType_d, cbo_ins, priv_mode_s, sum_sstatus {
-        ignore_bins ig1 = binsof(cbo_ins.zicboz_ins);
-    }
-    cp_PTE_r_set_w_unset_zicbom_u: cross PTE_r_set_w_unset_upage_d, PageType_d, cbo_ins, priv_mode_u {
-        ignore_bins ig1 = binsof(cbo_ins.zicboz_ins);
-    }
-
-    // A Zicboz instruction is allowed if a store instruction is permitted to access the corresponding physical addresses
-    cp_PTE_w_unset_zicboz_s: cross PTE_w_unset_spage_d, PageType_d, store_page_fault, cbo_ins, priv_mode_s, sum_sstatus {
-        ignore_bins ig1 = binsof(cbo_ins.any_zicbom_ins);
-    }
-    cp_PTE_w_unset_zicboz_u: cross PTE_w_unset_upage_d, PageType_d, store_page_fault, cbo_ins, priv_mode_u {
-        ignore_bins ig1 = binsof(cbo_ins.any_zicbom_ins);
-    }
-
-    cp_spage_rwx_cbo_u: cross PTE_spage_d, PageType_d, store_page_fault, cbo_ins, priv_mode_u;
-
-    cp_upage_sumunset_cbo_s: cross PTE_upage_d, PageType_d, store_page_fault, cbo_ins, priv_mode_s, sum_sstatus {
-        ignore_bins ig1 = binsof(sum_sstatus.set);
-    }
-
-    cp_Abit_unset_cbo_s: cross PTE_Abit_unset_d, PageType_d, store_page_fault, cbo_ins, priv_mode_s {
-        ignore_bins ig1 = binsof(PTE_Abit_unset_d.leaflvl_u);
-    }
-    cp_Abit_unset_cbo_u: cross PTE_Abit_unset_d, PageType_d, store_page_fault, cbo_ins, priv_mode_u {
-        ignore_bins ig1 = binsof(PTE_Abit_unset_d.leaflvl_s);
-    }
-
-    // A Zicbom instruction does not check the dirty bit and neither raises an exception nor sets the bit
-    cp_Dbit_unset_zicbom_s: cross PTE_Dbit_unset_d, PageType_d, cbo_ins, priv_mode_s {
-        ignore_bins ig1 = binsof(PTE_Dbit_unset_d.leaflvl_u);
-        ignore_bins ig2 = binsof(cbo_ins.zicboz_ins);
-    }
-    cp_Dbit_unset_zicbom_u: cross PTE_Dbit_unset_d, PageType_d, cbo_ins, priv_mode_u {
-        ignore_bins ig1 = binsof(PTE_Dbit_unset_d.leaflvl_s);
-        ignore_bins ig2 = binsof(cbo_ins.zicboz_ins);
-    }
-    // A Zicboz instruction checks the dirty bit and may raise an exception and set the bit as required
-    cp_Dbit_unset_zicboz_s: cross PTE_Dbit_unset_d, PageType_d, store_page_fault, cbo_ins, priv_mode_s {
-        ignore_bins ig1 = binsof(PTE_Dbit_unset_d.leaflvl_u);
-        ignore_bins ig2 = binsof(cbo_ins.any_zicbom_ins);
-    }
-    cp_Dbit_unset_zicboz_u: cross PTE_Dbit_unset_d, PageType_d, store_page_fault, cbo_ins, priv_mode_u {
-        ignore_bins ig1 = binsof(PTE_Dbit_unset_d.leaflvl_s);
-        ignore_bins ig2 = binsof(cbo_ins.any_zicbom_ins);
-    }
-
-    cp_misaligned_page_cbo_s: cross PTE_RWX_d, misaligned_PPN_d, store_page_fault, cbo_ins, priv_mode_s  {
-        ignore_bins ig1 = binsof(PTE_RWX_d.leaflvl_u);
-    }
-    cp_misaligned_page_cbo_u: cross PTE_RWX_d, misaligned_PPN_d, store_page_fault, cbo_ins, priv_mode_u  {
-        ignore_bins ig1 = binsof(PTE_RWX_d.leaflvl_s);
-    }
-
-    cp_PTE_nonleaf_DAU_cbo: cross PTE_DAU_d, PageType_d, store_page_fault, cbo_ins, priv_mode_s_u {
-        `ifdef SV48_SUPPORTED ignore_bins ig1 = binsof(PageType_d.sv48_kilo); `endif
-        `ifdef SV39_SUPPORTED ignore_bins ig2 = binsof(PageType_d.sv39_kilo); `endif
-        `ifdef UDB_MXLEN_32   ignore_bins ig3 = binsof(PageType_d.sv32_kilo); `endif
-    }
-
-    // access fault coverpoints
-    `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
-        `ifdef UDB_MXLEN_64
-            d_phys_address_nonexistent: coverpoint ({8'b0, ins.current.phys_adr_d[55:2], 2'b00} == `RVMODEL_ACCESS_FAULT_ADDRESS_STORE) {
-                bins non_existent_pa = {1};
-            }
-        `else
-            d_phys_address_nonexistent: coverpoint ({30'b0, ins.current.phys_adr_d[33:2], 2'b00} == `RVMODEL_ACCESS_FAULT_ADDRESS_STORE) {
-                bins non_existent_pa = {1};
-            }
-        `endif
-        // PTE points to a non existent physical address
-        cp_leaf_PTE_to_nonexistent_pa_cbo_s: cross PTE_RWX_d, d_phys_address_nonexistent, PageType_d, store_acc_fault, cbo_ins, priv_mode_s {
-            ignore_bins ig1 = binsof(PTE_RWX_d.leaflvl_u);
-        }
-        cp_leaf_PTE_to_nonexistent_pa_cbo_u: cross PTE_RWX_d, d_phys_address_nonexistent, PageType_d, store_acc_fault, cbo_ins, priv_mode_u {
-            ignore_bins ig1 = binsof(PTE_RWX_d.leaflvl_s);
-        }
-
-        // Non leaf PTE points to a non existatant phys addr instead of next page table. Store access fault required during walk
-        // Example: Setup a giga page in sv48, lvl 3 pte (tera) should point to lvl2 page table, but it points to non existent PA
-        // The walk faults before any data physical address exists, so check where the pointer PTE points instead
-        // The page-table read is an implicit load, so the table is in the load access-fault region
-        `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LOAD
-            `ifdef UDB_MXLEN_64
-                nonleaf_ppn_nonexistent: coverpoint (ins.current.pte_d[53:10] == 44'(`RVMODEL_ACCESS_FAULT_ADDRESS_LOAD >> 12)) {
-                    bins non_existent_pa = {1};
-                }
-            `else
-                nonleaf_ppn_nonexistent: coverpoint (ins.current.pte_d[31:10] == 22'(`RVMODEL_ACCESS_FAULT_ADDRESS_LOAD >> 12)) {
-                    bins non_existent_pa = {1};
-                }
-            `endif
-            cp_nonleaf_PTE_to_nonexistent_pa_cbo: cross pointer_PTE_d, nonleaf_ppn_nonexistent, PageType_d, store_acc_fault, cbo_ins, priv_mode_s_u {
-                `ifdef SV48_SUPPORTED ignore_bins ig1 = binsof(PageType_d.sv48_tera); `endif     // Here PageType_d will be the page being pointed towards
-                `ifdef SV39_SUPPORTED ignore_bins ig2 = binsof(PageType_d.sv39_giga); `endif
-                `ifdef UDB_MXLEN_32   ignore_bins ig3 = binsof(PageType_d.sv32_mega); `endif
-            }
-        `endif
-    `endif
-
 endgroup
-`endif // SV_ZICBO_ANY
+`endif // ZICBOP_SUPPORTED
 
 covergroup Sv_Exceptions_cg with function sample(ins_t ins);
     option.per_instance = 0;
@@ -1567,33 +1337,34 @@ covergroup Sv_ExceptionsSm_cg with function sample(ins_t ins);
         wildcard bins sw = {SW};
         wildcard bins lw = {LW};
     }
+    // The values the test writes, as read back: a bit that is not delegatable is read-only 0
     medeleg_walk: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MEDELEG) {
         bins zeros                    = {16'b0000_0000_0000_0000};
         `ifndef ZCA_SUPPORTED
-            bins instrmisaligned_enabled = {16'b0000_0000_0000_0001};
+            `ifdef UDB_MEDELEG_DELEGATABLE_0 bins instrmisaligned_enabled = {16'b0000_0000_0000_0001}; `endif
         `endif
-        bins illegalinstr_enabled     = {16'b0000_0000_0000_0100};
-        bins breakpoint_enabled       = {16'b0000_0000_0000_1000};
-        bins loadmisaligned_enabled   = {16'b0000_0000_0001_0000};
-        bins storemisaligned_enabled  = {16'b0000_0000_0100_0000};
-        bins ecallu_enabled           = {16'b0000_0001_0000_0000};
+        `ifdef UDB_MEDELEG_DELEGATABLE_2  bins illegalinstr_enabled     = {16'b0000_0000_0000_0100}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_3  bins breakpoint_enabled       = {16'b0000_0000_0000_1000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_4  bins loadmisaligned_enabled   = {16'b0000_0000_0001_0000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_6  bins storemisaligned_enabled  = {16'b0000_0000_0100_0000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_8  bins ecallu_enabled           = {16'b0000_0001_0000_0000}; `endif
         // Delegating ecall to S mode makes it impossible to escape S mode
         // bins ecalls_enabled           = {16'b0000_0010_0000_0000};
         // bit 10 reserved
         // bit 11 is read only zero
-        bins instrpagefault_enabled   = {16'b0001_0000_0000_0000};
-        bins loadpagefault_enabled    = {16'b0010_0000_0000_0000};
+        `ifdef UDB_MEDELEG_DELEGATABLE_12 bins instrpagefault_enabled   = {16'b0001_0000_0000_0000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_13 bins loadpagefault_enabled    = {16'b0010_0000_0000_0000}; `endif
         // bit 14 reserved
-        bins storepagefault_enabled   = {16'b1000_0000_0000_0000};
-        wildcard bins ones            = {16'b1011_0001_?1?1_11??}; // access faults might not be possible to delegate if they don't exist
+        `ifdef UDB_MEDELEG_DELEGATABLE_15 bins storepagefault_enabled   = {16'b1000_0000_0000_0000}; `endif
+        bins ones                     = {32'h0000_B1FF & `UDB_MEDELEG_DELEGATABLE_MASK};
         `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_FETCH
-            bins instraccessfault_enabled = {16'b0000_0000_0000_0010};
+            `ifdef UDB_MEDELEG_DELEGATABLE_1 bins instraccessfault_enabled = {16'b0000_0000_0000_0010}; `endif
         `endif
         `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LOAD
-            bins loadaccessfault_enabled  = {16'b0000_0000_0010_0000};
+            `ifdef UDB_MEDELEG_DELEGATABLE_5 bins loadaccessfault_enabled  = {16'b0000_0000_0010_0000}; `endif
         `endif
         `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
-            bins storeaccessfault_enabled = {16'b0000_0000_1000_0000};
+            `ifdef UDB_MEDELEG_DELEGATABLE_7 bins storeaccessfault_enabled = {16'b0000_0000_1000_0000}; `endif
         `endif
     }
     jalr: coverpoint ins.prev.insn {
@@ -1716,28 +1487,29 @@ covergroup Sv_ExceptionsZaamoSm_cg with function sample(ins_t ins);
     amoops: coverpoint ins.current.insn {
         wildcard bins amoadd_w = {AMOADD_W};
     }
+    // The values the test writes, as read back: a bit that is not delegatable is read-only 0
     medeleg_walk: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MEDELEG) {
         bins zeros                    = {16'b0000_0000_0000_0000};
         `ifndef ZCA_SUPPORTED
-            bins instrmisaligned_enabled = {16'b0000_0000_0000_0001};
+            `ifdef UDB_MEDELEG_DELEGATABLE_0 bins instrmisaligned_enabled = {16'b0000_0000_0000_0001}; `endif
         `endif
-        bins instraccessfault_enabled = {16'b0000_0000_0000_0010};
-        bins illegalinstr_enabled     = {16'b0000_0000_0000_0100};
-        bins breakpoint_enabled       = {16'b0000_0000_0000_1000};
-        bins loadmisaligned_enabled   = {16'b0000_0000_0001_0000};
-        bins loadaccessfault_enabled  = {16'b0000_0000_0010_0000};
-        bins storemisaligned_enabled  = {16'b0000_0000_0100_0000};
-        bins storeaccessfault_enabled = {16'b0000_0000_1000_0000};
-        bins ecallu_enabled           = {16'b0000_0001_0000_0000};
+        `ifdef UDB_MEDELEG_DELEGATABLE_1  bins instraccessfault_enabled = {16'b0000_0000_0000_0010}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_2  bins illegalinstr_enabled     = {16'b0000_0000_0000_0100}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_3  bins breakpoint_enabled       = {16'b0000_0000_0000_1000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_4  bins loadmisaligned_enabled   = {16'b0000_0000_0001_0000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_5  bins loadaccessfault_enabled  = {16'b0000_0000_0010_0000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_6  bins storemisaligned_enabled  = {16'b0000_0000_0100_0000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_7  bins storeaccessfault_enabled = {16'b0000_0000_1000_0000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_8  bins ecallu_enabled           = {16'b0000_0001_0000_0000}; `endif
         // Delegating ecall to S mode makes it impossible to escape S mode
         // bins ecalls_enabled           = {16'b0000_0010_0000_0000};
         // bit 10 reserved
         // bit 11 is read only zero
-        bins instrpagefault_enabled   = {16'b0001_0000_0000_0000};
-        bins loadpagefault_enabled    = {16'b0010_0000_0000_0000};
+        `ifdef UDB_MEDELEG_DELEGATABLE_12 bins instrpagefault_enabled   = {16'b0001_0000_0000_0000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_13 bins loadpagefault_enabled    = {16'b0010_0000_0000_0000}; `endif
         // bit 14 reserved
-        bins storepagefault_enabled   = {16'b1000_0000_0000_0000};
-        wildcard bins ones            = {16'b1011_0001_1111_111?};
+        `ifdef UDB_MEDELEG_DELEGATABLE_15 bins storepagefault_enabled   = {16'b1000_0000_0000_0000}; `endif
+        bins ones                     = {32'h0000_B1FF & `UDB_MEDELEG_DELEGATABLE_MASK};
     }
 
     // main coverpoints
@@ -1837,28 +1609,29 @@ covergroup Sv_ExceptionsZalrscSm_cg with function sample(ins_t ins);
         wildcard bins lr_w = {LR_W};
         wildcard bins sc_w = {SC_W};
     }
+    // The values the test writes, as read back: a bit that is not delegatable is read-only 0
     medeleg_walk: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MEDELEG) {
         bins zeros                    = {16'b0000_0000_0000_0000};
         `ifndef ZCA_SUPPORTED
-            bins instrmisaligned_enabled = {16'b0000_0000_0000_0001};
+            `ifdef UDB_MEDELEG_DELEGATABLE_0 bins instrmisaligned_enabled = {16'b0000_0000_0000_0001}; `endif
         `endif
-        bins instraccessfault_enabled = {16'b0000_0000_0000_0010};
-        bins illegalinstr_enabled     = {16'b0000_0000_0000_0100};
-        bins breakpoint_enabled       = {16'b0000_0000_0000_1000};
-        bins loadmisaligned_enabled   = {16'b0000_0000_0001_0000};
-        bins loadaccessfault_enabled  = {16'b0000_0000_0010_0000};
-        bins storemisaligned_enabled  = {16'b0000_0000_0100_0000};
-        bins storeaccessfault_enabled = {16'b0000_0000_1000_0000};
-        bins ecallu_enabled           = {16'b0000_0001_0000_0000};
+        `ifdef UDB_MEDELEG_DELEGATABLE_1  bins instraccessfault_enabled = {16'b0000_0000_0000_0010}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_2  bins illegalinstr_enabled     = {16'b0000_0000_0000_0100}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_3  bins breakpoint_enabled       = {16'b0000_0000_0000_1000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_4  bins loadmisaligned_enabled   = {16'b0000_0000_0001_0000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_5  bins loadaccessfault_enabled  = {16'b0000_0000_0010_0000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_6  bins storemisaligned_enabled  = {16'b0000_0000_0100_0000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_7  bins storeaccessfault_enabled = {16'b0000_0000_1000_0000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_8  bins ecallu_enabled           = {16'b0000_0001_0000_0000}; `endif
         // Delegating ecall to S mode makes it impossible to escape S mode
         // bins ecalls_enabled           = {16'b0000_0010_0000_0000};
         // bit 10 reserved
         // bit 11 is read only zero
-        bins instrpagefault_enabled   = {16'b0001_0000_0000_0000};
-        bins loadpagefault_enabled    = {16'b0010_0000_0000_0000};
+        `ifdef UDB_MEDELEG_DELEGATABLE_12 bins instrpagefault_enabled   = {16'b0001_0000_0000_0000}; `endif
+        `ifdef UDB_MEDELEG_DELEGATABLE_13 bins loadpagefault_enabled    = {16'b0010_0000_0000_0000}; `endif
         // bit 14 reserved
-        bins storepagefault_enabled   = {16'b1000_0000_0000_0000};
-        wildcard bins ones            = {16'b1011_0001_1111_111?};
+        `ifdef UDB_MEDELEG_DELEGATABLE_15 bins storepagefault_enabled   = {16'b1000_0000_0000_0000}; `endif
+        bins ones                     = {32'h0000_B1FF & `UDB_MEDELEG_DELEGATABLE_MASK};
     }
 
     // main coverpoints
@@ -1918,6 +1691,14 @@ covergroup Sv_H_vsstage_cg with function sample(ins_t ins);
     lw : coverpoint ins.current.insn {
         wildcard bins lw = {LW};
     }
+    ldst : coverpoint ins.current.insn {
+        wildcard bins lw = {LW};
+        wildcard bins sw = {SW};
+    }
+    load_fetch : coverpoint ins.current.insn {
+        wildcard bins lw   = {LW};
+        wildcard bins jalr = {JALR};
+    }
     // Each supported VS-stage mode
     vsatp_mode : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode") {
         `ifdef UDB_SV39_VSMODE_TRANSLATION
@@ -1936,19 +1717,76 @@ covergroup Sv_H_vsstage_cg with function sample(ins_t ins);
     hgatp_bare : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGATP, "mode") {
         bins bare = {0};
     }
+    satp_paged : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode") {
+        bins paged = {[1:15]};
+    }
+    // VS-stage Sv39 (RV64) or Sv32 (RV32) with hgatp = Bare, the one VS-stage mode of the tests that do not run in
+    // each mode
+    vs_only : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode")[3:0],
+                          get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGATP, "mode")[3:0]} {
+        `ifdef UDB_SV39_VSMODE_TRANSLATION
+            bins sv39_bare = {8'h80};
+        `endif
+        `ifdef UDB_SV32_VSMODE_TRANSLATION
+            bins sv32_bare = {8'h10};
+        `endif
+    }
     // The trap into HS-mode that the access takes, if any.  Only a trap writes scause on these instructions.
     trap : coverpoint {ins.current.csr_wb[CSR_SCAUSE], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE)[4:0]} {
         wildcard bins none = {6'b0?????};
         bins page_fault    = {6'b101100, 6'b101101, 6'b101111};
     }
+    page_fault : coverpoint {ins.current.csr_wb[CSR_SCAUSE], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE)[4:0]} {
+        bins page_fault = {6'b101100, 6'b101101, 6'b101111};
+    }
+    // A page fault delegated to VS-mode
+    vs_page_fault : coverpoint {ins.current.csr_wb[CSR_VSCAUSE], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_VSCAUSE)[4:0]} {
+        bins page_fault = {6'b101100, 6'b101101, 6'b101111};
+    }
+    hedeleg_page_faults : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HEDELEG, "deleg")[15:12] {
+        bins delegated = {4'b1011};
+    }
     vsstatus_sum : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "sum")[0] {}
+    vsstatus_sum_off : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "sum") {
+        bins off = {0};
+    }
     vsstatus_mxr : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "mxr")[0] {}
+    // HS-level SUM and MXR: mret into the guest logs mstatus
+    mstatus_sum_on : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "sum") {
+        bins on = {1};
+    }
+    mstatus_mxr : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mxr")[0] {}
+    // At V=0: the trace logs sstatus in HS-mode, and mirrors mstatus into sstatus at the mret into U-mode
+    sstatus_sum_off : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "sum") {
+        bins off = {0};
+    }
+    sstatus_mxr_off : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "mxr") {
+        bins off = {0};
+    }
+    vsstatus_sum_on : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "sum") {
+        bins on = {1};
+    }
+    vsstatus_mxr_on : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "mxr") {
+        bins on = {1};
+    }
     `ifdef UDB_MXLEN_64
         menvcfg_adue : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "adue") {
             bins off = {0};
         }
         henvcfg_adue : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HENVCFG, "adue") {
             bins off = {0};
+        }
+        // A guest virtual address whose bits 63 down to the VS-stage mode's top address bit are not all equal
+        va_noncanonical : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode") {
+            `ifdef UDB_SV39_VSMODE_TRANSLATION
+                bins sv39 = {8} iff (ins.current.rs1_val[63:38] != 0 && ins.current.rs1_val[63:38] != '1);
+            `endif
+            `ifdef UDB_SV48_VSMODE_TRANSLATION
+                bins sv48 = {9} iff (ins.current.rs1_val[63:47] != 0 && ins.current.rs1_val[63:47] != '1);
+            `endif
+            `ifdef UDB_SV57_VSMODE_TRANSLATION
+                bins sv57 = {10} iff (ins.current.rs1_val[63:56] != 0 && ins.current.rs1_val[63:56] != '1);
+            `endif
         }
     `else
         menvcfg_adue : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFGH, "adue") {
@@ -1959,12 +1797,26 @@ covergroup Sv_H_vsstage_cg with function sample(ins_t ins);
         }
     `endif
 
-    // VS-stage leaf permissions and formats (hgatp = Bare), with vsstatus.SUM and vsstatus.MXR
+    // VS-stage leaf permissions and formats (hgatp = Bare), with vsstatus.SUM and with vsstatus.MXR and the
+    // HS-level MXR, either of which makes VS-stage execute-only pages readable
     cp_vsatp_perm   : cross priv_mode_vs_vu, access, vsatp_mode, hgatp_bare, trap;
     cp_vsatp_sum    : cross priv_mode_vs_vu, access, vsatp_mode, hgatp_bare, vsstatus_sum;
-    cp_vsstatus_mxr : cross priv_mode_vs_vu, lw, vsatp_mode, hgatp_bare, vsstatus_sum, vsstatus_mxr;
+    cp_vsstatus_mxr : cross priv_mode_vs_vu, lw, vsatp_mode, hgatp_bare, vsstatus_sum, vsstatus_mxr, mstatus_mxr;
+    // The HS-level SUM does not apply at V=1, where vsstatus substitutes for sstatus
+    cp_vsatp_hs_sum : cross priv_mode_vs, ldst, vsatp_mode, hgatp_bare, vsstatus_sum_off, mstatus_sum_on, page_fault;
     // VS-stage A/D bits: Svade faults with menvcfg.ADUE = henvcfg.ADUE = 0.  Svadu_H_cg has the ADUE = 1 cases.
     cp_vsatp_svade  : cross priv_mode_vs, access, vsatp_mode, hgatp_bare, menvcfg_adue, henvcfg_adue;
+    `ifdef UDB_MXLEN_64
+        // A non-canonical guest virtual address raises a page fault
+        cp_vsatp_canonical : cross priv_mode_vs, access, hgatp_bare, va_noncanonical, page_fault;
+    `endif
+    // hedeleg delegates VS-stage page faults to VS-mode
+    cp_vsatp_hedeleg : cross priv_mode_vs_vu, access, vs_only, hedeleg_page_faults, vs_page_fault;
+    // When V=0, vsstatus.SUM and vsstatus.MXR do not affect HS-mode and U-mode accesses through satp
+    cp_v0_vsstatus_sum : cross priv_mode_hs, ldst, satp_paged, sstatus_sum_off, vsstatus_sum_on, page_fault;
+    cp_v0_vsstatus_mxr : cross priv_mode_s_u, lw, satp_paged, sstatus_mxr_off, vsstatus_mxr_on, page_fault;
+    // satp and vsatp map the same address to different pages: an access at V=0 or V=1 uses only its own translation
+    cp_vsatp_v_isolation : cross priv_mode_hs_vs_u_vu, load_fetch, satp_paged, vs_only;
 endgroup
 
 covergroup Sv_H_gstage_cg with function sample(ins_t ins);
@@ -2271,12 +2123,28 @@ covergroup Sv_H_hlv_cg with function sample(ins_t ins);
             `endif
         `endif
     }
+    // VS-stage Sv39 (RV64) or Sv32 (RV32) with hgatp = Bare, the one VS-stage mode of the hgatp = Bare HLV tests
+    vs_only : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode")[3:0],
+                          get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGATP, "mode")[3:0]} {
+        `ifdef UDB_SV39_VSMODE_TRANSLATION
+            bins sv39_bare = {8'h80};
+        `endif
+        `ifdef UDB_SV32_VSMODE_TRANSLATION
+            bins sv32_bare = {8'h10};
+        `endif
+    }
     // The load page fault (VS-stage) or load guest-page fault (G-stage) that HLVX takes on a non-executable page
     load_fault : coverpoint {ins.current.csr_wb[CSR_SCAUSE], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE)[4:0]} {
         bins page_fault       = {6'b101101};
         bins guest_page_fault = {6'b110101};
     }
+    load_page_fault : coverpoint {ins.current.csr_wb[CSR_SCAUSE], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE)[4:0]} {
+        bins page_fault = {6'b101101};
+    }
     hstatus_spvp : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "spvp")[0] {}
+    spvp_on : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "spvp") {
+        bins on = {1};
+    }
     vsstatus_sum : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "sum")[0] {}
     sstatus_sum : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "sum")[0] {}
     vsstatus_mxr : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "mxr")[0] {}
@@ -2313,6 +2181,12 @@ covergroup Sv_H_hlv_cg with function sample(ins_t ins);
         // A guest-page fault on the read of the VS-stage root table
         cp_hlv_root_gpf : cross priv_mode_hs, hlv, stage_modes, htinst_read, htval_root;
     `endif
+    // With hgatp = Bare: hstatus.SPVP selects VU-level or VS-level access, and with SPVP = 1 vsstatus.SUM applies and
+    // sstatus.SUM does not; both MXRs make execute-only VS-stage pages readable; HLVX needs execute permission
+    cp_vsatp_hlv_priv  : cross priv_mode_hs, hlv, vs_only, hstatus_spvp;
+    cp_vsatp_hlv_sum   : cross priv_mode_hs, hlv, vs_only, spvp_on, vsstatus_sum, sstatus_sum;
+    cp_vsatp_hlv_mxr   : cross priv_mode_hs, hlv_load, vs_only, vsstatus_mxr, sstatus_mxr;
+    cp_vsatp_hlvx_perm : cross priv_mode_hs, hlvx, vs_only, vsstatus_mxr, sstatus_mxr, load_page_fault;
 endgroup
 
 // vsatp, hgatp and satp MODE writes (RV64)
@@ -2342,7 +2216,9 @@ covergroup Sv_H_csr_cg with function sample(ins_t ins);
     }
     hgatp_mode : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGATP, "mode") {
         bins bare   = {0};
-        bins sv39x4 = {8};
+        `ifdef UDB_SV39X4_TRANSLATION
+            bins sv39x4 = {8};
+        `endif
     }
     // In VS-mode, satp is vsatp
     satp_mode : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode") {
@@ -2350,19 +2226,18 @@ covergroup Sv_H_csr_cg with function sample(ins_t ins);
         bins sv39 = {8};
     }
 
-    // Each MODE written starting from Bare and Sv39 (Sv39x4)
+    // Each MODE written starting from Bare and Sv39 (Sv39x4, where hgatp supports it).  The test runs with VS-stage
+    // Sv39.
     `ifdef UDB_SV39_VSMODE_TRANSLATION
         cp_vsatp_mode_field : cross priv_mode_hs, csrrw, vsatp, vsatp_mode, mode_written;
         cp_satp_mode_field  : cross priv_mode_vs, csrrw, satp, satp_mode, mode_written;
-    `endif
-    `ifdef UDB_SV39X4_TRANSLATION
         cp_hgatp_mode_field : cross priv_mode_hs, csrrw, hgatp, hgatp_mode, mode_written;
     `endif
 endgroup
 `endif // UDB_MXLEN_64
 
-// A fence after a VS-stage or G-stage leaf change, with x0 or a register in rs1 and rs2.  The test checks that the
-// next guest access uses the new leaf.
+// A fence after a VS-stage or G-stage leaf change, with x0 or a register in rs1 and rs2, with both stages paged or
+// with hgatp = Bare.  The test checks that the next guest access uses the new leaf.
 covergroup Sv_H_fence_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
@@ -2407,6 +2282,16 @@ covergroup Sv_H_fence_cg with function sample(ins_t ins);
     hgatp_paged : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGATP, "mode") {
         bins paged = {[1:15]};
     }
+    // VS-stage Sv39 (RV64) or Sv32 (RV32) with hgatp = Bare
+    vs_only : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode")[3:0],
+                          get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGATP, "mode")[3:0]} {
+        `ifdef UDB_SV39_VSMODE_TRANSLATION
+            bins sv39_bare = {8'h80};
+        `endif
+        `ifdef UDB_SV32_VSMODE_TRANSLATION
+            bins sv32_bare = {8'h10};
+        `endif
+    }
 
     cp_hfence_vvma   : cross priv_mode_hs, hfence_vvma, vsatp_paged, hgatp_paged, rs1, rs2;
     cp_hfence_gvma   : cross priv_mode_hs, hfence_gvma, vsatp_paged, hgatp_paged, rs1, rs2;
@@ -2414,6 +2299,11 @@ covergroup Sv_H_fence_cg with function sample(ins_t ins);
     cp_hfence_vvma_asid   : cross priv_mode_hs, hfence_vvma, vsatp_paged, hgatp_paged, rs2_asid;
     cp_hfence_gvma_vmid   : cross priv_mode_hs, hfence_gvma, vsatp_paged, hgatp_paged, rs2_vmid;
     cp_sfence_vma_vs_asid : cross priv_mode_vs, sfence_vma, vsatp_paged, hgatp_paged, rs2_asid;
+    // The VS-stage fences with hgatp = Bare
+    cp_vsatp_hfence_vvma        : cross priv_mode_hs, hfence_vvma, vs_only, rs1, rs2;
+    cp_vsatp_sfence_vma_vs      : cross priv_mode_vs, sfence_vma, vs_only, rs1, rs2;
+    cp_vsatp_hfence_vvma_asid   : cross priv_mode_hs, hfence_vvma, vs_only, rs2_asid;
+    cp_vsatp_sfence_vma_vs_asid : cross priv_mode_vs, sfence_vma, vs_only, rs2_asid;
 endgroup
 
 // HSm group: two-stage address translation seen from M-mode through MPRV and MPV, and guest traps taken in M-mode
@@ -2464,6 +2354,15 @@ covergroup Sv_HSm_mprv_cg with function sample(ins_t ins);
         bins vs = {3'b101};
         bins vu = {3'b100};
     }
+    `ifdef UDB_MXLEN_64
+        mpp_mpv_vs : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpv")[0],
+                                 get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0]} {
+    `else
+        mpp_mpv_vs : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUSH, "mpv")[0],
+                                 get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0]} {
+    `endif
+        bins vs = {3'b101};
+    }
     vsatp_paged : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode") {
         bins paged = {[1:15]};
     }
@@ -2494,6 +2393,9 @@ covergroup Sv_HSm_mprv_cg with function sample(ins_t ins);
     cp_mprv_sum           : cross priv_mode_m, load_store, mprv_on, mpp_mpv_guest, vsatp_paged, hgatp_paged, vsstatus_sum, mstatus_sum;
     // mstatus.MXR makes execute-only pages readable in both stages, vsstatus.MXR only in the VS-stage
     cp_mprv_mxr           : cross priv_mode_m, lw, mprv_on, mpp_mpv_guest, vsatp_paged, hgatp_paged, vsstatus_mxr, mstatus_mxr;
+    // The same with hgatp = Bare, where both MXR bits make execute-only VS-stage pages readable
+    cp_vsatp_mprv_sum     : cross priv_mode_m, load_store, mprv_on, mpp_mpv_vs, vsatp_paged, hgatp_bare, vsstatus_sum, mstatus_sum;
+    cp_vsatp_mprv_mxr     : cross priv_mode_m, lw, mprv_on, mpp_mpv_guest, vsatp_paged, hgatp_bare, vsstatus_mxr, mstatus_mxr;
 endgroup
 
 covergroup Sv_HSm_trap_cg with function sample(ins_t ins);
@@ -2570,8 +2472,8 @@ endgroup
 `endif // EXCLUDE_SM
 
 `ifdef SV_HZICBO_ANY
-// HZicbo group: cache-block operations from VS-mode and VU-mode, the henvcfg enables, and each VS-stage and G-stage
-// PTE under two-stage translation
+// HZicbo group: cache-block operations from VS-mode and VU-mode, the henvcfg enables, each VS-stage and G-stage
+// PTE under two-stage translation, and VS-stage PTEs with hgatp = Bare
 covergroup Sv_HZicbo_cg with function sample(ins_t ins);
   option.per_instance = 0;
   `include "general/RISCV_coverage_standard_coverpoints.svh"
@@ -2591,6 +2493,9 @@ covergroup Sv_HZicbo_cg with function sample(ins_t ins);
   }
   hgatp_paged: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGATP, "mode") {
     bins paged = {[1:15]};
+  }
+  hgatp_bare: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGATP, "mode") {
+    bins bare = {0};
   }
   // The superpage of the guest virtual address: VS-stage cases use VS_SV39/VS_SV32 data_va, and G-stage cases
   // SV39X4/SV32X4 data_va through a VS-stage identity superpage
@@ -2651,6 +2556,9 @@ covergroup Sv_HZicbo_cg with function sample(ins_t ins);
   `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
     cp_g_pa:          cross priv_mode_vs_vu, cbo, g_stage, store_access_fault;
   `endif
+  // VS-stage leaves with hgatp = Bare
+  cp_vsatp_cbo_pte:   cross priv_mode_vs, cbo, vs_stage, vs_pte_outcome, vsatp_paged, hgatp_bare;
+  cp_vsatp_cbo_sum:   cross priv_mode_vs, cbo, vs_stage, vsstatus_sum, no_fault, hgatp_bare;
 
   // A prefetch is a HINT, so it raises no exception even where a load or store would fault in either stage
   `ifdef ZICBOP_SUPPORTED
@@ -2727,9 +2635,15 @@ function void sv_sample(int hart, int issue, ins_t ins);
     Sv_Sm_satp_cg.sample(ins);
     Sv_Sm_mstatus_mprv_cg.sample(ins);
 `endif // EXCLUDE_SM
-`ifdef SV_ZICBO_ANY
-    Sv_Zicbo_cg.sample(ins);
-`endif // SV_ZICBO_ANY
+`ifdef ZICBOM_SUPPORTED
+    Sv_Zicbom_cg.sample(ins);
+`endif
+`ifdef ZICBOZ_SUPPORTED
+    Sv_Zicboz_cg.sample(ins);
+`endif
+`ifdef ZICBOP_SUPPORTED
+    Sv_Zicbop_cg.sample(ins);
+`endif
     Sv_Exceptions_cg.sample(ins);
 `ifndef EXCLUDE_SM
     Sv_ExceptionsSm_cg.sample(ins);

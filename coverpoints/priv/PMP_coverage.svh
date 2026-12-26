@@ -10,6 +10,11 @@
 
 `define COVER_PMP
 
+// pmpaddr bits that don't depend on test code size (PMP_PMPADDR_LOWMASK) and read the same with the entry OFF or
+// NAPOT. With G = UDB_PMP_GRANULARITY - 2 >= 1, OFF reads pmpaddr[G-1:0] as 0 and NAPOT reads pmpaddr[G-2:0] as 1s.
+// The tests write pmpaddr while the entry is OFF and set A later, which logs no new pmpaddr value.
+`define PMP_PMPADDR_GRAINMASK (`PMP_PMPADDR_LOWMASK & `READ_ZERO_MASK)
+
 `ifndef PMP_HAS_SV
   `ifdef SV32_SUPPORTED
     `define PMP_HAS_SV
@@ -18,26 +23,14 @@
   `endif
 `endif
 
-// PMP_HAS_CBO: Zicbom or Zicboz. PMP_HAS_ZICBO: Zicbom and Zicboz, or Zicbop.
-`ifdef ZICBOM_SUPPORTED
-  `define PMP_HAS_CBO
-`elsif ZICBOZ_SUPPORTED
-  `define PMP_HAS_CBO
-`endif
-
-`ifdef ZICBOM_SUPPORTED
-  `ifdef ZICBOZ_SUPPORTED
-    `define PMP_HAS_ZICBO
-  `endif
-`endif
-`ifdef ZICBOP_SUPPORTED
-  `ifndef PMP_HAS_ZICBO
-    `define PMP_HAS_ZICBO
-  `endif
+`ifdef CBO_SUPPORTED
+  `define PMP_HAS_ZICBO
+`elsif ZICBOP_SUPPORTED
+  `define PMP_HAS_ZICBO
 `endif
 
 `ifdef PMP_HAS_SV
-  `ifdef PMP_HAS_CBO
+  `ifdef CBO_SUPPORTED
     `define PMP_COVER_SVZICBO
   `endif
 `endif
@@ -45,7 +38,7 @@
 // PMP_HSvZicbo needs a NAPOT entry the size of the 4 KiB test page (a grain of at most 4 KiB) below the background
 // entry
 `ifdef H_SUPPORTED
-  `ifdef PMP_HAS_CBO
+  `ifdef CBO_SUPPORTED
     `ifdef UDB_PMP_NAPOT_SUPPORTED
       `ifdef UDB_PMP_GRANULARITY_2
         `define PMP_COVER_HSVZICBO
@@ -80,6 +73,76 @@
 `endif
 
 
+`ifdef ZILX_SUPPORTED
+covergroup PMP_Zilx_cg with function sample(ins_t ins,logic [7:0] pmpcfg [63:0],logic [14:0] pmp_hit);
+  option.per_instance = 0;
+  `include  "general/RISCV_coverage_standard_coverpoints.svh"
+
+  // The NAPOT region keeps every indexed-load width naturally aligned.
+  addr_in_napot_region: coverpoint (ins.current.eff_addr & `PMP_ADDR_LOWMASK) {
+    bins at_region = {`PMP_NAPOT_REGION_START & `PMP_ADDR_LOWMASK};
+  }
+
+  read_instr: coverpoint ins.current.insn {
+    `include "general/RISCV_coverage_zilx_loads.svh"
+  }
+
+
+  legal_lxwr: coverpoint {pmpcfg[0],pmpcfg[1],pmpcfg[2],pmpcfg[3],pmpcfg[4],pmpcfg[5],pmp_hit[5:0]} {
+    wildcard bins cfg_l000 = {54'b????????????????????????????????????????10011000_100000};
+    wildcard bins cfg_l001 = {54'b????????????????????????????????10011001????????_?10000};
+    wildcard bins cfg_l011 = {54'b????????????????????????10011011????????????????_??1000};
+    wildcard bins cfg_l100 = {54'b????????????????10011100????????????????????????_???100};
+    wildcard bins cfg_l101 = {54'b????????10011101????????????????????????????????_????10};
+    wildcard bins cfg_l111 = {54'b10011111????????????????????????????????????????_?????1};
+  }
+
+
+  cp_cfg_R: cross priv_mode_m, legal_lxwr, read_instr, addr_in_napot_region;
+
+endgroup
+
+function void pmp_Zilx_sample(int hart, int issue, ins_t ins);
+
+  logic [7:0] pmpcfg [63:0];
+  logic [`UDB_MXLEN-1:0] pmpaddr [62:0];
+  logic [14:0] pmp_hit;   // for first 15 Regions
+
+  `ifdef UDB_MXLEN_32
+    // Each pmpcfg CSR holds 4 region configs in 32-bit (4x 8-bit)
+    for (int i = 0; i < 16; i++) begin
+      logic [31:0] cfg_word = get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG0 + 12'(i));
+      pmpcfg[i*4 + 0] = cfg_word[7:0];
+      pmpcfg[i*4 + 1] = cfg_word[15:8];
+      pmpcfg[i*4 + 2] = cfg_word[23:16];
+      pmpcfg[i*4 + 3] = cfg_word[31:24];
+    end
+  `elsif UDB_MXLEN_64
+    // Each pmpcfg CSR holds 8 region configs in 64-bit (8x 8-bit)
+    for (int i = 0; i < 8; i++) begin
+      logic [63:0] cfg_word = get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG0 + 12'(2*i));
+      pmpcfg[i*8 + 0] = cfg_word[7:0];
+      pmpcfg[i*8 + 1] = cfg_word[15:8];
+      pmpcfg[i*8 + 2] = cfg_word[23:16];
+      pmpcfg[i*8 + 3] = cfg_word[31:24];
+      pmpcfg[i*8 + 4] = cfg_word[39:32];
+      pmpcfg[i*8 + 5] = cfg_word[47:40];
+      pmpcfg[i*8 + 6] = cfg_word[55:48];
+      pmpcfg[i*8 + 7] = cfg_word[63:56];
+    end
+  `endif
+
+  for (int j = 0; j < 63; j++) begin
+    pmpaddr[j] = get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPADDR0 + 12'(j));
+  end
+
+  for (int k = 0; k < 15; k++) begin  // Check for first 15 PMP regions
+    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`STANDARD_REGION & `PMP_PMPADDR_GRAINMASK)) || ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`NON_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK));
+  end
+
+  PMP_Zilx_cg.sample(ins, pmpcfg, pmp_hit);
+endfunction
+`endif
 `ifdef F_SUPPORTED
 covergroup PMP_F_cg with function sample(ins_t ins,logic [7:0] pmpcfg [63:0],logic [14:0] pmp_hit);
   option.per_instance = 0;
@@ -92,15 +155,23 @@ covergroup PMP_F_cg with function sample(ins_t ins,logic [7:0] pmpcfg [63:0],log
   }
 
   read_fp_instr: coverpoint ins.current.insn {
+  `ifdef ZFHMIN_SUPPORTED
     wildcard bins flh = {FLH};
+  `endif
     wildcard bins flw = {FLW};
+  `ifdef D_SUPPORTED
     wildcard bins fld = {FLD};
+  `endif
   }
 
   write_fp_instr: coverpoint ins.current.insn {
+  `ifdef ZFHMIN_SUPPORTED
     wildcard bins fsh = {FSH};
+  `endif
     wildcard bins fsw = {FSW};
+  `ifdef D_SUPPORTED
     wildcard bins fsd = {FSD};
+  `endif
   }
 
   legal_lxwr: coverpoint {pmpcfg[0],pmpcfg[1],pmpcfg[2],pmpcfg[3],pmpcfg[4],pmpcfg[5],pmp_hit[5:0]} {
@@ -156,7 +227,7 @@ function void pmp_F_sample(int hart, int issue, ins_t ins);
   end
 
   for (int k = 0; k < 15; k++) begin  // Check for first 15 PMP regions
-    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`STANDARD_REGION & `PMP_PMPADDR_LOWMASK)) || ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`NON_STANDARD_REGION & `PMP_PMPADDR_LOWMASK));
+    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`STANDARD_REGION & `PMP_PMPADDR_GRAINMASK)) || ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`NON_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK));
   end
 
   PMP_F_cg.sample(ins, pmpcfg, pmp_hit);
@@ -232,8 +303,8 @@ covergroup PMP_S_cg with function sample(ins_t ins, logic [16*`UDB_MXLEN-1:0] pa
 
 //-------------------------------------------------------
 
-  standard_region: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPADDR0) & `PMP_PMPADDR_LOWMASK) {
-    bins standard_region = {`STANDARD_REGION & `PMP_PMPADDR_LOWMASK};
+  standard_region: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPADDR0) & `PMP_PMPADDR_GRAINMASK) {
+    bins standard_region = {`STANDARD_REGION & `PMP_PMPADDR_GRAINMASK};
   }
 
   // Accesses to a NAPOT region that the tests place at PMP_NAPOT_REGION_START (cp_cfg_X/R/W and
@@ -480,7 +551,7 @@ function void pmp_S_sample(int hart, int issue, ins_t ins);
   end
 
   for (int k = 0; k < 15; k++) begin  // Check for first 15 PMP regions
-    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`STANDARD_REGION & `PMP_PMPADDR_LOWMASK)) || ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`NON_STANDARD_REGION & `PMP_PMPADDR_LOWMASK));
+    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`STANDARD_REGION & `PMP_PMPADDR_GRAINMASK)) || ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`NON_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK));
   end
 
   pack_pmpaddr = { get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPADDR15)
@@ -546,9 +617,6 @@ endfunction
 
 `endif
 `define PMP_NAPOT_PRIORITY_REGION_START ((`PMP_REGION_START & ~(64*`g_napot - 1)) + 64*`g_napot)
-// The priority tests write pmpaddr while the entry is OFF, which reads (and traces) pmpaddr[G-1:0]
-// as 0 at granularity G >= 1, so compare those registers on bits >= G only.
-`define PMP_PMPADDR_GRAINMASK (`PMP_PMPADDR_LOWMASK & `READ_ZERO_MASK)
 
 covergroup PMP_Sm_cg with function sample(
                     ins_t ins,
@@ -1668,14 +1736,14 @@ function void pmp_Sm_sample(int hart, int issue, ins_t ins);
   end
 
   for (int k = 0; k < 15; k++) begin  // Check for first 15 PMP regions
-    // Match on code-size-invariant low bits (see PMP_PMPADDR_LOWMASK): the region-under-test's
+    // Match on code-size-invariant low bits (see PMP_PMPADDR_GRAINMASK): the region-under-test's
     // absolute address drifts with test code size, but its low bits are fixed.
-    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`STANDARD_REGION     & `PMP_PMPADDR_LOWMASK))
-              || ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`NON_STANDARD_REGION & `PMP_PMPADDR_LOWMASK));
+    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`STANDARD_REGION     & `PMP_PMPADDR_GRAINMASK))
+              || ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`NON_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK));
   end
 
   for (int k = 15; k < 63; k++) begin        // for next 48 regions
-    pmp_HIT[k-15] = ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`STANDARD_REGION & `PMP_PMPADDR_LOWMASK));
+    pmp_HIT[k-15] = ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`STANDARD_REGION & `PMP_PMPADDR_GRAINMASK));
   end
 
   pack_pmpaddr = { get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPADDR15)
@@ -2343,8 +2411,8 @@ covergroup PMP_U_cg with function sample(ins_t ins, logic [16*`UDB_MXLEN-1:0] pa
 
 //-------------------------------------------------------
 
-  standard_region: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPADDR0) & `PMP_PMPADDR_LOWMASK) {
-    bins standard_region = {`STANDARD_REGION & `PMP_PMPADDR_LOWMASK};
+  standard_region: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPADDR0) & `PMP_PMPADDR_GRAINMASK) {
+    bins standard_region = {`STANDARD_REGION & `PMP_PMPADDR_GRAINMASK};
   }
 
   // Accesses to a NAPOT region that the tests place at PMP_NAPOT_REGION_START (cp_cfg_X/R/W and
@@ -2591,7 +2659,7 @@ function void pmp_U_sample(int hart, int issue, ins_t ins);
   end
 
   for (int k = 0; k < 15; k++) begin  // Check for first 15 PMP regions
-    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`STANDARD_REGION & `PMP_PMPADDR_LOWMASK)) || ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`NON_STANDARD_REGION & `PMP_PMPADDR_LOWMASK));
+    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`STANDARD_REGION & `PMP_PMPADDR_GRAINMASK)) || ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`NON_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK));
   end
 
   pack_pmpaddr = {  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPADDR15)
@@ -2736,7 +2804,7 @@ function void pmp_Zaamo_sample(int hart, int issue, ins_t ins);
   end
 
   for (int k = 0; k < 15; k++) begin  // Check for first 15 PMP regions
-    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`SPECIAL_STANDARD_REGION & `PMP_PMPADDR_LOWMASK)) || ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`SPECIAL_NON_STANDARD_REGION & `PMP_PMPADDR_LOWMASK));
+    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`SPECIAL_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK)) || ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`SPECIAL_NON_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK));
   end
 
   PMP_Zaamo_cg.sample(ins, pmpcfg, pmp_hit);
@@ -2813,8 +2881,8 @@ function void pmp_Zalrsc_sample(int hart, int issue, ins_t ins);
 
   for (int k = 0; k < 15; k++) begin  // Check for first 15 PMP regions
     // Match on the code-size-invariant low bits; the absolute region address drifts with test size.
-    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`SPECIAL_STANDARD_REGION & `PMP_PMPADDR_LOWMASK)) ||
-                 ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`SPECIAL_NON_STANDARD_REGION & `PMP_PMPADDR_LOWMASK));
+    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`SPECIAL_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK)) ||
+                 ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`SPECIAL_NON_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK));
   end
 
   PMP_Zalrsc_cg.sample(ins, pmpcfg, pmp_hit);
@@ -2952,14 +3020,14 @@ covergroup PMP_Zca_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0],
 
   // Region 0 is `STANDARD_REGION (PMP_NAPOT_REGION_START-based); regions 1/2 are consecutive g_napot
   // steps from that same base, not from PMP_REGION_START, to stay consistent with region 0.
-  pmpaddr_consecutive_napot: coverpoint ( ((pmpaddr[2] & `PMP_PMPADDR_LOWMASK) == (((((`PMP_NAPOT_REGION_START+2**(`k+4)) >> 2) | (2**`k - 1))) & `PMP_PMPADDR_LOWMASK))   &&
-                                          ((pmpaddr[1] & `PMP_PMPADDR_LOWMASK) == (((((`PMP_NAPOT_REGION_START+2**(`k+3)) >> 2) | (2**`k - 1))) & `PMP_PMPADDR_LOWMASK))   &&
-                                          ((pmpaddr[0] & `PMP_PMPADDR_LOWMASK) == (`STANDARD_REGION & `PMP_PMPADDR_LOWMASK))) {
+  pmpaddr_consecutive_napot: coverpoint ( ((pmpaddr[2] & `PMP_PMPADDR_GRAINMASK) == (((((`PMP_NAPOT_REGION_START+2**(`k+4)) >> 2) | (2**`k - 1))) & `PMP_PMPADDR_GRAINMASK))   &&
+                                          ((pmpaddr[1] & `PMP_PMPADDR_GRAINMASK) == (((((`PMP_NAPOT_REGION_START+2**(`k+3)) >> 2) | (2**`k - 1))) & `PMP_PMPADDR_GRAINMASK))   &&
+                                          ((pmpaddr[0] & `PMP_PMPADDR_GRAINMASK) == (`STANDARD_REGION & `PMP_PMPADDR_GRAINMASK))) {
     bins first_three_regions = {1};
   }
 
-  napot_region: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPADDR0) & `PMP_PMPADDR_LOWMASK) {
-    bins address = {`STANDARD_REGION & `PMP_PMPADDR_LOWMASK}; // NAPOT region with LXWR 1111
+  napot_region: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPADDR0) & `PMP_PMPADDR_GRAINMASK) {
+    bins address = {`STANDARD_REGION & `PMP_PMPADDR_GRAINMASK}; // NAPOT region with LXWR 1111
   }
 
   napot_setup: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG0)[7:0]) {
@@ -3079,7 +3147,7 @@ function void pmp_Zca_sample(int hart, int issue, ins_t ins);
   end
 
   for (int k = 0; k < 15; k++) begin  // Check for first 15 PMP regions
-    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`STANDARD_REGION & `PMP_PMPADDR_LOWMASK)) || ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK) == (`NON_STANDARD_REGION & `PMP_PMPADDR_LOWMASK));
+    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`STANDARD_REGION & `PMP_PMPADDR_GRAINMASK)) || ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`NON_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK));
   end
 
   PMP_Zca_cg.sample(ins, pmpcfg, pmp_hit, pmpaddr);
@@ -3095,21 +3163,20 @@ covergroup PMP_Zicbo_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
 
-    cfg_for_menvcfg: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFG)[7:4] {
-        bins configuration = {4'b1111}; //menvcfg.CBIE, CBCFE, CBZE = 1
-    }
-
-    // Compare above the grain: the test writes pmpaddr0 while the entry is OFF, so the trace
-    // records it with bits G-1:0 read as zero, and does not record it again once the entry is NAPOT.
-    pmpaddr_region: coverpoint ((pmpaddr[0] & `PMP_PMPADDR_LOWMASK & `READ_ZERO_MASK) ==
-                                 (`PMPZICBO_STANDARD_REGION & `PMP_PMPADDR_LOWMASK & `READ_ZERO_MASK)) {
+  `ifdef CBO_SUPPORTED
+    pmpaddr_region: coverpoint ((pmpaddr[0] & `PMP_PMPADDR_GRAINMASK) ==
+                                 (`PMPZICBO_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK)) {
         bins region = {1};
     }
 
-    addr_in_region: coverpoint (ins.current.rs1_val & `PMP_ADDR_LOWMASK) {
-        bins address = {`PMP_SPECIAL_REGION_START & `PMP_ADDR_LOWMASK};
+    wr_combinations: coverpoint pmpcfg[0] {
+        bins cfg_l000 = {8'b10011000};
+        bins cfg_l001 = {8'b10011001};
+        bins cfg_l011 = {8'b10011011};
     }
+  `endif
 
+  `ifdef ZICBOM_SUPPORTED
     cbo_clean_instr: coverpoint ins.current.insn {
         wildcard bins cbo_clean = {CBO_CLEAN};
     }
@@ -3121,9 +3188,17 @@ covergroup PMP_Zicbo_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0
     cbo_inval_instr: coverpoint ins.current.insn {
         wildcard bins cbo_inval = {CBO_INVAL};
     }
+  `endif
 
+  `ifdef ZICBOZ_SUPPORTED
     cbo_zero_instr: coverpoint ins.current.insn {
         wildcard bins cbo_zero = {CBO_ZERO};
+    }
+  `endif
+
+  `ifdef ZICBOP_SUPPORTED
+    addr_in_region: coverpoint (ins.current.rs1_val & `PMP_ADDR_LOWMASK) {
+        bins address = {`PMP_SPECIAL_REGION_START & `PMP_ADDR_LOWMASK};
     }
 
     prefetch_i_instr: coverpoint ins.current.insn {
@@ -3148,20 +3223,19 @@ covergroup PMP_Zicbo_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0
         wildcard bins cfg_l111 = {54'b10011111????????????????????????????????????????_?????1};
     }
 
-    wr_combinations: coverpoint pmpcfg[0] {
-        bins cfg_l000 = {8'b10011000};
-        bins cfg_l001 = {8'b10011001};
-        bins cfg_l011 = {8'b10011011};
-    }
+    cp_prefetch_w: cross priv_mode_m, legal_lxwr, prefetch_w_instr, addr_in_region;
+    cp_prefetch_r: cross priv_mode_m, legal_lxwr, prefetch_r_instr, addr_in_region;
+    cp_prefetch_i: cross priv_mode_m, legal_lxwr, prefetch_i_instr, addr_in_region;
+  `endif
 
-    cp_prefetch_w: cross priv_mode_m, legal_lxwr, cfg_for_menvcfg, prefetch_w_instr, addr_in_region;
-    cp_prefetch_r: cross priv_mode_m, legal_lxwr, cfg_for_menvcfg, prefetch_r_instr, addr_in_region;
-    cp_prefetch_i: cross priv_mode_m, legal_lxwr, cfg_for_menvcfg, prefetch_i_instr, addr_in_region;
-
-    cp_cbo_zero:  cross priv_mode_m, wr_combinations, pmpaddr_region, cfg_for_menvcfg, cbo_zero_instr;
-    cp_cbo_inval: cross priv_mode_m, wr_combinations, pmpaddr_region, cfg_for_menvcfg, cbo_inval_instr;
-    cp_cbo_flush: cross priv_mode_m, wr_combinations, pmpaddr_region, cfg_for_menvcfg, cbo_flush_instr;
-    cp_cbo_clean: cross priv_mode_m, wr_combinations, pmpaddr_region, cfg_for_menvcfg, cbo_clean_instr;
+  `ifdef ZICBOZ_SUPPORTED
+    cp_cbo_zero:  cross priv_mode_m, wr_combinations, pmpaddr_region, cbo_zero_instr;
+  `endif
+  `ifdef ZICBOM_SUPPORTED
+    cp_cbo_inval: cross priv_mode_m, wr_combinations, pmpaddr_region, cbo_inval_instr;
+    cp_cbo_flush: cross priv_mode_m, wr_combinations, pmpaddr_region, cbo_flush_instr;
+    cp_cbo_clean: cross priv_mode_m, wr_combinations, pmpaddr_region, cbo_clean_instr;
+  `endif
 
 endgroup
 
@@ -3200,8 +3274,7 @@ function void pmp_Zicbo_sample(int hart, int issue, ins_t ins);
   end
 
   for (int k = 0; k < 15; k++) begin  // Check for first 15 PMP regions
-    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_LOWMASK & `READ_ZERO_MASK) ==
-                  (`PMPZICBO_STANDARD_REGION & `PMP_PMPADDR_LOWMASK & `READ_ZERO_MASK)); // above the grain, as pmpaddr_region
+    pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`PMPZICBO_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK));
   end
 
   PMP_Zicbo_cg.sample(ins, pmpcfg, pmp_hit, pmpaddr);
@@ -3613,6 +3686,9 @@ function void pmp_sample(int hart, int issue, ins_t ins);
   `endif
   `ifdef PMP_HAS_ZICBO
     pmp_Zicbo_sample(hart, issue, ins);
+  `endif
+  `ifdef ZILX_SUPPORTED
+    pmp_Zilx_sample(hart, issue, ins);
   `endif
   `ifdef PMP_HAS_SV
     pmp_Sv_sample(hart, issue, ins);

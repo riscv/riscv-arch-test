@@ -12,14 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 `define COVER_ZVKNED
-`define COVER_ZVKNEDCUSTOM32
-`ifdef UDB_ELEN_32
-    `define SEW_32_EQ_ELEN
-`endif
-`ifdef UDB_ELEN_64
-    `define SEW_32_EQ_ELEN_DIV_2
-`endif
-covergroup Zvkned_vaesdf_vs_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesdf_vs_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     cp_asm_count : coverpoint ins.ins_str == "vaesdf.vs"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
@@ -224,7 +217,7 @@ covergroup Zvkned_vaesdf_vs_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -328,7 +321,7 @@ covergroup Zvkned_vaesdf_vs_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup Zvkned_vaesdf_vv_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesdf_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -572,7 +565,7 @@ covergroup Zvkned_vaesdf_vv_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -676,7 +669,7 @@ covergroup Zvkned_vaesdf_vv_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup Zvkned_vaesdm_vs_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesdm_vs_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     cp_asm_count : coverpoint ins.ins_str == "vaesdm.vs"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
@@ -881,7 +874,7 @@ covergroup Zvkned_vaesdm_vs_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -985,7 +978,7 @@ covergroup Zvkned_vaesdm_vs_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup Zvkned_vaesdm_vv_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesdm_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -1229,7 +1222,7 @@ covergroup Zvkned_vaesdm_vv_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -1333,7 +1326,7 @@ covergroup Zvkned_vaesdm_vv_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup Zvkned_vaesef_vs_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesef_vs_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     cp_asm_count : coverpoint ins.ins_str == "vaesef.vs"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
@@ -1538,7 +1531,7 @@ covergroup Zvkned_vaesef_vs_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -1642,7 +1635,7 @@ covergroup Zvkned_vaesef_vs_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup Zvkned_vaesef_vv_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesef_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -1886,7 +1879,7 @@ covergroup Zvkned_vaesef_vv_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -1990,7 +1983,7 @@ covergroup Zvkned_vaesef_vv_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup Zvkned_vaesem_vs_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesem_vs_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     cp_asm_count : coverpoint ins.ins_str == "vaesem.vs"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
@@ -2195,7 +2188,7 @@ covergroup Zvkned_vaesem_vs_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -2299,7 +2292,7 @@ covergroup Zvkned_vaesem_vs_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup Zvkned_vaesem_vv_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesem_vv_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -2543,7 +2536,7 @@ covergroup Zvkned_vaesem_vv_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -2647,7 +2640,7 @@ covergroup Zvkned_vaesem_vv_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup Zvkned_vaeskf1_vi_cg with function sample(ins_t ins);
+covergroup Zvkned_vaeskf1_vi_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -2883,7 +2876,7 @@ covergroup Zvkned_vaeskf1_vi_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -2964,7 +2957,7 @@ covergroup Zvkned_vaeskf1_vi_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup Zvkned_vaeskf2_vi_cg with function sample(ins_t ins);
+covergroup Zvkned_vaeskf2_vi_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     //////////////////////////////////////////////////////////////////////////////////
     // cmp_vd_vs2_egs4
@@ -3216,7 +3209,7 @@ covergroup Zvkned_vaeskf2_vi_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -3321,7 +3314,7 @@ covergroup Zvkned_vaeskf2_vi_cg with function sample(ins_t ins);
 
 endgroup
 // ---------------------
-covergroup Zvkned_vaesz_vs_cg with function sample(ins_t ins);
+covergroup Zvkned_vaesz_vs_sew32_cg with function sample(ins_t ins);
     option.per_instance = 0;
     cp_asm_count : coverpoint ins.ins_str == "vaesz.vs"  iff (ins.trap == 0 )  {
         // Number of times instruction is executed
@@ -3456,7 +3449,7 @@ covergroup Zvkned_vaesz_vs_cg with function sample(ins_t ins);
             bins one    = {0};   // LMUL=1: needs VLEN>=256 for >=2 element groups
         `endif
         `ifdef ZVL256B_SUPPORTED
-            `ifdef LMULf2_SUPPORTED
+            `ifdef UDB_ELEN_64
                 bins half    = {7};   // LMUL=1/2: needs VLEN>=512
             `endif
         `endif
@@ -3553,42 +3546,72 @@ function void zvkned_sample(int hart, int issue, ins_t ins);
     // Want to sample only if the SEW matches the target SEW of the file, some tests require
     // testing when vill is set, if vill=1 all other vtype bits are set to 0 so there is no
     // associated sew with these tests
+    if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0 ||
+        get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
+        case (inst_name)
+            default: ; // a case needs at least one item, and some configurations select none
+        endcase
+    end
+
+    // Want to sample only if the SEW matches the target SEW of the file, some tests require
+    // testing when vill is set, if vill=1 all other vtype bits are set to 0 so there is no
+    // associated sew with these tests
+    if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1 ||
+        get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
+        case (inst_name)
+            default: ; // a case needs at least one item, and some configurations select none
+        endcase
+    end
+
+    // Want to sample only if the SEW matches the target SEW of the file, some tests require
+    // testing when vill is set, if vill=1 all other vtype bits are set to 0 so there is no
+    // associated sew with these tests
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
-            "vaesdf.vs"     : begin
-                Zvkned_vaesdf_vs_cg.sample(ins);
-            end
-            "vaesdf.vv"     : begin
-                Zvkned_vaesdf_vv_cg.sample(ins);
-            end
-            "vaesdm.vs"     : begin
-                Zvkned_vaesdm_vs_cg.sample(ins);
-            end
-            "vaesdm.vv"     : begin
-                Zvkned_vaesdm_vv_cg.sample(ins);
-            end
-            "vaesef.vs"     : begin
-                Zvkned_vaesef_vs_cg.sample(ins);
-            end
-            "vaesef.vv"     : begin
-                Zvkned_vaesef_vv_cg.sample(ins);
-            end
-            "vaesem.vs"     : begin
-                Zvkned_vaesem_vs_cg.sample(ins);
-            end
-            "vaesem.vv"     : begin
-                Zvkned_vaesem_vv_cg.sample(ins);
-            end
-            "vaeskf1.vi"     : begin
-                Zvkned_vaeskf1_vi_cg.sample(ins);
-            end
-            "vaeskf2.vi"     : begin
-                Zvkned_vaeskf2_vi_cg.sample(ins);
-            end
-            "vaesz.vs"     : begin
-                Zvkned_vaesz_vs_cg.sample(ins);
-            end
+        "vaesdf.vs"     : begin
+            Zvkned_vaesdf_vs_sew32_cg.sample(ins);
+        end
+        "vaesdf.vv"     : begin
+            Zvkned_vaesdf_vv_sew32_cg.sample(ins);
+        end
+        "vaesdm.vs"     : begin
+            Zvkned_vaesdm_vs_sew32_cg.sample(ins);
+        end
+        "vaesdm.vv"     : begin
+            Zvkned_vaesdm_vv_sew32_cg.sample(ins);
+        end
+        "vaesef.vs"     : begin
+            Zvkned_vaesef_vs_sew32_cg.sample(ins);
+        end
+        "vaesef.vv"     : begin
+            Zvkned_vaesef_vv_sew32_cg.sample(ins);
+        end
+        "vaesem.vs"     : begin
+            Zvkned_vaesem_vs_sew32_cg.sample(ins);
+        end
+        "vaesem.vv"     : begin
+            Zvkned_vaesem_vv_sew32_cg.sample(ins);
+        end
+        "vaeskf1.vi"     : begin
+            Zvkned_vaeskf1_vi_sew32_cg.sample(ins);
+        end
+        "vaeskf2.vi"     : begin
+            Zvkned_vaeskf2_vi_sew32_cg.sample(ins);
+        end
+        "vaesz.vs"     : begin
+            Zvkned_vaesz_vs_sew32_cg.sample(ins);
+        end
+            default: ; // a case needs at least one item, and some configurations select none
+        endcase
+    end
+
+    // Want to sample only if the SEW matches the target SEW of the file, some tests require
+    // testing when vill is set, if vill=1 all other vtype bits are set to 0 so there is no
+    // associated sew with these tests
+    if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3 ||
+        get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
+        case (inst_name)
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end

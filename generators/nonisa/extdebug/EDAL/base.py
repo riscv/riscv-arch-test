@@ -19,7 +19,7 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typing_extensions import Self
+    from typing import Self
 
 # Access Register regno ranges (Debug Spec table 3.3)
 REGNO_CSR = 0x0000

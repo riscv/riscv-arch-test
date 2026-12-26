@@ -3,7 +3,7 @@
 [XiangShan](https://github.com/OpenXiangShan/XiangShan) is an open-source out-of-order RV64 core
 from the Institute of Computing Technology (CAS) and the Beijing Institute of Open Source Chip.
 The configuration runs the RTL of Kunminghu V2, the RVA23 design on the `kunminghu-v2` branch,
-pinned to `e7bab53`, as the SimTop difftest emulator built with Verilator.
+pinned to `f2145ad`, as the SimTop difftest emulator built with Verilator.
 
 | Config            | ISA                                    | Modes                        |
 | ----------------- | -------------------------------------- | ---------------------------- |

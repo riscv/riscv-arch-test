@@ -1,14 +1,13 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Zicfiss_U
-source: https://docs.google.com/spreadsheets/d/1ED9ontJZP-Dg2MAF-4mkhqKFgpjf6Fp6yeXKuW61FOY/edit?gid=542351736#gid=542351736
 description: |
-  General Test Environment (applies to every coverpoint on this sheet -- do not repeat per row):
+  General Test Environment (applies to every coverpoint in this testplan -- do not repeat per row):
   - Zicfiss, Zicsr, Zimop, Zaamo implemented.
   - Zcmop implemented unless stated (required for C.SSPUSH / C.SSPOPCHK); gate compressed variants with ZCA_SUPPORTED.
   - S-mode implemented (Zicfiss in U-mode requires it).
   - Enable chain: menvcfg.SSE=1 and senvcfg.SSE=1 unless the coverpoint states otherwise.
   - Virtual memory ON (satp.MODE != Bare); shadow stack lives on a page with pte.xwr=010 (R=0,W=1,X=0).
-  - All tests on this sheet execute in U-mode (BOOT_TO_UMODE).
+  - All tests in this testplan execute in U-mode (BOOT_TO_UMODE).
   - ssp is XLEN-aligned unless the coverpoint states otherwise. No higher-priority exception injected unless stated.
   - SSPUSH/SSPOPCHK are architecturally defined only for x1 and x5 (C.SSPUSH x1, C.SSPOPCHK x5).
   - XLEN is NOT iterated inside a coverpoint: RV32 and RV64 are separate build configs.
@@ -63,7 +62,7 @@ coverpoints:
     description: |-
       Point ssp at memory whose access will fault, and simultaneously set the link register so a value mismatch would also be detected. Execute SSPOPCHK.
       An UNMAPPED page yields a store/AMO PAGE-fault (15). To get a store/AMO ACCESS-fault (7) the page must be mapped to RVMODEL_ACCESS_FAULT_ADDRESS_STORE, guarded by #ifdef.
-      PMP-denied regions can only be programmed from M-mode, so that variant lives on the Zicfiss_Sm sheet as cp_sspopchk_fault_priority_pmp.
+      PMP-denied regions can only be programmed from M-mode, so that variant lives in the Zicfiss_Sm testplan as cp_sspopchk_fault_priority_pmp.
     expectation: |-
       The memory fault is reported, not the software-check exception.
       Unmapped page: store/AMO page-fault (cause=15). RVMODEL_ACCESS_FAULT_ADDRESS_STORE: store/AMO access-fault (cause=7). Either way the fault code is remapped to the store/AMO flavour.
@@ -283,7 +282,7 @@ coverpoints:
       The reason is restartability: SSPOPCHK performs a load and then a comparison, and if the comparison faults and the handler restarts the instruction the load runs twice -- which is unsafe on non-idempotent memory.
       Positive control with PBMT=PMA: no fault.
     bins: instr {SSPUSH x1, C.SSPUSH x1, SSPOPCHK x1, C.SSPOPCHK x5, SSAMOSWAP.W, SSAMOSWAP.D} x pte.PBMT {PMA, NC, IO} x cause {none, 7}
-  - goal: Folded into cp_ss_instr_inactive_u (gate sweep) and cp_ssamoswap_sse_gating (the trapping half). Other privilege modes are the corresponding rows on the Zicfiss_S / Zicfiss_Sm / Zicfiss_H sheets.
+  - goal: Folded into cp_ss_instr_inactive_u (gate sweep) and cp_ssamoswap_sse_gating (the trapping half). Other privilege modes are the corresponding rows in the Zicfiss_S / Zicfiss_Sm / Zicfiss_H testplans.
     description: Test all Zifiss instructions with each combination of {menvcfg.SSE/senvcfg.SSE} = 0, 1 in every priv mode. Check all state is unaffected if xSSE=0. Some throw illegal or virtual instructions
   - goal: "PROMOTED to its own coverpoint: cp_ss_page_crossing."
     description: Test ssp pointing to the bottom of a page such that ssp-XLEN/8 is not on a valid shadow stack page, and also such that ssp is not on a valid shadow stack pages but ssp-XLEN/8 is valid.

@@ -21,30 +21,6 @@
     `endif
 `endif
 
-// scause must hold every code 0-31 from Ss1p12; before that, only the codes of supported causes
-`ifdef S1P12P0_OR_LATER_SUPPORTED
-    `define SCAUSE_HOLDS_SOFTWARE_CHECK
-    `define SCAUSE_HOLDS_COUNTER_OVERFLOW
-`endif
-`ifdef SOFTWARE_CHECK_SUPPORTED
-    `ifndef SCAUSE_HOLDS_SOFTWARE_CHECK
-        `define SCAUSE_HOLDS_SOFTWARE_CHECK
-    `endif
-`endif
-`ifdef SSCOFPMF_SUPPORTED
-    `ifndef SCAUSE_HOLDS_COUNTER_OVERFLOW
-        `define SCAUSE_HOLDS_COUNTER_OVERFLOW
-    `endif
-`endif
-`ifdef S1P12P0_OR_LATER_SUPPORTED
-    `define SCAUSE_HOLDS_H_CAUSES
-`endif
-`ifdef H_SUPPORTED
-    `ifndef SCAUSE_HOLDS_H_CAUSES
-        `define SCAUSE_HOLDS_H_CAUSES
-    `endif
-`endif
-
 covergroup S_scause_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
@@ -62,69 +38,67 @@ covergroup S_scause_cg with function sample(ins_t ins);
         bins exception = {0};
     }
     scause_exception_values: coverpoint ins.current.rs1_val[`UDB_MXLEN-2:0] {
-        // values are WLRL. Exclude reserved and custom and possibly unimplemented fields unless SS1P12 or higher is supported
-        bins b_0_instruction_address_misaligned = {0};
-        bins b_1_instruction_address_fault = {1};
-        bins b_2_illegal_instruction = {2};
-        bins b_3_breakpoint = {3};
-        bins b_4_load_address_misaligned = {4};
-        bins b_5_load_access_fault = {5};
-        bins b_6_store_address_misaligned = {6};
-        bins b_7_store_access_fault = {7};
-        bins b_8_ecall_u = {8};
-        bins b_9_ecall_s = {9};
-        bins b_12_instruction_page_fault = {12};
-        bins b_13_load_page_fault = {13};
-        bins b_15_store_page_fault = {15};
         `ifdef S1P12P0_OR_LATER_SUPPORTED
-            // Exception code is required to hold the values 0-31 in Ss1p12 or higher.
-            bins b_11_ecall_m = {11}; // never delegated to S mode but scause must be able to hold 0-31
-            bins b_14_reserved = {14};
-            bins b_16_double_trap = {16}; // never delegated to S mode
-            bins b_17_reserved = {17};
-            bins b_19_hardware_error = {19}; // scause must be able to hold 0-31
-            bins b_31_24_custom[] = {[24:31]}; // scause must be able to hold 0-31
+            bins b[] = {[0:31]}; // scause must hold every exception code 0-31
+        `else
+            // scause is WLRL and need only hold the codes of supported causes
+            `ifndef ZCA_SUPPORTED
+                bins b_0_instruction_address_misaligned = {0}; // only IALIGN=32 can raise it
+            `endif
+            bins b_1_instruction_address_fault = {1};
+            bins b_2_illegal_instruction = {2};
+            bins b_3_breakpoint = {3};
+            bins b_4_load_address_misaligned = {4};
+            bins b_5_load_access_fault = {5};
+            bins b_6_store_address_misaligned = {6};
+            bins b_7_store_access_fault = {7};
+            bins b_8_ecall_u = {8};
+            bins b_9_ecall_s = {9};
+            `ifdef SV32_SUPPORTED
+                bins b_12_instruction_page_fault = {12};
+                bins b_13_load_page_fault = {13};
+                bins b_15_store_page_fault = {15};
+            `elsif SV39_SUPPORTED
+                bins b_12_instruction_page_fault = {12};
+                bins b_13_load_page_fault = {13};
+                bins b_15_store_page_fault = {15};
+            `endif
+            `ifdef SOFTWARE_CHECK_SUPPORTED
+                bins b_18_software_check = {18};
+            `endif
+            `ifdef H_SUPPORTED
+                bins b_10_ecall_vs = {10};
+                bins b_20_instr_guest_page_fault = {20};
+                bins b_21_load_guest_page_fault = {21};
+                bins b_22_virtual_instruction = {22};
+                bins b_23_store_guest_page_fault = {23};
+            `endif
         `endif
-        `ifdef SCAUSE_HOLDS_SOFTWARE_CHECK
-            bins b_18_software_check = {18}; // Zicfilp or Zicfiss, or any code 0-31 in Ss1p12 or higher
-        `endif
-        `ifdef SCAUSE_HOLDS_H_CAUSES
-            // H, or any code 0-31 in Ss1p12 or higher
-            bins b_10_ecall_vs = {10};
-            bins b_20_instr_guest_page_fault = {20};
-            bins b_21_load_guest_page_fault = {21};
-            bins b_22_virtual_instruction = {22};
-            bins b_23_store_guest_page_fault = {23};
-        `endif
-        //bins b_47_32_reserved = {[47:32]};
-        //bins b_63_48_custom = {[63:48]};
     }
     scause_interrupt_values: coverpoint ins.current.rs1_val[`UDB_MXLEN-2:0] {
-        // values are WLRL. Exclude reserved and custom fields unless SS1P12 or higher is supported
-        bins b_1_supervisor_software = {1};
-        bins b_3_machine_software = {3};
-        bins b_5_supervisor_timer = {5};
-        bins b_7_machine_timer = {7};
-        bins b_9_supervisor_external = {9};
-        bins b_11_machine_external = {11};
         `ifdef S1P12P0_OR_LATER_SUPPORTED
-            // scause Exception Code required to hold the values 0-31
-            bins b_0_reserved = {0};
-            bins b_4_reserved = {4};
-            bins b_8_reserved = {8};
-            bins b_14_reserved = {14};
-            bins b_15_reserved = {15};
-            bins b_31_16_custom[] = {[16:31]}; // designated for platform use
-        `endif
-        `ifdef SCAUSE_HOLDS_COUNTER_OVERFLOW
-            bins b_13_counter_overflow = {13}; // Sscofpmf, or any code 0-31 in Ss1p12 or higher
-        `endif
-        `ifdef SCAUSE_HOLDS_H_CAUSES
-            // H, or any code 0-31 in Ss1p12 or higher
-            bins b_2_vs_software = {2};
-            bins b_6_vs_timer = {6};
-            bins b_10_vs_external = {10};
-            bins b_12_supervisor_guest_external = {12};
+            bins b[] = {[0:31]}; // scause must hold every interrupt code 0-31
+        `else
+            `ifdef UDB_SSI_INTR_IMPL
+                bins b_1_supervisor_software = {1};
+            `endif
+            `ifdef UDB_STI_INTR_IMPL
+                bins b_5_supervisor_timer = {5};
+            `endif
+            `ifdef UDB_SEI_INTR_IMPL
+                bins b_9_supervisor_external = {9};
+            `endif
+            `ifdef SSCOFPMF_SUPPORTED
+                bins b_13_counter_overflow = {13};
+            `endif
+            `ifdef H_SUPPORTED
+                bins b_2_vs_software = {2};
+                bins b_6_vs_timer = {6};
+                bins b_10_vs_external = {10};
+                `ifndef UDB_NUM_EXTERNAL_GUEST_INTERRUPTS_0
+                    bins b_12_supervisor_guest_external = {12};
+                `endif
+            `endif
         `endif
     }
 

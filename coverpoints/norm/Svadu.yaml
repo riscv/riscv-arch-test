@@ -9,6 +9,12 @@ normative_rule_definitions:
       [
         "Sm_mcsr_cg/cp_mcsrwalk_masked/menvcfg",
         "Svadu_cg/{Abit_unset_read_s, Dbit_unset_write_s}",
+        "Svadu_cg/Abit_unset_exec_s",
+        "Svadu_cg/Abit_unset_exec_u",
+        "Svadu_cg/Abit_unset_read_u",
+        "Svadu_cg/Abit_unset_write_s",
+        "Svadu_cg/Abit_unset_write_u",
+        "Svadu_cg/Dbit_unset_write_u",
       ]
 
   # If the hypervisor extension is additionally implemented, the henvcfg.ADUE field is
@@ -41,13 +47,30 @@ normative_rule_definitions:
       [
         "Svadu_cg/{Abit_unset_read_s, Dbit_unset_write_s}",
         "Svadu_cg/fault_no_update_{exec,read,write}_s",
+        "Svadu_cg/Abit_unset_exec_s",
+        "Svadu_cg/Abit_unset_exec_u",
+        "Svadu_cg/Abit_unset_read_u",
+        "Svadu_cg/Abit_unset_write_s",
+        "Svadu_cg/Abit_unset_write_u",
+        "Svadu_cg/Dbit_unset_write_u",
       ]
 
   # After changing menvcfg.ADUE, executing an SFENCE.VMA instruction with rs1=x0 and
   # rs2=x0 suffices to synchronize address-translation caches with respect to the
   # altered interpretation of page-table entries' A/D bits.
   - name: menvcfg_adue_fence
-    coverpoint: ["Svadu_cg/Svadu_enabled"]
+    coverpoint:
+      [
+        "Svadu_cg/Svadu_enabled",
+        "Svadu_cg/Abit_unset_exec_s",
+        "Svadu_cg/Abit_unset_exec_u",
+        "Svadu_cg/Abit_unset_read_s",
+        "Svadu_cg/Abit_unset_read_u",
+        "Svadu_cg/Abit_unset_write_s",
+        "Svadu_cg/Abit_unset_write_u",
+        "Svadu_cg/Dbit_unset_write_s",
+        "Svadu_cg/Dbit_unset_write_u",
+      ]
 
   # If Svadu is not implemented, ADUE is read-only zero.
   # On a configuration without Svadu, the Sm menvcfg walk checks that bit 61 (menvcfgh bit 29 on RV32) reads 0.

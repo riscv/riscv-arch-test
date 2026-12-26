@@ -10827,24 +10827,21 @@ function void zvbb_sample(int hart, int issue, ins_t ins);
         "vror.vx"     : begin
             Zvbb_vror_vx_sew32_cg.sample(ins);
         end
+`ifdef ZVE64X_SUPPORTED
         "vwsll.vi"     : begin
-            Zvbb_vwsll_vi_sew32_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vwsll_vi_sew32_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vwsll.vv"     : begin
-            Zvbb_vwsll_vv_sew32_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vwsll_vv_sew32_cg.sample(ins);
-`endif
         end
-        "vwsll.vx"     : begin
-            Zvbb_vwsll_vx_sew32_cg.sample(ins);
+`endif
 `ifdef ZVE64X_SUPPORTED
+        "vwsll.vx"     : begin
             ZvbbZve64x_vwsll_vx_sew32_cg.sample(ins);
-`endif
         end
+`endif
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end
@@ -10855,84 +10852,71 @@ function void zvbb_sample(int hart, int issue, ins_t ins);
     if (get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3 ||
         get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 1) begin
         case (inst_name)
+`ifdef ZVE64X_SUPPORTED
         "vandn.vv"     : begin
-            Zvbb_vandn_vv_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vandn_vv_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vandn.vx"     : begin
-            Zvbb_vandn_vx_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vandn_vx_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vbrev.v"     : begin
-            Zvbb_vbrev_v_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vbrev_v_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vbrev8.v"     : begin
-            Zvbb_vbrev8_v_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vbrev8_v_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vclz.v"     : begin
-            Zvbb_vclz_v_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vclz_v_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vcpop.v"     : begin
-            Zvbb_vcpop_v_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vcpop_v_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vctz.v"     : begin
-            Zvbb_vctz_v_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vctz_v_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vrev8.v"     : begin
-            Zvbb_vrev8_v_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vrev8_v_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vrol.vv"     : begin
-            Zvbb_vrol_vv_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vrol_vv_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vrol.vx"     : begin
-            Zvbb_vrol_vx_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vrol_vx_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vror.vi"     : begin
-            Zvbb_vror_vi_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vror_vi_sew64_cg.sample(ins);
-`endif
         end
+`endif
+`ifdef ZVE64X_SUPPORTED
         "vror.vv"     : begin
-            Zvbb_vror_vv_sew64_cg.sample(ins);
-`ifdef ZVE64X_SUPPORTED
             ZvbbZve64x_vror_vv_sew64_cg.sample(ins);
-`endif
         end
-        "vror.vx"     : begin
-            Zvbb_vror_vx_sew64_cg.sample(ins);
+`endif
 `ifdef ZVE64X_SUPPORTED
+        "vror.vx"     : begin
             ZvbbZve64x_vror_vx_sew64_cg.sample(ins);
-`endif
         end
+`endif
             default: ; // a case needs at least one item, and some configurations select none
         endcase
     end

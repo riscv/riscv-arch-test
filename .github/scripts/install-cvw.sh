@@ -8,7 +8,7 @@
 set -euo pipefail
 
 INSTALL_DIR="${1:?Usage: install-cvw.sh <install-dir>}"
-CVW_COMMIT="90259bdca99c187eb1d482837d54f5c618884ef2"
+CVW_COMMIT="4a741a101ad5f04d494d7c2a8c1e17d099ad463e"
 VERILATOR_VERSION="v5.052"
 
 # Install Verilator from source

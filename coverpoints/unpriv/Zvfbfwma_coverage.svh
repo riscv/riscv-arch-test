@@ -161,7 +161,7 @@ covergroup Zvfbfwma_vfwmaccbf16_vf_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -385,7 +385,7 @@ covergroup Zvfbfwma_vfwmaccbf16_vv_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif

@@ -151,7 +151,7 @@ covergroup Zve64x_vaadd_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -342,7 +342,7 @@ covergroup Zve64x_vaadd_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -555,7 +555,7 @@ covergroup Zve64x_vaaddu_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -746,7 +746,7 @@ covergroup Zve64x_vaaddu_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -904,7 +904,7 @@ covergroup Zve64x_vadc_vim_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -1118,7 +1118,7 @@ covergroup Zve64x_vadc_vvm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -1294,7 +1294,7 @@ covergroup Zve64x_vadc_vxm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -1431,7 +1431,7 @@ covergroup Zve64x_vadd_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -1638,7 +1638,7 @@ covergroup Zve64x_vadd_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -1811,7 +1811,7 @@ covergroup Zve64x_vadd_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -1948,7 +1948,7 @@ covergroup Zve64x_vand_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -2155,7 +2155,7 @@ covergroup Zve64x_vand_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -2328,7 +2328,7 @@ covergroup Zve64x_vand_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -2523,7 +2523,7 @@ covergroup Zve64x_vasub_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -2714,7 +2714,7 @@ covergroup Zve64x_vasub_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -2927,7 +2927,7 @@ covergroup Zve64x_vasubu_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -3118,7 +3118,7 @@ covergroup Zve64x_vasubu_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -3282,7 +3282,7 @@ covergroup Zve64x_vcompress_vm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -3435,7 +3435,7 @@ covergroup Zve64x_vcpop_m_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -3620,7 +3620,7 @@ covergroup Zve64x_vdiv_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -3793,7 +3793,7 @@ covergroup Zve64x_vdiv_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -3988,7 +3988,7 @@ covergroup Zve64x_vdivu_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -4161,7 +4161,7 @@ covergroup Zve64x_vdivu_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -4313,7 +4313,7 @@ covergroup Zve64x_vfirst_m_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -4394,7 +4394,7 @@ covergroup Zve64x_vid_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -4507,7 +4507,7 @@ covergroup Zve64x_viota_m_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -4629,7 +4629,7 @@ covergroup Zve64x_vl1re16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -4752,7 +4752,7 @@ covergroup Zve64x_vl1re32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -4875,7 +4875,7 @@ covergroup Zve64x_vl1re64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2, 1, 2, 4, 8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -5003,7 +5003,7 @@ covergroup Zve64x_vl1re64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2, 4, 8 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -5130,7 +5130,7 @@ covergroup Zve64x_vl1re64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4, 8 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -5256,7 +5256,7 @@ covergroup Zve64x_vl1re64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -5379,7 +5379,7 @@ covergroup Zve64x_vl1re8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -5518,7 +5518,7 @@ covergroup Zve64x_vl2re16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -5645,7 +5645,7 @@ covergroup Zve64x_vl2re32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -5772,7 +5772,7 @@ covergroup Zve64x_vl2re64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2, 1, 2, 4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -5904,7 +5904,7 @@ covergroup Zve64x_vl2re64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2, 4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -6035,7 +6035,7 @@ covergroup Zve64x_vl2re64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -6165,7 +6165,7 @@ covergroup Zve64x_vl2re64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -6292,7 +6292,7 @@ covergroup Zve64x_vl2re8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -6427,7 +6427,7 @@ covergroup Zve64x_vl4re16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -6561,7 +6561,7 @@ covergroup Zve64x_vl4re32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -6695,7 +6695,7 @@ covergroup Zve64x_vl4re64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2, 1, 2 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -6834,7 +6834,7 @@ covergroup Zve64x_vl4re64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -6972,7 +6972,7 @@ covergroup Zve64x_vl4re64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -7109,7 +7109,7 @@ covergroup Zve64x_vl4re64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -7243,7 +7243,7 @@ covergroup Zve64x_vl4re8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -7381,7 +7381,7 @@ covergroup Zve64x_vl8re16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -7518,7 +7518,7 @@ covergroup Zve64x_vl8re32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -7655,7 +7655,7 @@ covergroup Zve64x_vl8re64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2, 1 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -7797,7 +7797,7 @@ covergroup Zve64x_vl8re64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -7938,7 +7938,7 @@ covergroup Zve64x_vl8re64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -8078,7 +8078,7 @@ covergroup Zve64x_vl8re64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -8215,7 +8215,7 @@ covergroup Zve64x_vl8re8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -8297,7 +8297,7 @@ covergroup Zve64x_vle16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -8469,7 +8469,7 @@ covergroup Zve64x_vle16ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -8564,7 +8564,7 @@ covergroup Zve64x_vle32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -8736,7 +8736,7 @@ covergroup Zve64x_vle32ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -8831,7 +8831,7 @@ covergroup Zve64x_vle64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2, 1 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -8928,7 +8928,7 @@ covergroup Zve64x_vle64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -9025,7 +9025,7 @@ covergroup Zve64x_vle64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -9122,7 +9122,7 @@ covergroup Zve64x_vle64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -9264,7 +9264,7 @@ covergroup Zve64x_vle64ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2, 1 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -9438,7 +9438,7 @@ covergroup Zve64x_vle64ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -9612,7 +9612,7 @@ covergroup Zve64x_vle64ff_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -9786,7 +9786,7 @@ covergroup Zve64x_vle64ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -9881,7 +9881,7 @@ covergroup Zve64x_vle8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -10053,7 +10053,7 @@ covergroup Zve64x_vle8ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -10157,7 +10157,7 @@ covergroup Zve64x_vlm_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -10315,7 +10315,7 @@ covergroup Zve64x_vloxei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -10480,7 +10480,7 @@ covergroup Zve64x_vloxei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -10633,7 +10633,7 @@ covergroup Zve64x_vloxei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -10784,7 +10784,7 @@ covergroup Zve64x_vloxseg2ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -10936,7 +10936,7 @@ covergroup Zve64x_vloxseg2ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -11088,7 +11088,7 @@ covergroup Zve64x_vloxseg2ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -11217,7 +11217,7 @@ covergroup Zve64x_vloxseg3ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -11345,7 +11345,7 @@ covergroup Zve64x_vloxseg3ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -11473,7 +11473,7 @@ covergroup Zve64x_vloxseg3ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -11626,7 +11626,7 @@ covergroup Zve64x_vloxseg4ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -11779,7 +11779,7 @@ covergroup Zve64x_vloxseg4ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -11932,7 +11932,7 @@ covergroup Zve64x_vloxseg4ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -12062,7 +12062,7 @@ covergroup Zve64x_vloxseg5ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -12191,7 +12191,7 @@ covergroup Zve64x_vloxseg5ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -12320,7 +12320,7 @@ covergroup Zve64x_vloxseg5ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -12450,7 +12450,7 @@ covergroup Zve64x_vloxseg6ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -12580,7 +12580,7 @@ covergroup Zve64x_vloxseg6ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -12710,7 +12710,7 @@ covergroup Zve64x_vloxseg6ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -12841,7 +12841,7 @@ covergroup Zve64x_vloxseg7ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -12972,7 +12972,7 @@ covergroup Zve64x_vloxseg7ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -13103,7 +13103,7 @@ covergroup Zve64x_vloxseg7ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -13259,7 +13259,7 @@ covergroup Zve64x_vloxseg8ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -13415,7 +13415,7 @@ covergroup Zve64x_vloxseg8ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -13571,7 +13571,7 @@ covergroup Zve64x_vloxseg8ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -13678,7 +13678,7 @@ covergroup Zve64x_vlse16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -13786,7 +13786,7 @@ covergroup Zve64x_vlse32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -13894,7 +13894,7 @@ covergroup Zve64x_vlse64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2, 1 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -14004,7 +14004,7 @@ covergroup Zve64x_vlse64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -14114,7 +14114,7 @@ covergroup Zve64x_vlse64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -14224,7 +14224,7 @@ covergroup Zve64x_vlse64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -14332,7 +14332,7 @@ covergroup Zve64x_vlse8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -14428,7 +14428,7 @@ covergroup Zve64x_vlseg2e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -14602,7 +14602,7 @@ covergroup Zve64x_vlseg2e16ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -14699,7 +14699,7 @@ covergroup Zve64x_vlseg2e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -14873,7 +14873,7 @@ covergroup Zve64x_vlseg2e32ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -14970,7 +14970,7 @@ covergroup Zve64x_vlseg2e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -15069,7 +15069,7 @@ covergroup Zve64x_vlseg2e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -15168,7 +15168,7 @@ covergroup Zve64x_vlseg2e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -15267,7 +15267,7 @@ covergroup Zve64x_vlseg2e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -15411,7 +15411,7 @@ covergroup Zve64x_vlseg2e64ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -15557,7 +15557,7 @@ covergroup Zve64x_vlseg2e64ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -15733,7 +15733,7 @@ covergroup Zve64x_vlseg2e64ff_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -15909,7 +15909,7 @@ covergroup Zve64x_vlseg2e64ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -16006,7 +16006,7 @@ covergroup Zve64x_vlseg2e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -16180,7 +16180,7 @@ covergroup Zve64x_vlseg2e8ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -16278,7 +16278,7 @@ covergroup Zve64x_vlseg3e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -16452,7 +16452,7 @@ covergroup Zve64x_vlseg3e16ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -16540,7 +16540,7 @@ covergroup Zve64x_vlseg3e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -16714,7 +16714,7 @@ covergroup Zve64x_vlseg3e32ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -16811,7 +16811,7 @@ covergroup Zve64x_vlseg3e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -16910,7 +16910,7 @@ covergroup Zve64x_vlseg3e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -17009,7 +17009,7 @@ covergroup Zve64x_vlseg3e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -17108,7 +17108,7 @@ covergroup Zve64x_vlseg3e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -17252,7 +17252,7 @@ covergroup Zve64x_vlseg3e64ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -17398,7 +17398,7 @@ covergroup Zve64x_vlseg3e64ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -17544,7 +17544,7 @@ covergroup Zve64x_vlseg3e64ff_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -17720,7 +17720,7 @@ covergroup Zve64x_vlseg3e64ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -17817,7 +17817,7 @@ covergroup Zve64x_vlseg3e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -17991,7 +17991,7 @@ covergroup Zve64x_vlseg3e8ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -18089,7 +18089,7 @@ covergroup Zve64x_vlseg4e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -18264,7 +18264,7 @@ covergroup Zve64x_vlseg4e16ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -18353,7 +18353,7 @@ covergroup Zve64x_vlseg4e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -18528,7 +18528,7 @@ covergroup Zve64x_vlseg4e32ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -18626,7 +18626,7 @@ covergroup Zve64x_vlseg4e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -18726,7 +18726,7 @@ covergroup Zve64x_vlseg4e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -18826,7 +18826,7 @@ covergroup Zve64x_vlseg4e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -18926,7 +18926,7 @@ covergroup Zve64x_vlseg4e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -19071,7 +19071,7 @@ covergroup Zve64x_vlseg4e64ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -19218,7 +19218,7 @@ covergroup Zve64x_vlseg4e64ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -19365,7 +19365,7 @@ covergroup Zve64x_vlseg4e64ff_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -19542,7 +19542,7 @@ covergroup Zve64x_vlseg4e64ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -19640,7 +19640,7 @@ covergroup Zve64x_vlseg4e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -19815,7 +19815,7 @@ covergroup Zve64x_vlseg4e8ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -19914,7 +19914,7 @@ covergroup Zve64x_vlseg5e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -20089,7 +20089,7 @@ covergroup Zve64x_vlseg5e16ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -20187,7 +20187,7 @@ covergroup Zve64x_vlseg5e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -20362,7 +20362,7 @@ covergroup Zve64x_vlseg5e32ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -20460,7 +20460,7 @@ covergroup Zve64x_vlseg5e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -20560,7 +20560,7 @@ covergroup Zve64x_vlseg5e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -20660,7 +20660,7 @@ covergroup Zve64x_vlseg5e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -20760,7 +20760,7 @@ covergroup Zve64x_vlseg5e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -20905,7 +20905,7 @@ covergroup Zve64x_vlseg5e64ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -21052,7 +21052,7 @@ covergroup Zve64x_vlseg5e64ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -21199,7 +21199,7 @@ covergroup Zve64x_vlseg5e64ff_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -21346,7 +21346,7 @@ covergroup Zve64x_vlseg5e64ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -21444,7 +21444,7 @@ covergroup Zve64x_vlseg5e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -21619,7 +21619,7 @@ covergroup Zve64x_vlseg5e8ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -21718,7 +21718,7 @@ covergroup Zve64x_vlseg6e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -21894,7 +21894,7 @@ covergroup Zve64x_vlseg6e16ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -21993,7 +21993,7 @@ covergroup Zve64x_vlseg6e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -22169,7 +22169,7 @@ covergroup Zve64x_vlseg6e32ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -22268,7 +22268,7 @@ covergroup Zve64x_vlseg6e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -22369,7 +22369,7 @@ covergroup Zve64x_vlseg6e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -22470,7 +22470,7 @@ covergroup Zve64x_vlseg6e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -22571,7 +22571,7 @@ covergroup Zve64x_vlseg6e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -22717,7 +22717,7 @@ covergroup Zve64x_vlseg6e64ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -22865,7 +22865,7 @@ covergroup Zve64x_vlseg6e64ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -23013,7 +23013,7 @@ covergroup Zve64x_vlseg6e64ff_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -23161,7 +23161,7 @@ covergroup Zve64x_vlseg6e64ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -23260,7 +23260,7 @@ covergroup Zve64x_vlseg6e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -23436,7 +23436,7 @@ covergroup Zve64x_vlseg6e8ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -23536,7 +23536,7 @@ covergroup Zve64x_vlseg7e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -23713,7 +23713,7 @@ covergroup Zve64x_vlseg7e16ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -23813,7 +23813,7 @@ covergroup Zve64x_vlseg7e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -23990,7 +23990,7 @@ covergroup Zve64x_vlseg7e32ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -24090,7 +24090,7 @@ covergroup Zve64x_vlseg7e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -24192,7 +24192,7 @@ covergroup Zve64x_vlseg7e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -24294,7 +24294,7 @@ covergroup Zve64x_vlseg7e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -24396,7 +24396,7 @@ covergroup Zve64x_vlseg7e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -24543,7 +24543,7 @@ covergroup Zve64x_vlseg7e64ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -24692,7 +24692,7 @@ covergroup Zve64x_vlseg7e64ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -24841,7 +24841,7 @@ covergroup Zve64x_vlseg7e64ff_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -24990,7 +24990,7 @@ covergroup Zve64x_vlseg7e64ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -25090,7 +25090,7 @@ covergroup Zve64x_vlseg7e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -25267,7 +25267,7 @@ covergroup Zve64x_vlseg7e8ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -25368,7 +25368,7 @@ covergroup Zve64x_vlseg8e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -25546,7 +25546,7 @@ covergroup Zve64x_vlseg8e16ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -25647,7 +25647,7 @@ covergroup Zve64x_vlseg8e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -25825,7 +25825,7 @@ covergroup Zve64x_vlseg8e32ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -25926,7 +25926,7 @@ covergroup Zve64x_vlseg8e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -26029,7 +26029,7 @@ covergroup Zve64x_vlseg8e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -26132,7 +26132,7 @@ covergroup Zve64x_vlseg8e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -26235,7 +26235,7 @@ covergroup Zve64x_vlseg8e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -26383,7 +26383,7 @@ covergroup Zve64x_vlseg8e64ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -26533,7 +26533,7 @@ covergroup Zve64x_vlseg8e64ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -26683,7 +26683,7 @@ covergroup Zve64x_vlseg8e64ff_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -26833,7 +26833,7 @@ covergroup Zve64x_vlseg8e64ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -26934,7 +26934,7 @@ covergroup Zve64x_vlseg8e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -27112,7 +27112,7 @@ covergroup Zve64x_vlseg8e8ff_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -27220,7 +27220,7 @@ covergroup Zve64x_vlsseg2e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -27330,7 +27330,7 @@ covergroup Zve64x_vlsseg2e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -27440,7 +27440,7 @@ covergroup Zve64x_vlsseg2e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -27552,7 +27552,7 @@ covergroup Zve64x_vlsseg2e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -27664,7 +27664,7 @@ covergroup Zve64x_vlsseg2e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -27776,7 +27776,7 @@ covergroup Zve64x_vlsseg2e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -27886,7 +27886,7 @@ covergroup Zve64x_vlsseg2e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -27997,7 +27997,7 @@ covergroup Zve64x_vlsseg3e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -28107,7 +28107,7 @@ covergroup Zve64x_vlsseg3e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -28217,7 +28217,7 @@ covergroup Zve64x_vlsseg3e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -28329,7 +28329,7 @@ covergroup Zve64x_vlsseg3e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -28441,7 +28441,7 @@ covergroup Zve64x_vlsseg3e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -28553,7 +28553,7 @@ covergroup Zve64x_vlsseg3e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -28663,7 +28663,7 @@ covergroup Zve64x_vlsseg3e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -28774,7 +28774,7 @@ covergroup Zve64x_vlsseg4e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -28885,7 +28885,7 @@ covergroup Zve64x_vlsseg4e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -28996,7 +28996,7 @@ covergroup Zve64x_vlsseg4e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -29109,7 +29109,7 @@ covergroup Zve64x_vlsseg4e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -29222,7 +29222,7 @@ covergroup Zve64x_vlsseg4e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -29335,7 +29335,7 @@ covergroup Zve64x_vlsseg4e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -29446,7 +29446,7 @@ covergroup Zve64x_vlsseg4e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -29558,7 +29558,7 @@ covergroup Zve64x_vlsseg5e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -29669,7 +29669,7 @@ covergroup Zve64x_vlsseg5e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -29780,7 +29780,7 @@ covergroup Zve64x_vlsseg5e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -29893,7 +29893,7 @@ covergroup Zve64x_vlsseg5e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -30006,7 +30006,7 @@ covergroup Zve64x_vlsseg5e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -30119,7 +30119,7 @@ covergroup Zve64x_vlsseg5e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -30230,7 +30230,7 @@ covergroup Zve64x_vlsseg5e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -30342,7 +30342,7 @@ covergroup Zve64x_vlsseg6e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -30454,7 +30454,7 @@ covergroup Zve64x_vlsseg6e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -30566,7 +30566,7 @@ covergroup Zve64x_vlsseg6e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -30680,7 +30680,7 @@ covergroup Zve64x_vlsseg6e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -30794,7 +30794,7 @@ covergroup Zve64x_vlsseg6e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -30908,7 +30908,7 @@ covergroup Zve64x_vlsseg6e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -31020,7 +31020,7 @@ covergroup Zve64x_vlsseg6e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -31133,7 +31133,7 @@ covergroup Zve64x_vlsseg7e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -31246,7 +31246,7 @@ covergroup Zve64x_vlsseg7e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -31359,7 +31359,7 @@ covergroup Zve64x_vlsseg7e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -31474,7 +31474,7 @@ covergroup Zve64x_vlsseg7e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -31589,7 +31589,7 @@ covergroup Zve64x_vlsseg7e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -31704,7 +31704,7 @@ covergroup Zve64x_vlsseg7e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -31817,7 +31817,7 @@ covergroup Zve64x_vlsseg7e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -31931,7 +31931,7 @@ covergroup Zve64x_vlsseg8e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -32045,7 +32045,7 @@ covergroup Zve64x_vlsseg8e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -32159,7 +32159,7 @@ covergroup Zve64x_vlsseg8e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -32275,7 +32275,7 @@ covergroup Zve64x_vlsseg8e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -32391,7 +32391,7 @@ covergroup Zve64x_vlsseg8e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -32507,7 +32507,7 @@ covergroup Zve64x_vlsseg8e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -32621,7 +32621,7 @@ covergroup Zve64x_vlsseg8e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -32767,7 +32767,7 @@ covergroup Zve64x_vluxei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -32922,7 +32922,7 @@ covergroup Zve64x_vluxei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -33065,7 +33065,7 @@ covergroup Zve64x_vluxei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -33206,7 +33206,7 @@ covergroup Zve64x_vluxseg2ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -33348,7 +33348,7 @@ covergroup Zve64x_vluxseg2ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -33490,7 +33490,7 @@ covergroup Zve64x_vluxseg2ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -33609,7 +33609,7 @@ covergroup Zve64x_vluxseg3ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -33727,7 +33727,7 @@ covergroup Zve64x_vluxseg3ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -33845,7 +33845,7 @@ covergroup Zve64x_vluxseg3ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -33988,7 +33988,7 @@ covergroup Zve64x_vluxseg4ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -34131,7 +34131,7 @@ covergroup Zve64x_vluxseg4ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -34274,7 +34274,7 @@ covergroup Zve64x_vluxseg4ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -34394,7 +34394,7 @@ covergroup Zve64x_vluxseg5ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -34513,7 +34513,7 @@ covergroup Zve64x_vluxseg5ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -34632,7 +34632,7 @@ covergroup Zve64x_vluxseg5ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -34752,7 +34752,7 @@ covergroup Zve64x_vluxseg6ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -34872,7 +34872,7 @@ covergroup Zve64x_vluxseg6ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -34992,7 +34992,7 @@ covergroup Zve64x_vluxseg6ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -35113,7 +35113,7 @@ covergroup Zve64x_vluxseg7ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -35234,7 +35234,7 @@ covergroup Zve64x_vluxseg7ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -35355,7 +35355,7 @@ covergroup Zve64x_vluxseg7ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -35501,7 +35501,7 @@ covergroup Zve64x_vluxseg8ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -35647,7 +35647,7 @@ covergroup Zve64x_vluxseg8ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -35793,7 +35793,7 @@ covergroup Zve64x_vluxseg8ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -35977,7 +35977,7 @@ covergroup Zve64x_vmacc_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -36150,7 +36150,7 @@ covergroup Zve64x_vmacc_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -36301,7 +36301,7 @@ covergroup Zve64x_vmadc_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -36484,7 +36484,7 @@ covergroup Zve64x_vmadc_vim_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -36685,7 +36685,7 @@ covergroup Zve64x_vmadc_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -36896,7 +36896,7 @@ covergroup Zve64x_vmadc_vvm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -37083,7 +37083,7 @@ covergroup Zve64x_vmadc_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -37290,7 +37290,7 @@ covergroup Zve64x_vmadc_vxm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -37485,7 +37485,7 @@ covergroup Zve64x_vmadd_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -37658,7 +37658,7 @@ covergroup Zve64x_vmadd_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -37877,7 +37877,7 @@ covergroup Zve64x_vmand_mm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -38097,7 +38097,7 @@ covergroup Zve64x_vmandn_mm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -38293,7 +38293,7 @@ covergroup Zve64x_vmax_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -38466,7 +38466,7 @@ covergroup Zve64x_vmax_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -38661,7 +38661,7 @@ covergroup Zve64x_vmaxu_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -38834,7 +38834,7 @@ covergroup Zve64x_vmaxu_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -38974,7 +38974,7 @@ covergroup Zve64x_vmerge_vim_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -39188,7 +39188,7 @@ covergroup Zve64x_vmerge_vvm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -39364,7 +39364,7 @@ covergroup Zve64x_vmerge_vxm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -39559,7 +39559,7 @@ covergroup Zve64x_vmin_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -39732,7 +39732,7 @@ covergroup Zve64x_vmin_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -39927,7 +39927,7 @@ covergroup Zve64x_vminu_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -40100,7 +40100,7 @@ covergroup Zve64x_vminu_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -40319,7 +40319,7 @@ covergroup Zve64x_vmnand_mm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -40539,7 +40539,7 @@ covergroup Zve64x_vmnor_mm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -40759,7 +40759,7 @@ covergroup Zve64x_vmor_mm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -40979,7 +40979,7 @@ covergroup Zve64x_vmorn_mm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -41169,7 +41169,7 @@ covergroup Zve64x_vmsbc_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -41380,7 +41380,7 @@ covergroup Zve64x_vmsbc_vvm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -41567,7 +41567,7 @@ covergroup Zve64x_vmsbc_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -41774,7 +41774,7 @@ covergroup Zve64x_vmsbc_vxm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -41930,7 +41930,7 @@ covergroup Zve64x_vmsbf_m_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -42089,7 +42089,7 @@ covergroup Zve64x_vmseq_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -42308,7 +42308,7 @@ covergroup Zve64x_vmseq_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -42513,7 +42513,7 @@ covergroup Zve64x_vmseq_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -42682,7 +42682,7 @@ covergroup Zve64x_vmsgt_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -42899,7 +42899,7 @@ covergroup Zve64x_vmsgt_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -43068,7 +43068,7 @@ covergroup Zve64x_vmsgtu_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -43285,7 +43285,7 @@ covergroup Zve64x_vmsgtu_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -43441,7 +43441,7 @@ covergroup Zve64x_vmsif_m_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -43600,7 +43600,7 @@ covergroup Zve64x_vmsle_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -43819,7 +43819,7 @@ covergroup Zve64x_vmsle_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -44024,7 +44024,7 @@ covergroup Zve64x_vmsle_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -44193,7 +44193,7 @@ covergroup Zve64x_vmsleu_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -44412,7 +44412,7 @@ covergroup Zve64x_vmsleu_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -44617,7 +44617,7 @@ covergroup Zve64x_vmsleu_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -44824,7 +44824,7 @@ covergroup Zve64x_vmslt_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -45029,7 +45029,7 @@ covergroup Zve64x_vmslt_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -45236,7 +45236,7 @@ covergroup Zve64x_vmsltu_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -45441,7 +45441,7 @@ covergroup Zve64x_vmsltu_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -45610,7 +45610,7 @@ covergroup Zve64x_vmsne_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -45829,7 +45829,7 @@ covergroup Zve64x_vmsne_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -46034,7 +46034,7 @@ covergroup Zve64x_vmsne_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -46190,7 +46190,7 @@ covergroup Zve64x_vmsof_m_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -46375,7 +46375,7 @@ covergroup Zve64x_vmul_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -46548,7 +46548,7 @@ covergroup Zve64x_vmul_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -46717,7 +46717,7 @@ covergroup Zve64x_vmv_s_x_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -46794,7 +46794,7 @@ covergroup Zve64x_vmv_v_i_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -46909,7 +46909,7 @@ covergroup Zve64x_vmv_v_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -47022,7 +47022,7 @@ covergroup Zve64x_vmv_v_x_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -47190,7 +47190,7 @@ covergroup Zve64x_vmv_x_s_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -47283,7 +47283,7 @@ covergroup Zve64x_vmv1r_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -47424,7 +47424,7 @@ covergroup Zve64x_vmv2r_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -47573,7 +47573,7 @@ covergroup Zve64x_vmv4r_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -47726,7 +47726,7 @@ covergroup Zve64x_vmv8r_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -47936,7 +47936,7 @@ covergroup Zve64x_vmxnor_mm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -48156,7 +48156,7 @@ covergroup Zve64x_vmxor_mm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -48435,7 +48435,7 @@ covergroup Zve64x_vnclip_wi_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -48716,7 +48716,7 @@ covergroup Zve64x_vnclip_wv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -48990,7 +48990,7 @@ covergroup Zve64x_vnclip_wx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -49288,7 +49288,7 @@ covergroup Zve64x_vnclipu_wi_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -49569,7 +49569,7 @@ covergroup Zve64x_vnclipu_wv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -49843,7 +49843,7 @@ covergroup Zve64x_vnclipu_wx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -50058,7 +50058,7 @@ covergroup Zve64x_vnmsac_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -50231,7 +50231,7 @@ covergroup Zve64x_vnmsac_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -50426,7 +50426,7 @@ covergroup Zve64x_vnmsub_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -50599,7 +50599,7 @@ covergroup Zve64x_vnmsub_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -50877,7 +50877,7 @@ covergroup Zve64x_vnsra_wi_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -51139,7 +51139,7 @@ covergroup Zve64x_vnsra_wv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -51395,7 +51395,7 @@ covergroup Zve64x_vnsra_wx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -51675,7 +51675,7 @@ covergroup Zve64x_vnsrl_wi_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -51937,7 +51937,7 @@ covergroup Zve64x_vnsrl_wv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -52193,7 +52193,7 @@ covergroup Zve64x_vnsrl_wx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -52332,7 +52332,7 @@ covergroup Zve64x_vor_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -52539,7 +52539,7 @@ covergroup Zve64x_vor_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -52712,7 +52712,7 @@ covergroup Zve64x_vor_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -53033,7 +53033,7 @@ covergroup Zve64x_vredand_vs_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -53354,7 +53354,7 @@ covergroup Zve64x_vredmax_vs_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -53675,7 +53675,7 @@ covergroup Zve64x_vredmaxu_vs_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -53996,7 +53996,7 @@ covergroup Zve64x_vredmin_vs_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -54317,7 +54317,7 @@ covergroup Zve64x_vredminu_vs_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -54638,7 +54638,7 @@ covergroup Zve64x_vredor_vs_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -54959,7 +54959,7 @@ covergroup Zve64x_vredsum_vs_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -55280,7 +55280,7 @@ covergroup Zve64x_vredxor_vs_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -55475,7 +55475,7 @@ covergroup Zve64x_vrem_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -55648,7 +55648,7 @@ covergroup Zve64x_vrem_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -55843,7 +55843,7 @@ covergroup Zve64x_vremu_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -56016,7 +56016,7 @@ covergroup Zve64x_vremu_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -56143,7 +56143,7 @@ covergroup Zve64x_vrgather_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -56389,7 +56389,7 @@ covergroup Zve64x_vrgather_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -56564,7 +56564,7 @@ covergroup Zve64x_vrgather_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -56790,7 +56790,7 @@ covergroup Zve64x_vrgatherei16_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -56927,7 +56927,7 @@ covergroup Zve64x_vrsub_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -57112,7 +57112,7 @@ covergroup Zve64x_vrsub_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -57244,7 +57244,7 @@ covergroup Zve64x_vs1r_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -57383,7 +57383,7 @@ covergroup Zve64x_vs2r_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -57530,7 +57530,7 @@ covergroup Zve64x_vs4r_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -57681,7 +57681,7 @@ covergroup Zve64x_vs8r_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -57819,7 +57819,7 @@ covergroup Zve64x_vsadd_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -58036,7 +58036,7 @@ covergroup Zve64x_vsadd_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -58219,7 +58219,7 @@ covergroup Zve64x_vsadd_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -58366,7 +58366,7 @@ covergroup Zve64x_vsaddu_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -58583,7 +58583,7 @@ covergroup Zve64x_vsaddu_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -58766,7 +58766,7 @@ covergroup Zve64x_vsaddu_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -58968,7 +58968,7 @@ covergroup Zve64x_vsbc_vvm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -59144,7 +59144,7 @@ covergroup Zve64x_vsbc_vxm_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -59249,7 +59249,7 @@ covergroup Zve64x_vse16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -59344,7 +59344,7 @@ covergroup Zve64x_vse32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -59439,7 +59439,7 @@ covergroup Zve64x_vse64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2, 1 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -59536,7 +59536,7 @@ covergroup Zve64x_vse64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -59633,7 +59633,7 @@ covergroup Zve64x_vse64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -59730,7 +59730,7 @@ covergroup Zve64x_vse64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -59825,7 +59825,7 @@ covergroup Zve64x_vse8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -59997,7 +59997,7 @@ covergroup Zve64x_vsext_vf2_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -60156,7 +60156,7 @@ covergroup Zve64x_vsext_vf4_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -60302,7 +60302,7 @@ covergroup Zve64x_vsext_vf8_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -60465,7 +60465,7 @@ covergroup Zve64x_vslide1down_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -60628,7 +60628,7 @@ covergroup Zve64x_vslide1up_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -60765,7 +60765,7 @@ covergroup Zve64x_vslidedown_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -60960,7 +60960,7 @@ covergroup Zve64x_vslidedown_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -61087,7 +61087,7 @@ covergroup Zve64x_vslideup_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -61260,7 +61260,7 @@ covergroup Zve64x_vslideup_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -61397,7 +61397,7 @@ covergroup Zve64x_vsll_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -61628,7 +61628,7 @@ covergroup Zve64x_vsll_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -61832,7 +61832,7 @@ covergroup Zve64x_vsll_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -61946,7 +61946,7 @@ covergroup Zve64x_vsm_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -62073,7 +62073,7 @@ covergroup Zve64x_vsoxei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -62199,7 +62199,7 @@ covergroup Zve64x_vsoxei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -62325,7 +62325,7 @@ covergroup Zve64x_vsoxei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -62476,7 +62476,7 @@ covergroup Zve64x_vsoxseg2ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -62628,7 +62628,7 @@ covergroup Zve64x_vsoxseg2ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -62780,7 +62780,7 @@ covergroup Zve64x_vsoxseg2ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -62909,7 +62909,7 @@ covergroup Zve64x_vsoxseg3ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -63037,7 +63037,7 @@ covergroup Zve64x_vsoxseg3ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -63165,7 +63165,7 @@ covergroup Zve64x_vsoxseg3ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -63318,7 +63318,7 @@ covergroup Zve64x_vsoxseg4ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -63471,7 +63471,7 @@ covergroup Zve64x_vsoxseg4ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -63624,7 +63624,7 @@ covergroup Zve64x_vsoxseg4ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -63754,7 +63754,7 @@ covergroup Zve64x_vsoxseg5ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -63883,7 +63883,7 @@ covergroup Zve64x_vsoxseg5ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -64012,7 +64012,7 @@ covergroup Zve64x_vsoxseg5ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -64142,7 +64142,7 @@ covergroup Zve64x_vsoxseg6ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -64272,7 +64272,7 @@ covergroup Zve64x_vsoxseg6ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -64402,7 +64402,7 @@ covergroup Zve64x_vsoxseg6ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -64533,7 +64533,7 @@ covergroup Zve64x_vsoxseg7ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -64664,7 +64664,7 @@ covergroup Zve64x_vsoxseg7ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -64795,7 +64795,7 @@ covergroup Zve64x_vsoxseg7ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -64951,7 +64951,7 @@ covergroup Zve64x_vsoxseg8ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -65107,7 +65107,7 @@ covergroup Zve64x_vsoxseg8ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -65263,7 +65263,7 @@ covergroup Zve64x_vsoxseg8ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -65389,7 +65389,7 @@ covergroup Zve64x_vsra_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -65620,7 +65620,7 @@ covergroup Zve64x_vsra_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -65824,7 +65824,7 @@ covergroup Zve64x_vsra_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -65961,7 +65961,7 @@ covergroup Zve64x_vsrl_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -66192,7 +66192,7 @@ covergroup Zve64x_vsrl_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -66396,7 +66396,7 @@ covergroup Zve64x_vsrl_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -66514,7 +66514,7 @@ covergroup Zve64x_vsse16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -66622,7 +66622,7 @@ covergroup Zve64x_vsse32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -66730,7 +66730,7 @@ covergroup Zve64x_vsse64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2, 1 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -66840,7 +66840,7 @@ covergroup Zve64x_vsse64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -66950,7 +66950,7 @@ covergroup Zve64x_vsse64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -67060,7 +67060,7 @@ covergroup Zve64x_vsse64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -67168,7 +67168,7 @@ covergroup Zve64x_vsse8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -67264,7 +67264,7 @@ covergroup Zve64x_vsseg2e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -67361,7 +67361,7 @@ covergroup Zve64x_vsseg2e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -67458,7 +67458,7 @@ covergroup Zve64x_vsseg2e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -67557,7 +67557,7 @@ covergroup Zve64x_vsseg2e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -67656,7 +67656,7 @@ covergroup Zve64x_vsseg2e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -67755,7 +67755,7 @@ covergroup Zve64x_vsseg2e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -67852,7 +67852,7 @@ covergroup Zve64x_vsseg2e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -67950,7 +67950,7 @@ covergroup Zve64x_vsseg3e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -68038,7 +68038,7 @@ covergroup Zve64x_vsseg3e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -68126,7 +68126,7 @@ covergroup Zve64x_vsseg3e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -68216,7 +68216,7 @@ covergroup Zve64x_vsseg3e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -68306,7 +68306,7 @@ covergroup Zve64x_vsseg3e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -68396,7 +68396,7 @@ covergroup Zve64x_vsseg3e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -68493,7 +68493,7 @@ covergroup Zve64x_vsseg3e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -68591,7 +68591,7 @@ covergroup Zve64x_vsseg4e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -68689,7 +68689,7 @@ covergroup Zve64x_vsseg4e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -68787,7 +68787,7 @@ covergroup Zve64x_vsseg4e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -68887,7 +68887,7 @@ covergroup Zve64x_vsseg4e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -68987,7 +68987,7 @@ covergroup Zve64x_vsseg4e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -69087,7 +69087,7 @@ covergroup Zve64x_vsseg4e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -69185,7 +69185,7 @@ covergroup Zve64x_vsseg4e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -69284,7 +69284,7 @@ covergroup Zve64x_vsseg5e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -69382,7 +69382,7 @@ covergroup Zve64x_vsseg5e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -69480,7 +69480,7 @@ covergroup Zve64x_vsseg5e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -69580,7 +69580,7 @@ covergroup Zve64x_vsseg5e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -69680,7 +69680,7 @@ covergroup Zve64x_vsseg5e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -69780,7 +69780,7 @@ covergroup Zve64x_vsseg5e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -69878,7 +69878,7 @@ covergroup Zve64x_vsseg5e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -69977,7 +69977,7 @@ covergroup Zve64x_vsseg6e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -70076,7 +70076,7 @@ covergroup Zve64x_vsseg6e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -70175,7 +70175,7 @@ covergroup Zve64x_vsseg6e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -70276,7 +70276,7 @@ covergroup Zve64x_vsseg6e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -70377,7 +70377,7 @@ covergroup Zve64x_vsseg6e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -70478,7 +70478,7 @@ covergroup Zve64x_vsseg6e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -70577,7 +70577,7 @@ covergroup Zve64x_vsseg6e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -70677,7 +70677,7 @@ covergroup Zve64x_vsseg7e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -70777,7 +70777,7 @@ covergroup Zve64x_vsseg7e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -70877,7 +70877,7 @@ covergroup Zve64x_vsseg7e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -70979,7 +70979,7 @@ covergroup Zve64x_vsseg7e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -71081,7 +71081,7 @@ covergroup Zve64x_vsseg7e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -71183,7 +71183,7 @@ covergroup Zve64x_vsseg7e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -71283,7 +71283,7 @@ covergroup Zve64x_vsseg7e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -71384,7 +71384,7 @@ covergroup Zve64x_vsseg8e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -71485,7 +71485,7 @@ covergroup Zve64x_vsseg8e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -71586,7 +71586,7 @@ covergroup Zve64x_vsseg8e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -71689,7 +71689,7 @@ covergroup Zve64x_vsseg8e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -71792,7 +71792,7 @@ covergroup Zve64x_vsseg8e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -71895,7 +71895,7 @@ covergroup Zve64x_vsseg8e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -71996,7 +71996,7 @@ covergroup Zve64x_vsseg8e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -72122,7 +72122,7 @@ covergroup Zve64x_vssra_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -72371,7 +72371,7 @@ covergroup Zve64x_vssra_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -72593,7 +72593,7 @@ covergroup Zve64x_vssra_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -72748,7 +72748,7 @@ covergroup Zve64x_vssrl_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -72997,7 +72997,7 @@ covergroup Zve64x_vssrl_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -73219,7 +73219,7 @@ covergroup Zve64x_vssrl_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -73356,7 +73356,7 @@ covergroup Zve64x_vssseg2e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -73466,7 +73466,7 @@ covergroup Zve64x_vssseg2e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -73576,7 +73576,7 @@ covergroup Zve64x_vssseg2e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -73688,7 +73688,7 @@ covergroup Zve64x_vssseg2e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -73800,7 +73800,7 @@ covergroup Zve64x_vssseg2e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -73912,7 +73912,7 @@ covergroup Zve64x_vssseg2e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -74022,7 +74022,7 @@ covergroup Zve64x_vssseg2e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -74133,7 +74133,7 @@ covergroup Zve64x_vssseg3e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -74243,7 +74243,7 @@ covergroup Zve64x_vssseg3e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -74353,7 +74353,7 @@ covergroup Zve64x_vssseg3e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -74465,7 +74465,7 @@ covergroup Zve64x_vssseg3e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -74577,7 +74577,7 @@ covergroup Zve64x_vssseg3e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -74689,7 +74689,7 @@ covergroup Zve64x_vssseg3e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -74799,7 +74799,7 @@ covergroup Zve64x_vssseg3e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -74910,7 +74910,7 @@ covergroup Zve64x_vssseg4e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -75021,7 +75021,7 @@ covergroup Zve64x_vssseg4e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -75132,7 +75132,7 @@ covergroup Zve64x_vssseg4e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -75245,7 +75245,7 @@ covergroup Zve64x_vssseg4e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -75358,7 +75358,7 @@ covergroup Zve64x_vssseg4e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -75471,7 +75471,7 @@ covergroup Zve64x_vssseg4e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -75582,7 +75582,7 @@ covergroup Zve64x_vssseg4e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -75694,7 +75694,7 @@ covergroup Zve64x_vssseg5e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -75805,7 +75805,7 @@ covergroup Zve64x_vssseg5e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -75916,7 +75916,7 @@ covergroup Zve64x_vssseg5e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -76029,7 +76029,7 @@ covergroup Zve64x_vssseg5e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -76142,7 +76142,7 @@ covergroup Zve64x_vssseg5e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -76255,7 +76255,7 @@ covergroup Zve64x_vssseg5e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -76366,7 +76366,7 @@ covergroup Zve64x_vssseg5e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -76478,7 +76478,7 @@ covergroup Zve64x_vssseg6e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -76590,7 +76590,7 @@ covergroup Zve64x_vssseg6e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -76702,7 +76702,7 @@ covergroup Zve64x_vssseg6e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -76816,7 +76816,7 @@ covergroup Zve64x_vssseg6e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -76930,7 +76930,7 @@ covergroup Zve64x_vssseg6e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -77044,7 +77044,7 @@ covergroup Zve64x_vssseg6e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -77156,7 +77156,7 @@ covergroup Zve64x_vssseg6e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -77269,7 +77269,7 @@ covergroup Zve64x_vssseg7e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -77382,7 +77382,7 @@ covergroup Zve64x_vssseg7e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -77495,7 +77495,7 @@ covergroup Zve64x_vssseg7e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -77610,7 +77610,7 @@ covergroup Zve64x_vssseg7e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -77725,7 +77725,7 @@ covergroup Zve64x_vssseg7e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -77840,7 +77840,7 @@ covergroup Zve64x_vssseg7e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -77953,7 +77953,7 @@ covergroup Zve64x_vssseg7e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -78067,7 +78067,7 @@ covergroup Zve64x_vssseg8e16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -78181,7 +78181,7 @@ covergroup Zve64x_vssseg8e32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -78295,7 +78295,7 @@ covergroup Zve64x_vssseg8e64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -78411,7 +78411,7 @@ covergroup Zve64x_vssseg8e64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -78527,7 +78527,7 @@ covergroup Zve64x_vssseg8e64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -78643,7 +78643,7 @@ covergroup Zve64x_vssseg8e64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -78757,7 +78757,7 @@ covergroup Zve64x_vssseg8e8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -78951,7 +78951,7 @@ covergroup Zve64x_vssub_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -79134,7 +79134,7 @@ covergroup Zve64x_vssub_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -79339,7 +79339,7 @@ covergroup Zve64x_vssubu_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -79522,7 +79522,7 @@ covergroup Zve64x_vssubu_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -79717,7 +79717,7 @@ covergroup Zve64x_vsub_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -79890,7 +79890,7 @@ covergroup Zve64x_vsub_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -80016,7 +80016,7 @@ covergroup Zve64x_vsuxei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -80132,7 +80132,7 @@ covergroup Zve64x_vsuxei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -80248,7 +80248,7 @@ covergroup Zve64x_vsuxei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -80389,7 +80389,7 @@ covergroup Zve64x_vsuxseg2ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -80531,7 +80531,7 @@ covergroup Zve64x_vsuxseg2ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -80673,7 +80673,7 @@ covergroup Zve64x_vsuxseg2ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -80792,7 +80792,7 @@ covergroup Zve64x_vsuxseg3ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -80910,7 +80910,7 @@ covergroup Zve64x_vsuxseg3ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -81028,7 +81028,7 @@ covergroup Zve64x_vsuxseg3ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -81171,7 +81171,7 @@ covergroup Zve64x_vsuxseg4ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -81314,7 +81314,7 @@ covergroup Zve64x_vsuxseg4ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -81457,7 +81457,7 @@ covergroup Zve64x_vsuxseg4ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -81577,7 +81577,7 @@ covergroup Zve64x_vsuxseg5ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -81696,7 +81696,7 @@ covergroup Zve64x_vsuxseg5ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -81815,7 +81815,7 @@ covergroup Zve64x_vsuxseg5ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -81935,7 +81935,7 @@ covergroup Zve64x_vsuxseg6ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -82055,7 +82055,7 @@ covergroup Zve64x_vsuxseg6ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -82175,7 +82175,7 @@ covergroup Zve64x_vsuxseg6ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -82296,7 +82296,7 @@ covergroup Zve64x_vsuxseg7ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -82417,7 +82417,7 @@ covergroup Zve64x_vsuxseg7ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -82538,7 +82538,7 @@ covergroup Zve64x_vsuxseg7ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -82684,7 +82684,7 @@ covergroup Zve64x_vsuxseg8ei16_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e16_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -82830,7 +82830,7 @@ covergroup Zve64x_vsuxseg8ei32_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e32_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -82976,7 +82976,7 @@ covergroup Zve64x_vsuxseg8ei8_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e8_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -83277,7 +83277,7 @@ covergroup Zve64x_vwadd_vv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -83537,7 +83537,7 @@ covergroup Zve64x_vwadd_vx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -83843,7 +83843,7 @@ covergroup Zve64x_vwadd_wv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -84066,7 +84066,7 @@ covergroup Zve64x_vwadd_wx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -84369,7 +84369,7 @@ covergroup Zve64x_vwaddu_vv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -84621,7 +84621,7 @@ covergroup Zve64x_vwaddu_vx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -84919,7 +84919,7 @@ covergroup Zve64x_vwaddu_wv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -85142,7 +85142,7 @@ covergroup Zve64x_vwaddu_wx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -85325,7 +85325,7 @@ covergroup Zve64x_vwmacc_vv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -85506,7 +85506,7 @@ covergroup Zve64x_vwmacc_vx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -85689,7 +85689,7 @@ covergroup Zve64x_vwmaccsu_vv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -85870,7 +85870,7 @@ covergroup Zve64x_vwmaccsu_vx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -86053,7 +86053,7 @@ covergroup Zve64x_vwmaccu_vv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -86234,7 +86234,7 @@ covergroup Zve64x_vwmaccu_vx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -86415,7 +86415,7 @@ covergroup Zve64x_vwmaccus_vx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -86718,7 +86718,7 @@ covergroup Zve64x_vwmul_vv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -86970,7 +86970,7 @@ covergroup Zve64x_vwmul_vx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -87273,7 +87273,7 @@ covergroup Zve64x_vwmulsu_vv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -87525,7 +87525,7 @@ covergroup Zve64x_vwmulsu_vx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -87828,7 +87828,7 @@ covergroup Zve64x_vwmulu_vv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -88080,7 +88080,7 @@ covergroup Zve64x_vwmulu_vx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -88429,7 +88429,7 @@ covergroup Zve64x_vwredsum_vs_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -88778,7 +88778,7 @@ covergroup Zve64x_vwredsumu_vs_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -89081,7 +89081,7 @@ covergroup Zve64x_vwsub_vv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -89333,7 +89333,7 @@ covergroup Zve64x_vwsub_vx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -89631,7 +89631,7 @@ covergroup Zve64x_vwsub_wv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -89854,7 +89854,7 @@ covergroup Zve64x_vwsub_wx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -90157,7 +90157,7 @@ covergroup Zve64x_vwsubu_vv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -90409,7 +90409,7 @@ covergroup Zve64x_vwsubu_vx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -90707,7 +90707,7 @@ covergroup Zve64x_vwsubu_wv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -90930,7 +90930,7 @@ covergroup Zve64x_vwsubu_wx_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_lmul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -91069,7 +91069,7 @@ covergroup Zve64x_vxor_vi_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -91276,7 +91276,7 @@ covergroup Zve64x_vxor_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -91449,7 +91449,7 @@ covergroup Zve64x_vxor_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -91631,7 +91631,7 @@ covergroup Zve64x_vzext_vf2_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -91790,7 +91790,7 @@ covergroup Zve64x_vzext_vf4_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -91936,7 +91936,7 @@ covergroup Zve64x_vzext_vf8_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -92101,7 +92101,7 @@ covergroup Zve64x_vloxei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2, 1 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -92271,7 +92271,7 @@ covergroup Zve64x_vloxei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -92449,7 +92449,7 @@ covergroup Zve64x_vloxei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -92620,7 +92620,7 @@ covergroup Zve64x_vloxei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -92761,7 +92761,7 @@ covergroup Zve64x_vloxseg2ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -92905,7 +92905,7 @@ covergroup Zve64x_vloxseg2ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -93073,7 +93073,7 @@ covergroup Zve64x_vloxseg2ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -93241,7 +93241,7 @@ covergroup Zve64x_vloxseg2ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -93384,7 +93384,7 @@ covergroup Zve64x_vloxseg3ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -93528,7 +93528,7 @@ covergroup Zve64x_vloxseg3ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -93672,7 +93672,7 @@ covergroup Zve64x_vloxseg3ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -93816,7 +93816,7 @@ covergroup Zve64x_vloxseg3ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -93959,7 +93959,7 @@ covergroup Zve64x_vloxseg4ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -94128,7 +94128,7 @@ covergroup Zve64x_vloxseg4ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -94297,7 +94297,7 @@ covergroup Zve64x_vloxseg4ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -94466,7 +94466,7 @@ covergroup Zve64x_vloxseg4ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -94610,7 +94610,7 @@ covergroup Zve64x_vloxseg5ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -94755,7 +94755,7 @@ covergroup Zve64x_vloxseg5ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -94900,7 +94900,7 @@ covergroup Zve64x_vloxseg5ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -95045,7 +95045,7 @@ covergroup Zve64x_vloxseg5ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -95189,7 +95189,7 @@ covergroup Zve64x_vloxseg6ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -95335,7 +95335,7 @@ covergroup Zve64x_vloxseg6ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -95481,7 +95481,7 @@ covergroup Zve64x_vloxseg6ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -95627,7 +95627,7 @@ covergroup Zve64x_vloxseg6ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -95772,7 +95772,7 @@ covergroup Zve64x_vloxseg7ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -95919,7 +95919,7 @@ covergroup Zve64x_vloxseg7ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -96066,7 +96066,7 @@ covergroup Zve64x_vloxseg7ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -96213,7 +96213,7 @@ covergroup Zve64x_vloxseg7ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -96383,7 +96383,7 @@ covergroup Zve64x_vloxseg8ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -96555,7 +96555,7 @@ covergroup Zve64x_vloxseg8ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -96727,7 +96727,7 @@ covergroup Zve64x_vloxseg8ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -96899,7 +96899,7 @@ covergroup Zve64x_vloxseg8ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -97052,7 +97052,7 @@ covergroup Zve64x_vluxei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2, 1 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -97212,7 +97212,7 @@ covergroup Zve64x_vluxei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -97380,7 +97380,7 @@ covergroup Zve64x_vluxei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -97541,7 +97541,7 @@ covergroup Zve64x_vluxei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -97672,7 +97672,7 @@ covergroup Zve64x_vluxseg2ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -97806,7 +97806,7 @@ covergroup Zve64x_vluxseg2ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -97964,7 +97964,7 @@ covergroup Zve64x_vluxseg2ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -98122,7 +98122,7 @@ covergroup Zve64x_vluxseg2ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -98255,7 +98255,7 @@ covergroup Zve64x_vluxseg3ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -98389,7 +98389,7 @@ covergroup Zve64x_vluxseg3ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -98523,7 +98523,7 @@ covergroup Zve64x_vluxseg3ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -98657,7 +98657,7 @@ covergroup Zve64x_vluxseg3ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -98790,7 +98790,7 @@ covergroup Zve64x_vluxseg4ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -98949,7 +98949,7 @@ covergroup Zve64x_vluxseg4ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -99108,7 +99108,7 @@ covergroup Zve64x_vluxseg4ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -99267,7 +99267,7 @@ covergroup Zve64x_vluxseg4ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -99401,7 +99401,7 @@ covergroup Zve64x_vluxseg5ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -99536,7 +99536,7 @@ covergroup Zve64x_vluxseg5ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -99671,7 +99671,7 @@ covergroup Zve64x_vluxseg5ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -99806,7 +99806,7 @@ covergroup Zve64x_vluxseg5ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -99940,7 +99940,7 @@ covergroup Zve64x_vluxseg6ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -100076,7 +100076,7 @@ covergroup Zve64x_vluxseg6ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -100212,7 +100212,7 @@ covergroup Zve64x_vluxseg6ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -100348,7 +100348,7 @@ covergroup Zve64x_vluxseg6ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -100483,7 +100483,7 @@ covergroup Zve64x_vluxseg7ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -100620,7 +100620,7 @@ covergroup Zve64x_vluxseg7ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -100757,7 +100757,7 @@ covergroup Zve64x_vluxseg7ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -100894,7 +100894,7 @@ covergroup Zve64x_vluxseg7ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -101054,7 +101054,7 @@ covergroup Zve64x_vluxseg8ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -101216,7 +101216,7 @@ covergroup Zve64x_vluxseg8ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -101378,7 +101378,7 @@ covergroup Zve64x_vluxseg8ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -101540,7 +101540,7 @@ covergroup Zve64x_vluxseg8ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -101679,7 +101679,7 @@ covergroup Zve64x_vsoxei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2, 1 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -101821,7 +101821,7 @@ covergroup Zve64x_vsoxei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -101963,7 +101963,7 @@ covergroup Zve64x_vsoxei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -102115,7 +102115,7 @@ covergroup Zve64x_vsoxei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -102256,7 +102256,7 @@ covergroup Zve64x_vsoxseg2ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -102400,7 +102400,7 @@ covergroup Zve64x_vsoxseg2ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -102568,7 +102568,7 @@ covergroup Zve64x_vsoxseg2ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -102746,7 +102746,7 @@ covergroup Zve64x_vsoxseg2ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -102889,7 +102889,7 @@ covergroup Zve64x_vsoxseg3ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -103033,7 +103033,7 @@ covergroup Zve64x_vsoxseg3ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -103177,7 +103177,7 @@ covergroup Zve64x_vsoxseg3ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -103332,7 +103332,7 @@ covergroup Zve64x_vsoxseg3ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -103475,7 +103475,7 @@ covergroup Zve64x_vsoxseg4ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -103644,7 +103644,7 @@ covergroup Zve64x_vsoxseg4ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -103813,7 +103813,7 @@ covergroup Zve64x_vsoxseg4ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -103994,7 +103994,7 @@ covergroup Zve64x_vsoxseg4ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -104138,7 +104138,7 @@ covergroup Zve64x_vsoxseg5ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -104283,7 +104283,7 @@ covergroup Zve64x_vsoxseg5ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -104428,7 +104428,7 @@ covergroup Zve64x_vsoxseg5ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -104586,7 +104586,7 @@ covergroup Zve64x_vsoxseg5ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -104730,7 +104730,7 @@ covergroup Zve64x_vsoxseg6ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -104876,7 +104876,7 @@ covergroup Zve64x_vsoxseg6ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -105022,7 +105022,7 @@ covergroup Zve64x_vsoxseg6ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -105182,7 +105182,7 @@ covergroup Zve64x_vsoxseg6ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -105327,7 +105327,7 @@ covergroup Zve64x_vsoxseg7ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -105474,7 +105474,7 @@ covergroup Zve64x_vsoxseg7ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -105621,7 +105621,7 @@ covergroup Zve64x_vsoxseg7ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -105783,7 +105783,7 @@ covergroup Zve64x_vsoxseg7ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -105953,7 +105953,7 @@ covergroup Zve64x_vsoxseg8ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -106125,7 +106125,7 @@ covergroup Zve64x_vsoxseg8ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -106297,7 +106297,7 @@ covergroup Zve64x_vsoxseg8ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -106485,7 +106485,7 @@ covergroup Zve64x_vsoxseg8ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -106614,7 +106614,7 @@ covergroup Zve64x_vsuxei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2, 1 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -106746,7 +106746,7 @@ covergroup Zve64x_vsuxei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1, 2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -106878,7 +106878,7 @@ covergroup Zve64x_vsuxei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2, 4 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -107020,7 +107020,7 @@ covergroup Zve64x_vsuxei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -107151,7 +107151,7 @@ covergroup Zve64x_vsuxseg2ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4, 1/2 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -107285,7 +107285,7 @@ covergroup Zve64x_vsuxseg2ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2, 1 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -107443,7 +107443,7 @@ covergroup Zve64x_vsuxseg2ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1, 2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -107611,7 +107611,7 @@ covergroup Zve64x_vsuxseg2ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul4max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -107744,7 +107744,7 @@ covergroup Zve64x_vsuxseg3ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -107878,7 +107878,7 @@ covergroup Zve64x_vsuxseg3ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -108012,7 +108012,7 @@ covergroup Zve64x_vsuxseg3ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -108157,7 +108157,7 @@ covergroup Zve64x_vsuxseg3ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -108290,7 +108290,7 @@ covergroup Zve64x_vsuxseg4ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8, 1/4 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -108449,7 +108449,7 @@ covergroup Zve64x_vsuxseg4ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4, 1/2 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -108608,7 +108608,7 @@ covergroup Zve64x_vsuxseg4ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2, 1 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -108779,7 +108779,7 @@ covergroup Zve64x_vsuxseg4ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul2max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
     }
@@ -108913,7 +108913,7 @@ covergroup Zve64x_vsuxseg5ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -109048,7 +109048,7 @@ covergroup Zve64x_vsuxseg5ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -109183,7 +109183,7 @@ covergroup Zve64x_vsuxseg5ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -109331,7 +109331,7 @@ covergroup Zve64x_vsuxseg5ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -109465,7 +109465,7 @@ covergroup Zve64x_vsuxseg6ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -109601,7 +109601,7 @@ covergroup Zve64x_vsuxseg6ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -109737,7 +109737,7 @@ covergroup Zve64x_vsuxseg6ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -109887,7 +109887,7 @@ covergroup Zve64x_vsuxseg6ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -110022,7 +110022,7 @@ covergroup Zve64x_vsuxseg7ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -110159,7 +110159,7 @@ covergroup Zve64x_vsuxseg7ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -110296,7 +110296,7 @@ covergroup Zve64x_vsuxseg7ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -110448,7 +110448,7 @@ covergroup Zve64x_vsuxseg7ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 
@@ -110608,7 +110608,7 @@ covergroup Zve64x_vsuxseg8ei64_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 0) {
-        // LMUL = 1/8 at SEW = 8
+        // Legal LMULs at SEW = 8
         `ifdef UDB_ELEN_64
             bins eighth = {5};
         `endif
@@ -110770,7 +110770,7 @@ covergroup Zve64x_vsuxseg8ei64_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew16 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 1) {
-        // LMUL = 1/4 at SEW = 16
+        // Legal LMULs at SEW = 16
         `ifdef UDB_ELEN_64
             bins fourth = {6};
         `endif
@@ -110932,7 +110932,7 @@ covergroup Zve64x_vsuxseg8ei64_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew32 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 2) {
-        // LMUL = 1/2 at SEW = 32
+        // Legal LMULs at SEW = 32
         `ifdef UDB_ELEN_64
             bins half = {7};
         `endif
@@ -111110,7 +111110,7 @@ covergroup Zve64x_vsuxseg8ei64_v_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_e64_emul1max_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
     }
 

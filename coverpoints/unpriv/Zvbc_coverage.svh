@@ -152,7 +152,7 @@ covergroup ZvbcZve64x_vclmul_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -325,7 +325,7 @@ covergroup ZvbcZve64x_vclmul_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -520,7 +520,7 @@ covergroup ZvbcZve64x_vclmulh_vv_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};
@@ -693,7 +693,7 @@ covergroup ZvbcZve64x_vclmulh_vx_sew64_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_csr_vtype_lmul_sew64 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // LMUL = 1, 2, 4, 8 at SEW = 64
+        // Legal LMULs at SEW = 64
         bins one = {0};
         bins two = {1};
         bins four = {2};

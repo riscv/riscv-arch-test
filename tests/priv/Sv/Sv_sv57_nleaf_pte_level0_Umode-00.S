@@ -67,7 +67,7 @@ RVTEST_BEGIN
   PTE_SETUP_SV57(rvtest_slvl2_pg_tbl, (PTE_V), va_data, LEVEL3)
   PTE_SETUP_SV57(rvtest_slvl1_pg_tbl, (PTE_V), va_data, LEVEL2)
   PTE_SETUP_SV57(rvtest_slvl0_pg_tbl, (PTE_V), va_data, LEVEL1)
-  PTE_SETUP_SV57(rvtest_data_1, (PTE_U | PTE_V), va_data, LEVEL0)
+  PTE_SETUP_SV57(rvtest_data_1, (PTE_V), va_data, LEVEL0)
   sfence.vma
 
   LI(x14, (va_data >> 12) << 12)

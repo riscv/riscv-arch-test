@@ -567,14 +567,7 @@ def _t_nleaf_pte_level0(test_data: TestData, test_chunks: list[TestChunk], sv: S
         chunk = begin_sv_test(
             test_data, regs, sv, mode, f"{sv.name}_nleaf_pte_level0_{mode}", coverpoint=cross_names(crosses)
         )
-        permissions = PteFlags(
-            user=mode == "Umode",
-            read=False,
-            write=False,
-            execute=False,
-            accessed=False,
-            dirty=False,
-        )
+        permissions = PteFlags.nonleaf()
         chunk.code.extend(
             [
                 *level_header(sv, 0),

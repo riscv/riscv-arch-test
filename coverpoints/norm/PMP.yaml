@@ -13,6 +13,7 @@ normative_rule_definitions:
     # Representative coverpoints; also PMP_Sm_cg/cp_cfg_Rw*_all and PMP_Sm_cg/cp_cfg_A_*_r
     coverpoint:
       [
+        "PMP_Zilx_cg/cp_cfg_R",
         "PMP_F_cg/cp_cfg_R",
         "PMP_S_cg/{cp_cfg_R, cp_mprv_lw}",
         "PMP_Sm_cg/cp_cfg_R",
@@ -150,6 +151,7 @@ normative_rule_definitions:
     # cp_mprv_* covers M-mode accesses with MPRV = 0 and 1 to unlocked entries
     coverpoint:
       [
+        "PMP_Zilx_cg/cp_cfg_R",
         "PMP_F_cg/{cp_cfg_R, cp_cfg_W}",
         "PMP_S_cg/{cp_cfg_X, cp_mprv_lw, cp_mprv_sw}",
         "PMP_Sm_cg/{cp_cfg_X0_all, cp_cfg_L_access_exec, cp_cfg_L_access_read, cp_cfg_L_access_write}",
@@ -247,6 +249,7 @@ normative_rule_definitions:
     # U-mode accesses with L = 0 and L = 1
     coverpoint:
       [
+        "PMP_Zilx_cg/cp_cfg_R",
         "PMP_S_cg/{cp_cfg_X, cp_cfg_R, cp_cfg_W}",
         "PMP_Sm_cg/{cp_cfg_X, cp_cfg_R, cp_cfg_W, cp_cfg_L_access_read}",
         "PMP_U_cg/{cp_cfg_X, cp_cfg_R, cp_cfg_W}",
@@ -323,6 +326,7 @@ normative_rule_definitions:
     # U-mode accesses with L = 0 and L = 1
     coverpoint:
       [
+        "PMP_Zilx_cg/cp_cfg_R",
         "PMP_S_cg/{cp_cfg_X, cp_cfg_R, cp_cfg_W}",
         "PMP_Sm_cg/{cp_cfg_X, cp_cfg_R, cp_cfg_W, cp_cfg_X1_all}",
         "PMP_U_cg/{cp_cfg_X, cp_cfg_R, cp_cfg_W}",

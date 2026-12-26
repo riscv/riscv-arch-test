@@ -67,6 +67,15 @@ coverpoints:
     expectation: Reserved encodings and encodings of unimplemented extensions raise illegal-instruction.
     bins: One bin per swept encoding
   - name: |-
+      cp_zilx_aqrl
+      cp_zilx_funct3_rsv
+      cp_zilx_unscaled_byte_rsv
+      cp_zilx_rv32_rsv
+    goal: Reserved Zilx encodings
+    description: Sweep nonzero aq/rl for halfword loads, funct3=111 in every addressing mode, unscaled byte widths, and the encodings reserved only on RV32. Run with or without Zilx.
+    expectation: Reserved encodings raise illegal-instruction.
+    bins: "One bin per encoding and mode: 6/9 aq/rl on RV32/RV64, 3 reserved funct3, 2 unscaled byte, and 12 reserved on RV32"
+  - name: |-
       cp_Ftype
       cp_fsqrt
       cp_fclass

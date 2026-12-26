@@ -139,6 +139,7 @@ def format_fvvf_like_type(
     widen: set[str] | None = None,
     enable_vs2_preload: bool = False,
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.fs1 is not None and params.fs1val is not None, (
         f"fs1 and fs1val must be provided for {type_name}-type instructions"
     )
@@ -214,7 +215,7 @@ def format_fvvf_like_type(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, params.sew, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
 
     handle_vector_fp(setup, check, params.csr_frm_val, test_data)
 

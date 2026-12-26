@@ -16,10 +16,10 @@ normative_rule_definitions:
     # Other SEW values are reserved; see vclmul_sewn64_rsv and vclmulh_sewn64_rsv in SsstrictV.yaml
     coverpoint:
       [
-        "Zvbc64_vclmul_vv_cg/cp_asm_count",
-        "Zvbc64_vclmul_vx_cg/cp_asm_count",
-        "Zvbc64_vclmulh_vv_cg/cp_asm_count",
-        "Zvbc64_vclmulh_vx_cg/cp_asm_count",
+        "ZvbcZve64x_vclmul_vv_sew64_cg/cp_asm_count",
+        "ZvbcZve64x_vclmul_vx_sew64_cg/cp_asm_count",
+        "ZvbcZve64x_vclmulh_vv_sew64_cg/cp_asm_count",
+        "ZvbcZve64x_vclmulh_vx_sew64_cg/cp_asm_count",
       ]
 
   # SEW is any value other than 64 [is reserved].
@@ -35,11 +35,11 @@ normative_rule_definitions:
   - name: vclmul_op
     coverpoint:
       [
-        "Zvbc64_vclmul_vv_cg/cp_vs2_edges",
-        "Zvbc64_vclmul_vv_cg/cr_vs2_vs1_edges",
-        "Zvbc64_vclmul_vv_cg/cr_vl_lmul_sew64",
-        "Zvbc64_vclmul_vx_cg/cr_vs2_rs1_edges",
-        "Zvbc64_vclmul_vx_cg/cr_vl_lmul_sew64",
+        "ZvbcZve64x_vclmul_vv_sew64_cg/cp_vs2_edges",
+        "ZvbcZve64x_vclmul_vv_sew64_cg/cr_vs2_vs1_edges",
+        "ZvbcZve64x_vclmul_vv_sew64_cg/cr_vl_lmul_sew64",
+        "ZvbcZve64x_vclmul_vx_sew64_cg/cr_vs2_rs1_edges",
+        "ZvbcZve64x_vclmul_vx_sew64_cg/cr_vl_lmul_sew64",
       ]
 
   # SEW is any value other than 64 [is reserved].
@@ -55,9 +55,9 @@ normative_rule_definitions:
   - name: vclmulh_op
     coverpoint:
       [
-        "Zvbc64_vclmulh_vv_cg/cp_vs2_edges",
-        "Zvbc64_vclmulh_vv_cg/cr_vs2_vs1_edges",
-        "Zvbc64_vclmulh_vv_cg/cr_vl_lmul_sew64",
-        "Zvbc64_vclmulh_vx_cg/cr_vs2_rs1_edges",
-        "Zvbc64_vclmulh_vx_cg/cr_vl_lmul_sew64",
+        "ZvbcZve64x_vclmulh_vv_sew64_cg/cp_vs2_edges",
+        "ZvbcZve64x_vclmulh_vv_sew64_cg/cr_vs2_vs1_edges",
+        "ZvbcZve64x_vclmulh_vv_sew64_cg/cr_vl_lmul_sew64",
+        "ZvbcZve64x_vclmulh_vx_sew64_cg/cr_vs2_rs1_edges",
+        "ZvbcZve64x_vclmulh_vx_sew64_cg/cr_vl_lmul_sew64",
       ]

@@ -1,6 +1,4 @@
-// Sail configuration for Shakti C-class at shaktiproject/cores/c-class commit
-// f52775317b0e6c16272f5c42d3dd7d52282f0e65. Must agree with shakti-cclass-rv64gc.yaml. Seeded by
-// the UDB feature extractor's udb_to_sail.py (riscv-arch-test #2442) and checked by hand.
+// Sail configuration for Shakti C-class. Must agree with shakti-cclass-rv64gc.yaml.
 {
   "$schema": "https://github.com/riscv/sail-riscv/releases/download/0.17.1/sail_riscv_config_schema.json",
   "base": {
@@ -108,7 +106,7 @@
       "pmpcfg_write_only": "PMP_Ignore",
       "xenvcfg_cbie": "Xenvcfg_ClearPermissions",
       "xtvec_mode": "Xtvec_Ignore",
-      // A write of the reserved MPP = 2 keeps the old MPP (csrbox_bsv/csrbox_grp1.bsv#L342-L356).
+      // A write of the reserved MPP = 2 keeps the old MPP.
       "illegal_privilege": "IllegalPriv_Ignore",
       "rv32zdinx_odd_register": "Zdinx_Illegal"
     },
@@ -245,10 +243,10 @@
     "archid": 5,
     "impid": 0,
     "hartid": 0,
-      // C-class compares only address bits 2:0, which Sail cannot model (LRSC_RESERVATION_STRATEGY in
-      // shakti-cclass-rv64gc.yaml), so ci.yaml excludes Zalrsc-sc.w and Zalrsc-sc.d.
     "cache_block_size_exp": 6,
     "reservation": {
+      // C-class compares only address bits 2:0, which Sail cannot model (LRSC_RESERVATION_STRATEGY in
+      // shakti-cclass-rv64gc.yaml), so ci.yaml excludes Zalrsc-sc.w and Zalrsc-sc.d.
       "reservation_set_size_exp": 3,
       "require_exact_reservation_addr": true,
       // Only an SC clears the reservation.

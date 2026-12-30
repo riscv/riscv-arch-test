@@ -1,6 +1,5 @@
 // rvmodel_macros.h
-// RVMODEL macro definitions for Shakti E-class in its base-sim SoC under Verilator,
-// shaktiproject/cores/e-class commit e8a0dfd2d1c4907c74fb58432e379016871fdd3a.
+// RVMODEL macro definitions for Shakti E-class in its base-sim SoC under Verilator
 // Copyright (c) 2026, Harvey Mudd College
 // SPDX-License-Identifier: Apache-2.0
 
@@ -11,9 +10,8 @@
 
 #define STANDARD_SM_SUPPORTED
 
-// base-sim memory map:
-// https://gitlab.com/shaktiproject/cores/e-class/-/blob/e8a0dfd2d1c4907c74fb58432e379016871fdd3a/base-sim/Soc.defines#L22-L33
-// UART registers (devices/uart/uart.defines at devices 5.0.2): TX data at 0x4, status at 0xC
+// The memory map is in base-sim/Soc.defines.
+// UART registers (devices/uart/uart.defines): TX data at 0x4, status at 0xC
 // with bit 0 = transmission done and bit 1 = transmit FIFO not full.
 .EQU SHAKTI_UART_BASE,   0x11300
 .EQU SHAKTI_UART_TX,     0x4
@@ -41,7 +39,7 @@
 
 // The testbench has no exit status. Wait until the UART has sent the last character and the
 // testbench's receiving UART has had time to take it (one character is about 800 cycles), then
-// end the simulation. run-shakti.sh passes the test only if the RVCP-SUMMARY line says PASSED.
+// end the simulation. The verdict is the RVCP-SUMMARY line.
 #define SHAKTI_END_SIMULATION         \
   li   t0, SHAKTI_UART_BASE          ;\
 1:                                   ;\
@@ -94,8 +92,8 @@
 
 #define RVMODEL_MSIP_ADDRESS      0x02000000
 
-// The installer adds byte registers to the signature-dump device and connects them to
-// the core's external interrupt inputs. Each register independently sets or clears one input.
+// install-shakti.sh connects a byte register in the signature-dump device to the core's external
+// interrupt input.
 #define SHAKTI_SET_EXT_INT(_R1, _R2, _ADDRESS) \
   LI(_R1, _ADDRESS);                         \
   LI(_R2, 1);                                \

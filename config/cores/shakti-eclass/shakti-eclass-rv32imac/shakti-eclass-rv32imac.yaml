@@ -117,7 +117,8 @@ params:
   MARCHID_IMPLEMENTED: false
   MIMPID_IMPLEMENTED: false
 
-  # A write keeps BASE[31:2], and MODE only when it is 0 or 1 (src/core/csrfile.bsv#L800-L804).
+  # A write keeps BASE[31:2], and MODE only when it is 0 or 1 (src/core/csrfile.bsv#L800-L804), so an
+  # illegal MODE is not "retain": BASE still changes.
   # Vectored interrupts go to BASE + 4 * cause (src/core/csrfile.bsv#L1207-L1208).
   MTVEC_MODES: [0, 1]
   MTVEC_ACCESS: rw

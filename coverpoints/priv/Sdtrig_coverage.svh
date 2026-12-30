@@ -1672,8 +1672,9 @@ endgroup
 `endif
 
 function void sdtrig_sample(int hart, int issue, ins_t ins);
-    // The S, U, H and HSm covergroups are sampled only on the records their crosses can hit (CSR accesses, traps, and
-    // the instructions that triggers act on), which keeps coverage of the long S-mode and U-mode runs fast.
+    // The S and U covergroups are sampled only on the records their crosses can hit (CSR accesses, traps, and the
+    // instructions that triggers act on), and H and HSm only on CSR accesses, traps and VS-mode and VU-mode
+    // instructions, which keeps coverage of long runs fast.
     logic [6:0] op;
     logic       csr, trap, ldst;
     op   = ins.current.insn[6:0];

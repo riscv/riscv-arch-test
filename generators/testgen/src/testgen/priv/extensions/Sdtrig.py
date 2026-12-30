@@ -4844,8 +4844,7 @@ def _mode_tests(test_data: TestData, trig_type: str) -> list[TestChunk]:
     """cp_mcontrol6_vs/vu or cp_icount_vs/vu: an mcontrol6 store trigger or an icount trigger (count = 1) in VS-mode and
     VU-mode with only its vs/vu bit set, then with every other mode bit set."""
     chunks: list[TestChunk] = []
-    regs = test_data.int_regs.get_registers(4 if trig_type == "mcontrol6" else 2, reg_range=_REG_RANGE)
-    cfg_reg, *store_regs, temp_reg = regs
+    cfg_reg, addr_reg, data_reg, temp_reg = test_data.int_regs.get_registers(4, reg_range=_REG_RANGE)
     lines = test_data.new_test_chunk(chunks, f"H_{trig_type}").code
     trigger = "store address trigger on scratch" if trig_type == "mcontrol6" else "trigger (count = 1)"
     for mode in GUESTS:
@@ -4868,7 +4867,6 @@ def _mode_tests(test_data: TestData, trig_type: str) -> list[TestChunk]:
             lines.extend(["", *gates, *_select_trigger(cfg_reg, trig_num, mode)])
             for name, priv in _own_and_others(mode):
                 if trig_type == "mcontrol6":
-                    addr_reg, data_reg = store_regs
                     fire = [
                         *_config_mcontrol6(cfg_reg, trig_num, "scratch", mode, privbits=priv, xsl=0b010),
                         f"LA(x{addr_reg}, scratch)",
@@ -4893,7 +4891,7 @@ def _mode_tests(test_data: TestData, trig_type: str) -> list[TestChunk]:
                 lines.extend(case)
             lines.extend(_close_gates(gates))
         lines.extend(_leave_guest(temp_reg))
-    test_data.int_regs.return_registers(regs)
+    test_data.int_regs.return_registers([cfg_reg, addr_reg, data_reg, temp_reg])
     chunks.append(test_data.end_test_chunk())
     return chunks
 

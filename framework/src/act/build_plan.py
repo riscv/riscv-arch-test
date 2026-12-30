@@ -199,6 +199,8 @@ def gen_compile_tasks(
     if test_metadata.is_c_test:
         test_sources = [str(source) for source in c_runtime_sources] + test_sources
     test_inputs = (test_path, *compile_inputs)
+    if test_metadata.is_c_test:
+        test_inputs += tuple(sorted(test_path.parent.rglob("*.h")))  # headers local to the suite
 
     if test_metadata.needs_signature:
         # 1. sig.elf – compile with -DSIGNATURE
@@ -578,7 +580,8 @@ def gen_coverage_tasks(
 # Top-level build plan construction
 # ---------------------------------------------------------------------------
 
-_COVERAGE_GROUPS_WITHOUT_COVERPOINTS: frozenset[Path] = frozenset()
+# Hand-written self-checking tests with no coverpoints, such as the vector crypto known-answer tests.
+_COVERAGE_GROUPS_WITHOUT_COVERPOINTS: frozenset[Path] = frozenset({Path("rv64i/ZvkKAT")})
 
 
 def generate_build_plan(

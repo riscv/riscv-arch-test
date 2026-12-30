@@ -626,7 +626,6 @@ covergroup PMP_Sm_cg with function sample(
                     logic [16*`UDB_MXLEN-1:0] pack_pmpaddr, // 16 packed pmpaddress registers
                     logic [29:0] pmpcfg_wr,           // first 15 regions RW fields
                     logic [29:0] pmpcfg_a,            // first 15 regions A fields
-                    logic [95:0] pmpcfg_A,            // next 48 regions A fields
                     logic [14:0] pmpcfg_x,            // first 15 regions X fields
                     logic [14:0] pmpcfg_l,            // first 15 regions L fields
                     logic [14:0] pmp_hit,             // for first 15 regions indicating hit of pmp_entry
@@ -1690,7 +1689,7 @@ covergroup PMP_Sm_cg with function sample(
 
 //-------------------------------------------------------
 
-  all_pmp_entries_off: coverpoint {pmpcfg_a,pmpcfg_A[1:0]} { // Including Background Top PMP Entry
+  all_pmp_entries_off: coverpoint {pmpcfg_a, pmpcfg[15][4:3]} { // Including Background Top PMP Entry
     bins PMP_OFF = {0};
   }
 
@@ -1872,7 +1871,6 @@ function void pmp_Sm_sample(int hart, int issue, ins_t ins);
   logic [`UDB_MXLEN-1:0] pmpaddr [62:0];
   logic [16*`UDB_MXLEN-1:0] pack_pmpaddr;
   logic [29:0] pmpcfg_wr, pmpcfg_a;      // for first 15 Regions
-  logic [95:0] pmpcfg_A;      // for next 48 Regions
   logic [14:0] pmpcfg_x, pmpcfg_l, pmp_hit;   // for first 15 Regions
   int pmp64_entry;
   logic [63:0] napot_ones;                    // pmpaddr[G-2:0], which read as one in NAPOT mode
@@ -2059,111 +2057,6 @@ function void pmp_Sm_sample(int hart, int issue, ins_t ins);
   `endif
 
   `ifdef UDB_MXLEN_32
-    pmpcfg_A =  {
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG15, "pmp62cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG15, "pmp61cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG15, "pmp60cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG14, "pmp59cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG14, "pmp58cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG14, "pmp57cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG14, "pmp56cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG13, "pmp55cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG13, "pmp54cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG13, "pmp53cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG13, "pmp52cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG12, "pmp51cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG12, "pmp50cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG12, "pmp49cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG12, "pmp48cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG11, "pmp47cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG11, "pmp46cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG11, "pmp45cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG11, "pmp44cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG10, "pmp43cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG10, "pmp42cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG10, "pmp41cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG10, "pmp40cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG9, "pmp39cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG9, "pmp38cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG9, "pmp37cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG9, "pmp36cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG8, "pmp35cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG8, "pmp34cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG8, "pmp33cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG8, "pmp32cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG7, "pmp31cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG7, "pmp30cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG7, "pmp29cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG7, "pmp28cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG6, "pmp27cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG6, "pmp26cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG6, "pmp25cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG6, "pmp24cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG5, "pmp23cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG5, "pmp22cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG5, "pmp21cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG5, "pmp20cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG4, "pmp19cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG4, "pmp18cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG4, "pmp17cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG4, "pmp16cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG3, "pmp15cfg_a")[1:0]
-          };
-  `endif
-  `ifdef UDB_MXLEN_64
-    pmpcfg_A =  {
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG14, "pmp62cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG14, "pmp61cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG14, "pmp60cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG14, "pmp59cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG14, "pmp58cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG14, "pmp57cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG14, "pmp56cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG12, "pmp55cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG12, "pmp54cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG12, "pmp53cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG12, "pmp52cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG12, "pmp51cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG12, "pmp50cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG12, "pmp49cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG12, "pmp48cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG10, "pmp47cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG10, "pmp46cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG10, "pmp45cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG10, "pmp44cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG10, "pmp43cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG10, "pmp42cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG10, "pmp41cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG10, "pmp40cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG8, "pmp39cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG8, "pmp38cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG8, "pmp37cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG8, "pmp36cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG8, "pmp35cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG8, "pmp34cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG8, "pmp33cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG8, "pmp32cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG6, "pmp31cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG6, "pmp30cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG6, "pmp29cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG6, "pmp28cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG6, "pmp27cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG6, "pmp26cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG6, "pmp25cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG6, "pmp24cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG4, "pmp23cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG4, "pmp22cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG4, "pmp21cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG4, "pmp20cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG4, "pmp19cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG4, "pmp18cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG4, "pmp17cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG4, "pmp16cfg_a")[1:0],
-          get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG2, "pmp15cfg_a")[1:0]
-          };
-  `endif
-
-  `ifdef UDB_MXLEN_32
     pmpcfg_l =  {
           get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG3, "pmp14cfg_l")[0],
           get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG3, "pmp13cfg_l")[0],
@@ -2201,7 +2094,7 @@ function void pmp_Sm_sample(int hart, int issue, ins_t ins);
           get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG0, "pmp0cfg_l")[0]
           };
   `endif
-  PMP_Sm_cg.sample(ins, pmpcfg, pmpaddr, pack_pmpaddr, pmpcfg_wr, pmpcfg_a, pmpcfg_A, pmpcfg_x, pmpcfg_l, pmp_hit, pmp64_entry);
+  PMP_Sm_cg.sample(ins, pmpcfg, pmpaddr, pack_pmpaddr, pmpcfg_wr, pmpcfg_a, pmpcfg_x, pmpcfg_l, pmp_hit, pmp64_entry);
 endfunction
 
 `ifdef U_SUPPORTED

@@ -174,8 +174,9 @@ normative_rule_definitions:
     # cp_sspopchk_fault_priority_s
     coverpoint:
       [
-        "{Zicfiss_U_cg}/{cp_ss_instr_target_page,cp_sspopchk_fault_priority}",
-        "{Zicfiss_Sm_cg}/{cp_ss_pmp_permissions,cp_ss_satp_bare}",
+        "{Zicfiss_U_cg}/{cp_ss_instr_target_page,cp_sspopchk_fault_priority,cp_ss_ptw_fault,cp_ss_sv39_noncanonical}",
+        "{Zicfiss_S_cg}/{cp_ss_ptw_fault_s,cp_ss_sv39_noncanonical_s}",
+        "{Zicfiss_Sm_cg}/{cp_ss_pmp_permissions,cp_ss_walk_pmp_fault,cp_ss_guest_walk_pmp_fault,cp_ss_trap_recovery,cp_ss_satp_bare}",
       ]
   # Should a shadow stack instruction access a page that is not designated as a shadow
   # stack page and is not marked as read-only (pte.xwr=0b001), a store/AMO access-fault
@@ -324,6 +325,7 @@ normative_rule_definitions:
       [
         "{Zicfiss_U_cg}/{cp_sspopchk_match,cp_sspopchk_mismatch}",
         "{Zicfiss_S_cg}/{cp_sspopchk_match_s,cp_sspopchk_mismatch_s}",
+        "{Zicfiss_Sm_cg}/{cp_ss_trap_recovery}",
       ]
   # The insn:sspopchk[] and insn:c.sspopchk[] instructions perform a load identically to
   # the existing load instructions, with the difference that the base is implicitly

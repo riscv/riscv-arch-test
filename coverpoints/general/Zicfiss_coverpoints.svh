@@ -36,6 +36,32 @@
             wildcard bins c_sspopchk_x5 = {C_SSPOPCHK_X5};
         `endif
     }
+    `ifdef ZICFISS_STACK_COVERAGE
+        // The instructions that address memory through ssp.
+        ss_stack_instr: coverpoint ins.current.insn {
+            wildcard bins sspush_x1     = {SSPUSH_X1};
+            wildcard bins sspush_x5     = {SSPUSH_X5};
+            wildcard bins sspopchk_x1   = {SSPOPCHK_X1};
+            wildcard bins sspopchk_x5   = {SSPOPCHK_X5};
+            `ifdef ZCMOP_SUPPORTED
+                wildcard bins c_sspush_x1   = {C_SSPUSH_X1};
+                wildcard bins c_sspopchk_x5 = {C_SSPOPCHK_X5};
+            `endif
+        }
+        pte_ad: coverpoint ins.current.pte_d[7:6] {
+            bins a0_d0 = {2'b00};
+            bins a1_d0 = {2'b01};
+            bins a0_d1 = {2'b10};
+            bins a1_d1 = {2'b11};
+        }
+        // PUSH accesses the preceding slot; at the page base that slot is on the previous page.
+        ssp_page_offset: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP)[11:0] {
+            bins at_page_base = {12'h000};
+            bins near_base    = {[12'h001:12'h010]};
+            bins mid_page     = {[12'h011:12'hFEF]};
+            bins near_top     = {[12'hFF0:12'hFFF]};
+        }
+    `endif
     ssamoswap_instr: coverpoint ins.current.insn {
         wildcard bins ssamoswap_w = {SSAMOSWAP_W};
         `ifdef UDB_MXLEN_64
@@ -202,6 +228,36 @@
     }
 
     // ── Fault building blocks ─────────────────────────────────────────────
+    `ifdef ZICFISS_STACK_COVERAGE
+    `ifdef ZICFISS_PTW_SUPPORTED
+        // A zero pte_d can also denote a trace without PTE information. The invalid
+        // entries used here retain their PPN.
+        ss_walk_pte: coverpoint {ins.current.pte_d[10], ins.current.pte_d[7:0]} iff (ins.current.pte_d != 0) {
+            type_option.weight = 0;
+            wildcard bins invalid_pointer = {9'b?_????0000};
+            wildcard bins invalid_ss_leaf = {9'b?_????0100};
+            wildcard bins nonleaf_u = {9'b?_00?10001};
+            wildcard bins nonleaf_a = {9'b?_01?00001};
+            wildcard bins nonleaf_d = {9'b?_10?00001};
+            wildcard bins last_level_pointer = {9'b?_00?00001};
+            wildcard bins misaligned_superpage = {9'b1_11?10101, 9'b1_11?00101};
+        }
+        `ifdef SV39_SUPPORTED
+            ss_sv39_bad_sign: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP)[39:38] {
+                type_option.weight = 0;
+                bins sign_set = {2'b01};
+                bins upper_set = {2'b10};
+            }
+        `endif
+        ss_walk_scause: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code")
+            iff (ins.current.trap && ins.current.csr_wb[CSR_SEPC] &&
+                 get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SEPC) == ins.current.pc_rdata) {
+            type_option.weight = 0;
+            bins store_page_fault = {15};
+        }
+    `endif
+    `endif
+
     // SSPOPCHK's base is implicitly ssp, so the faulting address is ssp itself.
     ssp_fault_address: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) {
         type_option.weight = 0;

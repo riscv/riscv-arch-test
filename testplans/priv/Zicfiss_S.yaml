@@ -80,7 +80,7 @@ coverpoints:
       With a page mapped as an SS page (xwr=010), execute SB, SH, SW and SD (RV64) at effective address bits [2:0] = 0..7. Most of these are misaligned.
       Check memory is unchanged and record the trap.
     expectation: |-
-      Every store raises a store/AMO access-fault (cause=7), including the misaligned ones: the SS page rule takes priority over address-misaligned.
+      An aligned store raises a store/AMO access-fault (cause=7). A misaligned store may instead raise an address-misaligned exception (cause=6), according to the implementation's exception priority.
       If the implementation gives address-misaligned exceptions higher priority (MISALIGNED_LDST_EXCEPTION_PRIORITY), the result follows the reference model.
       Memory on the SS page is unchanged.
     bins: store {SB, SH, SW, SD} x addr[2:0] {0..7} x pte.xwr {010}
@@ -137,6 +137,44 @@ coverpoints:
       Identical architectural results to the U-mode runs -- SS instruction behaviour does not depend on S vs U, only the enable chain does.
       The exceptions are the coverpoints whose expectation is itself mode-dependent: the gating rows, and cp_ss_page_perm_priority in this testplan, where SUM only exists at S-mode.
     bins: priv_mode {s} x (all bins of each reused coverpoint)
+  - name: SSPOPCHK repair and retry (samples cp_sspopchk_mismatch_s and cp_sspopchk_match_s)
+    goal: Verify the precise state of a failed S-mode pop and successful re-execution of the same instruction
+    description: |-
+      Run the Zicfiss_U repair and retry sequence from S/HS with menvcfg.SSE=1 and a supervisor SS page. For x1 and x5, compare against an independently seeded slot with either bit 0 or bit XLEN-1 changed in the source. After the standard trap handler returns, repair the source or slot and branch back to the original instruction.
+    expectation: |-
+      The first execution records one software-check exception (cause 18, stval 3 or 0 as configured), with ssp, both link registers and all observed slots unchanged. The retry completes without a trap and advances ssp by exactly XLEN/8. The trap and integer signatures check both phases. See [norm:sspop_exception] and [norm:sspop_increment].
+    bins: existing mismatch and match bins for x1 and x5; stimulus varies repair {register, stack slot} and differing bit {0, XLEN-1}
+  - name: cp_ss_ptw_fault_s
+    goal: Verify S-mode shadow stack push and pop fault and can be retried after repairing a page table entry
+    description: |-
+      Run the cp_ss_ptw_fault sequence from S/HS with a supervisor SS leaf (U=0) and menvcfg.SSE=1. Exercise invalid PTEs, reserved U, A and D on each non-leaf, a last-level pointer and a misaligned SS superpage. Repair the PTE, fence and branch to the original instruction, preserving the faulted ssp and source.
+    expectation: |-
+      The first execution records one store/AMO page fault (cause 15) with ssp, the source and the slot unchanged. The retry completes and updates ssp by XLEN/8 in the instruction's direction. Only a successful push writes the slot. Both neighboring slots remain unchanged.
+      The trap and integer signatures check the exception PC, cause, configured stval and instruction state. See [norm:ss_fault_exception_code], [norm:sspush_c-sspush_decrement] and [norm:sspop_increment].
+    bins: mode {S} x stack instruction x faulting PTE {V=0 pointer, V=0 SS leaf, non-leaf U=1, non-leaf A=1, non-leaf D=1, last-level pointer, misaligned SS superpage} x cause {15}
+  - name: cp_ss_sv39_noncanonical_s
+    goal: Verify a noncanonical Sv39 stack address faults for supervisor push and pop
+    description: Run cp_ss_sv39_noncanonical with an SS leaf mapped for S/HS.
+    expectation: Check store/AMO page fault (cause 15), unchanged ssp, link register and observed stack slots.
+    bins: mode {S} x stack instruction x sign bit {0,1} x cause {15}
+  - name: cp_ss_page_ad_bits_s
+    goal: Check software-managed and hardware-updated A and D on supervisor SS pages
+    description: |-
+      Use Sv32 or Sv39 and an independently seeded SS page. Sweep A and D separately on PUSH and POP with Svade or with Svadu under both supported ADUE settings. In the software update case, repair the PTE and fence before retrying the original instruction.
+    expectation: |-
+      A=0 faults in software update mode. With A=1 and D=0, an SSPUSH faults and an SSPOPCHK succeeds without setting D. Hardware update mode sets the required bits instead of faulting. Record the A/D bits, ssp, source, slot and adjacent words.
+    bins: mode {S} x stack instruction x initial PTE.A/D x selected A/D update scheme
+  - name: cp_ss_page_crossing_s
+    goal: Check correct accessed addresses at S-mode shadow stack boundaries
+    description: |-
+      Map one SS page between two invalid guard pages. Access the last word below it, first and last words on it and the first word above it. Keep a writable alias to seed and inspect the physical backing and adjacent words.
+    expectation: Valid slots complete. The invalid guards report store/AMO page faults. PUSH accesses ssp minus XLEN/8 and POP accesses ssp itself.
+    bins: mode {S} x stack instruction x ssp page offset
+  - name: Supervisor SS permission and Bare repair (samples cp_ss_page_perm_priority and cp_ss_satp_bare)
+    goal: Verify a successful supervisor retry once SUM or address translation allows access
+    description: Set PTE.U with SUM=0, or run with satp.MODE=Bare. On return from the fault, set SUM or re-enable translation, fence and retry the same instruction.
+    expectation: The initial fault causes are 15 and 7 respectively. PUSH and POP retain their state across the fault and succeed after repair.
+    bins: existing user-permission and Bare axes
   - goal: "PROMOTED to its own coverpoint: cp_ss_page_perm_priority, including the explicit priority claim that the translation-level U/SUM/MXR check resolves before any Zicfiss-specific rule."
     description: Test U, SUM, MXR bits of shadow stack page, including that these have priority over the SS access fault rule.
   - goal: "PROMOTED to its own coverpoint: cp_senvcfg_sse_rdonly0_s -- writes senvcfg.SSE from S-mode and reads back 0 while menvcfg.SSE=0. The M-mode counterpart is cp_envcfg_sse_rdonly0_senvcfg on Zicfiss_Sm."

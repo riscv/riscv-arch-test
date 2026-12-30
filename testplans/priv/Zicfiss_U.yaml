@@ -40,7 +40,7 @@ coverpoints:
     goal: "Verify successful shadow stack pop: XLEN load from ssp, value matches link register, ssp increments"
     description: |-
       For each of SSPOPCHK x1 (mop.r.28), SSPOPCHK x5 (mop.r.28), C.SSPOPCHK x5 (c.mop.5):
-      preload the SS memory at ssp with a known XLEN value, load the same value into the link register, execute the pop, then check the register, ssp, and that no trap was taken.
+      Preseed the slot independently through a writable alias. Compare zero, all ones, the sign bit alone, and a mixed value in x1 or x5. Check ssp, both link registers, the slot and its neighbors. Also exercise the compressed encoding where available.
     expectation: |-
       Value is loaded from the address in ssp with implicit base=ssp and implicit width=XLEN.
       Loaded value matches the link register, so no software-check exception is raised.
@@ -51,12 +51,21 @@ coverpoints:
     description: |-
       For each of SSPOPCHK x1, SSPOPCHK x5, C.SSPOPCHK x5: place value A on the shadow stack (directly, or via SSPUSH then corrupt the register, or via SSAMOSWAP to corrupt the memory copy), set the link register to B != A, execute the pop.
       Vary how the mismatch is created so both the 'register corrupted' and 'shadow memory corrupted' directions are hit.
-      Edge cases: also mismatch in exactly one bit — bit 0 and bit XLEN-1 — so a comparator that ignores either end of the word is caught.
+      Sweep bit 0, bit 17, unrelated words, zero on either side and a signed-order distinction. Also compare values differing only in bit XLEN-1, and on RV64 compare bit 32 and zero-extended versus sign-extended values in both directions.
     expectation: |-
       Software-check exception raised: cause=18, xtval = shadow stack fault (code=3).
       ssp is NOT incremented -- it holds its pre-instruction value at the trap.
       Link register and shadow stack memory are unmodified.
-    bins: instr {SSPOPCHK x1, SSPOPCHK x5, C.SSPOPCHK x5} x mismatch_source {reg_corrupted, mem_corrupted_via_ssamoswap} x mismatch_width {whole_word, bit0_only, bitXLEN-1_only} x {cause==18, xtval==3, ssp unchanged}
+    bins: existing instruction and mismatch outcome bins; operands additionally exercise single-bit differences, unequal full words, zero on either side and RV64 high-word differences
+  - name: SSPOPCHK repair and retry (samples cp_sspopchk_mismatch and cp_sspopchk_match)
+    goal: Verify the precise state of a failed pop and the effect of retrying it with matching data
+    description: |-
+      Enable Zicfiss and preseed the XLEN-aligned shadow stack slot and its neighbors through an ordinary writable alias. Put a value differing in bit 0 or bit XLEN-1 in the selected link register (x1 or x5). Execute SSPOPCHK once.
+      After the standard trap handler returns, record ssp, both link registers and the three stack slots. Repair either the selected link register or the stack slot through the writable alias. Branch back to the same SSPOPCHK without reinitializing ssp. Record the same state again.
+    expectation: |-
+      The first execution records one software-check exception at SSPOPCHK (cause 18, stval 3 or 0 as configured), with ssp, both link registers and memory unchanged. The second execution completes without a trap and advances ssp by exactly XLEN/8. The repaired value and neighboring slots remain unchanged by the pop.
+      The trap and integer signatures check both executions against the reference model. See [norm:sspop_exception] and [norm:sspop_increment].
+    bins: existing mismatch and match bins for x1 and x5; stimulus varies repair {register, stack slot} and differing bit {0, XLEN-1}
   - name: cp_sspopchk_fault_priority
     goal: Verify a load/store/AMO access-fault on the pop takes priority over the software-check exception
     description: |-
@@ -136,6 +145,31 @@ coverpoints:
       Reserved encodings (110, 111) and the non-leaf encoding (000) fail the walk itself, so they raise a store/AMO PAGE-fault during translation rather than the access-fault that applies to valid non-SS leaf encodings.
       U=0 accessed from U-mode, and U=1 accessed from S-mode without SUM, fault on the permission check before any Zicfiss-specific rule applies.
     bins: instr {SSPUSH x1, SSPUSH x5, C.SSPUSH x1, SSPOPCHK x1, SSPOPCHK x5, C.SSPOPCHK x5, SSAMOSWAP.W, SSAMOSWAP.D} x pte.xwr {000..111} x MXR {0,1} x pte.U {0,1} x translation {Sv, satp.MODE=Bare} x cause {none, 7, 15}
+  - name: cp_ss_ptw_fault
+    goal: Verify shadow stack push and pop fault and can be retried after repairing a page table entry
+    description: |-
+      Enable Zicfiss and map an XLEN-aligned slot on a user SS page under Sv32 or Sv39. Seed the slot and its neighbors through an ordinary writable alias. Set ssp to the slot for a pop or one word above it for a push. Give the pop a matching source value and the push a source value distinct from the seed.
+      Clear V at the root, at the intermediate level (Sv39), or at the leaf. Also set each reserved non-leaf bit U, A and D individually, place a valid non-leaf at level zero, and install an SS superpage with an unaligned PPN at each nonzero level. Invalidate cached translations and execute the selected instruction.
+      After the standard trap handler returns, record ssp, the source and the three slots through the writable alias. Restore the original PTE, execute SFENCE.VMA and branch back to the same instruction with the original source and faulted ssp. Record the same state again.
+    expectation: |-
+      The first execution records one store/AMO page fault (cause 15) at the SS instruction, even for SSPOPCHK. stval is zero or the slot address as configured. The source, slot and ssp are unchanged.
+      The second execution completes without a trap. A push writes the source to the slot and decrements ssp by XLEN/8. A pop leaves the slot untouched and increments ssp by XLEN/8. Both leave the source and neighboring slots unchanged.
+      The trap and integer signatures check both executions against the reference model. See the Sv32/Sv39 translation algorithm and [norm:ss_fault_exception_code], [norm:sspush_c-sspush_decrement] and [norm:sspop_increment].
+    bins: mode {U} x stack instruction x faulting PTE {V=0 pointer, V=0 SS leaf, non-leaf U=1, non-leaf A=1, non-leaf D=1, last-level pointer, misaligned SS superpage} x cause {15}
+  - name: cp_ss_sv39_noncanonical
+    goal: Verify an SS instruction reports a store/AMO page fault for a noncanonical stack address
+    description: |-
+      Under Sv39, seed a valid user SS slot and form two addresses with its low VPN and offset. Change the upper bits so they are inconsistent with bit 38, using bit 38 equal to 0 and to 1. For PUSH set ssp one word above the affected address.
+    expectation: |-
+      Both addresses raise cause 15 for PUSH and POP. Compare the trap PC and configured stval to the reference model following the Sv39 address sign-extension requirement. Record unchanged ssp, link register and the adjacent contents of the seeded slot.
+    bins: mode {U} x stack instruction x sign bit {0,1} x cause {15}
+  - name: Shadow stack permission, Bare and A/D repair (samples cp_ss_instr_target_page_u_mxr, cp_ss_satp_bare and cp_ss_page_ad_bits)
+    goal: Verify U-mode retry after restoring a user SS mapping, translation or A/D permissions
+    description: |-
+      Start with an independently seeded SS slot. Remove PTE.U or enter Bare, then execute a push or pop. Restore PTE.U or translation and fence before retrying. With Svade, or Svadu configured for software updates, clear A or D and repair the missing bits before retrying. With hardware ADUE, check the PTE after the access.
+    expectation: |-
+      An invalid user permission or missing required A/D bit in software-managed mode raises cause 15. Bare raises cause 7. A is required for all SS accesses. A pop with A set succeeds with D clear and leaves D clear, while an SSPUSH needs D. Hardware update mode sets A and, for a successful store, D. Faults preserve ssp, source and memory, and one successful retry updates ssp once.
+    bins: reuse the existing user-permission, Bare and A/D axes; exercise A-clear and D-clear separately
   - name: |-
       cp_ss_page_access_store
       cp_ss_page_access_load
@@ -228,7 +262,7 @@ coverpoints:
       With a page mapped as an SS page (xwr=010), execute SB, SH, SW and SD (RV64) at effective address bits [2:0] = 0..7. Most of these are misaligned.
       Check memory is unchanged and record the trap.
     expectation: |-
-      Every store raises a store/AMO access-fault (cause=7), including the misaligned ones: the SS page rule takes priority over address-misaligned.
+      An aligned store raises a store/AMO access-fault (cause=7). A misaligned store may instead raise an address-misaligned exception (cause=6), according to the implementation's exception priority.
       If the implementation gives address-misaligned exceptions higher priority (MISALIGNED_LDST_EXCEPTION_PRIORITY), the result follows the reference model.
       Memory on the SS page is unchanged.
     bins: store {SB, SH, SW, SD} x addr[2:0] {0..7} x pte.xwr {010}

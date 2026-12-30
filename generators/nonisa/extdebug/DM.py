@@ -75,9 +75,7 @@ def cp_access_register() -> None:
 
     dm_write_field(DMCONTROL, HALTREQ, 1)  # halt the hart
     dm_poll(DMSTATUS, ALLHALTED, 1, "Timeout waiting for hart to halt")
-    dm_write_field(
-        DMCONTROL, HALTREQ, 0
-    )  # *** shouldn't be necessary; working around https://github.com/riscv-software-src/riscv-isa-sim/issues/2511
+    dm_write_field(DMCONTROL, HALTREQ, 0)
 
     cmderr = dm_access_register(0x1000, 0, 2)  # read x0 into data register 0
     val = dm_read(DATA0)
@@ -87,7 +85,8 @@ def cp_access_register() -> None:
 
     dm_write_field(DMCONTROL, RESUMEREQ, 1)  # resume the hart
     dm_poll(DMSTATUS, ALLRESUMEACK, 1, "Timeout waiting for hart to resume")
-    dm_write_field(DMCONTROL, RESUMEREQ, 0)  # *** shouldn't be necessary; spike bug
+    # A W1 field should read 0 but may read 1, so clear resumereq before the next read-modify-write repeats it
+    dm_write_field(DMCONTROL, RESUMEREQ, 0)
 
 
 #######################################

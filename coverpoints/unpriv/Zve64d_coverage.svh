@@ -177,24 +177,24 @@ covergroup Zve64d_vfadd_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -436,24 +436,24 @@ covergroup Zve64d_vfadd_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -616,24 +616,24 @@ covergroup Zve64d_vfclass_v_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -770,24 +770,24 @@ covergroup Zve64d_vfcvt_f_x_v_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -924,24 +924,24 @@ covergroup Zve64d_vfcvt_f_xu_v_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1092,24 +1092,24 @@ covergroup Zve64d_vfcvt_rtz_x_f_v_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1260,24 +1260,24 @@ covergroup Zve64d_vfcvt_rtz_xu_f_v_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1437,24 +1437,24 @@ covergroup Zve64d_vfcvt_x_f_v_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1614,24 +1614,24 @@ covergroup Zve64d_vfcvt_xu_f_v_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1837,24 +1837,24 @@ covergroup Zve64d_vfdiv_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2106,24 +2106,24 @@ covergroup Zve64d_vfdiv_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2331,24 +2331,24 @@ covergroup Zve64d_vfmacc_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2592,24 +2592,24 @@ covergroup Zve64d_vfmacc_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -2817,24 +2817,24 @@ covergroup Zve64d_vfmadd_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3078,24 +3078,24 @@ covergroup Zve64d_vfmadd_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3288,24 +3288,24 @@ covergroup Zve64d_vfmax_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3534,24 +3534,24 @@ covergroup Zve64d_vfmax_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3738,24 +3738,24 @@ covergroup Zve64d_vfmerge_vfm_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -3948,24 +3948,24 @@ covergroup Zve64d_vfmin_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4194,24 +4194,24 @@ covergroup Zve64d_vfmin_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4419,24 +4419,24 @@ covergroup Zve64d_vfmsac_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4680,24 +4680,24 @@ covergroup Zve64d_vfmsac_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -4905,24 +4905,24 @@ covergroup Zve64d_vfmsub_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5166,24 +5166,24 @@ covergroup Zve64d_vfmsub_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5391,24 +5391,24 @@ covergroup Zve64d_vfmul_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5652,24 +5652,24 @@ covergroup Zve64d_vfmul_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -5857,24 +5857,24 @@ covergroup Zve64d_vfmv_f_s_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6013,24 +6013,24 @@ covergroup Zve64d_vfmv_s_f_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6133,24 +6133,24 @@ covergroup Zve64d_vfmv_v_f_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6397,30 +6397,30 @@ covergroup Zve64d_vfncvt_f_f_w_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6676,30 +6676,30 @@ covergroup Zve64d_vfncvt_rod_f_f_w_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -6914,30 +6914,30 @@ covergroup Zve64d_vfncvt_rtz_x_f_w_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7152,30 +7152,30 @@ covergroup Zve64d_vfncvt_rtz_xu_f_w_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7399,30 +7399,30 @@ covergroup Zve64d_vfncvt_x_f_w_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7646,30 +7646,30 @@ covergroup Zve64d_vfncvt_xu_f_w_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -7867,24 +7867,24 @@ covergroup Zve64d_vfnmacc_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8128,24 +8128,24 @@ covergroup Zve64d_vfnmacc_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8353,24 +8353,24 @@ covergroup Zve64d_vfnmadd_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8614,24 +8614,24 @@ covergroup Zve64d_vfnmadd_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -8839,24 +8839,24 @@ covergroup Zve64d_vfnmsac_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9100,24 +9100,24 @@ covergroup Zve64d_vfnmsac_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9325,24 +9325,24 @@ covergroup Zve64d_vfnmsub_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9586,24 +9586,24 @@ covergroup Zve64d_vfnmsub_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -9819,24 +9819,24 @@ covergroup Zve64d_vfrdiv_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10065,24 +10065,24 @@ covergroup Zve64d_vfrec7_v_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10301,24 +10301,24 @@ covergroup Zve64d_vfredmax_vs_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10547,24 +10547,24 @@ covergroup Zve64d_vfredmin_vs_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -10862,24 +10862,24 @@ covergroup Zve64d_vfredosum_vs_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11121,24 +11121,24 @@ covergroup Zve64d_vfredusum_vs_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11395,24 +11395,24 @@ covergroup Zve64d_vfrsqrt7_v_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11608,24 +11608,24 @@ covergroup Zve64d_vfrsub_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -11809,24 +11809,24 @@ covergroup Zve64d_vfsgnj_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12046,24 +12046,24 @@ covergroup Zve64d_vfsgnj_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12247,24 +12247,24 @@ covergroup Zve64d_vfsgnjn_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12484,24 +12484,24 @@ covergroup Zve64d_vfsgnjn_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12685,24 +12685,24 @@ covergroup Zve64d_vfsgnjx_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -12922,24 +12922,24 @@ covergroup Zve64d_vfsgnjx_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13123,24 +13123,24 @@ covergroup Zve64d_vfslide1down_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13314,24 +13314,24 @@ covergroup Zve64d_vfslide1up_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13501,24 +13501,24 @@ covergroup Zve64d_vfsqrt_v_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13714,24 +13714,24 @@ covergroup Zve64d_vfsub_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -13973,24 +13973,24 @@ covergroup Zve64d_vfsub_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14274,30 +14274,30 @@ covergroup Zve64d_vfwadd_vf_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14649,30 +14649,30 @@ covergroup Zve64d_vfwadd_vv_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -14928,30 +14928,30 @@ covergroup Zve64d_vfwadd_wf_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15295,30 +15295,30 @@ covergroup Zve64d_vfwadd_wv_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15487,30 +15487,30 @@ covergroup Zve64d_vfwcvt_f_f_v_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15639,30 +15639,30 @@ covergroup Zve64d_vfwcvt_f_x_v_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -15791,30 +15791,30 @@ covergroup Zve64d_vfwcvt_f_xu_v_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -16018,30 +16018,30 @@ covergroup Zve64d_vfwmacc_vf_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -16271,30 +16271,30 @@ covergroup Zve64d_vfwmacc_vv_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -16508,30 +16508,30 @@ covergroup Zve64d_vfwmsac_vf_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -16761,30 +16761,30 @@ covergroup Zve64d_vfwmsac_vv_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -17066,30 +17066,30 @@ covergroup Zve64d_vfwmul_vf_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -17439,30 +17439,30 @@ covergroup Zve64d_vfwmul_vv_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -17676,30 +17676,30 @@ covergroup Zve64d_vfwnmacc_vf_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -17929,30 +17929,30 @@ covergroup Zve64d_vfwnmacc_vv_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -18166,30 +18166,30 @@ covergroup Zve64d_vfwnmsac_vf_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -18419,30 +18419,30 @@ covergroup Zve64d_vfwnmsac_vv_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -18837,30 +18837,30 @@ covergroup Zve64d_vfwredosum_vs_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -19220,30 +19220,30 @@ covergroup Zve64d_vfwredusum_vs_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -19527,30 +19527,30 @@ covergroup Zve64d_vfwsub_vf_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -19902,30 +19902,30 @@ covergroup Zve64d_vfwsub_vv_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -20181,30 +20181,30 @@ covergroup Zve64d_vfwsub_wf_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -20548,30 +20548,30 @@ covergroup Zve64d_vfwsub_wv_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -20754,24 +20754,24 @@ covergroup Zve64d_vmfeq_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -20970,24 +20970,24 @@ covergroup Zve64d_vmfeq_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -21170,24 +21170,24 @@ covergroup Zve64d_vmfge_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -21370,24 +21370,24 @@ covergroup Zve64d_vmfgt_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -21570,24 +21570,24 @@ covergroup Zve64d_vmfle_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -21786,24 +21786,24 @@ covergroup Zve64d_vmfle_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -21986,24 +21986,24 @@ covergroup Zve64d_vmflt_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -22202,24 +22202,24 @@ covergroup Zve64d_vmflt_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -22402,24 +22402,24 @@ covergroup Zve64d_vmfne_vf_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -22618,24 +22618,24 @@ covergroup Zve64d_vmfne_vv_sew64_cg with function sample(ins_t ins);
     cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
         iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
         // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
-        bins one_one = {6'b000_001};
+        bins one_one = {{3'b000, 3'(vl_one)}};
         `ifdef ZVL128B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `ifdef ZVL128B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
-        bins eight_legal = {6'b011_011};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////

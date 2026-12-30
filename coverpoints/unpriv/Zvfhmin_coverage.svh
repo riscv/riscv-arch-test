@@ -158,33 +158,33 @@ covergroup Zvfhmin_vfncvt_f_f_w_sew16_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 16 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins fourth_one = {6'b110_001};
+                bins fourth_one = {{3'b110, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins fourth_vlmax = {6'b110_010};
+                bins fourth_vlmax = {{3'b110, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins fourth_legal = {6'b110_011};
+                bins fourth_legal = {{3'b110, 3'(vl_legal)}};
             `endif
         `endif
-        bins half_one = {6'b111_001};
+        bins half_one = {{3'b111, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins half_vlmax = {6'b111_010};
+            bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins half_legal = {6'b111_011};
+            bins half_legal = {{3'b111, 3'(vl_legal)}};
         `endif
-        bins one_one = {6'b000_001};
-        bins one_vlmax = {6'b000_010};
+        bins one_one = {{3'b000, 3'(vl_one)}};
+        bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
-        bins two_legal = {6'b001_011};
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
+        bins two_legal = {{3'b001, 3'(vl_legal)}};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -319,33 +319,33 @@ covergroup Zvfhmin_vfwcvt_f_f_v_sew16_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 16 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL64B_SUPPORTED
-                bins fourth_one = {6'b110_001};
+                bins fourth_one = {{3'b110, 3'(vl_one)}};
             `endif
             `ifdef ZVL128B_SUPPORTED
-                bins fourth_vlmax = {6'b110_010};
+                bins fourth_vlmax = {{3'b110, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL256B_SUPPORTED
-                bins fourth_legal = {6'b110_011};
+                bins fourth_legal = {{3'b110, 3'(vl_legal)}};
             `endif
         `endif
-        bins half_one = {6'b111_001};
+        bins half_one = {{3'b111, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins half_vlmax = {6'b111_010};
+            bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins half_legal = {6'b111_011};
+            bins half_legal = {{3'b111, 3'(vl_legal)}};
         `endif
-        bins one_one = {6'b000_001};
-        bins one_vlmax = {6'b000_010};
+        bins one_one = {{3'b000, 3'(vl_one)}};
+        bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
-        bins two_one = {6'b001_001};
-        bins two_vlmax = {6'b001_010};
-        bins two_legal = {6'b001_011};
-        bins four_one = {6'b010_001};
-        bins four_vlmax = {6'b010_010};
-        bins four_legal = {6'b010_011};
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
+        bins two_legal = {{3'b001, 3'(vl_legal)}};
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////

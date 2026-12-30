@@ -19,13 +19,13 @@ covergroup Zvksed_vsm4k_vi_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cmp_vd_vs2_egs4 : coverpoint ins.get_vr_reg(ins.current.vd)  iff (ins.current.vd == ins.current.vs2 & ins.trap == 0 )  {
-        // Compare assignments of all 32 registers; with VLEN=64 only even registers are valid (LMUL=2), and VLEN=32 only multiple of 4 are valid (LMUL=4)
+        // Every vd = vs2 that can hold an element group: LMUL * VLEN >= EGS * SEW
         `ifndef ZVL128B_SUPPORTED
-            ignore_bins v1  = {v1};
-            ignore_bins v3  = {v3};
-            ignore_bins v5  = {v5};
-            ignore_bins v7  = {v7};
-            ignore_bins v9  = {v9};
+            ignore_bins v1 = {v1};
+            ignore_bins v3 = {v3};
+            ignore_bins v5 = {v5};
+            ignore_bins v7 = {v7};
+            ignore_bins v9 = {v9};
             ignore_bins v11 = {v11};
             ignore_bins v13 = {v13};
             ignore_bins v15 = {v15};
@@ -38,13 +38,12 @@ covergroup Zvksed_vsm4k_vi_sew32_cg with function sample(ins_t ins);
             ignore_bins v29 = {v29};
             ignore_bins v31 = {v31};
         `endif
-
         `ifndef ZVL64B_SUPPORTED
-            ignore_bins v2  = {v2};
-            ignore_bins v6  = {v6};
-            ignore_bins v10  = {v10};
-            ignore_bins v14  = {v14};
-            ignore_bins v18  = {v18};
+            ignore_bins v2 = {v2};
+            ignore_bins v6 = {v6};
+            ignore_bins v10 = {v10};
+            ignore_bins v14 = {v14};
+            ignore_bins v18 = {v18};
             ignore_bins v22 = {v22};
             ignore_bins v26 = {v26};
             ignore_bins v30 = {v30};
@@ -67,13 +66,13 @@ covergroup Zvksed_vsm4k_vi_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_vd_egs4 : coverpoint ins.get_vr_reg(ins.current.vd)  iff (ins.trap == 0 )  {
-        // VD register assignment (EGS=4, SEW=32: with VLEN=64 LMUL=2 is required, so odd registers are illegal, with VLEN=32, LMUL=4 is required so all registers must be a multiple of 4)
+        // Every vd that can hold an element group: LMUL * VLEN >= EGS * SEW
         `ifndef ZVL128B_SUPPORTED
-            ignore_bins v1  = {v1};
-            ignore_bins v3  = {v3};
-            ignore_bins v5  = {v5};
-            ignore_bins v7  = {v7};
-            ignore_bins v9  = {v9};
+            ignore_bins v1 = {v1};
+            ignore_bins v3 = {v3};
+            ignore_bins v5 = {v5};
+            ignore_bins v7 = {v7};
+            ignore_bins v9 = {v9};
             ignore_bins v11 = {v11};
             ignore_bins v13 = {v13};
             ignore_bins v15 = {v15};
@@ -86,13 +85,12 @@ covergroup Zvksed_vsm4k_vi_sew32_cg with function sample(ins_t ins);
             ignore_bins v29 = {v29};
             ignore_bins v31 = {v31};
         `endif
-
         `ifndef ZVL64B_SUPPORTED
-            ignore_bins v2  = {v2};
-            ignore_bins v6  = {v6};
-            ignore_bins v10  = {v10};
-            ignore_bins v14  = {v14};
-            ignore_bins v18  = {v18};
+            ignore_bins v2 = {v2};
+            ignore_bins v6 = {v6};
+            ignore_bins v10 = {v10};
+            ignore_bins v14 = {v14};
+            ignore_bins v18 = {v18};
             ignore_bins v22 = {v22};
             ignore_bins v26 = {v26};
             ignore_bins v30 = {v30};
@@ -139,13 +137,13 @@ covergroup Zvksed_vsm4k_vi_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_vs2_egs4 : coverpoint ins.get_vr_reg(ins.current.vs2)  iff (ins.trap == 0 )  {
-        // VS2 register assignment (EGS=4, SEW=32: with VLEN=64 LMUL=2 is required, so odd registers are illegal, with VLEN=32, LMUL=4 is required so all registers must be a multiple of 4)
+        // Every vs2 that can hold an element group: LMUL * VLEN >= EGS * SEW
         `ifndef ZVL128B_SUPPORTED
-            ignore_bins v1  = {v1};
-            ignore_bins v3  = {v3};
-            ignore_bins v5  = {v5};
-            ignore_bins v7  = {v7};
-            ignore_bins v9  = {v9};
+            ignore_bins v1 = {v1};
+            ignore_bins v3 = {v3};
+            ignore_bins v5 = {v5};
+            ignore_bins v7 = {v7};
+            ignore_bins v9 = {v9};
             ignore_bins v11 = {v11};
             ignore_bins v13 = {v13};
             ignore_bins v15 = {v15};
@@ -158,13 +156,12 @@ covergroup Zvksed_vsm4k_vi_sew32_cg with function sample(ins_t ins);
             ignore_bins v29 = {v29};
             ignore_bins v31 = {v31};
         `endif
-
         `ifndef ZVL64B_SUPPORTED
-            ignore_bins v2  = {v2};
-            ignore_bins v6  = {v6};
-            ignore_bins v10  = {v10};
-            ignore_bins v14  = {v14};
-            ignore_bins v18  = {v18};
+            ignore_bins v2 = {v2};
+            ignore_bins v6 = {v6};
+            ignore_bins v10 = {v10};
+            ignore_bins v14 = {v14};
+            ignore_bins v18 = {v18};
             ignore_bins v22 = {v22};
             ignore_bins v26 = {v26};
             ignore_bins v30 = {v30};
@@ -182,44 +179,44 @@ covergroup Zvksed_vsm4k_vi_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 4, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL256B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL512B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL1024B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_one = {6'b000_001};
+            bins one_one = {{3'b000, 3'(vl_one)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL512B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two_one = {6'b001_001};
+            bins two_one = {{3'b001, 3'(vl_one)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins two_vlmax = {6'b001_010};
+            bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
+        bins four_one = {{3'b010, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins four_vlmax = {6'b010_010};
+            bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins four_legal = {6'b010_011};
+            bins four_legal = {{3'b010, 3'(vl_legal)}};
         `endif
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins eight_legal = {6'b011_011};
+            bins eight_legal = {{3'b011, 3'(vl_legal)}};
         `endif
     }
 
@@ -288,13 +285,13 @@ covergroup Zvksed_vsm4r_vs_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_vd_egs4 : coverpoint ins.get_vr_reg(ins.current.vd)  iff (ins.trap == 0 )  {
-        // VD register assignment (EGS=4, SEW=32: with VLEN=64 LMUL=2 is required, so odd registers are illegal, with VLEN=32, LMUL=4 is required so all registers must be a multiple of 4)
+        // Every vd that can hold an element group: LMUL * VLEN >= EGS * SEW
         `ifndef ZVL128B_SUPPORTED
-            ignore_bins v1  = {v1};
-            ignore_bins v3  = {v3};
-            ignore_bins v5  = {v5};
-            ignore_bins v7  = {v7};
-            ignore_bins v9  = {v9};
+            ignore_bins v1 = {v1};
+            ignore_bins v3 = {v3};
+            ignore_bins v5 = {v5};
+            ignore_bins v7 = {v7};
+            ignore_bins v9 = {v9};
             ignore_bins v11 = {v11};
             ignore_bins v13 = {v13};
             ignore_bins v15 = {v15};
@@ -307,13 +304,12 @@ covergroup Zvksed_vsm4r_vs_sew32_cg with function sample(ins_t ins);
             ignore_bins v29 = {v29};
             ignore_bins v31 = {v31};
         `endif
-
         `ifndef ZVL64B_SUPPORTED
-            ignore_bins v2  = {v2};
-            ignore_bins v6  = {v6};
-            ignore_bins v10  = {v10};
-            ignore_bins v14  = {v14};
-            ignore_bins v18  = {v18};
+            ignore_bins v2 = {v2};
+            ignore_bins v6 = {v6};
+            ignore_bins v10 = {v10};
+            ignore_bins v14 = {v14};
+            ignore_bins v18 = {v18};
             ignore_bins v22 = {v22};
             ignore_bins v26 = {v26};
             ignore_bins v30 = {v30};
@@ -343,13 +339,13 @@ covergroup Zvksed_vsm4r_vs_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_vs2_egs4 : coverpoint ins.get_vr_reg(ins.current.vs2)  iff (ins.trap == 0 )  {
-        // VS2 register assignment (EGS=4, SEW=32: with VLEN=64 LMUL=2 is required, so odd registers are illegal, with VLEN=32, LMUL=4 is required so all registers must be a multiple of 4)
+        // Every vs2 that can hold an element group: LMUL * VLEN >= EGS * SEW
         `ifndef ZVL128B_SUPPORTED
-            ignore_bins v1  = {v1};
-            ignore_bins v3  = {v3};
-            ignore_bins v5  = {v5};
-            ignore_bins v7  = {v7};
-            ignore_bins v9  = {v9};
+            ignore_bins v1 = {v1};
+            ignore_bins v3 = {v3};
+            ignore_bins v5 = {v5};
+            ignore_bins v7 = {v7};
+            ignore_bins v9 = {v9};
             ignore_bins v11 = {v11};
             ignore_bins v13 = {v13};
             ignore_bins v15 = {v15};
@@ -362,13 +358,12 @@ covergroup Zvksed_vsm4r_vs_sew32_cg with function sample(ins_t ins);
             ignore_bins v29 = {v29};
             ignore_bins v31 = {v31};
         `endif
-
         `ifndef ZVL64B_SUPPORTED
-            ignore_bins v2  = {v2};
-            ignore_bins v6  = {v6};
-            ignore_bins v10  = {v10};
-            ignore_bins v14  = {v14};
-            ignore_bins v18  = {v18};
+            ignore_bins v2 = {v2};
+            ignore_bins v6 = {v6};
+            ignore_bins v10 = {v10};
+            ignore_bins v14 = {v14};
+            ignore_bins v18 = {v18};
             ignore_bins v22 = {v22};
             ignore_bins v26 = {v26};
             ignore_bins v30 = {v30};
@@ -386,44 +381,44 @@ covergroup Zvksed_vsm4r_vs_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 4, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL256B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL512B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL1024B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_one = {6'b000_001};
+            bins one_one = {{3'b000, 3'(vl_one)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL512B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two_one = {6'b001_001};
+            bins two_one = {{3'b001, 3'(vl_one)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins two_vlmax = {6'b001_010};
+            bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
+        bins four_one = {{3'b010, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins four_vlmax = {6'b010_010};
+            bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins four_legal = {6'b010_011};
+            bins four_legal = {{3'b010, 3'(vl_legal)}};
         `endif
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins eight_legal = {6'b011_011};
+            bins eight_legal = {{3'b011, 3'(vl_legal)}};
         `endif
     }
 
@@ -470,13 +465,13 @@ covergroup Zvksed_vsm4r_vv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cmp_vd_vs2_egs4 : coverpoint ins.get_vr_reg(ins.current.vd)  iff (ins.current.vd == ins.current.vs2 & ins.trap == 0 )  {
-        // Compare assignments of all 32 registers; with VLEN=64 only even registers are valid (LMUL=2), and VLEN=32 only multiple of 4 are valid (LMUL=4)
+        // Every vd = vs2 that can hold an element group: LMUL * VLEN >= EGS * SEW
         `ifndef ZVL128B_SUPPORTED
-            ignore_bins v1  = {v1};
-            ignore_bins v3  = {v3};
-            ignore_bins v5  = {v5};
-            ignore_bins v7  = {v7};
-            ignore_bins v9  = {v9};
+            ignore_bins v1 = {v1};
+            ignore_bins v3 = {v3};
+            ignore_bins v5 = {v5};
+            ignore_bins v7 = {v7};
+            ignore_bins v9 = {v9};
             ignore_bins v11 = {v11};
             ignore_bins v13 = {v13};
             ignore_bins v15 = {v15};
@@ -489,13 +484,12 @@ covergroup Zvksed_vsm4r_vv_sew32_cg with function sample(ins_t ins);
             ignore_bins v29 = {v29};
             ignore_bins v31 = {v31};
         `endif
-
         `ifndef ZVL64B_SUPPORTED
-            ignore_bins v2  = {v2};
-            ignore_bins v6  = {v6};
-            ignore_bins v10  = {v10};
-            ignore_bins v14  = {v14};
-            ignore_bins v18  = {v18};
+            ignore_bins v2 = {v2};
+            ignore_bins v6 = {v6};
+            ignore_bins v10 = {v10};
+            ignore_bins v14 = {v14};
+            ignore_bins v18 = {v18};
             ignore_bins v22 = {v22};
             ignore_bins v26 = {v26};
             ignore_bins v30 = {v30};
@@ -543,13 +537,13 @@ covergroup Zvksed_vsm4r_vv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_vd_egs4 : coverpoint ins.get_vr_reg(ins.current.vd)  iff (ins.trap == 0 )  {
-        // VD register assignment (EGS=4, SEW=32: with VLEN=64 LMUL=2 is required, so odd registers are illegal, with VLEN=32, LMUL=4 is required so all registers must be a multiple of 4)
+        // Every vd that can hold an element group: LMUL * VLEN >= EGS * SEW
         `ifndef ZVL128B_SUPPORTED
-            ignore_bins v1  = {v1};
-            ignore_bins v3  = {v3};
-            ignore_bins v5  = {v5};
-            ignore_bins v7  = {v7};
-            ignore_bins v9  = {v9};
+            ignore_bins v1 = {v1};
+            ignore_bins v3 = {v3};
+            ignore_bins v5 = {v5};
+            ignore_bins v7 = {v7};
+            ignore_bins v9 = {v9};
             ignore_bins v11 = {v11};
             ignore_bins v13 = {v13};
             ignore_bins v15 = {v15};
@@ -562,13 +556,12 @@ covergroup Zvksed_vsm4r_vv_sew32_cg with function sample(ins_t ins);
             ignore_bins v29 = {v29};
             ignore_bins v31 = {v31};
         `endif
-
         `ifndef ZVL64B_SUPPORTED
-            ignore_bins v2  = {v2};
-            ignore_bins v6  = {v6};
-            ignore_bins v10  = {v10};
-            ignore_bins v14  = {v14};
-            ignore_bins v18  = {v18};
+            ignore_bins v2 = {v2};
+            ignore_bins v6 = {v6};
+            ignore_bins v10 = {v10};
+            ignore_bins v14 = {v14};
+            ignore_bins v18 = {v18};
             ignore_bins v22 = {v22};
             ignore_bins v26 = {v26};
             ignore_bins v30 = {v30};
@@ -598,13 +591,13 @@ covergroup Zvksed_vsm4r_vv_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
 
     cp_vs2_egs4 : coverpoint ins.get_vr_reg(ins.current.vs2)  iff (ins.trap == 0 )  {
-        // VS2 register assignment (EGS=4, SEW=32: with VLEN=64 LMUL=2 is required, so odd registers are illegal, with VLEN=32, LMUL=4 is required so all registers must be a multiple of 4)
+        // Every vs2 that can hold an element group: LMUL * VLEN >= EGS * SEW
         `ifndef ZVL128B_SUPPORTED
-            ignore_bins v1  = {v1};
-            ignore_bins v3  = {v3};
-            ignore_bins v5  = {v5};
-            ignore_bins v7  = {v7};
-            ignore_bins v9  = {v9};
+            ignore_bins v1 = {v1};
+            ignore_bins v3 = {v3};
+            ignore_bins v5 = {v5};
+            ignore_bins v7 = {v7};
+            ignore_bins v9 = {v9};
             ignore_bins v11 = {v11};
             ignore_bins v13 = {v13};
             ignore_bins v15 = {v15};
@@ -617,13 +610,12 @@ covergroup Zvksed_vsm4r_vv_sew32_cg with function sample(ins_t ins);
             ignore_bins v29 = {v29};
             ignore_bins v31 = {v31};
         `endif
-
         `ifndef ZVL64B_SUPPORTED
-            ignore_bins v2  = {v2};
-            ignore_bins v6  = {v6};
-            ignore_bins v10  = {v10};
-            ignore_bins v14  = {v14};
-            ignore_bins v18  = {v18};
+            ignore_bins v2 = {v2};
+            ignore_bins v6 = {v6};
+            ignore_bins v10 = {v10};
+            ignore_bins v14 = {v14};
+            ignore_bins v18 = {v18};
             ignore_bins v22 = {v22};
             ignore_bins v26 = {v26};
             ignore_bins v30 = {v30};
@@ -641,44 +633,44 @@ covergroup Zvksed_vsm4r_vv_sew32_cg with function sample(ins_t ins);
         // Each legal LMUL at SEW = 32 with vl = 4, VLMAX and a value in between, where VLEN makes them distinct
         `ifdef UDB_ELEN_64
             `ifdef ZVL256B_SUPPORTED
-                bins half_one = {6'b111_001};
+                bins half_one = {{3'b111, 3'(vl_one)}};
             `endif
             `ifdef ZVL512B_SUPPORTED
-                bins half_vlmax = {6'b111_010};
+                bins half_vlmax = {{3'b111, 3'(vl_vlmax)}};
             `endif
             `ifdef ZVL1024B_SUPPORTED
-                bins half_legal = {6'b111_011};
+                bins half_legal = {{3'b111, 3'(vl_legal)}};
             `endif
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins one_one = {6'b000_001};
+            bins one_one = {{3'b000, 3'(vl_one)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins one_vlmax = {6'b000_010};
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL512B_SUPPORTED
-            bins one_legal = {6'b000_011};
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
         `endif
         `ifdef ZVL64B_SUPPORTED
-            bins two_one = {6'b001_001};
+            bins two_one = {{3'b001, 3'(vl_one)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins two_vlmax = {6'b001_010};
+            bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL256B_SUPPORTED
-            bins two_legal = {6'b001_011};
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
         `endif
-        bins four_one = {6'b010_001};
+        bins four_one = {{3'b010, 3'(vl_one)}};
         `ifdef ZVL64B_SUPPORTED
-            bins four_vlmax = {6'b010_010};
+            bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
         `endif
         `ifdef ZVL128B_SUPPORTED
-            bins four_legal = {6'b010_011};
+            bins four_legal = {{3'b010, 3'(vl_legal)}};
         `endif
-        bins eight_one = {6'b011_001};
-        bins eight_vlmax = {6'b011_010};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
         `ifdef ZVL64B_SUPPORTED
-            bins eight_legal = {6'b011_011};
+            bins eight_legal = {{3'b011, 3'(vl_legal)}};
         `endif
     }
 

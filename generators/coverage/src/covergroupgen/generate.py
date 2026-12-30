@@ -222,20 +222,23 @@ _LMUL_BINS = (
 )
 
 
-def _max_lmul(cp: str, sew: int) -> float:
-    """Return the largest LMUL at which cr_vl_lmul[_<suffix>] tests its instruction at an SEW.
+def _parse_vl_lmul(cp: str, sew: int) -> tuple[float, int]:
+    """Return the largest LMUL and the EGS that cr_vl_lmul[_<suffix>] tests its instruction with at an SEW.
 
     e<EEW>[_emul<N>max]: unit-stride or strided data of EEW, so EMUL = EEW / SEW * LMUL <= N (default 8).
     ei<EEW>_lmul<N>max: indexed segments, so data EMUL = LMUL <= N and index EMUL = EEW / SEW * LMUL <= 8.
-    lmul<N>max: LMUL <= N. Anything else: LMUL <= 8.
+    lmul<N>max: LMUL <= N. egs<N>: element groups of N elements.
     make_vl_lmul in testgen must generate tests for the same LMULs.
     """
-    cap = int(m[1]) if (m := re.search(r"mul(\d)max", cp)) else 8
-    if m := re.search(r"_ei(\d+)", cp):
-        return min(cap, 8 * sew / int(m[1]))
-    if m := re.search(r"_e(\d+)", cp):
-        return min(8, cap * sew / int(m[1]))
-    return cap
+    m = re.fullmatch(r"cr_vl_lmul(?:_e(i?)(\d+))?(?:_[el]mul(\d)max)?(?:_egs(\d))?", cp)
+    if m is None:
+        raise ValueError(f"Unknown cr_vl_lmul suffix in '{cp}'")
+    indexed, eew, cap, egs = m[1], m[2], int(m[3] or 8), int(m[4] or 1)
+    if eew is None:
+        return cap, egs
+    if indexed:
+        return min(cap, 8 * sew / int(eew)), egs
+    return min(8, cap * sew / int(eew)), egs
 
 
 def _ifdef(macro: str, lines: list[str]) -> list[str]:
@@ -254,22 +257,36 @@ def _zvl(vlen: float, sew: int) -> str:
     return "" if n <= max(32, sew) else f"ZVL{n}B_SUPPORTED"
 
 
-def _vl_lmul_bins(cp: str, sew: int, egs: int) -> str:
-    """Return the {vlmul, vl_check} bins of cr_vl_lmul[_<suffix>] at an SEW.
+def _vl_lmul_bins(max_lmul: float, sew: int, egs: int) -> str:
+    """Return the {vlmul, vl_check} bins of cr_vl_lmul for every LMUL up to max_lmul at an SEW.
 
-    vl_check codes vl = EGS, VLMAX and a value in between as 1, 2 and 3. VLMAX = VLEN * LMUL / SEW must be at least
-    EGS, 2 * EGS and 3 * EGS for them to be reachable and distinct, so each bin is guarded on that VLEN.
+    VLMAX = VLEN * LMUL / SEW must be at least EGS, 2 * EGS and 3 * EGS for vl = EGS, vl = VLMAX and a value in
+    between to be reachable and distinct, so each bin is guarded on that VLEN.
     """
     lines: list[str] = []
     for name, vlmul, lmul in _LMUL_BINS:
-        if not sew / 64 <= lmul <= _max_lmul(cp, sew):
+        if not sew / 64 <= lmul <= max_lmul:
             continue
         bins: list[str] = []
-        for code, kind in enumerate(("one", "vlmax", "legal"), 1):
-            line = f"        bins {name}_{kind} = {{6'b{vlmul:03b}_{code:03b}}};"
-            bins += _ifdef(_zvl(code * egs * sew / lmul, sew), [line])
+        for kind, groups in (("one", 1), ("vlmax", 2), ("legal", 3)):
+            line = f"        bins {name}_{kind} = {{{{3'b{vlmul:03b}, 3'(vl_{kind})}}}};"
+            bins += _ifdef(_zvl(groups * egs * sew / lmul, sew), [line])
         # Fractional LMUL >= SEW / ELEN, so a smaller one needs ELEN = 64
         lines += _ifdef("UDB_ELEN_64" if lmul < min(1, sew / 32) else "", bins)
+    return "\n".join(lines)
+
+
+def _egw_ignore_bins(egw: int, sew: int) -> str:
+    """Return the ignore_bins for the registers that can't hold an element group of EGW bits at the smallest VLENs.
+
+    LMUL * VLEN >= EGW and a register group starts at a multiple of LMUL, so register v<N> needs
+    VLEN >= EGW / (largest power of 2 that divides N).
+    """
+    lines: list[str] = []
+    for align in (1, 2, 4):
+        if macro := _zvl(egw / align, sew):
+            ignored = [f"            ignore_bins v{reg} = {{v{reg}}};" for reg in range(align, 32, 2 * align)]
+            lines += [f"        `ifndef {macro}", *ignored, "        `endif"]
     return "\n".join(lines)
 
 
@@ -288,19 +305,23 @@ def _mask_edge_bins(sew: int, lmul: float) -> str:
 def _render_vector_coverpoint(
     templates: dict[str, str], cp: str, arch: str, instr: str, sew: int, vl_lmul_cp: str | None
 ) -> str:
-    """Render a vector coverpoint, filling in the bins of cr_vl_lmul and cp_masking_edges.
+    """Render a vector coverpoint, filling in the bins that depend on VLEN.
 
     vl_lmul_cp is the instruction's cr_vl_lmul coverpoint, whose name gives its largest legal LMUL.
     """
     if cp.startswith("cr_vl_lmul"):
-        egs = int(m[1]) if (m := re.search(r"_egs(\d)", cp)) else 1
+        max_lmul, egs = _parse_vl_lmul(cp, sew)
         rendered = customize_template(templates, "cr_vl_lmul", arch, instr, effew=str(sew))
         rendered = rendered.replace("@SUFFIX@", cp.removeprefix("cr_vl_lmul")).replace("@EGS@", str(egs))
-        return rendered.replace("@VL_LMUL_BINS@", _vl_lmul_bins(cp, sew, egs))
+        return rendered.replace("@VL_LMUL_BINS@", _vl_lmul_bins(max_lmul, sew, egs))
+    if (m := re.fullmatch(r"(\w+_egs)(\d)", cp)) and m[1] in templates:
+        rendered = customize_template(templates, m[1], arch, instr).replace("@EGS@", m[2])
+        return rendered.replace("@EGW_IGNORE_BINS@", _egw_ignore_bins(int(m[2]) * sew, sew))
     rendered = customize_template(templates, cp, arch, instr)
     if cp == "cp_masking_edges":
         assert vl_lmul_cp is not None, f"{instr}: cp_masking_edges needs a cr_vl_lmul column for the largest LMUL"
-        rendered = rendered.replace("@MASK_EDGE_BINS@", _mask_edge_bins(sew, _max_lmul(vl_lmul_cp, sew)))
+        max_lmul, _ = _parse_vl_lmul(vl_lmul_cp, sew)
+        rendered = rendered.replace("@MASK_EDGE_BINS@", _mask_edge_bins(sew, max_lmul))
     return rendered
 
 
@@ -378,9 +399,8 @@ def _resolve_coverpoint(cp: str, instr: str, sew: int | None, templates: dict[st
         if eew >= 32:
             cp += f"_eew{eew}"
 
-    # Append SEW suffix for SEW-dependent coverpoints. Element-group register bins depend on EGW = EGS * SEW,
-    # so an element-group coverpoint uses its SEW-specific template when there is one.
-    if cp not in templates or "egs" in cp:
+    # Append SEW suffix for SEW-dependent coverpoints
+    if cp not in templates:
         retry_cp = f"{cp}_sew{sew}"
         if retry_cp in templates:
             cp = retry_cp
@@ -461,18 +481,9 @@ def _gen_instrs(
                 cps, key=lambda cp: (0 if cp.startswith(early_cps) else 2 if cp.startswith("cr_") else 1, cp)
             )
 
-            vl_lmul_cp = next(
-                (
-                    r
-                    for cp in cps
-                    if cp.startswith("cr_vl_lmul") and (r := _resolve_coverpoint(cp, instr, sew, templates))
-                ),
-                None,
-            )
-            for cp in ordered_cps:
-                resolved = _resolve_coverpoint(cp, instr, sew, templates)
-                if resolved is None:
-                    continue
+            resolved_cps = [r for cp in ordered_cps if (r := _resolve_coverpoint(cp, instr, sew, templates))]
+            vl_lmul_cp = next((cp for cp in resolved_cps if cp.startswith("cr_vl_lmul")), None)
+            for resolved in resolved_cps:
                 if sew is not None:
                     rendered = _render_vector_coverpoint(templates, resolved, arch, instr, sew, vl_lmul_cp)
                 else:

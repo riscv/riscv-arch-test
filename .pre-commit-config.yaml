@@ -31,7 +31,7 @@ repos:
 
   # Format pyproject.toml files
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: 57a6a0179af6096bc1f791cf92d4b0c3aaa84c41 # frozen: v2.31.3
+    rev: 33b740b07329c1bfffaa2831e225b894eb61dccd # frozen: v2.31.6
     hooks:
       - id: pyproject-fmt
         # pyproject-fmt requires Python 3.11+. The CI job for the oldest supported Python pins 3.10.
@@ -97,7 +97,7 @@ repos:
 
   # Prettier for json, yaml, markdown, etc. formatting
   - repo: https://github.com/rbubley/mirrors-prettier
-    rev: c035d5c3fc2ce295b961030061d09de67d9203dc # frozen: v3.10.1
+    rev: 95bfc3e4fe1aaeb838617a6f0c949684b2b84e91 # frozen: v3.10.3
     hooks:
       - id: prettier
 
@@ -130,7 +130,7 @@ repos:
 
   # Validate Renovate configuration
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: bc82da43af5a4bdb81e92d717339ea3c34658e30 # frozen: 45.5.1
+    rev: ce81ccfa48e2927055f64b9cd7769a1f81bcf029 # frozen: 45.45.3
     hooks:
       - id: renovate-config-validator
 

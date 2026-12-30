@@ -947,7 +947,7 @@ covergroup Sv_Sm_mstatus_mprv_cg with function sample(ins_t ins);
     tvm_mstatus: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MSTATUS, "tvm")[0] {
         bins set = {1};
     }
-    Mcause: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code") iff (ins.current.csr_wb[CSR_MCAUSE]) {
+    Mcause: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC]) {
         bins illegal_ins = {ILLEGAL_INSTRUCTION};
     }
     cp_ins: coverpoint ins.current.insn {
@@ -1023,10 +1023,10 @@ covergroup Sv_Sm_mstatus_mprv_cg with function sample(ins_t ins);
         }
     `endif
 
-    load_page_fault: coverpoint  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code") iff (ins.current.csr_wb[CSR_MCAUSE]) {
+    load_page_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC]) {
         bins load_page_fault = {LOAD_PAGE_FAULT};
     }
-    store_page_fault: coverpoint  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code") iff (ins.current.csr_wb[CSR_MCAUSE]) {
+    store_page_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC]) {
         bins store_amo_page_fault = {STORE_AMO_PAGE_FAULT};
     }
     sum_sstatus: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MSTATUS, "sum")[0] {
@@ -1328,13 +1328,13 @@ covergroup Sv_ExceptionsSm_cg with function sample(ins_t ins);
         bins u_mode = {2'b00};
         bins s_mode = {2'b01};
     }
-    instr_page_fault: coverpoint (ins.current.csr_wb[CSR_MCAUSE] && get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code") == `UDB_MXLEN'(INSTRUCTION_PAGE_FAULT)) {
+    instr_page_fault: coverpoint (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC] && get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) == `UDB_MXLEN'(INSTRUCTION_PAGE_FAULT)) {
         // auto fill 0/1
     }
-    load_page_fault: coverpoint (ins.current.csr_wb[CSR_MCAUSE] && get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code") == `UDB_MXLEN'(LOAD_PAGE_FAULT)) {
+    load_page_fault: coverpoint (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC] && get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) == `UDB_MXLEN'(LOAD_PAGE_FAULT)) {
         // auto fill 0/1
     }
-    store_page_fault: coverpoint (ins.current.csr_wb[CSR_MCAUSE] && get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code") == `UDB_MXLEN'(STORE_AMO_PAGE_FAULT)) {
+    store_page_fault: coverpoint (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC] && get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) == `UDB_MXLEN'(STORE_AMO_PAGE_FAULT)) {
         // auto fill 0/1
     }
     i_page_table_entry_invalid: coverpoint ins.current.pte_i[0] {
@@ -2002,7 +2002,7 @@ covergroup Sv_H_twostage_cg with function sample(ins_t ins);
     mstatus_mxr : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mxr")[0] {}
     vsstatus_mxr : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "mxr")[0] {}
     // htinst and htval are written only by guest-page faults taken in HS-mode, so need medeleg to delegate them
-    `ifdef UDB_MEDELEG_DELEGATABLE_20 `ifdef UDB_MEDELEG_DELEGATABLE_21 `ifdef UDB_MEDELEG_DELEGATABLE_23
+    `ifdef UDB_MEDELEG_DELEGATABLE_21
         htinst_read : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTINST) iff (ins.current.csr_wb[CSR_HTINST]) {
             `ifdef UDB_MXLEN_64
                 bins read = {'h3000};
@@ -2010,7 +2010,7 @@ covergroup Sv_H_twostage_cg with function sample(ins_t ins);
                 bins read = {'h2000};
             `endif
         }
-    `endif `endif `endif
+    `endif
     // A fetch at the last halfword of a page
     page_end : coverpoint ins.current.rs1_val[11:0] {
         bins page_end = {12'hffe};
@@ -2103,9 +2103,11 @@ covergroup Sv_H_twostage_cg with function sample(ins_t ins);
     `ifdef UDB_MEDELEG_DELEGATABLE_20 `ifdef UDB_MEDELEG_DELEGATABLE_21 `ifdef UDB_MEDELEG_DELEGATABLE_23
         // Guest-page faults on implicit VS-stage page-table reads
         cp_implicit_gpf    : cross priv_mode_vs, access, stage_modes, htinst_read;
+    `endif `endif `endif
+    `ifdef UDB_MEDELEG_DELEGATABLE_21
         // MXR does not make an execute-only G-stage leaf of a VS-stage page table readable to an implicit read
         cp_implicit_mxr    : cross priv_mode_vs, lw, stage_modes, vsstatus_mxr, mstatus_mxr, htinst_read;
-    `endif `endif `endif
+    `endif
     // An access fault on the final address or on a VS-stage or G-stage page-table read reports the original access
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LOAD
         cp_twostage_access_fault_load  : cross priv_mode_vs, lw, stage_modes, access_fault;
@@ -2522,8 +2524,8 @@ covergroup Sv_HSm_mprv_cg with function sample(ins_t ins);
     hgatp_bare : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGATP, "mode") {
         bins bare = {0};
     }
-    // The trap into M-mode that the access takes, if any.  Only a trap writes mcause on these instructions.
-    trap : coverpoint {ins.current.csr_wb[CSR_MCAUSE], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE)[4:0]} {
+    // The trap into M-mode that the access takes, if any
+    trap : coverpoint m_trap(ins) {
         wildcard bins none = {6'b0?????};
         bins page_fault    = {6'b101101, 6'b101111};
     }
@@ -2560,7 +2562,7 @@ covergroup Sv_HSm_trap_cg with function sample(ins_t ins);
     hgatp_paged : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGATP, "mode") {
         bins paged = {[1:15]};
     }
-    trap : coverpoint {ins.current.csr_wb[CSR_MCAUSE], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE)[4:0]} {
+    trap : coverpoint m_trap(ins) {
         bins page_fault       = {6'b101100, 6'b101101, 6'b101111};
         bins guest_page_fault = {6'b110100, 6'b110101, 6'b110111};
     }
@@ -2594,7 +2596,7 @@ covergroup Sv_HSm_trap_cg with function sample(ins_t ins);
     page_end : coverpoint (ins.current.eff_addr & 'hFFF) {
         bins page_end = {'hFFE};
     }
-    guest_page_fault : coverpoint {ins.current.csr_wb[CSR_MCAUSE], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE)[4:0]} {
+    guest_page_fault : coverpoint m_trap(ins) {
         bins guest_page_fault = {6'b110100, 6'b110101, 6'b110111};
     }
     // A nonzero mtval2 holding the guest physical address of a page boundary >> 2: the faulting second portion
@@ -2680,8 +2682,8 @@ covergroup Sv_HZicbo_cg with function sample(ins_t ins);
       `endif
     `endif
   }
-  no_fault: coverpoint ins.current.csr_wb[CSR_SCAUSE] {
-    bins no_fault = {0};
+  no_fault: coverpoint s_trap(ins) {
+    wildcard bins no_fault = {6'b0?????};
   }
   store_access_fault: coverpoint s_trap(ins) {
     bins store_access_fault = {6'b100111};

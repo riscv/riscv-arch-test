@@ -65,7 +65,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x14, (va_data >> 48) << 48)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 16
   srli x6, x6, 16
   add x14, x14, x6
@@ -99,7 +99,7 @@ Svnapot_cg_Svnapot_reserved_ppni_exec_s_test1_exec:
   sfence.vma
 
   LI(x14, (va_data >> 39) << 39)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 25
   srli x6, x6, 25
   add x14, x14, x6
@@ -134,7 +134,7 @@ Svnapot_cg_Svnapot_reserved_ppni_exec_s_test2_exec:
   sfence.vma
 
   LI(x14, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x14, x14, x6
@@ -170,7 +170,7 @@ Svnapot_cg_Svnapot_reserved_ppni_exec_s_test3_exec:
   sfence.vma
 
   LI(x14, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x14, x14, x6
@@ -207,7 +207,7 @@ Svnapot_cg_Svnapot_reserved_ppni_exec_s_test4_exec:
   sfence.vma
 
   LI(x14, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x14, x14, x6
@@ -244,7 +244,7 @@ Svnapot_cg_Svnapot_reserved_enc_exec_s_test5_exec:
   sfence.vma
 
   LI(x14, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x14, x14, x6
@@ -281,7 +281,7 @@ Svnapot_cg_Svnapot_reserved_enc_exec_s_test6_exec:
   sfence.vma
 
   LI(x14, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x14, x14, x6
@@ -318,7 +318,7 @@ Svnapot_cg_Svnapot_reserved_enc_exec_s_test7_exec:
   sfence.vma
 
   LI(x14, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x14, x14, x6
@@ -351,7 +351,7 @@ Svnapot_cg_Svnapot_reserved_enc_exec_s_test8_exec:
   sfence.vma
 
   LI(x14, (va_data >> 48) << 48)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 16
   srli x6, x6, 16
   add x14, x14, x6
@@ -385,7 +385,7 @@ Svnapot_cg_Svnapot_reserved_ppni_napot_enc_exec_s_test9_exec:
   sfence.vma
 
   LI(x14, (va_data >> 39) << 39)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 25
   srli x6, x6, 25
   add x14, x14, x6
@@ -420,7 +420,7 @@ Svnapot_cg_Svnapot_reserved_ppni_napot_enc_exec_s_test10_exec:
   sfence.vma
 
   LI(x14, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x14, x14, x6
@@ -456,7 +456,7 @@ Svnapot_cg_Svnapot_reserved_ppni_napot_enc_exec_s_test11_exec:
   sfence.vma
 
   LI(x14, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x14, x14, x6

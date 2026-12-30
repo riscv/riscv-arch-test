@@ -72,7 +72,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x8, (va_data >> 22) << 22)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 10
   srli x14, x14, 10
   add x8, x8, x14
@@ -108,7 +108,7 @@ Svade_cg_Abit_unset_exec_u_test1_exec:
   sfence.vma
 
   LI(x8, (va_data >> 22) << 22)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 10
   srli x14, x14, 10
   add x8, x8, x14
@@ -144,7 +144,7 @@ Svade_cg_Abit_unset_exec_u_test2_exec:
   sfence.vma
 
   LI(x8, (va_data >> 22) << 22)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 10
   srli x14, x14, 10
   add x8, x8, x14
@@ -180,7 +180,7 @@ Svade_cg_Abit_unset_exec_u_test3_exec:
   sfence.vma
 
   LI(x8, (va_data >> 22) << 22)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 10
   srli x14, x14, 10
   add x8, x8, x14

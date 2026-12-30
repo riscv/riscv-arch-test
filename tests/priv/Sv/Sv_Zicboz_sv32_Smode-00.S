@@ -69,7 +69,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x13, (va_data >> 22) << 22)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 10
   srli x15, x15, 10
   add x13, x13, x15
@@ -86,7 +86,7 @@ Sv_Zicboz_cg_cp_PTE_inv_cbo_s_test1_zero:
   sfence.vma
 
   LI(x13, (va_data >> 22) << 22)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 10
   srli x15, x15, 10
   add x13, x13, x15
@@ -104,7 +104,7 @@ Sv_Zicboz_cg_cp_PTE_res_rwx_cbo_s_test2_zero:
   sfence.vma
 
   LI(x13, (va_data >> 22) << 22)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 10
   srli x15, x15, 10
   add x13, x13, x15
@@ -121,7 +121,7 @@ Sv_Zicboz_cg_cp_PTE_res_rwx_cbo_s_test3_zero:
   sfence.vma
 
   LI(x13, (va_data >> 22) << 22)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 10
   srli x15, x15, 10
   add x13, x13, x15
@@ -137,7 +137,7 @@ Sv_Zicboz_cg_cp_PTE_w_unset_zicboz_s_test4_zero:
   sfence.vma
 
   LI(x13, (va_data >> 22) << 22)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 10
   srli x15, x15, 10
   add x13, x13, x15
@@ -153,7 +153,7 @@ Sv_Zicboz_cg_cp_PTE_w_unset_zicboz_s_test5_zero:
   sfence.vma
 
   LI(x13, (va_data >> 22) << 22)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 10
   srli x15, x15, 10
   add x13, x13, x15
@@ -169,7 +169,7 @@ Sv_Zicboz_cg_cp_Abit_unset_cbo_s_test6_zero:
   sfence.vma
 
   LI(x13, (va_data >> 22) << 22)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 10
   srli x15, x15, 10
   add x13, x13, x15
@@ -187,7 +187,7 @@ Sv_Zicboz_cg_cp_Dbit_unset_zicboz_s_test7_zero:
   csrs sstatus, x15
 
   LI(x13, (va_data >> 22) << 22)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 10
   srli x15, x15, 10
   add x13, x13, x15
@@ -205,7 +205,7 @@ Sv_Zicboz_cg_cp_PTE_w_unset_zicboz_s_test8_zero:
   sfence.vma
 
   LI(x13, (va_data >> 22) << 22)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 10
   srli x15, x15, 10
   add x13, x13, x15

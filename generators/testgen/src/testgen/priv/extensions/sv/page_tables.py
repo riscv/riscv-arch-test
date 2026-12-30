@@ -218,9 +218,9 @@ def _pte_setup_macro(macro: str, mode: SvMode, address: str) -> str:
     return f"{macro}_{mode.suffix}{'_FIXED' if 'RVMODEL_' in address else ''}"
 
 
-def load_va(mode: SvMode, reg: int, label: str) -> str:
-    """Load the address that ``mode`` translates to reach ``label`` in the test image."""
-    return f"{'RVTEST_VA_SV57' if mode.levels == 5 else 'RVTEST_VA'}(x{reg}, {label})"
+def load_va(reg: int, label: str) -> str:
+    """Load the address at which every translation mode maps ``label`` in the test image."""
+    return f"RVTEST_VA(x{reg}, {label})"
 
 
 def load_pa(mode: SvMode, reg: int, tmp: int, label: str) -> str:
@@ -244,9 +244,10 @@ def write_pte(
 ) -> list[str]:
     """Emit code that writes one PTE into ``mode``'s table at ``level``, using three scratch registers.
 
-    A label address is loaded by load_va or load_pa at run time; any other address is an assembler constant.  With ``pa_reg``,
-    register x{pa_reg} holds the physical address instead, and with ``va_reg`` register x{va_reg} holds the virtual
-    address.  The PPN is the physical address shifted right by 12, or for a superpage by the leaf's page offset width.
+    A label address is loaded by load_va or load_pa at run time; any other address is an assembler constant.  With
+    ``pa_reg``, register x{pa_reg} holds the physical address instead, and with ``va_reg`` register x{va_reg} holds the
+    virtual address.  The PPN is the physical address shifted right by 12, or for a superpage by the leaf's page offset
+    width.
     """
     _check_level(mode, level)
     pte, addr, tmp = regs
@@ -257,7 +258,7 @@ def write_pte(
     if va_is_label or va_reg is not None:
         top = mode.xlen - mode.index_bits(level)
         lines = [
-            *([load_va(mode, addr, virtual_address)] if va_reg is None else []),
+            *([load_va(addr, virtual_address)] if va_reg is None else []),
             f"srli x{addr}, x{addr if va_reg is None else va_reg}, {shift}",
             f"slli x{addr}, x{addr}, {top}",
             f"srli x{addr}, x{addr}, {top - size_bits}",

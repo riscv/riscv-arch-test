@@ -38,7 +38,7 @@ def virtual_address(
     shift = sv.page_offset_bits(level)
     return [
         load_constant(f"x{destination}", f"({va} >> {shift}) << {shift}"),
-        f"LA(x{scratch}, {physical_address})"
+        f"RVTEST_PA(x{scratch}, {physical_address})"
         if physical_address_is_label
         else load_constant(f"x{scratch}", physical_address),
         f"slli x{scratch}, x{scratch}, {sv.xlen - shift}",

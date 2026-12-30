@@ -39,7 +39,22 @@ RVTEST_BEGIN
 // Set hgatp first, because RVTEST_GPA reads it
   csrw hgatp, zero
 // Identity map the test image in both stages
-  RVTEST_VA_SV57(x14, rvtest_code_begin)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x9, x6, rvtest_code_begin)
+  srli x9, x9, 39
+  slli x9, x9, 37
+  LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x9, x9, x6
+  LA(x14, rvtest_Vimage_pg_tbl)
+  SREG x9, 0(x14)
+  RVTEST_GPA(x9, x6, rvtest_Vimage_pg_tbl)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  ori x9, x9, PTE_V
+  LA(x14, rvtest_Vroot_pg_tbl + (((0) >> 48) & 0x1ff) * 8)
+  SREG x9, 0(x14)
+#else
+  RVTEST_VA(x14, rvtest_code_begin)
   srli x14, x14, 48
   slli x14, x14, 55
   srli x14, x14, 52
@@ -51,7 +66,7 @@ RVTEST_BEGIN
   LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x6
   SREG x9, 0(x14)
-  RVTEST_VA_SV57(x14, rvtest_data_begin)
+  RVTEST_VA(x14, rvtest_data_begin)
   srli x14, x14, 48
   slli x14, x14, 55
   srli x14, x14, 52
@@ -63,7 +78,7 @@ RVTEST_BEGIN
   LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x6
   SREG x9, 0(x14)
-  RVTEST_VA_SV57(x14, rvtest_sig_end)
+  RVTEST_VA(x14, rvtest_sig_end)
   srli x14, x14, 48
   slli x14, x14, 55
   srli x14, x14, 52
@@ -75,6 +90,7 @@ RVTEST_BEGIN
   LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x6
   SREG x9, 0(x14)
+#endif
 // Map the code region again at the guest alias
   LA(x14, rvtest_Vroot_pg_tbl + (((0x03000080000000) >> 48) & 0x1ff) * 8)
   RVTEST_GPA(x9, x6, rvtest_code_begin)
@@ -83,12 +99,34 @@ RVTEST_BEGIN
   LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x6
   SREG x9, 0(x14)
+#ifdef RVMODEL_VA_OFFSET
+// Clear bit 47 of the alias, so that masking bits 63:48 of an alias address gives an image address
+  RVTEST_GPA(x9, x6, rvtest_code_begin)
+  srli x9, x9, 39
+  slli x9, x9, 37
+  LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x9, x9, x6
+  LA(x14, rvtest_Vimage_pg_tbl)
+  SREG x9, 8(x14)
+  RVTEST_GPA(x9, x6, rvtest_Vimage_pg_tbl)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  ori x9, x9, PTE_V
+  LA(x14, rvtest_Vroot_pg_tbl + (((0x03000080000000) >> 48) & 0x1ff) * 8)
+  SREG x9, 0(x14)
+#endif
 // Register the alias of rvtest_code_begin
+#ifdef RVMODEL_VA_OFFSET
+  LI(x9, (((0x03000080000000) >> 48) << 48) | (1 << 39))
+  RVTEST_VA(x14, rvtest_code_begin)
+  or x9, x9, x14
+#else
   LI(x9, ((0x03000080000000) >> 48) << 48)
   LA(x14, rvtest_code_begin)
   slli x14, x14, 16
   srli x14, x14, 16
   or x9, x9, x14
+#endif
   LA(x14, Vtramptbl_sv)
   SREG x9, code_bgn_off(x14)
 

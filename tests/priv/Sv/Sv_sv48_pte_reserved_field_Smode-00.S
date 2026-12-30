@@ -69,7 +69,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x13, (va_data >> 39) << 39)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 25
   srli x8, x8, 25
   add x13, x13, x8
@@ -105,7 +105,7 @@ Sv_add_feature_cg_cp_reserved_exec_fault_test1_exec:
   sfence.vma
 
   LI(x13, (va_data >> 39) << 39)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 25
   srli x8, x8, 25
   add x13, x13, x8
@@ -141,7 +141,7 @@ Sv_add_feature_cg_cp_reserved_exec_fault_test2_exec:
   sfence.vma
 
   LI(x13, (va_data >> 39) << 39)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 25
   srli x8, x8, 25
   add x13, x13, x8
@@ -177,7 +177,7 @@ Sv_add_feature_cg_cp_reserved_exec_fault_test3_exec:
   sfence.vma
 
   LI(x13, (va_data >> 39) << 39)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 25
   srli x8, x8, 25
   add x13, x13, x8
@@ -213,7 +213,7 @@ Sv_add_feature_cg_cp_reserved_exec_fault_test4_exec:
   sfence.vma
 
   LI(x13, (va_data >> 39) << 39)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 25
   srli x8, x8, 25
   add x13, x13, x8
@@ -249,7 +249,7 @@ Sv_add_feature_cg_cp_reserved_exec_fault_test5_exec:
   sfence.vma
 
   LI(x13, (va_data >> 39) << 39)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 25
   srli x8, x8, 25
   add x13, x13, x8
@@ -285,7 +285,7 @@ Sv_add_feature_cg_cp_reserved_exec_fault_test6_exec:
   sfence.vma
 
   LI(x13, (va_data >> 39) << 39)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 25
   srli x8, x8, 25
   add x13, x13, x8

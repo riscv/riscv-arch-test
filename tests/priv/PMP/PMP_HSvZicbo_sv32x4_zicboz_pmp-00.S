@@ -196,7 +196,7 @@ RVTEST_BEGIN
   hfence.gvma
   hfence.vvma
   LI(x15, (0x90407000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 20
   srli x13, x13, 20
   add x15, x15, x13
@@ -252,7 +252,7 @@ PMP_HSvZicbo_cg_cp_pmp_vs_sv32_l0_pmp000_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x15, (0xD0407000 >> 12) << 12)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 20
   srli x6, x6, 20
   add x15, x15, x6
@@ -305,7 +305,7 @@ PMP_HSvZicbo_cg_cp_pmp_vs_sv32x4_l0_pmp000_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x15, (0x90407000 >> 12) << 12)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 20
   srli x8, x8, 20
   add x15, x15, x8
@@ -361,7 +361,7 @@ PMP_HSvZicbo_cg_cp_pmp_vs_sv32_l0_pmp001_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x15, (0xD0407000 >> 12) << 12)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 20
   srli x8, x8, 20
   add x15, x15, x8
@@ -538,7 +538,7 @@ PMP_HSvZicbo_cg_cp_pmp_vs_sv32x4_l0_pmp001_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x15, (0x90407000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 20
   srli x13, x13, 20
   add x15, x15, x13
@@ -594,7 +594,7 @@ PMP_HSvZicbo_cg_cp_pmp_vu_sv32_l0_pmp000_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x15, (0xD0407000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 20
   srli x13, x13, 20
   add x15, x15, x13
@@ -647,7 +647,7 @@ PMP_HSvZicbo_cg_cp_pmp_vu_sv32x4_l0_pmp000_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x15, (0x90407000 >> 12) << 12)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 20
   srli x14, x14, 20
   add x15, x15, x14
@@ -703,7 +703,7 @@ PMP_HSvZicbo_cg_cp_pmp_vu_sv32_l0_pmp001_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x15, (0xD0407000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 20
   srli x13, x13, 20
   add x15, x15, x13

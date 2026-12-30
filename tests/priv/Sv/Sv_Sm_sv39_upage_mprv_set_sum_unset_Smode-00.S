@@ -67,7 +67,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x8, (va_data >> 30) << 30)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 34
   srli x14, x14, 34
   add x8, x8, x14
@@ -132,7 +132,7 @@ Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumunset_noexec_test1_exec:
   sfence.vma
 
   LI(x8, (va_data >> 21) << 21)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 43
   srli x14, x14, 43
   add x8, x8, x14
@@ -198,7 +198,7 @@ Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumunset_noexec_test2_exec:
   sfence.vma
 
   LI(x8, (va_data >> 12) << 12)
-  LA(x14, rvtest_data_1)
+  RVTEST_PA(x14, rvtest_data_1)
   slli x14, x14, 52
   srli x14, x14, 52
   add x8, x8, x14

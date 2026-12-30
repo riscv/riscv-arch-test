@@ -76,17 +76,17 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x8, (va_data_l1_w >> 22) << 22)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 10
   srli x9, x9, 10
   add x8, x8, x9
   LI(x6, (va_data_l1_r >> 22) << 22)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 10
   srli x9, x9, 10
   add x6, x6, x9
   LI(x13, (va_data_l1_x >> 22) << 22)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 10
   srli x9, x9, 10
   add x13, x13, x9
@@ -129,17 +129,17 @@ Svadu_cg_Abit_unset_exec_u_test1_read_exec_pte:
   sfence.vma
 
   LI(x8, (va_data_l1_w >> 22) << 22)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 10
   srli x9, x9, 10
   add x8, x8, x9
   LI(x6, (va_data_l1_r >> 22) << 22)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 10
   srli x9, x9, 10
   add x6, x6, x9
   LI(x13, (va_data_l1_x >> 22) << 22)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 10
   srli x9, x9, 10
   add x13, x13, x9
@@ -182,17 +182,17 @@ Svadu_cg_Abit_unset_exec_u_test2_read_exec_pte:
   sfence.vma
 
   LI(x8, (va_data_l1_w >> 22) << 22)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 10
   srli x9, x9, 10
   add x8, x8, x9
   LI(x6, (va_data_l1_r >> 22) << 22)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 10
   srli x9, x9, 10
   add x6, x6, x9
   LI(x13, (va_data_l1_x >> 22) << 22)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 10
   srli x9, x9, 10
   add x13, x13, x9
@@ -236,17 +236,17 @@ Svadu_cg_Abit_unset_exec_u_test3_read_exec_pte:
   sfence.vma
 
   LI(x8, (va_data_l0_w >> 12) << 12)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 20
   srli x9, x9, 20
   add x8, x8, x9
   LI(x6, (va_data_l0_r >> 12) << 12)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 20
   srli x9, x9, 20
   add x6, x6, x9
   LI(x13, (va_data_l0_x >> 12) << 12)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 20
   srli x9, x9, 20
   add x13, x13, x9
@@ -290,17 +290,17 @@ Svadu_cg_Abit_unset_exec_u_test4_read_exec_pte:
   sfence.vma
 
   LI(x8, (va_data_l0_w >> 12) << 12)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 20
   srli x9, x9, 20
   add x8, x8, x9
   LI(x6, (va_data_l0_r >> 12) << 12)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 20
   srli x9, x9, 20
   add x6, x6, x9
   LI(x13, (va_data_l0_x >> 12) << 12)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 20
   srli x9, x9, 20
   add x13, x13, x9
@@ -344,17 +344,17 @@ Svadu_cg_Abit_unset_exec_u_test5_read_exec_pte:
   sfence.vma
 
   LI(x8, (va_data_l0_w >> 12) << 12)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 20
   srli x9, x9, 20
   add x8, x8, x9
   LI(x6, (va_data_l0_r >> 12) << 12)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 20
   srli x9, x9, 20
   add x6, x6, x9
   LI(x13, (va_data_l0_x >> 12) << 12)
-  LA(x9, rvtest_data_1)
+  RVTEST_PA(x9, rvtest_data_1)
   slli x9, x9, 20
   srli x9, x9, 20
   add x13, x13, x9

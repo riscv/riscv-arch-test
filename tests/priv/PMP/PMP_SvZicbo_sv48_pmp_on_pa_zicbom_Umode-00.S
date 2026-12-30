@@ -89,7 +89,7 @@ PMP_SvZicbo_cg_PMP_perm_pmpcfg0_x:
   sfence.vma
 
   LI(x9, (va_data >> 39) << 39)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 25
   srli x6, x6, 25
   add x9, x9, x6
@@ -110,7 +110,7 @@ PMP_SvZicbo_cg_cp_PA_PMP_rw_unset_cbo_u_test1_cbo_inval:
   sfence.vma
 
   LI(x9, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x9, x9, x6
@@ -132,7 +132,7 @@ PMP_SvZicbo_cg_cp_PA_PMP_rw_unset_cbo_u_test2_cbo_inval:
   sfence.vma
 
   LI(x9, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x9, x9, x6
@@ -155,7 +155,7 @@ PMP_SvZicbo_cg_cp_PA_PMP_rw_unset_cbo_u_test3_cbo_inval:
   sfence.vma
 
   LI(x9, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x9, x9, x6

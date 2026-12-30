@@ -155,26 +155,70 @@ def set_atp(mode: SvMode, reg: int, tmp: int) -> list[str]:
     ]
 
 
+# The level-3 table through which each stage maps the test image in Sv57 or Sv57x4 with RVMODEL_VA_OFFSET
+IMAGE_TABLES = {"s": "rvtest_Simage_pg_tbl", "vs": "rvtest_Vimage_pg_tbl", "g": "rvtest_Himage_pg_tbl"}
+
+
 def identity_map_image(
     stages: Iterable[tuple[SvMode | None, PteFlags]], regs: tuple[int, int, int], level: int | None = None
 ) -> list[str]:
     """Identity map the code, data and signature regions of the test image with a superpage at ``level`` (default:
-    the root) in each (mode, leaf flags) of ``stages``.  A None mode is skipped."""
-    stages = [(mode, flags) for mode, flags in stages if mode is not None]
+    the root) in each (mode, leaf flags) of ``stages``.  A None mode is skipped.  With RVMODEL_VA_OFFSET, an Sv57 or
+    Sv57x4 root superpage becomes a 512 GiB leaf one level down."""
+    leaves = [(mode, flags, mode.levels - 1 if level is None else level) for mode, flags in stages if mode is not None]
+
+    def superpages(leaves: list[tuple[SvMode, PteFlags, int]]) -> list[str]:
+        return [
+            line
+            for label in ("rvtest_code_begin", "rvtest_data_begin", "rvtest_sig_end")
+            for mode, flags, leaf_level in leaves
+            for line in write_pte(
+                mode,
+                level=leaf_level,
+                flags=flags,
+                virtual_address=label,
+                physical_address=label,
+                regs=regs,
+                va_is_label=True,
+                superpage=True,
+            )
+        ]
+
+    sv57_roots = [(mode, flags) for mode, flags, leaf_level in leaves if leaf_level == 4]
+    if not sv57_roots:
+        return superpages(leaves)
     return [
-        line
-        for label in ("rvtest_code_begin", "rvtest_data_begin", "rvtest_sig_end")
-        for mode, flags in stages
-        for line in write_pte(
-            mode,
-            level=mode.levels - 1 if level is None else level,
-            flags=flags,
-            virtual_address=label,
-            physical_address=label,
-            regs=regs,
-            va_is_label=True,
-            superpage=True,
-        )
+        "#ifdef RVMODEL_VA_OFFSET",
+        *(line for mode, flags in sv57_roots for line in _offset_image_ptes(mode, flags, regs)),
+        *superpages([leaf for leaf in leaves if leaf[2] != 4]),
+        "#else",
+        *superpages(leaves),
+        "#endif",
+    ]
+
+
+def _offset_image_ptes(
+    mode: SvMode, flags: PteFlags, regs: tuple[int, int, int], virtual_address: str = "0", entry: int = 0
+) -> list[str]:
+    """Map the image in Sv57 or Sv57x4 at the low 39 bits of its physical address, plus ``virtual_address`` and
+    ``entry`` * 2^39.  A root superpage cannot, because it keeps bits 47:39, so the root PTE of ``virtual_address``
+    points at a table whose entry ``entry`` is a 512 GiB leaf."""
+    pte, addr, tmp = regs
+    table = IMAGE_TABLES[mode.stage]
+    return [
+        load_pa(mode, pte, tmp, "rvtest_code_begin"),
+        f"srli x{pte}, x{pte}, 39",
+        f"slli x{pte}, x{pte}, 37",
+        f"LI(x{tmp}, {flags})",
+        f"or x{pte}, x{pte}, x{tmp}",
+        f"LA(x{addr}, {table})",
+        f"SREG x{pte}, {8 * entry}(x{addr})",
+        load_pa(mode, pte, tmp, table),
+        f"srli x{pte}, x{pte}, 12",
+        f"slli x{pte}, x{pte}, 10",
+        f"ori x{pte}, x{pte}, PTE_V",
+        f"LA(x{addr}, {mode.pte_address(4, virtual_address)})",
+        f"SREG x{pte}, 0(x{addr})",
     ]
 
 
@@ -224,15 +268,37 @@ def guest_translation_setup(
                 superpage=True,
             )
         )
+    alias_address = [
+        f"LI(x{reg}, (({alias.code_va}) >> {shift}) << {shift})",
+        f"LA(x{tmp}, rvtest_code_begin)",
+        f"slli x{tmp}, x{tmp}, {alias.xlen - shift}",
+        f"srli x{tmp}, x{tmp}, {alias.xlen - shift}",
+        f"or x{reg}, x{reg}, x{tmp}",
+    ]
+    if alias.levels == 5:
+        flags = PteFlags(user=vs is None or priv_mode == "VUmode")
+        lines.extend(
+            [
+                "#ifdef RVMODEL_VA_OFFSET",
+                "// Clear bit 47 of the alias, so that masking bits 63:48 of an alias address gives an image address",
+                *_offset_image_ptes(alias, flags, regs, alias.code_va, entry=1),
+                "#endif",
+            ]
+        )
+        alias_address = [
+            "#ifdef RVMODEL_VA_OFFSET",
+            f"LI(x{reg}, ((({alias.code_va}) >> 48) << 48) | (1 << 39))",
+            f"RVTEST_VA(x{tmp}, rvtest_code_begin)",
+            f"or x{reg}, x{reg}, x{tmp}",
+            "#else",
+            *alias_address,
+            "#endif",
+        ]
     lines.extend(ptes)
     lines.extend(
         [
             "// Register the alias of rvtest_code_begin",
-            f"LI(x{reg}, (({alias.code_va}) >> {shift}) << {shift})",
-            f"LA(x{tmp}, rvtest_code_begin)",
-            f"slli x{tmp}, x{tmp}, {alias.xlen - shift}",
-            f"srli x{tmp}, x{tmp}, {alias.xlen - shift}",
-            f"or x{reg}, x{reg}, x{tmp}",
+            *alias_address,
             f"LA(x{tmp}, Vtramptbl_sv)",
             f"SREG x{reg}, code_bgn_off(x{tmp})",
             "",
@@ -283,6 +349,7 @@ def keep_image_mapped(sv: SvMode, regs: SvRegs) -> list[str]:
             [
                 f"RVTEST_PA({pte}, rvtest_code_begin)",
                 f"srli {index}, {pte}, {shift}",
+                *(["#ifdef RVMODEL_VA_OFFSET", f"li {index}, 0", "#endif"] if level == 3 else []),
                 f"andi {index}, {index}, {index_mask}",
                 f"slli {index}, {index}, {2 if sv.xlen == 32 else 3}",
                 f"LA({entry}, rvtest_slvl{level}_pg_tbl)",

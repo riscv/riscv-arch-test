@@ -34,11 +34,9 @@
 
 // On a DUT whose RAM is above the Sv39 or Sv48 virtual address range, rvmodel_macros.h defines
 // RVMODEL_VA_OFFSET, a multiple of 2^39, as the RAM base address with bits 38:0 cleared. An image
-// address then has views that differ only above bit 38: the physical address, in Bare, its low 39
-// bits, in Sv39 and Sv48, and its low 48 bits, in Sv57, whose root superpages span 2^48 bytes.
+// address then has two views that differ only above bit 38: the physical address, in Bare, and its
+// low 39 bits, in every translation mode.
 #ifdef RVMODEL_VA_OFFSET
-  #define RVTEST_SV57_VIEW (RVMODEL_VA_OFFSET & ((1 << 48) - 1))
-
   // Replace bits 63:39 of an image address with those of _VIEW, whose low 39 bits are zero.
   .macro RVTEST_SET_VIEW _R, _VIEW
     slli \_R, \_R, 25
@@ -51,9 +49,6 @@
     csrr  \_T, \_ATP
     srli  \_T, \_T, 60
     LI_FIXED_LEN(\_R, RVMODEL_VA_OFFSET)
-    beqz  \_T, .Latp_view_\@
-    addi  \_T, \_T, -SATP_MODE_SV57
-    LI_FIXED_LEN(\_R, RVTEST_SV57_VIEW)
     beqz  \_T, .Latp_view_\@
     li    \_R, 0
   .Latp_view_\@:
@@ -71,19 +66,13 @@
 
   #define RVTEST_PA(reg, label) RVTEST_LOAD_PA reg, #label
   #define RVTEST_VA(reg, label) LA(reg, label); RVTEST_SET_VIEW reg, x0
-  #define RVTEST_VA_SV57(reg, label) RVTEST_PA(reg, label); slli reg, reg, 16; srli reg, reg, 16
 
   // hgatp must already hold the mode that the guest will use.
   .macro RVTEST_LOAD_GPA _R, _T, _LABEL
     csrr  \_T, hgatp
     srli  \_T, \_T, 60
     beqz  \_T, .Lgpa_bare_\@
-    addi  \_T, \_T, -SATP_MODE_SV57
-    beqz  \_T, .Lgpa_sv57_\@
     RVTEST_VA(\_R, \_LABEL)
-    j     .Lgpa_done_\@
-  .Lgpa_sv57_\@:
-    RVTEST_VA_SV57(\_R, \_LABEL)
     j     .Lgpa_done_\@
   .Lgpa_bare_\@:
     RVTEST_PA(\_R, \_LABEL)
@@ -98,11 +87,8 @@
   // Load the physical address of a label in the test image, for a PTE, satp or hgatp.
   #define RVTEST_PA(reg, label) LA(reg, label)
 
-  // Load the virtual address of a label in the test image in Sv32, Sv39 and Sv48.
+  // Load the virtual address of a label in the test image.
   #define RVTEST_VA(reg, label) LA(reg, label)
-
-  // Load the virtual address of a label in the test image in Sv57.
-  #define RVTEST_VA_SV57(reg, label) LA(reg, label)
 
   // Load the guest physical address of a label in the test image, for a VS-stage PTE or vsatp.
   #define RVTEST_GPA(reg, tmp, label) LA(reg, label)
@@ -138,7 +124,7 @@
     LI(  t0, VA)                                                ;\
     srli t0, t0, PAGE_OFFSET_SHIFT                              ;\
     slli t0, t0, PAGE_OFFSET_SHIFT                              ;\
-    LA(  t1, PA_LBL)                                            ;\
+    RVTEST_PA(t1, PA_LBL)                                       ;\
     slli t1, t1, __riscv_xlen-PAGE_OFFSET_SHIFT                 ;\
     srli t1, t1, __riscv_xlen-PAGE_OFFSET_SHIFT                 ;\
     or   t0, t0, t1                                             ;\

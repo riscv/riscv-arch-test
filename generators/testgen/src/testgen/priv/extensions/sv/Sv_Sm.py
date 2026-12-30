@@ -146,7 +146,7 @@ def _identity_pte_to_be(sv: SvMode, regs: SvRegs, pte_reg: int) -> list[str]:
     index, entry, pte = f"x{regs.addr}", f"x{regs.scratch}", f"x{pte_reg}"
     return [
         "// The S-mode accesses run from the boot identity map, so its root PTE must be big-endian too.",
-        load_va(sv, regs.addr, "rvtest_code_begin"),
+        load_va(regs.addr, "rvtest_code_begin"),
         f"srli {index}, {index}, {shift}",
         f"andi {index}, {index}, {index_mask}",
         f"slli {index}, {index}, {2 if sv.xlen == 32 else 3}",
@@ -154,6 +154,17 @@ def _identity_pte_to_be(sv: SvMode, regs: SvRegs, pte_reg: int) -> list[str]:
         f"add {entry}, {entry}, {index}",
         f"LREG {pte}, 0({entry})",
         *change_pte_to_be(sv, regs, pte_reg, regs.scratch),
+        *(
+            [
+                "#ifdef RVMODEL_VA_OFFSET  // the root PTE points at this table",
+                f"LA({entry}, rvtest_Simage_pg_tbl)",
+                f"LREG {pte}, 0({entry})",
+                *change_pte_to_be(sv, regs, pte_reg, regs.scratch),
+                "#endif",
+            ]
+            if sv.levels == 5
+            else []
+        ),
     ]
 
 

@@ -38,8 +38,9 @@ BARE_PAIR exists only when vsatp = Bare is supported and PAGED_PAIR only with a 
 cp_vu_pmm_writer_vs and cp_pmm_vsuxl_clear run on both.  hgatp = Bare is optional when an x4 mode is supported, and
 BARE_PAIR uses it only without one.
 
-The test image must lie outside the root entries of _SPARE_VA and _GPF_GPA, as it does anywhere below 255 GiB.  The
-access-fault cases identity map RVMODEL_ACCESS_FAULT_ADDRESS_* and run only where it fits (_fault_fits).
+The test image must lie outside the root entries of _SPARE_VA and _GPF_GPA, as it does anywhere below 255 GiB.  With
+RVMODEL_VA_OFFSET, this applies to the low 39 bits of its address.  The access-fault cases identity map
+RVMODEL_ACCESS_FAULT_ADDRESS_* and run only where it fits (_fault_fits).
 """
 
 import random
@@ -51,7 +52,12 @@ from typing import NamedTuple
 from testgen.asm.helpers import arch_block, comment_banner, gated, write_sigupd
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
-from testgen.priv.extensions.sv.generate import guest_translation_setup, guest_translation_teardown, identity_map_image
+from testgen.priv.extensions.sv.generate import (
+    IMAGE_TABLES,
+    guest_translation_setup,
+    guest_translation_teardown,
+    identity_map_image,
+)
 from testgen.priv.extensions.sv.page_tables import (
     SV39X4,
     SV48X4,
@@ -70,7 +76,6 @@ from testgen.priv.extensions.ZpmCommon import (
     BARE_PMLEN16_REACHABLE,
     PMM_CONFIGS,
     SENTINEL,
-    SV57_PMLEN16_REACHABLE,
     VALUE_NEW,
     VALUE_OLD,
     HeldAddress,
@@ -127,7 +132,7 @@ _UPPER_TAGS = {0b10: (0x0000, 0xFE00), 0b11: (0x0000, 0xFFFF)}
 _GPF_GPA = 0x17F_C000_0000
 # A guest virtual address of each VS-stage mode with bits 63:47 zero, which a root superpage maps to _GPF_GPA for
 # Sv39 and Sv48 (root entry 0xFF).  For Sv57 it is in the test image's root entry, whose identity map reaches
-# _GPF_GPA, and _split_root makes its level-3 entry free.  It holds the shadow stack page.
+# _GPF_GPA except with RVMODEL_VA_OFFSET, and _split_root makes its level-3 entry free.  It holds the shadow stack page.
 _SPARE_VA = {"sv39": 0x3F_C000_0000, "sv48": 0x7FFF_C000_0000, "sv57": _GPF_GPA}
 
 _FIELDS = ("henvcfg", "senvcfg", "hstatus")  # hstatus is HUPMM
@@ -184,8 +189,7 @@ def _role_defines() -> list[str]:
     lines = ["// BARE_PAIR and PAGED_PAIR: hgatp.MODE of the widest supported pairs, as in pair_chosen"]
     for macro, candidates in _ROLES.values():
         for index, (value, pair) in enumerate(candidates):
-            reachable = f" && {SV57_PMLEN16_REACHABLE}" if pair is _SV57_SV57X4 else ""
-            lines.append(f"{'#if' if index == 0 else '#elif'} {_support(pair)}{reachable}" if pair.g else "#else")
+            lines.append(f"{'#if' if index == 0 else '#elif'} {_support(pair)}" if pair.g else "#else")
             lines.append(f"#define {macro} {value}")
         if macro == "SSNPMH_PAGED_PAIR":
             lines.extend(["#else", f"#define {macro} 0"])
@@ -273,6 +277,17 @@ def _split_root(test_data: TestData, mode: SvMode, flags: PteFlags, level: int |
                     va_is_label=True,
                 )
             )
+    if mode.levels == 5:
+        lines.extend(
+            [
+                "#ifdef RVMODEL_VA_OFFSET  // keep the entry that masked guest code alias addresses use",
+                f"LA(x{addr}, {IMAGE_TABLES[mode.stage]})",
+                f"ld x{pte}, 8(x{addr})",
+                f"LA(x{addr}, {mode.page_table_label(3)})",
+                f"sd x{pte}, 8(x{addr})",
+                "#endif",
+            ]
+        )
     test_data.int_regs.return_registers([pte, addr, tmp])
     return lines
 
@@ -702,7 +717,7 @@ def _ldsd(test_data: TestData, pair: _Pair, mode: str) -> list[str]:
             *_upper(test_data, pair, cp, prefix, ("ld", "sd"), pmm, mode, user),
         ]
         if pmlen == 16:
-            body = gated(body, {_SV57_SV57X4: SV57_PMLEN16_REACHABLE, _BARE_BARE: BARE_PMLEN16_REACHABLE}.get(pair))
+            body = gated(body, BARE_PMLEN16_REACHABLE if pair == _BARE_BARE else None)
         lines.extend(pmm_ifdef(field, pmlen, body))
     return [*lines, *_clear_pmm(test_data), *guest_translation_teardown(test_data)]
 
@@ -792,8 +807,6 @@ def _pmm_change_steps(
             lines.extend(_check_alias(test_data))
     for pmm in sorted({old, new} - {0}):
         lines = pmm_ifdef(csr, _PMLEN[pmm], lines)
-    if pair is _SV57_SV57X4 and 0b11 in (old, new):
-        lines = gated(lines, SV57_PMLEN16_REACHABLE)
     return lines
 
 
@@ -1138,7 +1151,8 @@ def _fault_maps(test_data: TestData, pair: _Pair, user: bool, gates: dict[str, s
     _SPARE_VA to _GPF_GPA in a paged VS stage.  _fault_unmaps removes them.
 
     The test image's Sv57x4 root entry would also map _GPF_GPA, so _split_root splits it.  _SPARE_VA of Sv57 is in
-    the image's VS-stage root entry, which maps it to _GPF_GPA.
+    the image's VS-stage root entry, which maps it to _GPF_GPA.  With RVMODEL_VA_OFFSET, that entry points at a table
+    without _SPARE_VA, so a superpage that also maps the image replaces it.
     """
     pte, addr, tmp = test_data.int_regs.get_registers(3)
     regs = (pte, addr, tmp)
@@ -1181,7 +1195,7 @@ def _fault_maps(test_data: TestData, pair: _Pair, user: bool, gates: dict[str, s
             )
         if body:
             lines.extend(gated(body, gate))
-    if pair.vs is not None and not _needs_split(pair.vs):
+    if pair.vs is not None and (offset or not _needs_split(pair.vs)):
         lines.extend(
             write_pte(
                 pair.vs,

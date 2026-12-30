@@ -67,7 +67,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x14, (va_data >> 48) << 48)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 16
   srli x15, x15, 16
   add x14, x14, x15
@@ -102,7 +102,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test1_access1_exec:
   sfence.vma x0, x15
 
   LI(x14, (va_data >> 48) << 48)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 16
   srli x15, x15, 16
   add x14, x14, x15
@@ -139,7 +139,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test1_access2_exec:
   sfence.vma
 
   LI(x14, (va_data >> 39) << 39)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 25
   srli x15, x15, 25
   add x14, x14, x15
@@ -174,7 +174,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test2_access1_exec:
   sfence.vma x0, x15
 
   LI(x14, (va_data >> 39) << 39)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 25
   srli x15, x15, 25
   add x14, x14, x15
@@ -212,7 +212,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test2_access2_exec:
   sfence.vma
 
   LI(x14, (va_data >> 30) << 30)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 34
   srli x15, x15, 34
   add x14, x14, x15
@@ -247,7 +247,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test3_access1_exec:
   sfence.vma x0, x15
 
   LI(x14, (va_data >> 30) << 30)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 34
   srli x15, x15, 34
   add x14, x14, x15
@@ -286,7 +286,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test3_access2_exec:
   sfence.vma
 
   LI(x14, (va_data >> 21) << 21)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 43
   srli x15, x15, 43
   add x14, x14, x15
@@ -321,7 +321,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test4_access1_exec:
   sfence.vma x0, x15
 
   LI(x14, (va_data >> 21) << 21)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 43
   srli x15, x15, 43
   add x14, x14, x15
@@ -361,7 +361,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test4_access2_exec:
   sfence.vma
 
   LI(x14, (va_data >> 12) << 12)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 52
   srli x15, x15, 52
   add x14, x14, x15
@@ -396,7 +396,7 @@ Sv_res_global_pte_cg_cp_global_exec_s_test5_access1_exec:
   sfence.vma x0, x15
 
   LI(x14, (va_data >> 12) << 12)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 52
   srli x15, x15, 52
   add x14, x14, x15

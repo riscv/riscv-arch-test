@@ -64,7 +64,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x8, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x8, x8, x6
@@ -96,7 +96,7 @@ Sv_Exceptions_cg_cp_instr_page_fault_s_test1_exec:
   sfence.vma
 
   LI(x8, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x8, x8, x6
@@ -258,7 +258,7 @@ Sv_Exceptions_cg_cp_misaligned_priority_fetch_s_test4_exec:
   sfence.vma
 
   LI(x8, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x8, x8, x6
@@ -290,7 +290,7 @@ Sv_Exceptions_cg_cp_instr_page_fault_s_test5_exec:
   sfence.vma
 
   LI(x8, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x8, x8, x6

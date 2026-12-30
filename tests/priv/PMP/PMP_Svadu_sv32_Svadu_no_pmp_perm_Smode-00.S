@@ -86,7 +86,7 @@ PMP_Svadu_cg_PMP_pagetable_write_pmpcfg0:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 10
   srli x8, x8, 10
   add x14, x14, x8
@@ -127,7 +127,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_s_test1_read_pte:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 10
   srli x8, x8, 10
   add x14, x14, x8
@@ -168,7 +168,7 @@ PMP_Svadu_cg_Dbit_unset_pmpW_unset_write_s_test2_read_pte:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 10
   srli x8, x8, 10
   add x14, x14, x8

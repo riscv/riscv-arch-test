@@ -44,7 +44,22 @@ RVTEST_BEGIN
   or x14, x14, x13
   csrw hgatp, x14
 // Identity map the test image in both stages
-  RVTEST_VA_SV57(x14, rvtest_code_begin)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_PA(x13, rvtest_code_begin)
+  srli x13, x13, 39
+  slli x13, x13, 37
+  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x6
+  LA(x14, rvtest_Himage_pg_tbl)
+  SREG x13, 0(x14)
+  RVTEST_PA(x13, rvtest_Himage_pg_tbl)
+  srli x13, x13, 12
+  slli x13, x13, 10
+  ori x13, x13, PTE_V
+  LA(x14, rvtest_Hroot_pg_tbl + (((0) >> 48) & 0x7ff) * 8)
+  SREG x13, 0(x14)
+#else
+  RVTEST_VA(x14, rvtest_code_begin)
   srli x14, x14, 48
   slli x14, x14, 53
   srli x14, x14, 50
@@ -56,7 +71,7 @@ RVTEST_BEGIN
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x6
   SREG x13, 0(x14)
-  RVTEST_VA_SV57(x14, rvtest_data_begin)
+  RVTEST_VA(x14, rvtest_data_begin)
   srli x14, x14, 48
   slli x14, x14, 53
   srli x14, x14, 50
@@ -68,7 +83,7 @@ RVTEST_BEGIN
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x6
   SREG x13, 0(x14)
-  RVTEST_VA_SV57(x14, rvtest_sig_end)
+  RVTEST_VA(x14, rvtest_sig_end)
   srli x14, x14, 48
   slli x14, x14, 53
   srli x14, x14, 50
@@ -80,6 +95,7 @@ RVTEST_BEGIN
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x6
   SREG x13, 0(x14)
+#endif
 // Map the code region again at the guest alias
   LA(x14, rvtest_Hroot_pg_tbl + (((0x3000000000000) >> 48) & 0x7ff) * 8)
   RVTEST_PA(x13, rvtest_code_begin)
@@ -88,12 +104,34 @@ RVTEST_BEGIN
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x6
   SREG x13, 0(x14)
+#ifdef RVMODEL_VA_OFFSET
+// Clear bit 47 of the alias, so that masking bits 63:48 of an alias address gives an image address
+  RVTEST_PA(x13, rvtest_code_begin)
+  srli x13, x13, 39
+  slli x13, x13, 37
+  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x6
+  LA(x14, rvtest_Himage_pg_tbl)
+  SREG x13, 8(x14)
+  RVTEST_PA(x13, rvtest_Himage_pg_tbl)
+  srli x13, x13, 12
+  slli x13, x13, 10
+  ori x13, x13, PTE_V
+  LA(x14, rvtest_Hroot_pg_tbl + (((0x3000000000000) >> 48) & 0x7ff) * 8)
+  SREG x13, 0(x14)
+#endif
 // Register the alias of rvtest_code_begin
+#ifdef RVMODEL_VA_OFFSET
+  LI(x13, (((0x3000000000000) >> 48) << 48) | (1 << 39))
+  RVTEST_VA(x14, rvtest_code_begin)
+  or x13, x13, x14
+#else
   LI(x13, ((0x3000000000000) >> 48) << 48)
   LA(x14, rvtest_code_begin)
   slli x14, x14, 16
   srli x14, x14, 16
   or x13, x13, x14
+#endif
   LA(x14, Vtramptbl_sv)
   SREG x13, code_bgn_off(x14)
 
@@ -119,7 +157,7 @@ RVTEST_BEGIN
   LI(x13, PTE_V)
   or x14, x14, x13
   SREG x14, 0(x15)
-  RVTEST_VA_SV57(x15, rvtest_code_begin)
+  RVTEST_VA(x15, rvtest_code_begin)
   srli x15, x15, 30
   slli x15, x15, 55
   srli x15, x15, 52
@@ -131,7 +169,7 @@ RVTEST_BEGIN
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x13
   SREG x14, 0(x15)
-  RVTEST_VA_SV57(x15, rvtest_data_begin)
+  RVTEST_VA(x15, rvtest_data_begin)
   srli x15, x15, 30
   slli x15, x15, 55
   srli x15, x15, 52
@@ -143,7 +181,7 @@ RVTEST_BEGIN
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x13
   SREG x14, 0(x15)
-  RVTEST_VA_SV57(x15, rvtest_sig_end)
+  RVTEST_VA(x15, rvtest_sig_end)
   srli x15, x15, 30
   slli x15, x15, 55
   srli x15, x15, 52
@@ -164,7 +202,7 @@ RVTEST_BEGIN
   SREG x14, 0(x15)
   hfence.gvma
   LI(x9, (0x2000000000 >> 30) << 30)
-  LA(x14, svh_page)
+  RVTEST_PA(x14, svh_page)
   slli x14, x14, 34
   srli x14, x14, 34
   add x9, x9, x14
@@ -191,7 +229,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit37_load:
   LI(x6, PTE_V)
   or x13, x13, x6
   SREG x13, 0(x9)
-  RVTEST_VA_SV57(x9, rvtest_code_begin)
+  RVTEST_VA(x9, rvtest_code_begin)
   srli x9, x9, 30
   slli x9, x9, 55
   srli x9, x9, 52
@@ -203,7 +241,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit37_load:
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x6
   SREG x13, 0(x9)
-  RVTEST_VA_SV57(x9, rvtest_data_begin)
+  RVTEST_VA(x9, rvtest_data_begin)
   srli x9, x9, 30
   slli x9, x9, 55
   srli x9, x9, 52
@@ -215,7 +253,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit37_load:
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x6
   SREG x13, 0(x9)
-  RVTEST_VA_SV57(x9, rvtest_sig_end)
+  RVTEST_VA(x9, rvtest_sig_end)
   srli x9, x9, 30
   slli x9, x9, 55
   srli x9, x9, 52
@@ -236,7 +274,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit37_load:
   SREG x13, 0(x9)
   hfence.gvma
   LI(x6, (0x4000000000 >> 30) << 30)
-  LA(x8, svh_page)
+  RVTEST_PA(x8, svh_page)
   slli x8, x8, 34
   srli x8, x8, 34
   add x6, x6, x8
@@ -256,7 +294,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit38_load:
   LI(x8, PTE_V)
   or x9, x9, x8
   SREG x9, 0(x14)
-  RVTEST_VA_SV57(x14, rvtest_code_begin)
+  RVTEST_VA(x14, rvtest_code_begin)
   srli x14, x14, 39
   slli x14, x14, 55
   srli x14, x14, 52
@@ -268,7 +306,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit38_load:
   LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x8
   SREG x9, 0(x14)
-  RVTEST_VA_SV57(x14, rvtest_data_begin)
+  RVTEST_VA(x14, rvtest_data_begin)
   srli x14, x14, 39
   slli x14, x14, 55
   srli x14, x14, 52
@@ -280,7 +318,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit38_load:
   LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x8
   SREG x9, 0(x14)
-  RVTEST_VA_SV57(x14, rvtest_sig_end)
+  RVTEST_VA(x14, rvtest_sig_end)
   srli x14, x14, 39
   slli x14, x14, 55
   srli x14, x14, 52
@@ -301,7 +339,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit38_load:
   SREG x9, 0(x14)
   hfence.gvma
   LI(x9, (0x8000000000 >> 39) << 39)
-  LA(x13, svh_page)
+  RVTEST_PA(x13, svh_page)
   slli x13, x13, 25
   srli x13, x13, 25
   add x9, x9, x13
@@ -321,7 +359,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit39_load:
   LI(x14, PTE_V)
   or x15, x15, x14
   SREG x15, 0(x9)
-  RVTEST_VA_SV57(x9, rvtest_code_begin)
+  RVTEST_VA(x9, rvtest_code_begin)
   srli x9, x9, 39
   slli x9, x9, 55
   srli x9, x9, 52
@@ -333,7 +371,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit39_load:
   LI(x14, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x15, x15, x14
   SREG x15, 0(x9)
-  RVTEST_VA_SV57(x9, rvtest_data_begin)
+  RVTEST_VA(x9, rvtest_data_begin)
   srli x9, x9, 39
   slli x9, x9, 55
   srli x9, x9, 52
@@ -345,7 +383,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit39_load:
   LI(x14, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x15, x15, x14
   SREG x15, 0(x9)
-  RVTEST_VA_SV57(x9, rvtest_sig_end)
+  RVTEST_VA(x9, rvtest_sig_end)
   srli x9, x9, 39
   slli x9, x9, 55
   srli x9, x9, 52
@@ -366,7 +404,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit39_load:
   SREG x15, 0(x9)
   hfence.gvma
   LI(x6, (0x10000000000 >> 39) << 39)
-  LA(x13, svh_page)
+  RVTEST_PA(x13, svh_page)
   slli x13, x13, 25
   srli x13, x13, 25
   add x6, x6, x13
@@ -386,7 +424,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit40_load:
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x8)
-  RVTEST_VA_SV57(x8, rvtest_code_begin)
+  RVTEST_VA(x8, rvtest_code_begin)
   srli x8, x8, 39
   slli x8, x8, 55
   srli x8, x8, 52
@@ -398,7 +436,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit40_load:
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x8)
-  RVTEST_VA_SV57(x8, rvtest_data_begin)
+  RVTEST_VA(x8, rvtest_data_begin)
   srli x8, x8, 39
   slli x8, x8, 55
   srli x8, x8, 52
@@ -410,7 +448,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit40_load:
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x8)
-  RVTEST_VA_SV57(x8, rvtest_sig_end)
+  RVTEST_VA(x8, rvtest_sig_end)
   srli x8, x8, 39
   slli x8, x8, 55
   srli x8, x8, 52
@@ -431,7 +469,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit40_load:
   SREG x13, 0(x8)
   hfence.gvma
   LI(x15, (0x20000000000 >> 39) << 39)
-  LA(x13, svh_page)
+  RVTEST_PA(x13, svh_page)
   slli x13, x13, 25
   srli x13, x13, 25
   add x15, x15, x13
@@ -451,7 +489,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit41_load:
   LI(x6, PTE_V)
   or x9, x9, x6
   SREG x9, 0(x14)
-  RVTEST_VA_SV57(x14, rvtest_code_begin)
+  RVTEST_VA(x14, rvtest_code_begin)
   srli x14, x14, 39
   slli x14, x14, 55
   srli x14, x14, 52
@@ -463,7 +501,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit41_load:
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x6
   SREG x9, 0(x14)
-  RVTEST_VA_SV57(x14, rvtest_data_begin)
+  RVTEST_VA(x14, rvtest_data_begin)
   srli x14, x14, 39
   slli x14, x14, 55
   srli x14, x14, 52
@@ -475,7 +513,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit41_load:
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x6
   SREG x9, 0(x14)
-  RVTEST_VA_SV57(x14, rvtest_sig_end)
+  RVTEST_VA(x14, rvtest_sig_end)
   srli x14, x14, 39
   slli x14, x14, 55
   srli x14, x14, 52
@@ -496,7 +534,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit41_load:
   SREG x9, 0(x14)
   hfence.gvma
   LI(x13, (0x40000000000 >> 39) << 39)
-  LA(x15, svh_page)
+  RVTEST_PA(x15, svh_page)
   slli x15, x15, 25
   srli x15, x15, 25
   add x13, x13, x15
@@ -516,7 +554,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit42_load:
   LI(x9, PTE_V)
   or x15, x15, x9
   SREG x15, 0(x13)
-  RVTEST_VA_SV57(x13, rvtest_code_begin)
+  RVTEST_VA(x13, rvtest_code_begin)
   srli x13, x13, 39
   slli x13, x13, 55
   srli x13, x13, 52
@@ -528,7 +566,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit42_load:
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x15, x15, x9
   SREG x15, 0(x13)
-  RVTEST_VA_SV57(x13, rvtest_data_begin)
+  RVTEST_VA(x13, rvtest_data_begin)
   srli x13, x13, 39
   slli x13, x13, 55
   srli x13, x13, 52
@@ -540,7 +578,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit42_load:
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x15, x15, x9
   SREG x15, 0(x13)
-  RVTEST_VA_SV57(x13, rvtest_sig_end)
+  RVTEST_VA(x13, rvtest_sig_end)
   srli x13, x13, 39
   slli x13, x13, 55
   srli x13, x13, 52
@@ -561,7 +599,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit42_load:
   SREG x15, 0(x13)
   hfence.gvma
   LI(x13, (0x80000000000 >> 39) << 39)
-  LA(x14, svh_page)
+  RVTEST_PA(x14, svh_page)
   slli x14, x14, 25
   srli x14, x14, 25
   add x13, x13, x14
@@ -581,7 +619,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit43_load:
   LI(x6, PTE_V)
   or x14, x14, x6
   SREG x14, 0(x13)
-  RVTEST_VA_SV57(x13, rvtest_code_begin)
+  RVTEST_VA(x13, rvtest_code_begin)
   srli x13, x13, 39
   slli x13, x13, 55
   srli x13, x13, 52
@@ -593,7 +631,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit43_load:
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x6
   SREG x14, 0(x13)
-  RVTEST_VA_SV57(x13, rvtest_data_begin)
+  RVTEST_VA(x13, rvtest_data_begin)
   srli x13, x13, 39
   slli x13, x13, 55
   srli x13, x13, 52
@@ -605,7 +643,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit43_load:
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x6
   SREG x14, 0(x13)
-  RVTEST_VA_SV57(x13, rvtest_sig_end)
+  RVTEST_VA(x13, rvtest_sig_end)
   srli x13, x13, 39
   slli x13, x13, 55
   srli x13, x13, 52
@@ -626,7 +664,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit43_load:
   SREG x14, 0(x13)
   hfence.gvma
   LI(x6, (0x100000000000 >> 39) << 39)
-  LA(x13, svh_page)
+  RVTEST_PA(x13, svh_page)
   slli x13, x13, 25
   srli x13, x13, 25
   add x6, x6, x13
@@ -646,7 +684,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit44_load:
   LI(x9, PTE_V)
   or x6, x6, x9
   SREG x6, 0(x13)
-  RVTEST_VA_SV57(x13, rvtest_code_begin)
+  RVTEST_VA(x13, rvtest_code_begin)
   srli x13, x13, 39
   slli x13, x13, 55
   srli x13, x13, 52
@@ -658,7 +696,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit44_load:
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x6, x6, x9
   SREG x6, 0(x13)
-  RVTEST_VA_SV57(x13, rvtest_data_begin)
+  RVTEST_VA(x13, rvtest_data_begin)
   srli x13, x13, 39
   slli x13, x13, 55
   srli x13, x13, 52
@@ -670,7 +708,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit44_load:
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x6, x6, x9
   SREG x6, 0(x13)
-  RVTEST_VA_SV57(x13, rvtest_sig_end)
+  RVTEST_VA(x13, rvtest_sig_end)
   srli x13, x13, 39
   slli x13, x13, 55
   srli x13, x13, 52
@@ -691,7 +729,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit44_load:
   SREG x6, 0(x13)
   hfence.gvma
   LI(x15, (0x200000000000 >> 39) << 39)
-  LA(x14, svh_page)
+  RVTEST_PA(x14, svh_page)
   slli x14, x14, 25
   srli x14, x14, 25
   add x15, x15, x14
@@ -711,7 +749,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit45_load:
   LI(x14, PTE_V)
   or x8, x8, x14
   SREG x8, 0(x9)
-  RVTEST_VA_SV57(x9, rvtest_code_begin)
+  RVTEST_VA(x9, rvtest_code_begin)
   srli x9, x9, 39
   slli x9, x9, 55
   srli x9, x9, 52
@@ -723,7 +761,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit45_load:
   LI(x14, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x8, x8, x14
   SREG x8, 0(x9)
-  RVTEST_VA_SV57(x9, rvtest_data_begin)
+  RVTEST_VA(x9, rvtest_data_begin)
   srli x9, x9, 39
   slli x9, x9, 55
   srli x9, x9, 52
@@ -735,7 +773,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit45_load:
   LI(x14, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x8, x8, x14
   SREG x8, 0(x9)
-  RVTEST_VA_SV57(x9, rvtest_sig_end)
+  RVTEST_VA(x9, rvtest_sig_end)
   srli x9, x9, 39
   slli x9, x9, 55
   srli x9, x9, 52
@@ -756,7 +794,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit45_load:
   SREG x8, 0(x9)
   hfence.gvma
   LI(x8, (0x400000000000 >> 39) << 39)
-  LA(x13, svh_page)
+  RVTEST_PA(x13, svh_page)
   slli x13, x13, 25
   srli x13, x13, 25
   add x8, x8, x13
@@ -776,7 +814,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit46_load:
   LI(x15, PTE_V)
   or x9, x9, x15
   SREG x9, 0(x13)
-  RVTEST_VA_SV57(x13, rvtest_code_begin)
+  RVTEST_VA(x13, rvtest_code_begin)
   srli x13, x13, 39
   slli x13, x13, 55
   srli x13, x13, 52
@@ -788,7 +826,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit46_load:
   LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x15
   SREG x9, 0(x13)
-  RVTEST_VA_SV57(x13, rvtest_data_begin)
+  RVTEST_VA(x13, rvtest_data_begin)
   srli x13, x13, 39
   slli x13, x13, 55
   srli x13, x13, 52
@@ -800,7 +838,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit46_load:
   LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x15
   SREG x9, 0(x13)
-  RVTEST_VA_SV57(x13, rvtest_sig_end)
+  RVTEST_VA(x13, rvtest_sig_end)
   srli x13, x13, 39
   slli x13, x13, 55
   srli x13, x13, 52
@@ -821,7 +859,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit46_load:
   SREG x9, 0(x13)
   hfence.gvma
   LI(x6, (0x800000000000 >> 39) << 39)
-  LA(x8, svh_page)
+  RVTEST_PA(x8, svh_page)
   slli x8, x8, 25
   srli x8, x8, 25
   add x6, x6, x8
@@ -843,7 +881,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit47_load:
   SREG x9, 0(x15)
   hfence.gvma
   LI(x6, (0x1000000000000 >> 48) << 48)
-  LA(x9, svh_page)
+  RVTEST_PA(x9, svh_page)
   slli x9, x9, 16
   srli x9, x9, 16
   add x6, x6, x9
@@ -865,7 +903,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit48_load:
   SREG x9, 0(x15)
   hfence.gvma
   LI(x6, (0x2000000000000 >> 48) << 48)
-  LA(x15, svh_page)
+  RVTEST_PA(x15, svh_page)
   slli x15, x15, 16
   srli x15, x15, 16
   add x6, x6, x15
@@ -887,7 +925,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit49_load:
   SREG x9, 0(x13)
   hfence.gvma
   LI(x14, (0x4000000000000 >> 48) << 48)
-  LA(x8, svh_page)
+  RVTEST_PA(x8, svh_page)
   slli x8, x8, 16
   srli x8, x8, 16
   add x14, x14, x8
@@ -909,7 +947,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit50_load:
   SREG x9, 0(x14)
   hfence.gvma
   LI(x8, (0x8000000000000 >> 48) << 48)
-  LA(x9, svh_page)
+  RVTEST_PA(x9, svh_page)
   slli x9, x9, 16
   srli x9, x9, 16
   add x8, x8, x9
@@ -931,7 +969,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit51_load:
   SREG x13, 0(x15)
   hfence.gvma
   LI(x15, (0x10000000000000 >> 48) << 48)
-  LA(x13, svh_page)
+  RVTEST_PA(x13, svh_page)
   slli x13, x13, 16
   srli x13, x13, 16
   add x15, x15, x13
@@ -953,7 +991,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit52_load:
   SREG x15, 0(x13)
   hfence.gvma
   LI(x13, (0x20000000000000 >> 48) << 48)
-  LA(x9, svh_page)
+  RVTEST_PA(x9, svh_page)
   slli x9, x9, 16
   srli x9, x9, 16
   add x13, x13, x9
@@ -975,7 +1013,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit53_load:
   SREG x9, 0(x8)
   hfence.gvma
   LI(x15, (0x40000000000000 >> 48) << 48)
-  LA(x13, svh_page)
+  RVTEST_PA(x13, svh_page)
   slli x13, x13, 16
   srli x13, x13, 16
   add x15, x15, x13
@@ -997,7 +1035,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit54_load:
   SREG x8, 0(x13)
   hfence.gvma
   LI(x6, (0x80000000000000 >> 48) << 48)
-  LA(x14, svh_page)
+  RVTEST_PA(x14, svh_page)
   slli x14, x14, 16
   srli x14, x14, 16
   add x6, x6, x14
@@ -1019,7 +1057,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit55_load:
   SREG x13, 0(x9)
   hfence.gvma
   LI(x13, (0x100000000000000 >> 48) << 48)
-  LA(x14, svh_page)
+  RVTEST_PA(x14, svh_page)
   slli x14, x14, 16
   srli x14, x14, 16
   add x13, x13, x14
@@ -1041,7 +1079,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit56_load:
   SREG x14, 0(x13)
   hfence.gvma
   LI(x8, (0x200000000000000 >> 48) << 48)
-  LA(x13, svh_page)
+  RVTEST_PA(x13, svh_page)
   slli x13, x13, 16
   srli x13, x13, 16
   add x8, x8, x13
@@ -1063,7 +1101,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit57_load:
   SREG x13, 0(x8)
   hfence.gvma
   LI(x8, (0x400000000000000 >> 48) << 48)
-  LA(x9, svh_page)
+  RVTEST_PA(x9, svh_page)
   slli x9, x9, 16
   srli x9, x9, 16
   add x8, x8, x9
@@ -1077,7 +1115,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit58_load:
   RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_gstage_cg_cp_hgatp_gpa_width_bit58_load, Sv_H_gstage_cg_cp_hgatp_gpa_width_bit58_load_str)
 
   LI(x14, (0x800000000000000 >> 48) << 48)
-  LA(x9, svh_page)
+  RVTEST_PA(x9, svh_page)
   slli x9, x9, 16
   srli x9, x9, 16
   add x14, x14, x9
@@ -1091,7 +1129,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit59_load:
   RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_gstage_cg_cp_hgatp_gpa_width_bit59_load, Sv_H_gstage_cg_cp_hgatp_gpa_width_bit59_load_str)
 
   LI(x6, (0x1000000000000000 >> 48) << 48)
-  LA(x14, svh_page)
+  RVTEST_PA(x14, svh_page)
   slli x14, x14, 16
   srli x14, x14, 16
   add x6, x6, x14
@@ -1105,7 +1143,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit60_load:
   RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_gstage_cg_cp_hgatp_gpa_width_bit60_load, Sv_H_gstage_cg_cp_hgatp_gpa_width_bit60_load_str)
 
   LI(x9, (0x2000000000000000 >> 48) << 48)
-  LA(x15, svh_page)
+  RVTEST_PA(x15, svh_page)
   slli x15, x15, 16
   srli x15, x15, 16
   add x9, x9, x15
@@ -1119,7 +1157,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit61_load:
   RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_gstage_cg_cp_hgatp_gpa_width_bit61_load, Sv_H_gstage_cg_cp_hgatp_gpa_width_bit61_load_str)
 
   LI(x8, (0x4000000000000000 >> 48) << 48)
-  LA(x14, svh_page)
+  RVTEST_PA(x14, svh_page)
   slli x14, x14, 16
   srli x14, x14, 16
   add x8, x8, x14
@@ -1133,7 +1171,7 @@ Sv_H_gstage_cg_cp_hgatp_gpa_width_bit62_load:
   RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_gstage_cg_cp_hgatp_gpa_width_bit62_load, Sv_H_gstage_cg_cp_hgatp_gpa_width_bit62_load_str)
 
   LI(x13, (0x8000000000000000 >> 48) << 48)
-  LA(x8, svh_page)
+  RVTEST_PA(x8, svh_page)
   slli x8, x8, 16
   srli x8, x8, 16
   add x13, x13, x8

@@ -82,6 +82,9 @@
   #if (RVMODEL_VA_OFFSET >> 56) != 0
     #error "RVMODEL_VA_OFFSET must be below 2^56, the largest physical address."
   #endif
+  #if (RVMODEL_VA_OFFSET >> 39) == 6 || (RVMODEL_VA_OFFSET >> 48) == 3 || (RVMODEL_VA_OFFSET >> 48) == 5
+    #error "RVMODEL_VA_OFFSET overlaps a virtual address where the tests map an alias of the code."
+  #endif
 #endif
 
 ##### MTIME #####

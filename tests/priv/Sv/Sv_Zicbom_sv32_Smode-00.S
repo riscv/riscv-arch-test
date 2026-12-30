@@ -69,7 +69,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -96,7 +96,7 @@ Sv_Zicbom_cg_cp_PTE_inv_cbo_s_test1_inval:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -124,7 +124,7 @@ Sv_Zicbom_cg_cp_PTE_res_rwx_cbo_s_test2_inval:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -151,7 +151,7 @@ Sv_Zicbom_cg_cp_PTE_res_rwx_cbo_s_test3_inval:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -177,7 +177,7 @@ Sv_Zicbom_cg_cp_PTE_r_set_w_unset_zicbom_s_test4_inval:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -203,7 +203,7 @@ Sv_Zicbom_cg_cp_Abit_unset_cbo_s_test5_inval:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -231,7 +231,7 @@ Sv_Zicbom_cg_cp_Dbit_unset_zicbom_s_test6_inval:
   csrs sstatus, x6
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -259,7 +259,7 @@ Sv_Zicbom_cg_cp_PTE_r_set_w_unset_zicbom_s_test7_inval:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6

@@ -88,7 +88,7 @@ PMP_SvZicbo_cg_PMP_perm_pmpcfg0_x:
   sfence.vma
 
   LI(x8, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x8, x8, x6

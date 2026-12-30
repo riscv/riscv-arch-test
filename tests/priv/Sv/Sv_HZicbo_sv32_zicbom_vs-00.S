@@ -120,7 +120,7 @@ RVTEST_BEGIN
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 20
   srli x6, x6, 20
   add x9, x9, x6
@@ -150,7 +150,7 @@ Sv_HZicbo_cg_cp_vsatp_cbo_pte_vs_sv32_l0_v0_cbo_inval:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 20
   srli x15, x15, 20
   add x9, x9, x15
@@ -180,7 +180,7 @@ Sv_HZicbo_cg_cp_vsatp_cbo_pte_vs_sv32_l0_r_cbo_inval:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 20
   srli x14, x14, 20
   add x9, x9, x14
@@ -210,7 +210,7 @@ Sv_HZicbo_cg_cp_vsatp_cbo_pte_vs_sv32_l0_u1_sum0_cbo_inval:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 20
   srli x15, x15, 20
   add x9, x9, x15

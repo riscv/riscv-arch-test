@@ -62,6 +62,9 @@ RVTEST_BEGIN
 // Keep the identity-mapped test image reachable through the level 2 table.
   RVTEST_PA(x8, rvtest_code_begin)
   srli x14, x8, 39
+#ifdef RVMODEL_VA_OFFSET
+  li x14, 0
+#endif
   andi x14, x14, 0x1FF
   slli x14, x14, 3
   LA(x9, rvtest_slvl3_pg_tbl)

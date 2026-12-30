@@ -72,7 +72,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x13, x13, x6
@@ -114,7 +114,7 @@ Sv_vm_permissions_cg_cp_PTE_DAU_nleaf_exec_u_test1_exec:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x13, x13, x6
@@ -156,7 +156,7 @@ Sv_vm_permissions_cg_cp_PTE_DAU_nleaf_exec_u_test2_exec:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x13, x13, x6
@@ -198,7 +198,7 @@ Sv_vm_permissions_cg_cp_PTE_DAU_nleaf_exec_u_test3_exec:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x13, x13, x6
@@ -240,7 +240,7 @@ Sv_vm_permissions_cg_cp_PTE_DAU_nleaf_exec_u_test4_exec:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x13, x13, x6
@@ -282,7 +282,7 @@ Sv_vm_permissions_cg_cp_PTE_DAU_nleaf_exec_u_test5_exec:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x13, x13, x6
@@ -324,7 +324,7 @@ Sv_vm_permissions_cg_cp_PTE_DAU_nleaf_exec_u_test6_exec:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x13, x13, x6
@@ -366,7 +366,7 @@ Sv_vm_permissions_cg_cp_PTE_DAU_nleaf_exec_u_test7_exec:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x13, x13, x6
@@ -408,7 +408,7 @@ Sv_vm_permissions_cg_cp_PTE_DAU_nleaf_exec_u_test8_exec:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x13, x13, x6

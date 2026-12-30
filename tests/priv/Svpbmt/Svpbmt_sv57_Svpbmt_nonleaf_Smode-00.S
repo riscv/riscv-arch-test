@@ -71,7 +71,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x15, (va_data >> 39) << 39)
-  LA(x13, rvtest_data_1)
+  RVTEST_PA(x13, rvtest_data_1)
   slli x13, x13, 25
   srli x13, x13, 25
   add x15, x15, x13
@@ -105,7 +105,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_s_test1_exec:
   sfence.vma
 
   LI(x15, (va_data >> 39) << 39)
-  LA(x13, rvtest_data_1)
+  RVTEST_PA(x13, rvtest_data_1)
   slli x13, x13, 25
   srli x13, x13, 25
   add x15, x15, x13
@@ -139,7 +139,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_s_test2_exec:
   sfence.vma
 
   LI(x15, (va_data >> 39) << 39)
-  LA(x13, rvtest_data_1)
+  RVTEST_PA(x13, rvtest_data_1)
   slli x13, x13, 25
   srli x13, x13, 25
   add x15, x15, x13
@@ -174,7 +174,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_s_test3_exec:
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x13, rvtest_data_1)
+  RVTEST_PA(x13, rvtest_data_1)
   slli x13, x13, 34
   srli x13, x13, 34
   add x15, x15, x13
@@ -209,7 +209,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_s_test4_exec:
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x13, rvtest_data_1)
+  RVTEST_PA(x13, rvtest_data_1)
   slli x13, x13, 34
   srli x13, x13, 34
   add x15, x15, x13
@@ -244,7 +244,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_s_test5_exec:
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x13, rvtest_data_1)
+  RVTEST_PA(x13, rvtest_data_1)
   slli x13, x13, 34
   srli x13, x13, 34
   add x15, x15, x13
@@ -280,7 +280,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_s_test6_exec:
   sfence.vma
 
   LI(x15, (va_data >> 21) << 21)
-  LA(x13, rvtest_data_1)
+  RVTEST_PA(x13, rvtest_data_1)
   slli x13, x13, 43
   srli x13, x13, 43
   add x15, x15, x13
@@ -316,7 +316,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_s_test7_exec:
   sfence.vma
 
   LI(x15, (va_data >> 21) << 21)
-  LA(x13, rvtest_data_1)
+  RVTEST_PA(x13, rvtest_data_1)
   slli x13, x13, 43
   srli x13, x13, 43
   add x15, x15, x13
@@ -352,7 +352,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_s_test8_exec:
   sfence.vma
 
   LI(x15, (va_data >> 21) << 21)
-  LA(x13, rvtest_data_1)
+  RVTEST_PA(x13, rvtest_data_1)
   slli x13, x13, 43
   srli x13, x13, 43
   add x15, x15, x13
@@ -389,7 +389,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_s_test9_exec:
   sfence.vma
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x13, rvtest_data_1)
+  RVTEST_PA(x13, rvtest_data_1)
   slli x13, x13, 52
   srli x13, x13, 52
   add x15, x15, x13
@@ -426,7 +426,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_s_test10_exec:
   sfence.vma
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x13, rvtest_data_1)
+  RVTEST_PA(x13, rvtest_data_1)
   slli x13, x13, 52
   srli x13, x13, 52
   add x15, x15, x13
@@ -463,7 +463,7 @@ Svpbmt_cg_nonleaf_PTE_pbmt_exec_s_test11_exec:
   sfence.vma
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x13, rvtest_data_1)
+  RVTEST_PA(x13, rvtest_data_1)
   slli x13, x13, 52
   srli x13, x13, 52
   add x15, x15, x13

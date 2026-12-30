@@ -213,8 +213,6 @@ class MappedLabel:
 
 ProbeBase = str | int | HeldAddress | MappedLabel
 
-# With PMLEN = 16, Sv57 pointer masking sign-extends bit 47, so it cannot reach an identity-mapped image that has bit 47 set
-SV57_PMLEN16_REACHABLE = "!((RVMODEL_VA_OFFSET >> 47) & 1)"
 # With PMLEN = 16, pointer masking of a physical address clears bits 63:48, so it cannot reach an image at or above 2^48
 BARE_PMLEN16_REACHABLE = "!(RVMODEL_VA_OFFSET >> 48)"
 
@@ -222,7 +220,7 @@ BARE_PMLEN16_REACHABLE = "!(RVMODEL_VA_OFFSET >> 48)"
 def pmlen_guard(mode: str, pmlen: int) -> str | None:
     """The #if line under which satp mode *mode* is supported and masking with *pmlen* reaches the test image."""
     guard = MODE_GUARDS[mode]
-    reachable = {"sv57": SV57_PMLEN16_REACHABLE, "bare": BARE_PMLEN16_REACHABLE}.get(mode) if pmlen == 16 else None
+    reachable = BARE_PMLEN16_REACHABLE if mode == "bare" and pmlen == 16 else None
     if reachable is None:
         return f"#ifdef {guard}" if guard else None
     return f"#if defined({guard}) && {reachable}" if guard else f"#if {reachable}"
@@ -401,7 +399,7 @@ def build_4k_image_map(
     (r0,) = test_data.int_regs.get_registers(1)
     lines = [
         f"# {mode.upper()}: 4 KiB mapping of the test image; PTE_U on {', '.join(b for b, _ in user_ranges)}",
-        load_va(SV_MODES[mode], r0, "rvtest_code_begin"),
+        load_va(r0, "rvtest_code_begin"),
         *_walk_asm(mode, tables, f"x{r0}", test_data),
         "#ifdef RVMODEL_VA_OFFSET",
         f"RVTEST_PA(x{r0}, rvtest_code_begin)",

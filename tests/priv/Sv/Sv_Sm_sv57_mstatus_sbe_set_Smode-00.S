@@ -74,7 +74,7 @@ RVTEST_BEGIN
   .endr
   SREG x14, 0(x6)
 // The S-mode accesses run from the boot identity map, so its root PTE must be big-endian too.
-  RVTEST_VA_SV57(x13, rvtest_code_begin)
+  RVTEST_VA(x13, rvtest_code_begin)
   srli x13, x13, 48
   andi x13, x13, 0x1FF
   slli x13, x13, 3
@@ -92,6 +92,21 @@ RVTEST_BEGIN
   addi x13, x13, -8
   .endr
   SREG x14, 0(x6)
+#ifdef RVMODEL_VA_OFFSET  // the root PTE points at this table
+  LA(x6, rvtest_Simage_pg_tbl)
+  LREG x8, 0(x6)
+  li x15, 0
+  li x14, 0
+  li x13, 56
+  .rept(8)
+  andi x15, x8, 0xFF
+  srli x8, x8, 8
+  sll x15, x15, x13
+  or x14, x14, x15
+  addi x13, x13, -8
+  .endr
+  SREG x14, 0(x6)
+#endif
 
 // 256TB page at level 4
 
@@ -111,7 +126,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x13, (va_data >> 48) << 48)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 16
   srli x6, x6, 16
   add x13, x13, x6
@@ -173,7 +188,7 @@ Sv_Sm_mstatus_mprv_cg_sbe_mstatus_test1_exec:
   sfence.vma
 
   LI(x13, (va_data >> 39) << 39)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 25
   srli x6, x6, 25
   add x13, x13, x6
@@ -247,7 +262,7 @@ Sv_Sm_mstatus_mprv_cg_sbe_mstatus_test2_exec:
   sfence.vma
 
   LI(x13, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x13, x13, x6
@@ -333,7 +348,7 @@ Sv_Sm_mstatus_mprv_cg_sbe_mstatus_test3_exec:
   sfence.vma
 
   LI(x13, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x13, x13, x6
@@ -431,7 +446,7 @@ Sv_Sm_mstatus_mprv_cg_sbe_mstatus_test4_exec:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x13, x13, x6

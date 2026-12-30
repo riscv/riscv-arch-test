@@ -429,12 +429,10 @@
 #ifdef H_SUPPORTED
 // _R = bits 63:39 of image addresses in the guest: set by vsatp, or by hgatp when vsatp is Bare.
 .macro RVTEST_GUEST_VIEW _R, _T
-        csrr    \_R, CSR_VSATP
-        srli    \_R, \_R, 60
-        beqz    \_R, .Lgview_g_\@
-        RVTEST_ATP_VIEW \_R, \_T, CSR_VSATP
-        j       .Lgview_done_\@
-.Lgview_g_\@:
+        csrr    \_T, CSR_VSATP
+        srli    \_T, \_T, 60
+        li      \_R, 0
+        bnez    \_T, .Lgview_done_\@
         RVTEST_ATP_VIEW \_R, \_T, CSR_HGATP
 .Lgview_done_\@:
 .endm
@@ -447,8 +445,6 @@
         srli    T2, T4, 39
         beqz    T2, .Lxepc_image_\@
         LI_FIXED_LEN(T3, RVMODEL_VA_OFFSET >> 39)
-        beq     T2, T3, .Lxepc_image_\@
-        LI_FIXED_LEN(T3, RVTEST_SV57_VIEW >> 39)
         bne     T2, T3, .Lxepc_done_\@
 .Lxepc_image_\@:
         RVTEST_SET_VIEW T4, x0
@@ -1893,8 +1889,9 @@ tsbi_\__MODE__\()forward:
   .ifc \__MODE__ , S
   #ifdef RVMODEL_VA_OFFSET
         //--- S-mode forwarding of a satp access to M-mode ---
-        // As above, but M-mode moves this handler to the image's new addresses, so the U-mode
-        // caller's return address needs the same change. A read returns its value in a0.
+        // As above, but M-mode moves this handler to the image's new addresses. The U-mode caller's
+        // return address needs the same change, so it must not be in a code alias. A read returns
+        // its value in a0.
 tsbi_\__MODE__\()forward_satp:
         csrr    T3, CSR_XEPC
         addi    T3, T3, 4
@@ -2101,11 +2098,13 @@ tsbi_\__MODE__\()instr_found:
         // Otherwise Sv39 maps VA 0 to PA 0, as without an offset.
         // Then move the S-mode trap state to the image's new addresses.
   .set sv48_leaf, (RVMODEL_VA_OFFSET >> 2) | 0xCF
-  .set sv57_leaf, ((RVMODEL_VA_OFFSET - RVTEST_SV57_VIEW) >> 2) | 0xCF
 tsbi_\__MODE__\()satp_written:
         csrr    T4, CSR_SATP
         srli    T4, T4, 60
         beqz    T4, 3f
+        RVTEST_PA(T5, rvtest_Simage_pg_tbl)
+        srli    T5, T5, 2
+        ori     T5, T5, 1                            // T5 = the Sv57 entry, a pointer to that table
         LI_FIXED_LEN(T1, sv48_leaf)
         li      T3, SATP_MODE_SV48
         beq     T4, T3, 1f
@@ -2116,7 +2115,7 @@ tsbi_\__MODE__\()satp_written:
         beqz    T2, 1f
         li      T1, 0xCF
         j       1f
-0:      LI_FIXED_LEN(T1, sv57_leaf)
+0:      mv      T1, T5
 1:
         LA(     T4, rvtest_Sroot_pg_tbl)
         ld      T3, 0(T4)
@@ -2124,8 +2123,7 @@ tsbi_\__MODE__\()satp_written:
         beq     T3, T2, 2f
         LI_FIXED_LEN(T2, sv48_leaf)
         beq     T3, T2, 2f
-        LI_FIXED_LEN(T2, sv57_leaf)
-        bne     T3, T2, 3f
+        bne     T3, T5, 3f
 2:      sd      T1, 0(T4)
         sfence.vma                                   // the next fetch in S- or U-mode uses this entry
 3:

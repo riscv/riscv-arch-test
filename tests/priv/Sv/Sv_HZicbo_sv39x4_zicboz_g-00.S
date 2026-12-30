@@ -160,7 +160,7 @@ RVTEST_BEGIN
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 34
   srli x15, x15, 34
   add x9, x9, x15
@@ -188,7 +188,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l2_valid_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 34
   srli x14, x14, 34
   add x9, x9, x14
@@ -216,7 +216,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l2_v0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 34
   srli x8, x8, 34
   add x9, x9, x8
@@ -244,7 +244,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l2_wx_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 34
   srli x15, x15, 34
   add x9, x9, x15
@@ -272,7 +272,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l2_w_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 34
   srli x14, x14, 34
   add x9, x9, x14
@@ -300,7 +300,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l2_rx_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 34
   srli x6, x6, 34
   add x9, x9, x6
@@ -328,7 +328,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l2_x_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 34
   srli x15, x15, 34
   add x9, x9, x15
@@ -356,7 +356,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l2_a0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 34
   srli x14, x14, 34
   add x9, x9, x14
@@ -406,7 +406,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l2_misaligned_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 34
   srli x6, x6, 34
   add x9, x9, x6
@@ -461,7 +461,7 @@ Sv_HZicbo_cg_cp_g_pa_vs_sv39x4_l2_leaf_access_fault_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 43
   srli x8, x8, 43
   add x9, x9, x8
@@ -496,7 +496,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l1_valid_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 43
   srli x15, x15, 43
   add x9, x9, x15
@@ -531,7 +531,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l1_v0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 43
   srli x6, x6, 43
   add x9, x9, x6
@@ -566,7 +566,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l1_wx_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 43
   srli x13, x13, 43
   add x9, x9, x13
@@ -601,7 +601,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l1_w_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 43
   srli x8, x8, 43
   add x9, x9, x8
@@ -636,7 +636,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l1_rx_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 43
   srli x14, x14, 43
   add x9, x9, x14
@@ -671,7 +671,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l1_x_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 43
   srli x6, x6, 43
   add x9, x9, x6
@@ -706,7 +706,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l1_a0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 43
   srli x8, x8, 43
   add x9, x9, x8
@@ -741,7 +741,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l1_d0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 43
   srli x8, x8, 43
   add x9, x9, x8
@@ -776,7 +776,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l1_nonleaf_d_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 43
   srli x15, x15, 43
   add x9, x9, x15
@@ -811,7 +811,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l1_nonleaf_a_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 43
   srli x8, x8, 43
   add x9, x9, x8
@@ -875,7 +875,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l1_misaligned_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 43
   srli x14, x14, 43
   add x9, x9, x14
@@ -944,7 +944,7 @@ Sv_HZicbo_cg_cp_g_pa_vs_sv39x4_l1_leaf_access_fault_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 52
   srli x14, x14, 52
   add x9, x9, x14
@@ -986,7 +986,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l0_valid_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 52
   srli x6, x6, 52
   add x9, x9, x6
@@ -1028,7 +1028,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l0_v0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 52
   srli x13, x13, 52
   add x9, x9, x13
@@ -1070,7 +1070,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l0_wx_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 52
   srli x8, x8, 52
   add x9, x9, x8
@@ -1112,7 +1112,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l0_w_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 52
   srli x6, x6, 52
   add x9, x9, x6
@@ -1154,7 +1154,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l0_rx_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 52
   srli x15, x15, 52
   add x9, x9, x15
@@ -1196,7 +1196,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l0_x_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 52
   srli x15, x15, 52
   add x9, x9, x15
@@ -1238,7 +1238,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l0_a0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 52
   srli x13, x13, 52
   add x9, x9, x13
@@ -1280,7 +1280,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l0_d0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 52
   srli x15, x15, 52
   add x9, x9, x15
@@ -1322,7 +1322,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l0_pointer_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 52
   srli x13, x13, 52
   add x9, x9, x13
@@ -1364,7 +1364,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l0_nonleaf_d_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 52
   srli x14, x14, 52
   add x9, x9, x14
@@ -1406,7 +1406,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l0_nonleaf_a_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 52
   srli x8, x8, 52
   add x9, x9, x8
@@ -1448,7 +1448,7 @@ Sv_HZicbo_cg_cp_g_pte_vs_sv39x4_l0_nonleaf_u_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 52
   srli x15, x15, 52
   add x9, x9, x15
@@ -1521,7 +1521,7 @@ Sv_HZicbo_cg_cp_g_pa_vs_sv39x4_l0_leaf_access_fault_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI_FIXED_LEN(x9, ((((0x2C0802000) & ~0x3fe00000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 21)) >> 21) << 21)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 43
   srli x8, x8, 43
   add x9, x9, x8
@@ -1568,7 +1568,7 @@ Sv_HZicbo_cg_cp_g_pa_vs_sv39x4_l1_nonleaf_access_fault_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI_FIXED_LEN(x9, ((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12)) >> 12) << 12)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 52
   srli x14, x14, 52
   add x9, x9, x14
@@ -1710,7 +1710,7 @@ Sv_HZicbo_cg_cp_g_pa_vs_sv39x4_l0_nonleaf_access_fault_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 34
   srli x8, x8, 34
   add x9, x9, x8
@@ -1738,7 +1738,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l2_valid_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 34
   srli x15, x15, 34
   add x9, x9, x15
@@ -1766,7 +1766,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l2_v0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 34
   srli x14, x14, 34
   add x9, x9, x14
@@ -1794,7 +1794,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l2_wx_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 34
   srli x6, x6, 34
   add x9, x9, x6
@@ -1822,7 +1822,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l2_w_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 34
   srli x13, x13, 34
   add x9, x9, x13
@@ -1850,7 +1850,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l2_rx_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 34
   srli x6, x6, 34
   add x9, x9, x6
@@ -1878,7 +1878,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l2_x_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 34
   srli x6, x6, 34
   add x9, x9, x6
@@ -1906,7 +1906,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l2_a0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 34
   srli x15, x15, 34
   add x9, x9, x15
@@ -1956,7 +1956,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l2_misaligned_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 30) << 30)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 34
   srli x13, x13, 34
   add x9, x9, x13
@@ -2011,7 +2011,7 @@ Sv_HZicbo_cg_cp_g_pa_vu_sv39x4_l2_leaf_access_fault_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 43
   srli x14, x14, 43
   add x9, x9, x14
@@ -2046,7 +2046,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l1_valid_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 43
   srli x15, x15, 43
   add x9, x9, x15
@@ -2081,7 +2081,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l1_v0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 43
   srli x15, x15, 43
   add x9, x9, x15
@@ -2116,7 +2116,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l1_wx_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 43
   srli x15, x15, 43
   add x9, x9, x15
@@ -2151,7 +2151,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l1_w_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 43
   srli x8, x8, 43
   add x9, x9, x8
@@ -2186,7 +2186,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l1_rx_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 43
   srli x13, x13, 43
   add x9, x9, x13
@@ -2221,7 +2221,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l1_x_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 43
   srli x6, x6, 43
   add x9, x9, x6
@@ -2256,7 +2256,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l1_a0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 43
   srli x6, x6, 43
   add x9, x9, x6
@@ -2291,7 +2291,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l1_d0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 43
   srli x6, x6, 43
   add x9, x9, x6
@@ -2326,7 +2326,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l1_nonleaf_d_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 43
   srli x8, x8, 43
   add x9, x9, x8
@@ -2361,7 +2361,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l1_nonleaf_a_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 43
   srli x6, x6, 43
   add x9, x9, x6
@@ -2425,7 +2425,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l1_misaligned_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 21) << 21)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 43
   srli x13, x13, 43
   add x9, x9, x13
@@ -2494,7 +2494,7 @@ Sv_HZicbo_cg_cp_g_pa_vu_sv39x4_l1_leaf_access_fault_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 52
   srli x15, x15, 52
   add x9, x9, x15
@@ -2536,7 +2536,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l0_valid_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 52
   srli x14, x14, 52
   add x9, x9, x14
@@ -2578,7 +2578,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l0_v0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 52
   srli x8, x8, 52
   add x9, x9, x8
@@ -2620,7 +2620,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l0_wx_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 52
   srli x14, x14, 52
   add x9, x9, x14
@@ -2662,7 +2662,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l0_w_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 52
   srli x8, x8, 52
   add x9, x9, x8
@@ -2704,7 +2704,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l0_rx_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 52
   srli x13, x13, 52
   add x9, x9, x13
@@ -2746,7 +2746,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l0_x_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 52
   srli x6, x6, 52
   add x9, x9, x6
@@ -2788,7 +2788,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l0_a0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 52
   srli x14, x14, 52
   add x9, x9, x14
@@ -2830,7 +2830,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l0_d0_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 52
   srli x15, x15, 52
   add x9, x9, x15
@@ -2872,7 +2872,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l0_pointer_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 52
   srli x15, x15, 52
   add x9, x9, x15
@@ -2914,7 +2914,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l0_nonleaf_d_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 52
   srli x8, x8, 52
   add x9, x9, x8
@@ -2956,7 +2956,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l0_nonleaf_a_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 52
   srli x15, x15, 52
   add x9, x9, x15
@@ -2998,7 +2998,7 @@ Sv_HZicbo_cg_cp_g_pte_vu_sv39x4_l0_nonleaf_u_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 52
   srli x13, x13, 52
   add x9, x9, x13
@@ -3071,7 +3071,7 @@ Sv_HZicbo_cg_cp_g_pa_vu_sv39x4_l0_leaf_access_fault_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI_FIXED_LEN(x9, ((((0x2C0802000) & ~0x3fe00000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 21)) >> 21) << 21)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 43
   srli x15, x15, 43
   add x9, x9, x15
@@ -3118,7 +3118,7 @@ Sv_HZicbo_cg_cp_g_pa_vu_sv39x4_l1_nonleaf_access_fault_cbo_zero:
   hfence.gvma
   hfence.vvma
   LI_FIXED_LEN(x9, ((((0x2C0802000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12)) >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 52
   srli x13, x13, 52
   add x9, x9, x13

@@ -67,7 +67,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x14, (va_data >> 48) << 48)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 16
   srli x15, x15, 16
   add x14, x14, x15
@@ -107,7 +107,7 @@ Sv_vm_permissions_cg_cp_PTE_inv_exec_u_i_test1_exec:
   sfence.vma
 
   LI(x14, (va_data >> 39) << 39)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 25
   srli x15, x15, 25
   add x14, x14, x15
@@ -148,7 +148,7 @@ Sv_vm_permissions_cg_cp_PTE_inv_exec_u_i_test2_exec:
   sfence.vma
 
   LI(x14, (va_data >> 30) << 30)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 34
   srli x15, x15, 34
   add x14, x14, x15
@@ -190,7 +190,7 @@ Sv_vm_permissions_cg_cp_PTE_inv_exec_u_i_test3_exec:
   sfence.vma
 
   LI(x14, (va_data >> 21) << 21)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 43
   srli x15, x15, 43
   add x14, x14, x15
@@ -233,7 +233,7 @@ Sv_vm_permissions_cg_cp_PTE_inv_exec_u_i_test4_exec:
   sfence.vma
 
   LI(x14, (va_data >> 12) << 12)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 52
   srli x15, x15, 52
   add x14, x14, x15

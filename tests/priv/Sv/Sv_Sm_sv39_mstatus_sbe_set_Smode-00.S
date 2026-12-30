@@ -111,7 +111,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x13, (va_data >> 30) << 30)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 34
   srli x8, x8, 34
   add x13, x13, x8
@@ -173,7 +173,7 @@ Sv_Sm_mstatus_mprv_cg_sbe_mstatus_test1_exec:
   sfence.vma
 
   LI(x13, (va_data >> 21) << 21)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 43
   srli x8, x8, 43
   add x13, x13, x8
@@ -247,7 +247,7 @@ Sv_Sm_mstatus_mprv_cg_sbe_mstatus_test2_exec:
   sfence.vma
 
   LI(x13, (va_data >> 12) << 12)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 52
   srli x8, x8, 52
   add x13, x13, x8

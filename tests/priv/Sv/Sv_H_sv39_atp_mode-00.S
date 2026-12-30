@@ -1682,6 +1682,7 @@ Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode15:
   RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode15, Sv_H_csr_cg_cp_hgatp_mode_field_start8_mode15_str)
 #endif // defined(UDB_SV39X4_TRANSLATION)
   csrw hgatp, x14
+#if !defined(RVMODEL_VA_OFFSET) || defined(UDB_SV39X4_TRANSLATION)
 #ifdef RVMODEL_VA_OFFSET
 // Use low guest physical addresses, which every VS-stage mode can map to themselves
   RVTEST_PA(x6, rvtest_Hroot_pg_tbl)
@@ -2184,6 +2185,7 @@ Sv_H_csr_cg_cp_satp_mode_field_start8_mode15:
   RVTEST_TSBI_GOTO_SMODE
   csrw hgatp, zero
   hfence.gvma
+#endif // !defined(RVMODEL_VA_OFFSET) || defined(UDB_SV39X4_TRANSLATION)
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
 RVTEST_CODE_END

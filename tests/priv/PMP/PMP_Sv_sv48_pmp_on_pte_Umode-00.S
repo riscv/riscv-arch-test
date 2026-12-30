@@ -83,7 +83,7 @@ PMP_Sv_cg_PMP0_PTE_write_pmpcfg0:
   sfence.vma
 
   LI(x14, (va_data >> 39) << 39)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 25
   srli x8, x8, 25
   add x14, x14, x8
@@ -131,7 +131,7 @@ PMP_Sv_cg_pmp0_pte_noexec_u_test1_exec:
   sfence.vma
 
   LI(x14, (va_data >> 30) << 30)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 34
   srli x8, x8, 34
   add x14, x14, x8
@@ -179,7 +179,7 @@ PMP_Sv_cg_pmp0_pte_noexec_u_test2_exec:
   sfence.vma
 
   LI(x14, (va_data >> 21) << 21)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 43
   srli x8, x8, 43
   add x14, x14, x8
@@ -228,7 +228,7 @@ PMP_Sv_cg_pmp0_pte_noexec_u_test3_exec:
   sfence.vma
 
   LI(x14, (va_data >> 12) << 12)
-  LA(x8, rvtest_data_1)
+  RVTEST_PA(x8, rvtest_data_1)
   slli x8, x8, 52
   srli x8, x8, 52
   add x14, x14, x8

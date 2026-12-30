@@ -66,7 +66,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -93,7 +93,7 @@ Sv_ExceptionsZaamoSm_cg_cp_misaligned_priority_m_test1_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -182,7 +182,7 @@ Sv_ExceptionsZaamoSm_cg_cp_misaligned_priority_m_test4_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -209,7 +209,7 @@ Sv_ExceptionsZaamoSm_cg_cp_misaligned_priority_m_test5_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -300,7 +300,7 @@ Sv_ExceptionsZaamoSm_cg_cp_misaligned_priority_m_test8_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -327,7 +327,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test9_amoadd:
   sfence.vma
 
   LI(x14, (va_data_invalid >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -356,7 +356,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test10_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -383,7 +383,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test11_amoadd:
   sfence.vma
 
   LI(x14, (va_data_invalid >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -412,7 +412,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test12_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -439,7 +439,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test13_amoadd:
   sfence.vma
 
   LI(x14, (va_data_invalid >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -468,7 +468,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test14_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -495,7 +495,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test15_amoadd:
   sfence.vma
 
   LI(x14, (va_data_invalid >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -524,7 +524,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test16_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -551,7 +551,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test17_amoadd:
   sfence.vma
 
   LI(x14, (va_data_invalid >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -580,7 +580,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test18_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -607,7 +607,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test19_amoadd:
   sfence.vma
 
   LI(x14, (va_data_invalid >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -636,7 +636,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test20_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -663,7 +663,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test21_amoadd:
   sfence.vma
 
   LI(x14, (va_data_invalid >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -692,7 +692,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test22_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -719,7 +719,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test23_amoadd:
   sfence.vma
 
   LI(x14, (va_data_invalid >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -748,7 +748,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test24_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -775,7 +775,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test25_amoadd:
   sfence.vma
 
   LI(x14, (va_data_invalid >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -804,7 +804,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test26_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -831,7 +831,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test27_amoadd:
   sfence.vma
 
   LI(x14, (va_data_invalid >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -860,7 +860,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test28_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -887,7 +887,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test29_amoadd:
   sfence.vma
 
   LI(x14, (va_data_invalid >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -916,7 +916,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test30_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -943,7 +943,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test31_amoadd:
   sfence.vma
 
   LI(x14, (va_data_invalid >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -972,7 +972,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test32_amoadd:
   sfence.vma
 
   LI(x14, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6
@@ -999,7 +999,7 @@ Sv_ExceptionsZaamoSm_cg_cp_medeleg_m_test33_amoadd:
   sfence.vma
 
   LI(x14, (va_data_invalid >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x14, x14, x6

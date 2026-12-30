@@ -122,7 +122,7 @@ RVTEST_BEGIN
   hfence.vvma
   hfence.gvma
   LI(x13, (0x2C0802000 >> 21) << 21)
-  LA(x15, svh_page)
+  RVTEST_PA(x15, svh_page)
   slli x15, x15, 43
   srli x15, x15, 43
   add x13, x13, x15
@@ -149,7 +149,7 @@ Svnapot_H_cg_cp_hgatp_napot_sv39x4_superpage_lvl1_exec:
   hfence.vvma
   hfence.gvma
   LI(x6, (0x2C0802000 >> 30) << 30)
-  LA(x14, svh_page)
+  RVTEST_PA(x14, svh_page)
   slli x14, x14, 34
   srli x14, x14, 34
   add x6, x6, x14
@@ -190,7 +190,7 @@ Svnapot_H_cg_cp_hgatp_napot_sv39x4_superpage_lvl2_exec:
   hfence.vvma
   hfence.gvma
   LI(x8, (0x2C0802000 >> 12) << 12)
-  LA(x6, svh_page)
+  RVTEST_PA(x6, svh_page)
   slli x6, x6, 52
   srli x6, x6, 52
   add x8, x8, x6
@@ -231,7 +231,7 @@ Svnapot_H_cg_cp_hgatp_napot_sv39x4_ppn1_exec:
   hfence.vvma
   hfence.gvma
   LI(x15, (0x2C0802000 >> 12) << 12)
-  LA(x14, svh_page)
+  RVTEST_PA(x14, svh_page)
   slli x14, x14, 52
   srli x14, x14, 52
   add x15, x15, x14
@@ -272,7 +272,7 @@ Svnapot_H_cg_cp_hgatp_napot_sv39x4_ppn2_exec:
   hfence.vvma
   hfence.gvma
   LI(x14, (0x2C0802000 >> 12) << 12)
-  LA(x6, svh_page)
+  RVTEST_PA(x6, svh_page)
   slli x6, x6, 52
   srli x6, x6, 52
   add x14, x14, x6
@@ -313,7 +313,7 @@ Svnapot_H_cg_cp_hgatp_napot_sv39x4_ppn4_exec:
   hfence.vvma
   hfence.gvma
   LI(x9, (0x2C0802000 >> 12) << 12)
-  LA(x14, svh_page)
+  RVTEST_PA(x14, svh_page)
   slli x14, x14, 52
   srli x14, x14, 52
   add x9, x9, x14

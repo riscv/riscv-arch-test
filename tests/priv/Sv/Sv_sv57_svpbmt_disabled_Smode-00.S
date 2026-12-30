@@ -74,7 +74,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x14, (va_data >> 48) << 48)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 16
   srli x15, x15, 16
   add x14, x14, x15
@@ -110,7 +110,7 @@ Sv_add_feature_cg_cp_svpbmt_exec_fault_test1_exec:
   sfence.vma
 
   LI(x14, (va_data >> 48) << 48)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 16
   srli x15, x15, 16
   add x14, x14, x15
@@ -146,7 +146,7 @@ Sv_add_feature_cg_cp_svpbmt_exec_fault_test2_exec:
   sfence.vma
 
   LI(x14, (va_data >> 48) << 48)
-  LA(x15, rvtest_data_1)
+  RVTEST_PA(x15, rvtest_data_1)
   slli x15, x15, 16
   srli x15, x15, 16
   add x14, x14, x15

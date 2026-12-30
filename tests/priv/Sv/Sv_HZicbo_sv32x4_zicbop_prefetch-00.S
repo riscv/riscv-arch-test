@@ -164,7 +164,7 @@ RVTEST_BEGIN
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 20
   srli x8, x8, 20
   add x9, x9, x8
@@ -194,7 +194,7 @@ Sv_HZicbo_cg_cp_vs_prefetch_vs_sv32_l0_valid_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 20
   srli x13, x13, 20
   add x9, x9, x13
@@ -224,7 +224,7 @@ Sv_HZicbo_cg_cp_vs_prefetch_vs_sv32_l0_v0_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 20
   srli x15, x15, 20
   add x9, x9, x15
@@ -253,7 +253,7 @@ Sv_HZicbo_cg_cp_vs_prefetch_vs_sv32_l0_u_mismatch_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 20
   srli x6, x6, 20
   add x9, x9, x6
@@ -286,7 +286,7 @@ Sv_HZicbo_cg_cp_vs_prefetch_vs_sv32_l0_leaf_gpa_unmapped_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0xD0407000 >> 12) << 12)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 20
   srli x14, x14, 20
   add x9, x9, x14
@@ -319,7 +319,7 @@ Sv_HZicbo_cg_cp_g_prefetch_vs_sv32x4_l0_valid_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0xD0407000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 20
   srli x15, x15, 20
   add x9, x9, x15
@@ -352,7 +352,7 @@ Sv_HZicbo_cg_cp_g_prefetch_vs_sv32x4_l0_v0_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0xD0407000 >> 12) << 12)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 20
   srli x14, x14, 20
   add x9, x9, x14
@@ -388,7 +388,7 @@ Sv_HZicbo_cg_cp_g_prefetch_vs_sv32x4_l0_u0_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 20
   srli x14, x14, 20
   add x9, x9, x14
@@ -426,7 +426,7 @@ Sv_HZicbo_cg_cp_vs_prefetch_vs_sv32_ad0_pte:
   hfence.gvma
   hfence.vvma
   LI(x9, (0xD0407000 >> 12) << 12)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 20
   srli x8, x8, 20
   add x9, x9, x8
@@ -577,7 +577,7 @@ Sv_HZicbo_cg_cp_g_prefetch_vs_sv32x4_ad0_pte:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 20
   srli x6, x6, 20
   add x9, x9, x6
@@ -607,7 +607,7 @@ Sv_HZicbo_cg_cp_vs_prefetch_vu_sv32_l0_valid_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 20
   srli x13, x13, 20
   add x9, x9, x13
@@ -637,7 +637,7 @@ Sv_HZicbo_cg_cp_vs_prefetch_vu_sv32_l0_v0_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 20
   srli x15, x15, 20
   add x9, x9, x15
@@ -666,7 +666,7 @@ Sv_HZicbo_cg_cp_vs_prefetch_vu_sv32_l0_u_mismatch_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x6, svhzicbo_data)
+  RVTEST_PA(x6, svhzicbo_data)
   slli x6, x6, 20
   srli x6, x6, 20
   add x9, x9, x6
@@ -699,7 +699,7 @@ Sv_HZicbo_cg_cp_vs_prefetch_vu_sv32_l0_leaf_gpa_unmapped_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0xD0407000 >> 12) << 12)
-  LA(x13, svhzicbo_data)
+  RVTEST_PA(x13, svhzicbo_data)
   slli x13, x13, 20
   srli x13, x13, 20
   add x9, x9, x13
@@ -732,7 +732,7 @@ Sv_HZicbo_cg_cp_g_prefetch_vu_sv32x4_l0_valid_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0xD0407000 >> 12) << 12)
-  LA(x8, svhzicbo_data)
+  RVTEST_PA(x8, svhzicbo_data)
   slli x8, x8, 20
   srli x8, x8, 20
   add x9, x9, x8
@@ -765,7 +765,7 @@ Sv_HZicbo_cg_cp_g_prefetch_vu_sv32x4_l0_v0_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0xD0407000 >> 12) << 12)
-  LA(x15, svhzicbo_data)
+  RVTEST_PA(x15, svhzicbo_data)
   slli x15, x15, 20
   srli x15, x15, 20
   add x9, x9, x15
@@ -801,7 +801,7 @@ Sv_HZicbo_cg_cp_g_prefetch_vu_sv32x4_l0_u0_prefetch_w:
   hfence.gvma
   hfence.vvma
   LI(x9, (0x90407000 >> 12) << 12)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 20
   srli x14, x14, 20
   add x9, x9, x14
@@ -839,7 +839,7 @@ Sv_HZicbo_cg_cp_vs_prefetch_vu_sv32_ad0_pte:
   hfence.gvma
   hfence.vvma
   LI(x9, (0xD0407000 >> 12) << 12)
-  LA(x14, svhzicbo_data)
+  RVTEST_PA(x14, svhzicbo_data)
   slli x14, x14, 20
   srli x14, x14, 20
   add x9, x9, x14

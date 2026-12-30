@@ -395,7 +395,7 @@
         #else
           #ifdef RVMODEL_VA_OFFSET
             // Sv48 and Sv57 both map the image with root entry 0. Set it for Sv48. The T-SBI satp
-            // write switches it for Sv57.
+            // write points it at rvtest_Simage_pg_tbl for Sv57, whose root superpages are too large.
             RVTEST_VA(T3, rvtest_data_begin)
             srli T3, T3, 30
             slli T3, T3, 3
@@ -405,6 +405,8 @@
             ori  T4, T4, 0xCF
             sd   T4, 0(T3)
             LI_FIXED_LEN(T4, (RVMODEL_VA_OFFSET >> 2) | 0xCF)
+            sd   T4, 0(T1)
+            LA(T1, rvtest_Simage_pg_tbl)
             sd   T4, 0(T1)
           #else
           .set VPN_SHIFT, 21
@@ -1200,6 +1202,17 @@
     .p2align 12
     rvtest_Sroot_pg_tbl:
       .zero(4096)                // 4KB page table
+    #ifdef RVMODEL_VA_OFFSET
+      // Level 3 tables that map the image at its low 39 address bits in Sv57 and Sv57x4
+      rvtest_Simage_pg_tbl:
+        .zero(4096)
+      #ifdef H_SUPPORTED
+        rvtest_Vimage_pg_tbl:
+          .zero(4096)
+        rvtest_Himage_pg_tbl:
+          .zero(4096)
+      #endif
+    #endif
     #ifdef H_SUPPORTED
       .p2align 14
       rvtest_Hroot_pg_tbl:

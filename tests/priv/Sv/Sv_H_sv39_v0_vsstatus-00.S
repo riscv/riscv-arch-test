@@ -71,7 +71,7 @@ RVTEST_BEGIN
   LI(x6, SSTATUS_SUM)
   csrs vsstatus, x6
   LI(x14, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x14, x14, x6
@@ -101,7 +101,7 @@ Sv_H_vsstage_cg_cp_v0_vsstatus_sum_vssum1_u1_load:
   LI(x6, SSTATUS_MXR)
   csrs vsstatus, x6
   LI(x14, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x14, x14, x6
@@ -124,7 +124,7 @@ Sv_H_vsstage_cg_cp_v0_vsstatus_mxr_vsmxr1_xonly_load:
   LI(x6, SSTATUS_MXR)
   csrs vsstatus, x6
   LI(x14, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x14, x14, x6

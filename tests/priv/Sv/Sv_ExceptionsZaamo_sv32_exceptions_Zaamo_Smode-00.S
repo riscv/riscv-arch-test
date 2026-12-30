@@ -64,7 +64,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x15, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x15, x15, x6
@@ -82,7 +82,7 @@ Sv_ExceptionsZaamo_cg_cp_misaligned_priority_s_test1_amoadd:
   sfence.vma
 
   LI(x15, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x15, x15, x6
@@ -144,7 +144,7 @@ Sv_ExceptionsZaamo_cg_cp_misaligned_priority_s_test4_amoadd:
   sfence.vma
 
   LI(x15, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x15, x15, x6
@@ -162,7 +162,7 @@ Sv_ExceptionsZaamo_cg_cp_misaligned_priority_s_test5_amoadd:
   sfence.vma
 
   LI(x15, (va_data >> 22) << 22)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 10
   srli x6, x6, 10
   add x15, x15, x6

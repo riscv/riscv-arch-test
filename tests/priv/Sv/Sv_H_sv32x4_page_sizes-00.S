@@ -148,7 +148,7 @@ RVTEST_BEGIN
   csrc vsstatus, x9
   csrw hedeleg, zero
   LI(x15, (0xd0400000 >> 22) << 22)
-  LA(x6, svh_page)
+  RVTEST_PA(x6, svh_page)
   slli x6, x6, 10
   srli x6, x6, 10
   add x15, x15, x6
@@ -168,7 +168,7 @@ RVTEST_BEGIN
   hfence.vvma
   hfence.gvma
   LI(x8, (0x90400000 >> 22) << 22)
-  LA(x15, svh_page)
+  RVTEST_PA(x15, svh_page)
   slli x15, x15, 10
   srli x15, x15, 10
   add x8, x8, x15
@@ -223,7 +223,7 @@ Sv_H_twostage_cg_cp_twostage_perm_vs4MB_g4KB_exec:
   RVTEST_SIGUPD(x2, x5, x4, x8, Sv_H_twostage_cg_cp_twostage_perm_vs4MB_g4KB_load, Sv_H_twostage_cg_cp_twostage_perm_vs4MB_g4KB_load_str)
 
   LI(x15, (0xd0400000 >> 22) << 22)
-  LA(x6, svh_page)
+  RVTEST_PA(x6, svh_page)
   slli x6, x6, 10
   srli x6, x6, 10
   add x15, x15, x6

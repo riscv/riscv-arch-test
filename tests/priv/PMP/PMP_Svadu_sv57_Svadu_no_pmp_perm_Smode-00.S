@@ -86,7 +86,7 @@ PMP_Svadu_cg_PMP_pagetable_write_pmpcfg0:
   sfence.vma
 
   LI(x15, (va_data >> 48) << 48)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 16
   srli x6, x6, 16
   add x15, x15, x6
@@ -127,7 +127,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_s_test1_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 48) << 48)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 16
   srli x6, x6, 16
   add x15, x15, x6
@@ -168,7 +168,7 @@ PMP_Svadu_cg_Dbit_unset_pmpW_unset_write_s_test2_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 48) << 48)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 16
   srli x6, x6, 16
   add x15, x15, x6
@@ -220,7 +220,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_s_test3_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 39) << 39)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 25
   srli x6, x6, 25
   add x15, x15, x6
@@ -262,7 +262,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_s_test4_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 39) << 39)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 25
   srli x6, x6, 25
   add x15, x15, x6
@@ -304,7 +304,7 @@ PMP_Svadu_cg_Dbit_unset_pmpW_unset_write_s_test5_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 39) << 39)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 25
   srli x6, x6, 25
   add x15, x15, x6
@@ -357,7 +357,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_s_test6_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x15, x15, x6
@@ -400,7 +400,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_s_test7_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x15, x15, x6
@@ -443,7 +443,7 @@ PMP_Svadu_cg_Dbit_unset_pmpW_unset_write_s_test8_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 30) << 30)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 34
   srli x6, x6, 34
   add x15, x15, x6
@@ -497,7 +497,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_s_test9_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x15, x15, x6
@@ -541,7 +541,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_s_test10_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x15, x15, x6
@@ -585,7 +585,7 @@ PMP_Svadu_cg_Dbit_unset_pmpW_unset_write_s_test11_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 21) << 21)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 43
   srli x6, x6, 43
   add x15, x15, x6
@@ -640,7 +640,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_s_test12_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x15, x15, x6
@@ -685,7 +685,7 @@ PMP_Svadu_cg_Abit_unset_pmpW_unset_write_s_test13_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x15, x15, x6
@@ -730,7 +730,7 @@ PMP_Svadu_cg_Dbit_unset_pmpW_unset_write_s_test14_read_pte:
   sfence.vma
 
   LI(x15, (va_data >> 12) << 12)
-  LA(x6, rvtest_data_1)
+  RVTEST_PA(x6, rvtest_data_1)
   slli x6, x6, 52
   srli x6, x6, 52
   add x15, x15, x6

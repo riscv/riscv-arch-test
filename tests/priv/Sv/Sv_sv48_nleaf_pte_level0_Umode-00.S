@@ -70,7 +70,7 @@ RVTEST_BEGIN
   sfence.vma
 
   LI(x8, (va_data >> 12) << 12)
-  LA(x13, rvtest_data_1)
+  RVTEST_PA(x13, rvtest_data_1)
   slli x13, x13, 52
   srli x13, x13, 52
   add x8, x8, x13

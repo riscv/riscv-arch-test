@@ -12,7 +12,7 @@
 from itertools import product
 
 from testgen.asm.csr import write_stce
-from testgen.asm.helpers import comment_banner, gated, unless_required, write_sigupd
+from testgen.asm.helpers import comment_banner, write_sigupd
 from testgen.constants import STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
@@ -60,7 +60,7 @@ SUITE = InterruptSuite(
         "ip": ("mip", "MTIP", 0x80),
         "stce": False,
     },
-    deleg=["csrw mideleg, zero # mideleg = zeros"],
+    deleg=["#ifdef S_SUPPORTED", "csrw mideleg, zero # mideleg = zeros", "#endif // S_SUPPORTED"],
 )
 COVERGROUP = SUITE.covergroup
 
@@ -115,7 +115,7 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
     """The _generate_cp_trigger_sm cases for one interrupt."""
     tmp_reg = test_data.int_regs.get_register()
     macro = int_macro[int_type]
-    s_gate = unless_required(test_data, "S_SUPPORTED")
+    guard = guard_symbol(int_type)
     hidelegs = [0, 1] if int_type in vs_ints else [0]
     for hideleg, mideleg in product(hidelegs, [0, -1]):
         delegstr = "zeros" if mideleg == 0 else "ones"
@@ -124,7 +124,10 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
             cp += "_vs"
         # mideleg exists only with S-mode. Without S, the mideleg = zeros cases run without the write,
         # and the mideleg = ones cases are left out.
-        write_mideleg = [f"LI(x{tmp_reg}, {mideleg})", f"csrw mideleg, x{tmp_reg} # mideleg = {delegstr}"]
+        case_open = ["#ifdef S_SUPPORTED // only test delegation if S_SUPPORTED"] if mideleg == -1 else []
+        case_close = ["#endif // S_SUPPORTED"] if mideleg == -1 else []
+        write_open = ["#ifdef S_SUPPORTED // only write mideleg if S_SUPPORTED"] if mideleg == 0 else []
+        write_close = ["#endif // S_SUPPORTED"] if mideleg == 0 else []
         for mode in [0, 1]:
             for sie in [0, 1]:
                 for mie in [0, 1]:
@@ -160,11 +163,16 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
                     mtvec_write = (
                         [] if hideleg else [f"LI(x{tmp_reg}, 1)", f"{modecmd} mtvec, x{tmp_reg} # mtvec.mode = {mode}"]
                     )
-                    case = [
+                    tc.code += [
+                        f"#ifdef {guard}",
+                        *case_open,
                         *mtvec_open,
                         *vs_open,
                         *vs_sie_open,
-                        *(gated(write_mideleg, s_gate) if mideleg == 0 else write_mideleg),
+                        *write_open,
+                        f"LI(x{tmp_reg}, {mideleg})",
+                        f"csrw mideleg, x{tmp_reg} # mideleg = {delegstr}",
+                        *write_close,
                         *mtvec_write,
                         # The trap handler clears the taken interrupt's xIE bit, so re-enable before every case
                         f"LI(x{tmp_reg}, {STANDARD_INTERRUPT_BITS:#x})",
@@ -177,22 +185,21 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
                         # The T-SBI ecall into S or U writes mtval = 0 again. It does not change stval.
                         f"auipc x{tmp_reg}, 0 # nonzero valid address",
                         f"csrw mtval, x{tmp_reg} # mtval = nonzero",
-                        *gated([f"csrw stval, x{tmp_reg} # stval = nonzero"], s_gate),
+                        "#ifdef S_SUPPORTED",
+                        f"csrw stval, x{tmp_reg} # stval = nonzero",
+                        "#endif // S_SUPPORTED",
                         # Also make the second trap value, xtinst and hstatus.GVA nonzero. The T-SBI ecall sets mtval2
                         # and mtinst to zero again. It does not change htval, htinst or hstatus.GVA. xtinst gets a
                         # transformed load, lw x1, 0(x0).
-                        *gated(
-                            [
-                                f"csrw mtval2, x{tmp_reg} # mtval2 = nonzero",
-                                f"csrw htval, x{tmp_reg} # htval = nonzero",
-                                f"LI(x{tmp_reg}, 0x2083) # transformed lw x1, 0(x0)",
-                                f"csrw mtinst, x{tmp_reg} # mtinst = nonzero",
-                                f"csrw htinst, x{tmp_reg} # htinst = nonzero",
-                                f"LI(x{tmp_reg}, HSTATUS_GVA)",
-                                f"csrs hstatus, x{tmp_reg} # hstatus.GVA = 1",
-                            ],
-                            unless_required(test_data, "H_SUPPORTED"),
-                        ),
+                        "#ifdef H_SUPPORTED",
+                        f"csrw mtval2, x{tmp_reg} # mtval2 = nonzero",
+                        f"csrw htval, x{tmp_reg} # htval = nonzero",
+                        f"LI(x{tmp_reg}, 0x2083) # transformed lw x1, 0(x0)",
+                        f"csrw mtinst, x{tmp_reg} # mtinst = nonzero",
+                        f"csrw htinst, x{tmp_reg} # htinst = nonzero",
+                        f"LI(x{tmp_reg}, HSTATUS_GVA)",
+                        f"csrs hstatus, x{tmp_reg} # hstatus.GVA = 1",
+                        "#endif // H_SUPPORTED",
                         test_data.add_testcase(
                             f"priv_{priv}_{int_type}_mideleg_{delegstr}_mode_{mode}_sie_{sie}_mie_{mie}"
                             + ("_hideleg" if hideleg else "")
@@ -208,10 +215,10 @@ def _trigger_sm_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite,
                         *vs_sie_close,
                         *vs_close,
                         *mtvec_close,
+                        *case_close,
+                        f"#endif // {guard}",
+                        "",
                     ]
-                    if mideleg == -1:
-                        case = gated(case, s_gate)
-                    tc.code += [*gated(case, unless_required(test_data, guard_symbol(int_type))), ""]
 
     test_data.int_regs.return_register(tmp_reg)
 
@@ -421,7 +428,7 @@ def make_interrupts_sm_u_vs(test_data: TestData) -> list[TestChunk]:
     return emit_interrupts(test_data, SUITE, "U", _VS_INT_GENERATORS)
 
 
-@add_priv_test_generator("Interrupts", required_extensions=["Sm", "U", "S"], extra_defines=["#define BOOT_TO_MMODE"])
+@add_priv_test_generator("Interrupts", required_extensions=["Sm", "S"], extra_defines=["#define BOOT_TO_MMODE"])
 def make_interrupts_sm_u_mideleg(test_data: TestData) -> list[TestChunk]:
     """Interrupts_Sm delegated-interrupt priority test that runs in U-mode."""
     return emit_interrupts(test_data, SUITE, "U", [_generate_cp_priority_mideleg])

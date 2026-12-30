@@ -679,7 +679,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_tcontrol_cg/cp_tcontrol_mtrap",
-        "Reset values not tested in this suite",
+        "Sm_reset_cg/cp_tcontrol_reset",
       ]
 
   # When any trap into M-mode is taken, mpte is set to the value of mte.
@@ -691,7 +691,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Sdtrig_Sm_tcontrol_cg/cp_tcontrol_enable",
-        "Reset values not tested in this suite",
+        "Sm_reset_cg/cp_tcontrol_reset",
       ]
 
   # 0 (disabled): Triggers with action=0 do not match/fire while the hart is in

@@ -623,8 +623,7 @@
 #endif
 
 
-// RVTEST_SIGUPD_V_LEN(sigptr, linkreg, tempreg, maskreg, vtmp, vtmp2, mtmp, vr,
-//                     maskprod_flag, masked_flag, sew, lmul, instptr)
+// RVTEST_SIGUPD_V_LEN
 //
 // Compares the vector register vreg against the reference signature stored at
 // memory location 0(sigptr). The comparison is performed element-wise using

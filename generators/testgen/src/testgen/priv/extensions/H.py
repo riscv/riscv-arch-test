@@ -23,6 +23,7 @@ from testgen.priv.extensions.HCommon import (
     CDE_OFF,
     CDE_ON,
     H_HS_CSRS,
+    H_SSTC_CSRS,
     H_VS_CSRS,
     HSTATUS_MASK,
     REPLICA_ATP_GATE,
@@ -561,8 +562,7 @@ _ZICNTR_WALKS: list[tuple[str, Mode, str, Counteren | None, Counteren | None, Co
 def make_h_sstc(test_data: TestData) -> list[TestChunk]:
     """Generate H walks of the VS CSRs that Sstc adds."""
     test_chunks: list[TestChunk] = []
-    sstc_csrs = [csr for csr in [*H_HS_CSRS, *H_VS_CSRS] if csr.extension == "Sstc"]
-    hcsr_walk_tests(test_data, test_chunks, sstc_csrs, HS_CG, "hcsr_walk_sstc")
+    hcsr_walk_tests(test_data, test_chunks, H_SSTC_CSRS, HS_CG, "hcsr_walk_sstc")
     test_chunks.append(test_data.end_test_chunk())
     return test_chunks
 

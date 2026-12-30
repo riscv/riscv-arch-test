@@ -75,6 +75,7 @@ def _deny(regions: list[tuple[str, int, str]], lxwr: str = "0000") -> list[str]:
     allocator registers survive.  HFENCE.VVMA flushes cached VS-stage translations, which HFENCE.GVMA need
     not flush.
     """
+    assert len({entry // 8 for _, entry, _ in regions}) == len(regions), "each entry needs its own pmpcfg CSR"
     lines = [*zero_pmp_regs()]
     for address, entry, ones in regions:
         load = f"mv x5, {address}" if address.startswith("x") else f"LA(x5, {address})"

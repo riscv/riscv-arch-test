@@ -462,6 +462,7 @@ exclude_extensions:
   - Zve64x-vsaddu.vv
   - Zve64x-vsaddu.vx
   - Zve64x-vssub.vx
+  - Zve64x-vssubu.vv
   - Zve64x-vssubu.vx
   # vslideup.vx, vslidedown.vx and vrgather.vx truncate x[rs1] to SEW instead of using all XLEN bits
   # (isa/formats/vector_arith.isa).

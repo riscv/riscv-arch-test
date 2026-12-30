@@ -1849,9 +1849,13 @@ covergroup Sm_Zicntr_cg with function sample(ins_t ins);
     insn_mret: coverpoint ins.current.insn {
         wildcard bins mret = {MRET};
     }
+    `ifdef UDB_MCOUNTENABLE_EN_2
+    `ifdef UDB_SCOUNTENABLE_EN_2
     insn_sret: coverpoint ins.current.insn {
         wildcard bins sret = {SRET};
     }
+    `endif
+    `endif
     `ifdef ZAWRS_SUPPORTED
         wrs_nto: coverpoint ins.current.insn {
             bins wrs_nto = {WRS_NTO};
@@ -1881,7 +1885,11 @@ covergroup Sm_Zicntr_cg with function sample(ins_t ins);
     cp_instret_add:  cross priv_mode_m, insn_add, prev_minstret_read;
     cp_instret_mret: cross priv_mode_m, insn_mret, prev_minstret_read;
     `ifdef S_SUPPORTED
+    `ifdef UDB_MCOUNTENABLE_EN_2
+    `ifdef UDB_SCOUNTENABLE_EN_2
         cp_instret_sret: cross priv_mode_m, insn_sret, prev_minstret_read;
+    `endif
+    `endif
     `endif
 
     // instructions that trap before retiring

@@ -657,6 +657,14 @@ covergroup U_Zicntr_cg with function sample(ins_t ins);
 
     // main coverpoints
     cp_mcounteren_access_u: cross csraccess, counters_mcounteren, priv_mode_u;
+    `ifdef UDB_MCOUNTENABLE_EN_2
+        `ifndef S_SUPPORTED
+            `define U_ZICNTR_INSTRET_READABLE
+        `elsif UDB_SCOUNTENABLE_EN_2
+            `define U_ZICNTR_INSTRET_READABLE
+        `endif
+    `endif
+    `ifdef U_ZICNTR_INSTRET_READABLE
     cp_mcounter_inc_inaccessible: cross mcounteren_zeros, priv_mode_u;
 
     // ---- instret delta coverpoints ----
@@ -732,6 +740,8 @@ covergroup U_Zicntr_cg with function sample(ins_t ins);
         cp_instret_wrs_sto: cross priv_mode_u, wrs_sto, prev_instret_read;
     `endif
 
+    `endif
+    `undef U_ZICNTR_INSTRET_READABLE
 endgroup
 `endif
 

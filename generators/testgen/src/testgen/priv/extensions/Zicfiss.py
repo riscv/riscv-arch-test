@@ -115,6 +115,11 @@ def vm_section(title: str, description: str, lines: list[str]) -> list[str]:
     return [comment_banner(title, description), *gated(lines, "defined(ZICFISS_VM_SUPPORTED)")]
 
 
+def _load_address(reg: int, addr: str) -> str:
+    """Load ``addr``, a constant expression or a label of this file."""
+    return f"{'LA' if addr.startswith('rvtest') else 'LI'}(x{reg}, {addr})"
+
+
 def ss_forms_against(
     test_data: TestData,
     forms: list[SsForm],
@@ -133,7 +138,7 @@ def ss_forms_against(
     lines: list[str] = []
     for form in forms:
         case = [
-            f"LI(x{ssp_reg}, {addr})",
+            _load_address(ssp_reg, addr),
             f"csrw ssp, x{ssp_reg}",
             f"LI({form.link_reg}, {value})",
             test_data.add_testcase(f"{prefix}{form.name}_{tag}", coverpoint, cg),
@@ -228,7 +233,7 @@ def misaligned_store_cases(test_data: TestData, coverpoint: str, cg: str, prefix
 def ssamoswap_forms(test_data: TestData, addr: str, tag: str, coverpoint: str, cg: str, prefix: str = "") -> list[str]:
     """SSAMOSWAP.W, and SSAMOSWAP.D on RV64, against ``addr``, each recording rd afterwards."""
     addr_reg, rd_reg, rs2_reg = test_data.int_regs.get_registers(3)
-    lines = [f"LI(x{addr_reg}, {addr})", f"LI(x{rs2_reg}, 0x11223344)"]
+    lines = [_load_address(addr_reg, addr), f"LI(x{rs2_reg}, 0x11223344)"]
     for width in SSAMOSWAP_WIDTHS:
         lines.extend(
             ssamoswap_only(
@@ -258,13 +263,15 @@ def set_envcfg_sse(csr: str, value: int, test_data: TestData, *, mode: str) -> l
     return lines
 
 
-def enable_translation(test_data: TestData, *, mode: Literal["M", "S", "U"]) -> list[str]:
-    """Point satp at rvtest_Sroot_pg_tbl in Sv39 or Sv32 mode, through T-SBI from U-mode.
+def enable_translation(
+    test_data: TestData, *, mode: Literal["M", "S", "U"], csr: Literal["satp", "vsatp"] = "satp"
+) -> list[str]:
+    """Point satp or vsatp at rvtest_Sroot_pg_tbl in Sv39 or Sv32 mode, through T-SBI from U-mode.
 
     ``mode`` is the privilege mode this runs in.
     """
     satp_reg, mode_reg = test_data.int_regs.get_registers(2)
-    write = f"csrw satp, x{satp_reg}"
+    write = f"csrw {csr}, x{satp_reg}"
     lines = [
         f"LA(x{satp_reg}, rvtest_Sroot_pg_tbl)",
         f"srli x{satp_reg}, x{satp_reg}, 12",
@@ -695,6 +702,7 @@ def _generate_ssamoswap_mprv_virt(test_data: TestData) -> list[str]:
     coverpoint = "cp_ssamoswap_mprv_virt"
     g_window = f"ZICFISS_GPA_BASE + {0x1000:#x}"
     lines: list[str] = [
+        *_h_data_section(),
         comment_banner(coverpoint, "SSAMOSWAP at M with MPRV=1, MPV=1 follows the guest's rules"),
         "#if defined(H_SUPPORTED) && defined(ZICFISS_VM_SUPPORTED)",
         *map_zicfiss_pages(test_data, user=False),
@@ -704,7 +712,7 @@ def _generate_ssamoswap_mprv_virt(test_data: TestData) -> list[str]:
         *set_envcfg_sse("menvcfg", 1, test_data, mode="M"),
         *set_envcfg_sse("henvcfg", 1, test_data, mode="M"),
         *_g_identity(test_data),
-        *_vsatp_on(test_data),
+        *enable_translation(test_data, mode="M", csr="vsatp"),
         *arch_block(["hfence.gvma", "hfence.vvma"], "h"),
     ]
     for case, mpp, target, change in (
@@ -721,10 +729,9 @@ def _generate_ssamoswap_mprv_virt(test_data: TestData) -> list[str]:
         elif change == "vsatp":
             lines.extend(["csrw vsatp, zero", *arch_block(["hfence.vvma"], "h")])
         addr_reg, rd_reg, rs2_reg, mask_reg = test_data.int_regs.get_registers(4)
-        load = "LA" if target.startswith("rvtest") else "LI"
         for width in SSAMOSWAP_WIDTHS:
             body = [
-                f"{load}(x{addr_reg}, {target})",
+                _load_address(addr_reg, target),
                 f"LI(x{rs2_reg}, 0x11223344)",
                 f"LI(x{rd_reg}, 0x0DDBA11)   # kept if the swap faults",
                 *_mprv_on(mask_reg, mpp),
@@ -740,7 +747,7 @@ def _generate_ssamoswap_mprv_virt(test_data: TestData) -> list[str]:
         if change == "henvcfg":
             lines.extend(set_envcfg_sse("henvcfg", 1, test_data, mode="M"))
         elif change == "vsatp":
-            lines.extend([*_vsatp_on(test_data), *arch_block(["hfence.vvma"], "h")])
+            lines.extend([*enable_translation(test_data, mode="M", csr="vsatp"), *arch_block(["hfence.vvma"], "h")])
     lines.extend(
         ["csrw vsatp, zero", "csrw hgatp, zero", *arch_block(["hfence.gvma", "hfence.vvma"], "h"), "#endif  // H, VM"]
     )
@@ -1123,8 +1130,6 @@ def make_zicfisssm(test_data: TestData) -> list[TestChunk]:
     ):
         tc = test_data.begin_test_chunk("Sm")
         tc.code.extend(page_table_data_section())
-        if section is _generate_ssamoswap_mprv_virt:
-            tc.code.extend(_h_data_section())
         tc.code.extend(section(test_data))
         test_chunks.append(test_data.end_test_chunk())
     return test_chunks
@@ -1643,6 +1648,8 @@ _CG_H = "Zicfiss_H_cg"
 
 # Turn translation off from U-mode.
 _SATP_OFF = [tsbi_call("csrw satp, x0")]
+# Return from a guest to HS-mode and turn guest translation off.
+_GUEST_OFF = ["RVTEST_TSBI_GOTO_SMODE", "csrw vsatp, zero", "csrw hgatp, zero", "hfence.gvma", "hfence.vvma"]
 
 
 class _Ctx(NamedTuple):
@@ -1658,16 +1665,14 @@ _VS = _Ctx("VS", _CG_H, "vs_")
 _VU = _Ctx("VU", _CG_H, "vu_")
 
 
-def _prologue(test_data: TestData, ctx: _Ctx, **kwargs: object) -> list[str]:
-    """Enter ``ctx``'s mode with the shadow stack pages mapped; the arguments are those of ``_umode_prologue``."""
-    if ctx.mode == "U":
-        return _umode_prologue(test_data, **kwargs)  # type: ignore[arg-type]
-    return _guest_prologue(test_data, ctx.mode, **kwargs)  # type: ignore[arg-type]
+def _prologue(test_data: TestData, ctx: _Ctx) -> list[str]:
+    """Enter ``ctx``'s mode with the shadow stack pages mapped."""
+    return _umode_prologue(test_data) if ctx.mode == "U" else _guest_prologue(test_data, ctx.mode)
 
 
-def _epilogue(test_data: TestData, ctx: _Ctx) -> list[str]:
+def _epilogue(ctx: _Ctx) -> list[str]:
     """Turn translation off again, from ``ctx``'s mode."""
-    return list(_SATP_OFF) if ctx.mode == "U" else _guest_epilogue(test_data)
+    return _SATP_OFF if ctx.mode == "U" else _GUEST_OFF
 
 
 def _status_op(ctx: _Ctx, op: str, reg: int) -> str:
@@ -1764,7 +1769,7 @@ def _generate_ssp_access(test_data: TestData, ctx: _Ctx = _U) -> list[str]:
                 ]
             )
 
-    lines.extend(_epilogue(test_data, ctx))
+    lines.extend(_epilogue(ctx))
     test_data.int_regs.return_registers([val_reg, rd_reg])
     return vm_section(coverpoint, "ssp CSR access, width, and read-only-zero low bits", lines)
 
@@ -1833,7 +1838,7 @@ def _generate_push_pop(test_data: TestData, ctx: _Ctx = _U) -> list[str]:
             ]
             lines.extend(zcmop_only(pop.compressed, case))
 
-    lines.extend(_epilogue(test_data, ctx))
+    lines.extend(_epilogue(ctx))
     test_data.int_regs.return_registers([addr_reg, rd_reg])
     return vm_section("cp_sspush/cp_sspopchk", "Shadow stack push and pop, matching and mismatching", lines)
 
@@ -1856,7 +1861,7 @@ def _generate_fault_priority(test_data: TestData, ctx: _Ctx = _U) -> list[str]:
         *ss_forms_against(
             test_data, POP_FORMS, "ZICFISS_VA_UNMAPPED", "0x0BADF00D", "fault_priority", coverpoint, ctx.cg, ctx.prefix
         ),
-        *_epilogue(test_data, ctx),
+        *_epilogue(ctx),
     ]
     return vm_section(coverpoint, "Memory fault on the pop outranks the software-check exception", lines)
 
@@ -1905,7 +1910,7 @@ def _generate_call_return(test_data: TestData, ctx: _Ctx = _U) -> list[str]:
         ]
     )
 
-    lines.extend(_epilogue(test_data, ctx))
+    lines.extend(_epilogue(ctx))
     test_data.int_regs.return_registers([addr_reg, rd_reg])
     return vm_section("call/return", "Non-leaf prologue/epilogue round trip across nested depth", lines)
 
@@ -1931,7 +1936,7 @@ def _generate_ssrdp(test_data: TestData, ctx: _Ctx = _U) -> list[str]:
             test_data.add_testcase(f"{ctx.prefix}ssrdp_after_push", coverpoint, ctx.cg),
             f"ssrdp x{rd_reg}   # must equal ssp after the push",
             write_sigupd(rd_reg, test_data),
-            *_epilogue(test_data, ctx),
+            *_epilogue(ctx),
         ]
     )
     test_data.int_regs.return_registers([addr_reg, rd_reg])
@@ -2003,7 +2008,7 @@ def _generate_ssamoswap(test_data: TestData, ctx: _Ctx = _U) -> list[str]:
             )
         lines.extend(ssamoswap_only(width, block))
 
-    lines.extend(_epilogue(test_data, ctx))
+    lines.extend(_epilogue(ctx))
     test_data.int_regs.return_registers([addr_reg, rd_reg, rs2_reg, seed_reg])
     return vm_section(coverpoint, "SSAMOSWAP.W/.D swap, sign-extension, ordering bits and register edges", lines)
 
@@ -2062,7 +2067,7 @@ def _generate_alignment(test_data: TestData, ctx: _Ctx = _U) -> list[str]:
             )
         lines.extend(ssamoswap_only(width, block))
 
-    lines.extend(_epilogue(test_data, ctx))
+    lines.extend(_epilogue(ctx))
     test_data.int_regs.return_registers([addr_reg, rd_reg, rs2_reg])
     return vm_section("cp_ss_address_alignment", "ssp and SSAMOSWAP address alignment sweep over addr[2:0]", lines)
 
@@ -2143,7 +2148,7 @@ def _generate_page_crossing(test_data: TestData, ctx: _Ctx = _U) -> list[str]:
         lines.extend(
             ss_forms_against(test_data, PUSH_FORMS + POP_FORMS, va, "0xC0DECAFE", case, coverpoint, ctx.cg, ctx.prefix)
         )
-    lines.extend(_epilogue(test_data, ctx))
+    lines.extend(_epilogue(ctx))
     return vm_section(coverpoint, "Shadow stack accesses that straddle a page boundary", lines)
 
 
@@ -2330,7 +2335,7 @@ def _generate_page_access(test_data: TestData, ctx: _Ctx = _U) -> list[str]:
             f"LI(x{addr_reg}, ZICFISS_VA_SS)",
             test_data.add_testcase(f"{ctx.prefix}jalr_fetch_ss_page", "cp_ss_page_fetch", ctx.cg),
             f"jalr ra, 0(x{addr_reg})",
-            *_epilogue(test_data, ctx),
+            *_epilogue(ctx),
         ]
     )
     test_data.int_regs.return_registers([addr_reg, data_reg, mxr_reg])
@@ -2567,7 +2572,7 @@ def _generate_misaligned_store_u(test_data: TestData, ctx: _Ctx = _U) -> list[st
     coverpoint = "cp_ss_page_access_store_misaligned"
     lines = _prologue(test_data, ctx)
     lines.extend(misaligned_store_cases(test_data, coverpoint, ctx.cg, ctx.prefix))
-    lines.extend(_epilogue(test_data, ctx))
+    lines.extend(_epilogue(ctx))
     return vm_section(coverpoint, "Misaligned ordinary stores to an SS page raise an access fault", lines)
 
 
@@ -2651,7 +2656,6 @@ _G_PERMS = (
     ("xwr010", "PTE_D | PTE_A | PTE_U | PTE_W | PTE_V"),
 )
 _G_XWR010 = 5  # index of the reserved G-stage encoding in _G_PERMS
-_G_INVALID = 4  # index of the invalid G-stage leaf, the explicit guest-page-fault window
 # pte.PBMT is bits [62:61]: 00 PMA, 01 NC, 10 IO.
 _PBMT_TYPES = (("pma", 0), ("nc", 1), ("io", 2))
 _STATES = (("m0", 0, 0, 0), ("m1h0s0", 1, 0, 0), ("m1h0s1", 1, 0, 1), ("m1h1s0", 1, 1, 0), ("m1h1s1", 1, 1, 1))
@@ -2720,20 +2724,6 @@ def _g_leaf(test_data: TestData, gpa: str, perms: str, pa: str = "rvtest_zicfiss
     return lines
 
 
-def _vsatp_on(test_data: TestData) -> list[str]:
-    """Point vsatp at the tables map_zicfiss_pages builds, in Sv39 or Sv32 mode."""
-    reg, tmp = test_data.int_regs.get_registers(2)
-    lines = [
-        f"LA(x{reg}, rvtest_Sroot_pg_tbl)",
-        f"srli x{reg}, x{reg}, 12",
-        f"LI(x{tmp}, ZICFISS_SATP_MODE)",
-        f"or x{reg}, x{reg}, x{tmp}",
-        f"csrw vsatp, x{reg}",
-    ]
-    test_data.int_regs.return_registers([reg, tmp])
-    return lines
-
-
 def _hs_bits(test_data: TestData, op: str, csr: str, bits: str) -> list[str]:
     """``op`` (csrs or csrc) ``bits`` of ``csr`` from HS-mode."""
     reg = test_data.int_regs.get_register()
@@ -2793,19 +2783,13 @@ def _guest_prologue(
         *extra_mappings,
         *_guest_sse(test_data, menvcfg, henvcfg, senvcfg, ssp),
         *(_g_identity(test_data) if hgatp else ["csrw hgatp, zero"]),
-        *(_vsatp_on(test_data) if vsatp else ["csrw vsatp, zero"]),
+        *(enable_translation(test_data, mode="S", csr="vsatp") if vsatp else ["csrw vsatp, zero"]),
         *(_hs_bits(test_data, "csrs", "vsstatus", "SSTATUS_SUM") if user else []),
         "hfence.gvma",
         "hfence.vvma",
         f"RVTEST_TSBI_GOTO_{mode}MODE",
     ]
     return lines
-
-
-def _guest_epilogue(test_data: TestData) -> list[str]:
-    """Return to HS-mode and turn guest translation off."""
-    del test_data
-    return ["RVTEST_TSBI_GOTO_SMODE", "csrw vsatp, zero", "csrw hgatp, zero", "hfence.gvma", "hfence.vvma"]
 
 
 def _vs_leaf(va: str, perms: str, user: bool, pa: str = "rvtest_zicfiss_ss_page") -> str:
@@ -2852,7 +2836,7 @@ def _chain_instrs(test_data: TestData, tag: str, cg: str) -> list[str]:
     The link registers are zero, so while the instructions are active each pop matches what the
     pushes before it stored. SSRDP records ssp, or 0 while inactive.
     """
-    addr_reg, rd_reg, rs2_reg = test_data.int_regs.get_registers(3)
+    rd_reg = test_data.int_regs.get_register()
     lines = ["LI(x1, 0)", "LI(x5, 0)"]
     for form in MOP_FORMS:
         if form.link_reg is None:
@@ -2870,20 +2854,8 @@ def _chain_instrs(test_data: TestData, tag: str, cg: str) -> list[str]:
                 [test_data.add_testcase(f"{form.name}_{tag}", "cp_ss_enable_chain_cross", cg), *ss_instr(form)],
             )
         )
-    lines.extend([f"LI(x{addr_reg}, ZICFISS_VA_SS)", f"LI(x{rs2_reg}, 0x11223344)"])
-    for width in SSAMOSWAP_WIDTHS:
-        lines.extend(
-            ssamoswap_only(
-                width,
-                [
-                    f"LI(x{rd_reg}, 0x0DDBA11)   # kept if the swap traps",
-                    test_data.add_testcase(f"ssamoswap_{width}_{tag}", "cp_ss_enable_chain_cross", cg),
-                    f"ssamoswap.{width} x{rd_reg}, x{rs2_reg}, (x{addr_reg})",
-                    write_sigupd(rd_reg, test_data),
-                ],
-            )
-        )
-    test_data.int_regs.return_registers([addr_reg, rd_reg, rs2_reg])
+    test_data.int_regs.return_registers([rd_reg])
+    lines.extend(ssamoswap_forms(test_data, "ZICFISS_VA_SS", tag, "cp_ss_enable_chain_cross", cg))
     return lines
 
 
@@ -2933,7 +2905,7 @@ def _generate_sse_chain_h(test_data: TestData) -> list[str]:
                     ]
                 )
             test_data.int_regs.return_registers([rd_reg, val_reg])
-            lines.extend(_guest_epilogue(test_data))
+            lines.extend(_GUEST_OFF)
     return vm_section("cp_ss_enable_chain_cross", "The SSE enable chain in HS-, VS- and VU-mode", lines)
 
 
@@ -3056,7 +3028,7 @@ def _generate_page_enc_virt(test_data: TestData) -> list[str]:
                     *_ordinary_accesses(
                         test_data, "ZICFISS_VA_SS + 0x800", f"{mode.lower()}_{tag}", "cp_ss_page_enc_virt"
                     ),
-                    *_guest_epilogue(test_data),
+                    *_GUEST_OFF,
                 ]
             )
 
@@ -3081,7 +3053,7 @@ def _generate_page_enc_virt(test_data: TestData) -> list[str]:
             ]
         )
     test_data.int_regs.return_registers([addr_reg, data_reg, bit_reg])
-    lines.extend(_guest_epilogue(test_data))
+    lines.extend(_GUEST_OFF)
     return vm_section("cp_ss_page_enc_virt", "pte.xwr=010 at the VS-stage, by menvcfg.SSE and henvcfg.SSE", lines)
 
 
@@ -3155,7 +3127,7 @@ def _generate_pages_virt(test_data: TestData) -> list[str]:
             ]
         )
         test_data.int_regs.return_registers([mask_reg])
-        lines.extend(_guest_epilogue(test_data))
+        lines.extend(_GUEST_OFF)
     return vm_section("cp_ss_instr_target_page (VS/VU)", "SS instructions against VS-stage pages of every kind", lines)
 
 
@@ -3185,13 +3157,13 @@ def _generate_g_stage(test_data: TestData) -> list[str]:
             lines.extend(_ss_cases(test_data, _va(_G_ALIAS, k), f"{m}_g_{name}", "cp_ss_g_stage"))
         lines.extend(_ss_cases(test_data, "ZICFISS_VA_IMPLICIT + 0x800", f"{m}_implicit", "cp_ss_gpf_tval"))
         lines.extend(_ordinary_accesses(test_data, _va(_G_RWX_ALIAS), f"{m}_g_xwr010_sse1", "cp_ss_g_stage_page_enc"))
-        lines.extend(_guest_epilogue(test_data))
+        lines.extend(_GUEST_OFF)
         # With henvcfg.SSE=0 the VS-stage RWX page is still valid, and the G-stage xwr=010 still reserved.
         lines.extend(
             [
                 *_guest_prologue(test_data, mode, henvcfg=0, extra_mappings=_g_mappings(test_data, user)),
                 *_ordinary_accesses(test_data, _va(_G_RWX_ALIAS), f"{m}_g_xwr010_sse0", "cp_ss_g_stage_page_enc"),
-                *_guest_epilogue(test_data),
+                *_GUEST_OFF,
             ]
         )
 
@@ -3202,33 +3174,14 @@ def _generate_g_stage(test_data: TestData) -> list[str]:
             tag = f"{mode.lower()}_vsatp_bare_{g_tag}"
             lines.append(f"# --- {mode}-mode, vsatp Bare, {g_tag} ---")
             lines.extend(_guest_prologue(test_data, mode, vsatp=False, hgatp=hgatp))
-            addr_reg, rd_reg, rs2_reg = test_data.int_regs.get_registers(3)
-            for form in PUSH_FORMS + POP_FORMS:
-                case = [
-                    f"LA(x{addr_reg}, rvtest_zicfiss_ss_page + 0x800)",
-                    f"csrw ssp, x{addr_reg}",
-                    f"LI({form.link_reg}, 0x0BADF00D)",
-                    test_data.add_testcase(f"{form.name}_{tag}", "cp_ss_vsatp_bare", _CG_H),
-                    *ss_instr(form),
-                    f"csrr x{rd_reg}, ssp   # unchanged by the fault",
-                    write_sigupd(rd_reg, test_data),
-                ]
-                lines.extend(zcmop_only(form.compressed, case))
-            lines.extend([f"LA(x{addr_reg}, rvtest_zicfiss_ss_page)", f"LI(x{rs2_reg}, 0x11223344)"])
-            for width in SSAMOSWAP_WIDTHS:
-                lines.extend(
-                    ssamoswap_only(
-                        width,
-                        [
-                            f"LI(x{rd_reg}, 0x0DDBA11)   # kept by the fault",
-                            test_data.add_testcase(f"ssamoswap_{width}_{tag}", "cp_ss_vsatp_bare", _CG_H),
-                            f"ssamoswap.{width} x{rd_reg}, x{rs2_reg}, (x{addr_reg})",
-                            write_sigupd(rd_reg, test_data),
-                        ],
-                    )
+            page, coverpoint = "rvtest_zicfiss_ss_page", "cp_ss_vsatp_bare"
+            lines.extend(
+                ss_forms_against(
+                    test_data, PUSH_FORMS + POP_FORMS, f"{page} + 0x800", "0x0BADF00D", tag, coverpoint, _CG_H
                 )
-            test_data.int_regs.return_registers([addr_reg, rd_reg, rs2_reg])
-            lines.extend(_guest_epilogue(test_data))
+            )
+            lines.extend(ssamoswap_forms(test_data, page, tag, coverpoint, _CG_H))
+            lines.extend(_GUEST_OFF)
     return vm_section("cp_ss_g_stage", "G-stage permissions and encoding for SS instructions; vsatp Bare", lines)
 
 
@@ -3294,7 +3247,7 @@ def _generate_hlv_hsv(test_data: TestData) -> list[str]:
                     *map_zicfiss_pages(test_data, user=spvp == 0),
                     *_guest_sse(test_data, 1, henvcfg, 1, None),
                     *_g_identity(test_data),
-                    *_vsatp_on(test_data),
+                    *enable_translation(test_data, mode="S", csr="vsatp"),
                     *_hs_bits(test_data, "csrs" if spvp else "csrc", "hstatus", "HSTATUS_SPVP"),
                     "hfence.gvma",
                     "hfence.vvma",
@@ -3311,7 +3264,7 @@ def _generate_hlv_hsv(test_data: TestData) -> list[str]:
                     *map_zicfiss_pages(test_data, user=True),
                     *_guest_sse(test_data, 1, henvcfg, 1, None),
                     *_g_identity(test_data),
-                    *_vsatp_on(test_data),
+                    *enable_translation(test_data, mode="S", csr="vsatp"),
                     *_hs_bits(test_data, "csrs" if hu else "csrc", "hstatus", "HSTATUS_HU"),
                     "hfence.gvma",
                     "hfence.vvma",
@@ -3320,7 +3273,7 @@ def _generate_hlv_hsv(test_data: TestData) -> list[str]:
                     "RVTEST_TSBI_GOTO_SMODE",
                 ]
             )
-    lines.extend([*_hs_bits(test_data, "csrc", "hstatus", "HSTATUS_HU"), *_guest_epilogue(test_data)])
+    lines.extend([*_hs_bits(test_data, "csrc", "hstatus", "HSTATUS_HU"), *_GUEST_OFF])
     return vm_section("cp_ss_hlv_hsv", "HLV, HLVX and HSV against a VS-stage SS page", lines)
 
 
@@ -3377,7 +3330,7 @@ def _generate_delegation_virt(test_data: TestData) -> list[str]:
                         _CG_H,
                     )
                 )
-            lines.extend(_guest_epilogue(test_data))
+            lines.extend(_GUEST_OFF)
     lines.extend(_hs_bits(test_data, "csrc", "hedeleg", "(1 << 18) | (1 << 15) | (1 << 7)"))
     return vm_section("cp_sspopchk_mismatch_virt", "Shadow stack traps from guests, delegated to VS-mode or not", lines)
 
@@ -3439,7 +3392,7 @@ def _generate_non_idempotent_virt(test_data: TestData) -> list[str]:
                 )
                 if mode == "VS" and not final_nc:
                     lines.extend(ssamoswap_forms(test_data, base, tag, "cp_ss_non_idempotent_virt", _CG_H))
-        lines.extend(_guest_epilogue(test_data))
+        lines.extend(_GUEST_OFF)
     for state, csr in (("10", "henvcfg"), ("00", "menvcfg")):
         lines.extend(
             [
@@ -3462,7 +3415,7 @@ def _generate_non_idempotent_virt(test_data: TestData) -> list[str]:
                         _CG_H,
                     )
                 )
-        lines.extend(_guest_epilogue(test_data))
+        lines.extend(_GUEST_OFF)
     lines.extend([*pbmte("csrc", "henvcfg"), "#endif  // SVPBMT_SUPPORTED && RV64"])
     return vm_section("cp_ss_non_idempotent_virt", "Two-stage Svpbmt memory types on the shadow stack page", lines)
 

@@ -24,6 +24,7 @@ from testgen.priv.extensions.InterruptsCommon import (
     generate_cp_enable,
     generate_cp_priority,
     generate_cp_priority_pending,
+    generate_cp_priority_status,
     generate_cp_trigger_vsti_sstc,
     generate_cp_undeleg,
     generate_cp_wfi,
@@ -375,7 +376,9 @@ _VS_INT_GENERATORS = [_generate_cp_trigger_sm_vs, _generate_cp_priority_mie_sm_v
 @add_priv_test_generator("Interrupts", required_extensions=["Sm"], extra_defines=["#define BOOT_TO_MMODE"])
 def make_interrupts_sm_m(test_data: TestData) -> list[TestChunk]:
     """Interrupts_Sm tests that run in M-mode."""
-    return emit_interrupts(test_data, SUITE, "M", _COMMON_GENERATORS + [generate_cp_xret_same_mode])
+    return emit_interrupts(
+        test_data, SUITE, "M", [*_COMMON_GENERATORS, generate_cp_priority_status, generate_cp_xret_same_mode]
+    )
 
 
 @add_priv_test_generator("Interrupts", required_extensions=["Sm", "H"], extra_defines=["#define BOOT_TO_MMODE"])

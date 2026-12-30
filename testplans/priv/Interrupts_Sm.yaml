@@ -151,10 +151,22 @@ coverpoints:
       RVTEST_CLR_<type>_INT for both
     expectation: if supported - undelegated interrupt takes priority
     bins: 21 int * 2 mideleg * 5 priv
-  - name: |-
-      cp_xret_same_mode
-      cp_xret_same_mode_csrs
-    goal: mret back to M-mode, or a write of mstatus.MIE, enables a pending interrupt
+  - name: cp_priority_mstatus
+    goal: Priority of pending interrupts that a write of mstatus.MIE enables
+    description: |-
+      M-mode only
+      For each pair of <types> that are adjacent in priority order among those that M-mode takes (SEI through mip.SEIP)
+      mideleg = 0s
+      write mstatus.MIE = 0, mie = 1s
+      RVTEST_SET_<type>_INT_M for both
+      RVTEST_IDLE_FOR_INT
+      write mstatus.MIE = 1
+      RVTEST_IDLE_FOR_INT
+      RVTEST_CLR_<type>_INT_M for both
+    expectation: the higher-priority interrupt, then the other, is taken at the instruction after the mstatus write (mepc checked, Priv 1.12+)
+    bins: 6 pairs
+  - name: cp_xret_same_mode
+    goal: mret back to M-mode enables a pending interrupt
     description: |-
       M-mode only
       For <type> = {LCOFI, MTI, MSI, MEI, STI, SSI, SEI, VSTI, VSEI, VSSI}
@@ -165,27 +177,22 @@ coverpoints:
       RVTEST_IDLE_FOR_INT
       write mstatus.MPIE = {0/1}, MPP = M, mepc = next instruction
       mret
-      RVTEST_CLR_<type>_INT_M
-      cp_xret_same_mode_csrs: for each pair of types adjacent in priority order that M-mode takes (SEI through mip.SEIP)
-      write mstatus.MIE = 0, mie = 1s
-      RVTEST_SET_<type>_INT_M for both
       RVTEST_IDLE_FOR_INT
-      write mstatus.MIE = 1
-      RVTEST_CLR_<type>_INT_M for both
+      RVTEST_CLR_<type>_INT_M
     expectation: |-
       with MPIE = 1 the interrupt is taken at the instruction after the mret (mepc checked, Priv 1.12+);
       with MPIE = 0, and for the VS-level interrupts, which M-mode never takes, it is not taken
-      cp_xret_same_mode_csrs: the higher-priority interrupt, then the other, is taken at the instruction after the mstatus write
-    bins: 10 int * 2 MPIE + 6 pairs
+    bins: 10 int * 2 MPIE
   - name: cp_undeleg_mideleg
     goal: Clearing the delegation of a pending interrupt makes it taken at once
     description: |-
       if S_SUPPORTED, M-mode only
-      For <type> = {LCOFI, STI, SSI, SEI (through mip.SEIP)}
+      For <type> = {LCOFI, STI, SSI, SEI (through mip.SEIP)} that mideleg can delegate
       write mideleg = <type> only, mie = 1s, mstatus.MIE = 1
       RVTEST_SET_<type>_INT_M
       RVTEST_IDLE_FOR_INT
       write mideleg = 0s
+      RVTEST_IDLE_FOR_INT
       RVTEST_CLR_<type>_INT_M
     expectation: the interrupt is not taken while delegated, then is taken at the instruction after the mideleg write (mepc checked, Priv 1.12+)
     bins: 4 int

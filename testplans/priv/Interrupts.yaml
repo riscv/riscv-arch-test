@@ -162,10 +162,21 @@ coverpoints:
       RVTEST_CLR_<type>_INT for all
     expectation: highest priority enabled interrupt will fire
     bins: 21 int * 4 priv
-  - name: |-
-      cp_xret_same_mode
-      cp_xret_same_mode_csrs
-    goal: sret back to HS-mode, or a write of sstatus.SIE, enables a pending interrupt
+  - name: cp_priority_sstatus
+    goal: Priority of pending interrupts that a write of sstatus.SIE enables
+    description: |-
+      S-mode only
+      For each pair of <types> that are adjacent in priority order among the 7 types (and STI with LCOFI)
+      write sstatus.SIE = 0, sie (and hie) = 1s
+      RVTEST_SET_<type>_INT_S for both
+      RVTEST_IDLE_FOR_INT
+      write sstatus.SIE = 1
+      RVTEST_IDLE_FOR_INT
+      RVTEST_CLR_<type>_INT_S for both
+    expectation: the higher-priority interrupt, then the other, is taken at the instruction after the sstatus write (sepc checked, Priv 1.12+)
+    bins: 7 pairs
+  - name: cp_xret_same_mode
+    goal: sret back to HS-mode enables a pending interrupt
     description: |-
       S-mode only
       For <type> = {LCOFI, STI, SSI, SEI, VSTI, VSEI, VSSI}
@@ -175,17 +186,10 @@ coverpoints:
       RVTEST_IDLE_FOR_INT
       write sstatus.SPIE = {0/1}, SPP = S, hstatus.SPV = 0, sepc = next instruction
       sret
-      RVTEST_CLR_<type>_INT_S
-      cp_xret_same_mode_csrs: for each pair of types adjacent in priority order (and STI with LCOFI)
-      write sstatus.SIE = 0, sie (and hie) = 1s
-      RVTEST_SET_<type>_INT_S for both
       RVTEST_IDLE_FOR_INT
-      write sstatus.SIE = 1
-      RVTEST_CLR_<type>_INT_S for both
-    expectation: |-
-      with SPIE = 1 the interrupt is taken at the instruction after the sret (sepc checked, Priv 1.12+); with SPIE = 0 it is not taken
-      cp_xret_same_mode_csrs: the higher-priority interrupt, then the other, is taken at the instruction after the sstatus write
-    bins: 7 int * 2 SPIE + 7 pairs
+      RVTEST_CLR_<type>_INT_S
+    expectation: with SPIE = 1 the interrupt is taken at the instruction after the sret (sepc checked, Priv 1.12+); with SPIE = 0 it is not taken
+    bins: 7 int * 2 SPIE
   - name: cp_undeleg_hideleg
     goal: Clearing the delegation of a pending VS-level interrupt makes it taken at once in HS-mode
     description: |-
@@ -195,6 +199,7 @@ coverpoints:
       RVTEST_SET_<type>_INT_S
       RVTEST_IDLE_FOR_INT
       write hideleg = 0s
+      RVTEST_IDLE_FOR_INT
       RVTEST_CLR_<type>_INT_S
     expectation: the interrupt is not taken while delegated to VS, then is taken in HS-mode at the instruction after the hideleg write (sepc checked, Priv 1.12+)
     bins: 3 int

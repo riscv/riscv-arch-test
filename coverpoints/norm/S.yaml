@@ -154,7 +154,7 @@ normative_rule_definitions:
   - name: sie_sip_strap_time_constraint
     coverpoint:
       [
-        "Interrupts_cg/{cp_xret_same_mode, cp_xret_same_mode_csrs, cp_vs_enable_immediate, cp_vs_enable_immediate_sip}",
+        "Interrupts_cg/{cp_xret_same_mode, cp_priority_sstatus, cp_priority_sip, cp_trigger_reg_sip_ssip}",
       ]
 
   # Interrupts to S-mode take priority over any interrupts to lower privilege modes.

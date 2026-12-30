@@ -14,7 +14,8 @@
 #endif
 
 // TRAP_SIGUPD_COUNT is the number of expected traps. Each trap uses 4 signature
-// words, or 6 when H is supported. An interrupt uses one more.
+// words, or 6 when H is supported. An interrupt uses one more, which fits because the
+// counts of tests that take interrupts are far above the number of traps they take.
 #ifndef TRAP_SIGUPD_COUNT
   #define TRAP_SIGUPD_COUNT 0
 #endif

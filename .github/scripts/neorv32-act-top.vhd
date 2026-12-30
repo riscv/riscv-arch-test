@@ -3,7 +3,7 @@
 -- Copyright (c) 2026, Harvey Mudd College
 -- SPDX-License-Identifier: Apache-2.0
 --
--- Only the generics that differ from their defaults, or that another file relies on, are set here.
+-- Generics that are not listed here keep their defaults.
 -- The internal IMEM and DMEM are off by default, so every access outside the internal IO region
 -- (0xFFE00000-0xFFFFFFFF) goes to the external bus (XBUS), where neorv32-act-tb.sv provides RAM and
 -- the testbench registers. Machine timer and software interrupts come from the internal CLINT at

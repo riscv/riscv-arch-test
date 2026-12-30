@@ -12,11 +12,12 @@ NEORV32 implements privileged specification 1.13.
 
 `.github/scripts/neorv32-act-top.vhd` sets the generics of the processor: a fast single-core
 microcontroller with a 4 KB instruction cache and every ratified standard extension NEORV32
-implements except Zfinx. Two extensions are left out on purpose:
+implements, with these exceptions:
 
 - Zfinx has no fused multiply-add, division or square root, and it flushes subnormals to zero, so it
   does not conform to IEEE 754.
-- Zibi is not ratified.
+- Zibi: ACT still builds its tests only with `--enable-experimental-extensions`.
+- Sdext and Sdtrig: the on-chip debugger is not enabled.
 
 Zk is not claimed because NEORV32 has no Zkr.
 

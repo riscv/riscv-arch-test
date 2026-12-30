@@ -248,7 +248,8 @@ params:
   #   instruction exception is triggered**. These CSRs are read-only, writes are ignored and
   #   reads always return zero."
   #   docs/datasheet/cpu_csr.adoc#L668-L675
-  HPM_EVENTS: [0]
+  # mhpmevent has one bit per event, 0 to 8. Any OR of these values is also legal.
+  HPM_EVENTS: [0, 1, 2, 4, 8, 16, 32, 64, 128, 256]
   HPM_COUNTER_EN: [
       false,
       false,

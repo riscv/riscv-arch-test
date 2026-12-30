@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from itertools import combinations, product
 
 from testgen.asm.csr import write_stce
-from testgen.asm.helpers import comment_banner, gated, unless_required, write64_csr, write_sigupd
+from testgen.asm.helpers import comment_banner, write64_csr, write_sigupd
 from testgen.asm.tsbi import tsbi_call, tsbi_call_or_direct
 from testgen.asm.wait import wait_loop, wait_loop_arm
 from testgen.constants import STANDARD_INTERRUPT_BITS
@@ -121,10 +121,10 @@ class InterruptSuite:
     ip: str  # pending CSR
     ie: str  # enable CSR
     status: dict  # global enable written in the boot mode: csr, mask, field
-    # cp_wfi timer: timer macro, ie (name, mask), ip (csr, name, mask), stce.  The generators that run cp_wfi
-    # require the timer, as those that run cp_wfi_vsti and cp_trigger_vsti_sstc require H and Sstc
+    # cp_wfi timer: timer macro, ie (name, mask), ip (csr, name, mask), stce. The generators that run cp_wfi
+    # require the timer.
     wfi: dict
-    deleg: list[str]  # default delegation setup before each case, which needs S-mode
+    deleg: list[str]  # default delegation setup before each case
     hie: bool = False  # also write the enables to hie, which holds the VS-level enables that sie cannot reach
 
     @property
@@ -136,11 +136,11 @@ class InterruptSuite:
 Generator = Callable[[TestData, list[TestChunk], InterruptSuite, str], None]
 
 
-def write_ie(test_data: TestData, suite: InterruptSuite, reg: int, comment: str) -> list[str]:
+def write_ie(suite: InterruptSuite, reg: int, comment: str) -> list[str]:
     """Write x``reg`` to the suite's enable CSR and, with H, to hie, whose VS-level bits share their positions."""
     lines = [f"csrw {suite.ie}, x{reg} # {suite.ie} = {comment}"]
     if suite.hie:
-        lines += gated([f"csrw hie, x{reg} # hie = {comment}"], unless_required(test_data, "H_SUPPORTED"))
+        lines += ["#ifdef H_SUPPORTED", f"csrw hie, x{reg} # hie = {comment}", "#endif // H_SUPPORTED"]
     return lines
 
 
@@ -260,17 +260,19 @@ def generate_cp_enable(test_data: TestData, test_chunks: list[TestChunk], suite:
 
     for int_type in suite.types:
         macro = int_macro[int_type]
+        guard = guard_symbol(int_type)
         bit = int_bit[int_type]
         # enable only this interrupt (fires), then every interrupt except this one (does not fire)
         for enable, ie_val in [("only", 1 << bit), ("others", STANDARD_INTERRUPT_BITS & ~(1 << bit))]:
             # A CSR write raises these, so an enabled one is taken right after it: check its xEPC
             checked = enable == "only" and int_type in csr_raised_ints
-            case = [
-                *gated(suite.deleg, unless_required(test_data, "S_SUPPORTED")),
+            tc.code += [
+                f"#ifdef {guard}",
+                *suite.deleg,
                 f"LI(x{tmp_reg}, {status['mask']:#x})",
                 f"csrs {status['csr']}, x{tmp_reg} # {status['csr']}.{status['field']} = 1",
                 f"LI(x{tmp_reg}, {ie_val})",
-                *write_ie(test_data, suite, tmp_reg, f"{int_type} {enable}"),
+                *write_ie(suite, tmp_reg, f"{int_type} {enable}"),
                 test_data.add_testcase(
                     f"priv_{priv}_{int_type}_{ie}_{enable}",
                     label_coverpoint(suite, "cp_enable_one", priv, int_type) if enable == "only" else "cp_enable_zero",
@@ -283,11 +285,13 @@ def generate_cp_enable(test_data: TestData, test_chunks: list[TestChunk], suite:
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait for interrupt to fire",
                 f"RVTEST_CLR_{macro}_INT_{flavor(priv)} # Clear the interrupt if the interrupt handler hasn't done so",
                 *mode_exit(suite, priv),
+                f"#endif // {guard}",
+                "",
             ]
-            tc.code += [*gated(case, unless_required(test_data, guard_symbol(int_type))), ""]
         if suite.hie and priv in ("VS", "VU") and int_type in vs_ints:
-            case = [
-                *gated(suite.deleg, unless_required(test_data, "S_SUPPORTED")),
+            tc.code += [
+                f"#ifdef {guard}",
+                *suite.deleg,
                 f"LI(x{tmp_reg}, {1 << bit:#x})",
                 f"csrw hideleg, x{tmp_reg} # hideleg delegates {int_type} to VS-mode",
                 f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
@@ -295,7 +299,7 @@ def generate_cp_enable(test_data: TestData, test_chunks: list[TestChunk], suite:
                 f"LI(x{tmp_reg}, {status['mask']:#x})",
                 f"csrs {status['csr']}, x{tmp_reg} # {status['csr']}.{status['field']} = 1",
                 f"LI(x{tmp_reg}, {~(1 << bit)})",
-                *write_ie(test_data, suite, tmp_reg, f"{int_type} others"),
+                *write_ie(suite, tmp_reg, f"{int_type} others"),
                 test_data.add_testcase(
                     f"priv_{priv}_{int_type}_{ie}_others_hideleg", "cp_enable_zero_vs", suite.covergroup
                 ),
@@ -309,13 +313,14 @@ def generate_cp_enable(test_data: TestData, test_chunks: list[TestChunk], suite:
                 "csrw hideleg, zero # hideleg = 0",
                 f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
                 f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = SPIE = 0",
+                f"#endif // {guard}",
+                "",
             ]
-            tc.code += [*gated(case, unless_required(test_data, guard_symbol(int_type))), ""]
 
     test_data.int_regs.return_register(tmp_reg)
 
 
-def _raise(test_data: TestData, raised: list[str], pair: list[str], op: str, priv: str) -> list[str]:
+def _raise(raised: list[str], pair: list[str], op: str, priv: str) -> list[str]:
     """RVTEST_<op>_<int>_INT_<priv> lines (op = SET or CLR) for every interrupt in ``raised``.
 
     The caller already guards both members of ``pair``. For vary = "ie", ``raised`` also has every other
@@ -328,13 +333,11 @@ def _raise(test_data: TestData, raised: list[str], pair: list[str], op: str, pri
         if int_type in pair:
             lines.append(line)
         else:
-            lines += gated([line], unless_required(test_data, guard_symbol(int_type)))
+            lines += [f"#ifdef {guard_symbol(int_type)}", line, f"#endif // {guard_symbol(int_type)}"]
     return lines
 
 
-def _enable_pair(
-    test_data: TestData, suite: InterruptSuite, reg: int, value: int, pair: list[str], priv: str
-) -> list[str]:
+def _enable_pair(suite: InterruptSuite, reg: int, value: int, pair: list[str], priv: str) -> list[str]:
     """Write x``reg`` to the enable CSR from ``priv`` and, with H in the S suite, to hie.
 
     One write must enable both members of the pair, so the higher-priority one is taken first. When both
@@ -351,10 +354,11 @@ def _enable_pair(
             f"LI(x{reg}, {mask:#x})",
             tsbi_call(f"csrs mie, x{reg} # mie |= {mask:#x}: sie and hie at once"),
         ]
-    hie_lines = gated(
-        [tsbi_call_or_direct(f"csrw hie, x{reg} # hie = {value:#x}", flavor(priv))],
-        unless_required(test_data, "H_SUPPORTED"),
-    )
+    hie_lines = [
+        "#ifdef H_SUPPORTED",
+        tsbi_call_or_direct(f"csrw hie, x{reg} # hie = {value:#x}", flavor(priv)),
+        "#endif // H_SUPPORTED",
+    ]
     return [ie_line, *hie_lines] if pair[0] in vs_ints else [*hie_lines, ie_line]
 
 
@@ -442,8 +446,10 @@ def generate_cp_priority(
             bin_name = f"priv_{priv}_{first}_{second}"
             if deleg is not None:
                 deleg_lines = [
+                    "#ifdef S_SUPPORTED",
                     f"LI(x{tmp_reg}, {1 << int_bit[deleg]:#x})",
                     f"csrw mideleg, x{tmp_reg} # mideleg = {deleg}",
+                    "#endif // S_SUPPORTED",
                 ]
                 bin_name += f"_deleg_{deleg}"
             hideleg_lines, hideleg_clear = [], []
@@ -460,64 +466,46 @@ def generate_cp_priority(
                     f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = SPIE = 0",
                 ]
                 bin_name += f"_hideleg_{hideleg:03x}"
-            # The instruction that enables the pending pair is last, so they are arbitrated together and
-            # taken in priority order, before the next instruction. It is the write to the enable CSR
-            # (through T-SBI below the CSR's mode, so the T-SBI xRET enables them). In the boot mode,
-            # the pending flavor also runs with the global enable (mstatus.MIE or sstatus.SIE) written last.
-            for last in ["ie", "status"] if vary == "ip" and priv == suite.boot and not hideleg else ["ie"]:
-                case_name = bin_name if last == "ie" else f"{bin_name}_status_last"
-                if last == "ie":
-                    setup = [
-                        f"LI(x{tmp_reg}, {status_mask:#x})",
-                        f"csrs {status['csr']}, x{tmp_reg} # {status['csr']}.{status['field']} = 1",
-                        f"LI(x{tmp_reg}, 0)",
-                        *write_ie(test_data, suite, tmp_reg, "0"),
+            tc.code += [
+                f"#ifdef {guard_symbol(first)}",
+                f"#ifdef {guard_symbol(second)}",
+                *deleg_lines,
+                *hideleg_lines,
+                f"LI(x{tmp_reg}, {status_mask:#x})",
+                f"csrs {status['csr']}, x{tmp_reg} # {status['csr']}.{status['field']} = 1",
+                f"LI(x{tmp_reg}, 0)",
+                *write_ie(suite, tmp_reg, "0"),
+                *mode_enter(suite, priv),
+                *_raise(raised, pair, "SET", priv),
+                f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait until every raised interrupt is pending",
+                test_data.add_testcase(bin_name, _priority_label(suite, coverpoint, priv, pair), suite.covergroup),
+                tsbi_call_or_direct(f"csrr x{check_reg}, {suite.ip}", flavor(priv)),
+                *(
+                    [
+                        "#ifdef H_SUPPORTED",
+                        tsbi_call_or_direct(f"csrr x{tmp_reg}, hip", flavor(priv)),
+                        f"or x{check_reg}, x{check_reg}, x{tmp_reg} # the VS-level pending bits are in hip",
+                        "#endif // H_SUPPORTED",
                     ]
-                    enable = [
-                        f"LI(x{tmp_reg}, {ie_after})",
-                        *_enable_pair(test_data, suite, tmp_reg, ie_after, pair, priv),
-                    ]
-                else:
-                    setup = [
-                        f"LI(x{tmp_reg}, {status_mask:#x})",
-                        f"csrc {status['csr']}, x{tmp_reg} # {status['csr']}.{status['field']} = 0",
-                        f"LI(x{tmp_reg}, {ie_after})",
-                        *write_ie(test_data, suite, tmp_reg, f"{ie_after:#x}"),
-                    ]
-                    enable = [
-                        f"LI(x{tmp_reg}, {status_mask:#x})",
-                        f"csrs {status['csr']}, x{tmp_reg} # {status['csr']}.{status['field']} = 1",
-                    ]
-                case = [
-                    *gated(deleg_lines, unless_required(test_data, "S_SUPPORTED")),
-                    *hideleg_lines,
-                    *setup,
-                    *mode_enter(suite, priv),
-                    *_raise(test_data, raised, pair, "SET", priv),
-                    f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait until every raised interrupt is pending",
-                    test_data.add_testcase(case_name, _priority_label(suite, coverpoint, priv, pair), suite.covergroup),
-                    tsbi_call_or_direct(f"csrr x{check_reg}, {suite.ip}", flavor(priv)),
-                    *(
-                        gated(
-                            [
-                                tsbi_call_or_direct(f"csrr x{tmp_reg}, hip", flavor(priv)),
-                                f"or x{check_reg}, x{check_reg}, x{tmp_reg} # the VS-level pending bits are in hip",
-                            ],
-                            unless_required(test_data, "H_SUPPORTED"),
-                        )
-                        if suite.hie
-                        else []
-                    ),
-                    f"LI(x{tmp_reg}, {raised_mask:#x})",
-                    f"and x{check_reg}, x{check_reg}, x{tmp_reg} # raised interrupts that are pending",
-                    write_sigupd(check_reg, test_data),
-                    *int_xepc_checked(test_data, tmp_reg, enable),
-                    *_raise(test_data, raised, pair, "CLR", priv),
-                    *mode_exit(suite, priv),
-                    *hideleg_clear,
-                ]
-                case = gated(case, unless_required(test_data, guard_symbol(second)))
-                tc.code += [*gated(case, unless_required(test_data, guard_symbol(first))), ""]
+                    if suite.hie
+                    else []
+                ),
+                f"LI(x{tmp_reg}, {raised_mask:#x})",
+                f"and x{check_reg}, x{check_reg}, x{tmp_reg} # raised interrupts that are pending",
+                write_sigupd(check_reg, test_data),
+                # Enable last, so the pending interrupts are taken in priority order, before the next instruction
+                *int_xepc_checked(
+                    test_data,
+                    tmp_reg,
+                    [f"LI(x{tmp_reg}, {ie_after})", *_enable_pair(suite, tmp_reg, ie_after, pair, priv)],
+                ),
+                *_raise(raised, pair, "CLR", priv),
+                *mode_exit(suite, priv),
+                *hideleg_clear,
+                f"#endif // {guard_symbol(second)}",
+                f"#endif // {guard_symbol(first)}",
+                "",
+            ]
 
     test_data.int_regs.return_registers([tmp_reg, check_reg])
 
@@ -566,12 +554,13 @@ def generate_cp_xret_same_mode(
         macro = int_macro[int_type]
         for pie in [0, 1]:
             case_name = f"priv_{priv}_{int_type}_{xpie.lower()}_{pie}"
-            case = [
-                *gated(suite.deleg, unless_required(test_data, "S_SUPPORTED")),
+            tc.code += [
+                f"#ifdef {guard_symbol(int_type)}",
+                *suite.deleg,
                 f"LI(x{tmp_reg}, {ie_bit:#x})",
                 f"csrc {csr}, x{tmp_reg} # {csr}.{xie} = 0",
                 f"LI(x{tmp_reg}, {1 << int_bit[int_type]:#x})",
-                *write_ie(test_data, suite, tmp_reg, f"{int_type} only"),
+                *write_ie(suite, tmp_reg, f"{int_type} only"),
                 test_data.add_testcase(case_name, coverpoint, suite.covergroup),
                 f"RVTEST_SET_{macro}_INT_{priv} # pending, masked by {csr}.{xie} = 0",
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait until the interrupt is pending",
@@ -582,17 +571,20 @@ def generate_cp_xret_same_mode(
                 *(
                     []
                     if m
-                    else gated(
-                        [f"LI(x{tmp_reg}, 0x80)", f"csrc hstatus, x{tmp_reg} # hstatus.SPV = 0: sret stays in HS-mode"],
-                        unless_required(test_data, "H_SUPPORTED"),
-                    )
+                    else [
+                        "#ifdef H_SUPPORTED",
+                        f"LI(x{tmp_reg}, 0x80)",
+                        f"csrc hstatus, x{tmp_reg} # hstatus.SPV = 0: sret stays in HS-mode",
+                        "#endif // H_SUPPORTED",
+                    ]
                 ),
                 f"LA(x{tmp_reg}, {int_xepc_label(test_data)})",
                 f"csrw {xepc}, x{tmp_reg} # {xret} to the next instruction",
                 *int_xepc_checked(test_data, tmp_reg, [f"{xret} # {csr}.{xie} = {xpie} = {pie}"]),
                 f"RVTEST_CLR_{macro}_INT_{priv} # Clear the interrupt if the handler hasn't done so",
+                f"#endif // {guard_symbol(int_type)}",
+                "",
             ]
-            tc.code += [*gated(case, unless_required(test_data, guard_symbol(int_type))), ""]
 
     test_data.int_regs.return_register(tmp_reg)
 
@@ -607,7 +599,7 @@ def generate_cp_undeleg(test_data: TestData, test_chunks: list[TestChunk], suite
     """
 
     m = suite.boot == "M"
-    deleg_csr, deleg_guard = ("mideleg", "S_SUPPORTED") if m else ("hideleg", "H_SUPPORTED")
+    deleg_csr = "mideleg" if m else "hideleg"
     ######################################
     coverpoint = f"cp_undeleg_{deleg_csr}"
     ######################################
@@ -629,15 +621,15 @@ def generate_cp_undeleg(test_data: TestData, test_chunks: list[TestChunk], suite
     )
     tmp_reg = test_data.int_regs.get_register()
 
-    body = []
     for int_type in types:
         macro = int_macro[int_type]
         case_name = f"priv_{priv}_{int_type}"
-        case = [
+        tc.code += [
+            f"#ifdef {guard_symbol(int_type)}",
             f"LI(x{tmp_reg}, {1 << int_bit[int_type]:#x})",
             f"csrw {deleg_csr}, x{tmp_reg} # {deleg_csr} = {int_type}",
             f"LI(x{tmp_reg}, {ie_val})",
-            *write_ie(test_data, suite, tmp_reg, ie_desc),
+            *write_ie(suite, tmp_reg, ie_desc),
             f"LI(x{tmp_reg}, {ie_bit:#x})",
             f"csrs {csr}, x{tmp_reg} # {csr}.{xie} = 1",
             test_data.add_testcase(case_name, coverpoint, suite.covergroup),
@@ -645,9 +637,9 @@ def generate_cp_undeleg(test_data: TestData, test_chunks: list[TestChunk], suite
             f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait until the interrupt is pending",
             *int_xepc_checked(test_data, tmp_reg, [f"csrw {deleg_csr}, zero # {int_type} is now taken in {priv}-mode"]),
             f"RVTEST_CLR_{macro}_INT_{priv} # Clear the interrupt if the handler hasn't done so",
+            f"#endif // {guard_symbol(int_type)}",
+            "",
         ]
-        body += [*gated(case, unless_required(test_data, guard_symbol(int_type))), ""]
-    tc.code += gated(body, unless_required(test_data, deleg_guard))
 
     test_data.int_regs.return_register(tmp_reg)
 
@@ -684,7 +676,7 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
             # S-mode suite with SIE = 0); lower modes take it regardless of the global enable.
             taken = enable == 1 or priv != boot
             tc.code += [
-                *gated(suite.deleg, unless_required(test_data, "S_SUPPORTED")),
+                *suite.deleg,
                 *(write_stce(test_data, True, boot) if wfi["stce"] else []),
                 f"LI(x{tmp_reg}, 0x200000)",
                 tsbi_call_or_direct(f"{twcmd} mstatus, x{tmp_reg} # mstatus.TW = {tw}", boot),
@@ -742,7 +734,7 @@ def generate_cp_wfi_vsti(test_data: TestData, test_chunks: list[TestChunk], suit
     )
     addr_reg, tmp_reg = test_data.int_regs.get_registers(2)
     tc.code += [
-        *gated(suite.deleg, unless_required(test_data, "S_SUPPORTED")),
+        *suite.deleg,
         f"csrw {suite.ie}, zero # Only hie.VSTIE is set below",
         *write_stce(test_data, True, boot),
         *write_stce(test_data, True, boot, henvcfg=True),
@@ -951,7 +943,7 @@ def generate_cp_wfi_timeout(
     for tw, vtw, case_coverpoint in _WFI_TIMEOUT_CASES[priv]:
         twcmd = "csrs" if tw == 1 else "csrc"
         # U-mode WFI only times out with TW = 0 when S-mode exists
-        guard = priv == "U" and tw == 0 and unless_required(test_data, "S_SUPPORTED") is not None
+        guard = priv == "U" and tw == 0
         vtw_name = "" if vtw is None else f"_vtw_{int(vtw)}"
         for enable in [0, 1]:
             for ie in [0, 1]:

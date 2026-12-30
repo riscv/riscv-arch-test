@@ -11,7 +11,7 @@
 
 from itertools import product
 
-from testgen.asm.helpers import comment_banner, gated, unless_required
+from testgen.asm.helpers import comment_banner
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.InterruptsCommon import (
@@ -113,6 +113,7 @@ def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, 
         return
     tmp_reg = test_data.int_regs.get_register()
     macro = int_macro[int_type]
+    guard = guard_symbol(int_type)
     cp = label_coverpoint(suite, int_coverpoint.get(int_type, "cp_trigger"), priv, int_type)
     hidelegs = [0, 1] if int_type in vs_ints else [0]
     # In VS-mode and VU-mode, HS-mode takes a VS-level interrupt when hideleg = 0, and VS-mode takes it when
@@ -143,12 +144,13 @@ def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, 
         stvec_open = [] if hideleg else [f"#ifdef UDB_STVEC_MODES_{mode}"]
         stvec_close = [] if hideleg else [f"#endif // UDB_STVEC_MODES_{mode}"]
         stvec_write = [] if hideleg else [f"LI(x{tmp_reg}, 1)", f"{modecmd} stvec, x{tmp_reg} # stvec.mode = {mode}"]
-        case = [
+        tc.code += [
+            f"#ifdef {guard}",
             *stvec_open,
             *vs_open,
             *vs_sie_open,
             f"LI(x{tmp_reg}, -1)",
-            *write_ie(test_data, suite, tmp_reg, "1s"),
+            *write_ie(suite, tmp_reg, "1s"),
             *stvec_write,
             f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
             f"{enablecmd} sstatus, x{tmp_reg} # sstatus.SIE = {sstatus_sie}",
@@ -157,16 +159,13 @@ def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, 
             f"csrw stval, x{tmp_reg} # stval = nonzero",
             # Also make htval, htinst and hstatus.GVA nonzero. An interrupt taken into HS-mode must set them to zero.
             # htinst gets a transformed load, lw x1, 0(x0).
-            *gated(
-                [
-                    f"csrw htval, x{tmp_reg} # htval = nonzero",
-                    f"LI(x{tmp_reg}, 0x2083) # transformed lw x1, 0(x0)",
-                    f"csrw htinst, x{tmp_reg} # htinst = nonzero",
-                    f"LI(x{tmp_reg}, HSTATUS_GVA)",
-                    f"csrs hstatus, x{tmp_reg} # hstatus.GVA = 1",
-                ],
-                unless_required(test_data, "H_SUPPORTED"),
-            ),
+            "#ifdef H_SUPPORTED",
+            f"csrw htval, x{tmp_reg} # htval = nonzero",
+            f"LI(x{tmp_reg}, 0x2083) # transformed lw x1, 0(x0)",
+            f"csrw htinst, x{tmp_reg} # htinst = nonzero",
+            f"LI(x{tmp_reg}, HSTATUS_GVA)",
+            f"csrs hstatus, x{tmp_reg} # hstatus.GVA = 1",
+            "#endif // H_SUPPORTED",
             test_data.add_testcase(
                 f"priv_{priv}_{int_type}_mode_{mode}_enable_{enable}{'_hideleg' if hideleg else ''}{other_name}",
                 case_cp,
@@ -186,8 +185,9 @@ def _trigger_s_cases(test_data: TestData, tc: TestChunk, suite: InterruptSuite, 
             *vs_sie_close,
             *vs_close,
             *stvec_close,
+            f"#endif // {guard}",
+            "",
         ]
-        tc.code += [*gated(case, unless_required(test_data, guard_symbol(int_type))), ""]
 
     test_data.int_regs.return_register(tmp_reg)
 
@@ -248,7 +248,8 @@ def _generate_cp_vs_enable_immediate(
             ],
             "sip": [f"LI(x{tmp_reg}, {vs_bit:#x})", f"csrs sip, x{tmp_reg} # vsip.SSIP = hvip.VSSIP = 1"],
         }[how]
-        case = [
+        tc.code += [
+            f"#ifdef {guard_symbol(int_type)}",
             *setup,
             label,
             *mode_enter(suite, priv),
@@ -260,8 +261,9 @@ def _generate_cp_vs_enable_immediate(
             "csrw hideleg, zero # hideleg = 0",
             f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
             f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = SPIE = 0",
+            f"#endif // {guard_symbol(int_type)}",
+            "",
         ]
-        tc.code += [*gated(case, unless_required(test_data, guard_symbol(int_type))), ""]
 
     test_data.int_regs.return_register(tmp_reg)
 
@@ -286,19 +288,19 @@ def make_interrupts_s(test_data: TestData) -> list[TestChunk]:
     return emit_interrupts(test_data, SUITE, "S", generators)
 
 
-@add_priv_test_generator("Interrupts", required_extensions=["S", "H"], extra_defines=["#define BOOT_TO_SMODE"])
+@add_priv_test_generator("Interrupts", required_extensions=["H"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_s_undeleg(test_data: TestData) -> list[TestChunk]:
     """Interrupts hideleg undelegation test that runs in S-mode."""
     return emit_interrupts(test_data, SUITE, "S", [generate_cp_undeleg])
 
 
-@add_priv_test_generator("Interrupts", required_extensions=["S", "Sstc"], extra_defines=["#define BOOT_TO_SMODE"])
+@add_priv_test_generator("Interrupts", required_extensions=["Sstc"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_s_wfi(test_data: TestData) -> list[TestChunk]:
     """Interrupts WFI test that runs in S-mode."""
     return emit_interrupts(test_data, SUITE, "S", [generate_cp_wfi])
 
 
-@add_priv_test_generator("Interrupts", required_extensions=["S", "H", "Sstc"], extra_defines=["#define BOOT_TO_SMODE"])
+@add_priv_test_generator("Interrupts", required_extensions=["H", "Sstc"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_s_vsti_sstc(test_data: TestData) -> list[TestChunk]:
     """Interrupts VS-level timer WFI and vstimecmp tests that run in S-mode."""
     return emit_interrupts(test_data, SUITE, "S", [generate_cp_wfi_vsti, generate_cp_trigger_vsti_sstc])
@@ -318,7 +320,7 @@ def make_interrupts_u(test_data: TestData) -> list[TestChunk]:
     return emit_interrupts(test_data, SUITE, "U", generators)
 
 
-@add_priv_test_generator("Interrupts", required_extensions=["S", "H", "Sstc"], extra_defines=["#define BOOT_TO_SMODE"])
+@add_priv_test_generator("Interrupts", required_extensions=["H", "Sstc"], extra_defines=["#define BOOT_TO_SMODE"])
 def make_interrupts_u_vsti_sstc(test_data: TestData) -> list[TestChunk]:
     """Interrupts vstimecmp test that runs in U-mode."""
     return emit_interrupts(test_data, SUITE, "U", [generate_cp_trigger_vsti_sstc])

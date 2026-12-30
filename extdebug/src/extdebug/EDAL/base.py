@@ -170,8 +170,12 @@ class DMIEDAL(EDAL):
     def is_halted(self) -> bool:
         return bool(self.dmi_read(DMSTATUS) & DMSTATUS_ALLHALTED)
 
+    def _is_64bit(self, regno: int) -> bool:
+        """dcsr is 32 bits wide on RV64 too, and a wider access must fail"""
+        return self.xlen == 64 and regno != CSR_DCSR
+
     def _access_register(self, regno: int, write: bool) -> None:
-        aarsize = 3 if self.xlen == 64 else 2
+        aarsize = 3 if self._is_64bit(regno) else 2
         command = (aarsize << COMMAND_AARSIZE_SHIFT) | COMMAND_TRANSFER | (COMMAND_WRITE if write else 0) | regno
         self.dmi_write(COMMAND, command)
         abstractcs = self._poll(ABSTRACTCS, ABSTRACTCS_BUSY, 0, "abstractcs.busy to clear")
@@ -183,12 +187,12 @@ class DMIEDAL(EDAL):
     def read_reg(self, regno: int) -> int:
         self._access_register(regno, write=False)
         value = self.dmi_read(DATA0)
-        if self.xlen == 64:
+        if self._is_64bit(regno):
             value |= self.dmi_read(DATA1) << 32
         return value
 
     def write_reg(self, regno: int, value: int) -> None:
         self.dmi_write(DATA0, value & 0xFFFFFFFF)
-        if self.xlen == 64:
+        if self._is_64bit(regno):
             self.dmi_write(DATA1, (value >> 32) & 0xFFFFFFFF)
         self._access_register(regno, write=True)

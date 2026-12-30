@@ -47,8 +47,8 @@ exclude_extensions:
   - PMP_Svadu_sv48_Svadu_no_pmp_perm
   - PMP_Svadu_sv57_Svadu_no_pmp_perm
   # In VS-mode, sie and sip read 0 for the interrupt that is taken (qemu#4613).
-  - Interrupts_Sm_trigger_VS
-  - Interrupts_Sm_trigger_VU
+  - Interrupts_Sm_trigger_VS_vs
+  - Interrupts_Sm_trigger_VU_vs
   - Interrupts_Sm_trigger_vsti_sstc
   # M-mode traps from VS/VU set mstatus.GVA = 1 when mtval is not a guest virtual address (qemu#4594, master).
   - Interrupts_Sm_wfi_timeout_VS
@@ -63,7 +63,7 @@ exclude_extensions:
   - Interrupts_wfi_VS
   # qemu-rv32-m, qemu-rv32-mu and qemu-rv64-mu: mstatus.SIE and mstatus.SPIE are writable without S-mode
   # (qemu#4994).
-  - Interrupts_Sm_trigger_M
+  - Interrupts_Sm_trigger_M-
   # In the hs_hideleg0_hgeie0 case, HS-mode never takes the VSEI from hgeip[VGEIN] that hideleg does not delegate, so
   # the handler does not clear hie.VSEIE (qemu#4958, closed without a fix).
   - Interrupts_Sgei_trigger
@@ -104,7 +104,7 @@ exclude_extensions:
   - Sdtrig
   # Hypervisor bugs. The first failures are:
   #   - VS-mode writes of FP and vector CSRs do not set the HS-level sstatus.FS/VS to Dirty (qemu#4812)
-  #   - every vsstatus bit is writable (qemu#4589), vsip bit 2 is writable (qemu#4590, master), hgatp.PPN[1:0]
+  #   - every vsstatus bit is writable (qemu#4589), vsip bit 2 is writable (qemu#4590), hgatp.PPN[1:0]
   #     are writable (qemu#4591, master), and henvcfg.CBIE accepts reserved 0b10 (qemu#4216, master)
   #   - on RV64, VU-mode accesses to RV32-only AIA CSRs (sieh, midelegh, hviph) raise a virtual instruction instead
   #     of an illegal instruction, because the state-enable check comes before the XLEN check (not filed)
@@ -119,32 +119,72 @@ exclude_extensions:
   #   - a PMP fault on a CBO raises a guest-page fault instead of an access fault, and htval is nonzero on
   #     an access fault (qemu#4955, master)
   #   - Zicfilp SPELP uses the wrong sstatus/vsstatus copy (qemu#4822)
-  - H
-  - Sv_H
+  - H_F_vs
+  - H_F_vu
+  - H_VF_VU
+  - H_V_vcsr_VS
+  - H_V_vcsr_VU
+  - H_V_vset_VU
+  - H_hcsr_access
+  - H_hcsr_addr
+  - H_hcsr_imm-
+  - H_hcsr_oldvalue
+  - H_hcsr_walk
+  - H_trap
+  - H_vscsr_ro
+  - H_vucsr-
+  - Sv_H_sv32
+  - Sv_H_sv32x4
+  - Sv_H_sv39_hlv
+  - Sv_H_sv39x4_access_fault
+  - Sv_H_sv39x4_gpa_wide
+  - Sv_H_sv39x4_hlv
+  - Sv_H_sv39x4_implicit
+  - Sv_H_sv48x4_access_fault
+  - Sv_H_sv48x4_gpa_wide
+  - Sv_H_sv48x4_hlv
+  - Sv_H_sv48x4_implicit
+  - Sv_H_sv57x4_access_fault
+  - Sv_H_sv57x4_hlv
+  - Sv_H_sv57x4_implicit
   - Sv_HSm
   - Sv_HZicbo
-  - Exceptions_H
+  - Exceptions_H_hedeleg_vs
+  - Exceptions_H_hedeleg_vu
+  - Exceptions_H_xtinst
   - Exceptions_HSm
   - Zicfilp_H
   - Sm_H
   - Zicfilp_SmH
   - Svinval_SmH
   # Wrong htinst pseudoinstruction (see H), and HLVX raises the wrong fault (qemu#4595)
-  - Shtvala
+  - Shtvala-
+  - Shtvala_amo
+  - Shtvala_hlsv
   # On an implicit A/D update, htinst holds the read pseudoinstruction (0x3000) instead of the write
   # pseudoinstruction (0x3020) (qemu#5006).
-  - Svadu_H
+  # On RV32, the qemu#4611 bug makes henvcfgh accesses trap.
+  - Svadu_H_sv32
+  - Svadu_H_sv32x4
+  - Svadu_H_sv39x4_implicit_adue
+  - Svadu_H_sv48x4_implicit_adue
+  - Svadu_H_sv57x4_implicit_adue
   # The same failures as Ssstrict_S_IllegalInstr and Ssstrict_U_IllegalInstr (qemu#4200, qemu#4201), and on RV32
   # the qemu#4611 bug makes VS-mode senvcfg accesses trap.
-  - Ssstrict_H
+  - Ssstrict_H_vs_CSR
+  - Ssstrict_H_vs_IllegalInstr
+  - Ssstrict_H_vu_IllegalInstr
   # On RV32, the qemu#4611 bug makes henvcfgh accesses trap. HS-mode csrs/csrc of hvip.VSTIP are dropped while
   # the vstimecmp comparison is true (qemu#4808), and M-mode writes of mip.VSTIP set it (qemu#4809). M-mode
   # writes of hvip.VSTIP are dropped while menvcfg.STCE = henvcfg.STCE = 1 (qemu#4593, master).
   - Sstc_H
-  - Sstc_HSm
+  - Sstc_HSm_vstip
   # SSPUSH htinst (see Ssnpm_sv39_pmm00_sweep), SSPUSH pointer masking (qemu#4758, master), HS-level
   # sstatus.MXR = 1 does not disable pointer masking in VS/VU-mode (qemu#4819), and HLVX faults (qemu#4595).
-  - Ssnpm_H
+  - Ssnpm_H_pmm00_vs_masking
+  - Ssnpm_H_pmm00_vu_masking
+  - Ssnpm_H_pmm10
+  - Ssnpm_H_pmm11
   # QEMU CBOs do not fault on inaccessible addresses in bare mode, shifting trap signatures;
   # same issue as Exceptions_ZicboU/Exceptions_ZicboS and Sv_Zicbom/Sv_Zicboz (qemu#3501, master).
   - Ssnpm_bare_pmm00_sweep
@@ -187,7 +227,7 @@ exclude_extensions:
   # RV32: overflows are lost, so LCOFIP is not set (qemu#4723). These pass on RV64.
   - Sscofpmf_Sm_interrupt
   - Sscofpmf_S_interrupt
-  # RV32: overflows are lost (qemu#4723) and mhpmcounterNh reads wrong (qemu#4724). These pass on RV64.
+  # RV32: overflows are lost (qemu#4723). These pass on RV64.
   - Sscofpmf_Sm_overflow
   - Sscofpmf_S_overflow
   - Sscofpmf_U_overflow
@@ -208,7 +248,7 @@ exclude_extensions:
   #  4. sspush and ssamoswap write RW/RWX pages and page-fault on X/RX pages (qemu#4622)
   #  5. sspopchk from a PMP read-only region does not fault (qemu#4623)
   #  6. cbo.clean/flush/inval to a shadow stack page execute once the page is in the TLB (qemu#4624)
-  #  7. SSPOPCHK with satp.MODE=Bare below M does not fault (qemu#4432)
+  #  7. SSPOPCHK with satp.MODE=Bare below M does not fault (qemu#4432, master)
   #  8. senvcfg.SSE keeps 1 after menvcfg.SSE is cleared (qemu#4224)
   #  9. on RV32, a write to mstateen0 clears mstateen0h.ENVCFG, so the S-mode senvcfg setup in Zicfiss_U and
   #     Zicfiss_S raises an illegal instruction (qemu#4611)

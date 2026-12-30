@@ -128,3 +128,4 @@ for cfg in "${!CVE40S_DEFINES[@]}"; do
     "$INSTALL_DIR/cv32e40x-dv/sim/core/simulation_results/certification_$cfg/verilator_executable"
   rm -rf "$TB_OUT/obj_dir"
 done
+rm -rf "$TB_OUT"

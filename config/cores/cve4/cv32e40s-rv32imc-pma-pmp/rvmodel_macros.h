@@ -15,9 +15,8 @@
 //#define RVMODEL_BOOT \
 
 
-# Address to use for load/store fault tests that should cause an access fault on the DUT.
-# Must be outside all PMA main regions. Testbench must return OBI bus error for this address.
-//#define RVMODEL_ACCESS_FAULT_ADDRESS 0x80000000
+# RVMODEL_ACCESS_FAULT_ADDRESS is not defined, so the access-fault tests are skipped: no testbench address makes both
+# loads and stores raise an access fault.
 
 ##### TERMINATION #####
 

@@ -8,6 +8,7 @@
 ##################################
 
 import re
+import sys
 from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
@@ -98,6 +99,36 @@ def check_test_params(test_params: dict[str, int | bool | str], config_params: d
     return True
 
 
+def check_untested_implemented_extensions(
+    selected_tests: dict[str, TestMetadata],
+    implemented_extensions: frozenset[str],
+    *,
+    include_priv_tests: bool = True,
+    config_name: str | None = None,
+) -> None:
+    """Warn about implemented extensions that have no selected tests."""
+    covered_extensions: set[str] = set()
+    for test_metadata in selected_tests.values():
+        for requirement in test_metadata.required_extensions:
+            if isinstance(requirement, str):
+                covered_extensions.add(requirement)
+            else:
+                covered_extensions.update(requirement)
+
+    untested_extensions = implemented_extensions - covered_extensions
+    if not include_priv_tests:
+        untested_extensions -= PRIV_EXTENSIONS
+
+    if untested_extensions:
+        prefix = f"[bold yellow]{config_name}: Warning:[/]" if config_name else "[bold yellow]Warning:[/]"
+        rprint(
+            f"{prefix} no applicable tests selected for implemented extension(s): "
+            f"{', '.join(sorted(untested_extensions))}. "
+            "Tests may not exist or may have been filtered out for the current configuration.",
+            file=sys.stderr,
+        )
+
+
 def select_tests(
     test_dict: dict[str, TestMetadata],
     implemented_extensions: frozenset[str],
@@ -106,6 +137,8 @@ def select_tests(
     *,
     include_priv_tests: bool = True,
     enable_experimental_extensions: bool = False,
+    config_name: str | None = None,
+    warn_untested: bool = True,
 ) -> dict[str, TestMetadata]:
     """Select tests that match the DUT configuration."""
     selected_tests: dict[str, TestMetadata] = {}
@@ -130,6 +163,13 @@ def select_tests(
             test_params = test_metadata.params
             if check_test_params(test_params, config_params):
                 selected_tests[test_name] = test_metadata
+    if warn_untested:
+        check_untested_implemented_extensions(
+            selected_tests,
+            implemented_extensions,
+            include_priv_tests=include_priv_tests,
+            config_name=config_name,
+        )
     return selected_tests
 
 
@@ -191,6 +231,7 @@ def prepare_configs_and_select_tests(
     verbose: bool = False,
     validate_tools: bool = True,
     enable_experimental_extensions: bool = False,
+    warn_untested: bool = True,
 ) -> list[tuple[Config, dict[str, ConfigParamValue], dict[str, TestMetadata]]]:
     """Load configs, generate their UDB outputs, and select tests for each.
 
@@ -209,6 +250,8 @@ def prepare_configs_and_select_tests(
         validate_tools: Validate configured compiler and simulator executables
             when true. Set false for callers that only need test selection and
             may run before those tools are installed.
+        warn_untested: Emit a warning for implemented extensions with no
+            selected tests.
     """
     configs = [load_config(config_file, validate_tools=validate_tools) for config_file in config_files]
     prepare_dut_outputs(configs, workdir, jobs, verbose)
@@ -224,6 +267,8 @@ def prepare_configs_and_select_tests(
             harts=config.harts,
             include_priv_tests=config.include_priv_tests,
             enable_experimental_extensions=enable_experimental_extensions,
+            config_name=config.name,
+            warn_untested=warn_untested,
         )
         if certificate:
             certificate_tests = filter_tests_by_certificate(selected_tests, certificate)

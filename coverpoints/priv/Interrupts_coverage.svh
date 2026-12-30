@@ -713,9 +713,9 @@ covergroup Interrupts_cg with function sample(ins_t ins);
             bins set   = {1};
         }
         // csrw (csrrw) and csrr (csrrs with rs1 = x0)
-        csr_rw: coverpoint ins.current.insn[14:12] {
-            bins csrrw = {3'b001};
-            bins csrrs = {3'b010};
+        csr_rw: coverpoint ins.current.insn {
+            wildcard bins csrrw = {CSRRW};
+            wildcard bins csrrs = {CSRRS};
         }
         csr_vsie_vsip: coverpoint ins.current.insn[31:20] {
             bins vsie = {CSR_VSIE};
@@ -736,11 +736,11 @@ covergroup Interrupts_cg with function sample(ins_t ins);
             bins none = {3'b000};
             bins all  = {3'b111};
         }
-        // In VS-mode, read sip (csrrs with rs1 = x0), or csrrs or csrrc sip.SSIP: {funct3, rs1 value}
-        vs_sip_op: coverpoint {ins.current.insn[14:12], ins.current.rs1_val[15:0]} {
-            bins read  = {19'h20000};
-            bins set   = {19'h20002};
-            bins clear = {19'h30002};
+        // In VS-mode, read sip (csrrs with rs1 = x0), or csrrs or csrrc sip.SSIP: {opcode, funct3, rs1 value}
+        vs_sip_op: coverpoint {ins.current.insn[6:0], ins.current.insn[14:12], ins.current.rs1_val[15:0]} {
+            bins read  = {{7'b1110011, 3'b010, 16'h0000}};
+            bins set   = {{7'b1110011, 3'b010, 16'h0002}};
+            bins clear = {{7'b1110011, 3'b011, 16'h0002}};
         }
         // cp_sip_vs reads sip with vsstatus.SIE = 0. With SIE = 1, the pending VSSI is taken when VS-mode is
         // entered, and the handler clears vsip.SSIP before the read. cp_trigger_tsbi_vs covers both SIE values.
@@ -1862,9 +1862,9 @@ covergroup Interrupts_Shlcofideleg_cg with function sample(ins_t ins);
     mip_lcofip_one : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP)[13] {
         bins one = {1};
     }
-    csr_rw : coverpoint ins.current.insn[14:12] {
-        bins csrrw = {3'b001};
-        bins csrrs = {3'b010};
+    csr_rw : coverpoint ins.current.insn {
+        wildcard bins csrrw = {CSRRW};
+        wildcard bins csrrs = {CSRRS};
     }
     csr_vsie_vsip : coverpoint ins.current.insn[31:20] {
         bins vsie = {CSR_VSIE};

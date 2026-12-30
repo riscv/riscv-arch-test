@@ -370,12 +370,12 @@ normative_rule_definitions:
   - name: hip_vseip_vseie_op
     coverpoint:
       [
-        "Interrupts_cg/{cp_trigger, cp_hip_write, cp_hie}",
-        "Interrupts_Sgei_cg/cp_trigger_vsei_hgeip",
+        "Interrupts_cg/{cp_hip_write, cp_hie}",
+        "Interrupts_Sgei_cg/{cp_trigger_vsei_hgeip, cp_trigger_vsei_hgeip_taken_lower}",
       ]
 
-    # Representative coverpoints; also cp_enable_zero, Interrupts_Sm_cg cp_mie_mip, and Interrupts_Sgei_cg
-    # cp_vgein_switch_{csrrw,csrrs,csrrc} and cp_trigger_vsei_hgeip_taken{,_lower,_vs}
+    # Representative coverpoints; also cp_trigger, cp_enable_zero, Interrupts_Sm_cg cp_mie_mip, and
+    # Interrupts_Sgei_cg cp_vgein_switch_{csrrw,csrrs,csrrc} and cp_trigger_vsei_hgeip_taken{,_vs}
 
   # Bits csr:hip[vstip] and csr:hie[vstie] are the interrupt-pending and interrupt-enable
   # bits for VS-level timer interrupts.

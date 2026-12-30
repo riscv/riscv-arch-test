@@ -118,12 +118,14 @@ def get_max_lmul(instruction: str, instr_type: str, sew: int, vector_config: Vec
 
     Every register group must have EMUL <= 8, and a segment access needs EMUL * NFIELDS <= 8 for its
     data. Unit-stride and strided accesses have data EMUL = EEW / SEW * LMUL; indexed accesses have
-    data EMUL = LMUL and index EMUL = EEW / SEW * LMUL. Widened operands cap LMUL at 4.
+    data EMUL = LMUL and index EMUL = EEW / SEW * LMUL. A widened register group caps LMUL at 4; a widened
+    scalar (vd and vs1 of a widening reduction) doesn't.
     """
     info = parse_vector_instruction_info(instruction, instr_type)
     if info.whole_registers is not None:
-        return 8  # whole-register moves, loads and stores ignore vtype
-    cap = 4 if vector_config.widened_regs else 8
+        # These ignore vtype, but the testplans cap the loads at LMUL * registers = 8
+        return 8 // info.whole_registers if instr_type == "VLR" else 8
+    cap = 4 if vector_config.widened_regs - vector_config.scalar_regs else 8
     if info.index_eew is not None:
         cap = min(cap, 8 / info.segments, 8 * sew / info.index_eew)
     elif info.load_store_eew is not None:

@@ -564,7 +564,7 @@ coverpoints:
       cp_atpwalk1
       cp_atpwalk0
     goal: hgatp and vsatp hold each PPN, VMID and ASID bit
-    description: With MODE = Sv39x4/Sv39 (RV64) or Sv32x4/Sv32 (RV32), write hgatp and vsatp with a walking 1 and a walking 0 through every non-MODE bit. PPN bits at and above the physical address width are written as 0, because a wider PPN is illegal and may be legalized to any legal PPN. MODE = Bare with nonzero fields is UNSPECIFIED and unsupported MODEs are legalized in an implementation-defined way, so MODE is held at a paged mode.
+    description: With MODE = Sv39x4/Sv39 (RV64) or Sv32x4/Sv32 (RV32), write hgatp and vsatp with a walking 1 and a walking 0 through every non-MODE bit. PPN bits at and above the physical address width are not walked and stay 0, because a hart may treat a wider PPN as illegal and legalize it to any legal PPN. MODE = Bare with nonzero fields is UNSPECIFIED and unsupported MODEs are legalized in an implementation-defined way, so MODE is held at a paged mode.
     expectation: Each bit reads back as written, except VMID and ASID bits above VMIDLEN and ASIDLEN, and hgatp.PPN[1:0], which may be read-only zero.
     bins: 2 CSRs * (60 (RV64) or 31 (RV32), less the PPN bits at and above the physical address width) each
   - name: |-

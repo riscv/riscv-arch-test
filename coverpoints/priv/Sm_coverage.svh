@@ -2033,7 +2033,7 @@ covergroup Sm_H_mcsr_cg with function sample(ins_t ins);
         `endif
     }
 
-    // hgatp and vsatp: walk a 1 and a 0 through the non-MODE bits that a legal value can set, with a legal MODE
+    // hgatp and vsatp: walk a 1 and a 0 through the bits of `H_ATP_WALK_BITS, with a legal MODE
     csrrw : coverpoint ins.current.insn {
         wildcard bins csrrw = {CSRRW};
     }

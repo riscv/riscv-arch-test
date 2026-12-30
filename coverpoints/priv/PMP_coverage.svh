@@ -15,9 +15,9 @@
 // The tests write pmpaddr while the entry is OFF and set A later, which logs no new pmpaddr value.
 `define PMP_PMPADDR_GRAINMASK (`PMP_PMPADDR_LOWMASK & `READ_ZERO_MASK)
 
-// Coverpoints ending in _tor. Each test that checks a feature with a NAPOT region also runs, when TOR is
-// supported, with a TOR entry i that bounds the same bytes: pmpaddr[i-1] holds the region's base and pmpaddr[i]
-// its top. pmp_tor_entry returns the lowest-numbered such entry, the one that decides an access to the
+// The TOR versions of the NAPOT coverpoints (_tor in the name). Each test that checks a feature with a NAPOT
+// region also runs, when TOR is supported, with a TOR entry i: pmpaddr[i-1] holds the region's base and
+// pmpaddr[i] its top. pmp_tor_entry returns the lowest-numbered such entry, the one that decides an access to the
 // region, or 0 when there is none. pmpaddr values are compared on the PMP_PMPADDR_GRAINMASK bits (TOR
 // entries, like OFF ones, read bits G-1:0 of pmpaddr as zero).
 `define PMP_TOR_BASE (`PMP_NAPOT_REGION_START >> 2)
@@ -561,7 +561,7 @@ covergroup PMP_S_cg with function sample(ins_t ins, logic [16*`UDB_MXLEN-1:0] pa
       bins cfg_0101 = {8'b00001101};
       bins cfg_0111 = {8'b00001111};
     }
-    // cp_mprv_*_tor: entry 1, L = {0, 1}, XWR = {000, 111}
+    // cp_mprv_tor_*: entry 1, L = {0, 1}, XWR = {000, 111}
     lxwr_tor: coverpoint tor_cfg {
       bins cfg_1000 = {8'b10001000};
       bins cfg_1111 = {8'b10001111};
@@ -2705,7 +2705,7 @@ covergroup PMP_U_cg with function sample(ins_t ins, logic [16*`UDB_MXLEN-1:0] pa
       bins cfg_0101 = {8'b00001101};
       bins cfg_0111 = {8'b00001111};
     }
-    // cp_mprv_*_tor: entry 1, L = {0, 1}, XWR = {000, 111}
+    // cp_mprv_tor_*: entry 1, L = {0, 1}, XWR = {000, 111}
     lxwr_tor: coverpoint tor_cfg {
       bins cfg_1000 = {8'b10001000};
       bins cfg_1111 = {8'b10001111};

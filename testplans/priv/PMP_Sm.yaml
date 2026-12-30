@@ -4,7 +4,7 @@ notes: |
   General Test Environment (PMP_Sm):
   - Runs when Sm is implemented and NUM_PMP_ENTRIES > 0. Boots to M-mode; every access in this testplan is made from M-mode.
   - Test files are split by UDB parameter: base, RV64 only (MXLEN = 64), PMP_NA4_SUPPORTED, PMP_NAPOT_SUPPORTED and PMP_TOR_SUPPORTED. The NA4, NAPOT and TOR coverpoints, and the NAPOT bin of cp_cfg_A_all_even/odd, are compiled out when the mode is not supported. cp_cfg_A_unsupported exists only when some mode is not supported (one file each for PMP_NA4_SUPPORTED, PMP_TOR_SUPPORTED and PMP_NAPOT_SUPPORTED false).
-  - Coverpoints ending in _tor repeat each check made with a NAPOT region, bounding the same bytes with a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top). A hart with both modes runs both versions. The TOR version uses entries up to NUM_USABLE_PMP_ENTRIES - 3, leaving pmpaddr below the background entry free as the bottom of a TOR background.
+  - The TOR versions of the NAPOT coverpoints (_tor in the name) repeat each check with a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top). A hart with both modes runs both versions. The TOR version uses entries up to NUM_USABLE_PMP_ENTRIES - 3, leaving pmpaddr below the background entry free as the bottom of a TOR background.
   - Background entry: the highest usable entry (15 of 16, 63 of 64) is L=1, XWR=111, NAPOT over all of memory (TOR up to all ones when NAPOT is not supported), so accesses that match no lower entry succeed. cp_none_* runs before it is set.
   - Grain g = 2^(G+2) bytes from PMP_GRANULARITY. A standard region is a NAPOT region of max(g, 8) bytes in .data, g-aligned past the code. A TOR region is one grain.
   - Fetch probe = jalr into the region, which holds a return instruction. Loads = lb, lbu, lh, lhu, lw (+ lwu, ld on RV64). Stores = sb, sh, sw (+ sd on RV64).
@@ -40,7 +40,7 @@ coverpoints:
   - name: |-
       cp_cfg_X0_all_tor
       cp_cfg_X1_all_tor
-    goal: "Verify that X is enforced by each of entries 0-14. (TOR region)"
+    goal: "Verify that X is enforced by each of the odd entries 1-13. (TOR region)"
     description: "PMP_TOR_SUPPORTED only. TOR version of cp_cfg_X0_all, cp_cfg_X1_all: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entries 13, 11, ..., 1 (bounded below by pmpaddr12, 10, ..., 0), the six legal XWR rolled over the entries across six files. Entries above NUM_USABLE_PMP_ENTRIES - 3 are left out, because pmpaddr of the entry below the background entry is the bottom of a TOR background entry."
     expectation: "X=0: instruction access fault. X=1: the fetch completes."
     bins: "7 odd entries each (fewer when NUM_USABLE_PMP_ENTRIES < 16)"
@@ -56,10 +56,10 @@ coverpoints:
       cp_cfg_Rw00_all_tor
       cp_cfg_Rw10_all_tor
       cp_cfg_Rw11_all_tor
-    goal: "Verify that R is enforced by each of entries 0-14. (TOR region)"
+    goal: "Verify that R is enforced by each of the odd entries 1-13. (TOR region)"
     description: "PMP_TOR_SUPPORTED only. TOR version of cp_cfg_Rw00_all, cp_cfg_Rw10_all, cp_cfg_Rw11_all: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Same walk as cp_cfg_X0_all_tor."
     expectation: "Load access fault when R=0."
-    bins: "7 odd entries each (fewer when NUM_USABLE_PMP_ENTRIES < 16)"
+    bins: "3 RW values × 7 odd entries × 5 loads (7 on RV64); fewer entries when NUM_USABLE_PMP_ENTRIES < 16"
   - name: |-
       cp_cfg_rW00_all
       cp_cfg_rW10_all
@@ -72,10 +72,10 @@ coverpoints:
       cp_cfg_rW00_all_tor
       cp_cfg_rW10_all_tor
       cp_cfg_rW11_all_tor
-    goal: "Verify that W is enforced by each of entries 0-14. (TOR region)"
+    goal: "Verify that W is enforced by each of the odd entries 1-13. (TOR region)"
     description: "PMP_TOR_SUPPORTED only. TOR version of cp_cfg_rW00_all, cp_cfg_rW10_all, cp_cfg_rW11_all: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Same walk as cp_cfg_X0_all_tor."
     expectation: "Store/AMO access fault when W=0."
-    bins: "7 odd entries each (fewer when NUM_USABLE_PMP_ENTRIES < 16)"
+    bins: "3 RW values × 7 odd entries × 3 stores (4 on RV64); fewer entries when NUM_USABLE_PMP_ENTRIES < 16"
   - heading: L bit
   - name: |-
       cp_cfg_L_access_exec
@@ -220,8 +220,8 @@ coverpoints:
       cp_priority_tor_sw
       cp_priority_tor_jalr
     goal: "Verify that the lowest-numbered matching entry decides the access. (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR version of cp_priority_lw, cp_priority_sw, cp_priority_jalr: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Three nested TOR regions with a common base on entries 1, 3 and 5 (g·1, g·2 and g·4 bytes, XWR = 000, 101, 011, L=1); entries 0, 2 and 4 hold the base. lw, sw and jalr at the last word of each region."
-    expectation: "Each access follows entry i's XWR: access fault when its permission is clear."
+    description: "PMP_TOR_SUPPORTED only. TOR version of cp_priority_lw, cp_priority_sw, cp_priority_jalr, with three regions instead of seven. Three nested TOR regions with a common base on entries 1, 3 and 5 (g·1, g·2 and g·4 bytes, XWR = 000, 101, 011, L=1); entries 0, 2 and 4 hold the base. lw, sw and jalr at the last word of each region, which no smaller region covers."
+    expectation: "Each access follows the XWR of the lowest-numbered entry that covers it: access fault when its permission is clear."
     bins: "3 regions each"
   - name: |-
       cp_priority_off_lw
@@ -302,9 +302,9 @@ coverpoints:
       cp_all_entries_tor_lw
       cp_all_entries_tor_sw
       cp_all_entries_tor_jalr
-    goal: "Verify that entries 15-62 of a 64-entry PMP enforce permissions. (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR version of cp_pmp64_write, cp_pmp64_read: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. For every odd entry below the background entry (61 down to 1 with 64 entries, 13 down to 1 with 16, up to NUM_USABLE_PMP_ENTRIES - 3): L=1, A=TOR, XWR=101. lw, sw and jalr in the region."
-    expectation: "lw succeeds; sw raises a store/AMO access fault."
+    goal: "Verify that every odd entry below the background entry enforces permissions. (TOR region)"
+    description: "PMP_TOR_SUPPORTED only. TOR version of cp_pmp64_write, cp_pmp64_read, also run with 16 entries. For each odd entry i from 61 down to 1 with 64 entries, or 13 down to 1 with 16: L=1, A=TOR, XWR=101 over a standard region (pmpaddr[i-1] = base, pmpaddr[i] = top). Entries above NUM_USABLE_PMP_ENTRIES - 3 are left out. lw, sw and jalr in the region."
+    expectation: "lw and jalr succeed; sw raises a store/AMO access fault."
     bins: "One per odd entry up to NUM_USABLE_PMP_ENTRIES - 3 (31 with 64 entries, 7 with 16)"
   - name: cp_pmpcfg_odd_rv64
     goal: Verify that the odd pmpcfg CSRs are illegal on RV64.

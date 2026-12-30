@@ -145,7 +145,7 @@ normative_rule_definitions:
   # Unless misa is all read-only zero, the "E" bit always reads as the complement of
   # the "I" bit.
   - name: misa_e_not_i
-    coverpoint: ["Sm_mcsr_cg/cp_misa_mxl"]
+    coverpoint: ["Sm_mcsr_cg/cp_misa_dependencies"]
 
   # if the Zmmul extension is supported then the multiply instructions it specifies
   # are supported irrespective of the value of the "M" bit.

@@ -77,7 +77,16 @@ include::norm/Svvptc_norm_rules.adoc[]
 
 ==== ext:svrsw60t59b[] PTE Reserved-for-Software Bits 60-59
 
-There is no Svrsw60t59b suite yet.  The G-stage reserved bits are tested by the cp_hgatp_perm coverpoint of <<t-Sv_H-coverpoints,Sv_H>>.  Bits 60:59 in leaf PTEs are not tested yet.
+Svrsw60t59b reserves bits 60:59 of each PTE for supervisor software, and the implementation ignores them.
+Each test sets the bits in a leaf or non-leaf PTE and checks that loads, stores and fetches through it complete as if the bits were clear.
+
+include::{testplansdir}/priv/Svrsw60t59b.adoc[]
+
+===== Svrsw60t59b_H Hypervisor PTE Bits Reserved for Software
+
+Checks bits 60:59 in VS-stage and G-stage PTEs, with guest accesses in VS-mode and VU-mode.
+
+include::{testplansdir}/priv/Svrsw60t59b_H.adoc[]
 
 include::norm/Svrsw60t59b_norm_rules.adoc[]
 

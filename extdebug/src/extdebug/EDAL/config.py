@@ -70,6 +70,8 @@ class DutConfig:
     @classmethod
     def load(cls, config_dir: Path) -> DutConfig:
         config_dir = config_dir.resolve()
+        if not config_dir.is_relative_to(CONFIG_ROOT):
+            raise EDALError(f"{config_dir} is not in {CONFIG_ROOT}, whose subdirectories name the simulator")
         act = load_config(config_dir / "test_config.yaml")
         xlen = get_config_params(act.udb_config).get("MXLEN")
         if not isinstance(xlen, int):
@@ -79,7 +81,10 @@ class DutConfig:
 
     def build_idle_elf(self) -> Path:
         """Build idle.S with the tasks that ACT uses for its own tests"""
-        prepare_dut_outputs([self.act], WORK_ROOT, jobs=1, verbose=False)
+        try:
+            prepare_dut_outputs([self.act], WORK_ROOT, jobs=1, verbose=False)
+        except SystemExit:  # act has printed the error
+            raise EDALError(f"preparing the UDB outputs of {self.name} failed") from None
         tasks = generate_build_plan(
             self.act,
             self.xlen,
@@ -97,7 +102,8 @@ class DutConfig:
 
     def symbol(self, elf: Path, name: str) -> int:
         """Address of symbol name in elf"""
-        nm = Path(str(self.act.compiler_exe).replace("gcc", "nm").replace("clang", "llvm-nm"))
+        gcc = self.act.compiler_exe
+        nm = gcc.with_name(gcc.name.replace("gcc", "nm").replace("clang", "llvm-nm"))
         result = subprocess.run([str(nm), str(elf)], check=False, capture_output=True, text=True)
         for line in result.stdout.splitlines():
             fields = line.split()
@@ -106,8 +112,8 @@ class DutConfig:
         raise EDALError(f"{elf} has no symbol {name}")
 
 
-def find_configs(selector: str) -> list[DutConfig]:
-    """Resolve a config path or a name, like the Makefile run targets.
+def find_configs(selector: str) -> list[Path]:
+    """Resolve a config path or a name to config directories, like the Makefile run targets.
 
     A name selects every config with a run_cmd.txt that has the name as a directory
     in its path: 'spike-rv64-max' selects one config, 'spike' every Spike config,
@@ -117,10 +123,10 @@ def find_configs(selector: str) -> list[DutConfig]:
     if path.is_file():
         path = path.parent
     if path.is_dir() and (path / "run_cmd.txt").exists():
-        return [DutConfig.load(path)]
+        return [path.resolve()]
     matches = sorted(
         f.parent for f in CONFIG_ROOT.rglob("run_cmd.txt") if selector in f.parent.relative_to(CONFIG_ROOT).parts
     )
     if not matches:
         raise EDALError(f"no ACT config with a run_cmd.txt matches {selector!r}")
-    return [DutConfig.load(d) for d in matches]
+    return matches

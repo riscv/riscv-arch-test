@@ -7,7 +7,8 @@
 # checksum is pinned here too, so a changed patch also changes the key.
 #
 # The core is NaxRiscv's standard RV64 configuration, the default target (rv64imafdcsu) of its
-# Makefile. The simulator is built as that Makefile builds it, except for the changes in step 5.
+# Makefile. The simulator is built as that Makefile builds it, except for the patch in step 2 and
+# the changes in step 5.
 
 set -euo pipefail
 

@@ -6,7 +6,8 @@ ci_enabled: true
 
 exclude_extensions:
   # A fetch from the I/O region (RVMODEL_ACCESS_FAULT_ADDRESS_FETCH) raises an instruction page
-  # fault, not an access fault: FetchCachePlugin.scala folds !ALLOW_EXECUTE into WORD_FAULT_PAGE.
+  # fault, not an access fault, because the fetch stage folds !ALLOW_EXECUTE into WORD_FAULT_PAGE:
+  # https://github.com/SpinalHDL/NaxRiscv/blob/9f452d50560d02fb391bc8039f5453c54e0911af/src/main/scala/naxriscv/fetch/FetchCachePlugin.scala#L545
   - Exceptions_Sm
   - Exceptions_S
   - Exceptions_U
@@ -17,12 +18,14 @@ exclude_extensions:
   - Sv_ExceptionsZaamo
   - Sv_ExceptionsZaamoSm_sv39_exceptions_Zaamo_mprv
   # mcounteren and scounteren read 0 but do not gate S-mode and U-mode access to cycle, instret and
-  # hpmcounter*.
-  - Sm_Zicntr
+  # hpmcounter*. The trailing - keeps Sm_Zicntr_mtime.
+  # https://github.com/SpinalHDL/NaxRiscv/blob/9f452d50560d02fb391bc8039f5453c54e0911af/src/main/scala/naxriscv/misc/PerformanceCounterPlugin.scala#L49-L57
+  - Sm_Zicntr-
   - S_Zicntr
   - U_Zicntr
-  # Interrupt priority follows registration order, so STI is taken before SSI, and an undelegated
-  # SEI, SSI or STI before MEI, MSI and MTI (SpinalHDL/NaxRiscv#184).
+  # STI is taken before SSI (SpinalHDL/NaxRiscv#184). Separately, an undelegated SEI, SSI or STI is
+  # taken before MEI, MSI and MTI, because the last interrupt registered wins:
+  # https://github.com/SpinalHDL/NaxRiscv/blob/9f452d50560d02fb391bc8039f5453c54e0911af/src/main/scala/naxriscv/misc/PrivilegedPlugin.scala#L645-L660
   - Interrupts_Sm_priority_mideleg_M
   - Interrupts_Sm_priority_mie
   - Interrupts_Sm_priority_mip

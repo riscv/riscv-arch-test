@@ -2,7 +2,10 @@
 
 These rules are distilled from maintainer reviews of ACT PRs. Each is a default, not a law: report a departure when it
 makes the change harder to read, maintain or trust, and say which rule it breaks. Every section can apply; [ACTBot.md](ACTBot.md)
-lists the ones each kind of change needs at least.
+lists the ones each kind of change needs at least. The rules in [AGENTS.md](../AGENTS.md) apply too and are not repeated here.
+
+Report what the change adds or edits. Old code that breaks a rule is not a finding, unless the change makes a defect in it
+reachable.
 
 ## 1. Scope and hygiene
 
@@ -24,8 +27,7 @@ lists the ones each kind of change needs at least.
 
 ## 2. Comments and docstrings
 
-- Comments describe the code as it is now. No history ("moved from", "previously", "now passes") and no account of
-  alternatives that didn't work.
+- No account of alternatives that didn't work.
 - Keep only what a later reader needs. Leave out simulator internals, language-syntax lessons, and details of other
   functions that will drift out of sync. Do keep the reason for anything that looks like an omission, such as a mask
   that drops bits or a variant that a sibling coverpoint has and this one lacks.
@@ -93,25 +95,23 @@ lists the ones each kind of change needs at least.
 - Don't branch on coverpoint-name strings. Don't parse assembly or C macros with regexes; the preprocessor resolves
   macros as the test build sees them.
 - Fail loudly: raise on a missing case rather than `continue` or returning an empty list.
-- Allocate registers where they are used and release them there. Don't hard-code registers, even to match a shared
-  helper; pass allocated registers into the helper instead.
+- Allocate registers where they are used and release them there. Pass allocated registers into a shared helper rather
+  than hard-coding the ones it uses.
 - A helper returns its test chunks rather than mutating a list it was handed.
 - A self-contained testcase is worth some repetition. Don't hoist setup out of a loop if that couples testcases.
 - Don't use lazy imports to break import cycles; restructure the modules.
 
 ## 4. Test design
 
-- A suite's boot define matches its kind and name:
-  - M-mode suites boot with `BOOT_TO_MMODE` and test what needs M-mode (`m*deleg`, PMP, M-level interrupts). Their
-    names start or end with `Sm` or contain `PMP`. Only they use `RVTEST_TSBI_GOTO_MMODE`.
-  - Privileged suites boot with `BOOT_TO_SMODE` or `BOOT_TO_UMODE` and reach higher privilege only through T-SBI.
-    Their names start with `Ss`, `Sv` or `Su`, or end with `S` or `U`.
-  - Unprivileged suites have no boot define, make no T-SBI calls, and touch no CSRs other than the F and V user CSRs.
-    They trap only where the instruction under test traps by design.
-- An extension with its own privileged suite has one suite, with a group for each mode the tests start in: `_Sm` and
-  `_SmH` boot to M-mode, `_S` and `_H` to S-mode, and `_U` to U-mode. Its hypervisor tests are a group of that suite
-  (`Zicfilp_H`), not part of `H` or `Sm`. Tests of a base feature that only need another extension stay in the base
-  suite (`Sm_F`).
+- An extension with its own privileged tests has one suite, with a group for each mode the tests start in. The group's name
+  and boot define match its kind:
+  - `_Sm` and `_SmH` boot with `BOOT_TO_MMODE` and test what needs M-mode (`m*deleg`, PMP, M-level interrupts). Only they
+    use `RVTEST_TSBI_GOTO_MMODE`.
+  - `_S` and `_H` boot with `BOOT_TO_SMODE` and `_U` with `BOOT_TO_UMODE`. They reach higher privilege only through T-SBI.
+  - Its hypervisor tests are a group of that suite (`Zicfilp_H`), not part of `H` or `Sm`. Tests of a base feature that only
+    need another extension stay in the base suite (`Sm_F`).
+- Unprivileged suites have no boot define, make no T-SBI calls, and touch no CSRs other than the F and V user CSRs. They
+  trap only where the instruction under test traps by design.
 - The testplan covers every feature the spec defines for the extension, with sensible crosses of what affects it. It
   doesn't test reserved encodings, CSRs, fields or values, or UNSPECIFIED behavior. Custom instruction and CSR space
   is out of scope, and suites about other features need not exercise XLEN or endianness.
@@ -128,9 +128,8 @@ lists the ones each kind of change needs at least.
   parameter, not an ACT gate that hides the behavior. Gate `prefetch.*` tests and
   coverpoints on Zicbop. Gate any other HINT only if the spec says it can behave differently.
 - S- and U-mode test content doesn't guard on `STANDARD_SM_SUPPORTED`; T-SBI exists to hide a nonstandard M-mode.
-- Privileged tests boot into their intended mode and use T-SBI for higher-privilege work. Mode changes use
-  `RVTEST_TSBI_GOTO_*`, never the legacy `RVTEST_GOTO_*`. S- and U-mode suites take their traps in S-mode, not M-mode.
-  Coverpoints that need M-mode go in an `*Sm` suite. If T-SBI falls short, fix it rather than working around it.
+- Mode changes never use the legacy `RVTEST_GOTO_*`. S- and U-mode groups take their traps in S-mode, not M-mode. If T-SBI
+  falls short, fix it rather than working around it.
 - Never weaken a test because a simulator disagrees. Keep the test and its coverage, exclude the failing config, and
   file an issue against the simulator.
 - A test whose result depends on an extension Sail does not support yet runs only when the DUT does not have that
@@ -192,11 +191,11 @@ lists the ones each kind of change needs at least.
   the boot code already does.
 - The generator implements every testplan item the change touches, and its output can reach every bin of the
   coverpoints it targets.
-- A change updates its companions: coverpoints, `coverpoints/norm/*.yaml`, the CTP adoc in `docs/ctp/src/`, and for a
-  new `RVMODEL_*` macro its documentation, added in the PR that first uses it.
+- A change updates its companions, with the same names in each: testplan, generator, coverpoints,
+  `coverpoints/norm/*.yaml` and the CTP adoc in `docs/ctp/src/`. A new `RVMODEL_*` macro is documented in the PR that
+  first uses it.
 - New suites use Python generators, not handwritten tests.
 - DUTs define `RVMODEL_*` macros, never `RVTEST_*`.
-- Trap-handler code is the same size under every option.
 - No simulator-specific logic in `run_tests.py`.
 - Watch test count and runtime: `testcases_per_file` and trap-signature size. Split a test that will run more than
   about 100,000 dynamic instructions into more files; don't cut its cases or thin its cross to make it shorter. Give
@@ -246,15 +245,13 @@ lists the ones each kind of change needs at least.
   whether Sail supports the extension: the coverpoint stays live so a test skipped for a Sail gap shows as a miss.
 - A coverpoint that wants every value of its expression (both values of a 1-bit signal, all four of a 2-bit field)
   uses automatic bins, `coverpoint <expr> {}`, rather than listing each value as a bin.
-- Never comment out a bin. `ignore_bins` is only for architecturally unreachable bins and needs a stated reason;
-  never use it for a legal bin a tool can't reach yet. Prefer a single-bin coverpoint to `ignore_bins` in a cross.
+- Never comment out a bin. An `ignore_bins` needs a stated reason. Prefer a single-bin coverpoint to `ignore_bins` in a
+  cross.
 - Don't add bins another test already covers trivially.
 - Coverpoints cover stimulus, not expected results; tests check results. Where DUT timing varies, cover the attempt.
 - Don't repeat an `iff` in a cross and in its component coverpoint.
 - Flag crosses with many bins for little benefit, and suggest simpler coverpoints that still exercise the testplan.
 - Tests name only covergroups that a coverpoint file defines.
-- Guard vector-only exclusions with `ZVE32X_SUPPORTED`, so non-vector Ssstrict configs still test them.
-- Keep `disassemble.svh` grouped by extension.
 
 ## 6. Spec claims, normative mapping and configs
 
@@ -264,15 +261,10 @@ lists the ones each kind of change needs at least.
 - Normative mapping (`coverpoints/norm/*.yaml`): the coverpoints listed for a rule reasonably exercise it; about four
   at most, marked representative if more apply. Rules about loads, stores and fetches each list the coverpoints for that
   access, not one shared list. Every listed coverpoint exists. A missing rule that an existing
-  coverpoint plainly covers should be added. A rule without a coverpoint, or with a gap in its coverage, gets a short
-  explanation starting with one of the prefixes in `docs/ctp/src/strategy.adoc` (`No independent assertion:`,
-  `Configuration requirement:`, `Needs test:`, `Needs infrastructure:`, `Out of scope:`), not "TODO".
-- Names match across the testplan, coverpoints, generator, tests, normative mapping and CTP, and the CTP links to the
-  suite's coverpoints and rules.
-- Normative tags in the ISA manual make sense on their own (include "On RV32 systems" and the like), don't tag NOTEs,
-  and follow naming conventions (hyphenated instruction names like `orc-b`, extension capitalization kept). A
-  "should" meant as a requirement becomes "must". Add a summary only when the tagged text isn't clear on its own.
+  coverpoint plainly covers should be added. When the change adds or edits the note of a rule without a coverpoint, or with a
+  gap in its coverage, the note starts with one of the prefixes listed in `docs/ctp/src/strategy.adoc`, not "TODO".
+- The CTP links to the suite's coverpoints and rules.
 - Configs: the UDB yaml, `sail.json`, linker script, `run_cmd.txt` and the DUT must agree. A config claims an
-  extension only if the DUT supports it. When fields are copied from another DUT, ask whether each was checked. When
+  extension only if the DUT supports it. When
   configs disagree, change the wrong one (usually not Sail's unless Sail's is wrong). Flag mistakes in `RVMODEL_*`
   macros rather than letting them produce wrong values.

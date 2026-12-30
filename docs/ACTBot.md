@@ -34,7 +34,7 @@ it needs to go to confirm or drop a finding, including into unchanged code the c
 
 ### 2. Decide what applies
 
-Read [ReviewRules.md](ReviewRules.md) as it is on the act4 reference (`git show <act4 ref>:docs/ReviewRules.md`), so a
+Read [AGENTS.md](../AGENTS.md), and [ReviewRules.md](ReviewRules.md) as it is on the act4 reference (`git show <act4 ref>:docs/ReviewRules.md`), so a
 change that edits the rules is reviewed against the current ones; if act4 doesn't have the file yet, read the working
 tree's. Classify the changed files; each class needs at least these sections, and any other rule that fits applies too:
 

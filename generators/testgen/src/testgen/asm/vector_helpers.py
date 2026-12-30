@@ -43,7 +43,6 @@ def write_sigupd_v(
     widen_vd: bool = False,
     sew_override: int | None = None,
     check_reg: int | None = None,
-    egs: int = 1,
 ) -> list[str]:
     """
     Write a base suite SIGUPD macro, correctly handling the use of a different check instruction for mask producing
@@ -61,8 +60,8 @@ def write_sigupd_v(
     temp_reg = test_data.int_regs.temp_reg
     label = test_data.current_testcase_label
     vdsew = params.sew * (2 if widen_vd else 1) if sew_override is None else sew_override
-    # Check every element below vl, and at least one element group
-    check_count = max(egs, params.vl) if isinstance(params.vl, int) else egs
+    # Check every element below vl, which covers a whole element group for the element-group instructions
+    check_count = max(1, params.vl) if isinstance(params.vl, int) else 1
 
     # Count the number of bytes the sigupd macro will consume. This is going to be the size of the element
     # group that we are checking in the first index, plus 4 bytes for padding, and then rounded to the nearest

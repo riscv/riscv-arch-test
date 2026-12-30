@@ -295,7 +295,7 @@ def format_vvv_like_type(
         sig_lmul = params.lmul * (2 if "vd" in widen else 1)
         check = [*write_sigupd_v_len(test_data, params, sig_lmul, widen_vd="vd" in widen, vcompress=vcompress)]
     else:
-        check = [*write_sigupd_v(test_data, params, widen_vd="vd" in widen, egs=egs)]
+        check = [*write_sigupd_v(test_data, params, widen_vd="vd" in widen)]
 
     # This can only be released after sigupd
     if params.maskval:

@@ -30,7 +30,7 @@
 // virtual address width (33:32 for Sv32x4, 40:39 for Sv39x4, 49:48 for Sv48x4, 58:57 for Sv57x4), from a guest physical
 // address shifted right by shift.  0 when hgatp is Bare, the bits are 00, or a bit above them is set.
 function automatic logic [7:0] x4_gpa_bits(ins_t ins, `XLEN_BITS gpa, int shift);
-    logic [3:0] mode = get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGATP, "mode");
+    logic [3:0] mode = get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGATP, "mode")[3:0];
     `XLEN_BITS bits;
     case (mode)
         1:       bits = gpa >> (32 - shift);

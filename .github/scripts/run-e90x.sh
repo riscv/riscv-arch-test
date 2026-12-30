@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026, Harvey Mudd College
 # SPDX-License-Identifier: Apache-2.0
-# Run one ACT self-checking ELF on a verilated XuanTie OpenE902 or OpenE906 smart_run SoC
-# testbench. The testbench always exits 0 and writes its verdict to run_case.report, so this
-# runner turns that file into the exit status. run_tests.py applies the wall-clock timeout and
-# checks the exit status and the RVCP-SUMMARY line.
+# Run one ACT self-checking ELF on the verilated XuanTie OpenE906 smart_run SoC testbench. The
+# testbench always exits 0 and writes its verdict to run_case.report, so this runner turns that
+# file into the exit status.
 # Usage: run-e90x.sh --elf <path>
 # Env:   E90X_SIM  testbench executable (default: Vtb next to this script)
 #        CROSS     toolchain prefix (default: riscv64-unknown-elf)
@@ -16,7 +15,7 @@ CROSS="${CROSS:-riscv64-unknown-elf}"
 ELF="${1:?Usage: run-e90x.sh --elf <path-to-elf>}"
 
 if [ ! -x "$SIM" ]; then
-  echo "run-e90x.sh: no simulator at $SIM (build it with the core's .github/scripts/install-e90*.sh)" >&2
+  echo "run-e90x.sh: no simulator at $SIM (build it with .github/scripts/install-e906.sh)" >&2
   exit 2
 fi
 

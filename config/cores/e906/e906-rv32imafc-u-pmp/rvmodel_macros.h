@@ -1,6 +1,5 @@
 # rvmodel_macros.h
 # RVMODEL macro definitions for the XuanTie OpenE906 in its smart_run SoC testbench
-# Written against T-head-Semi/opene906 commit c5b878958e73e0b8f324a8132943f184a7831c07
 # Copyright (c) 2026, Harvey Mudd College
 # SPDX-License-Identifier: Apache-2.0
 
@@ -13,7 +12,6 @@
 
 # The testbench prints the low byte of every store to E906_CONSOLE, and ends the
 # simulation when the stored word is 0xFFF (pass) or 0xEEE (fail).
-#   https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/smart_run/logical/tb/tb.v#L210-L248
 .EQU E906_CONSOLE,   0x6000FFF8
 .EQU E906_HALT_PASS, 0xFFF
 .EQU E906_HALT_FAIL, 0xEEE
@@ -31,17 +29,11 @@
 #     so the trap prolog's write never verifies and the prolog copies its trampoline to
 #     the mtvec target instead.  Point mtvec at a 64-byte aligned block outside the
 #     image first.
-#      https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/cp0/rtl/pa_cp0_trap_csr.v#L624-L644
-# (2) mhcr resets to 0: caches, branch prediction, the BTB and the return stack are off.
-#     Write 0x103F, the value the vendor startup code (smart_run/tests/lib/crt0.s)
-#     writes: IE, DE, WA (write allocate), WB (write back), RS, BPE and BTB on.
-#      https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/cp0/rtl/pa_cp0_ext_csr.v#L328-L384
-#      https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/smart_run/tests/lib/crt0.s#L109-L112
-# (3) mhint.AEE (bit 20) resets to 0, which makes bus-error access faults imprecise:
-#     mepc then holds whatever instruction is in EX when the error returns, not the
-#     faulting load or store (user manual 17.6.3).  Set it: load bus errors become
-#     precise.  Store bus errors stay imprecise (see Access faults below).
-#      https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/cp0/rtl/pa_cp0_ext_csr.v#L388-L413
+# (2) mhcr resets to 0, with the caches and branch prediction off.  Write 0x103F, as the
+#     vendor startup code does (smart_run/tests/lib/crt0.s): caches on, with write-back and
+#     write-allocate, and the BHT, BTB and return stack on.
+# (3) mhint.AEE (bit 20) resets to 0, which makes load bus errors imprecise (user manual
+#     17.6.3).  Set it to make them precise.
 #define RVMODEL_BOOT              \
   li   t0, E906_TRAP_VECTOR      ;\
   csrw mtvec, t0                 ;\
@@ -81,17 +73,11 @@
 
 ##### Access faults #####
 
-# The system bus sends every address outside 0x4000_0000-0x4FFF_FFFF (APB peripherals)
-# and 0x6000_0000-0x600F_FFFF (SRAM) to an error slave that answers every transfer with
-# ERROR.  0x3000_0000 is above the instruction- and data-bus windows
-# (0x0000_0000-0x1FFF_FFFF and 0x2000_0000-0x200F_FFFF) and outside every sail.json
-# memory region.
-#   https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/smart_run/logical/ahb/ahb.v#L244-L249
-#   https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/smart_run/logical/system/err_gen.v#L77
-# Stores and LR/SC are not tested: their bus errors are imprecise access faults even with
-# mhint.AEE = 1 (mepc is a later instruction), which the spec allows. AEE only makes loads
-# precise.
-#   https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/rtu/rtl/pa_rtu_retire.v#L476
+# The system bus answers every address outside 0x4000_0000-0x4FFF_FFFF (APB peripherals)
+# and 0x6000_0000-0x600F_FFFF (SRAM) with an error.  0x3000_0000 is also above the
+# instruction- and data-bus windows (0x0000_0000-0x1FFF_FFFF and 0x2000_0000-0x200F_FFFF).
+# The STORE and LRSC addresses are undefined: those bus errors are imprecise even with
+# mhint.AEE = 1 (mepc is a later instruction), which the spec allows.
 #define RVMODEL_ACCESS_FAULT_ADDRESS_LOAD  0x30000000
 #define RVMODEL_ACCESS_FAULT_ADDRESS_FETCH 0x30000000
 #define RVMODEL_ACCESS_FAULT_ADDRESS_AMO   0x30000000
@@ -105,7 +91,6 @@
 # RVMODEL_MTIME_ADDRESS and RVMODEL_MTIMECMP_ADDRESS are undefined.  The CLINT timer
 # and software interrupts reach the core only through the CLIC, and in CLIC mode mie and
 # mip read 0, so the standard interrupt tests cannot run.
-#   https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/cp0/rtl/pa_cp0_trap_csr.v#L614
 #define RVMODEL_TIMER_INT_SOON_DELAY 100
 
 #endif // _RVMODEL_MACROS_H

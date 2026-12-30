@@ -4,15 +4,15 @@
 
 ci_enabled: true
 
-# Each suite below fails at T-head-Semi/opene906 c5b8789. RTL paths are relative to
+# Each entry names a test group that fails. RTL paths are under
 # https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/
 exclude_extensions:
-  # fmin/fmax return the canonical NaN when one operand is a signaling NaN (F 2.0 behavior; F 2.2 returns the other
-  # operand): falu/rtl/pa_fadd_single.v#L760-L761
+  # fmin/fmax return the canonical NaN when one operand is a signaling NaN, the F 2.0 behavior; F 2.2 returns the
+  # other operand (falu/rtl/pa_fadd_single.v#L760-L761).
   - F-fmax.s
   - F-fmin.s
-  # Fused multiply-add misses UF when the exact result is tiny but rounds up to the smallest normal:
-  # fmau/rtl/pa_fmau_frac_add.v#L427-L428 (https://github.com/XUANTIE-RV/opene906/issues/11)
+  # Fused multiply-add misses UF when the exact result is tiny but rounds up to the smallest normal
+  # (https://github.com/XUANTIE-RV/opene906/issues/11).
   - F-fmadd.s
   - F-fmsub.s
   - F-fnmadd.s
@@ -47,16 +47,16 @@ exclude_extensions:
   # (lsu/rtl/pa_lsu_ag.v#L1501).
   - Exceptions_Zalrsc
   - PMP_Zalrsc_cfg_wr
-  # mstatus.MPP takes the unsupported value 1 (cp0/rtl/pa_cp0_trap_csr.v#L508), and mtvec.MODE reads 3
-  # (cp0/rtl/pa_cp0_trap_csr.v#L624).
+  # mstatus.MPP takes the unsupported value 1 (https://github.com/XUANTIE-RV/opene906/issues/13), and mtvec.MODE
+  # reads 3 (above).
   - Sm_mcsr_walk
   # mstatus.TW is read-only 0 although U-mode exists (cp0/rtl/pa_cp0_trap_csr.v#L556-L557).
   - Sm_mcsr_access
   # mhpmcounterN takes a write only while mhpmeventN selects that counter's one event (pmu/rtl/pa_hpcp_top.v#L453-L473),
   # which Sail cannot model, and a csrw to minstret also counts itself.
   - Sm_mcsr_cntr
-  # minstret counts ECALL, which does not retire; the increment (rtu/rtl/pa_rtu_retire.v#L455-L458 and #L1329) does
-  # not exclude excepting instructions. Sm_Zicntr also hits the mcause alias above.
+  # minstret counts ECALL, which does not retire (rtu/rtl/pa_rtu_retire.v#L455-L458 and #L1329). Sm_Zicntr also hits
+  # the mcause alias above.
   - Sm_Zicntr
   - U_Zicntr
 

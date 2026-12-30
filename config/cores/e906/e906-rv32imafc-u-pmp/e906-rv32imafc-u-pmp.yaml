@@ -62,14 +62,13 @@ implemented_extensions:
   #   D - FPU_DOUBLE is not defined; fld/fsd and the .d operations raise illegal instruction.
   #   P / DSP - the toolchain's -march=...pzp64 option targets E906 builds with a DSP unit,
   #     but this release has none: misa.P is 0 and no decoder matches the P opcode (0x77).
-  #   Zcb - not implemented.  The UDB feature extractor reports it because the encodings Zcb
-  #     takes from the reserved RV32 space (bit 12 set in the C.SUB/C.XOR/C.OR/C.AND group)
-  #     do not trap: the illegal-instruction check ignores bit 12 there, and no decoder
-  #     row matches, so they retire without effect.
+  #   Zcb - not implemented, but the encodings it takes from the reserved RV32 space (bit 12
+  #     set in the C.SUB/C.XOR/C.OR/C.AND group) do not trap: the illegal-instruction check
+  #     ignores bit 12 there, and no decoder row matches, so they retire without effect.
   #     Quote: "8'b?1110001,  // C.AND C.OR C.XOR C.SUB" ... "decd_ill_expt = 1'b0;"
   #     https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/idu/rtl/pa_idu_decd_rv32c.v#L541-L548
-  #   Smcsrind - not implemented.  The extractor reports it because CSR 0x350, miselect in
-  #     Smcsrind, is the CLIC mclicbase register here; mireg (0x351) does not exist.
+  #   Smcsrind - not implemented.  CSR 0x350, miselect in Smcsrind, is the CLIC mclicbase
+  #     register here; mireg (0x351) does not exist.
   #     https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/cp0/rtl/pa_cp0_regs.v#L683
   #   Sdtrig - tselect, tdata1-3, tinfo and tcontrol exist, but they follow the RISC-V debug
   #     specification 0.13.2 (datasheet, "Debug Components"), not the ratified Sdtrig 1.0.

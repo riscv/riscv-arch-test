@@ -1,8 +1,5 @@
 // Copyright (c) 2026, Harvey Mudd College
 // SPDX-License-Identifier: Apache-2.0
-//
-// Generated from e906-rv32imafc-u-pmp.yaml by the UDB feature extractor's udb_to_sail.py
-// (riscv-arch-test PR 2442), then edited by hand where noted.
 {
   "$schema": "https://github.com/riscv/sail-riscv/releases/download/0.17.1/sail_riscv_config_schema.json",
   "base": {
@@ -115,7 +112,6 @@
       "xtvec_mode": "Xtvec_Ignore",
       // An mstatus write stores MPP as written, also the unsupported 1 and 2, which Sail cannot
       // model.
-      //   https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/cp0/rtl/pa_cp0_trap_csr.v#L507-L508
       "illegal_privilege": "IllegalPriv_Lowest",
       "rv32zdinx_odd_register": "Zdinx_Illegal"
     },
@@ -257,9 +253,7 @@
       "reservation_set_size_exp": 2,
       "require_exact_reservation_addr": true,
       "invalidate_on_same_hart_store": false,
-      // mret clears the local monitor.
-      //   https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/lsu/rtl/pa_lsu_lm.v#L99
-      //   https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/rtu/rtl/pa_rtu_retire.v#L1318
+      // mret clears the local monitor (lsu/rtl/pa_lsu_lm.v).
       "invalidate_on_xret": true
     },
     "interrupts": {

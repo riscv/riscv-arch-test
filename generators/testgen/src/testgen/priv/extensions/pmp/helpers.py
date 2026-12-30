@@ -161,8 +161,9 @@ LOCKED_LXWR_CASES: list[tuple[str, int]] = [
 #: The same six encodings with L=0.
 UNLOCKED_LXWR_CASES: list[tuple[str, int]] = [(f"0{lxwr[1:]}", entry) for lxwr, entry in LOCKED_LXWR_CASES]
 
-#: TOR regions need two pmpaddr CSRs, so the six cases use every other entry.
-TOR_ENTRIES = ((11, 9, 7), (5, 3, 1))
+#: TOR regions need two pmpaddr CSRs, so each half of the six cases uses every other entry. Entries 0-5
+#: lie below the background entry whenever at least 8 entries are usable.
+TOR_ENTRIES: tuple[int, ...] = (5, 3, 1)
 
 #: The TOR twins of the NAPOT tests place each region on entries 5, 3 and 1 (bottoms in
 #: pmpaddr4, 2 and 0), so they need only seven usable entries. Six stacked cases therefore

@@ -478,7 +478,7 @@ def _instret_wfi_s_tests(test_data: TestData, covergroup: str) -> list[str]:
     r_tmp = test_data.int_regs.get_register()
     lines = [
         "csrci sstatus, 2  # SIE = 0",
-        "#if defined(UDB_SSI_INTR_IMPL) && defined(UDB_MIDELEG_DELEGATABLE_1) // sip.SSIP and sie.SSIE need SSI delegation",
+        "#ifdef UDB_MIDELEG_DELEGATABLE_1 // sip.SSIP and sie.SSIE need SSI delegation",
         comment_banner("cp_instret_wfi_pending", "wfi with SSIP pending, sie.SSIE = 1 and sstatus.SIE = 0: no trap."),
         "",
         f"LI(x{r_tmp}, 0x2)",
@@ -487,7 +487,7 @@ def _instret_wfi_s_tests(test_data: TestData, covergroup: str) -> list[str]:
         *_instret_case(test_data, covergroup, "wfi_pending", "S", ["wfi  # already pending, not taken"]),
         "csrci sip, 2  # clear SSIP",
         "csrw sie, zero",
-        "#endif // UDB_SSI_INTR_IMPL && UDB_MIDELEG_DELEGATABLE_1",
+        "#endif // UDB_MIDELEG_DELEGATABLE_1",
         "",
     ]
     test_data.int_regs.return_register(r_tmp)

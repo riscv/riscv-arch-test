@@ -1401,15 +1401,13 @@ covergroup S_Zicntr_cg with function sample(ins_t ins);
         bins zero = {0};
     }
     // only used by cp_instret_wfi_pending and cp_instret_wfi_wake, under the same guards
-    `ifdef UDB_SSI_INTR_IMPL
-        `ifdef UDB_MIDELEG_DELEGATABLE_1
-            mip_ssip_one: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIP, "ssip")[0] {
-                bins one = {1};
-            }
-            mie_ssie_one: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIE, "ssie")[0] {
-                bins one = {1};
-            }
-        `endif
+    `ifdef UDB_MIDELEG_DELEGATABLE_1
+        mip_ssip_one: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIP, "ssip")[0] {
+            bins one = {1};
+        }
+        mie_ssie_one: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIE, "ssie")[0] {
+            bins one = {1};
+        }
     `endif
     `ifdef SSTC_SUPPORTED
         `ifdef UDB_MIDELEG_DELEGATABLE_5
@@ -1439,10 +1437,8 @@ covergroup S_Zicntr_cg with function sample(ins_t ins);
         cp_instret_wfi_timeout: cross priv_mode_s, wfi, mie_zero, prev_instret_read;
     `endif
     // sip and sie show SSIP/SSIE and STIP/STIE only when mideleg can delegate SSI and STI
-    `ifdef UDB_SSI_INTR_IMPL
-        `ifdef UDB_MIDELEG_DELEGATABLE_1
-            cp_instret_wfi_pending: cross priv_mode_s, wfi, mip_ssip_one, mie_ssie_one, mstatus_sie_zero, prev_instret_read;
-        `endif
+    `ifdef UDB_MIDELEG_DELEGATABLE_1
+        cp_instret_wfi_pending: cross priv_mode_s, wfi, mip_ssip_one, mie_ssie_one, mstatus_sie_zero, prev_instret_read;
     `endif
     `ifdef SSTC_SUPPORTED
         `ifdef UDB_MIDELEG_DELEGATABLE_5

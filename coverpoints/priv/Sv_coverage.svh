@@ -947,7 +947,7 @@ covergroup Sv_Sm_mstatus_mprv_cg with function sample(ins_t ins);
     tvm_mstatus: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MSTATUS, "tvm")[0] {
         bins set = {1};
     }
-    Mcause: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code") iff (ins.current.csr_wb[CSR_MCAUSE]) {
+    Mcause: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC]) {
         bins illegal_ins = {ILLEGAL_INSTRUCTION};
     }
     cp_ins: coverpoint ins.current.insn {
@@ -1023,10 +1023,10 @@ covergroup Sv_Sm_mstatus_mprv_cg with function sample(ins_t ins);
         }
     `endif
 
-    load_page_fault: coverpoint  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code") iff (ins.current.csr_wb[CSR_MCAUSE]) {
+    load_page_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC]) {
         bins load_page_fault = {LOAD_PAGE_FAULT};
     }
-    store_page_fault: coverpoint  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code") iff (ins.current.csr_wb[CSR_MCAUSE]) {
+    store_page_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC]) {
         bins store_amo_page_fault = {STORE_AMO_PAGE_FAULT};
     }
     sum_sstatus: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MSTATUS, "sum")[0] {
@@ -1328,13 +1328,13 @@ covergroup Sv_ExceptionsSm_cg with function sample(ins_t ins);
         bins u_mode = {2'b00};
         bins s_mode = {2'b01};
     }
-    instr_page_fault: coverpoint (ins.current.csr_wb[CSR_MCAUSE] && get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code") == `UDB_MXLEN'(INSTRUCTION_PAGE_FAULT)) {
+    instr_page_fault: coverpoint (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC] && get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) == `UDB_MXLEN'(INSTRUCTION_PAGE_FAULT)) {
         // auto fill 0/1
     }
-    load_page_fault: coverpoint (ins.current.csr_wb[CSR_MCAUSE] && get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code") == `UDB_MXLEN'(LOAD_PAGE_FAULT)) {
+    load_page_fault: coverpoint (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC] && get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) == `UDB_MXLEN'(LOAD_PAGE_FAULT)) {
         // auto fill 0/1
     }
-    store_page_fault: coverpoint (ins.current.csr_wb[CSR_MCAUSE] && get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE, "code") == `UDB_MXLEN'(STORE_AMO_PAGE_FAULT)) {
+    store_page_fault: coverpoint (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC] && get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) == `UDB_MXLEN'(STORE_AMO_PAGE_FAULT)) {
         // auto fill 0/1
     }
     i_page_table_entry_invalid: coverpoint ins.current.pte_i[0] {

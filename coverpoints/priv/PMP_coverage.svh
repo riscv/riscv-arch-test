@@ -3366,13 +3366,13 @@ covergroup PMP_Sv_cg with function sample(ins_t ins);
         bins set = {1};
     }
 
-    load_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE]) {
+    load_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC]) {
         bins load_acc_fault = {LOAD_ACCESS_FAULT};
     }
-    store_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE]) {
+    store_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC]) {
         bins store_acc_fault = {STORE_AMO_ACCESS_FAULT};
     }
-    ins_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE]) {
+    ins_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC]) {
         bins ins_acc_fault  = {INSTRUCTION_ACCESS_FAULT};
     }
 
@@ -3477,7 +3477,7 @@ covergroup PMP_SvZicbo_cg with function sample(ins_t ins);
         }
     `endif
 
-    store_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE]) {
+    store_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC]) {
         bins store_acc_fault = {STORE_AMO_ACCESS_FAULT};
     }
 

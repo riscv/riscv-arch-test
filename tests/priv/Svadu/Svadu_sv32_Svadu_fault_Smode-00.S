@@ -30,7 +30,7 @@ RVTEST_BEGIN
 
 
 /////////////////////////////////
-// cp_ad_fault_no_update
+// fault_no_update_write_s, fault_no_update_read_s, fault_no_update_exec_s
 /////////////////////////////////
 
 

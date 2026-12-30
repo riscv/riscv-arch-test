@@ -232,7 +232,7 @@ def _make_svadu_fault(test_data: TestData, sv: SvMode) -> TestChunk:
         sv,
         "Smode",
         f"{sv.name}_Svadu_fault_Smode",
-        coverpoint="cp_ad_fault_no_update",
+        coverpoint="fault_no_update_write_s, fault_no_update_read_s, fault_no_update_exec_s",
         va_defs=tuple(fault_vas.items()),
         setup_asm=_enable_adue(sv, regs),
     )

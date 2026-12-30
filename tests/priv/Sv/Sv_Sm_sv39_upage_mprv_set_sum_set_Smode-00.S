@@ -57,6 +57,13 @@ RVTEST_BEGIN
   SATP_SETUP_RV64(sv39) // Enable address translation.
   sfence.vma
 
+  LA(x8, rvtest_data_1)
+  LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R)
+  LA(x15, rvtest_Sroot_pg_tbl)
+  LA(x13, rvtest_data_1)
+  PTE_SETUP_COMMON(x8, x14, x9, x15, x13, LEVEL2)
+  sfence.vma
+
   LI(x9, 0x800) // Test signature initialization
 
 
@@ -90,28 +97,6 @@ Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_write_test1_store:
 Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_read_test1_load:
   lw x14, 20(x8)
   nop
-
-  LI(x13, MSTATUS_MPRV)
-  csrc mstatus, x13
-// Clear X in the root PTE that maps rvtest_data_1
-  LA(x13, rvtest_data_1)
-  srli x13, x13, 30
-  andi x13, x13, 0x1ff
-  slli x13, x13, 3
-  LA(x8, rvtest_Sroot_pg_tbl)
-  add x13, x13, x8
-  LREG x8, 0(x13)
-  andi x8, x8, ~PTE_X
-  SREG x8, 0(x13)
-  sfence.vma
-  LI(x13, MSTATUS_MPRV)
-  csrs mstatus, x13
-  LI(x13, 0x1800)
-  csrc mstatus, x13
-  LI(x13, 0x800)
-  csrs mstatus, x13
-  LI(x13, MSTATUS_SUM)
-  csrs mstatus, x13
   LA(x8, rvtest_data_1)
 
 // Execute
@@ -121,17 +106,6 @@ Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_exec_test1_exec:
 
   LI(x13, MSTATUS_MPRV)
   csrc mstatus, x13
-// Restore X in the root PTE that maps rvtest_data_1
-  LA(x13, rvtest_data_1)
-  srli x13, x13, 30
-  andi x13, x13, 0x1ff
-  slli x13, x13, 3
-  LA(x8, rvtest_Sroot_pg_tbl)
-  add x13, x13, x8
-  LREG x8, 0(x13)
-  ori x8, x8, PTE_X
-  SREG x8, 0(x13)
-  sfence.vma
 
   # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x9, Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_write_test1_store, Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_write_test1_store_str)
@@ -172,28 +146,6 @@ Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_write_test2_store:
 Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_read_test2_load:
   lw x14, 20(x8)
   nop
-
-  LI(x13, MSTATUS_MPRV)
-  csrc mstatus, x13
-// Clear X in the root PTE that maps rvtest_data_1
-  LA(x13, rvtest_data_1)
-  srli x13, x13, 30
-  andi x13, x13, 0x1ff
-  slli x13, x13, 3
-  LA(x8, rvtest_Sroot_pg_tbl)
-  add x13, x13, x8
-  LREG x8, 0(x13)
-  andi x8, x8, ~PTE_X
-  SREG x8, 0(x13)
-  sfence.vma
-  LI(x13, MSTATUS_MPRV)
-  csrs mstatus, x13
-  LI(x13, 0x1800)
-  csrc mstatus, x13
-  LI(x13, 0x800)
-  csrs mstatus, x13
-  LI(x13, MSTATUS_SUM)
-  csrs mstatus, x13
   LA(x8, rvtest_data_1)
 
 // Execute
@@ -203,17 +155,6 @@ Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_exec_test2_exec:
 
   LI(x13, MSTATUS_MPRV)
   csrc mstatus, x13
-// Restore X in the root PTE that maps rvtest_data_1
-  LA(x13, rvtest_data_1)
-  srli x13, x13, 30
-  andi x13, x13, 0x1ff
-  slli x13, x13, 3
-  LA(x8, rvtest_Sroot_pg_tbl)
-  add x13, x13, x8
-  LREG x8, 0(x13)
-  ori x8, x8, PTE_X
-  SREG x8, 0(x13)
-  sfence.vma
 
   # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x9, Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_write_test2_store, Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_write_test2_store_str)
@@ -255,28 +196,6 @@ Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_write_test3_store:
 Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_read_test3_load:
   lw x14, 20(x8)
   nop
-
-  LI(x13, MSTATUS_MPRV)
-  csrc mstatus, x13
-// Clear X in the root PTE that maps rvtest_data_1
-  LA(x13, rvtest_data_1)
-  srli x13, x13, 30
-  andi x13, x13, 0x1ff
-  slli x13, x13, 3
-  LA(x8, rvtest_Sroot_pg_tbl)
-  add x13, x13, x8
-  LREG x8, 0(x13)
-  andi x8, x8, ~PTE_X
-  SREG x8, 0(x13)
-  sfence.vma
-  LI(x13, MSTATUS_MPRV)
-  csrs mstatus, x13
-  LI(x13, 0x1800)
-  csrc mstatus, x13
-  LI(x13, 0x800)
-  csrs mstatus, x13
-  LI(x13, MSTATUS_SUM)
-  csrs mstatus, x13
   LA(x8, rvtest_data_1)
 
 // Execute
@@ -286,17 +205,6 @@ Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_exec_test3_exec:
 
   LI(x13, MSTATUS_MPRV)
   csrc mstatus, x13
-// Restore X in the root PTE that maps rvtest_data_1
-  LA(x13, rvtest_data_1)
-  srli x13, x13, 30
-  andi x13, x13, 0x1ff
-  slli x13, x13, 3
-  LA(x8, rvtest_Sroot_pg_tbl)
-  add x13, x13, x8
-  LREG x8, 0(x13)
-  ori x8, x8, PTE_X
-  SREG x8, 0(x13)
-  sfence.vma
 
   # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x9, Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_write_test3_store, Sv_Sm_mstatus_mprv_cg_cp_mprv_upage_smode_sumset_write_test3_store_str)

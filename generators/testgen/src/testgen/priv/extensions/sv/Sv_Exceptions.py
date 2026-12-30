@@ -15,7 +15,7 @@ from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk, trap_sigupd_count
 from testgen.priv.extensions.sv.access import add_rwx_test, mode_switch, virtual_address
 from testgen.priv.extensions.sv.assembly import DATA_REGION
-from testgen.priv.extensions.sv.generate import SvRegs, begin_sv_test, end_sv_test, sv_data
+from testgen.priv.extensions.sv.generate import SvRegs, begin_sv_test, end_sv_test, invalid_data_identity, sv_data
 from testgen.priv.extensions.sv.page_tables import PTE_SETUP_ADDR_REG, SV32, SV39, PteFlags, SvMode, create_page_mapping
 from testgen.priv.extensions.sv.Sv import mprv_cleanup, mstatus_setup
 from testgen.priv.registry import add_priv_test_generator
@@ -166,7 +166,7 @@ def _add_access(
         address.append(f"addi x{regs.addr}, x{regs.addr}, 2")
     coverpoints = target.coverpoints(medeleg=medeleg, misaligned=misaligned)
     if misaligned and target.mprv:
-        # MPRV does not apply to instruction fetch, so the M-mode fetch is neither translated nor misaligned
+        # MPRV does not apply to instruction fetch, so an M-mode fetch raises none of the faults to prioritize
         operations = tuple(op for op in operations or ("store", "load", "exec") if op != "exec")
     if target.operation == "rwx":
         access = add_rwx_test(
@@ -216,23 +216,7 @@ def _make_mode_test(
         setup_asm = (f"csrr x{saved_medeleg}, medeleg",)
     regs = SvRegs.allocate(test_data)
     if target.mprv and target.operation == "rwx":
-        # MPRV does not affect instruction fetches. If it did, fetching the target routine
-        # through its invalid identity PTE would fault.
-        identity = PteFlags(valid=False, user=target.effective_mode == "Umode")
-        level = sv.levels - 1
-        # regs.value is free here: begin_sv_test initializes it after setup_asm.
-        pa, perms, temp, table, va = (
-            f"x{reg}" for reg in (regs.addr, regs.load, regs.value, regs.result, regs.scratch)
-        )
-        setup_asm = (
-            *setup_asm,
-            f"LA({pa}, rvtest_data_1)",
-            f"LI({perms}, {identity})",
-            f"LA({table}, {sv.page_table_label(level)})",
-            f"LA({va}, rvtest_data_1)",
-            f"PTE_SETUP_COMMON({pa}, {perms}, {temp}, {table}, {va}, LEVEL{level})",
-        )
-        setup_asm = (*setup_asm, "sfence.vma")
+        setup_asm = (*setup_asm, *invalid_data_identity(sv, regs, user=target.effective_mode == "Umode"))
 
     suffix = target.mode[0].lower()
     if not base_cases:
@@ -270,6 +254,8 @@ def _make_mode_test(
                 )
             else:
                 for fault_address, operations in _FAULT_ADDRESSES[target.operation]:
+                    if misaligned and target.mprv and operations == ("exec",):
+                        continue
                     access = _add_access(
                         test_data,
                         sv,

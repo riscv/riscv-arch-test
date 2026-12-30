@@ -250,7 +250,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Zicfilp_Sm_cg/{cp_zicfilp_lpad_label_exception_delivery,cp_pelp_trap_entry_zicfilp,cp_elp_state_preservation_zicfilp,cp_pelp_trap_return_zicfilp}",
-        "Zicfilp_SmH_cg/{cp_trap_mpelp_virt,cp_mret_mpelp_virt} (MPELP with MPV = 1)",
+        "Zicfilp_SmH_cg/{cp_trap_mpelp_virt,cp_mret_mpelp_virt} (traps from HS, U, VS and VU-mode, and MRET with MPV = 1)",
       ]
 
   # The x`PELP` fields are encoded as follows:

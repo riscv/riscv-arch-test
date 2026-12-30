@@ -567,16 +567,16 @@ def write_mpv(op: Literal["csrs", "csrc"], reg: int) -> list[str]:
     ]
 
 
-def setup_mret(mode: Literal["S", "U", "VS", "VU"], reg: int, target: str) -> list[str]:
+def setup_mret(mode: Literal["S", "U", "VS"], reg: int, target: str) -> list[str]:
     """
     Set up mstatus.MPP, MPV and mepc in M-mode so that the next mret enters mode at target.
 
     RVTEST_TSBI_GOTO_* also enters the mode, but it traps, which overwrites the M-mode trap CSRs.  With the invisible
     trap handler, it also saves medeleg[2] and clears it, and the handler delegates illegal instructions by the saved
-    value.  This leaves medeleg[2] and the saved value alone, so use it only while medeleg[2] holds its boot value.
+    value.  This leaves medeleg[2] and the saved value alone, so use it only before the test writes medeleg[2].
 
     Args:
-        mode: Privilege mode to enter: "S" (HS when H is implemented), "U", "VS" or "VU"
+        mode: Privilege mode to enter: "S" (HS when H is implemented), "U" or "VS"
         reg: Temporary register
         target: Label where mode starts
 
@@ -586,8 +586,8 @@ def setup_mret(mode: Literal["S", "U", "VS", "VU"], reg: int, target: str) -> li
     return [
         f"LI(x{reg}, MSTATUS_MPP)",
         f"csrc mstatus, x{reg}",
-        *([f"LI(x{reg}, MPP_SMODE)", f"csrs mstatus, x{reg}"] if mode in ("S", "VS") else []),
-        *(write_mpv("csrs", reg) if mode in ("VS", "VU") else gated(write_mpv("csrc", reg), "defined(H_SUPPORTED)")),
+        *([f"LI(x{reg}, MPP_SMODE)", f"csrs mstatus, x{reg}"] if mode != "U" else []),
+        *(write_mpv("csrs", reg) if mode == "VS" else gated(write_mpv("csrc", reg), "defined(H_SUPPORTED)")),
         f"LA(x{reg}, {target})",
         f"csrw mepc, x{reg}",
     ]

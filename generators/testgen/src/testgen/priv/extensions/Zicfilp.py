@@ -1260,7 +1260,7 @@ def _smh_trap_tests(test_data: TestData, jump_reg: int, temp_reg: int) -> list[s
             coverpoint,
             "With the landing pad enable of the mode set and hedeleg[3] = hedeleg[18] = 0 and 1, jalr\n"
             "through a non-link register to a non-LPAD instruction traps with ELP = LP_EXPECTED, which the trap\n"
-            "saves in MPELP.  The handler's MRET (MPV = 1) restores it, so the next non-LPAD instruction traps again\n"
+            "saves in MPELP.  The handler's MRET restores it, so the next non-LPAD instruction traps again\n"
             "before the lpad.  An ebreak traps with ELP = NO_LP_EXPECTED, so the instruction after it does not trap.",
         ),
     ]

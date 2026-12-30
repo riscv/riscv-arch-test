@@ -93,15 +93,10 @@ exclude_extensions:
   - ExceptionsZve64d
   - ExceptionsZvfh
   - ExceptionsZvfhmin
-  # Vector loads and stores: indexed segment instructions load or store only field 0 (isa/decoder.isa has no
-  # NF decode for indexed accesses), unit-stride segment instructions place field f at vd + f * the number of
-  # micro-ops instead of vd + f * EMUL (isa/templates/vector_mem.isa), and strided accesses fill masked-off
-  # and tail elements one SEW byte at a time instead of one EEW element (insts/vector.cc VPinVdMicroInst);
-  # strided store tests fail in the strided load that reads the stored data back. The number of micro-ops is
-  # the number of registers that vl fills, so unit-stride segment loads with EMUL > 1 and a small vl write
-  # fields 1 and up to the wrong registers. Masked unit-stride segment stores with EMUL > 1 also read the mask
-  # bit of the wrong segment, because VsSegMicroExecute indexes v0 with field * the micro-op's vl instead of
-  # the field's offset in memory.
+  # Vector loads and stores: indexed segment instructions access only field 0; with EMUL > 1, unit-stride segment
+  # instructions use the wrong registers for fields 1 and up and masked segment stores read the wrong mask bits
+  # (https://github.com/gem5/gem5/pull/3900 fixes both); strided loads keep the wrong masked-off and tail elements,
+  # which also fails the strided store tests that read the stored data back.
   - Zve32x-vloxseg2ei8.v
   - Zve32x-vloxseg2ei16.v
   - Zve32x-vloxseg2ei32.v

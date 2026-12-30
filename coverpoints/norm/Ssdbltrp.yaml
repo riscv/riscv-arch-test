@@ -75,7 +75,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Ssdbltrp_H_cg/cp_hs_sret_vsstatus_sdt (SRET in HS-mode)",
-        "TODO: SRET in S-mode without H is covered by the Ssdbltrp suite (not yet written)",
+        "Needs test: SRET in S-mode without H.",
       ]
 
   # The Ssdbltrp extension adds the double-trap-enable (DTE) field in menvcfg. When menvcfg.DTE is
@@ -86,5 +86,6 @@ normative_rule_definitions:
         "Sm_mcsr_cg/cp_mstatus_sdt_dte",
         "Ssdbltrp_Sm_cg/cp_menvcfg_dte0 (sstatus.SDT and traps into S-mode with menvcfg.DTE = 0)",
         "Ssdbltrp_Sm_cg/cp_s_double_trap (double traps with menvcfg.DTE = 1)",
-        "Needs test: SRET in S-mode with menvcfg.DTE = 0 and 1.",
+        "Ssdbltrp_H_cg/cp_hs_sret_vsstatus_sdt (SRET in HS-mode with menvcfg.DTE = 1)",
+        "Needs test: SRET in S-mode with menvcfg.DTE = 0, and with menvcfg.DTE = 1 without H.",
       ]

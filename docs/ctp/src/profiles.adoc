@@ -179,7 +179,7 @@ All privileged suites require at least version 1.11 of the privileged specificat
 |Smcdeleg|Counter Delegation|none yet|||||
 |Ssccfg|Counter Delegation|none yet|||||
 |Smdbltrp|Machine Double Trap|none yet|||||
-|Ssdbltrp|Supervisor Double Trap|none yet|||||
+|Ssdbltrp|Supervisor Double Trap|<<t-Ssdbltrp_Sm-coverpoints>>|||||
 |Smnpm|Machine Pointer Masking|<<t-Smnpm_S-coverpoints>>|||||
 |Smmpm|Pointer Masking|<<t-Smmpm-coverpoints>>|||||
 |Smctr|Control Transfer Records|none yet|||||

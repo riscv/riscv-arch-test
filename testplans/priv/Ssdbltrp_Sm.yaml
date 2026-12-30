@@ -2,7 +2,8 @@
 suite: Ssdbltrp_Sm
 notes: |
   covergroup Ssdbltrp_Sm
-  The tests boot to M-mode, set menvcfg.DTE, and enter S-mode (HS-mode with H) by MRET, which leaves sstatus.SDT unchanged.
+  The tests boot to M-mode, set menvcfg.DTE, and enter S-mode (HS-mode with H).
+  The cases that trap to M-mode enter by MRET, because mtvec points at a local handler, and the others enter through T-SBI.  Neither changes sstatus.SDT.
   A trap that should reach M-mode resumes there just past the trapping instruction (mtvec points there), where the test records the trap CSRs and clears mstatus.MDT.
   A trap into S-mode resumes in S-mode just past the trapping instruction (stvec points there), so no SRET clears sstatus.SDT before M-mode reads it.
 coverpoints:

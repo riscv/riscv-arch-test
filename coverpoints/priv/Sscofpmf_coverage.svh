@@ -520,7 +520,7 @@ covergroup Sscofpmf_H_cg with function sample(ins_t ins);
     scountovf_read : coverpoint ins.current.insn {
         wildcard bins read = {CSRR} iff (ins.current.insn[31:20] == CSR_SCOUNTOVF);
     }
-    of_all_ones : coverpoint (`OF_VEC == (29'h1FFFFFFF & (`UDB_HPM_COUNTER_EN_MASK >> 3))) {
+    of_all_ones : coverpoint (`OF_VEC == 29'(`UDB_HPM_COUNTER_EN_MASK >> 3)) {
         bins yes = {1};
     }
     // {mcounteren[31:3], hcounteren[31:3], scounteren[31:3] == 0}: all implemented counters, none, or the odd

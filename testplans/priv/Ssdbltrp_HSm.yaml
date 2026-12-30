@@ -4,7 +4,7 @@ notes: |
   covergroup Ssdbltrp_HSm
   The tests boot to M-mode and set menvcfg.DTE and henvcfg.DTE.  M-mode enters VS-mode and VU-mode by MRET or SRET, not through T-SBI.
   A double trap resumes in M-mode just past the trapping instruction (mtvec points there), where the test records the trap CSRs and restores mstatus, which clears mstatus.MDT.
-  Every return into VU-mode clears vsstatus.SDT, so only VS-mode can raise a double trap.
+  SRET in HS-mode or VS-mode clears vsstatus.SDT when it returns to VU-mode, and so do MRET and SRET in M-mode with Smdbltrp.  With Smdbltrp, therefore, VS-mode can raise a double trap but VU-mode cannot.
 coverpoints:
   - name: cp_vs_double_trap
     goal: A trap into VS-mode with vsstatus.SDT = 1 is a double trap taken in M-mode

@@ -5,7 +5,7 @@ notes: |
   The tests boot to HS-mode and set menvcfg.DTE (through T-SBI) and henvcfg.DTE, so sstatus.SDT and vsstatus.SDT are writable.
   After each SRET the test returns to HS-mode and records vsstatus.SDT and the HS-level sstatus.SDT.
   A trap into VS-mode resumes just past the trapping instruction (vstvec points there), so no SRET clears vsstatus.SDT before HS-mode reads it.
-  Every return into VU-mode clears vsstatus.SDT, so only VS-mode runs with vsstatus.SDT = 1.  Double traps are in Ssdbltrp_HSm.
+  SRET in HS-mode or VS-mode clears vsstatus.SDT when it returns to VU-mode, and so do MRET and SRET in M-mode with Smdbltrp, so the tests run with vsstatus.SDT = 1 in VS-mode but not in VU-mode.  Double traps are in Ssdbltrp_HSm.
 coverpoints:
   - name: cp_hs_sret_vsstatus_sdt
     goal: SRET from HS-mode clears vsstatus.SDT only when it returns to VU-mode

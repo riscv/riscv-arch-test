@@ -90,7 +90,7 @@ def format_vlsseg_like_type(
     to_load = [VectorLoad(reg="vd", vl=vd_vl, no_fractional_load=True, segments=segments, lmul=emul, sew=eew)]
     load_code, random_vl_reg = load_vec_regs(to_load, params, test_data)
     setup.extend(load_code)
-    setup.append(f"LA (x{params.rs1}, {ls_base_address(params)})")
+    setup.extend(ls_base_address(params))
     setup.append(f"LI (x{params.rs2}, {params.rs2val})")
     setup.append(load_test_vtype(params, random_vl_reg))
 

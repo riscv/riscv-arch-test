@@ -123,7 +123,7 @@ def format_vsseg_like_type(
     ]
     load_code, random_vl_reg = load_vec_regs(to_load, params, test_data)
     setup.extend(load_code)
-    setup.append(f"LA (x{params.rs1}, {ls_base_address(params)})")
+    setup.extend(ls_base_address(params))
     operands = f"(x{params.rs1})"
     before_vtype, after_vtype, read_back, check_params = store_target_checks(
         params, instr_str, operands, eew, segments, int(max(emul, 1))

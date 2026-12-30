@@ -134,7 +134,7 @@ def format_vlxseg_like_type(
     if not params.ignore_vector_safety:
         setup.extend(index_register_safety(params.vs2, index_eew, segments, random_vl_reg, test_data, params))
 
-    setup.append(f"LA (x{params.rs1}, {ls_base_address(params)})")
+    setup.extend(ls_base_address(params))
     setup.append(load_test_vtype(params, random_vl_reg))
 
     # We don't need random_vl_reg anymore

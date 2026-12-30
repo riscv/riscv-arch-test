@@ -10,6 +10,7 @@ from testgen.asm.helpers import comment_banner
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.ZpmCommon import (
+    DATA_RANGE,
     EDGE_CASES,
     IMAGE_TABLES,
     MODE_GUARDS,
@@ -137,7 +138,7 @@ def _ssnpm_chunk(
                         ("pm_utext_begin", "pm_utext_end"),
                         ("pm_lo_page", 4096),
                         ("pm_hi_page", 4096),
-                        ("rvtest_data_begin", "end_signature"),
+                        DATA_RANGE,
                     ],
                     test_data,
                     ss_page_user=True,

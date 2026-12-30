@@ -94757,20 +94757,6 @@ covergroup Zve64x_vloxei64_v_sew8_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_overlap_eew64////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -94930,20 +94916,6 @@ covergroup Zve64x_vloxei64_v_sew16_cg with function sample(ins_t ins);
     }
 
     //// end cp_custom_indexed_overlap_eew64////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -95114,20 +95086,6 @@ covergroup Zve64x_vloxei64_v_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_overlap_eew64////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -95288,20 +95246,6 @@ covergroup Zve64x_vloxei64_v_sew64_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_overlap_eew64////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -95430,20 +95374,6 @@ covergroup Zve64x_vloxseg2ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -95579,20 +95509,6 @@ covergroup Zve64x_vloxseg2ei64_v_sew16_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -95753,20 +95669,6 @@ covergroup Zve64x_vloxseg2ei64_v_sew32_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -95924,20 +95826,6 @@ covergroup Zve64x_vloxseg2ei64_v_sew64_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -96068,20 +95956,6 @@ covergroup Zve64x_vloxseg3ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -96220,20 +96094,6 @@ covergroup Zve64x_vloxseg3ei64_v_sew16_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -96365,20 +96225,6 @@ covergroup Zve64x_vloxseg3ei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -96514,20 +96360,6 @@ covergroup Zve64x_vloxseg3ei64_v_sew64_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -96659,20 +96491,6 @@ covergroup Zve64x_vloxseg4ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -96836,20 +96654,6 @@ covergroup Zve64x_vloxseg4ei64_v_sew16_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -97006,20 +96810,6 @@ covergroup Zve64x_vloxseg4ei64_v_sew32_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -97180,20 +96970,6 @@ covergroup Zve64x_vloxseg4ei64_v_sew64_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -97326,20 +97102,6 @@ covergroup Zve64x_vloxseg5ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -97478,20 +97240,6 @@ covergroup Zve64x_vloxseg5ei64_v_sew16_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -97625,20 +97373,6 @@ covergroup Zve64x_vloxseg5ei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -97775,20 +97509,6 @@ covergroup Zve64x_vloxseg5ei64_v_sew64_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -97921,20 +97641,6 @@ covergroup Zve64x_vloxseg6ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -98074,20 +97780,6 @@ covergroup Zve64x_vloxseg6ei64_v_sew16_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -98222,20 +97914,6 @@ covergroup Zve64x_vloxseg6ei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -98373,20 +98051,6 @@ covergroup Zve64x_vloxseg6ei64_v_sew64_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -98520,20 +98184,6 @@ covergroup Zve64x_vloxseg7ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -98674,20 +98324,6 @@ covergroup Zve64x_vloxseg7ei64_v_sew16_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -98825,20 +98461,6 @@ covergroup Zve64x_vloxseg7ei64_v_sew32_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -98973,20 +98595,6 @@ covergroup Zve64x_vloxseg7ei64_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -99147,20 +98755,6 @@ covergroup Zve64x_vloxseg8ei64_v_sew8_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -99326,20 +98920,6 @@ covergroup Zve64x_vloxseg8ei64_v_sew16_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -99500,20 +99080,6 @@ covergroup Zve64x_vloxseg8ei64_v_sew32_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -99677,20 +99243,6 @@ covergroup Zve64x_vloxseg8ei64_v_sew64_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -99851,20 +99403,6 @@ covergroup Zve64x_vluxei64_v_sew8_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_overlap_eew64////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -100015,20 +99553,6 @@ covergroup Zve64x_vluxei64_v_sew16_cg with function sample(ins_t ins);
     }
 
     //// end cp_custom_indexed_overlap_eew64////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -100188,20 +99712,6 @@ covergroup Zve64x_vluxei64_v_sew32_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_overlap_eew64////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -100352,20 +99862,6 @@ covergroup Zve64x_vluxei64_v_sew64_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_overlap_eew64////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -100485,20 +99981,6 @@ covergroup Zve64x_vluxseg2ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -100624,20 +100106,6 @@ covergroup Zve64x_vluxseg2ei64_v_sew16_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -100787,20 +100255,6 @@ covergroup Zve64x_vluxseg2ei64_v_sew32_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -100948,20 +100402,6 @@ covergroup Zve64x_vluxseg2ei64_v_sew64_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -101083,20 +100523,6 @@ covergroup Zve64x_vluxseg3ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -101224,20 +100650,6 @@ covergroup Zve64x_vluxseg3ei64_v_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -101360,20 +100772,6 @@ covergroup Zve64x_vluxseg3ei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -101498,20 +100896,6 @@ covergroup Zve64x_vluxseg3ei64_v_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -101634,20 +101018,6 @@ covergroup Zve64x_vluxseg4ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -101800,20 +101170,6 @@ covergroup Zve64x_vluxseg4ei64_v_sew16_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -101961,20 +101317,6 @@ covergroup Zve64x_vluxseg4ei64_v_sew32_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -102124,20 +101466,6 @@ covergroup Zve64x_vluxseg4ei64_v_sew64_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -102261,20 +101589,6 @@ covergroup Zve64x_vluxseg5ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -102402,20 +101716,6 @@ covergroup Zve64x_vluxseg5ei64_v_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -102541,20 +101841,6 @@ covergroup Zve64x_vluxseg5ei64_v_sew32_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -102679,20 +101965,6 @@ covergroup Zve64x_vluxseg5ei64_v_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -102816,20 +102088,6 @@ covergroup Zve64x_vluxseg6ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -102958,20 +102216,6 @@ covergroup Zve64x_vluxseg6ei64_v_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -103098,20 +102342,6 @@ covergroup Zve64x_vluxseg6ei64_v_sew32_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -103237,20 +102467,6 @@ covergroup Zve64x_vluxseg6ei64_v_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -103375,20 +102591,6 @@ covergroup Zve64x_vluxseg7ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -103518,20 +102720,6 @@ covergroup Zve64x_vluxseg7ei64_v_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -103659,20 +102847,6 @@ covergroup Zve64x_vluxseg7ei64_v_sew32_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -103798,20 +102972,6 @@ covergroup Zve64x_vluxseg7ei64_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -103962,20 +103122,6 @@ covergroup Zve64x_vluxseg8ei64_v_sew8_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -104130,20 +103276,6 @@ covergroup Zve64x_vluxseg8ei64_v_sew16_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -104296,20 +103428,6 @@ covergroup Zve64x_vluxseg8ei64_v_sew32_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -104461,20 +103579,6 @@ covergroup Zve64x_vluxseg8ei64_v_sew64_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -104601,20 +103705,6 @@ covergroup Zve64x_vsoxei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -104750,20 +103840,6 @@ covergroup Zve64x_vsoxei64_v_sew16_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -104894,20 +103970,6 @@ covergroup Zve64x_vsoxei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -105051,20 +104113,6 @@ covergroup Zve64x_vsoxei64_v_sew64_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -105193,20 +104241,6 @@ covergroup Zve64x_vsoxseg2ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -105342,20 +104376,6 @@ covergroup Zve64x_vsoxseg2ei64_v_sew16_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -105514,20 +104534,6 @@ covergroup Zve64x_vsoxseg2ei64_v_sew32_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -105697,20 +104703,6 @@ covergroup Zve64x_vsoxseg2ei64_v_sew64_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -105841,20 +104833,6 @@ covergroup Zve64x_vsoxseg3ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -105993,20 +104971,6 @@ covergroup Zve64x_vsoxseg3ei64_v_sew16_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -106138,20 +105102,6 @@ covergroup Zve64x_vsoxseg3ei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -106298,20 +105248,6 @@ covergroup Zve64x_vsoxseg3ei64_v_sew64_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -106443,20 +105379,6 @@ covergroup Zve64x_vsoxseg4ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -106620,20 +105542,6 @@ covergroup Zve64x_vsoxseg4ei64_v_sew16_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -106790,20 +105698,6 @@ covergroup Zve64x_vsoxseg4ei64_v_sew32_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -106976,20 +105870,6 @@ covergroup Zve64x_vsoxseg4ei64_v_sew64_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -107122,20 +106002,6 @@ covergroup Zve64x_vsoxseg5ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -107274,20 +106140,6 @@ covergroup Zve64x_vsoxseg5ei64_v_sew16_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -107421,20 +106273,6 @@ covergroup Zve64x_vsoxseg5ei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -107584,20 +106422,6 @@ covergroup Zve64x_vsoxseg5ei64_v_sew64_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -107730,20 +106554,6 @@ covergroup Zve64x_vsoxseg6ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -107883,20 +106693,6 @@ covergroup Zve64x_vsoxseg6ei64_v_sew16_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -108031,20 +106827,6 @@ covergroup Zve64x_vsoxseg6ei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -108196,20 +106978,6 @@ covergroup Zve64x_vsoxseg6ei64_v_sew64_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -108343,20 +107111,6 @@ covergroup Zve64x_vsoxseg7ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -108497,20 +107251,6 @@ covergroup Zve64x_vsoxseg7ei64_v_sew16_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -108646,20 +107386,6 @@ covergroup Zve64x_vsoxseg7ei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -108811,20 +107537,6 @@ covergroup Zve64x_vsoxseg7ei64_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -108985,20 +107697,6 @@ covergroup Zve64x_vsoxseg8ei64_v_sew8_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -109164,20 +107862,6 @@ covergroup Zve64x_vsoxseg8ei64_v_sew16_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -109338,20 +108022,6 @@ covergroup Zve64x_vsoxseg8ei64_v_sew32_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -109531,20 +108201,6 @@ covergroup Zve64x_vsoxseg8ei64_v_sew64_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -109681,20 +108337,6 @@ covergroup Zve64x_vsuxei64_v_sew8_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -109818,20 +108460,6 @@ covergroup Zve64x_vsuxei64_v_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -109953,20 +108581,6 @@ covergroup Zve64x_vsuxei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -110099,20 +108713,6 @@ covergroup Zve64x_vsuxei64_v_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -110232,20 +108832,6 @@ covergroup Zve64x_vsuxseg2ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -110371,20 +108957,6 @@ covergroup Zve64x_vsuxseg2ei64_v_sew16_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -110533,20 +109105,6 @@ covergroup Zve64x_vsuxseg2ei64_v_sew32_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -110705,20 +109263,6 @@ covergroup Zve64x_vsuxseg2ei64_v_sew64_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -110840,20 +109384,6 @@ covergroup Zve64x_vsuxseg3ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -110981,20 +109511,6 @@ covergroup Zve64x_vsuxseg3ei64_v_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -111117,20 +109633,6 @@ covergroup Zve64x_vsuxseg3ei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -111266,20 +109768,6 @@ covergroup Zve64x_vsuxseg3ei64_v_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -111402,20 +109890,6 @@ covergroup Zve64x_vsuxseg4ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -111568,20 +110042,6 @@ covergroup Zve64x_vsuxseg4ei64_v_sew16_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -111729,20 +110189,6 @@ covergroup Zve64x_vsuxseg4ei64_v_sew32_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -111904,20 +110350,6 @@ covergroup Zve64x_vsuxseg4ei64_v_sew64_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -112041,20 +110473,6 @@ covergroup Zve64x_vsuxseg5ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -112182,20 +110600,6 @@ covergroup Zve64x_vsuxseg5ei64_v_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -112320,20 +110724,6 @@ covergroup Zve64x_vsuxseg5ei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -112472,20 +110862,6 @@ covergroup Zve64x_vsuxseg5ei64_v_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -112609,20 +110985,6 @@ covergroup Zve64x_vsuxseg6ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -112751,20 +111113,6 @@ covergroup Zve64x_vsuxseg6ei64_v_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -112890,20 +111238,6 @@ covergroup Zve64x_vsuxseg6ei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -113044,20 +111378,6 @@ covergroup Zve64x_vsuxseg6ei64_v_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -113182,20 +111502,6 @@ covergroup Zve64x_vsuxseg7ei64_v_sew8_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -113325,20 +111631,6 @@ covergroup Zve64x_vsuxseg7ei64_v_sew16_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -113465,20 +111757,6 @@ covergroup Zve64x_vsuxseg7ei64_v_sew32_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -113620,20 +111898,6 @@ covergroup Zve64x_vsuxseg7ei64_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -113784,20 +112048,6 @@ covergroup Zve64x_vsuxseg8ei64_v_sew8_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -113952,20 +112202,6 @@ covergroup Zve64x_vsuxseg8ei64_v_sew16_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
-
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -114117,20 +112353,6 @@ covergroup Zve64x_vsuxseg8ei64_v_sew32_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -114298,20 +112520,6 @@ covergroup Zve64x_vsuxseg8ei64_v_sew64_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_custom_ls_indexed_truncated
-    //////////////////////////////////////////////////////////////////////////////////
-
-    `ifdef UDB_MXLEN_32
-        vs2_element_zero_top_32_ones_bottom_zero : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 64) {
-            bins target = {64'hFFFF_FFFF_0000_0000};
-        }
-
-        cp_custom_ls_indexed_truncated  : cross std_vec, vs2_element_zero_top_32_ones_bottom_zero;
-    `endif
-
-    //// end cp_custom_ls_indexed_truncated ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)

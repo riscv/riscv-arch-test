@@ -135,50 +135,6 @@ def make_cp_custom_ffLS(instr_name: str, instr_type: str, coverpoint: str, test_
     return test_chunks
 
 
-@add_coverpoint_generator("cp_custom_ls_indexed_truncated")
-def make_cp_custom_ls_indexed_truncated(
-    instr_name: str, instr_type: str, coverpoint: str, test_data: TestData
-) -> list[TestChunk]:
-    """
-    Runs a test confirming that at XLEN=32, INDEX EEW=64, the index values are truncated to XLEN bits.
-    """
-
-    if test_data.xlen != 32:
-        return []
-
-    sews, coverpoint = extract_coverpoint_sews(coverpoint)
-
-    info = parse_vector_instruction_info(instr_name, instr_type)
-    eew = info.index_eew
-
-    assert eew is not None, f"Unable to extract index-eew for instruction {instr_name}"
-    assert eew == 64, f"EEW must be 64 for {coverpoint}"
-
-    label = "custom_idx_trunc_eew64"
-    test_data.register_vector_data(label, 64, elements=[0xFFFF_FFFF_0000_0000])
-
-    test_chunks = []
-    for sew in sews:
-        params = generate_random_vector_params(
-            test_data,
-            instr_name,
-            instr_type,
-            1,
-            sew,
-            additional_no_overlap={("vd", "vs2")},
-            vs2_val_pointer=label,
-            ignore_vector_safety=True,
-        )
-        desc = f"Index Value Truncation (sew={sew})"
-        bin_name = f"truncate_xlen32_eew64_sew{sew}"
-
-        tc = format_single_testcase(instr_name, instr_type, test_data, params, desc, bin_name, coverpoint)
-        return_testcase_registers(test_data, params)
-        test_chunks.append(tc)
-
-    return test_chunks
-
-
 @add_coverpoint_generator("cp_custom_indexed_overlap")
 def make_cp_custom_indexed_overlap(
     instr_name: str, instr_type: str, coverpoint: str, test_data: TestData

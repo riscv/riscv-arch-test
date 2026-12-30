@@ -62,10 +62,10 @@ def _hcsr_tests(test_data: TestData) -> list[str]:
                 "cp_vsip_vsie",
                 "For each combination of hideleg.VS*I: read vsie with hie = 0x444, read vsip with hvip = 0x444,\n"
                 "write vsie = 0xFFFF and read hie, and write vsip = 0xFFFF and read hvip.  The delegated bits read\n"
-                "hie and hip shifted right by 1; the others read zero.  With Sscofpmf, LCOFI is pending and enabled,\n"
-                "and vsip.LCOFIP and vsie.LCOFIE read zero because hideleg[13] = 0",
+                "hie and hip shifted right by 1; the others read zero.  If mideleg can delegate LCOFI, it is pending and\n"
+                "enabled, and vsip.LCOFIP and vsie.LCOFIE read zero because hideleg[13] = 0",
             ),
-            "#ifdef SSCOFPMF_SUPPORTED",
+            "#ifdef UDB_MIDELEG_DELEGATABLE_13",
             f"LI(x{tmp_reg}, MIP_LCOFIP)",
             f"csrs sie, x{tmp_reg}",
             f"csrs sip, x{tmp_reg}",
@@ -103,7 +103,7 @@ def _hcsr_tests(test_data: TestData) -> list[str]:
         )
     lines.extend(
         [
-            "#ifdef SSCOFPMF_SUPPORTED",
+            "#ifdef UDB_MIDELEG_DELEGATABLE_13",
             f"LI(x{tmp_reg}, MIP_LCOFIP)",
             f"csrc sip, x{tmp_reg}",
             f"csrc sie, x{tmp_reg}",

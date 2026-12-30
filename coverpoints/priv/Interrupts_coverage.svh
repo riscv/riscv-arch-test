@@ -559,16 +559,14 @@ covergroup Interrupts_cg with function sample(ins_t ins);
     `endif
 
     `ifdef SSTC_SUPPORTED
-        `ifdef UDB_MIDELEG_DELEGATABLE_5 // sie.STIE and sip.STIP are read-only zero unless mideleg can delegate STI
-            cp_trigger_sti_sstc:    cross priv_mode_s_maybevs_u_maybevu, menvcfg_stce, sstatus_sie, sie_ones, mideleg_s_ones, stvec_both, stimecmp_max_min {
-                // U-mode cannot write stimecmp. With STCE = 1 the S handler writes it on U's behalf and
-                // STI is taken on the sret, so only cp_trigger_sti_sstc_tsbi records it.
-                // With STCE = 0 the S handler cannot write stimecmp either (it is not accessible in S),
-                // so the generator skips U-mode STCE = 0; Interrupts_Sm_cg covers it from M-mode.
-                ignore_bins u_min = binsof(priv_mode_s_maybevs_u_maybevu) intersect {3'b000, 3'b101, 3'b100} && binsof(stimecmp_max_min.min);
-            }
-            cp_trigger_sti_sstc_tsbi: cross tsbi_return_sret, menvcfg_stce_one, stimecmp_min, sstatus_sie_on_return, sie_ones, mideleg_s_ones, stvec_both;
-        `endif
+        cp_trigger_sti_sstc:    cross priv_mode_s_maybevs_u_maybevu, menvcfg_stce, sstatus_sie, sie_ones, mideleg_s_ones, stvec_both, stimecmp_max_min {
+            // U-mode cannot write stimecmp. With STCE = 1 the S handler writes it on U's behalf and
+            // STI is taken on the sret, so only cp_trigger_sti_sstc_tsbi records it.
+            // With STCE = 0 the S handler cannot write stimecmp either (it is not accessible in S),
+            // so the generator skips U-mode STCE = 0; Interrupts_Sm_cg covers it from M-mode.
+            ignore_bins u_min = binsof(priv_mode_s_maybevs_u_maybevu) intersect {3'b000, 3'b101, 3'b100} && binsof(stimecmp_max_min.min);
+        }
+        cp_trigger_sti_sstc_tsbi: cross tsbi_return_sret, menvcfg_stce_one, stimecmp_min, sstatus_sie_on_return, sie_ones, mideleg_s_ones, stvec_both;
         `ifdef H_SUPPORTED
             // vstimecmp = 0 raises VSTI in HS-mode or, delegated by hideleg, STI in VS-mode
             cp_trigger_vsti_sstc:      cross priv_mode_hs, vstimecmp_min, menvcfg_stce_one, henvcfg_stce_one, hie_vstie_one, hideleg_vstip;
@@ -829,8 +827,7 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         // Sail does not let M-level interrupts be delegated (mideleg MEI, MTI, and MSI stay 0),
         // so bits 11, 7, and 3 are don't care in ones.
         mideleg_both: coverpoint interrupts_mideleg_class(get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG)[15:0]) {
-            // every delegatable S-level interrupt (LCOFI, SEI, STI, SSI) delegated. No bin if there are none.
-            bins ones  = {2'd1} with (`INTR_S_DELEG != 0);
+            bins ones  = {2'd1}; // every delegatable S-level interrupt (LCOFI, SEI, STI, SSI) delegated
             bins zeros = {2'd0};
         }
     `else
@@ -1319,9 +1316,9 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     `ifdef S_SUPPORTED
         `ifdef UDB_SSI_INTR_IMPL
             cp_trigger_reg_mip_ssip: cross csrrs_csrrsi, csr_mip, rs1_ssip, mstatus_mie, mstatus_sie, mideleg_both, mie_ones, mtvec_both;
-            `ifdef UDB_MIDELEG_DELEGATABLE_1 // mideleg_ssi_one
-                cp_trigger_reg_sip_ssip: cross csrrs_csrrsi, csr_sip, rs1_ssip, mstatus_sie, mideleg_ssi_one, mie_ones, mtvec_both;
-            `endif
+        `endif
+        `ifdef UDB_MIDELEG_DELEGATABLE_1
+            cp_trigger_reg_sip_ssip: cross csrrs_csrrsi, csr_sip, rs1_ssip, mstatus_sie, mideleg_ssi_one, mie_ones, mtvec_both;
         `endif
         `ifdef UDB_SEI_INTR_IMPL
             cp_trigger_reg_mip_seip: cross csrrs, csr_mip, rs1_seip, mstatus_mie, mstatus_sie, mideleg_both, mie_ones, mtvec_both;

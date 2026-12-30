@@ -21,7 +21,7 @@ setup:
   steps:
     - step: setup_interrupts_s
       S: |-
-        mideleg boots with all non-M interrupts delegated
+        mideleg boots delegating every non-M interrupt that it can
         write sstatus.SIE= {0/1}
         write sie = 1s
         write stvec.MODE = {00, 01} if each supported
@@ -217,7 +217,7 @@ coverpoints:
   - name: cp_wfi_vs_tw_vtw
     goal: WFI in VS-mode with every mstatus.TW and hstatus.VTW
     description: |-
-      The full cross of mstatus.TW and hstatus.VTW for VS-mode WFI with SIE = {0/1}: the waiting WFI of cp_wfi_vs (TW = VTW = 0) and the trapping WFIs of cp_wfi_timeout_vs and cp_wfi_timeout_vs_vtw_one.  Needs Sstc, as cp_wfi_vs does.
+      The full cross of mstatus.TW and hstatus.VTW for VS-mode WFI with SIE = {0/1}: the waiting WFI of cp_wfi_vs (TW = VTW = 0) and the trapping WFIs of cp_wfi_timeout_vs and cp_wfi_timeout_vs_vtw_one.  Needs Sstc and mideleg able to delegate STI, as cp_wfi_vs does.
     expectation: As cp_wfi_vs, cp_wfi_timeout_vs and cp_wfi_timeout_vs_vtw_one
     bins: 2 TW * 2 VTW * 2 SIE
   - name: cp_wfi_timeout_vu
@@ -250,7 +250,7 @@ coverpoints:
       with hvip = 0x444, read vsip
       with hie = 0, write vsie = 0xFFFF and read hie
       with hvip = 0, write vsip = 0xFFFF and read hvip
-      With Sscofpmf, LCOFI is pending and enabled throughout
+      If mideleg can delegate LCOFI, it is pending and enabled throughout
     expectation: vsie and vsip read hie and hip shifted right by one in the delegated bits and zero elsewhere, including LCOFI (hideleg[13] = 0).  Writes reach only the delegated bits of hie, and only VSSIP of hvip.
     bins: 8 hideleg * 4 accesses
   - name: cp_sip_vs

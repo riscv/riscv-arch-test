@@ -1345,11 +1345,7 @@ def mprv_setup(test_data: TestData) -> list[str]:
         *build_4k_image_map(
             "sv39",
             _MPRV_TABLE_LABEL + "sv39",
-            [
-                ("pm_lo_page", 4096),
-                ("mprv_page", 4096),
-                ("fp_sigupd_temp", "end_signature"),
-            ],
+            [("pm_lo_page", 4096), ("mprv_page", 4096), ("rvtest_data_begin", "end_signature")],
             test_data,
         ),
         "sfence.vma",

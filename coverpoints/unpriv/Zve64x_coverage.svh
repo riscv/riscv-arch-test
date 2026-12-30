@@ -10479,6 +10479,21 @@ covergroup Zve64x_vloxei32_v_sew64_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_overlap_eew32////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -10971,6 +10986,21 @@ covergroup Zve64x_vloxseg2ei32_v_sew64_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -11412,6 +11442,21 @@ covergroup Zve64x_vloxseg3ei32_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -11883,6 +11928,21 @@ covergroup Zve64x_vloxseg4ei32_v_sew64_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -12331,6 +12391,21 @@ covergroup Zve64x_vloxseg5ei32_v_sew64_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -12754,6 +12829,21 @@ covergroup Zve64x_vloxseg6ei32_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -13182,6 +13272,21 @@ covergroup Zve64x_vloxseg7ei32_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -13661,6 +13766,21 @@ covergroup Zve64x_vloxseg8ei32_v_sew64_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -33822,6 +33942,21 @@ covergroup Zve64x_vluxei32_v_sew64_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_overlap_eew32////////////////////////////////////////////////
 
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -34284,6 +34419,21 @@ covergroup Zve64x_vluxseg2ei32_v_sew64_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -34696,6 +34846,21 @@ covergroup Zve64x_vluxseg3ei32_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -35136,6 +35301,21 @@ covergroup Zve64x_vluxseg4ei32_v_sew64_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -35554,6 +35734,21 @@ covergroup Zve64x_vluxseg5ei32_v_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -35948,6 +36143,21 @@ covergroup Zve64x_vluxseg6ei32_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -36346,6 +36556,21 @@ covergroup Zve64x_vluxseg7ei32_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -36795,6 +37020,21 @@ covergroup Zve64x_vluxseg8ei32_v_sew64_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -63412,6 +63652,21 @@ covergroup Zve64x_vsoxei32_v_sew64_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -63877,6 +64132,21 @@ covergroup Zve64x_vsoxseg2ei32_v_sew64_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -64318,6 +64588,21 @@ covergroup Zve64x_vsoxseg3ei32_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -64789,6 +65074,21 @@ covergroup Zve64x_vsoxseg4ei32_v_sew64_cg with function sample(ins_t ins);
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -65237,6 +65537,21 @@ covergroup Zve64x_vsoxseg5ei32_v_sew64_cg with function sample(ins_t ins);
     }
 
     //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -65660,6 +65975,21 @@ covergroup Zve64x_vsoxseg6ei32_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -66088,6 +66418,21 @@ covergroup Zve64x_vsoxseg7ei32_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -66567,6 +66912,21 @@ covergroup Zve64x_vsoxseg8ei32_v_sew64_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_custom_ordered_index_overlap
@@ -82055,6 +82415,21 @@ covergroup Zve64x_vsuxei32_v_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -82490,6 +82865,21 @@ covergroup Zve64x_vsuxseg2ei32_v_sew64_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -82902,6 +83292,21 @@ covergroup Zve64x_vsuxseg3ei32_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -83342,6 +83747,21 @@ covergroup Zve64x_vsuxseg4ei32_v_sew64_cg with function sample(ins_t ins);
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
 
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -83760,6 +84180,21 @@ covergroup Zve64x_vsuxseg5ei32_v_sew64_cg with function sample(ins_t ins);
         bins count[]  = {1};
     }
 
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
+
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
         bins zero           = {mask_zero            };
@@ -84154,6 +84589,21 @@ covergroup Zve64x_vsuxseg6ei32_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -84552,6 +85002,21 @@ covergroup Zve64x_vsuxseg7ei32_v_sew64_cg with function sample(ins_t ins);
         // Number of times instruction is executed
         bins count[]  = {1};
     }
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)
@@ -85001,6 +85466,21 @@ covergroup Zve64x_vsuxseg8ei32_v_sew64_cg with function sample(ins_t ins);
     cp_custom_indexed_emul_data_only: cross std_vec, nf_lmul_at_boundary;
 
     //// end cp_custom_indexed_emul_data_only////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_custom_ls_indexed_msb_ei32
+    //////////////////////////////////////////////////////////////////////////////////
+
+    `ifdef UDB_MXLEN_64
+        // Index element 0 has its top bit set, so it must be zero-extended to XLEN
+        vs2_element_zero_msb_ei32 : coverpoint get_vr_element_zero_eew(ins.hart, ins.issue, ins.current.vs2_val, 32) {
+            bins msb_set = {[32'h8000_0000:32'hFFFF_FFFF]};
+        }
+
+        cp_custom_ls_indexed_msb_ei32 : cross std_vec, vs2_element_zero_msb_ei32;
+    `endif
+
+    //// end cp_custom_ls_indexed_msb_ei32 ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
         // Edges values of v0 (vector mask register)

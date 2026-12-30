@@ -463,7 +463,9 @@ def make_cp_custom_ls_indexed_msb(
 
     The index is the largest SEW-aligned value that fits in the index EEW, and rs1 is vector_ls_random_base
     minus the index, so the access lands on vector_ls_random_base. A hart that sign-extends the index
-    accesses 2**EEW bytes lower instead. The buffer doesn't grow, even for 16-bit indices.
+    accesses 2**EEW bytes lower instead. The buffer doesn't grow, even for 32-bit indices.
+
+    An index as wide as XLEN isn't extended, so 32-bit indices run only on RV64.
     """
 
     sews, coverpoint = extract_coverpoint_sews(coverpoint)
@@ -472,6 +474,8 @@ def make_cp_custom_ls_indexed_msb(
     eew = info.index_eew
     assert eew is not None, f"Unable to extract index-eew for instruction {instr_name}"
     assert coverpoint.endswith(f"_ei{eew}"), f"{coverpoint} does not match the index EEW of {instr_name}"
+    if eew >= test_data.xlen:
+        return []
 
     is_store = "store" in get_instruction_type_config(instr_type).instruction_class
 

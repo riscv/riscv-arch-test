@@ -226,6 +226,19 @@ def write_sigupd_v_mask_prod(
     ]
 
 
+def ls_base_address(params: InstructionParams) -> list[str]:
+    """Load rs1 with the address of its data label plus its byte offset, if any."""
+    offset = params.rs1val_pointer_offset
+    if abs(offset) < 2**31:
+        return [f"LA (x{params.rs1}, {params.rs1val_pointer}{f'{offset:+d}' if offset else ''})"]
+    # LA is PC-relative and can't reach this far
+    return [
+        f"LA (x{params.rs1}, {params.rs1val_pointer})",
+        f"LI (x{params.temp_reg}, {offset})",
+        f"add x{params.rs1}, x{params.rs1}, x{params.temp_reg}",
+    ]
+
+
 def reload_vtype(params: InstructionParams, vl_register_or_imm: str | int) -> str:
     """
     Resets the vtype to the state that prep_base_v left it.
@@ -607,13 +620,14 @@ def store_target_checks(
     The base suite checks only element 0, and the target otherwise holds whatever an earlier test stored there, which
     can match (index data in vs3/vs2 overlaps, or the one mask bit vsm.v checks at vl = 1). Element 0 of each field
     of vd becomes the complement of vs3's, and the same store, unmasked, writes vd to the target, so a store that
-    doesn't happen changes every checked bit.
+    doesn't happen changes every checked bit. The access-fault tests skip this, because only the store under test
+    should trap.
 
     Returns the lines to run before and after the test's vtype is set, the read back, and the params for the check.
     """
     assert params.vd is not None and params.vs3 is not None, "vd and vs3 must be allocated before the store target"
     load = "vl" + instr_str[2:]
-    if params.vector_suite == "length" and not params.ignore_vector_safety:
+    if params.vector_suite == "length":
         assert params.temp_reg is not None, "temp_reg must be set for vector stores"
         vlmax = load_test_vtype(params, "", force_vlmax=True)
         # Write the canary at the stored data's EEW and EMUL, which can differ from the test's SEW and LMUL
@@ -623,13 +637,13 @@ def store_target_checks(
         read_back = [vlmax, f"{load} v{params.vd}, {operands} # read back the whole VLMAX footprint, unmasked"]
         return fill, [], read_back, replace(params, maskval=None)
 
-    read_back = [f"{load} v{params.vd}, {operands}{', v0.t' if params.maskval else ''}"]
-    if params.vector_suite == "base":
-        complement = [f"vsetivli x0, 1, e{eew}, m1, tu, mu  # complement element 0 of the stored data into vd"]
-        complement += [f"vnot.v v{params.vd + i * field_regs}, v{params.vs3 + i * field_regs}" for i in range(segments)]
-        fill = [f"{instr_str} v{params.vd}, {operands}  # fill the target with the complement"]
-        return complement, fill, read_back, params
-    return [], [], read_back, params
+    read_back = [f"{load} v{params.vd}, {operands}"]
+    if params.rs1val_pointer == "RVMODEL_ACCESS_FAULT_ADDRESS_STORE":
+        return [], [], read_back, params
+    complement = [f"vsetivli x0, 1, e{eew}, m1, tu, mu  # complement element 0 of the stored data into vd"]
+    complement += [f"vnot.v v{params.vd + i * field_regs}, v{params.vs3 + i * field_regs}" for i in range(segments)]
+    fill = [f"{instr_str} v{params.vd}, {operands}  # fill the target with the complement"]
+    return complement, fill, read_back, params
 
 
 def load_vec_regs(regs: list[VectorLoad], params: InstructionParams, test_data: TestData) -> tuple[list[str], str]:

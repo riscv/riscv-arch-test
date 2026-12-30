@@ -93,11 +93,10 @@ etrigger_exception: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE
 // Sdtrig_S/U: {handler, fired, cause} of an exception raised in the mode the tests run in. The causes the suite
 // delegates (medeleg) are handled in S, where whether the trigger fires depends on the hart's re-entrancy option.
 // ecall from S is not delegated (the T-SBI uses it), so it is handled in M and never fires; ecall from U is delegated
-// to S. An illegal instruction is handled in S, or in M on a DUT that emulates the time CSR and forwards it.
+// to S. An illegal instruction is left out: a DUT that emulates the time CSR forwards it to S in software.
 etrigger_route: coverpoint {sdtrig_trap_handler(ins), sdtrig_bp_into(ins, CSR_MCAUSE), sdtrig_trap_cause(ins)[7:0]} {
     type_option.weight = 0;
     `ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_1 wildcard bins iacc = {11'b01_?_00000001}; `endif
-    `ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_2 wildcard bins ill  = {11'b01_?_00000010, 11'b11_0_00000010}; `endif
     `ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_5 wildcard bins lacc = {11'b01_?_00000101}; `endif
     `ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_7 wildcard bins sacc = {11'b01_?_00000111}; `endif
     `ifdef SDTRIG_SUITE_S

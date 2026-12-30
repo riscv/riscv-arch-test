@@ -93,12 +93,7 @@
     pmm_csrrw: coverpoint ins.current.insn {
         wildcard bins csrrw = {CSRRW} iff (ins.current.insn[31:20] == CSR_MSECCFG);
     }
-    pmm_written: coverpoint ins.current.rs1_val[33:32] {
-        bins w00          = {2'b00};
-        bins w01_reserved = {2'b01};
-        bins w10          = {2'b10};
-        bins w11          = {2'b11};
-    }
+    pmm_written: coverpoint ins.current.rs1_val[33:32] {}
     cp_mseccfg_pmm_write: cross priv_mode_m, pmm_csrrw, pmm, pmm_written;
 endgroup
 

@@ -1543,6 +1543,7 @@ def generate_pmm_reserved_tests(csr: str, mpp: str, test_data: TestData, cg: str
         *set_pmm_field(csr, 0b01, None, test_data),
         f"LA(x{val}, pm_lo_page)",
         *set_mprv(True, test_data, mpp),
+        test_data.add_testcase(f"{csr}_pmm01_access", coverpoint, cg),
         f"ld x{val}, 0(x{val})  # untagged, so not affected by PMLEN",
         *set_mprv(False, test_data),
         write_sigupd(val, test_data),

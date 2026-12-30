@@ -157,12 +157,7 @@ covergroup S_sstatus_cg with function sample(ins_t ins);
     cp_sstatus_sd_write: cross priv_mode_s, csrrw, sstatus, cp_sstatus_sd, cp_sstatus_fs, cp_sstatus_vs, cp_sstatus_xs;
 
     `ifdef UDB_MXLEN_64
-        uxl_write_attempt: coverpoint ins.current.rs1_val[33:32] {
-            bins attempt_0 = {2'b00};
-            bins attempt_1 = {2'b01};
-            bins attempt_2 = {2'b10};
-            bins attempt_3 = {2'b11};
-        }
+        uxl_write_attempt: coverpoint ins.current.rs1_val[33:32] {}
         csrop: coverpoint ins.current.insn {
             wildcard bins csrrw = {CSRRW};
         }

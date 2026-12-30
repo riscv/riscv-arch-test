@@ -1544,6 +1544,7 @@ def _pmm_rsv(test_data: TestData) -> list[str]:
         *set_pmm_field("henvcfg", 0b01, None, test_data),
         *csr_op("csrs", "hstatus", "HSTATUS_SPVP", test_data),
         f"LA(x{val}, pm_lo_page)",
+        test_data.add_testcase("henvcfg_pmm01_access", "cp_henvcfg_pmm_rsv", _CG),
         f"hlv.d x{val}, (x{val})  # untagged, so not affected by PMLEN",
         write_sigupd(val, test_data),
         *csr_op("csrc", "hstatus", "HSTATUS_SPVP", test_data),

@@ -439,12 +439,12 @@ coverpoints:
       for x in 0:min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1)-1 (legal NAPOT sizes only):
       tdata2 = all ones except tdata2[x] = 0, a range of 2^(x+1) masking bits x:0
       perform SW (RV32) / SD (RV64) to scratch of:
-      zero, range_low (all ones above x, bits x:0 clear), outside (all ones but bit x+1), all ones
+      zero, in_range (all ones but bits x-1:0, so every masked bit differs from tdata2), adjacent (all ones but bit x+1)
     expectation: |-
-      Breakpoint exception if the store data meets the condition set by tdata1.match: with match = 1, range_low and
-      ones fire and zero and outside do not, so a range one bit too narrow or too wide is caught
+      Breakpoint exception if the store data meets the condition set by tdata1.match: with match = 1 only
+      in_range fires and with match = 9 only zero and adjacent, so a range one bit too narrow or too wide is caught
       (every range from 2^1 to 2^min(maskmax6, XLEN-1) is tested)
-    bins: legal matches (up to 2) * min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1) values * 4 stores
+    bins: legal matches (up to 2) * min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1) values * 3 stores
   - name: cp_mcontrol6_match_mask
     description: |-
       tdata1.select = 1 (data)

@@ -3008,12 +3008,10 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                 # tdata2 is all ones except bit zero_bit, a NAPOT range of 2^(zero_bit+1) bytes
                 for zero_bit in range(xlen - 1):  # M > 0 needs zero_bit < XLEN-1
                     tdata2 = ones & ~(1 << zero_bit)
-                    range_low = ones & ~((2 << zero_bit) - 1)  # bits zero_bit:0 clear
                     store_values = (
                         ("zero", 0),
-                        ("range_low", range_low),
-                        ("outside", ones ^ (2 << zero_bit)),  # bit zero_bit+1 flipped
-                        ("ones", ones),
+                        ("in_range", ones ^ ((1 << zero_bit) - 1)),  # differs from tdata2 in every masked bit
+                        ("adjacent", ones ^ (2 << zero_bit)),  # bit zero_bit+1 flipped
                     )
                     lines.extend(
                         [
@@ -3044,56 +3042,47 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     # Sdtrig_Sm only: NAPOT range matching does not depend on the mode. Every load is from scratch, because a load
     # trigger may fire after the load. tdata2 is computed from the address of scratch at run time.
     if mode == "Sm":
-        lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
-        lines.extend(_global_ie(mode, True))
-        lines.append(comment_banner(coverpoint, "mcontrol6 NAPOT and not-NAPOT address matches on every legal range"))
-        for trig_num in TRIGGERS:
-            gates = _mcontrol6_gates(trig_num, mode)
-            lines.extend(gates)
-            lines.extend(_xsl_ifdefs(0b001))
-            lines.extend(_select_trigger(temp_reg, trig_num, mode))
-            for match in (1, 9):
-                lines.append(f"\n# Match = {match}")
-                lines.append(f"#ifdef {_match_legal(match)}")
+        for match, split_name in ((1, "mcontrol6_match_napot_adr"), (9, "mcontrol6_match_not_napot_adr")):
+            lines = test_data.new_test_chunk(chunks, split_name).code
+            lines.extend(_global_ie(mode, True))
+            lines.append(comment_banner(coverpoint, f"mcontrol6 match = {match} address matches on every legal range"))
+            lines.append(f"#ifdef {_match_legal(match)}")
+            lines.append(f"LA(x{addr_reg}, scratch)")
+            for trig_num in TRIGGERS:
+                gates = _mcontrol6_gates(trig_num, mode)
+                lines.extend(gates)
+                lines.extend(_xsl_ifdefs(0b001))
+                lines.extend(_select_trigger(temp_reg, trig_num, mode))
                 for xlen in (32, 64):
-                    ones = (1 << xlen) - 1
                     lines.append(f"#if __riscv_xlen == {xlen}")
                     for zero_bit in range(xlen - 1):
-                        low = (2 << zero_bit) - 1  # the bits the range masks, zero_bit:0
                         # scratch is 256-byte aligned: up to bit 7, set only bit zero_bit of the address, so that bits
                         # zero_bit:0 all differ from tdata2's
                         offset = 1 << zero_bit if zero_bit <= 7 else 0
                         lines.append(f"\n#if UDB_SDTRIG_MCONTROL6_MASKMAX6 > {zero_bit}")
-                        for case in ("inside", "outside"):
-                            # tdata2: scratch's range (inside) or the adjacent one (outside), bit zero_bit clear
+                        for case, flip in (("in_range", 1 << zero_bit), ("adjacent", 3 << zero_bit)):
                             tdata2 = [
-                                f"LA(x{temp_reg}, scratch)",
-                                f"LI(x{data_reg}, 0x{ones & ~low:x})",
-                                f"and x{temp_reg}, x{temp_reg}, x{data_reg} # base of scratch's range",
-                                *(
-                                    [f"LI(x{data_reg}, 0x{low + 1:x})", f"xor x{temp_reg}, x{temp_reg}, x{data_reg}"]
-                                    if case == "outside"
-                                    else []
-                                ),
-                                f"LI(x{data_reg}, 0x{low >> 1:x})",
-                                f"or x{temp_reg}, x{temp_reg}, x{data_reg} # bits zero_bit-1:0 set",
+                                f"LI(x{data_reg}, 0x{(2 << zero_bit) - 1:x})",
+                                f"or x{temp_reg}, x{addr_reg}, x{data_reg} # bits zero_bit:0 set",
+                                f"LI(x{data_reg}, 0x{flip:x})",
+                                f"xor x{temp_reg}, x{temp_reg}, x{data_reg} # bit zero_bit clear; adjacent: bit above flipped",
                             ]
                             binname = f"RV{xlen}_trig_num_{trig_num}_match_{match}_zero_bit_{zero_bit}_{case}"
                             lines.extend(
                                 [
                                     _add_tc(test_data, binname, coverpoint, covergroup),
-                                    f"LA(x{addr_reg}, scratch + {offset})",
                                     *_config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=0b001, match=match),
-                                    f"lb x{data_reg}, 0(x{addr_reg})",
+                                    f"lb x{data_reg}, {offset}(x{addr_reg})",
+                                    "nop # spacer (may fire after the load)",
                                     *_disable_trigger(mode),
                                     *_sign_trap_count(temp_reg, test_data),
                                 ]
                             )
                         lines.append("#endif // UDB_SDTRIG_MCONTROL6_MASKMAX6")
                     lines.append("#endif // __riscv_xlen")
-                lines.append(f"#endif // {_match_legal(match)}")
-            lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(0b001)))
-            lines.extend(_close_gates(gates))
+                lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(0b001)))
+                lines.extend(_close_gates(gates))
+            lines.append(f"#endif // {_match_legal(match)}")
 
     ######################################
     coverpoint = "cp_mcontrol6_napot_allones"

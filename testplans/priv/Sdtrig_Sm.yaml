@@ -533,27 +533,27 @@ coverpoints:
       for x in 0:min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1)-1 (legal NAPOT sizes only):
       tdata2 = all ones except tdata2[x] = 0, a range of 2^(x+1) masking bits x:0
       perform SW (RV32) / SD (RV64) to scratch of:
-      zero, range_low (all ones above x, bits x:0 clear), outside (all ones but bit x+1), all ones
+      zero, in_range (all ones but bits x-1:0, so every masked bit differs from tdata2), adjacent (all ones but bit x+1)
     expectation: |-
-      Breakpoint exception if the store data meets the condition set by tdata1.match: with match = 1, range_low and
-      ones fire and zero and outside do not, so a range one bit too narrow or too wide is caught
+      Breakpoint exception if the store data meets the condition set by tdata1.match: with match = 1 only
+      in_range fires and with match = 9 only zero and adjacent, so a range one bit too narrow or too wide is caught
       (every range from 2^1 to 2^min(maskmax6, XLEN-1) is tested)
-    bins: legal matches (up to 2) * min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1) values * 4 stores
+    bins: legal matches (up to 2) * min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1) values * 3 stores
   - name: cp_mcontrol6_match_napot_adr
-    goal: NAPOT and not-NAPOT address matching is exact on every legal range
+    goal: NAPOT and not-NAPOT address matching on every legal range
     description: |-
       tdata1.select = 0 (address)
       tdata1.XSL = 001
       tdata1.match = {1/9} (each value in UDB_SDTRIG_MCONTROL6_MATCH_LEGAL_VALUES)
       for x in 0:min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1)-1 (legal NAPOT sizes only):
-      inside: tdata2 = the 2^(x+1)-byte range holding scratch (bit x clear, bits x-1:0 set);
-      outside: tdata2 = the adjacent range (bit x+1 flipped)
+      in_range: tdata2 = the 2^(x+1)-byte range holding scratch (bit x clear, bits x-1:0 set);
+      adjacent: tdata2 = the adjacent range (bit x+1 flipped)
       LB from scratch + 2^x for x <= 7 (bits x:0 all differ from tdata2's), else from scratch
       sign rvtest_trap_count after each load
       Runs in Sdtrig_Sm only (range matching does not depend on the mode)
     expectation: |-
-      match = 1 fires inside and not outside; match = 9 fires outside and not inside.
-      For ranges wider than 256 bytes, a range one bit too narrow is caught only if bit x of the address of scratch is 1.
+      match = 1 fires in_range and not adjacent; match = 9 fires adjacent and not in_range.
+      For x > 7, a range one bit too narrow is caught only if bit x of the address of scratch is 1.
       cp_mcontrol6_match_napot checks both edges of every range for data
     bins: NTRIG * legal matches (up to 2) * min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1) ranges * 2 loads
   - name: cp_mcontrol6_napot_allones
@@ -661,7 +661,7 @@ coverpoints:
       perform {sb/sh/sw/sd} of size N of a register with other bits set above N whose low N bits:
         equal / not equal: the value; the value with bit 0 or bit N-1 flipped
         ge / lt: the value; the value minus 1; 1 (ordered the other way by a signed compare)
-        NAPOT / not NAPOT over bits 3:0: both ends of the range; bit 4 or bit N-1 flipped
+        NAPOT / not NAPOT over bit 0: both ends of the range; bit 1 or bit N-1 flipped
         mask low / high and their inverses (XLEN halves of tdata2: mask high, value low): the value; an unmasked bit
         flipped; a masked bit flipped; for mask high with N <= XLEN/2, tdata2 value 0 and tdata2 value = the data
       perform a store of each other width W (N/2, 2N up to XLEN) whose low W bits match a tdata2 built the same way

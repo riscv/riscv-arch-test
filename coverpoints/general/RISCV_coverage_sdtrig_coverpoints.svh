@@ -217,6 +217,10 @@ tdata1_xsl_store: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, 
     type_option.weight = 0;
     bins store = {3'b010};
 }
+tdata1_xsl_load: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA1, "execute")[0], get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA1, "store")[0], get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA1, "load")[0]} {
+    type_option.weight = 0;
+    bins load = {3'b001};
+}
 tdata1_xsl_load_store: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA1, "execute")[0], get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA1, "store")[0], get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA1, "load")[0]} {
     type_option.weight = 0;
     bins load_store = {3'b011};

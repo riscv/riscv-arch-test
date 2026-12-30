@@ -38,4 +38,12 @@
     `define H_VADDR_WALK_MSB 31
 `endif
 
+// H_ATP_WALK_BITS: the non-MODE bits of hgatp and vsatp that are walked.  PPN bits at and above the physical address
+// width are not, because a hart may treat a wider PPN as illegal and legalize it to any legal PPN.
+`ifdef UDB_MXLEN_64
+    `define H_ATP_WALK_BITS (60'hFFFF00000000000 | ((60'd1 << (`UDB_PHYS_ADDR_WIDTH - 12)) - 60'd1))
+`else
+    `define H_ATP_WALK_BITS (31'h7FC00000 | ((31'd1 << (`UDB_PHYS_ADDR_WIDTH - 12)) - 31'd1))
+`endif
+
 `endif // RISCV_COVERAGE_HYPERVISOR_SVH

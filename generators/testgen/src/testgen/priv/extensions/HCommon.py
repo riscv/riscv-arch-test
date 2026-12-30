@@ -451,40 +451,47 @@ def _atp_walk_test(test_data: TestData, csr: str, covergroup: str) -> list[str]:
     """Walk a 1 and a 0 through the non-MODE bits of hgatp or vsatp with MODE = Sv39(x4) or Sv32(x4).
 
     MODE = Bare with other bits nonzero is UNSPECIFIED, and unsupported MODEs are legalized in an
-    implementation-defined way, so MODE is held at a paged mode.  The PPN need not hold page numbers beyond the
-    physical address width, so the readback leaves out PPN bits UDB_PHYS_ADDR_WIDTH-12 and up.
+    implementation-defined way, so MODE is held at a paged mode.  PPN bits UDB_PHYS_ADDR_WIDTH-12 and up are not
+    walked and stay 0, because a hart may treat a wider PPN as illegal and legalize it to any legal PPN.  The same
+    bits stay 0 in vsatp, whose PPN is a guest page number, although some of them may be legal there.
     """
-    save_reg, mode_reg, val_reg, check_reg, mask_reg = test_data.int_regs.get_registers(5)
+    save_reg, mode_reg, val_reg, check_reg = test_data.int_regs.get_registers(4)
 
-    def mode_and_mask(g: SvMode, vs: SvMode) -> list[str]:
-        ppn = f"SATP{vs.xlen}_PPN"
-        return [
-            f"LI(x{mode_reg}, {(g if csr == 'hgatp' else vs).atp_mode:#x})",
-            f"LI(x{mask_reg}, (~{ppn} | ((1 << (UDB_PHYS_ADDR_WIDTH - 12)) - 1)))",
-        ]
+    def all_ones(g: SvMode, _: SvMode) -> list[str]:
+        above_ppn = 0xFFFF << 44 if g.xlen == 64 else 0x1FF << 22
+        return [f"LI(x{val_reg}, ({above_ppn:#x} | ((1 << (UDB_PHYS_ADDR_WIDTH - 12)) - 1)))"]
 
-    lines = [f"#if {ATP_GATE[csr]}", f"csrr x{save_reg}, {csr}", *per_xlen(mode_and_mask)]
+    def ppn_gate(bit: int) -> str | None:
+        """Return the condition for walking bit, or None for a bit that is above the PPN on RV32 and RV64."""
+        if bit >= 44:
+            return None
+        walked = f"UDB_PHYS_ADDR_WIDTH - 12 > {bit}"
+        return f"__riscv_xlen == 32 || {walked}" if 22 <= bit < 31 else walked
+
+    lines = [
+        f"#if {ATP_GATE[csr]}",
+        f"csrr x{save_reg}, {csr}",
+        *per_xlen(lambda g, vs: [f"LI(x{mode_reg}, {(g if csr == 'hgatp' else vs).atp_mode:#x})"]),
+    ]
     for walking_ones in (True, False):
         if not walking_ones:
-            lines.extend(per_xlen(lambda g, _: [f"LI(x{val_reg}, {(1 << (60 if g.xlen == 64 else 31)) - 1:#x})"]))
-            lines.append(f"or x{mode_reg}, x{mode_reg}, x{val_reg}    # MODE with every other bit set")
+            lines.extend(per_xlen(all_ones))
+            lines.append(f"or x{mode_reg}, x{mode_reg}, x{val_reg}    # MODE with every walked bit set")
         for bit in range(60):
             if bit == 31:
                 lines.append("#if __riscv_xlen == 64")
-            lines.extend(
-                [
-                    f"LI(x{val_reg}, {1 << bit:#x})",
-                    f"{'or' if walking_ones else 'xor'} x{val_reg}, x{val_reg}, x{mode_reg}",
-                    test_data.add_testcase(f"{csr}_{bit}", f"cp_atpwalk{int(walking_ones)}", covergroup),
-                    f"csrw {csr}, x{val_reg}",
-                    f"csrr x{check_reg}, {csr}",
-                    f"and x{check_reg}, x{check_reg}, x{mask_reg}",
-                    write_sigupd(check_reg, test_data),
-                ]
-            )
+            case = [
+                f"LI(x{val_reg}, {1 << bit:#x})",
+                f"{'or' if walking_ones else 'xor'} x{val_reg}, x{val_reg}, x{mode_reg}",
+                test_data.add_testcase(f"{csr}_{bit}", f"cp_atpwalk{int(walking_ones)}", covergroup),
+                f"csrw {csr}, x{val_reg}",
+                f"csrr x{check_reg}, {csr}",
+                write_sigupd(check_reg, test_data),
+            ]
+            lines.extend(gated(case, ppn_gate(bit)))
         lines.append("#endif // __riscv_xlen == 64")
     lines.extend([f"csrw {csr}, x{save_reg}", f"#endif // {ATP_GATE[csr]}"])
-    test_data.int_regs.return_registers([save_reg, mode_reg, val_reg, check_reg, mask_reg])
+    test_data.int_regs.return_registers([save_reg, mode_reg, val_reg, check_reg])
     return lines
 
 

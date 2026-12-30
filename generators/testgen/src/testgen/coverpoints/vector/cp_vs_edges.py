@@ -38,6 +38,9 @@ def make_vs_edges(instr_name: str, instr_type: str, coverpoint: str, test_data: 
     type_config = get_instruction_type_config(instr_type)
     assert type_config.vector_data is not None, "Vector data must be provided for all vector instruction types"
     additional_no_overlap = {("vs3", "vs2")} if "store" in type_config.instruction_class else set()
+    if type_config.vector_data.vlmax_regs:
+        # In a shared register, vs2's data replaces a vs1 edge, and reducing the index changes a vs2 edge
+        additional_no_overlap.add(("vs1", "vs2"))
 
     test_chunks = []
 

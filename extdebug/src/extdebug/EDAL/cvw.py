@@ -52,4 +52,4 @@ class CvwEDAL(JtagEDAL):
             raise EDALError(f"{config.name}: expected run_cmd.txt to end with --elf")
         elf = config.build_idle_elf()
         command = [*command[:-1], "--args", "+RBB_PORT=0", *shlex.split(args), "--elf", str(elf)]
-        super().__init__(config, command, config.extdebug_dir / "wsim.log", timeout, env={"WALLY": str(wally)})
+        super().__init__(config, command, config.workdir / "wsim.log", timeout, env={"WALLY": str(wally)})

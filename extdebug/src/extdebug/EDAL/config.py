@@ -17,16 +17,18 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from act.config import Config, load_config
+from act.build import build
+from act.build_plan import generate_build_plan
+from act.config import Config, CoverageSimulator, load_config
+from act.parse_test_constraints import extract_yaml_config
 from act.parse_udb_config import get_config_params, prepare_dut_outputs
-from act.toolchain import Toolchain
 
 from extdebug.EDAL.base import EDALError
 
 ACT_ROOT = Path.cwd()  # like act, the tests run from the root of the ACT repository
 CONFIG_ROOT = ACT_ROOT / "config"
-WORK_ROOT = ACT_ROOT / "work"
-TESTS_ENV = ACT_ROOT / "tests" / "env"
+WORK_ROOT = ACT_ROOT / "work" / "extdebug"  # apart from work/<config>/elfs, where make runs every ELF
+IDLE_SOURCE = Path(__file__).with_name("idle.S")
 
 _DEBUG_PLACEHOLDER_RE = re.compile(r"\{debug:[^}]*\}")
 
@@ -39,30 +41,6 @@ def parse_run_cmd(run_cmd: str) -> tuple[dict[str, str], list[str]]:
         key, _, value = command.pop(0).partition("=")
         env[key] = value
     return env, command
-
-
-# The hart spins in this loop while the debugger works through the DM.
-IDLE_SOURCE = """\
-// Idle program for External Debug tests: ACT boot code, then spin.
-#define SIGUPD_COUNT 0
-#include "riscv_arch_test.h"
-
-RVTEST_BEGIN
-extdebug_idle:
-  j extdebug_idle
-
-// Debug Mode park loop, for EDALs whose DUT runs Debug Mode code from memory
-// (Whisper's debug_park_loop and debug_trap_address)
-  .globl extdebug_park
-extdebug_park:
-  j extdebug_park
-
-// Never reached; these emit the boot, trap-handler, and RVMODEL support code and data
-RVTEST_CODE_END
-RVTEST_DATA_BEGIN
-RVTEST_DATA_END
-RVTEST_SIG_SETUP
-"""
 
 
 @dataclass
@@ -89,10 +67,6 @@ class DutConfig:
     def workdir(self) -> Path:
         return WORK_ROOT / self.name
 
-    @property
-    def extdebug_dir(self) -> Path:
-        return self.workdir / "extdebug"
-
     @classmethod
     def load(cls, config_dir: Path) -> DutConfig:
         config_dir = config_dir.resolve()
@@ -104,40 +78,22 @@ class DutConfig:
         return cls(dir=config_dir, act=act, xlen=xlen, env=env, command=command)
 
     def build_idle_elf(self) -> Path:
-        """Build the idle program the way ACT builds a self-checking test without a signature"""
-        prepare_dut_outputs([self.act], WORK_ROOT, jobs=1, verbose=False)  # rvtest_config.h; no-op when current
-        out = self.extdebug_dir
-        out.mkdir(parents=True, exist_ok=True)
-        src = out / "idle.S"
-        elf = out / "idle.elf"
-        src.write_text(IDLE_SOURCE)
-        toolchain = Toolchain(self.act.compiler_exe, self.act.compiler_type)
-        cmd = [
-            *toolchain.compile_prefix(self.xlen),
-            f"-I{self.act.dut_include_dir.absolute()}",
-            f"-T{self.act.linker_script.absolute()}",
-            "-O0",
-            "-g",
-            "-mcmodel=medany",
-            "-nostdlib",
-            f"-I{TESTS_ENV}",
-            f"-I{self.workdir / 'env'}",
-            "-Wl,--defsym=__stack_size=128",
-            "-o",
-            str(elf),
-            *toolchain.march_flags(self.xlen, f"rv{self.xlen}i_zicsr_zifencei", assembly=True),
-            f"-mabi={'i' if self.xlen == 32 else ''}lp{self.xlen}",
-            "-DRVTEST_SELFCHECK",
-            "-DRVTEST_NOSIG",
-            f"-DXLEN={self.xlen}",
-            "-DTEST_FLEN=0",
-            '-DTEST_FILE="idle.S"',
-            str(src),
-        ]
-        result = subprocess.run(cmd, check=False, capture_output=True, text=True)
-        if result.returncode != 0:
-            raise EDALError(f"building {elf} failed:\n{shlex.join(cmd)}\n{result.stderr}")
-        return elf
+        """Build idle.S with the tasks that ACT uses for its own tests"""
+        prepare_dut_outputs([self.act], WORK_ROOT, jobs=1, verbose=False)
+        tasks = generate_build_plan(
+            self.act,
+            self.xlen,
+            {IDLE_SOURCE.name: extract_yaml_config(IDLE_SOURCE)},
+            tests_dir=ACT_ROOT / "tests",
+            coverpoint_dir=ACT_ROOT / "coverpoints",
+            workdir=WORK_ROOT,
+            coverage_enabled=False,
+            coverage_simulator=CoverageSimulator.VERILATOR,
+        )
+        result = build(tasks, jobs=1, cache_root=WORK_ROOT)
+        if result.errors:
+            raise EDALError(f"building {result.errors[0].task_name} failed:\n{result.errors[0].output}")
+        return self.workdir / "elfs" / "idle.elf"
 
     def symbol(self, elf: Path, name: str) -> int:
         """Address of symbol name in elf"""

@@ -26,4 +26,4 @@ class SpikeEDAL(JtagEDAL):
         # The hart idles until the test ends, so drop the instruction limit.
         command = dut.drop_option(config.command, "--instructions", takes_value=True)
         command = [*command, "--rbb-port=0", *shlex.split(args), str(elf)]
-        super().__init__(config, command, config.extdebug_dir / "spike.log", timeout)
+        super().__init__(config, command, config.workdir / "spike.log", timeout)

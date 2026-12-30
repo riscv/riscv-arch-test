@@ -38,7 +38,7 @@ class WhisperEDAL(EDAL):
         super().__init__(config.xlen)
         elf = config.build_idle_elf()
         self.park = config.symbol(elf, "extdebug_park")
-        extra = config.extdebug_dir / "whisper-extdebug.json"
+        extra = config.workdir / "whisper-extdebug.json"
         extra.write_text(json.dumps({"debug_park_loop": hex(self.park), "debug_trap_address": hex(self.park)}) + "\n")
         command = dut.drop_option(config.command, "--maxinst", takes_value=True)
         if "--config" not in command:
@@ -46,7 +46,7 @@ class WhisperEDAL(EDAL):
         i = command.index("--config")
         command[i : i + 2] = ["--configfile", f"{command[i + 1]},{extra}"]
         command = [*command, "--interactive", *args.split(), str(elf)]
-        self.log = config.extdebug_dir / "whisper.log"
+        self.log = config.workdir / "whisper.log"
         self.proc = subprocess.Popen(
             command, cwd=ACT_ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
         )

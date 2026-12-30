@@ -772,7 +772,7 @@ normative_rule_definitions:
       [
         "Sdtrig_Sm_access_cg/cp_csr_access_common_disabled",
         "Sdtrig_Sm_textra_cg/cp_textra_scontext_{icount, mcontrol6}",
-        "Reset values not tested in this suite",
+        "Sm_reset_cg/cp_scontext_reset",
       ]
 
   # An implementation may tie any number of high bits in this field to 0.
@@ -808,7 +808,7 @@ normative_rule_definitions:
       [
         "Sdtrig_Sm_access_cg/cp_csr_access_common_disabled",
         "Sdtrig_Sm_textra_cg/cp_textra_mcontext_{icount, mcontrol6}",
-        "Reset values not tested in this suite",
+        "Sm_reset_cg/cp_mcontext_reset",
       ]
 
   # An implementation may tie any number of upper bits in this field to 0.

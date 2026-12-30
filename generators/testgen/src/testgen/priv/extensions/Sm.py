@@ -1773,26 +1773,29 @@ def make_sm(test_data: TestData) -> list[TestChunk]:
 _RESET_CG = "Sm_reset_cg"
 
 # CSR fields with architectural reset values, captured by RVTEST_BOOT_TO_MMODE when RESET_TEST is defined:
-# (coverpoint, CSR, (RV32 field mask, RV64 field mask) or None for the whole CSR, gate).
-# A field mask is None for an XLEN on which the gate never runs the check.
+# (coverpoint, CSR, field mask or None for the whole CSR, gate)
 _RESET_FIELDS = [
-    ("cp_mstatus_reset", "mstatus", ("MSTATUS_MIE | MSTATUS_MPRV", "MSTATUS_MIE | MSTATUS_MPRV | MSTATUS_MBE"), None),
-    (
-        "cp_mstatush_reset",
-        "mstatush",
-        ("MSTATUSH_MBE", None),
-        "__riscv_xlen == 32 && defined(SM1P12P0_OR_LATER_SUPPORTED)",
-    ),
+    ("cp_mstatus_reset", "mstatus", "MSTATUS_MIE | MSTATUS_MPRV", None),
+    ("cp_mstatus_reset", "mstatus", "MSTATUS_MBE", "__riscv_xlen == 64"),
+    ("cp_mstatush_reset", "mstatush", "MSTATUSH_MBE", "__riscv_xlen == 32 && defined(SM1P12P0_OR_LATER_SUPPORTED)"),
     ("cp_misa_reset", "misa", None, None),
-    ("cp_hgatp_reset", "hgatp", ("HGATP32_MODE", "HGATP64_MODE"), "defined(H_SUPPORTED)"),
-    ("cp_vsatp_reset", "vsatp", ("SATP32_MODE", "SATP64_MODE"), "defined(H_SUPPORTED)"),
-    ("cp_mseccfg_reset", "mseccfg", ("MSECCFG_MLPE", "MSECCFG_MLPE"), "defined(ZICFILP_SUPPORTED)"),
+    ("cp_hgatp_reset", "hgatp", "HGATP32_MODE", "__riscv_xlen == 32 && defined(H_SUPPORTED)"),
+    ("cp_hgatp_reset", "hgatp", "HGATP64_MODE", "__riscv_xlen == 64 && defined(H_SUPPORTED)"),
+    ("cp_vsatp_reset", "vsatp", "SATP_MODE", "defined(H_SUPPORTED)"),
+    ("cp_mseccfg_reset", "mseccfg", "MSECCFG_MLPE", "defined(ZICFILP_SUPPORTED)"),
+    # The writable bits reset to 0 (mstateen_zero_initialization).  The reference model has the same writable bits, so
+    # the whole value is compared.
+    *[("cp_mstateen_reset", f"mstateen{n}", None, "defined(SMSTATEEN_SUPPORTED)") for n in range(4)],
+    *[
+        ("cp_mstateen_reset", f"mstateen{n}h", None, "defined(SMSTATEEN_SUPPORTED) && __riscv_xlen == 32")
+        for n in range(4)
+    ],
     # Smdbltrp: MDT resets to 1, in mstatus on RV64 and in mstatush on RV32
-    ("cp_mdt_reset", "mstatus", (None, "MSTATUS_MDT"), "__riscv_xlen == 64 && defined(SMDBLTRP_SUPPORTED)"),
+    ("cp_mdt_reset", "mstatus", "MSTATUS_MDT", "__riscv_xlen == 64 && defined(SMDBLTRP_SUPPORTED)"),
     (
         "cp_mdt_reset",
         "mstatush",
-        ("MSTATUSH_MDT", None),
+        "MSTATUSH_MDT",
         "__riscv_xlen == 32 && defined(SM1P12P0_OR_LATER_SUPPORTED) && defined(SMDBLTRP_SUPPORTED)",
     ),
     # Sdtrig: every field of these CSRs resets to 0 (Debug spec register tables)
@@ -1817,73 +1820,26 @@ def make_sm_reset(test_data: TestData) -> list[TestChunk]:
     r_val, r_mask = test_data.int_regs.get_registers(2)
     tc.code.append(
         comment_banner(
-            "cp_mstatus_reset, cp_mstatush_reset, cp_misa_reset, cp_hgatp_reset, cp_vsatp_reset, cp_mseccfg_reset",
-            "Boot code saved each CSR before writing any of them.  Check the fields with defined reset values:\n"
-            "mstatus.MIE/MPRV, mstatus/mstatush.MBE, the whole misa, hgatp.MODE, vsatp.MODE and\n"
-            "mseccfg.MLPE",
+            f"{_RESET_CG}: CSR fields with defined reset values",
+            "Boot code saved each CSR before writing any of them",
         )
     )
-    for coverpoint, csr, masks, gate in _RESET_FIELDS:
+    for coverpoint, csr, mask, gate in _RESET_FIELDS:
         lines = [
-            test_data.add_testcase(csr, coverpoint, _RESET_CG),
+            # The mask tells apart the fields of one CSR
+            test_data.add_testcase(mask or csr, coverpoint, _RESET_CG),
             f"LA(x{r_val}, rvtest_reset_csrs)",
             f"LREG x{r_val}, RESET_{csr.upper()}_OFFSET(x{r_val})",
         ]
-        if masks is not None:
-            mask32, mask64 = masks
-            if mask32 == mask64 or None in masks:
-                lines.append(f"LI(x{r_mask}, {mask32 or mask64})")
-            else:
-                lines.extend(
-                    [
-                        "#if __riscv_xlen == 64",
-                        f"LI(x{r_mask}, {mask64})",
-                        "#else",
-                        f"LI(x{r_mask}, {mask32})",
-                        "#endif",
-                    ]
-                )
-            lines.append(f"and x{r_val}, x{r_val}, x{r_mask}")
+        if mask:
+            lines.extend([f"LI(x{r_mask}, {mask})", f"and x{r_val}, x{r_val}, x{r_mask}"])
         lines.append(write_sigupd(r_val, test_data))
         tc.code.extend(gated(lines, gate))
     test_data.int_regs.return_registers([r_val, r_mask])
-    tc.code.extend(_mstateen_reset_checks(test_data))
     tc.code.extend(_vector_reset_check(test_data))
     tc.code.extend(_trigger_reset_checks(test_data))
     test_chunks.append(test_data.end_test_chunk())
     return test_chunks
-
-
-# mstateen CSRs saved at reset, and the gate for each
-_MSTATEEN_RESET = [(f"mstateen{n}", "defined(SMSTATEEN_SUPPORTED)") for n in range(4)] + [
-    (f"mstateen{n}h", "defined(SMSTATEEN_SUPPORTED) && __riscv_xlen == 32") for n in range(4)
-]
-
-
-def _mstateen_reset_checks(test_data: TestData) -> list[str]:
-    """Record each mstateen CSR as saved at reset (smstateen.adoc mstateen_zero_initialization: the writable bits
-    reset to 0).  The reference model has the same writable bits, so the whole value is compared."""
-    r_val = test_data.int_regs.get_register()
-    lines = [
-        comment_banner(
-            "cp_mstateen_reset",
-            "Boot code saved mstateen0-3 (and mstateen0h-3h on RV32) before writing them.  Record the saved values",
-        )
-    ]
-    for csr, gate in _MSTATEEN_RESET:
-        lines.extend(
-            gated(
-                [
-                    test_data.add_testcase(csr, "cp_mstateen_reset", _RESET_CG),
-                    f"LA(x{r_val}, rvtest_reset_csrs)",
-                    f"LREG x{r_val}, RESET_{csr.upper()}_OFFSET(x{r_val})",
-                    write_sigupd(r_val, test_data),
-                ],
-                gate,
-            )
-        )
-    test_data.int_regs.return_registers([r_val])
-    return lines
 
 
 @add_priv_test_generator(

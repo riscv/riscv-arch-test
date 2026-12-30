@@ -205,23 +205,12 @@
       csrr    T4, mepc
       csrw    sepc, T4
       csrw    scause, T5
-      #ifdef H_SUPPORTED
-        LI(     T3, CAUSE_VIRTUAL_INSTRUCTION)
-        bne     T5, T3, invisible_Mforward_hs_illegal_tval
-        #ifdef UDB_REPORT_ENCODING_IN_VSTVAL_ON_VIRTUAL_INSTRUCTION
-          csrw    stval, T2
-        #else
-          csrw    stval, zero
-        #endif
-        j       invisible_Mforward_hs_tval_done
-      invisible_Mforward_hs_illegal_tval:
-      #endif
+      // A virtual-instruction trap writes stval the same as an illegal-instruction trap.
       #ifdef UDB_REPORT_ENCODING_IN_STVAL_ON_ILLEGAL_INSTRUCTION
         csrw    stval, T2
       #else
         csrw    stval, zero
       #endif
-      invisible_Mforward_hs_tval_done:
 
       #ifdef H_SUPPORTED
         // Reproduce HS-mode trap entry: htval and htinst are zero, SPV and GVA are

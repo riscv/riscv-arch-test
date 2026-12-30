@@ -58,11 +58,8 @@
   #endif
 #endif
 
-// MENVCFG_CBIE_ENABLE: menvcfg with its 2-bit CBIE field (bits 5:4) set to the value that enables
-// cbo.inval. It is positioned like MENVCFG_CBIE so it can be ORed with MENVCFG_CBCFE and MENVCFG_CBZE.
-// Normally CBIE = 11 (invalidate). With FORCE_UPGRADE_CBO_INVAL_TO_FLUSH the only legal values are
-// 00 and 01, so use CBIE = 01 (flush): writing 11 would leave the result to the implementation's
-// legalization.
+// MENVCFG_CBIE_ENABLE: the menvcfg.CBIE value that enables cbo.inval. FORCE_UPGRADE_CBO_INVAL_TO_FLUSH makes
+// CBIE = 11 illegal, and what a write of an illegal value reads back is up to the implementation, so use 01.
 #ifdef UDB_FORCE_UPGRADE_CBO_INVAL_TO_FLUSH
   #define MENVCFG_CBIE_ENABLE (1 << 4)     // CBIE = 01
 #else

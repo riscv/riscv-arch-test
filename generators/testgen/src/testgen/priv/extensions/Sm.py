@@ -541,6 +541,8 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
         | (1 << 62)  # PBMTE: Page-Based Memory Type Enable
         | (1 << 63)  # STCE: Supervisor Timer Compare Enable
     )
+    # Without bit 5, the tests write only 00 and 01 to CBIE
+    menvcfg_unchecked = [(1 << 5, "defined(UDB_FORCE_UPGRADE_CBO_INVAL_TO_FLUSH)")]
 
     csrm = [
         (
@@ -629,7 +631,16 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
 
     tc = test_data.new_test_chunk(test_chunks)
     tc.code.append("\n#ifdef SM1P12P0_OR_LATER_SUPPORTED")
-    tc.code.extend(csr_access_test(test_data, csr_menvcfg, covergroup, coverpoint_masked, maskedwrites=True))
+    tc.code.extend(
+        csr_access_test(
+            test_data,
+            csr_menvcfg,
+            covergroup,
+            coverpoint_masked,
+            maskedwrites=True,
+            unchecked_bits=menvcfg_unchecked,
+        )
+    )
     tc.code.append("#endif")
 
     tc.code.append("\n#ifdef MSECCFG_SUPPORTED")
@@ -751,6 +762,7 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
             coverpoint_masked,
             warl_fields=warl_fields,
             maskedwrites=True,
+            unchecked_bits=menvcfg_unchecked,
         )
     )
     tc.code.append("#endif")

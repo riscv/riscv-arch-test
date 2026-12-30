@@ -12,7 +12,7 @@ normative_rule_definitions:
   - name: zvk_dataindep_timing
     coverpoint:
       [
-        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
       ]
 
   # For all of the vector crypto instructions in this specification, EEW=SEW.
@@ -216,20 +216,14 @@ normative_rule_definitions:
   # The Zvkt extension requires all implemented instructions from the following list to be executed
   # with data-independent execution latency as defined in the RISC-V Scalar Cryptography Extensions
   # specification.
-  - name: Zvkt_req
-    coverpoint:
-      [
-        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
-      ]
-
   # Data-independent execution latency (DIEL) applies to all data operands of an instruction, even
   # those that are not a part of the body or that are inactive. However, DIEL does not apply to
   # other values such as vl, vtype, and the mask (when used to control execution of a masked vector
   # instruction).
-  - name: Zvkt_diel_def
+  - names: [Zvkt_req, Zvkt_diel_def]
     coverpoint:
       [
-        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
       ]
 
   # Also, DIEL does not apply to constant values specified in the instruction encoding such as the

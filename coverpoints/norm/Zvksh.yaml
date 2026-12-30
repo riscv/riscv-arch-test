@@ -18,7 +18,7 @@ normative_rule_definitions:
   - name: Zvksh_dataindeptiming
     coverpoint:
       [
-        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
       ]
 
   # The number of element groups to be processed is vl/EGS. vl must be set to the number of SEW=32

@@ -71,7 +71,7 @@ normative_rule_definitions:
   - name: sc_device_write_failure
     coverpoint:
       [
-        "Not tested: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
+        "Out of scope: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
       ]
 
   - name: sc_addr_not_in_reservation_fail
@@ -83,7 +83,7 @@ normative_rule_definitions:
   - name: sc_other_device_write_fail
     coverpoint:
       [
-        "Not tested: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
+        "Out of scope: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
       ]
 
   - name: sc_intervening_sc_fail

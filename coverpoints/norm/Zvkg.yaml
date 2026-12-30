@@ -18,7 +18,7 @@ normative_rule_definitions:
   - name: Zvkg_dataindeptiming
     coverpoint:
       [
-        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
       ]
 
   # The number of element groups to be processed is vl/EGS. vl must be set to the number of SEW=32
@@ -61,7 +61,7 @@ normative_rule_definitions:
   - name: vghsh-vv_exeindepdata
     coverpoint:
       [
-        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
       ]
 
   # SEW is any value other than 32.
@@ -88,7 +88,7 @@ normative_rule_definitions:
   - name: vgmul-vv_exeindepdata
     coverpoint:
       [
-        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
       ]
 
   # The multiplication over GF(2^128) is a carry-less multiply of two 128-bit polynomials modulo

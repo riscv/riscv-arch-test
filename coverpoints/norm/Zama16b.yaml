@@ -76,7 +76,7 @@ normative_rule_definitions:
   # within the same atomicity granule, then either an exception is raised, or the access proceeds but
   # is not guaranteed to be atomic.
   - name: pma_mag_op_ldst
-    coverpoint: ["Not tested: depends on the platform's PMAs."]
+    coverpoint: ["Out of scope: depends on the platform's PMAs."]
 
   # Misaligned loads, stores and AMOs to those regions that do not cross a naturally
   # aligned 16-byte boundary are atomic.

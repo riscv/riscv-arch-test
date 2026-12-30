@@ -15,7 +15,7 @@ normative_rule_definitions:
   - name: czero-eqz_inst_ctime
     coverpoint:
       [
-        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
       ]
   - name: czero-nez_op
     # If rs2 contains a nonzero value, this instruction writes the value zero to rd.  Otherwise, this instruction copies the contents of rs1 to rd.
@@ -26,5 +26,5 @@ normative_rule_definitions:
   - name: czero-nez_Zkt_timing
     coverpoint:
       [
-        "Not tested: constant execution time cannot be measured reliably in a software test environment.",
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
       ]

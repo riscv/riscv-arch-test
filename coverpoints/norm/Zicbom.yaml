@@ -5,14 +5,14 @@ normative_rule_definitions:
   - name: ppo_overlap_1
     coverpoint:
       [
-        "Not tested: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
+        "Out of scope: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
       ]
   # a is an invalidate, clean, or flush, b is a load, and a and b access overlapping
   # memory addresses
   - name: ppo_overlap_2
     coverpoint:
       [
-        "Not tested: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
+        "Out of scope: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
       ]
 
   # If no clean or flush operations on x precede i in the global memory order, either the
@@ -20,7 +20,7 @@ normative_rule_definitions:
   - name: invalidate_load_val_no_preceding_cmo
     coverpoint:
       [
-        "Not tested: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
+        "Out of scope: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
       ]
   # If no store to x precedes a clean or flush operation on x in the global memory order
   # and if the clean or flush operation on x precedes i in the global memory order, either
@@ -28,7 +28,7 @@ normative_rule_definitions:
   - name: invalidate_load_val_no_store_before_cmo
     coverpoint:
       [
-        "Not tested: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
+        "Out of scope: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
       ]
   # If a store to x precedes a clean or flush operation on x in the global memory order
   # and if the clean or flush operation on x precedes i in the global memory order, either
@@ -38,13 +38,13 @@ normative_rule_definitions:
   - name: invalidate_load_val_store_before_cmo
     coverpoint:
       [
-        "Not tested: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
+        "Out of scope: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
       ]
   # The value of any store to x by a non-coherent agent regardless of the above conditions
   - name: invalidate_load_val_noncoherent_store
     coverpoint:
       [
-        "Not tested: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
+        "Out of scope: needs a non-coherent agent such as a DMA device, which is platform-dependent.",
       ]
 
   # The PMP access control bits shall be the same for all physical addresses in the cache

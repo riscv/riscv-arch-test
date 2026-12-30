@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 ##################################
 # run_dm_tests.py
 #
@@ -7,9 +6,9 @@
 # level the DUT lacks (e.g. DMI access on a DUT with no Debug Module) reports
 # SKIP.  Run from the ACT root with uv:
 #
-#   uv run generators/nonisa/extdebug/run_dm_tests.py                          # DM.py on spike-rv64-max
-#   uv run generators/nonisa/extdebug/run_dm_tests.py -c spike -c cvw-rv64gc   # every Spike config, and cvw-rv64gc
-#   uv run generators/nonisa/extdebug/run_dm_tests.py -c config/spike/spike-rv32-max DM.py
+#   uv run extdebug                          # DM.py on spike-rv64-max
+#   uv run extdebug -c spike -c cvw-rv64gc   # every Spike config, and cvw-rv64gc
+#   uv run extdebug -c config/spike/spike-rv32-max extdebug/src/extdebug/DM.py
 #
 # A config name selects every config/**/run_cmd.txt with that directory name in its path,
 # like the Makefile run targets.  cvw configs need $WALLY set to a cvw tree with the
@@ -28,14 +27,10 @@ import time
 import traceback
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+from extdebug import EDAL, DM_helpers
+from extdebug.DM_helpers import DMError
 
-import DM_helpers
-import EDAL
-from DM_helpers import DMError
-
-DEFAULT_TESTS = [HERE / "DM.py"]
+DEFAULT_TESTS = [Path(__file__).parent / "DM.py"]
 
 
 def run_test(config: EDAL.DutConfig, test: Path, dut_args: str) -> str:

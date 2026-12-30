@@ -21,9 +21,9 @@ from act.config import Config, load_config
 from act.parse_udb_config import prepare_dut_outputs
 from act.toolchain import Toolchain
 
-from EDAL.base import EDALError
+from extdebug.EDAL.base import EDALError
 
-ACT_ROOT = Path(__file__).resolve().parents[4]
+ACT_ROOT = Path.cwd()  # like act, the tests run from the root of the ACT repository
 CONFIG_ROOT = ACT_ROOT / "config"
 WORK_ROOT = ACT_ROOT / "work"
 TESTS_ENV = ACT_ROOT / "tests" / "env"

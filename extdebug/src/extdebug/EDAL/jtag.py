@@ -17,9 +17,9 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from EDAL import dut
-from EDAL.base import DMIEDAL, EDALError
-from EDAL.config import DutConfig
+from extdebug.EDAL import dut
+from extdebug.EDAL.base import DMIEDAL, EDALError
+from extdebug.EDAL.config import DutConfig
 
 # JTAG DTM instructions (Debug Spec section 6.1.2)
 IR_DTMCS = 0x10

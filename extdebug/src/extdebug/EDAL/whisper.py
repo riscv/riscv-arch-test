@@ -21,9 +21,9 @@ import json
 import re
 import subprocess
 
-from EDAL import dut
-from EDAL.base import EDAL, REGNO_CSR, REGNO_FPR, REGNO_GPR, EDALError
-from EDAL.config import ACT_ROOT, DutConfig
+from extdebug.EDAL import dut
+from extdebug.EDAL.base import EDAL, REGNO_CSR, REGNO_FPR, REGNO_GPR, EDALError
+from extdebug.EDAL.config import ACT_ROOT, DutConfig
 
 RUN_BURST = 16
 _VALUE_RE = re.compile(r"^(0x[0-9a-fA-F]+)\s*$")

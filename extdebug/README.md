@@ -1,4 +1,6 @@
-## External Debug Test Generator
+## External Debug Tests
+
+ACT does not presently certify External Debug, which is not part of RVA23, but these tests are available for DUTs that implement it.
 
 External Debug is different than other riscv-arch-test suites. It cannot be tested by running instructions on a DUT; instead, it must manipulate a Debug Transfer Module (DTM) via JTAG or a platform-specific protocol. Moreover, the External Debug features consist of the Sdext extension, Debug Module (DM), and DTM all working together. There is no way to exercise Sdext features without a DM, and the DTM is the standard way to access the DM. Therefore, these three parts of External Debug are tested as a whole, with a platform-specific External Debug Abstraction Layer (EDAL) defining how DM accesses reach the device-under-test (DUT).
 

@@ -15,8 +15,16 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import ParamSpec, TypeVar
 
-from DM_regs import *
-from EDAL import dmi_read, dmi_write
+from extdebug.DM_regs import (
+    ABSTRACTCS,
+    BUSY,
+    CMDERR,
+    COMMAND,
+    DATA0,
+    DMCONTROL,
+    HARTSEL,
+)
+from extdebug.EDAL import dmi_read, dmi_write
 
 DM_TIMEOUT = 1000
 

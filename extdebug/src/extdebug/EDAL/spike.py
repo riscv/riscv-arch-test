@@ -11,9 +11,9 @@ from __future__ import annotations
 
 import shlex
 
-from EDAL import dut
-from EDAL.config import DutConfig
-from EDAL.jtag import JtagEDAL
+from extdebug.EDAL import dut
+from extdebug.EDAL.config import DutConfig
+from extdebug.EDAL.jtag import JtagEDAL
 
 
 class SpikeEDAL(JtagEDAL):

@@ -19,9 +19,9 @@ import os
 import shlex
 from pathlib import Path
 
-from EDAL.base import EDALError, EDALUnsupported
-from EDAL.config import DutConfig
-from EDAL.jtag import JtagEDAL
+from extdebug.EDAL.base import EDALError, EDALUnsupported
+from extdebug.EDAL.config import DutConfig
+from extdebug.EDAL.jtag import JtagEDAL
 
 # Base cvw configuration -> derivative configuration with DEBUG_SUPPORTED
 DEBUG_CONFIGS = {"rv64gc": "debug64", "rv32gc": "debug32"}

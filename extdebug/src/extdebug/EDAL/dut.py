@@ -15,8 +15,8 @@ import subprocess
 import time
 from pathlib import Path
 
-from EDAL.base import EDALError
-from EDAL.config import ACT_ROOT, DutConfig
+from extdebug.EDAL.base import EDALError
+from extdebug.EDAL.config import ACT_ROOT, DutConfig
 
 
 def start(config: DutConfig, command: list[str], log: Path, env: dict[str, str] | None = None) -> subprocess.Popen:

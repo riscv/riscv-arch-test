@@ -18,8 +18,8 @@ from __future__ import annotations
 
 import importlib
 
-from EDAL.base import DMIEDAL, EDAL, EDALError, EDALUnsupported
-from EDAL.config import DutConfig, find_configs
+from extdebug.EDAL.base import DMIEDAL, EDAL, EDALError, EDALUnsupported
+from extdebug.EDAL.config import DutConfig, find_configs
 
 __all__ = [
     "DMIEDAL",
@@ -43,10 +43,10 @@ __all__ = [
 
 # Simulator family (config/<family>/... or config/cores/<family>/...) -> "module:class" implementing its EDAL
 EDALS = {
-    "spike": "EDAL.spike:SpikeEDAL",
-    "cvw": "EDAL.cvw:CvwEDAL",
-    "whisper": "EDAL.whisper:WhisperEDAL",
-    "imperas": "EDAL.imperas:ImperasEDAL",
+    "spike": "extdebug.EDAL.spike:SpikeEDAL",
+    "cvw": "extdebug.EDAL.cvw:CvwEDAL",
+    "whisper": "extdebug.EDAL.whisper:WhisperEDAL",
+    "imperas": "extdebug.EDAL.imperas:ImperasEDAL",
 }
 
 _active: EDAL | None = None

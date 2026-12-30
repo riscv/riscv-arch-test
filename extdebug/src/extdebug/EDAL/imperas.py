@@ -16,8 +16,8 @@
 
 from __future__ import annotations
 
-from EDAL.base import EDALUnsupported
-from EDAL.config import DutConfig
+from extdebug.EDAL.base import EDALUnsupported
+from extdebug.EDAL.config import DutConfig
 
 
 class ImperasEDAL:

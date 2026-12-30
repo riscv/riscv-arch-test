@@ -7,8 +7,35 @@
 # SPDX-License-Identifier: Apache-2.0
 ##################################
 
-from DM_helpers import *
-from DM_regs import *
+from extdebug.DM_helpers import (
+    DUT,
+    covergroup,
+    coverpoint,
+    dm_access_register,
+    dm_assert,
+    dm_poll,
+    dm_read_field,
+    dm_read_hartsel,
+    dm_report,
+    dm_write_field,
+    dm_write_hartsel,
+)
+from extdebug.DM_regs import (
+    ACKHAVERESET,
+    ALLHALTED,
+    ALLHAVERESET,
+    ALLRESUMEACK,
+    ANYNONEXISTENT,
+    DATA0,
+    DMACTIVE,
+    DMCONTROL,
+    DMSTATUS,
+    HALTREQ,
+    NDMRESET,
+    NDMRESETPENDING,
+    RESUMEREQ,
+)
+from extdebug.EDAL import dmi_read, dmi_write
 
 HART_LIMIT = 1024  # stop counting harts here, so that the search ends in a reasonable time on any DM
 

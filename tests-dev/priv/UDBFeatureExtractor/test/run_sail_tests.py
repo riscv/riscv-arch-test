@@ -177,9 +177,13 @@ CASES = {
                 ]
             },
             **{k: {"supported": True} for k in ["Zfinx", "Zdinx", "Zhinx", "Zhinxmin"]},
+            "Stateen": {"mstateen0": {"FCSR": "CSRBit_Writable"}},
         },
     },
 }
+
+# Parameters a case must report, beyond the extensions
+EXPECTED_PARAMS = {"Zfinx": {"MSTATEEN0_C_TYPE: read-only-0", "MSTATEEN0_FCSR_TYPE: rw"}}
 
 # Extensions the extractor derives from vector support rather than a same-named Sail key
 VECTOR_DERIVED = ["V", "Zve32x", "Zve32f", "Zve64x", "Zve64f", "Zve64d"]
@@ -281,6 +285,8 @@ def main() -> None:
                 continue
             exp = expected_extensions(merge(base, override), make_config.untested_extensions(text))
             wrong = {n: e for n, e in exp.items() if e != (n in reported)}
+            params = {line.strip() for line in text.splitlines()}
+            wrong |= dict.fromkeys(EXPECTED_PARAMS.get(case, set()) - params, True)
             unchecked = sorted(reported - set(exp))
             status = "ok  " if not wrong and not warnings else "FAIL"
             if wrong or warnings:

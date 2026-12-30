@@ -11,8 +11,9 @@
 #   2. the generated sail.json with the configuration's sail.json, and
 #   3. the configuration's own yaml with its own sail.json (through udb_to_sail.py).
 # Differences are only reported, since the checked-in files can be wrong.  The exit status is 1
-# when a run or conversion fails, the extractor uses a name UDB does not have, or UDB or Sail
-# rejects a generated file.
+# when a run or conversion fails, the extractor prints a warning or does not finish, it uses a name
+# UDB does not have, UDB or Sail rejects a generated file, or a configuration named in --configs is
+# skipped.
 #
 # --extract-only runs the extractor and makes comparison 1 only; it does not need UDB or Sail.
 #
@@ -20,8 +21,6 @@
 # with assistance from Claude.
 #
 #   uv run tests-dev/priv/UDBFeatureExtractor/test/regression.py --build-dir work/UDBFeatureExtractor/regression --jobs 16
-
-from __future__ import annotations
 
 import argparse
 import concurrent.futures
@@ -39,6 +38,16 @@ import riscv_udb
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import make_config
 import udb_to_sail
+
+# Extensions defined as exactly a set of others: a yaml that lists the members but not the name is
+# not contradicted when the extractor reports the name
+IMPLIED = {
+    "A": {"Zaamo", "Zalrsc"},
+    "B": {"Zba", "Zbb", "Zbs"},
+    "Zkn": {"Zbkb", "Zbkc", "Zbkx", "Zkne", "Zknd", "Zknh"},
+    "Zks": {"Zbkb", "Zbkc", "Zbkx", "Zksed", "Zksh"},
+    "Zbkc": {"Zbc"},
+}
 
 
 def conversion_failures(build: Path) -> list[str]:
@@ -103,7 +112,7 @@ def run_one(config_dir: Path, udb_yaml: Path, out_dir: Path, timeout: int, extra
     expected = {e["name"] if isinstance(e, dict) else str(e) for e in old_yaml["implemented_extensions"]}
     untested = make_config.untested_extensions(text)
     extra = reported - expected
-    implied = {n for n in extra if n in make_config.IMPLIED and make_config.IMPLIED[n] <= expected}
+    implied = {n for n in extra if n in IMPLIED and IMPLIED[n] <= expected}
     result["ext_match"] = sorted(expected & reported)
     result["ext_missing"] = sorted(expected - reported - untested)
     result["ext_extra"] = sorted(extra - implied)
@@ -115,7 +124,8 @@ def run_one(config_dir: Path, udb_yaml: Path, out_dir: Path, timeout: int, extra
     }
     result["param_not_extracted"] = sorted(k for k in old_params if k not in measured)
     result["param_not_in_yaml"] = sorted(k for k in measured if k not in old_params)
-    result["status"] = "ok"
+    finished = extracted["incomplete"] in ("", make_config.SAIL_FATAL)
+    result["status"] = "FAIL" if result["warnings"] or not finished else "ok"
     if extract_only:
         return result
 
@@ -222,7 +232,7 @@ def main() -> None:
         report(r)
     count = Counter(r["status"] for r in results)
     print(f"{count['ok'] + count['FAIL']} configurations run, {count['skip']} skipped, {count['FAIL']} failed")
-    sys.exit(1 if failures or count["FAIL"] else 0)
+    sys.exit(1 if failures or count["FAIL"] or (wanted and count["skip"]) else 0)
 
 
 if __name__ == "__main__":

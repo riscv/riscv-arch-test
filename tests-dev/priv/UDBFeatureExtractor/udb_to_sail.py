@@ -16,8 +16,6 @@
 # {"base.writable_fiom": true} (the feature extractor prints these as "# sail:" lines).  Keys left
 # at Sail's default, and UDB values Sail cannot express, are listed at the top of the output.
 
-from __future__ import annotations
-
 import argparse
 import copy
 import json
@@ -479,16 +477,17 @@ class Converter:
         # One trigger object per type, starting from Sail's default for it; UDB's other trigger
         # parameters apply to every trigger, so a type never needs two objects that differ
         triggers = self.cfg["extensions"]["Sdtrig"]["triggers"]
-        tselects = {
-            kind: [i for i, supported in enumerate(p.get(f"SDTRIG_{kind.upper()}_SUPPORTED_TRIGGERS", [])) if supported]
-            for trigger in triggers
-            for kind in trigger
-        }
-        triggers[:] = [trigger for trigger in triggers if tselects[next(iter(trigger))]]
+
+        def tselects(kind: str) -> list[int]:
+            supported = p.get(f"SDTRIG_{kind.upper()}_SUPPORTED_TRIGGERS", [])
+            return [i for i, s in enumerate(supported) if s]
+
+        triggers[:] = [trigger for trigger in triggers if tselects(next(iter(trigger)))]
+        self.reads.clear()
         for trigger in triggers:
             kind = next(iter(trigger))
             key = f"{t}.triggers.{kind}"
-            self.set(f"{key}.tselects", tselects[kind])
+            self.set(f"{key}.tselects", tselects(kind))
             for mode, exts in (("m", ()), ("s", ("S",)), ("u", ("U",)), ("vs", ("H",)), ("vu", ("H",))):
                 self.set(
                     f"{key}.allowed_modes.{mode}",
@@ -534,13 +533,13 @@ class Converter:
                     f"{key}.maskmax6: SDTRIG_MCONTROL6_MASKMAX6 = {maskmax}, Sail allows at most XLEN-1"
                 )
             self.set(f"{key}.maskmax6", min(maskmax, self.xlen - 1))
-        sizes = p.get("SDTRIG_MCONTROL6_SIZE_LEGAL_VALUES", [])
         for code, size in enumerate((8, 16, 32, 48, 64, 128), 1):
-            self.set(f"{key}.supported_address_access_sizes.bits{size}", code in sizes)
+            legal = code in p.get("SDTRIG_MCONTROL6_SIZE_LEGAL_VALUES", [])
+            self.set(f"{key}.supported_address_access_sizes.bits{size}", legal)
             if size <= 64:
                 self.set(
                     f"{key}.supported_data_access_sizes.bits{size}",
-                    code in sizes and size <= self.xlen and bool(p.get("SDTRIG_MCONTROL6_SELECT_WRITABLE")),
+                    legal and size <= self.xlen and bool(p.get("SDTRIG_MCONTROL6_SELECT_WRITABLE")),
                 )
         accesses = "".join(
             letter
@@ -557,10 +556,25 @@ class Converter:
         """A bit whose UDB parameter does not exist in this configuration guards nothing, so it is read-only zero."""
         if not self.has("Smstateen", "Ssstateen"):
             return
+        # What Sail requires for a bit to be writable, where UDB has the parameter under a weaker condition
+        scontext, hcontext = (bool(self.p.get(f"{c}CONTEXT_IMPLEMENTED")) for c in "SH")
+        guards = {
+            "mstateen0.CONTEXT": scontext or hcontext,
+            "hstateen0.CONTEXT": scontext,
+            "mstateen0.CSRIND": self.has("S"),
+            "mstateen0.P1P13": self.xlen == 32,
+        }
+        self.reads.clear()
         for bit, param in STATEEN_UDB.items():
             # Sail checks mstateen*.SE* even without Smstateen, where UDB has no mstateen parameters
             absent = "rw" if ".SE" in bit and not self.has("Smstateen") else "read-only-0"
-            self.set(f"extensions.Stateen.{bit}", STATEEN_TYPE[self.p.get(param, absent)])
+            value = self.p.get(param, absent)
+            if not guards.get(bit, True) and value != "read-only-0":
+                self.unmodelled.append(
+                    f"extensions.Stateen.{bit}: {param} = {value}, Sail requires read-only zero here"
+                )
+                value = "read-only-0"
+            self.set(f"extensions.Stateen.{bit}", STATEEN_TYPE[value])
 
     def apply_extra(self) -> None:
         for key, value in self.extra.items():

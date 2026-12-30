@@ -21,8 +21,6 @@
 #   4. Write sail.json from the yaml with udb_to_sail.py, adding the Sail-only values the extractor
 #      measured ("# sail:" lines).
 
-from __future__ import annotations
-
 import argparse
 import contextlib
 import datetime
@@ -41,6 +39,7 @@ from pathlib import Path
 from typing import Any
 
 import riscv_udb
+from act.config import load_config
 from ruamel.yaml import YAML
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -60,31 +59,15 @@ CONSOLE_FLAGS = {
 }
 
 
-# Extensions defined as exactly a set of others: a yaml that lists the members but not the name is
-# not contradicted when the extractor reports the name (used by the regressions in test/)
-IMPLIED = {
-    "A": {"Zaamo", "Zalrsc"},
-    "B": {"Zba", "Zbb", "Zbs"},
-    "Zkn": {"Zbkb", "Zbkc", "Zbkx", "Zkne", "Zknd", "Zknh"},
-    "Zks": {"Zbkb", "Zbkc", "Zbkx", "Zksed", "Zksh"},
-    "Zbkc": {"Zbc"},
-}
-
-
 def load_yaml(text: str) -> dict[str, Any]:
     """Parse yaml; ruamel's YAML objects are not thread-safe, so each call makes its own."""
     return YAML(typ="safe").load(text)
 
 
 def find_configs() -> list[tuple[Path, Path]]:
-    """Every configuration directory under config/ with a run_cmd.txt and one UDB yaml."""
-    out = []
-    for run_cmd in sorted((REPO_ROOT / "config").glob("**/run_cmd.txt")):
-        d = run_cmd.parent
-        yamls = [y for y in d.glob("*.yaml") if y.name != "test_config.yaml"]
-        if len(yamls) == 1:
-            out.append((d, yamls[0]))
-    return out
+    """Every configuration directory under config/ with a run_cmd.txt, and its UDB yaml."""
+    dirs = [f.parent for f in sorted((REPO_ROOT / "config").glob("**/run_cmd.txt"))]
+    return [(d, load_config(d / "test_config.yaml", validate_tools=False).udb_config) for d in dirs]
 
 
 def architecture_yamls() -> list[tuple[Path, dict[str, Any]]]:
@@ -142,7 +125,11 @@ def run_on_dut_ex(config_dir: Path, elf: Path, out: Path, timeout: int) -> tuple
             proc.wait()
     text = out.read_text(errors="replace") if out.exists() and out.stat().st_size else log.read_text(errors="replace")
     if (
-        re.search(r"no simulator at|not found|No such file or directory", log.read_text(errors="replace"))
+        re.search(
+            r"no simulator at|: not found$|command not found|No such file or directory",
+            log.read_text(errors="replace"),
+            re.MULTILINE,
+        )
         and "# " not in text
     ):
         raise FileNotFoundError(f"{command[0]} could not start its simulator; see {log}")
@@ -200,15 +187,20 @@ def detect_xlen(config_dir: Path, test_config: dict[str, Any], build: Path, time
 
 END_MARK = "# end of extractor output"
 MAX_SKIPS = 8
+# The last probe stops Sail when its configuration makes that reserved behavior fatal
+SAIL_FATAL = "Sail is configured to stop at a reserved behavior, which is the last thing probed"
 
 
 def stopped_after(text: str, out_dir: Path) -> str:
     """Where a run that got past the extension probes stopped."""
+    log = out_dir / "extractor_output.log"
+    if log.exists() and "Fatal reserved behavior" in log.read_text(errors="replace"):
+        return SAIL_FATAL
     last = next((line.strip() for line in reversed(text.splitlines()) if re.match(r"^  [A-Z0-9_]+: ", line)), "")
     return (
         "the run stopped after the extension probes"
         + (f", after printing {last.split(':')[0]}" if last else "")
-        + f" (a hang there, or a cycle or time limit); see {out_dir / 'extractor_output.log'}"
+        + f" (a hang there, or a cycle or time limit); see {log}"
     )
 
 
@@ -367,7 +359,9 @@ def fill_values(name: str, xlen: int) -> list[tuple[Any, str]]:
         for v, n in counts.most_common()
     ]
     schema = riscv_udb.Database.bundled().get("parameter", name).data["schema"]
-    return [*out, (schema_value(schema), "assumed: not extracted; a legal value from the UDB schema")]
+    if schema.keys() & {"const", "enum", "type"}:
+        out.append((schema_value(schema), "assumed: not extracted; a legal value from the UDB schema"))
+    return out
 
 
 @cache
@@ -572,7 +566,12 @@ def complete_yaml(
                 continue
             exts[ext.name] = str(lowest)
 
+    # When the extensions conflict even without parameters (one was reported without another that it
+    # requires), allow for others so that the parameters can still be completed; the conflict is reported.
     arch = udb_architecture(exts, {"MXLEN": xlen}, others=False)
+    others = not arch.check().valid
+    if others:
+        arch = udb_architecture(exts, {"MXLEN": xlen}, others=True)
     if arch.check().valid:
         out_of_scope = {p.name for p in arch.out_of_scope_parameters}
         for param, value in list(params.items()):
@@ -584,15 +583,13 @@ def complete_yaml(
                 drop(param, "does not apply to this configuration")
 
         for _ in range(64):
-            arch = udb_architecture(exts, params, others=False)
+            arch = udb_architecture(exts, params, others=others)
             result = arch.check()
             if result.valid:
                 missing = arch.parameters_without_values
-                if not missing:
-                    break
                 # some parameters exist only for certain values of others, so fill those others first
                 required = [p for p in missing if arch.object_presence(p) is riscv_udb.QueryPresence.MANDATORY]
-                filled = [assume(p.name) for p in required or missing]
+                filled = [assume(p.name) for p in (required if others else required or missing)]
                 if not any(filled):
                     break
                 continue
@@ -607,8 +604,8 @@ def complete_yaml(
             elif any(assume(n) for n in values if n in notes):
                 pass
             elif measured:
-                others = sorted({n for n in values if n != measured[0]})
-                drop(measured[0], "conflicts with " + (", ".join(others) or "the extensions"))
+                rest = sorted({n for n in values if n != measured[0]})
+                drop(measured[0], "conflicts with " + (", ".join(rest) or "the extensions"))
             else:
                 break
 
@@ -629,6 +626,7 @@ def extract(config_dir: Path, out_dir: Path, timeout: int) -> dict[str, Any]:
     config_dir = config_dir.resolve()
     out_dir = out_dir.resolve()  # the DUT runs in the repository root
     out_dir.mkdir(parents=True, exist_ok=True)
+    # not act.config.load_config(), which needs the UDB yaml that a new port does not have yet
     test_config = load_yaml((config_dir / "test_config.yaml").read_text())
     xlen = detect_xlen(config_dir, test_config, out_dir / "build", timeout)
     text, skipped, incomplete = run_extractor(config_dir, test_config, xlen, out_dir, timeout)

@@ -1233,19 +1233,6 @@ static void sail_reserved_behavior(bool has_s, unsigned long vlen)
     }
 
     if (have("F")) {
-        // A dynamic-rounding instruction with frm = 5 (reserved) must be illegal
-        unsigned long fcsr = PROBE_VALUE("f", "csrr a3, fcsr");
-        v = PROBE_VALUE("f", "li t1, 5 << 5\n\tcsrw fcsr, t1\n\tcsrr a3, frm");
-        if (v == 5) {
-            probe_cause = CAUSE_NONE;
-            bool ok = PROBE("f", "li t1, 5 << 5\n\tcsrw fcsr, t1\n\tfadd.s ft0, ft1, ft2, dyn");
-            if (!ok && probe_cause == CAUSE_ILLEGAL_INSTRUCTION)
-                sail_str("base.reserved_behavior.fcsr_rm", "Fcsr_RM_Illegal");
-            else if (ok)
-                sail_unmodelled("base.reserved_behavior.fcsr_rm", "fadd.s with frm 5 executes, frm", 5);
-        }
-        PROBE_VALUE_IN("f", "csrw fcsr, %[in]\n\tli a3, 0", fcsr);
-
         // When does an instruction that only writes fflags make FS Dirty?  feq.s writes an x
         // register, so FS changes only through fflags.  From Clean: no flag raised (A), NV raised
         // while NV is already set (B), NV newly raised (C, which must make FS Dirty).
@@ -1299,6 +1286,22 @@ static void sail_reserved_behavior(bool has_s, unsigned long vlen)
             else if (ok)
                 sail_str("extensions.V.reserved_behavior.vstart_out_of_bounds", "Vstart_Ignore");
         }
+    }
+
+    if (have("F")) {
+        // A dynamic-rounding instruction with frm = 5 (reserved) must be illegal.  This
+        // is the last probe because Sail can be configured to stop the simulation here (Fcsr_RM_Fatal).
+        unsigned long fcsr = PROBE_VALUE("f", "csrr a3, fcsr");
+        v = PROBE_VALUE("f", "li t1, 5 << 5\n\tcsrw fcsr, t1\n\tcsrr a3, frm");
+        if (v == 5) {
+            probe_cause = CAUSE_NONE;
+            bool ok = PROBE("f", "li t1, 5 << 5\n\tcsrw fcsr, t1\n\tfadd.s ft0, ft1, ft2, dyn");
+            if (!ok && probe_cause == CAUSE_ILLEGAL_INSTRUCTION)
+                sail_str("base.reserved_behavior.fcsr_rm", "Fcsr_RM_Illegal");
+            else if (ok)
+                sail_unmodelled("base.reserved_behavior.fcsr_rm", "fadd.s with frm 5 executes, frm", 5);
+        }
+        PROBE_VALUE_IN("f", "csrw fcsr, %[in]\n\tli a3, 0", fcsr);
     }
 }
 
@@ -1909,8 +1912,8 @@ void print_parameters(unsigned long vlen, unsigned long reset_vtype, unsigned lo
             }
             if (has_h) {
                 unsigned long vstvec = vstvec_rd();
-                // Guest page faults must reach HS-mode: the spec makes their hedeleg bits
-                // read-only zero, but Sail 0.14 lets them be set and delegates
+                // Guest page faults must reach HS-mode.  Their hedeleg bits are read-only zero in the
+                // spec, but clear them in case the hart lets them be set
                 hedeleg_set(DELEGATED & ~GUEST_PAGE_FAULTS);
                 vstvec_set((unsigned long)s_trap_handler);
                 vsatp_set(0);
@@ -2257,6 +2260,7 @@ void print_parameters(unsigned long vlen, unsigned long reset_vtype, unsigned lo
                         PROBE_VALUE("zicsr", GATED_CLEAR_READ(CSR_MSTATEEN0H, CSR_HSTATEEN0H, 1 << ((n) - 32)))
 #define MSTATEEN(n) CSR_MSTATEEN##n##H
 #endif
+// n is the bit number: C is 0, FCSR 1 and JVT 2
 #define MSTATEEN0_LOW_BIT(n) PROBE_VALUE("zicsr", BIT_SET_READ(CSR_MSTATEEN0, 1 << (n))), \
                              PROBE_VALUE("zicsr", BIT_CLEAR_READ(CSR_MSTATEEN0, 1 << (n)))
 #define GATED_LOW_BIT(csr, n) PROBE_VALUE("zicsr", GATED_SET_READ(CSR_MSTATEEN0, csr, 1 << (n))), \
@@ -2272,11 +2276,11 @@ void print_parameters(unsigned long vlen, unsigned long reset_vtype, unsigned lo
         if (have("Sdtrig"))
             bit_type("MSTATEEN_CONTEXT_TYPE", STATEEN_BIT(MSTATEEN(0), 57));
         if (have("Zcmt")) {
-            bit_type("MSTATEEN_JVT_TYPE", MSTATEEN0_LOW_BIT(4));
+            bit_type("MSTATEEN_JVT_TYPE", MSTATEEN0_LOW_BIT(2));
             if (has_s)
-                bit_type("SSTATEEN_JVT_TYPE", GATED_LOW_BIT(CSR_SSTATEEN0, 4));
+                bit_type("SSTATEEN_JVT_TYPE", GATED_LOW_BIT(CSR_SSTATEEN0, 2));
             if (has_h)
-                bit_type("HSTATEEN_JVT_TYPE", GATED_LOW_BIT(CSR_HSTATEEN0, 4));
+                bit_type("HSTATEEN_JVT_TYPE", GATED_LOW_BIT(CSR_HSTATEEN0, 2));
         }
         if (have("Smstateen")) {
             bit_type("MSTATEEN0_SE0_TYPE", STATEEN_BIT(MSTATEEN(0), 63));
@@ -2289,19 +2293,19 @@ void print_parameters(unsigned long vlen, unsigned long reset_vtype, unsigned lo
 #endif
             if (have("Ssqosid"))
                 bit_type("MSTATEEN0_SRMCFG_TYPE", STATEEN_BIT(MSTATEEN(0), 55));
-            bit_type("MSTATEEN0_C_TYPE", MSTATEEN0_LOW_BIT(1));
+            bit_type("MSTATEEN0_C_TYPE", MSTATEEN0_LOW_BIT(0));
             if (has_zfinx)
-                bit_type("MSTATEEN0_FCSR_TYPE", MSTATEEN0_LOW_BIT(2));
+                bit_type("MSTATEEN0_FCSR_TYPE", MSTATEEN0_LOW_BIT(1));
         }
         if (has_h) {
-            bit_type("HSTATEEN0_C_TYPE", GATED_LOW_BIT(CSR_HSTATEEN0, 1));
+            bit_type("HSTATEEN0_C_TYPE", GATED_LOW_BIT(CSR_HSTATEEN0, 0));
             if (has_zfinx)
-                bit_type("HSTATEEN0_FCSR_TYPE", GATED_LOW_BIT(CSR_HSTATEEN0, 2));
+                bit_type("HSTATEEN0_FCSR_TYPE", GATED_LOW_BIT(CSR_HSTATEEN0, 1));
         }
         if (has_s) {
-            bit_type("SSTATEEN0_C_TYPE", GATED_LOW_BIT(CSR_SSTATEEN0, 1));
+            bit_type("SSTATEEN0_C_TYPE", GATED_LOW_BIT(CSR_SSTATEEN0, 0));
             if (has_zfinx)
-                bit_type("SSTATEEN0_FCSR_TYPE", GATED_LOW_BIT(CSR_SSTATEEN0, 2));
+                bit_type("SSTATEEN0_FCSR_TYPE", GATED_LOW_BIT(CSR_SSTATEEN0, 1));
         }
         if (has_h && have("Ssstateen")) {
             bit_type("HSTATEEN_ENVCFG_TYPE", HSTATEEN_BIT(62));

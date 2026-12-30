@@ -62,6 +62,7 @@ that are measured only under some condition.
   trigger only.
 - `HW_MSTATUS_FS_DIRTY_UPDATE`/`HW_MSTATUS_VS_DIRTY_UPDATE` are left out when one instruction does
   not make the field Dirty: the UDB enum has no value for a hart that never updates it.
+- `MSTATEEN0_P1P13_TYPE` is measured on RV32 only; UDB also has it on RV64 when SXLEN can be 32.
 - `LRSC_FAIL_ON_NON_EXACT_LRSC` is measured with an `sc.w` inside an `lr.d` reservation, so RV64
   only; `LRSC_RESERVATION_STRATEGY` is measured only when a non-exact SC can succeed, and reports
   `custom` for a set size that is none of the enumerated ones (Sail's 8-byte granule, for example),
@@ -99,8 +100,8 @@ that are measured only under some condition.
   with Zve64d). An inner node only 1 or 2 bits wider gives either, so `SEW_precision` can be
   reported for it; a wider exponent range alone cannot be seen; and only the node of a two-element
   reduction is tested.
-- `ARCH_ID_VALUE` and `IMP_ID_VALUE` are printed as 0 when `marchid`/`mimpid` read as zero, with
-  `MARCHID_IMPLEMENTED`/`MIMPID_IMPLEMENTED` false saying the value is not meaningful.
+- `ARCH_ID_VALUE` and `IMP_ID_VALUE` are printed only when `marchid`/`mimpid` read nonzero; a zero
+  gives `MARCHID_IMPLEMENTED`/`MIMPID_IMPLEMENTED` false.
 - `TRAP_ON_ILLEGAL_WLRL` writes the exception code 0x3FF, which no hart implements, to `mcause`.
 - `FORCE_UPGRADE_CBO_INVAL_TO_FLUSH` is whether `menvcfg.CBIE` refuses the value 11, as UDB
   defines it, not whether a cache line is discarded.

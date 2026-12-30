@@ -1324,7 +1324,8 @@
         # Print and halt from M-mode, where the console does not depend on the test's address
         # translation, PMP or delegation, and an RVMODEL_HALT_FAIL that needs M-mode works.
         # Everything above ran in the failing mode, where the test's pointers are valid; the
-        # rest reads only the failure data. A trap-handler failure names its handler's xepc CSR
+        # rest reads only the failure data, except that trap_report_trap_context ends with the
+        # instruction at the trap's xepc. A trap-handler failure names its handler's xepc CSR
         # after the jal; mepc means the report is already in M-mode, where a T-SBI ecall from
         # the M-mode trap handler would be a double trap with Smdbltrp.
         lw a0, failure_type
@@ -1966,7 +1967,10 @@
         call rvmodel_io_write_str // print "Unrecognized trap failure..."
 
     trap_report_trap_context:
-        // Print instruction at saved mepc
+        call failedtest_print_csr_context
+
+        // Print instruction at saved mepc. This is last because xepc may not be a readable
+        // physical address, and a trap here ends the report.
         LREG a2, saved_xepc
         LA(a0, xepcinstrstr)
         call rvmodel_io_write_str  // Print "Instruction that trapped:"
@@ -1984,8 +1988,6 @@
         jal failedtest_hex_to_str   # Call failedtest_hex_to_str(a0, a1) with a0 = instruction, a1 = instruction length in bits
         LA(a0, ascii_buffer)
         call rvmodel_io_write_str
-
-        call failedtest_print_csr_context
         j failedtest_report_end
 
 

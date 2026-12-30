@@ -38,7 +38,7 @@ BARE_PAIR exists only when vsatp = Bare is supported and PAGED_PAIR only with a 
 cp_vu_pmm_writer_vs and cp_pmm_vsuxl_clear run on both.  hgatp = Bare is optional when an x4 mode is supported, and
 BARE_PAIR uses it only without one.
 
-The test image must lie below 255 GiB, so that it is outside the root entries of _SPARE_VA and _GPF_GPA.  The
+The test image must lie outside the root entries of _SPARE_VA and _GPF_GPA, as it does anywhere below 255 GiB.  The
 access-fault cases identity map RVMODEL_ACCESS_FAULT_ADDRESS_* and run only where it fits (_fault_fits).
 """
 

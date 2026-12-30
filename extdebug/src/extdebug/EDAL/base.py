@@ -15,10 +15,12 @@
 
 from __future__ import annotations
 
+import time
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from typing import Self
 
 # Access Register regno ranges (Debug Spec table 3.3)
@@ -47,7 +49,18 @@ COMMAND_AARSIZE_SHIFT = 20
 COMMAND_TRANSFER = 1 << 17
 COMMAND_WRITE = 1 << 16
 
-POLL_LIMIT = 1000
+# A poll gives up only after both limits, because the time that a poll takes varies widely between DUTs.
+POLL_MIN_COUNT = 1000
+POLL_MIN_SECONDS = 5.0
+
+
+def poll_attempts() -> Iterator[None]:
+    """Yield once for each attempt until both limits are reached"""
+    start = time.monotonic()
+    count = 0
+    while count < POLL_MIN_COUNT or time.monotonic() - start < POLL_MIN_SECONDS:
+        yield
+        count += 1
 
 
 class EDALError(Exception):
@@ -99,10 +112,10 @@ class EDAL(ABC):
         self.write_reg(CSR_DCSR, self.read_reg(CSR_DCSR) & ~DCSR_STEP)
 
     def wait_halted(self) -> None:
-        for _ in range(POLL_LIMIT):
+        for _ in poll_attempts():
             if self.is_halted():
                 return
-        raise EDALError(f"hart did not halt after {POLL_LIMIT} polls")
+        raise EDALError("timed out waiting for the hart to halt")
 
     def dmi_read(self, addr: int) -> int:
         raise EDALUnsupported(f"{self.name} has no Debug Module Interface")
@@ -131,7 +144,7 @@ class DMIEDAL(EDAL):
         """Write 32-bit data to the DM register at DMI address addr"""
 
     def _poll(self, addr: int, mask: int, want: int, what: str) -> int:
-        for _ in range(POLL_LIMIT):
+        for _ in poll_attempts():
             value = self.dmi_read(addr)
             if value & mask == want:
                 return value

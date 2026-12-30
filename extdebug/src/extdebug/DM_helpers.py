@@ -25,8 +25,7 @@ from extdebug.DM_regs import (
     HARTSEL,
 )
 from extdebug.EDAL import dmi_read, dmi_write
-
-DM_TIMEOUT = 1000
+from extdebug.EDAL.base import poll_attempts
 
 Field = tuple[int, int]  # (msb, lsb)
 P = ParamSpec("P")
@@ -112,15 +111,12 @@ def dm_assert(condition: bool, msg: str) -> None:
 def dm_poll(reg: int, field: Field, expected_value: int, error_msg: str) -> int:
     """Poll a Debug Module register field until it matches the expected value or timeout occurs.
     On timeout, report an error at the caller's line.  Returns the last value read."""
-    timeout = DM_TIMEOUT  # adjust based on reg/field if necessary
-    iters = 0
-    rval = dm_read_field(reg, field)
-    while rval != expected_value:
+    rval = 0
+    for _ in poll_attempts():
         rval = dm_read_field(reg, field)
-        iters += 1
-        if iters >= timeout:
-            dm_error(error_msg, stacklevel=2)
-            break
+        if rval == expected_value:
+            return rval
+    dm_error(error_msg, stacklevel=2)
     return rval
 
 

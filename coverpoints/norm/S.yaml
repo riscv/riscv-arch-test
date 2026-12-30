@@ -517,7 +517,7 @@ normative_rule_definitions:
   - name: Zicsr_rw
     coverpoint:
       [
-        "S_scsr_cg/{cp_csr_ro, cp_csr_ro_variants}",
+        "S_scsr_cg/cp_csr_ro",
         "Sm_H_mcsr_cg/cp_hcsr_access",
         "Sm_H_mcsr_cg/cp_hcsr_access_zero",
         "Sm_H_mcsr_cg/cp_hcsr_access_masked",
@@ -527,10 +527,7 @@ normative_rule_definitions:
   # The next two bits (csr[9:8]) encode the lowest privilege level that can access
   # the CSR.
   - name: Zicsr_access
-    coverpoint:
-      [
-        "S_scsr_cg/{cp_csr_insufficient_priv, cp_csr_insufficient_priv_variants}",
-      ]
+    coverpoint: ["S_scsr_cg/cp_csr_insufficient_priv"]
 
   # Attempts to access a CSR without appropriate privilege level raise
   # illegal-instruction exceptions or, as described in &lt;&lt;sec:hcauses&gt;&gt;,
@@ -539,13 +536,18 @@ normative_rule_definitions:
     coverpoint:
       [
         "S_scsr_cg/{cp_csr_insufficient_priv, cp_csr_insufficient_priv_variants}",
-        "H_vscsr_cg/cp_csr_insufficient_priv",
-        "H_vucsr_cg/cp_csr_insufficient_priv",
+        "H_vscsr_cg/{cp_csr_insufficient_priv, cp_csr_insufficient_priv_variants}",
+        "H_vucsr_cg/{cp_csr_insufficient_priv, cp_csr_insufficient_priv_variants}",
       ]
 
   # Attempts to write a read-only register raise illegal-instruction exceptions.
   - name: Zicsr_illegal_acc
-    coverpoint: ["S_scsr_cg/{cp_csr_ro, cp_csr_ro_variants}"]
+    coverpoint:
+      [
+        "S_scsr_cg/{cp_csr_ro, cp_csr_ro_variants}",
+        "H_vscsr_cg/cp_csr_ro_variants",
+        "H_vucsr_cg/cp_csr_ro_variants",
+      ]
 
   # A read/write register might also contain some bits that are read-only, in which
   # case writes to the read-only bits are ignored.

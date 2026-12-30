@@ -270,11 +270,19 @@ def _vs_csr_tests(test_data: TestData, test_chunks: list[TestChunk]) -> None:
         M_CSR_RANGES,
         "vscsr",
         "In VS-mode, attempt to read each M-mode CSR.  Should throw illegal instruction",
+        variant_csrs=(0x300, 0xBFF, 0xF00, 0xFFF),
         mode="VS",
         csrs_per_chunk=CSRS_PER_CHUNK,
     )
     csr_ro_write_tests(
-        test_data, test_chunks, VS_CG, S_RO_CSR_RANGES, "vscsr_ro", mode="VS", csrs_per_chunk=CSRS_PER_CHUNK
+        test_data,
+        test_chunks,
+        VS_CG,
+        S_RO_CSR_RANGES,
+        "vscsr_ro",
+        variant_csrs=(0xC00, 0xCFF, 0xD00, 0xDFF, 0xE00, 0xEFF),
+        mode="VS",
+        csrs_per_chunk=CSRS_PER_CHUNK,
     )
 
     tc = test_data.new_test_chunk(test_chunks)
@@ -342,11 +350,11 @@ def _vu_csr_tests(test_data: TestData, test_chunks: list[TestChunk]) -> None:
         NONUSER_CSR_RANGES,
         "vucsr",
         "In VU-mode, attempt to read each CSR that is not a user CSR.  Should throw illegal or virtual instruction",
-        mode="VU",
-        csrs_per_chunk=CSRS_PER_CHUNK,
         # S/HS/VS read-write addresses can raise illegal or virtual instruction depending on implementation.
         # M-mode addresses (except mscontext) always raise illegal instruction, even for future extensions.
-        variant_ranges=M_CSR_RANGES,
+        variant_csrs=(0x300, 0xBFF, 0xF00, 0xFFF),
+        mode="VU",
+        csrs_per_chunk=CSRS_PER_CHUNK,
     )
     csr_ro_write_tests(
         test_data,
@@ -354,10 +362,10 @@ def _vu_csr_tests(test_data: TestData, test_chunks: list[TestChunk]) -> None:
         VU_CG,
         USER_RO_CSR_RANGES,
         "vucsr_ro",
+        # Standard and custom read-only writes are always illegal, even if their reads would be virtual instructions.
+        variant_csrs=(0xC00, 0xCFF, 0xD00, 0xDFF, 0xE00, 0xEFF),
         mode="VU",
         csrs_per_chunk=CSRS_PER_CHUNK,
-        # Standard and custom read-only writes are always illegal, even if their reads would be virtual instructions.
-        variant_ranges=S_RO_CSR_RANGES,
     )
     hcsr_write_denial_tests(test_data, test_chunks, HS_VS_CSRS, VU_CG, "VU", "vucsr_write")
 

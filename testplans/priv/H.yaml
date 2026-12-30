@@ -117,7 +117,7 @@ coverpoints:
     bins: 1023 CSRs
   - name: cp_csr_insufficient_priv_variants
     goal: M-mode CSRs are inaccessible from VS-mode with every CSR instruction form
-    description: "In VS-mode, at the lowest and highest CSR number of each privilege level and read-only class in the ranges above (0x300, 0xBFF, 0xF00, 0xFFF), execute CSRRW, CSRRS, CSRRC, CSRRWI, CSRRSI and CSRRCI with rs1/uimm zero and nonzero and with rd zero and nonzero. CSRRS/CSRRC use a nonzero rs1 holding 0."
+    description: In VS-mode, access CSRs 0x300, 0xBFF, 0xF00 and 0xFFF, as S_scsr_cg/cp_csr_insufficient_priv_variants in S-mode
     expectation: Illegal instruction, and a nonzero rd is unchanged
     bins: 4 CSRs * 6 instructions * 2 rs1/uimm * 2 rd
   - name: cp_csr_ro
@@ -127,7 +127,7 @@ coverpoints:
     bins: 768 CSRs
   - name: cp_csr_ro_variants
     goal: Read-only CSRs cannot be written from VS-mode with any CSR instruction form
-    description: "In VS-mode, at the lowest and highest CSR number of each read-only privilege class (0xC00, 0xCFF, 0xD00, 0xDFF, 0xE00, 0xEFF), execute each CSR instruction form that writes (CSRRW, CSRRWI, and CSRRS/CSRRC/CSRRSI/CSRRCI with nonzero rs1/uimm) with rd zero and nonzero. CSRRS/CSRRC use a nonzero rs1 holding 0."
+    description: In VS-mode, write CSRs 0xC00, 0xCFF, 0xD00, 0xDFF, 0xE00 and 0xEFF, as S_scsr_cg/cp_csr_ro_variants in S-mode
     expectation: Illegal instruction, and a nonzero rd is unchanged
     bins: 6 CSRs * 8 forms * 2 rd
   - name: cp_hcsr_virtualinstructionfault
@@ -172,7 +172,7 @@ coverpoints:
     bins: 2687 CSRs
   - name: cp_csr_insufficient_priv_variants
     goal: M-mode CSRs are inaccessible from VU-mode with every CSR instruction form
-    description: "In VU-mode, at the lowest and highest CSR number of each privilege level and read-only class in the M-mode ranges (0x300, 0xBFF, 0xF00, 0xFFF), execute CSRRW, CSRRS, CSRRC, CSRRWI, CSRRSI and CSRRCI with rs1/uimm zero and nonzero and with rd zero and nonzero. CSRRS/CSRRC use a nonzero rs1 holding 0.  S, HS and VS CSRs are left out because VU-mode access to an implemented one raises virtual instruction."
+    description: In VU-mode, access CSRs 0x300, 0xBFF, 0xF00 and 0xFFF, as S_scsr_cg/cp_csr_insufficient_priv_variants in S-mode.  S, HS and VS CSRs are left out because VU-mode access to an implemented one raises virtual instruction.
     expectation: Illegal instruction, and a nonzero rd is unchanged
     bins: 4 CSRs * 6 instructions * 2 rs1/uimm * 2 rd
   - name: cp_csr_ro
@@ -182,7 +182,7 @@ coverpoints:
     bins: 256 CSRs
   - name: cp_csr_ro_variants
     goal: Read-only CSRs cannot be written from VU-mode with any CSR instruction form
-    description: "In VU-mode, at the lowest and highest CSR number of each read-only privilege class below M (0xC00, 0xCFF, 0xD00, 0xDFF, 0xE00, 0xEFF), execute each CSR instruction form that writes (CSRRW, CSRRWI, and CSRRS/CSRRC/CSRRSI/CSRRCI with nonzero rs1/uimm) with rd zero and nonzero. CSRRS/CSRRC use a nonzero rs1 holding 0.  A write is illegal even where a VU-mode read raises virtual instruction."
+    description: In VU-mode, write CSRs 0xC00, 0xCFF, 0xD00, 0xDFF, 0xE00 and 0xEFF, as S_scsr_cg/cp_csr_ro_variants in S-mode.  A write is illegal even where a VU-mode read raises virtual instruction.
     expectation: Illegal instruction, and a nonzero rd is unchanged
     bins: 6 CSRs * 8 forms * 2 rd
   - name: cp_csr_write_denied

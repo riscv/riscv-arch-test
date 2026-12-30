@@ -276,8 +276,16 @@ def _generate_scsr_tests(test_data: TestData, test_chunks: list[TestChunk]) -> N
         ],
         "scsr_insufficient_priv",
         "Attempt to read debug and machine mode registers.  Should throw illegal instruction",
+        variant_csrs=(0x300, 0xBFF, 0xF00, 0xFFF),
     )
-    csr_ro_write_tests(test_data, test_chunks, covergroup, [range(0xC00, 0xF00)], "scsr_ro")
+    csr_ro_write_tests(
+        test_data,
+        test_chunks,
+        covergroup,
+        [range(0xC00, 0xF00)],
+        "scsr_ro",
+        variant_csrs=(0xC00, 0xCFF, 0xD00, 0xDFF, 0xE00, 0xEFF),
+    )
 
 
 @add_priv_test_generator(

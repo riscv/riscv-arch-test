@@ -1303,9 +1303,8 @@ def set_mprv(enable: bool, test_data: TestData, mpp: str = "PRV_M") -> list[str]
 
 def _mprv_lw_sw_probe(mpp: str, cp: str, prefix: str, test_data: TestData, cg: str) -> list[str]:
     """lw/sw through a pointer with MPRV=1/MPP=mpp, swept over _MPRV_UPPER_PATTERNS.
-    MPRV is re-asserted before each probe access but cleared before every signature
-    update: the signature VA is not canonical under the MPP lower-mode translation,
-    so write_sigupd must run with MPRV=0 (M-mode translation) or it faults.
+    MPRV is set for each probe access and cleared before each signature update, so the
+    signature access uses M-mode rules, not the translation and protection of MPP.
     """
     b, a, data, chk = test_data.int_regs.get_registers(4)
     lines = []

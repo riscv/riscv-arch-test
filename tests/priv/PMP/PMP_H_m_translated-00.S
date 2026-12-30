@@ -395,10 +395,6 @@ RVTEST_BEGIN
   csrw pmpaddri, x0
   .set pmpaddri, pmpaddri + 1
   .endr
-#if __riscv_xlen == 32
-#endif
-#if __riscv_xlen == 64
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma
@@ -528,12 +524,10 @@ PMP_H_cg_cp_pmp_mprv_pt_vs_none_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr4, x5
+  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(4)))
 #if __riscv_xlen == 32
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(4)))
   csrw pmpcfg1, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(4)))
+#else
   csrw pmpcfg0, x4
 #endif
   sfence.vma
@@ -666,14 +660,8 @@ PMP_H_cg_cp_pmp_mprv_pt_vs_Vroot_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr2, x5
-#if __riscv_xlen == 32
   LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(2)))
   csrw pmpcfg0, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(2)))
-  csrw pmpcfg0, x4
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma
@@ -804,14 +792,8 @@ PMP_H_cg_cp_pmp_mprv_pt_vs_vlvl1_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr0, x5
-#if __riscv_xlen == 32
   LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(0)))
   csrw pmpcfg0, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(0)))
-  csrw pmpcfg0, x4
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma
@@ -941,12 +923,10 @@ PMP_H_cg_cp_pmp_mprv_pt_vs_vlvl0_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, PMP_REGION_SIZE
   csrw pmpaddr6, x5
+  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(6)))
 #if __riscv_xlen == 32
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(6)))
   csrw pmpcfg1, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(6)))
+#else
   csrw pmpcfg0, x4
 #endif
   sfence.vma
@@ -1078,12 +1058,10 @@ PMP_H_cg_cp_pmp_mprv_pt_vs_spa_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x7FF
   csrw pmpaddr5, x5
+  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(5)))
 #if __riscv_xlen == 32
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(5)))
   csrw pmpcfg1, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(5)))
+#else
   csrw pmpcfg0, x4
 #endif
   sfence.vma
@@ -1216,14 +1194,8 @@ PMP_H_cg_cp_pmp_mprv_pt_vs_Hroot_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr3, x5
-#if __riscv_xlen == 32
   LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(3)))
   csrw pmpcfg0, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(3)))
-  csrw pmpcfg0, x4
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma
@@ -1354,14 +1326,8 @@ PMP_H_cg_cp_pmp_mprv_pt_vs_hlvl1_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr1, x5
-#if __riscv_xlen == 32
   LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(1)))
   csrw pmpcfg0, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(1)))
-  csrw pmpcfg0, x4
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma
@@ -1848,10 +1814,6 @@ PMP_H_cg_cp_pmp_mprv_pt_vs_hlvl0_g_mprv_lw:
   csrw pmpaddri, x0
   .set pmpaddri, pmpaddri + 1
   .endr
-#if __riscv_xlen == 32
-#endif
-#if __riscv_xlen == 64
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma
@@ -1981,12 +1943,10 @@ PMP_H_cg_cp_pmp_mprv_pt_vu_none_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr4, x5
+  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(4)))
 #if __riscv_xlen == 32
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(4)))
   csrw pmpcfg1, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(4)))
+#else
   csrw pmpcfg0, x4
 #endif
   sfence.vma
@@ -2119,14 +2079,8 @@ PMP_H_cg_cp_pmp_mprv_pt_vu_Vroot_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr2, x5
-#if __riscv_xlen == 32
   LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(2)))
   csrw pmpcfg0, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(2)))
-  csrw pmpcfg0, x4
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma
@@ -2257,14 +2211,8 @@ PMP_H_cg_cp_pmp_mprv_pt_vu_vlvl1_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr0, x5
-#if __riscv_xlen == 32
   LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(0)))
   csrw pmpcfg0, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(0)))
-  csrw pmpcfg0, x4
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma
@@ -2394,12 +2342,10 @@ PMP_H_cg_cp_pmp_mprv_pt_vu_vlvl0_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, PMP_REGION_SIZE
   csrw pmpaddr6, x5
+  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(6)))
 #if __riscv_xlen == 32
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(6)))
   csrw pmpcfg1, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(6)))
+#else
   csrw pmpcfg0, x4
 #endif
   sfence.vma
@@ -2531,12 +2477,10 @@ PMP_H_cg_cp_pmp_mprv_pt_vu_spa_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x7FF
   csrw pmpaddr5, x5
+  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(5)))
 #if __riscv_xlen == 32
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(5)))
   csrw pmpcfg1, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(5)))
+#else
   csrw pmpcfg0, x4
 #endif
   sfence.vma
@@ -2669,14 +2613,8 @@ PMP_H_cg_cp_pmp_mprv_pt_vu_Hroot_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr3, x5
-#if __riscv_xlen == 32
   LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(3)))
   csrw pmpcfg0, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(3)))
-  csrw pmpcfg0, x4
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma
@@ -2807,14 +2745,8 @@ PMP_H_cg_cp_pmp_mprv_pt_vu_hlvl1_g_mprv_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr1, x5
-#if __riscv_xlen == 32
   LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(1)))
   csrw pmpcfg0, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(1)))
-  csrw pmpcfg0, x4
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma

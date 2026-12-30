@@ -449,14 +449,8 @@ RVTEST_BEGIN
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr0, x5
-#if __riscv_xlen == 32
   LI(x4, (((PMP_R | PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(0)))
   csrw pmpcfg0, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_R | PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(0)))
-  csrw pmpcfg0, x4
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma
@@ -564,14 +558,8 @@ PMP_H_cg_cp_pmp_pt_update_vs_adue_vlvl0_g_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr1, x5
-#if __riscv_xlen == 32
   LI(x4, (((PMP_R | PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(1)))
   csrw pmpcfg0, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_R | PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(1)))
-  csrw pmpcfg0, x4
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma
@@ -1041,14 +1029,8 @@ PMP_H_cg_cp_pmp_pt_update_vs_adue_hlvl0_g_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr0, x5
-#if __riscv_xlen == 32
   LI(x4, (((PMP_R | PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(0)))
   csrw pmpcfg0, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_R | PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(0)))
-  csrw pmpcfg0, x4
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma
@@ -1156,14 +1138,8 @@ PMP_H_cg_cp_pmp_pt_update_vu_adue_vlvl0_g_lw:
   srli x5, x5, PMP_SHIFT
   ori x5, x5, 0x1FF
   csrw pmpaddr1, x5
-#if __riscv_xlen == 32
   LI(x4, (((PMP_R | PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(1)))
   csrw pmpcfg0, x4
-#endif
-#if __riscv_xlen == 64
-  LI(x4, (((PMP_R | PMP_NAPOT) & 0xFF) << PMP_CFG_SHIFT(1)))
-  csrw pmpcfg0, x4
-#endif
   sfence.vma
   hfence.gvma
   hfence.vvma

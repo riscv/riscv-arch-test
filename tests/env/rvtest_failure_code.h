@@ -1969,8 +1969,9 @@
     trap_report_trap_context:
         call failedtest_print_csr_context
 
-        // Print instruction at saved mepc. This is last because xepc may not be a readable
-        // physical address, and a trap here ends the report.
+        // Print the instruction at the saved xepc. xepc may be a virtual address, which M-mode reads
+        // as a physical one: the read may find another instruction, or trap and end the report, so
+        // it is last.
         LREG a2, saved_xepc
         LA(a0, xepcinstrstr)
         call rvmodel_io_write_str  // Print "Instruction that trapped:"

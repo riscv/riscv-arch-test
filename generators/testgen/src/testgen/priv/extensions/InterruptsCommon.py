@@ -116,7 +116,9 @@ class InterruptSuite:
     ip: str  # pending CSR
     ie: str  # enable CSR
     status: dict  # global enable written in the boot mode: csr, mask, field
-    wfi: dict  # cp_wfi timer: guard, timer macro, ie (name, mask), ip (csr, name, mask), stce
+    # cp_wfi timer: timer macro, ie (name, mask), ip (csr, name, mask), stce. The generators that run cp_wfi
+    # require the timer.
+    wfi: dict
     deleg: list[str]  # default delegation setup before each case
     hie: bool = False  # also write the enables to hie, which holds the VS-level enables that sie cannot reach
 
@@ -331,7 +333,7 @@ def generate_cp_priority(
     priv: str,
     vary: str,
     *,
-    split_vs: bool = False,
+    vs_pairs: bool | None = None,
 ) -> None:
     """Raise pairs of interrupts so the higher priority one is taken first.
 
@@ -341,7 +343,8 @@ def generate_cp_priority(
     VS-mode, with vsstatus.SIE = 1. HS-mode takes an undelegated member first. A delegated member is taken only
     when the test runs in VS-mode or VU-mode.
 
-    With ``split_vs``, the pairs that include a VS-level interrupt go in their own test file.
+    With ``vs_pairs`` False, only the pairs without a VS-level interrupt are raised. With True, only the pairs
+    with one, in their own test file, so a generator that requires H can raise them.
     """
     ie = suite.ie
     status = suite.status
@@ -349,7 +352,7 @@ def generate_cp_priority(
     ######################################
     coverpoint = f"cp_priority_{csr}"
     ######################################
-    split_name = f"priority_{csr}_{priv}"
+    split_name = f"priority_{csr}_{priv}{'_vs' if vs_pairs else ''}"
     title = (
         f"Priority of pairs of interrupts distinguished by {csr} in {priv} mode that are otherwise enabled and pending"
     )
@@ -370,12 +373,9 @@ def generate_cp_priority(
         if int_bit[int_type] in supervisor_bits:
             delegatable.append(int_type)
     pairs = list(combinations(types, 2))
-    if split_vs:
-        pairs.sort(key=lambda pair: any(int_type in vs_ints for int_type in pair))
+    if vs_pairs is not None:
+        pairs = [pair for pair in pairs if any(int_type in vs_ints for int_type in pair) == vs_pairs]
     for first, second in pairs:
-        if split_vs and tc.split_name == split_name and (first in vs_ints or second in vs_ints):
-            tc = test_data.new_test_chunk(test_chunks, f"{split_name}_vs")
-            tc.section_header = comment_banner(coverpoint, title)
         pair = [first, second]
         # ie: everything is pending and only the pair is enabled; otherwise only the pair is pending
         raised = types if vary == "ie" else pair
@@ -395,10 +395,8 @@ def generate_cp_priority(
             bin_name = f"priv_{priv}_{first}_{second}"
             if deleg is not None:
                 deleg_lines = [
-                    "#ifdef S_SUPPORTED",
                     f"LI(x{tmp_reg}, {1 << int_bit[deleg]:#x})",
                     f"csrw mideleg, x{tmp_reg} # mideleg = {deleg}",
-                    "#endif // S_SUPPORTED",
                 ]
                 bin_name += f"_deleg_{deleg}"
             hideleg_lines, hideleg_clear = [], []
@@ -491,9 +489,6 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
         coverpoint,
         f"WFI until the timer interrupt in {priv} mode with {status['csr']}.{status['field']} = 0/1",
     )
-    if priv == "U":
-        # With S-mode, U-mode WFI traps after a bounded time; without it, WFI_U_MODE says whether it is legal at all
-        tc.code.append("#if !defined(S_SUPPORTED) && defined(UDB_WFI_U_MODE) // U-mode WFI waits only without S")
     addr_reg, tmp_reg = test_data.int_regs.get_registers(2)
 
     # mstatus.TW only affects modes below M, so sweep it in M-mode where it must not matter
@@ -505,7 +500,6 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
             # S-mode suite with SIE = 0); lower modes take it regardless of the global enable.
             taken = enable == 1 or priv != boot
             tc.code += [
-                f"#ifdef {wfi['guard']}",
                 *suite.deleg,
                 *(write_stce(test_data, True, boot) if wfi["stce"] else []),
                 f"LI(x{tmp_reg}, 0x200000)",
@@ -529,13 +523,10 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
                 *wait_loop(test_data, tmp_reg, ["wfi"], None if taken else (ip_csr, ip_mask)),
                 f"RVTEST_CLR_{wfi['timer']}_INT_{flavor(priv)} # Clear the timer interrupt",
                 *mode_exit(suite, priv),
-                f"#endif // {wfi['guard']}",
                 "",
             ]
 
     test_data.int_regs.return_registers([addr_reg, tmp_reg])
-    if priv == "U":
-        tc.code.append("#endif // !S_SUPPORTED && UDB_WFI_U_MODE")
 
 
 def generate_cp_wfi_vsti(test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str) -> None:
@@ -567,8 +558,6 @@ def generate_cp_wfi_vsti(test_data: TestData, test_chunks: list[TestChunk], suit
     )
     addr_reg, tmp_reg = test_data.int_regs.get_registers(2)
     tc.code += [
-        "#ifdef H_SUPPORTED",
-        "#ifdef SSTC_SUPPORTED",
         *suite.deleg,
         f"csrw {suite.ie}, zero # Only hie.VSTIE is set below",
         *write_stce(test_data, True, boot),
@@ -607,7 +596,7 @@ def generate_cp_wfi_vsti(test_data: TestData, test_chunks: list[TestChunk], suit
                 f"csrc {status['csr']}, x{tmp_reg} # {status['csr']}.{status['field']} = 0",
                 "",
             ]
-    tc.code += ["csrw hideleg, zero", "#endif // SSTC_SUPPORTED", "#endif // H_SUPPORTED", ""]
+    tc.code += ["csrw hideleg, zero", ""]
     test_data.int_regs.return_registers([addr_reg, tmp_reg])
 
 
@@ -643,8 +632,6 @@ def generate_cp_trigger_vsti_sstc(
     )
     tmp_reg = test_data.int_regs.get_register()
     tc.code += [
-        "#ifdef H_SUPPORTED",
-        "#ifdef SSTC_SUPPORTED",
         *write_stce(test_data, True, boot),
         *write_stce(test_data, True, boot, henvcfg=True),
         f"LI(x{tmp_reg}, SSTATUS_SIE)",
@@ -729,8 +716,6 @@ def generate_cp_trigger_vsti_sstc(
         f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = 0",
         *write_stce(test_data, False, boot, henvcfg=True),
         *write_stce(test_data, False, boot),
-        "#endif // SSTC_SUPPORTED",
-        "#endif // H_SUPPORTED",
         "",
     ]
     test_data.int_regs.return_register(tmp_reg)

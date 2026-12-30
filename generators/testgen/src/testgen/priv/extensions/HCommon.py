@@ -159,6 +159,19 @@ H_HS_CSRS = [
     HCsr("henvcfgh", HENVCFG_MASK >> 32, masked=True, gate="__riscv_xlen == 32"),
 ]
 
+# hcsr_tests leaves these out of its walk.  A generator that requires Sstc walks them with hcsr_walk_tests, so that no
+# file walks only CSRs the target lacks.
+H_SSTC_CSRS = [
+    HCsr("vstimecmp", gate="defined(SSTC_SUPPORTED)", setup=STCE_ON, restore=STCE_OFF, nonzero=True),
+    HCsr(
+        "vstimecmph",
+        gate="__riscv_xlen == 32 && defined(SSTC_SUPPORTED)",
+        setup=STCE_ON,
+        restore=STCE_OFF,
+        nonzero=True,
+    ),
+]
+
 # vscause is WLRL, so it is written only with legal values (cp_vscause_write_*)
 H_VS_CSRS = [
     HCsr("vsstatus", S_SSTATUS_MASK, nonzero=True),
@@ -169,14 +182,7 @@ H_VS_CSRS = [
     HCsr("vsscratch", nonzero=True),
     HCsr("vsepc", vaddr=True, nonzero=True),
     HCsr("vsatp", zero=True),
-    HCsr("vstimecmp", gate="defined(SSTC_SUPPORTED)", setup=STCE_ON, restore=STCE_OFF, nonzero=True),
-    HCsr(
-        "vstimecmph",
-        gate="__riscv_xlen == 32 && defined(SSTC_SUPPORTED)",
-        setup=STCE_ON,
-        restore=STCE_OFF,
-        nonzero=True,
-    ),
+    *H_SSTC_CSRS,
 ]
 
 # Configs where Sv39/Sv39x4 (RV64) or Sv32/Sv32x4 (RV32) can be selected
@@ -250,7 +256,27 @@ def hcsr_tests(
             test_data.int_regs.return_registers([save_reg, ones_reg, check_reg, mask_reg])
             tc.code.extend(gated(lines, gate))
 
-    tc = test_data.new_test_chunk(test_chunks, f"{prefix}hcsr_walk")
+    hcsr_walk_tests(
+        test_data, test_chunks, [csr for csr in csrs if csr not in H_SSTC_CSRS], covergroup, f"{prefix}hcsr_walk"
+    )
+    addr_csr_tests(
+        test_data, test_chunks, {csr.name: (0, {}) for csr in csrs if csr.vaddr}, covergroup, f"{prefix}hcsr_addr"
+    )
+
+    tc = test_data.new_test_chunk(test_chunks)
+    tc.section_header = comment_banner(
+        "cp_atpwalk1, cp_atpwalk0", "Walk a 1 and a 0 through the non-MODE bits of hgatp and vsatp"
+    )
+    for csr in ("hgatp", "vsatp"):
+        tc = test_data.new_test_chunk(test_chunks)
+        tc.code.extend(_atp_walk_test(test_data, csr, covergroup))
+
+
+def hcsr_walk_tests(
+    test_data: TestData, test_chunks: list[TestChunk], csrs: list[HCsr], covergroup: str, split: str
+) -> None:
+    """Set and clear each bit of each H CSR in csrs that holds more than zero and is not an address."""
+    tc = test_data.new_test_chunk(test_chunks, split)
     tc.section_header = comment_banner(
         "cp_hcsrwalk", "Set and clear each bit of each H CSR that holds more than zero and is not an address"
     )
@@ -267,17 +293,6 @@ def hcsr_tests(
                 maskedwrites=csr.masked,
             )
             tc.code.extend(gated([*csr.setup, *lines, *csr.restore], csr.gate))
-    addr_csr_tests(
-        test_data, test_chunks, {csr.name: (0, {}) for csr in csrs if csr.vaddr}, covergroup, f"{prefix}hcsr_addr"
-    )
-
-    tc = test_data.new_test_chunk(test_chunks)
-    tc.section_header = comment_banner(
-        "cp_atpwalk1, cp_atpwalk0", "Walk a 1 and a 0 through the non-MODE bits of hgatp and vsatp"
-    )
-    for csr in ("hgatp", "vsatp"):
-        tc = test_data.new_test_chunk(test_chunks)
-        tc.code.extend(_atp_walk_test(test_data, csr, covergroup))
 
 
 def _hcsr_load_mask(reg: int, mask: int | None) -> list[str]:

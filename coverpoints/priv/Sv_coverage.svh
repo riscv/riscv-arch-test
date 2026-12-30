@@ -374,7 +374,8 @@ covergroup Sv_vm_permissions_cg with function sample(ins_t ins);
     load_page_fault: coverpoint  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code") {
         bins load_page_fault = {LOAD_PAGE_FAULT};
     }
-    ins_page_fault: coverpoint  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code") {
+    // All of scause, so an interrupt with the same code does not count
+    ins_page_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE) {
         bins ins_page_fault = {INSTRUCTION_PAGE_FAULT};
     }
     store_page_fault: coverpoint  get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code") {
@@ -630,27 +631,28 @@ covergroup Sv_vm_permissions_cg with function sample(ins_t ins);
             iff (ins.current.csr_wb[CSR_SCAUSE]) {
             type_option.weight = 0;
             `ifdef SV39_SUPPORTED
-                bins sv39 = {4'b1000} iff (ins.va_noncanonical(ins.current.virt_adr_d, 39));
+                bins sv39 = {4'b1000} iff (ins.current.virt_adr_d[63:38] != 0 && ins.current.virt_adr_d[63:38] != '1);
             `endif
             `ifdef SV48_SUPPORTED
-                bins sv48 = {4'b1001} iff (ins.va_noncanonical(ins.current.virt_adr_d, 48));
+                bins sv48 = {4'b1001} iff (ins.current.virt_adr_d[63:47] != 0 && ins.current.virt_adr_d[63:47] != '1);
             `endif
             `ifdef SV57_SUPPORTED
-                bins sv57 = {4'b1010} iff (ins.va_noncanonical(ins.current.virt_adr_d, 57));
+                bins sv57 = {4'b1010} iff (ins.current.virt_adr_d[63:56] != 0 && ins.current.virt_adr_d[63:56] != '1);
             `endif
         }
-        // The fetch from a jalr's non-canonical target, on whichever record carries the fault
+        // On a fetch fault, sepc is the address of the instruction whose fetch failed.  Only a trap writes both scause
+        // and sepc, so a handler's access to one of them does not count.
         canonical_va_i: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0]
-            iff (ins.current.csr_wb[CSR_SCAUSE] && ins.jalr_fetch_fault()) {
+            iff (ins.current.csr_wb[CSR_SCAUSE] && ins.current.csr_wb[CSR_SEPC]) {
             type_option.weight = 0;
             `ifdef SV39_SUPPORTED
-                bins sv39 = {4'b1000} iff (ins.va_noncanonical(ins.jalr_fetch_target(), 39));
+                bins sv39 = {4'b1000} iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SEPC)[63:38] != 0 && get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SEPC)[63:38] != '1);
             `endif
             `ifdef SV48_SUPPORTED
-                bins sv48 = {4'b1001} iff (ins.va_noncanonical(ins.jalr_fetch_target(), 48));
+                bins sv48 = {4'b1001} iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SEPC)[63:47] != 0 && get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SEPC)[63:47] != '1);
             `endif
             `ifdef SV57_SUPPORTED
-                bins sv57 = {4'b1010} iff (ins.va_noncanonical(ins.jalr_fetch_target(), 57));
+                bins sv57 = {4'b1010} iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SEPC)[63:56] != 0 && get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SEPC)[63:56] != '1);
             `endif
         }
 

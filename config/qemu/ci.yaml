@@ -11,10 +11,10 @@ exclude_extensions:
   # Multiple issues:
   #     mip.VSTIP and mip.VSEIP are writable from M-mode (qemu#4809)
   #     menvcfg.CBIE can be written with reserved 0b10 (qemu#4216, master)
-  #     minstret one too high after wraparound (still fails with qemu#4087 closed)
+  #     minstret reads one too high right after a write, which cp_minstret_wraparound shows (qemu#4926)
   #     mstatush.MPELP not writable (qemu#4220, master)
   #     qemu-rv32-m: mstatus.SIE, SPIE and MPRV and mie/mip.SSIE/SSIP are writable without S-mode or U-mode
-  #     (qemu#4456 (master), qemu#4994), and mseccfg.USEED is writable without U-mode
+  #     (qemu#4456 (master), qemu#4994), and mseccfg.USEED is writable without U-mode (qemu#4680, master)
   - Sm_mcsr_access
   - Sm_mcsr_cntr
   - Sm_mcsr_walk
@@ -49,7 +49,7 @@ exclude_extensions:
   - Interrupts_Sm_trigger_VS
   - Interrupts_Sm_trigger_VU
   - Interrupts_Sm_trigger_vsti_sstc
-  # M-mode traps from VS/VU set mstatus.GVA = 1 when mtval is not a guest virtual address (not filed).
+  # M-mode traps from VS/VU set mstatus.GVA = 1 when mtval is not a guest virtual address (qemu#4594, master).
   - Interrupts_Sm_wfi_timeout_VS
   - Interrupts_Sm_wfi_timeout_VU
   # WFI in VU-mode with mstatus.TW = 1 raises a virtual-instruction exception instead of an
@@ -63,7 +63,8 @@ exclude_extensions:
   # qemu-rv32-m, qemu-rv32-mu and qemu-rv64-mu: mstatus.SIE and mstatus.SPIE are writable without S-mode
   # (qemu#4994).
   - Interrupts_Sm_trigger_M
-  # In the hs_hideleg0_hgeie0 case, bit 10 (VSEIP) is set where Sail has 0 (not triaged).
+  # In the hs_hideleg0_hgeie0 case, HS-mode never takes the VSEI from hgeip[VGEIN] that hideleg does not delegate, so
+  # the handler does not clear hie.VSEIE (qemu#4958, closed without a fix).
   - Interrupts_Sgei_trigger
   # sc.w to no-permission region returns failure instead of raising
   # store/AMO access fault (qemu#4100, master)
@@ -90,29 +91,30 @@ exclude_extensions:
   # Interrupts_Sm_wfi_timeout_VS.
   - Smstateen
   # On RV64, reserved bit 63 of sstateen1-3 is writable while mstateenN bit 63 is set, but sstateen1-3 have no
-  # defined bits and must read zero (qemu#4726). On RV32, VS-mode sstateen0 accesses raise an illegal instruction
-  # instead of a virtual instruction, and the qemu#4611 bug makes hstateen0h accesses trap.
+  # defined bits and must read zero (qemu#4726). On RV32, the qemu#4611 bug also clears mstateen0h.SE0, so VS-mode
+  # sstateen0 accesses raise an illegal instruction instead of a virtual instruction, and hstateen0h accesses trap.
   - Ssstateen
   # WRS.NTO illegal-instruction traps leave stval = 0 (qemu#4080, master)
   - Zawrs_S
   - Zawrs_U
   - Zawrs_H
-  # QEMU's trigger implementation has too many problems (tdata1 writes of 0 ignored, reserved types abort, icount
-  # hangs: qemu#4665); revisit when QEMU's Sdtrig matures.
+  # QEMU's trigger implementation has too many problems (tdata1 writes of 0 ignored: qemu#5005, icount hangs:
+  # qemu#4665); revisit when QEMU's Sdtrig matures.
   - Sdtrig
   # Hypervisor bugs. The first failures are:
   #   - VS-mode writes of FP and vector CSRs do not set the HS-level sstatus.FS/VS to Dirty (qemu#4812)
   #   - every vsstatus bit is writable (qemu#4589), vsip bit 2 is writable (qemu#4590, master), hgatp.PPN[1:0]
   #     are writable (qemu#4591, master), and henvcfg.CBIE accepts reserved 0b10 (qemu#4216, master)
-  #   - VU-mode accesses to some CSRs raise a virtual instruction instead of an illegal instruction (not filed)
+  #   - on RV64, VU-mode accesses to RV32-only AIA CSRs (sieh, midelegh, hviph) raise a virtual instruction instead
+  #     of an illegal instruction, because the state-enable check comes before the XLEN check (not filed)
   #   - htinst for a guest-page fault on an implicit VS-stage page-table read holds the write pseudoinstruction
-  #     (0x3020) instead of the read pseudoinstruction (0x3000) (not filed)
+  #     (0x3020) instead of the read pseudoinstruction (0x3000) (qemu#5006)
   #   - on a store access fault, htinst holds the transformed store where Sail writes 0
   #   - HLV and HLVX faults have the wrong cause (qemu#4595)
   #   - sstatus.MXR relaxes the G-stage check of VS-stage page-table reads (qemu#4947)
   #   - an ebreak from VS-mode taken into HS-mode leaves hstatus.GVA = 0 (qemu#4813, master)
-  #   - M-mode traps from VS/VU set mstatus.GVA = 1 when mtval is not a guest virtual address (not filed), and
-  #     an HLV/HSV fault taken into M-mode leaves mstatus.GVA = 0 (qemu#4594, master)
+  #   - M-mode traps from VS/VU set mstatus.GVA = 1 when mtval is not a guest virtual address, and an HLV/HSV
+  #     fault taken into M-mode leaves mstatus.GVA = 0 (qemu#4594, master)
   #   - a PMP fault on a CBO raises a guest-page fault instead of an access fault, and htval is nonzero on
   #     an access fault (qemu#4955, master)
   #   - Zicfilp SPELP uses the wrong sstatus/vsstatus copy (qemu#4822)
@@ -129,7 +131,7 @@ exclude_extensions:
   # Wrong htinst pseudoinstruction (see H), and HLVX raises the wrong fault (qemu#4595)
   - Shtvala
   # On an implicit A/D update, htinst holds the read pseudoinstruction (0x3000) instead of the write
-  # pseudoinstruction (0x3020) (not filed).
+  # pseudoinstruction (0x3020) (qemu#5006).
   - Svadu_H
   # The same failures as Ssstrict_S_IllegalInstr and Ssstrict_U_IllegalInstr (qemu#4200, qemu#4201), and on RV32
   # the qemu#4611 bug makes VS-mode senvcfg accesses trap.
@@ -139,7 +141,7 @@ exclude_extensions:
   # writes of hvip.VSTIP are dropped while menvcfg.STCE = henvcfg.STCE = 1 (qemu#4593, master).
   - Sstc_H
   - Sstc_HSm
-  # SSAMOSWAP htinst (see Ssnpm_sv39_pmm00_sweep), SSPUSH pointer masking (qemu#4758, master), HS-level
+  # SSPUSH htinst (see Ssnpm_sv39_pmm00_sweep), SSPUSH pointer masking (qemu#4758, master), HS-level
   # sstatus.MXR = 1 does not disable pointer masking in VS/VU-mode (qemu#4819), and HLVX faults (qemu#4595).
   - Ssnpm_H
   # QEMU CBOs do not fault on inaccessible addresses in bare mode, shifting trap signatures;
@@ -150,10 +152,10 @@ exclude_extensions:
   - Smmpm_pmm10_sweep
   - Smnpm_S_bare_pmm00_sweep
   - Smnpm_S_bare_pmm10_sweep
-  # On a store/AMO page fault from ssamoswap.w, QEMU writes the transformed instruction to htinst and Sail
-  # writes 0. Both are legal (https://github.com/riscv/riscv-isa-manual/issues/1935; qemu#4721 closed as not a
-  # bug), but the test accepts only Sail's value. The pmm00 sweeps fail only on this; the pmm10 sweeps also
-  # fail on the SSPUSH/SSPOPCHK bug below.
+  # On a store/AMO page fault from SSPUSH, QEMU writes the untransformed SSPUSH to htinst, but SSPUSH has no
+  # defined transformation, so it must be 0. A pending patch fixes this:
+  # https://lore.kernel.org/qemu-devel/20261117132638.1452474-3-alvinga@andestech.com/
+  # The pmm00 sweeps fail only on this; the pmm10 sweeps also fail on the SSPUSH/SSPOPCHK bug below.
   - Ssnpm_sv39_pmm00_sweep
   - Ssnpm_sv48_pmm00_sweep
   - Ssnpm_sv57_pmm00_sweep
@@ -212,7 +214,8 @@ exclude_extensions:
   #  10. SSAMOSWAP from M-mode with mstatus.MPRV=1, MPP=S raises a store/AMO access fault, and the xwr=010
   #     encoding is decoded with the current mode's SSE enable, so MPRV loads and U-mode accesses with
   #     senvcfg.SSE=0 page-fault on an SS page (Zicfiss_Sm; qemu#4674)
-  #  11. the SSAMOSWAP htinst difference of Ssnpm_sv39_pmm00_sweep (Zicfiss_S)
+  #  11. a faulting SSPUSH writes the untransformed SSPUSH to htinst instead of 0, as in Ssnpm_sv39_pmm00_sweep
+  #     (Zicfiss_S)
   - Zicfiss_U
   - Zicfiss_S
   - Zicfiss_Sm

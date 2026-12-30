@@ -194,14 +194,12 @@ covergroup Svpbmt_Zicboz_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include  "general/RISCV_coverage_standard_coverpoints.svh"
 
-    // 4 KiB leaf with PBMT = NC or IO
+    // 4 KiB leaf with PBMT = NC. An I/O region need not support cbo.zero, so PBMT = IO is not covered.
     leaf_PTE_pbmt_s_d: coverpoint ins.current.pte_d[7:0] {
         wildcard bins nc = {8'b11?01111} iff (ins.current.pte_d[62:61] == 2'b01);
-        wildcard bins io = {8'b11?01111} iff (ins.current.pte_d[62:61] == 2'b10);
     }
     leaf_PTE_pbmt_u_d: coverpoint ins.current.pte_d[7:0] {
         wildcard bins nc = {8'b11?11111} iff (ins.current.pte_d[62:61] == 2'b01);
-        wildcard bins io = {8'b11?11111} iff (ins.current.pte_d[62:61] == 2'b10);
     }
 
     PBMTE_set: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFG, "pbmte")[0] {

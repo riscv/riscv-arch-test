@@ -7,7 +7,7 @@
 ##################################
 
 """Generate Svpbmt leaf and non-leaf PTE tests, the Zicbom group's flushes through PBMT aliases, and the Zicboz
-group's cbo.zero on PBMT pages."""
+group's cbo.zero on PBMT=NC pages."""
 
 from testgen.asm.helpers import gated, write_sigupd
 from testgen.asm.tsbi import tsbi_call
@@ -332,7 +332,8 @@ def _block_gate(offset: int) -> str | None:
 
 
 def _make_zicboz_tests(test_data: TestData, sv: SvMode, mode: str) -> TestChunk:
-    """cbo.zero a block of a PBMT=NC or IO page, which writes memory without the cache.
+    """cbo.zero a block of a PBMT=NC page, which writes memory without the cache.  PBMT=IO is not tested, because
+    an I/O region need not support cbo.zero.
 
     Fill the block and the doublewords on either side of it, read a neighbor so the last bus read returned
     nonzero data, then cbo.zero the block and load from it in the very next instruction.  The load and every
@@ -360,52 +361,52 @@ def _make_zicboz_tests(test_data: TestData, sv: SvMode, mode: str) -> TestChunk:
     )
     neighbors = ("-8", "UDB_CACHE_BLOCK_SIZE")
     block = range(0, _ZERO_CHECKED_BYTES, 8)
-    for number, (bits, description, name) in enumerate(_ALIAS_PBMT, start=1):
-        zero = test_data.add_testcase(f"{name}_load", coverpoint, "Svpbmt_Zicboz_cg")
-        store = test_data.add_testcase(f"{name}_store", coverpoint, "Svpbmt_Zicboz_cg")
-        fill = [f"sd {value}, {offset}({addr})" for offset in neighbors]
-        for offset in block:
-            fill.extend(gated([f"sd {value}, {offset}({addr})"], _block_gate(offset)))
-        check = [f"mv {result}, {load}"]
-        for offset in block[1:]:
-            check.extend(
-                gated([f"ld {scratch}, {offset}({addr})", f"or {result}, {result}, {scratch}"], _block_gate(offset))
-            )
-        for offset in neighbors:
-            check.extend(
-                [
-                    f"ld {scratch}, {offset}({addr})",
-                    f"xor {scratch}, {scratch}, {value}",
-                    f"or {result}, {result}, {scratch}",
-                ]
-            )
-        chunk.code.extend(
+    bits, description, name = _ALIAS_PBMT[0]
+    zero = test_data.add_testcase(f"{name}_load", coverpoint, "Svpbmt_Zicboz_cg")
+    store = test_data.add_testcase(f"{name}_store", coverpoint, "Svpbmt_Zicboz_cg")
+    fill = [f"sd {value}, {offset}({addr})" for offset in neighbors]
+    for offset in block:
+        fill.extend(gated([f"sd {value}, {offset}({addr})"], _block_gate(offset)))
+    check = [f"mv {result}, {load}"]
+    for offset in block[1:]:
+        check.extend(
+            gated([f"ld {scratch}, {offset}({addr})", f"or {result}, {result}, {scratch}"], _block_gate(offset))
+        )
+    for offset in neighbors:
+        check.extend(
             [
-                f"// Test case {number}: cbo.zero on a {description} page, then a load and a store right after it",
-                *create_page_mapping(sv, leaf_level=0, leaf_flags=PteFlags(user=umode, extra=(bits,))),
-                "sfence.vma",
-                f"LI({addr}, va_data + 0x400)",
-                *enter,
-                f"addi {value}, {value}, 16",
-                "// Fill the block and its neighbors, then read a neighbor over the bus",
-                *fill,
-                f"ld {load}, -8({addr})",
-                zero,
-                f"cbo.zero ({addr})",
-                f"ld {load}, 0({addr})  // Load right after cbo.zero",
-                "// result = OR of the block | each neighbor XOR its value: 0 when only the block was zeroed",
-                *check,
-                f"addi {value}, {value}, 16",
-                store,
-                f"cbo.zero ({addr})",
-                f"sd {value}, 8({addr})  // Store right after cbo.zero",
-                f"ld {load}, 8({addr})",
-                *leave,
-                write_sigupd(regs.result, test_data, label=zero.removesuffix(":")),
-                write_sigupd(regs.load, test_data, label=store.removesuffix(":")),
-                "",
+                f"ld {scratch}, {offset}({addr})",
+                f"xor {scratch}, {scratch}, {value}",
+                f"or {result}, {result}, {scratch}",
             ]
         )
+    chunk.code.extend(
+        [
+            f"// cbo.zero on a {description} page, then a load and a store right after it",
+            *create_page_mapping(sv, leaf_level=0, leaf_flags=PteFlags(user=umode, extra=(bits,))),
+            "sfence.vma",
+            f"LI({addr}, va_data + 0x400)",
+            *enter,
+            f"addi {value}, {value}, 16",
+            "// Fill the block and its neighbors, then read a neighbor over the bus",
+            *fill,
+            f"ld {load}, -8({addr})",
+            zero,
+            f"cbo.zero ({addr})",
+            f"ld {load}, 0({addr})  // Load right after cbo.zero",
+            "// result = OR of the block | each neighbor XOR its value: 0 when only the block was zeroed",
+            *check,
+            f"addi {value}, {value}, 16",
+            store,
+            f"cbo.zero ({addr})",
+            f"sd {value}, 8({addr})  // Store right after cbo.zero",
+            f"ld {load}, 8({addr})",
+            *leave,
+            write_sigupd(regs.result, test_data, label=zero.removesuffix(":")),
+            write_sigupd(regs.load, test_data, label=store.removesuffix(":")),
+            "",
+        ]
+    )
     return _finish_test(test_data, sv, regs)
 
 
@@ -427,7 +428,7 @@ def make_svpbmt_zicbom(test_data: TestData) -> list[TestChunk]:
     extra_defines=["#define BOOT_TO_SMODE"],
 )
 def make_svpbmt_zicboz(test_data: TestData) -> list[TestChunk]:
-    """Generate Svpbmt_Zicboz tests: cbo.zero on PBMT=NC and IO pages from S-mode and U-mode."""
+    """Generate Svpbmt_Zicboz tests: cbo.zero on PBMT=NC pages from S-mode and U-mode."""
     return [_make_zicboz_tests(test_data, SV39, mode) for mode in ("Smode", "Umode")]
 
 

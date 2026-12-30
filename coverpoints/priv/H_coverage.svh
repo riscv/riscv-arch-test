@@ -590,6 +590,17 @@ covergroup H_vucsr_cg with function sample(ins_t ins);
         bins nonuser_3b[] = {[12'hE00:12'hEBF]};
         bins nonuser_3c[] = {[12'hF00:12'hFFF]};
     }
+    // The eight CSR instruction forms: rs1 = x0 and uimm = 0 read only; every other form writes, even with a zero value
+    csr_forms : coverpoint ins.current.insn {
+        wildcard bins csrrw       = {CSRRW};
+        wildcard bins csrrs_x0    = {CSRRS}  iff (ins.current.insn[19:15] == 0);
+        wildcard bins csrrs_zero  = {CSRRS}  iff (ins.current.insn[19:15] != 0 && ins.current.rs1_val == 0);
+        wildcard bins csrrc_x0    = {CSRRC}  iff (ins.current.insn[19:15] == 0);
+        wildcard bins csrrc_zero  = {CSRRC}  iff (ins.current.insn[19:15] != 0 && ins.current.rs1_val == 0);
+        wildcard bins csrrwi      = {CSRRWI};
+        wildcard bins csrrsi_zero = {CSRRSI} iff (ins.current.insn[19:15] == 0);
+        wildcard bins csrrci_nz   = {CSRRCI} iff (ins.current.insn[19:15] != 0);
+    }
     csrr: coverpoint ins.current.insn  {
         wildcard bins csrr = {CSRR};
     }
@@ -606,6 +617,69 @@ covergroup H_vucsr_cg with function sample(ins_t ins);
 
     cp_csr_insufficient_priv: cross priv_mode_vu, csrr, csr_nonuser, nonzerord;
     cp_csr_ro:                cross priv_mode_vu, csrw, csr_uro;
+
+    // HS and VS H CSRs raise virtual instruction in VU-mode when the access is legal in HS-mode
+    hsvscsrname : coverpoint ins.current.insn[31:20] {
+        bins hstatus    = {CSR_HSTATUS};
+        bins hedeleg    = {CSR_HEDELEG};
+        bins hideleg    = {CSR_HIDELEG};
+        bins hie        = {CSR_HIE};
+        bins hcounteren = {CSR_HCOUNTEREN};
+        bins hgeie      = {CSR_HGEIE};
+        bins henvcfg    = {CSR_HENVCFG};
+        bins htval      = {CSR_HTVAL};
+        bins hip        = {CSR_HIP};
+        bins hvip       = {CSR_HVIP};
+        bins htinst     = {CSR_HTINST};
+        bins hgatp      = {CSR_HGATP};
+        bins hgeip      = {CSR_HGEIP};
+        bins vsstatus   = {CSR_VSSTATUS};
+        bins vsie       = {CSR_VSIE};
+        bins vstval     = {CSR_VSTVAL};
+        bins vsip       = {CSR_VSIP};
+        bins vstvec     = {CSR_VSTVEC};
+        bins vsscratch  = {CSR_VSSCRATCH};
+        bins vsepc      = {CSR_VSEPC};
+        bins vscause    = {CSR_VSCAUSE};
+        bins vsatp      = {CSR_VSATP};
+        `ifdef UDB_TIME_CSR_IMPLEMENTED
+            bins htimedelta = {CSR_HTIMEDELTA};
+        `endif
+        `ifdef SSTC_SUPPORTED
+            bins vstimecmp = {CSR_VSTIMECMP};
+        `endif
+        `ifdef UDB_MXLEN_32
+            `ifdef SM1P13P0_OR_LATER_SUPPORTED
+                bins hedelegh = {CSR_HEDELEGH};
+            `endif
+            `ifdef UDB_TIME_CSR_IMPLEMENTED
+                bins htimedeltah = {CSR_HTIMEDELTAH};
+            `endif
+            bins henvcfgh = {CSR_HENVCFGH};
+            `ifdef SSTC_SUPPORTED
+                bins vstimecmph = {CSR_VSTIMECMPH};
+            `endif
+        `endif
+    }
+    cp_hcsr_virtualinstructionfault: cross priv_mode_vu, hsvscsrname, csr_forms;
+
+    // S CSRs raise virtual instruction in VU-mode when the access is legal in HS-mode
+    scsrname : coverpoint ins.current.insn[31:20] {
+        bins sstatus    = {CSR_SSTATUS};
+        bins sie        = {CSR_SIE};
+        bins stvec      = {CSR_STVEC};
+        bins sscratch   = {CSR_SSCRATCH};
+        bins sepc       = {CSR_SEPC};
+        bins scause     = {CSR_SCAUSE};
+        bins stval      = {CSR_STVAL};
+        bins sip        = {CSR_SIP};
+        bins satp       = {CSR_SATP};
+        bins scounteren = {CSR_SCOUNTEREN};
+        `ifdef S1P12P0_OR_LATER_SUPPORTED
+            bins senvcfg = {CSR_SENVCFG};
+        `endif
+    }
+    cp_scsr_virtualinstructionfault: cross priv_mode_vu, scsrname, csr_forms;
 
     // Separate write-denial cases from the broad numeric read-access sweeps.
     denied_hcsr_op : coverpoint ins.current.insn {

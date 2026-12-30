@@ -277,6 +277,7 @@ normative_rule_definitions:
         "H_hscsr_cg/cp_hcsr_access_zero/vsatp",
         "H_vscsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vucsr_cg/cp_csr_insufficient_priv",
+        "H_vucsr_cg/cp_hcsr_virtualinstructionfault",
         "U_ucsr_cg/cp_csr_insufficient_priv",
       ]
   # The vsstatus register is a VSXLEN-bit read/write register that is VS-mode’s version of
@@ -497,6 +498,7 @@ normative_rule_definitions:
         "H_vscsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vscsr_cg/cp_csr_insufficient_priv",
         "H_vucsr_cg/cp_csr_insufficient_priv",
+        "H_vucsr_cg/cp_hcsr_virtualinstructionfault",
       ]
 
   # For RV64, the addresses of all standard high-half CSRs are reserved (the hypervisor high-half CSRs)
@@ -517,12 +519,17 @@ normative_rule_definitions:
       [
         "H_vscsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vucsr_cg/cp_csr_insufficient_priv",
+        "H_vucsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vucsr_cg/cp_csr_write_denied",
       ]
   # in VU-mode, attempts to access an implemented non-high-half supervisor CSR when the
   # same access (read/write) would be allowed in HS-mode, assuming mstatus.TVM=0;
   - name: H_virtinst_vu_nonhigh_supervisor_allowedhs_tvm0
-    coverpoint: ["H_vucsr_cg/cp_csr_insufficient_priv"]
+    coverpoint:
+      [
+        "H_vucsr_cg/cp_csr_insufficient_priv",
+        "H_vucsr_cg/cp_scsr_virtualinstructionfault",
+      ]
 
   # vsstatus.SD and XS summarize FS, VS and XS as VS-mode sees them
   - names: [vsstatus_sd_xs_op]
@@ -631,6 +638,7 @@ normative_rule_definitions:
       [
         "H_vscsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vucsr_cg/cp_csr_insufficient_priv",
+        "H_vucsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vucsr_cg/cp_csr_write_denied_high",
         "H_Zicntr_cg/cp_hcounteren_access_vs",
         "H_Zicntr_cg/cp_hcounteren_access_vu",

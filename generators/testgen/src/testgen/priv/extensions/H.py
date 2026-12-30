@@ -97,6 +97,8 @@ S_UNREPLICATED_CSRS = [
     HCsr("scounteren"),
     HCsr("senvcfg", gate="defined(S1P12P0_OR_LATER_SUPPORTED)"),
 ]
+# S CSRs that VU-mode cannot access, which raise virtual instruction because HS-mode can access them
+S_CSRS = [*(HCsr(rep.s) for rep in REPLICAS), *S_UNREPLICATED_CSRS]
 # scountinhibit raises illegal instruction with menvcfg.CDE = 0, as boot leaves it, and virtual instruction in
 # VS-mode and VU-mode with CDE = 1
 SCOUNTINHIBIT = HCsr("scountinhibit", gate="defined(SSCCFG_SUPPORTED)")
@@ -158,6 +160,41 @@ def _csr_trap_test(test_data: TestData, csr: HCsr, covergroup: str, coverpoint: 
     """Access a CSR that traps in the current mode, as csr_access_test does a CSR that does not."""
     lines = csr_access_test(test_data, (csr.operand, None), covergroup, coverpoint)
     return gated([*csr.setup, *lines, *csr.restore], csr.gate)
+
+
+# The eight CSR instruction forms: rs1 = x0 and uimm = 0 read only; every other form writes, even with a zero value
+CSR_FORMS = {
+    "csrrw": "csrrw x{rd}, {csr}, x{zero}",
+    "csrrs_x0": "csrrs x{rd}, {csr}, x0",
+    "csrrs_zero": "csrrs x{rd}, {csr}, x{zero}",
+    "csrrc_x0": "csrrc x{rd}, {csr}, x0",
+    "csrrc_zero": "csrrc x{rd}, {csr}, x{zero}",
+    "csrrwi": "csrrwi x{rd}, {csr}, 0",
+    "csrrsi_zero": "csrrsi x{rd}, {csr}, 0",
+    "csrrci_nz": "csrrci x{rd}, {csr}, 1",
+}
+
+
+def _csr_forms_test(test_data: TestData, csr: HCsr, covergroup: str, coverpoint: str) -> list[str]:
+    """Access a CSR that traps in the current mode with each of the eight CSR forms; rd keeps its old value.
+
+    An access raises virtual instruction when the same access is legal in HS-mode, so whether a form reads or
+    writes decides the cause for the read-only hgeip.
+    """
+    rd, zero_reg = test_data.int_regs.get_registers(2)
+    lines = [*csr.setup, f"LI(x{zero_reg}, 0)"]
+    for form, instr in CSR_FORMS.items():
+        lines.extend(
+            [
+                f"LI(x{rd}, 42)",
+                test_data.add_testcase(f"{csr.name}_{form}", coverpoint, covergroup),
+                instr.format(rd=rd, csr=csr.operand, zero=zero_reg),
+                write_sigupd(rd, test_data),
+            ]
+        )
+    lines.extend(csr.restore)
+    test_data.int_regs.return_registers([rd, zero_reg])
+    return gated(lines, csr.gate)
 
 
 def _vgein_tests(test_data: TestData) -> list[str]:
@@ -348,6 +385,18 @@ def _vu_csr_tests(test_data: TestData, test_chunks: list[TestChunk]) -> None:
     csr_ro_write_tests(
         test_data, test_chunks, VU_CG, USER_RO_CSR_RANGES, "vucsr_ro", mode="VU", csrs_per_chunk=CSRS_PER_CHUNK
     )
+    tc = test_data.new_test_chunk(test_chunks)
+    tc.section_header = comment_banner(
+        "cp_hcsr_virtualinstructionfault, cp_scsr_virtualinstructionfault",
+        "In VU-mode, access each HS and VS H CSR and each S CSR with all eight CSR forms (virtual instruction when\n"
+        "the access is legal in HS-mode)",
+    )
+    tc.code.append("RVTEST_TSBI_GOTO_VUMODE")
+    for csr in HS_VS_CSRS:
+        tc.code.extend(_csr_forms_test(test_data, csr, VU_CG, "cp_hcsr_virtualinstructionfault"))
+    for csr in S_CSRS:
+        tc.code.extend(_csr_forms_test(test_data, csr, VU_CG, "cp_scsr_virtualinstructionfault"))
+    tc.code.append("RVTEST_TSBI_GOTO_SMODE")
     hcsr_write_denial_tests(test_data, test_chunks, HS_VS_CSRS, VU_CG, "VU", "vucsr_write")
 
 

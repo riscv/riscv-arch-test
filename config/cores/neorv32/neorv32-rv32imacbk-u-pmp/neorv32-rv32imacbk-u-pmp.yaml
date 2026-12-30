@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # UDB Architecture Configuration for the NEORV32 processor in the microcontroller configuration of
-# .github/scripts/neorv32-act-top.vhd (see ../README.md for every generic).
+# .github/scripts/neorv32-act-top.vhd.
 #
 # Written against stnolting/neorv32 v1.13.7, commit b1f307244928161a3fca1a010af11d5a736b5339.
 # Paths below are under

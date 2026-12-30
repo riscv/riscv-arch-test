@@ -4,7 +4,8 @@
 # Build the NEORV32 Verilator testbench for CI.
 # Usage: install-neorv32.sh <install-dir>
 # Needs GNAT (to build GHDL) and the Verilator build dependencies; see ci.yaml.
-# Cache key derives from sha256(this file); bump the pins below to invalidate.
+# Cache key derives from sha256(this file); bump the pins below to invalidate. The checksums of
+# neorv32-act-top.vhd and neorv32-act-tb.sv are pinned here too, so changing either changes the key.
 
 set -euo pipefail
 
@@ -15,6 +16,8 @@ NEORV32_TAG="v1.13.7"
 NEORV32_COMMIT="b1f307244928161a3fca1a010af11d5a736b5339"
 GHDL_VERSION="v6.0.0"
 VERILATOR_VERSION="v5.052"
+TOP_SHA256="81663cfe7fb0db3bcd62c99378d53521c2287744e1e05d157f4e8bb40c498068"
+TB_SHA256="4430e23455d4fc15a0d5cad7959475f353f4c54b0cc109b9ca57aae9da001f0c"
 
 mkdir -p "$INSTALL_DIR/bin"
 INSTALL_DIR="$(cd "$INSTALL_DIR" && pwd)"
@@ -57,6 +60,7 @@ mkdir -p "$BUILD"
 cp "$SCRIPT_DIR/neorv32-act-top.vhd" "$SCRIPT_DIR/neorv32-act-tb.sv" "$BUILD/"
 (
   cd "$BUILD"
+  printf '%s  %s\n' "$TOP_SHA256" neorv32-act-top.vhd "$TB_SHA256" neorv32-act-tb.sv | sha256sum -c -
   ghdl -i --std=08 --work=neorv32 --workdir=. "$INSTALL_DIR"/neorv32/rtl/core/*.vhd neorv32-act-top.vhd
   ghdl -m --std=08 --work=neorv32 --workdir=. neorv32_act_top
   ghdl synth --std=08 --work=neorv32 --workdir=. --out=verilog neorv32_act_top >neorv32_act_top.v

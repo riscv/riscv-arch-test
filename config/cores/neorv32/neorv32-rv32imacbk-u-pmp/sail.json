@@ -1,5 +1,5 @@
-// Sail configuration for NEORV32 v1.13.7 (stnolting/neorv32 b1f3072) in the configuration of
-// .github/scripts/neorv32-act-top.vhd. Must agree with neorv32-rv32imacbk-u-pmp.yaml.
+// Sail configuration for NEORV32 as configured by .github/scripts/neorv32-act-top.vhd.
+// Must agree with neorv32-rv32imacbk-u-pmp.yaml.
 {
   "$schema": "https://github.com/riscv/sail-riscv/releases/download/0.17.1/sail_riscv_config_schema.json",
   "base": {
@@ -7,14 +7,13 @@
     "E": false,
     "misa": {
       "implemented": true,
-      // misa.X reads 1: NEORV32-specific extensions (rtl/core/neorv32_cpu_control.vhd).
+      // misa.X reads 1: NEORV32-specific extensions.
       "has_non_standard_extensions": true
     },
     // Whether a `mhpmcounter` increments if the event it is counting
     // was generated during a write to its corresponding `mhpmevent`
     // CSR (which could change the monitored event).
     // An HPM counter increments from the event selection held before the write.
-    //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/rtl/core/neorv32_cpu_counters.vhd#L195
     "hpmcounter_increments_in_self_hpmevent_write": false,
     // The precision of the HPM counter, upto 64 bits.
     // HPM_CNT_WIDTH=64.  Must agree with HPM_COUNTER*_WIDTH in neorv32-rv32imacbk-u-pmp.yaml.
@@ -25,12 +24,10 @@
     // If Sscofpmf is supported, the `mhpmevent` CSRs are always 64
     // bits; this value then defines the number, upto 56, of the lowest
     // bits of the CSRs that are used as the event selector.
-    // mhpmevent keeps only its 9 event-enable bits (cnt_event_width_c).
-    //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/rtl/core/neorv32_cpu_counters.vhd#L276-L285
+    // mhpmevent keeps only its 9 event-enable bits.
     "hpmevent_width_bits": 9,
     // mcountinhibit keeps CY, IR and the bits of the HPM_NUM_CNTS=4 counters (3..6).
     // Must agree with COUNTINHIBIT_EN in neorv32-rv32imacbk-u-pmp.yaml.
-    //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/rtl/core/neorv32_cpu_counters.vhd#L85-L110
     "mcountinhibit": {
       // Whether the `mcountinhibit` CSR is implemented.
       "supported": true,
@@ -40,11 +37,9 @@
       "writable_bits": { "len": 32, "value": "0x0000_007D" }
     },
     // menvcfg and menvcfgh are hardwired to zero.
-    //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/docs/datasheet/cpu_csr.adoc#L451-L476
     "writable_fiom": false,
     // HPM_NUM_CNTS=4: mhpmcounter3..6 exist (bits 3..6 = 0x78) and 7..31 are read-only zero.
     // Must agree with HPM_COUNTER_EN in neorv32-rv32imacbk-u-pmp.yaml.
-    //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/docs/datasheet/cpu_csr.adoc#L668-L675
     "writable_hpm_counters": {
       "len": 32,
       "value": "0x0000_0078"
@@ -63,7 +58,6 @@
     // corresponding bit of `mcounteren` is writable, otherwise the
     // bit is read-only zero.
     // mcounteren is a plain 32-bit register; every bit is writable.
-    //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/rtl/core/neorv32_cpu_control.vhd#L1067-L1068
     "mcounteren_writable_bits": {
       "len": 32,
       "value": "0xFFFF_FFFF"
@@ -84,7 +78,6 @@
     // will be zeroed to respect the specified alignment.
     // Direct mode with a 4-byte-aligned BASE, Vectored mode with a 128-byte-aligned BASE (2^7).
     // Must agree with MTVEC_MODES and MTVEC_BASE_ALIGNMENT_* in neorv32-rv32imacbk-u-pmp.yaml.
-    //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/docs/datasheet/cpu_csr.adoc#L285-L289
     "mtvec": {
       "direct": {
         "supported": true,
@@ -136,7 +129,6 @@
     // `xtval` registers.
     // mtval holds the address for load/store misaligned and access faults, the instruction
     // word for illegal instructions, and zero for every other exception.
-    //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/docs/datasheet/cpu.adoc#L725-L740
     "xtval_nonzero": {
       "illegal_instruction": true,
       "virtual_instruction": false,
@@ -183,7 +175,7 @@
       // "Xtvec_Fatal"  – raise a Sail exception, stopping execution.
       // "Xtvec_Ignore" – use old Mode of xtvec.
       "xtvec_mode": "Xtvec_Ignore",
-      // An mstatus.MPP write other than M reads back as U (and_reduce of bits 12:11, rtl/core/neorv32_cpu_control.vhd).
+      // An mstatus.MPP write other than M reads back as U.
       "illegal_privilege": "IllegalPriv_Lowest",
       // The configuration option determines how to handle the reserved behavior: Odd-numbered registers for RV32Zdinx.
       // "Zdinx_Fatal"  – raise a Sail exception, stopping execution.
@@ -217,7 +209,6 @@
     "vmidlen": 7,
     "pmp": {
       // PMP_MIN_GRANULARITY=4 (G=0), so NA4 is available; PMP_NUM_REGIONS=16.
-      //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/docs/datasheet/cpu_isa.adoc#L766-L784
       "grain": 0,
       "count": 16,
       "usable_count": 16,
@@ -230,8 +221,6 @@
     // `regions` is checked after address translation.
     "misaligned": {
       // Every misaligned load, store, LR, SC or AMO raises an address-misaligned exception.
-      //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/docs/datasheet/cpu.adoc#L187-L191
-      //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/docs/datasheet/cpu_isa.adoc#L113-L118
       "exceptions": {
         "load_store": { "Some": "AlignmentException" },
         "vector": { "None": null },
@@ -312,7 +301,6 @@
             "lrsc": "AlignmentException"
           },
           // AMOs and LR/SC work on every address.
-          //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/docs/datasheet/soc.adoc#L674-L678
           "atomic_support": "AMOArithmetic",
           "misaligned_atomicity_granule_size_exp": 0,
           "vector_misaligned_atomicity_granule_size_exp": 0,
@@ -326,8 +314,7 @@
     ]
   },
   "platform": {
-    // mvendorid = OCD_JEDEC_ID = 0, marchid = 19, mimpid = 0x01130700 (version 1.13.7.0).
-    //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/docs/datasheet/cpu_csr.adoc#L839-L886
+    // mvendorid = OCD_JEDEC_ID = 0, marchid = 19, mimpid = 0x01130700 (the release version).
     "vendorid": 0,
     "archid": 19,
     "impid": 18024192,
@@ -337,7 +324,6 @@
     "reservation": {
       // Reservation set size/alignment as a power of 2. Minimum 2 on RV32.
       // One reservation per 64-byte granule; an SC anywhere in the granule can succeed.
-      //   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/docs/datasheet/soc.adoc#L700-L717
       "reservation_set_size_exp": 6,
       "require_exact_reservation_addr": false,
       // Some implementations (e.g. SiFive U74) also invalidate the

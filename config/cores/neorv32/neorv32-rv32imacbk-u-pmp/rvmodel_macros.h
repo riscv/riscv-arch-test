@@ -1,6 +1,5 @@
 // rvmodel_macros.h
-// RVMODEL macro definitions for the NEORV32 processor in .github/scripts/neorv32-act-tb.sv,
-// stnolting/neorv32 v1.13.7 (b1f307244928161a3fca1a010af11d5a736b5339).
+// RVMODEL macro definitions for the NEORV32 processor in .github/scripts/neorv32-act-tb.sv.
 // Copyright (c) 2026, Harvey Mudd College
 // SPDX-License-Identifier: Apache-2.0
 
@@ -51,7 +50,6 @@
 // The testbench answers every external-bus address outside RAM and its three registers with a
 // bus error. This one is uncached, so the instruction cache does not turn a fetch from it into a
 // block refill, and the fault is reported at the exact address.
-//   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/docs/datasheet/soc_icache.adoc#L76-L84
 #define RVMODEL_ACCESS_FAULT_ADDRESS 0xF0001000
 
 ##### Interrupt Latency #####
@@ -61,7 +59,6 @@
 ##### Machine Timer #####
 
 // The CLINT MTIMER increments once per clock cycle.
-//   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/docs/datasheet/soc_clint.adoc#L42-L77
 #define RVMODEL_MTIME_ADDRESS     0xFFF4BFF8
 #define RVMODEL_MTIMECMP_ADDRESS  0xFFF44000
 // From U-mode, RVTEST_SET_MTIME_INT_SOON_U makes several T-SBI calls, each taking a few thousand

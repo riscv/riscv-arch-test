@@ -30,7 +30,8 @@ The Sv suite has one covergroup and testplan per group: the base `Sv` group, the
 The UDB configuration file determines whether to run tests for Sv32, or for Sv39 and possibly Sv48 and Sv57.
 
 Coverpoints that need M-mode state (`mstatus.MPRV`, `mstatus.TVM`, `mstatus.SBE`, or an M-mode CSR access)
-are in the `Sm` groups.
+are in the `Sm` groups. The S-mode accesses at virtual address 0 are there too, because mapping that address can replace
+the mapping of the test image, so M-mode must set them up.
 The `PMP_Sv`, `PMP_SvZicbo` and `PMP_Svadu` groups of the PMP suite boot to M-mode because they program PMP entries.
 
 include::{testplansdir}/priv/Sv.adoc[]
@@ -46,8 +47,8 @@ These parameters are not mapped to coverpoints yet.
 
 The `Sm` group runs only on configurations with `Sm`, so it is not part of a certificate without `Sm`, such as RVA23.
 It covers `mstatus.MPRV` accesses, `mstatus.TVM` trapping of `satp` and `SFENCE.VMA`, `mstatus.SBE` for implicit
-page-table accesses, and M-mode access to `satp`. The `mstatus.SBE` tests are generated but not run until a
-big-endian configuration is available.
+page-table accesses, M-mode access to `satp`, and S-mode accesses at virtual address 0. The `mstatus.SBE` tests are
+generated but not run until a big-endian configuration is available.
 
 include::{testplansdir}/priv/Sv_Sm.adoc[]
 

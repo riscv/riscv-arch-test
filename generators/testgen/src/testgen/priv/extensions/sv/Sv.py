@@ -122,8 +122,7 @@ def _add_rsw_readback(test_data: TestData, sv: SvMode, regs: SvRegs, level: int,
     ]
 
 
-#: The default crosses of the VA-extreme tests (the all-ones VAs); Sv_Sm passes its own for VA 0.
-_VA_CROSSES = Crosses("Sv_VA_cg", "cp_VA_d_mode", "cp_VA_d_mode", "cp_VA_i_mode")
+_VA_ONES = Crosses("Sv_VA_cg", "cp_VA_d_mode", "cp_VA_d_mode", "cp_VA_i_mode")
 
 
 def _extreme_access(
@@ -134,10 +133,9 @@ def _extreme_access(
     mode: str,
     style: str,
     driver_mode: str,
-    crosses: Crosses | None = None,
+    crosses: Crosses,
 ) -> list[str]:
     operations = ("store", "load") if style.startswith("rw") else ("exec",)
-    crosses = crosses or _VA_CROSSES
     labels = {
         operation: test_data.add_testcase(
             f"{name}_{operation}", crosses.by_operation()[operation], crosses.covergroup
@@ -189,8 +187,6 @@ def emit_access(
     *,
     crosses: Crosses | None = None,
 ) -> list[str]:
-    if style in ("rw_byte", "rw_word", "x_only"):
-        return _extreme_access(test_data, regs, name, va, mode, style, driver_mode, crosses)
     setup: tuple[str, ...] = ()
     cleanup: tuple[str, ...] = ()
     if style.startswith("mprv_"):
@@ -987,8 +983,8 @@ def add_va_extreme_test(
     physical_label: str,
     permissions: PteExpression,
     style: str,
-    driver_mode: str = "Smode",
-    crosses: Crosses | None = None,
+    driver_mode: str,
+    crosses: Crosses,
 ) -> None:
     chunk.code.extend(
         [
@@ -1003,7 +999,7 @@ def add_va_extreme_test(
             ),
             "sfence.vma",
             "",
-            *emit_access(test_data, sv, regs, 0, style, f"test{number}", va, "Smode", driver_mode, crosses=crosses),
+            *_extreme_access(test_data, regs, f"test{number}", va, "Smode", style, driver_mode, crosses),
             "",
         ]
     )
@@ -1038,6 +1034,8 @@ def _t_va_all_ones(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode
         physical_label="rvtest_data_1_l0_rw",
         permissions=PteFlags(execute=False),
         style="rw_byte",
+        driver_mode="Smode",
+        crosses=_VA_ONES,
     )
     add_va_extreme_test(
         test_data,
@@ -1049,6 +1047,8 @@ def _t_va_all_ones(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode
         physical_label="rvtest_data_1_l0_x",
         permissions=PteFlags(read=False, write=False),
         style="x_only",
+        driver_mode="Smode",
+        crosses=_VA_ONES,
     )
     chunk.raw_data.extend(sv_data(sv, regs, (0,), data_region_body=VA_ONES_DATA))
     chunk.trap_sigupd_count = 3

@@ -1073,6 +1073,7 @@ endgroup
 
 covergroup Sv_Sm_VA_cg with function sample(ins_t ins);
     option.per_instance = 0;
+    `include  "general/RISCV_coverage_standard_coverpoints.svh"
 
     `ifdef UDB_MXLEN_64
         VA_i: coverpoint ins.current.virt_adr_i {
@@ -1104,8 +1105,14 @@ covergroup Sv_Sm_VA_cg with function sample(ins_t ins);
         }
     `endif
 
-    cp_VA_i_mode: cross mode_supported, VA_i;
-    cp_VA_d_mode: cross mode_supported, VA_d;
+    // virt_adr_d is also 0 for an instruction that accesses no memory
+    ls_ins: coverpoint ins.current.insn {
+        wildcard bins load  = {LW, LBU};
+        wildcard bins store = {SW, SB};
+    }
+
+    cp_VA_i_mode: cross priv_mode_s, mode_supported, VA_i;
+    cp_VA_d_mode: cross priv_mode_s, mode_supported, VA_d, ls_ins;
 endgroup
 `endif // EXCLUDE_SM
 

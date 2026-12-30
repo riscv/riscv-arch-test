@@ -76,8 +76,8 @@ def clip_elements(
     count: int, eew: int, register: str, instruction: str, params: InstructionParams, test_data: TestData
 ) -> list[int] | None:
     """
-    Random vs2 elements for vnclip and vnclipu, fitted to each element's shift amount. Every other element saturates,
-    so a test at vl > 1 checks both cases.
+    Random vs2 elements for vnclip and vnclipu, fitted to each element's shift amount. Every other element whose shift
+    amount allows it saturates, starting with the first if there are several, so a test at vl > 1 checks both cases.
     """
     if register != "vs2" or not instruction.startswith("vnclip"):
         return None
@@ -85,8 +85,13 @@ def clip_elements(
     if shifts is None:
         return None
     assert len(shifts) == count
-    first = random.randint(0, 1)
-    return [_clip_source(instruction, eew, shift, saturate=(first + i) % 2 == 0) for i, shift in enumerate(shifts)]
+    saturate = count > 1 or random.random() < 0.5
+    values: list[int] = []
+    for shift in shifts:
+        values.append(_clip_source(instruction, eew, shift, saturate=saturate))
+        if shift & (eew - 1) < eew // 2:  # A larger shift cannot saturate
+            saturate = not saturate
+    return values
 
 
 def fit_random_edge(label: str, edge: str, instruction: str, shift: int, sew: int, test_data: TestData) -> str:

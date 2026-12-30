@@ -188,7 +188,7 @@ normative_rule_definitions:
       [
         "PMP_S_cg/{cp_cfg_X, cp_cfg_R, cp_mprv_lw, cp_mprv_sw}",
         "PMP_U_cg/{cp_cfg_X, cp_cfg_R, cp_mprv_lw, cp_mprv_sw}",
-        "PMP_H_cg/{cp_pmp_after_translation,cp_pmp_mprv_pt}",
+        "PMP_H_cg/cp_pmp_after_translation",
         "PMP_S_cg/cp_cfg_W",
         "PMP_S_cg/cp_cfg_A_off_jalr",
         "PMP_S_cg/cp_cfg_A_off_lw",
@@ -255,7 +255,7 @@ normative_rule_definitions:
         "PMP_S_cg/{cp_cfg_X, cp_cfg_R, cp_cfg_W}",
         "PMP_Sm_cg/{cp_cfg_X, cp_cfg_R, cp_cfg_W, cp_cfg_L_access_read}",
         "PMP_U_cg/{cp_cfg_X, cp_cfg_R, cp_cfg_W}",
-        "PMP_H_cg/{cp_pmp_hlv,cp_pmp_amo,cp_pmp_lr,cp_pmp_hlv_pt_m,cp_pmp_mprv_pt}",
+        "PMP_H_cg/{cp_pmp_hlv,cp_pmp_amo,cp_pmp_lr}",
         "PMP_F_cg/cp_cfg_R",
         "PMP_F_cg/cp_cfg_W",
         "PMP_S_cg/cp_cfg_A_napot_jalr",
@@ -871,7 +871,7 @@ normative_rule_definitions:
       [
         "PMP_Sv_cg/pmp0_pte_{noread,nowrite,noexec}_s",
         "PMP_SvZicbo_cg/{cp_PTE_PMP_rw_unset_cbo_s,cp_PTE_PMP_rw_unset_cbo_u}",
-        "PMP_H_cg/{cp_pmp_pt,cp_pmp_pt_gpa,cp_pmp_pt_update,cp_pmp_hlv_pt,cp_pmp_hlv_pt_m,cp_pmp_mprv_pt}",
+        "PMP_H_cg/{cp_pmp_pt,cp_pmp_pt_gpa,cp_pmp_pt_update,cp_pmp_hlv_pt}",
         "PMP_Sv_cg/pmp0_pte_noread_u",
         "PMP_Sv_cg/pmp0_pte_nowrite_u",
         "PMP_Sv_cg/pmp0_pte_noexec_u",
@@ -935,7 +935,7 @@ normative_rule_definitions:
       [
         "PMP_S_cg/{cp_cfg_X,cp_cfg_R,cp_mprv_lw}",
         "PMP_U_cg/{cp_cfg_X,cp_cfg_R,cp_mprv_lw}",
-        "PMP_H_cg/{cp_pmp_after_translation,cp_pmp_hlv_pt_m,cp_pmp_mprv_pt}",
+        "PMP_H_cg/cp_pmp_after_translation",
         "PMP_HSvZicbo_cg/cp_pmp",
       ]
 

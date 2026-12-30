@@ -2127,6 +2127,7 @@ tsbi_\__MODE__\()satp_written:
         LI_FIXED_LEN(T2, sv57_leaf)
         bne     T3, T2, 3f
 2:      sd      T1, 0(T4)
+        sfence.vma                                   // the next fetch in S- or U-mode uses this entry
 3:
         RVTEST_ATP_VIEW T4, T3, CSR_SATP
         RVTEST_MOVE_TRAP_STATE S, CSR_STVEC, CSR_SSCRATCH

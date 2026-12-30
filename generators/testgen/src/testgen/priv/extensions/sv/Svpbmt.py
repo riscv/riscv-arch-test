@@ -361,9 +361,8 @@ def _make_zicboz_tests(test_data: TestData, sv: SvMode, mode: str) -> TestChunk:
     )
     neighbors = ("-8", "UDB_CACHE_BLOCK_SIZE")
     block = range(0, _ZERO_CHECKED_BYTES, 8)
-    bits, description, name = _ALIAS_PBMT[0]
-    zero = test_data.add_testcase(f"{name}_load", coverpoint, "Svpbmt_Zicboz_cg")
-    store = test_data.add_testcase(f"{name}_store", coverpoint, "Svpbmt_Zicboz_cg")
+    zero = test_data.add_testcase("nc_load", coverpoint, "Svpbmt_Zicboz_cg")
+    store = test_data.add_testcase("nc_store", coverpoint, "Svpbmt_Zicboz_cg")
     fill = [f"sd {value}, {offset}({addr})" for offset in neighbors]
     for offset in block:
         fill.extend(gated([f"sd {value}, {offset}({addr})"], _block_gate(offset)))
@@ -382,8 +381,8 @@ def _make_zicboz_tests(test_data: TestData, sv: SvMode, mode: str) -> TestChunk:
         )
     chunk.code.extend(
         [
-            f"// cbo.zero on a {description} page, then a load and a store right after it",
-            *create_page_mapping(sv, leaf_level=0, leaf_flags=PteFlags(user=umode, extra=(bits,))),
+            "// cbo.zero on a PBMT=NC page, then a load and a store right after it",
+            *create_page_mapping(sv, leaf_level=0, leaf_flags=PteFlags(user=umode, extra=("(1 << 61)",))),
             "sfence.vma",
             f"LI({addr}, va_data + 0x400)",
             *enter,

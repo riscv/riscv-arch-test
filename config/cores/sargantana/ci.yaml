@@ -36,9 +36,9 @@ exclude_extensions:
   # only to explicit loads (norm:vsstatus_mxr_vm): mmu:ptw/ptw.sv#L611-L614
   # (https://github.com/bsc-loca/sargantana/issues/184)
   - Sv_H_sv39x4_implicit_mxr
-  # A cbo.flush to a PBMT = IO page never completes, so the core stops committing
-  # (https://github.com/bsc-loca/sargantana/issues/156), and a cbo.flush to a PBMT = NC page leaves the line in the L1
-  # data cache (https://github.com/bsc-loca/core_tile/issues/23)
+  # A cbo.flush to I/O, here a PBMT = IO page, never completes, so the core stops committing
+  # (https://github.com/bsc-loca/sargantana/issues/156), and cbo.flush does not remove the line from the L1 data cache
+  # (https://github.com/bsc-loca/core_tile/issues/23)
   - Svpbmt_Zicbom_sv39
 
 apt_packages: "autoconf flex bison help2man libfl-dev ccache device-tree-compiler libboost-dev libboost-regex-dev libboost-system-dev"

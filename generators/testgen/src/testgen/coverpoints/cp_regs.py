@@ -16,7 +16,7 @@ from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase
 from testgen.instructions.params import generate_random_params
 from testgen.instructions.vector import get_base_lmul
-from testgen.instructions.vector_params import generate_random_vector_params
+from testgen.instructions.vector_params import generate_random_vector_params, observable_suite_vl
 
 
 @add_coverpoint_generator("cp_rd")
@@ -99,7 +99,10 @@ def make_rs1(instr_name: str, instr_type: str, coverpoint: str, test_data: TestD
         if is_vector:
             assert sew is not None
             lmul = get_base_lmul(instr_name, instr_type, sew)
-            params = generate_random_vector_params(test_data, instr_name, instr_type, lmul, sew, rs1=rs1)
+            suite, vl = observable_suite_vl(instr_type, "rs1", base_vl=None)
+            params = generate_random_vector_params(
+                test_data, instr_name, instr_type, lmul, sew, rs1=rs1, suite=suite, vl=vl
+            )
         else:
             params = generate_random_params(test_data, instr_type, rs1=rs1)
         sew_desc = f", sew={sew}" if sew is not None else ""

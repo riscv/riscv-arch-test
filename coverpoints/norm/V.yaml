@@ -2681,7 +2681,8 @@ normative_rule_definitions:
   # in the mask register whose index is less than the element, e.g., a parallel prefix sum
   # of the mask values.
   - name: viota_op
-    coverpoint: ["Zve32x_viota_m_sew16_cg/cp_vd"]
+    coverpoint:
+      ["Zve32x_viota_m_sew16_cg/{cp_vs2, cp_vs2_edges_eew1, cr_vl_lmul_sew16}"]
 
   # This instruction can be masked, in which case only the enabled elements contribute to
   # the sum.
@@ -2863,7 +2864,7 @@ normative_rule_definitions:
   - name: vslideup_op
     coverpoint:
       [
-        "Zve32x_vslideup_vx_sew16_cg/{cp_custom_slideOffsets_one, cp_custom_slideOffsets_vlmaxm1, cp_custom_slideOffsets_vlmax}",
+        "Zve32x_vslideup_vx_sew16_cg/{cp_custom_slideOffsets_vlmaxm1, cp_custom_slideOffsets_vlmax}",
         "Zve32x_vslideup_vx_sew16_cg/cp_rs1_edges",
         "Zve32x_vslideup_vi_sew16_cg/cp_imm_5bit_u",
       ]
@@ -2881,7 +2882,10 @@ normative_rule_definitions:
   # destination elements that are written. The remaining elements past csr:vl[] are
   # handled according to the current tail policy (&lt;&lt;sec-agnostic&gt;&gt;).
   - name: vslidedown_op
-    coverpoint: ["Zve32x_vslidedown_vx_sew16_cg/cr_vs2_rs1_edges"]
+    coverpoint:
+      [
+        "Zve32x_vslidedown_vx_sew16_cg/{cr_vs2_rs1_edges, cp_custom_slideOffsets_one, cp_custom_slideOffsets_vlmaxm1, cp_custom_slideOffsets_vlmax}",
+      ]
 
   # The start index (OFFSET) for the source can be either specified using an unsigned
   # integer in the x register specified by rs1, or a 5-bit immediate, zero-extended to

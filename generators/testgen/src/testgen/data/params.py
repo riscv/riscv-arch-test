@@ -13,6 +13,9 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Literal
 
+# A scalar operand that the test computes from VLMAX at run time
+VlmaxExpr = Literal["vlmax/2", "vlmax-1", "vlmax"]
+
 
 class PresetMask(Enum):
     ZEROS = 0
@@ -44,7 +47,7 @@ class InstructionParams:
     # Integer register values
     rs1val: int | None = None
     rs1val_pointer: str | None = None  # Needed for vector load tests
-    rs1val_vlmax: Literal["vlmax/2", "vlmax-1", "vlmax"] | None = None  # rs1 computed from VLMAX at run time
+    rs1val_vlmax: VlmaxExpr | None = None  # rs1 computed from VLMAX at run time
     rs2val: int | None = None
     rs3val: int | None = None
     rdval: int | None = None

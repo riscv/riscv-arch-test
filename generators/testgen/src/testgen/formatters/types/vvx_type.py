@@ -55,10 +55,13 @@ vvx_sat_config = InstructionTypeConfig(required_params={"vd", "rs1", "vs2"}, vec
 # vrgather.vx, vslideup.vx and vslidedown.vx: rs1 is an element index or slide offset
 vvxp_config = InstructionTypeConfig(
     required_params={"vd", "rs1", "vs2"},
-    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")}, index_register="rs1", vlmax_regs={"vs2"}),
+    vector_data=VectorTypeConfig(
+        overlap_constraints={("vd", "vs2")}, index_register="rs1", vlmax_regs={"vs2"}, observed_at_vlmax={"rs1"}
+    ),
 )
 vvxp_down_config = InstructionTypeConfig(
-    required_params={"vd", "rs1", "vs2"}, vector_data=VectorTypeConfig(index_register="rs1", vlmax_regs={"vs2"})
+    required_params={"vd", "rs1", "vs2"},
+    vector_data=VectorTypeConfig(index_register="rs1", vlmax_regs={"vs2"}, observed_at_vlmax={"rs1"}),
 )
 # vslide1up.vx and vslide1down.vx: rs1 is data, and vs2 is read only below vl
 vvxp_slide1_config = InstructionTypeConfig(

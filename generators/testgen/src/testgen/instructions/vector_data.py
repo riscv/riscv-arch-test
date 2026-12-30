@@ -30,7 +30,10 @@ def _other_operand(count: int, params: InstructionParams, test_data: TestData) -
     """The operand that each vs2 element is combined with: vs1's element, rs1, fs1 or the immediate. None if not set."""
     if params.vs1_val_pointer is not None:
         return test_data.vector_labels[params.vs1_val_pointer][0]
-    for scalar in (params.rs1val, params.fs1val, params.immval):
+    rs1val = params.rs1val
+    if rs1val is not None and rs1val >> (test_data.xlen - 1) == 1:
+        rs1val -= 1 << test_data.xlen  # rs1 edges are unsigned, but the instruction sign-extends rs1 to SEW
+    for scalar in (rs1val, params.fs1val, params.immval):
         if scalar is not None:
             return [scalar] * count
     return None
@@ -88,8 +91,9 @@ def clip_elements(
 
 def fit_random_edge(label: str, edge: str, instruction: str, shift: int, sew: int, test_data: TestData) -> str:
     """
-    Return the vs2 label for a test that crosses vs2 edges with a shift amount. For the 'random' edge of vnclip and
-    vnclipu, this is a new label whose value is fitted to the shift amount; otherwise it is the given label.
+    Return the vs2 label for a vxrm cross, whose tests set vs2 themselves rather than through clip_elements. For the
+    'random' edge of vnclip and vnclipu, this is a new label whose value is fitted to the shift amount; otherwise it is
+    the given label.
     """
     if edge != "random" or not instruction.startswith("vnclip"):
         return label

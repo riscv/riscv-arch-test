@@ -8,17 +8,17 @@
 ##################################
 
 import itertools
-from typing import Literal
 
 from testgen.coverpoints.registry import add_coverpoint_generator
 from testgen.coverpoints.vector.helpers import extract_coverpoint_sews
+from testgen.data.params import VlmaxExpr
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase
 from testgen.instructions.vector_params import generate_random_vector_params
 
 # Slide offsets, as a constant or as an expression in VLMAX that the test computes at run time
-SLIDE_OFFSETS: dict[str, int | Literal["vlmax/2", "vlmax-1", "vlmax"]] = {
+SLIDE_OFFSETS: dict[str, int | VlmaxExpr] = {
     "zero": 0,
     "one": 1,
     "two": 2,

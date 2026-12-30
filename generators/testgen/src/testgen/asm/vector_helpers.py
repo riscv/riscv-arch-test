@@ -13,7 +13,7 @@ from typing import Literal
 
 from testgen.asm.helpers import write_sigupd
 from testgen.constants import INDENT, VLEN_MAX
-from testgen.data.params import InstructionParams, PresetMask
+from testgen.data.params import InstructionParams, PresetMask, VlmaxExpr
 from testgen.data.random import random_int, random_range
 from testgen.data.state import TestData
 
@@ -917,7 +917,7 @@ def scalar_index_safety(index_reg: int, params: InstructionParams) -> list[str]:
     ]
 
 
-def scalar_from_vlmax(reg: int, expr: Literal["vlmax/2", "vlmax-1", "vlmax"], params: InstructionParams) -> list[str]:
+def scalar_from_vlmax(reg: int, expr: VlmaxExpr, params: InstructionParams) -> list[str]:
     """Set x{reg} to VLMAX/2, VLMAX-1, or VLMAX for the test's SEW and LMUL, so the value does not depend on VLEN."""
     assert params.lmul is not None, "LMUL must be set for vector instructions"
     assert params.sew is not None, "SEW must be set for vector instructions"

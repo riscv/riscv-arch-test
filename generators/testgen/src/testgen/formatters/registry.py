@@ -61,8 +61,8 @@ class VectorTypeConfig:
         egs: Element group size (used in vector crypto instructions)
         index_register: Register used to store index variables (e.g. vs1 for vrgatherei16)
         vlmax_regs: Source registers loaded at VLMAX in every suite, so their data labels hold a whole register group
-        observed_at_vlmax: Source operands a vl=1 test cannot check (e.g. vs2 of vslide1up), so the coverpoints that vary
-            them run at vl=VLMAX
+        observed_at_vlmax: Source operands a vl=1 test cannot check (e.g. vs2 of vslide1up), so their register, vector
+            edge and immediate coverpoints run at vl=VLMAX
         imm_log_random: Random immediates favor small values, as for an element index or slide offset
         require_zero_vstart: Nonzero vstart will trap with an illegal instruction exception
     """

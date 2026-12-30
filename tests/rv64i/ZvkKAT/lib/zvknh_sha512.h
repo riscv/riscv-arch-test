@@ -6,11 +6,9 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
-// SHA-256/SHA-512 routines using the Zvknha/Zvknhb instructions (vsha2ms,
-// vsha2cl, vsha2ch).
+// SHA-512 routine using the Zvknhb instructions (vsha2ms, vsha2cl, vsha2ch).
 //
-// The SHA-256 routines here require VLEN being a multiple of 128 bits.
-// The SHA-512 routines here require VLEN being a multiple of 256 bits.
+// It requires VLEN being a multiple of 256 bits.
 // When using vector units with smaller VLEN values, LMUL>1 should be used
 // to present vector groups that contain multiples of 128bits/256bits.
 // This is not being validated here.
@@ -32,11 +30,11 @@
 //  EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 //#####################################################################
-// SHA-256 Routines
+// SHA-512 Routines
 //#####################################################################
-// sha256_block
+// sha512_block
 //
-// hash: current H value in "native" representation, with every uint32_t
+// hash: current H value in "native" representation, with every uint64_t
 //       word in little-endian order.
 //          hash[0] = f
 //          hash[1] = e
@@ -47,14 +45,14 @@
 //          hash[6] = d
 //          hash[7] = c
 // block: pointer to the bytes to be hashed.
-// round_constants: SHA256 round constants table.
+// round_constants: SHA512 round constants table.
 //
 // C/C++ Signature
 //  extern "C" void
-//  sha256_block(
-//      uint32_t hash[8],                   // a0
+//  sha512_block(
+//      uint64_t hash[8],                   // a0
 //      const void* block,                  // a1
-//      const uint32_t round_constants[64]  // a2
+//      const uint64_t round_constants[80]  // a2
 //  );
 //
 // Modified by David Harris, 2026, for the RISC-V Architectural Tests:
@@ -68,68 +66,6 @@
 #include <stdint.h>
 
 void sha512_block(uint8_t *hash, const void *block, const void *round_constants);
-
-#define sha256_digest_size 32
-#define sha256_block_size 64
-#define sha256_rounds 64
-
-/* We do not need to byteswap those values as they are "native"
- * values. The hash and text bytes are interpreted as big-endian
- * when converting bytes<->words, so getting words requires
- * byteswapping in little-endian orders. This is not the case
- * for those words, which are in memory in the native (big) endianness.
- */
-static const uint32_t kSha256RoundConstants[sha256_rounds] = {
-    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,  /* 0-3 */
-    0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,  /* 4-7 */
-    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
-    0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,
-    0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
-    0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
-    0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3,
-    0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5,
-    0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
-    0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2   /* 60-63 */
-};
-
-/* We arrange the initial hash value to remove the need for byte-swapping
- * and re-arranging in the SHA logic.
- * The logic wants H0 (a), ... H7 (h) in the following order (listed
- * from most significant to least significant in each group of 4 32b values):
- *  {a,b,e,f} {h,g,d,c}
- *
- * So we want the constant array content arranged as:
- *   kHash[0] = f
- *   kHash[1] = e
- *   kHash[2] = b
- *   kHash[3] = a
- *
- *   kHash[4] = h
- *   kHash[5] = g
- *   kHash[6] = d
- *   kHash[7] = c
- *
- * Each constant is stored in the platform endianness, i.e., little endian.
- * The final hash value (updated values of a...h) needs to be byteswapped
- * (to big endian) and reordered to match the expected bit stream of SHA-2.
- */
-static const uint32_t kSha256InitialHash[8] = {
-    0x9b05688c,  /* [0]: H5 = f */
-    0x510e527f,  /* [1]: H4 = e */
-    0xbb67ae85,  /* [2]: H1 = b */
-    0x6a09e667,  /* [3]: H0 = a */
-
-    0x5be0cd19,  /* [4]: H7 = h */
-    0x1f83d9ab,  /* [5]: H6 = g */
-    0xa54ff53a,  /* [6]: H3 = d */
-    0x3c6ef372,  /* [7]: H2 = c */
-};
 
 #define sha512_digest_size 64
 #define sha512_block_size 128
@@ -202,12 +138,12 @@ __asm__(
     ".text\n"
     "\n"
     "######################################################################\n"
-    "# SHA-256 Routines\n"
+    "# SHA-512 Routines\n"
     "######################################################################\n"
     "\n"
-    "# sha256_block\n"
+    "# sha512_block\n"
     "#\n"
-    "# hash: current H value in \"native\" representation, with every uint32_t\n"
+    "# hash: current H value in \"native\" representation, with every uint64_t\n"
     "#       word in little-endian order.\n"
     "#          hash[0] = f\n"
     "#          hash[1] = e\n"
@@ -218,14 +154,14 @@ __asm__(
     "#          hash[6] = d\n"
     "#          hash[7] = c\n"
     "# block: pointer to the bytes to be hashed.\n"
-    "# round_constants: SHA256 round constants table.\n"
+    "# round_constants: SHA512 round constants table.\n"
     "#\n"
     "# C/C++ Signature\n"
     "#  extern \"C\" void\n"
-    "#  sha256_block(\n"
-    "#      uint32_t hash[8],                   // a0\n"
+    "#  sha512_block(\n"
+    "#      uint64_t hash[8],                   // a0\n"
     "#      const void* block,                  // a1\n"
-    "#      const uint32_t round_constants[64]  // a2\n"
+    "#      const uint64_t round_constants[80]  // a2\n"
     "#  );\n"
     "#\n"
     ".balign 4\n"

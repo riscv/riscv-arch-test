@@ -199,6 +199,8 @@ def gen_compile_tasks(
     if test_metadata.is_c_test:
         test_sources = [str(source) for source in c_runtime_sources] + test_sources
     test_inputs = (test_path, *compile_inputs)
+    if test_metadata.is_c_test:
+        test_inputs += tuple(sorted(test_path.parent.rglob("*.h")))  # headers local to the suite
 
     if test_metadata.needs_signature:
         # 1. sig.elf – compile with -DSIGNATURE

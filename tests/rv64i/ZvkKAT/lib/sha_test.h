@@ -52,8 +52,9 @@ static const struct sha_param sha512_param = {
 };
 #endif
 
-__attribute__((aligned(16))) static uint8_t sha_hash[sha512_digest_size];
-__attribute__((aligned(16))) static uint8_t sha_buf[2 * sha512_block_size];
+// Large enough for SHA-512: a 64-byte digest and two 128-byte blocks.
+__attribute__((aligned(16))) static uint8_t sha_hash[64];
+__attribute__((aligned(16))) static uint8_t sha_buf[256];
 
 // Convert the "native" order of the hash words to the NIST order and endianness.
 static void final_bswap_32(uint32_t *h)

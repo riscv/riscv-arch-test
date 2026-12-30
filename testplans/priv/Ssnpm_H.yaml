@@ -112,7 +112,7 @@ notes: |-
 
   * vsatp paged: the VS stage maps the guest virtual address 0xFFFF_FFFF_C000_0000 to A'.  Only sign extension
     reaches it.
-  * vsatp = Bare: the G stage maps a GPA with that bit set to A': 0x0000_8000_0000_0000 for PMLEN 16 (Sv48x4 and
+  * vsatp = Bare: the G stage maps a GPA with that bit set to A': 0x0000_FF80_0000_0000 for PMLEN 16 (Sv48x4 and
     Sv57x4) and 0x0140_8000_0000_0000 for PMLEN 7 (Sv57x4).  Only zero extension reaches it.  Sv39x4 and hgatp = Bare
     cannot map such an address, so they have no upper-half accesses.
 

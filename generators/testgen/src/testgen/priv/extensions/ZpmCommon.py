@@ -1303,7 +1303,8 @@ def set_mprv(enable: bool, test_data: TestData, mpp: str = "PRV_M") -> list[str]
 
 def _mprv_lw_sw_probe(mpp: str, cp: str, prefix: str, test_data: TestData, cg: str) -> list[str]:
     """lw/sw through a pointer with MPRV=1/MPP=mpp, swept over _MPRV_UPPER_PATTERNS.
-    MPRV stays set between accesses and is cleared once the sweep is done.
+    MPRV is set for each probe access and cleared before each signature update, so the
+    signature access uses M-mode rules, not the translation and protection of MPP.
     """
     b, a, data, chk = test_data.int_regs.get_registers(4)
     lines = []
@@ -1316,6 +1317,7 @@ def _mprv_lw_sw_probe(mpp: str, cp: str, prefix: str, test_data: TestData, cg: s
                 *set_mprv(True, test_data, mpp),
                 test_data.add_testcase(_binname(prefix, upper, "lw"), cp, cg),
                 f"lw x{chk}, 0(x{a})",
+                *set_mprv(False, test_data),
                 write_sigupd(chk, test_data),
                 *_seed(b, data),
                 f"LI(x{data}, {hex(VALUE_NEW)})",
@@ -1324,6 +1326,7 @@ def _mprv_lw_sw_probe(mpp: str, cp: str, prefix: str, test_data: TestData, cg: s
                 f"sw x{data}, 0(x{a})",
                 *set_mprv(True, test_data, mpp),
                 f"lw x{chk}, 0(x{b})",
+                *set_mprv(False, test_data),
                 write_sigupd(chk, test_data),
             ]
         )

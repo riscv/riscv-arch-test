@@ -87,7 +87,7 @@ for cfg in rv32imc rv32imcab; do
     -j"$(nproc)"
 done
 
-# 7. Install the cv32e40x per-test wrapper.
+# 7. Install the per-test wrapper for cv32e40x and cv32e40s.
 install -m 0755 "$INSTALL_DIR/cv32e40x-dv/.github/scripts/run-cv32e40x.sh" \
   "$INSTALL_DIR/bin/run-cv32e40x.sh"
 
@@ -103,14 +103,15 @@ git init "$INSTALL_DIR/cv32e40s"
 # 9. Verilate each cv32e40s config with PMP (see config/cores/cve4/README.md) in cv32e40x-dv's
 # core testbench, with cv32e40s_tb_wrapper.sv in place of cv32e40x_tb_wrapper.sv. The compile flags follow
 # cv32e40x-dv's sim/core Makefile; the defines select the core parameters (see the wrapper).
+# The binaries go where run-cv32e40x.sh looks for them.
 TB="$INSTALL_DIR/cv32e40x-dv/tb/core"
 TB_OUT="$INSTALL_DIR/cv32e40s-tb"
 mkdir -p "$TB_OUT"
 sed 's/cv32e40x_tb_wrapper/cv32e40s_tb_wrapper/g' "$TB/tb_top.sv" >"$TB_OUT/tb_top.sv"
 export DESIGN_RTL_DIR="$INSTALL_DIR/cv32e40s/rtl" # used by cv32e40s_manifest.flist
 declare -A CVE40S_DEFINES=(
-  ["rv32imc-pma-pmp"]="+define+CV32E40S_PMA +define+CV32E40S_PMP"
-  ["rv32imcb-pma-pmp"]="+define+CV32E40S_RVB +define+CV32E40S_PMA +define+CV32E40S_PMP"
+  ["cv32e40s-rv32imc-pma-pmp"]="+define+CV32E40S_PMA +define+CV32E40S_PMP"
+  ["cv32e40s-rv32imcb-pma-pmp"]="+define+CV32E40S_RVB +define+CV32E40S_PMA +define+CV32E40S_PMP"
 )
 for cfg in "${!CVE40S_DEFINES[@]}"; do
   # shellcheck disable=SC2086 # the defines are separate arguments
@@ -123,10 +124,7 @@ for cfg in "${!CVE40S_DEFINES[@]}"; do
     "$TB/mm_ram.sv" "$TB/dp_ram.sv" "$TB/tb_riscv/riscv_rvalid_stall.sv" "$TB/tb_riscv/riscv_gnt_stall.sv" \
     ${CVE40S_DEFINES[$cfg]} \
     --Mdir "$TB_OUT/obj_dir" -CFLAGS "-std=gnu++14 -O2"
-  mkdir -p "$TB_OUT/$cfg"
-  cp "$TB_OUT/obj_dir/Vtb_top" "$TB_OUT/$cfg/Vtb_top"
+  install -D -m 0755 "$TB_OUT/obj_dir/Vtb_top" \
+    "$INSTALL_DIR/cv32e40x-dv/sim/core/simulation_results/certification_$cfg/verilator_executable"
   rm -rf "$TB_OUT/obj_dir"
 done
-
-# 10. Install the cv32e40s per-test wrapper.
-install -m 0755 "$SCRIPT_DIR/run-cv32e40s.sh" "$INSTALL_DIR/bin/run-cv32e40s.sh"

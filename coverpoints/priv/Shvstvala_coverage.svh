@@ -19,8 +19,8 @@ covergroup Shvstvala_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
 
-    // The instruction coverpoints and vstval_address and vstval_target serve crosses that a config may compile
-    // out, so only the crosses count
+    // The instruction coverpoints and vstval_address, vstval_target and vstval_fetch serve crosses that a config may
+    // compile out, so only the crosses count
     loadops : coverpoint ins.current.insn {
         type_option.weight = 0;
         wildcard bins lb  = {LB};
@@ -90,16 +90,26 @@ covergroup Shvstvala_cg with function sample(ins_t ins);
         type_option.weight = 0;
         bins match = {1};
     }
+    // On a fetch fault, vsepc is the address of the instruction whose fetch failed, which vstval also holds because the
+    // test's jalr targets are aligned.  Only a trap writes both vscause and vsepc, so a handler's access to one of them
+    // does not count.  The fetch crosses match all of vscause, so an interrupt with the same code does not count
+    // either.
+    vstval_fetch : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_VSTVAL) ==
+                              get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_VSEPC)
+        iff (ins.current.csr_wb[CSR_VSEPC]) {
+        type_option.weight = 0;
+        bins match = {1};
+    }
     vstval_insn : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_VSTVAL) == `UDB_MXLEN'(ins.current.insn) {
         bins match = {1};
     }
 
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_FETCH
-        instr_access_fault : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_VSCAUSE, "code")
+        instr_access_fault : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_VSCAUSE)
             iff (ins.current.csr_wb[CSR_VSCAUSE]) {
             bins vscause = {1};
         }
-        cp_instr_access_fault: cross priv_mode_vs_vu, jalr,     instr_access_fault, vstval_target;
+        cp_instr_access_fault: cross priv_mode_vs_vu, instr_access_fault, vstval_fetch;
     `endif
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LOAD
         load_access_fault : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_VSCAUSE, "code")
@@ -182,7 +192,7 @@ covergroup Shvstvala_cg with function sample(ins_t ins);
 
     // VS-stage leaves without R, W or X under two-stage translation
     `ifdef H_TWO_STAGE
-        instr_page_fault : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_VSCAUSE, "code")
+        instr_page_fault : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_VSCAUSE)
             iff (ins.current.csr_wb[CSR_VSCAUSE]) {
             bins vscause = {12};
         }
@@ -196,7 +206,7 @@ covergroup Shvstvala_cg with function sample(ins_t ins);
         }
         cp_load_page_fault:  cross priv_mode_vs_vu, lw,   load_page_fault,  vstval_address;
         cp_store_page_fault: cross priv_mode_vs_vu, sw,   store_page_fault, vstval_address;
-        cp_instr_page_fault: cross priv_mode_vs_vu, jalr, instr_page_fault, vstval_target;
+        cp_instr_page_fault: cross priv_mode_vs_vu, instr_page_fault, vstval_fetch;
     `endif
 endgroup
 

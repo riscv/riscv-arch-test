@@ -18,7 +18,7 @@ coverpoints:
     goal: Fault writes VA to stval
     description: In S-mode under Sv39 or Sv32, jalr to a page whose leaf has R and W but not X
     expectation: stval written with VA
-    bins: "S x jalr x instruction page fault x stval = target"
+    bins: "S x instruction page fault x stval = sepc"
   - name: cp_load_access_fault
     goal: Fault writes VA to stval
     description: In S-mode and U-mode, each load (lb, lbu, lh, lhu, lw, and lwu, ld on RV64) from RVMODEL_ACCESS_FAULT_ADDRESS_LOAD
@@ -33,7 +33,7 @@ coverpoints:
     goal: Fault writes VA to stval
     description: In S-mode and U-mode, jalr to RVMODEL_ACCESS_FAULT_ADDRESS_FETCH
     expectation: stval written with VA
-    bins: "{S, U} x jalr x instruction access fault x stval = target"
+    bins: "{S, U} x instruction access fault x stval = sepc"
   - name: cp_load_address_misaligned
     goal: Fault writes VA to stval
     description: Only without MISALIGNED_LDST.  In S-mode and U-mode, each load wider than a byte at offsets 0-7 of a scratch doubleword

@@ -226,9 +226,9 @@ def _t_satp_access(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode
 
 
 def _t_mprv_cbo(test_data: TestData, sv: SvMode, family: str) -> TestChunk:
-    """CBOs in M-mode with mstatus.MPRV = 1 are translated and checked with the privilege in MPP, like stores
-    (cmo.adoc), but menvcfg enables them by the mode that executes them, which is M-mode.  The menvcfg CBO fields
-    are clear throughout, and the end restores the values they had."""
+    """CBOs in M-mode with mstatus.MPRV = 1 are translated and checked with the privilege in MPP, like stores,
+    but menvcfg enables them by the mode that executes them, which is M-mode.  The menvcfg CBO fields are clear
+    throughout, and the end restores the values they had."""
     regs = SvRegs.allocate(test_data)
     chunk = begin_sv_test(test_data, regs, sv, "Smode", f"Sm_{sv.name}_mprv_{family}", coverpoint="cp_mprv_cbo")
     ops = CBOS[family]

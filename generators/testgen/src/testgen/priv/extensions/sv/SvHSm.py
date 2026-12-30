@@ -267,7 +267,7 @@ def _t_mprv_sum_mxr(test_data: TestData, test_chunks: list[TestChunk], g: SvMode
 
 
 def _t_mprv_cbo(test_data: TestData, g: SvMode, vs: SvMode, family: str) -> TestChunk:
-    """CBOs in M-mode follow MPRV, MPP and MPV like stores (cmo.adoc), but menvcfg enables them by the mode that
+    """CBOs in M-mode follow MPRV, MPP and MPV like stores, but menvcfg enables them by the mode that
     executes them, which is M-mode, so they run with the menvcfg CBO fields clear.  The end restores the values
     those fields had."""
     chunk = begin_chunk(

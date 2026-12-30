@@ -97,7 +97,8 @@ def _cbo_chunk(test_data: TestData, g: SvMode, vs: SvMode, family: str) -> TestC
     """CBOs with ADUE = 1 through a VS-stage leaf (hgatp Bare) and a G-stage leaf (vsatp Bare) with A = D = 0.
 
     A CBO sets A in each stage.  cbo.zero also sets D, because it writes; a cache-block management instruction never
-    checks or sets D (cmo.adoc).  Each leaf is read back.  The CBOs run with the henvcfg CBO enables that boot sets.
+    checks or sets D (cbm_unperm_translate).  Each leaf is read back.  The CBOs run with the henvcfg CBO enables that
+    boot sets.
     """
     ops = CBO_OPS[family]
     chunk = begin_chunk(

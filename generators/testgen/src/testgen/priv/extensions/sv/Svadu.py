@@ -181,7 +181,7 @@ def _make_cbo_adue(test_data: TestData, sv: SvMode, family: str) -> TestChunk:
     """CBOs in S-mode with menvcfg.ADUE = 1 through a leaf with A = D = 0 and one with only D = 0, at each level.
 
     A CBO sets A.  cbo.zero also sets D, because it writes; a cache-block management instruction never checks or sets
-    D (cmo.adoc).  Each CBO gets a fresh leaf, which is read back after it.
+    D (cbm_unperm_translate).  Each CBO gets a fresh leaf, which is read back after it.
     """
     regs = SvRegs.allocate(test_data)
     chunk = begin_sv_test(

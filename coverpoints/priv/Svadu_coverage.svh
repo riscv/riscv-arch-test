@@ -145,8 +145,7 @@ covergroup Svadu_cg with function sample(ins_t ins);
     fault_no_update_write_s: cross PTE_fault_reason_d, Svadu_enabled, write_acc, store_page_fault, priv_mode_s;
 
     // A CBO sets A.  cbo.zero also sets D, because it writes; a cache-block management instruction never checks or
-    // sets D (cmo.adoc).  The tests read each leaf back.  The tests run at every level, but the crosses leave out
-    // PageType_d, which Sail's trace reports as a kilopage for every access.
+    // sets D (cbm_unperm_translate).  The tests read each leaf back.
     `ifdef CBO_SUPPORTED
         cbo: coverpoint ins.current.insn {
             `ifdef ZICBOM_SUPPORTED
@@ -158,8 +157,8 @@ covergroup Svadu_cg with function sample(ins_t ins);
                 wildcard bins zero = {CBO_ZERO};
             `endif
         }
-        Abit_unset_cbo_s: cross PTE_Abit_unset_s_d, Svadu_enabled, cbo, priv_mode_s;
-        Dbit_unset_cbo_s: cross PTE_Dbit_unset_s_d, Svadu_enabled, cbo, priv_mode_s;
+        Abit_unset_cbo_s: cross PTE_Abit_unset_s_d, PageType_d, Svadu_enabled, cbo, priv_mode_s;
+        Dbit_unset_cbo_s: cross PTE_Dbit_unset_s_d, PageType_d, Svadu_enabled, cbo, priv_mode_s;
     `endif
 
 endgroup
@@ -294,7 +293,7 @@ covergroup Svadu_H_cg with function sample(ins_t ins);
     cp_henvcfg_menvcfg : cross priv_mode_hs, csrrs, henvcfg, menvcfg_adue;
 
     // CBOs with ADUE = 1 through leaves with A = D = 0: A is set in each stage, and D too for cbo.zero; a
-    // cache-block management instruction never checks or sets D (cmo.adoc).  The tests read each leaf back.
+    // cache-block management instruction never checks or sets D (cbm_unperm_translate).  The tests read each leaf back.
     `ifdef CBO_SUPPORTED
         cbo : coverpoint ins.current.insn {
             `ifdef ZICBOM_SUPPORTED

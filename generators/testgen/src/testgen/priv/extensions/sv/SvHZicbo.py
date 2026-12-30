@@ -444,7 +444,7 @@ def _prefetch_cases(test_data: TestData, c: Chunk, mode: str) -> list[str]:
 
 
 # The byte offset of the CBO address inside its cache block.  A CBO takes no address-misaligned exception, and a
-# fault writes rs1 to stval (cmo.adoc fault_excep_csr), not the block's address.  htval holds the guest physical
+# fault writes rs1 to stval (fault_excep_csr), not the block's address.  htval holds the guest physical
 # address shifted right by 2, and the ISA manual does not say whether that is the address of rs1 or of the block,
 # so the offset stays within the two bits that htval drops.
 BYTE_OFFSET = 3

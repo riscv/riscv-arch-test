@@ -819,7 +819,7 @@ normative_rule_definitions:
   # and protection mechanisms of the current privilege mode. When csr::[mprv]=1, load
   # and store memory addresses are translated and protected, and endianness is applied,
   # as though the current privilege mode were set to csr::[mpp].
-  # CBOs are translated and protected like stores (cmo.adoc), so they follow MPRV too.
+  # CBOs are translated and protected like stores, so they follow MPRV too.
   - name: mstatus_mprv_ldst_op
     coverpoint: ["Sv_Sm_mstatus_mprv_cg/cp_mprv_{load,store,cbo,cbo_m}"]
 
@@ -901,13 +901,6 @@ normative_rule_definitions:
   # A CBO 3 bytes into its cache block takes no address-misaligned exception in VS-mode and VU-mode.
   - names: [cbo-flush_unaligned, cbo-inval_unaligned, cbo-zero_unaligned]
     coverpoint: ["Sv_HZicbo_cg/cp_offset"]
-
-  # For the purposes of writing the mtinst or htinst register on a trap, the standard transformation of a
-  # cache-block management or zero instruction keeps its opcode, funct3 and operation fields and zeroes rs1.
-  # A hart may write zero instead, which the trap handler accepts.
-  - name: H_trans_cache
-    coverpoint:
-      ["Sv_HZicbo_cg/cp_cbo_htinst", "Sv_HSm_mprv_cg/cp_mprv_cbo_mtinst"]
 
   # If access to the cache block is not permitted, a cache-block management instruction
   # raises a store page-fault or store guest-page-fault exception if address translation

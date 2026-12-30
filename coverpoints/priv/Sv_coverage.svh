@@ -2638,7 +2638,7 @@ covergroup Sv_HZicbo_cg with function sample(ins_t ins);
   cp_vsatp_cbo_sum:   cross priv_mode_vs, cbo, vs_stage, vsstatus_sum, no_fault, hgatp_bare;
 
   // A CBO 3 bytes into its cache block takes no address-misaligned exception, and a fault writes rs1 to stval, not
-  // the block's address (cmo.adoc fault_excep_csr).  htval drops address bits 1:0, so it is the same for both.
+  // the block's address (fault_excep_csr).  htval drops address bits 1:0, so it is the same for both.
   block_offset: coverpoint ins.current.rs1_val[1:0] {
     bins three = {3};
   }

@@ -27,7 +27,6 @@ IR_DMI = 0x11
 
 # dtmcs fields
 DTMCS_DMIRESET = 1 << 16
-DTMCS_DMIHARDRESET = 1 << 17
 
 # DMI op values: requests and responses
 DMI_OP_NOP = 0
@@ -154,19 +153,27 @@ class JtagDtm:
         self.tap.idle(self.idle_cycles)
         return r & 3, (r >> 2) & 0xFFFFFFFF
 
-    def _dmi_access(self, op: int, addr: int, data: int) -> int:
+    def _dmi_start(self, op: int, addr: int, data: int) -> int:
+        """Scan op into dmi until the DTM accepts it.  Return the data of the operation before it.
+
+        A scan captures the status of the operation before it.  The DTM ignores a scan that captures an error."""
         for _ in range(MAX_BUSY_RETRIES):
-            self._dmi_scan(op, addr, data)
-            status, result = self._dmi_scan(DMI_OP_NOP, 0, 0)
+            status, result = self._dmi_scan(op, addr, data)
             if status == 0:
                 return result
+            self.write_dtmcs(DTMCS_DMIRESET)  # clear the sticky error; an operation in progress continues
             if status == DMI_OP_FAILED:
-                self.write_dtmcs(DTMCS_DMIRESET)
-                raise EDALError(f"DMI {'read' if op == DMI_OP_READ else 'write'} of {addr:#x} failed (op = 2)")
-            # Busy: clear the sticky error, wait longer between scans, and retry
-            self.write_dtmcs(DTMCS_DMIRESET)
-            self.idle_cycles += 1
-        raise EDALError(f"DMI access to {addr:#x} still busy after {MAX_BUSY_RETRIES} retries")
+                raise EDALError("DMI operation failed (op = 2)")
+            self.idle_cycles += 1  # busy: wait longer between scans
+        raise EDALError(f"DMI still busy after {MAX_BUSY_RETRIES} retries")
+
+    def _dmi_access(self, op: int, addr: int, data: int) -> int:
+        """Start one operation, and return its data once it completes"""
+        try:
+            self._dmi_start(op, addr, data)
+            return self._dmi_start(DMI_OP_NOP, 0, 0)
+        except EDALError as err:
+            raise EDALError(f"DMI {'read' if op == DMI_OP_READ else 'write'} of {addr:#x}: {err}") from None
 
     def dmi_read(self, addr: int) -> int:
         return self._dmi_access(DMI_OP_READ, addr, 0)

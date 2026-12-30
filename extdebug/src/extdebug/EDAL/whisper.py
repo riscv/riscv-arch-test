@@ -17,16 +17,21 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
+import os
 import re
+import select
 import subprocess
 
 from extdebug.EDAL import dut
 from extdebug.EDAL.base import EDAL, REGNO_CSR, REGNO_FPR, REGNO_GPR, EDALError
-from extdebug.EDAL.config import ACT_ROOT, DutConfig
+from extdebug.EDAL.config import DutConfig
 
 RUN_BURST = 16
-_VALUE_RE = re.compile(r"^(0x[0-9a-fA-F]+)\s*$")
+READ_TIMEOUT = 60.0  # seconds without output from Whisper before a command fails
+END_MARKER = "extdebug_end"
+_VALUE_RE = re.compile(r"^0x[0-9a-fA-F]+\s*$")
 
 
 class WhisperEDAL(EDAL):
@@ -47,39 +52,44 @@ class WhisperEDAL(EDAL):
         command[i : i + 2] = ["--configfile", f"{command[i + 1]},{extra}"]
         command = [*command, "--interactive", *args.split(), str(elf)]
         self.log = config.workdir / "whisper.log"
-        self.proc = subprocess.Popen(
-            command, cwd=ACT_ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
-        )
         self.logf = self.log.open("w")
         self.logf.write(" ".join(command) + "\n")
         self.halted = False
-        # Run the ACT boot code up to the idle loop, where the other DUTs are when a test starts
-        self._command(f"until {config.symbol(elf, 'extdebug_idle'):#x}")
+        self.proc = dut.launch(config, command, subprocess.PIPE, subprocess.PIPE)
+        try:
+            # Run the ACT boot code up to the idle loop, where the other DUTs are when a test starts
+            self._command(f"until {config.symbol(elf, 'extdebug_idle'):#x}")
+        except BaseException:
+            self.close()
+            raise
 
     def _command(self, line: str, *, value: bool = False) -> int:
         """Send one interactive command; with value, return the number it prints"""
         assert self.proc.stdin is not None and self.proc.stdout is not None
-        # A marker command after each request shows where its output ends.
-        self.proc.stdin.write(f"{line}\npeek pc\n")
-        self.proc.stdin.flush()
         self.logf.write(f"> {line}\n")
-        lines: list[str] = []
-        while True:
-            out = self.proc.stdout.readline()
-            if not out:
+        with contextlib.suppress(OSError):  # if Whisper has exited, the loop below reads why
+            # Whisper reports END_MARKER as an unknown command, which shows where the output of line ends.
+            self.proc.stdin.write(f"{line}\n{END_MARKER}\n".encode())
+            self.proc.stdin.flush()
+        out = ""
+        while END_MARKER not in out:
+            if not select.select([self.proc.stdout], [], [], READ_TIMEOUT)[0]:
+                raise EDALError(f"Whisper printed nothing for {READ_TIMEOUT} s during '{line}'; see {self.log}")
+            chunk = os.read(self.proc.stdout.fileno(), 65536).decode(errors="replace")
+            if not chunk:
                 raise EDALError(f"Whisper exited during '{line}'; see {self.log}")
-            self.logf.write(out)
-            lines.append(out.rstrip())
-            if _VALUE_RE.match(out) and (not value or len([x for x in lines if _VALUE_RE.match(x)]) == 2):
-                break
-        errors = [x for x in lines if x.startswith("Error")]
+            self.logf.write(chunk)
+            out += chunk
+        lines = [x for x in out.splitlines() if END_MARKER not in x]
+        errors = [x for x in lines if x.startswith(("Error", "Failed"))]
         if errors:
             raise EDALError(f"Whisper '{line}': {errors[0]}")
         if not value:
             return 0
-        m = _VALUE_RE.match(next(x for x in lines if _VALUE_RE.match(x)))
-        assert m is not None
-        return int(m.group(1), 16)
+        values = [x for x in lines if _VALUE_RE.match(x)]
+        if not values:
+            raise EDALError(f"Whisper '{line}' printed no value; see {self.log}")
+        return int(values[0], 16)
 
     def _resource(self, regno: int) -> str:
         if REGNO_CSR <= regno < REGNO_GPR:
@@ -113,11 +123,10 @@ class WhisperEDAL(EDAL):
         self._command(f"poke {self._resource(regno)} {value:#x}")
 
     def close(self) -> None:
-        if self.proc.poll() is None and self.proc.stdin is not None:
-            try:
-                self.proc.stdin.write("quit\n")
-                self.proc.stdin.close()
-            except OSError:
-                pass
+        assert self.proc.stdin is not None
+        with contextlib.suppress(OSError):
+            self.proc.stdin.write(b"quit\n")
+        with contextlib.suppress(OSError):
+            self.proc.stdin.close()
         dut.stop(self.proc)
         self.logf.close()

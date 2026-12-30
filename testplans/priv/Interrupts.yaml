@@ -72,7 +72,7 @@ coverpoints:
     expectation: As cp_trigger.  When hideleg = 0, HS-mode takes the interrupt, and vsstatus.SIE has no effect (cp_trigger_tsbi_other_sie).  When hideleg = 1, VS-mode takes the interrupt, and sstatus.SIE has no effect (cp_trigger_tsbi_vs_other_sie).
     bins: 2 priv * 3 int * 2 sstatus.SIE * 2 vsstatus.SIE in each cross
   - name: cp_trigger_reg
-    description: Same as cp_trigger, but use mip.SEIP, mip.SSIP, and sip.SSIP rather than macros.
+    description: Same as cp_trigger, but use mip.SEIP, mip.SSIP, and, if mideleg can delegate SSI, sip.SSIP rather than macros.
     expectation: Same as cp_trigger.
     bins: 4 priv * 3 int * 2 SIE * 2 vecMODE
   - name: cp_trigger_sti_sstc
@@ -166,7 +166,7 @@ coverpoints:
     goal: WFI waits until timer interrupt
     description: |-
       Do not test in U mode.
-      if SSTC_SUPPORTED:
+      if SSTC_SUPPORTED and mideleg can delegate STI:
       write mstatus.TW = 0
       write sstatus.SIE = {0/1}
       write sie.STIE = 1
@@ -255,6 +255,6 @@ coverpoints:
     bins: 8 hideleg * 4 accesses
   - name: cp_sip_vs
     goal: VS-mode sees vsip in sip, not the HS-level interrupts
-    description: With sie = 0, sip.SSIP = 1, hideleg = hie = 0x444 and hvip.VSSIP = {0/1}, change to VS-mode with vsstatus.SIE = 0 and read sip.  With vsstatus.SIE = 1, VS-mode takes VSSI on entry and its handler clears vsip.SSIP before the read; cp_trigger_tsbi covers that case.
+    description: If mideleg can delegate SSI, with sie = 0, sip.SSIP = 1, hideleg = hie = 0x444 and hvip.VSSIP = {0/1}, change to VS-mode with vsstatus.SIE = 0 and read sip.  With vsstatus.SIE = 1, VS-mode takes VSSI on entry and its handler clears vsip.SSIP before the read; cp_trigger_tsbi covers that case.
     expectation: sip.SSIP reads hvip.VSSIP; the pending HS-level SSIP is not visible.
     bins: 2 VSSIP

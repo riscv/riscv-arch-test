@@ -254,4 +254,4 @@ coverpoints:
     goal: M-level, then HS-level, then VS-level interrupts are taken from VS-mode and VU-mode
     description: "Boots to M-mode: with mstatus.MIE = 0, mideleg.SSI = 1, hideleg.VSSI = 1, mie.MSIE = mie.SSIE = mie.VSSIE = 1 and vsstatus.SIE = 1, raise {MSI+SSI, MSI+VSSI, SSI+VSSI, MSI+SSI+VSSI} and change to {VS, VU} mode"
     expectation: M-mode takes MSI, then HS-mode takes SSI, then VS-mode takes VSSI
-    bins: 4 combinations * 2 modes (combinations with MSI or SSI only where that interrupt is implemented)
+    bins: 4 combinations * 2 modes (combinations with MSI only where it is implemented, and with SSI only where mideleg can delegate it)

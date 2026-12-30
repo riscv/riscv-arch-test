@@ -33,8 +33,9 @@ vs_ints = {"VSEI": 10, "VSTI": 6, "VSSI": 2}
 # mip/mie bit position of every interrupt type
 int_bit = machine_ints | supervisor_ints | reg_ints | sstc_ints | vs_ints
 # Guard symbol and coverpoint for types that do not use the UDB_<int>_INTR_IMPL / cp_trigger defaults
-int_guard = {"MIP_SEIP": "UDB_SEI_INTR_IMPL", "MIP_SSIP": "UDB_SSI_INTR_IMPL", "SIP_SSIP": "UDB_SSI_INTR_IMPL"}
-int_guard |= {"LCOFI": "SSCOFPMF_SUPPORTED", "SIP_LCOFIP": "SSCOFPMF_SUPPORTED"}
+int_guard = {"MIP_SEIP": "UDB_SEI_INTR_IMPL", "MIP_SSIP": "UDB_SSI_INTR_IMPL", "LCOFI": "SSCOFPMF_SUPPORTED"}
+# A sip bit is read-only zero unless mideleg can delegate the interrupt
+int_guard |= {"SIP_SSIP": "UDB_MIDELEG_DELEGATABLE_1", "SIP_LCOFIP": "UDB_MIDELEG_DELEGATABLE_13"}
 int_guard |= {name: "SSTC_SUPPORTED" for name in sstc_ints}
 # H makes every hvip bit writable, so each VS-level interrupt can be raised whenever H is implemented
 int_guard |= {name: "H_SUPPORTED" for name in vs_ints}
@@ -83,6 +84,7 @@ def label_coverpoint(
 
 def guard_symbol(int_type: str) -> str:
     """Preprocessor symbol that must be defined for ``int_type`` to be raised on the target."""
+    # The S-mode suite also raises interrupts that mideleg cannot delegate, to check that S-mode never takes them
     return int_guard.get(int_type, f"UDB_{int_type}_INTR_IMPL")
 
 

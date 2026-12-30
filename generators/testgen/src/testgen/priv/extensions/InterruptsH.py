@@ -127,7 +127,7 @@ def _sip_vs_tests(test_data: TestData) -> list[str]:
             "enter VS-mode with vsstatus.SIE = 0 and read sip.  sip.SSIP reads hvip.VSSIP, never the HS-level SSIP.\n"
             "With vsstatus.SIE = 1, VS-mode would take VSSI and clear it first (cp_trigger_tsbi_vs)",
         ),
-        "#ifdef UDB_SSI_INTR_IMPL",
+        "#ifdef UDB_MIDELEG_DELEGATABLE_1",
         "csrw sie, zero",
         "csrsi sip, MIP_SSIP",
         f"LI(x{tmp_reg}, MIP_VS_MASK)",
@@ -155,7 +155,7 @@ def _sip_vs_tests(test_data: TestData) -> list[str]:
             "csrci sip, MIP_SSIP",
             "csrw hideleg, zero",
             "csrw hie, zero",
-            "#endif // UDB_SSI_INTR_IMPL",
+            "#endif // UDB_MIDELEG_DELEGATABLE_1",
         ]
     )
     test_data.int_regs.return_register(tmp_reg)

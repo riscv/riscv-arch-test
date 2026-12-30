@@ -36,9 +36,10 @@
 
 `ifdef S_SUPPORTED
 
-// Interrupts_cg boots to S-mode with mideleg delegating every S-level interrupt (set once at boot
-// and never changed), so every interrupt here traps to S. With H, the coverpoints also include
-// VS and VU modes and the VSEI, VSTI, and VSSI interrupts, as Interrupts_Sm_cg does.
+// Interrupts_cg boots to S-mode with mideleg delegating every S-level interrupt it can (set once at
+// boot and never changed), so S-mode takes every delegatable interrupt and never takes the others.
+// With H, the coverpoints also include VS and VU modes and the VSEI, VSTI, and VSSI interrupts, as
+// Interrupts_Sm_cg does.
 
 covergroup Interrupts_cg with function sample(ins_t ins);
     option.per_instance = 0;
@@ -87,7 +88,7 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         bins ones = {1'b1};
     }
 
-    // sie written all 1s: every S-level enable is set.
+    // sie written all 1s: the enable of every delegatable S-level interrupt is set.
     sie_ones: coverpoint ((get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIE)[15:0] & `INTR_S_DELEG) == `INTR_S_DELEG) {
         bins ones = {1'b1};
     }
@@ -95,7 +96,7 @@ covergroup Interrupts_cg with function sample(ins_t ins);
     sie_stie: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIE, "stie")[0] {
         bins zero = {1'b0};
         `ifdef UDB_MIDELEG_DELEGATABLE_5
-            // STIE is read-only zero without STI, or when mideleg cannot delegate STI
+            // STIE is read-only zero unless mideleg can delegate STI
             bins one = {1'b1};
         `endif
     }
@@ -158,10 +159,10 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         bins pending = {1'b1};
     }
 
-    // Exactly two interrupts in INTR_BELOW_M enabled. One bin per pair: 3 for S, 6 for S+Sscofpmf,
-    // 15 for S+H, and 21 for S+H+Sscofpmf.
+    // Exactly two interrupts in INTR_BELOW_M enabled. One bin per pair. When mideleg can delegate every
+    // S-level interrupt: 3 for S, 6 for S+Sscofpmf, 15 for S+H, and 21 for S+H+Sscofpmf.
     sie_pairs: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIE)[15:0] & `INTR_BELOW_M) {
-        // The second term keeps only pairs of implemented interrupts
+        // The second term keeps only pairs of interrupts in INTR_BELOW_M
         bins pairs[] = {[0:$]} with ($countones(item) == 2 && (item & ~`INTR_BELOW_M) == 0);
     }
 
@@ -204,8 +205,8 @@ covergroup Interrupts_cg with function sample(ins_t ins);
     // VS-mode if hideleg delegates it and to HS-mode if not, so the value also records delegation:
     // for each delegated VS-level member, S_PAIR sets the bit one above it (VSEI 10 -> 11,
     // VSTI 6 -> 7, VSSI 2 -> 3). Those are M-level bits, never in INTR_BELOW_M. A pair with k
-    // VS-level members has 2^k bins: 3 bins for S, 6 for S+Sscofpmf, 33 for S+H, and 42 for
-    // S+H+Sscofpmf.
+    // VS-level members has 2^k bins. When mideleg can delegate every S-level interrupt: 3 bins for S,
+    // 6 for S+Sscofpmf, 33 for S+H, and 42 for S+H+Sscofpmf.
     `ifdef H_SUPPORTED
         `define S_PAIR(mip, hideleg) ((mip & `INTR_BELOW_M) | ((mip & hideleg & 16'h0444) << 1))
         `define S_PAIR_OK(item) ($countones(item & `INTR_BELOW_M) == 2 && (item & ~(`INTR_BELOW_M | 16'h0888)) == 0 && \
@@ -228,7 +229,7 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         }
     `endif
 
-    // Every S-level interrupt pending at once.
+    // Every delegatable S-level interrupt pending at once.
     sip_all_ones: coverpoint ((get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP)[15:0] & `INTR_S_DELEG) == `INTR_S_DELEG) {
         bins ones = {1'b1};
     }
@@ -549,6 +550,8 @@ covergroup Interrupts_cg with function sample(ins_t ins);
     // cp_trigger and cp_trigger_tsbi check that the write raises the interrupt.
     `ifdef UDB_SSI_INTR_IMPL
         cp_trigger_reg_mip_ssip: cross csrrs,        csr_mip, rs1_ssip, sstatus_sie, mideleg_s_ones, sie_ones, stvec_both;
+    `endif
+    `ifdef UDB_MIDELEG_DELEGATABLE_1 // sip.SSIP is read-only zero unless mideleg can delegate SSI
         cp_trigger_reg_sip_ssip: cross csrrs_csrrsi, csr_sip, rs1_ssip, sstatus_sie, mideleg_s_ones, sie_ones, stvec_both;
     `endif
     `ifdef UDB_SEI_INTR_IMPL
@@ -743,7 +746,7 @@ covergroup Interrupts_cg with function sample(ins_t ins);
         // vsie and vsip: reads and writes for each combination of hideleg.VS*I
         cp_vsip_vsie:   cross priv_mode_hs, csr_rw, csr_vsie_vsip, hideleg_vs;
         // In VS-mode, sip is vsip: it shows hvip.VSSIP when delegated and never the HS-level sip.SSIP
-        `ifdef UDB_SSI_INTR_IMPL
+        `ifdef UDB_MIDELEG_DELEGATABLE_1 // HS-mode sets sip.SSIP
             cp_sip_vs:      cross priv_mode_vs, csrr, csr_sip, vsstatus_sie_zero, hvip_vssip, mip_ssip_one, hideleg_vs_all;
         `endif
     `endif
@@ -765,8 +768,8 @@ endgroup
 // Classify mideleg for mideleg_both: 1 when every delegatable S-level interrupt is delegated, 0 when
 // no S- or M-level interrupt is, and 2 otherwise. H hardwires the VS bits to 1, so they are not checked.
 function automatic logic [1:0] interrupts_mideleg_class(logic [15:0] mideleg);
-    if ((mideleg & `INTR_S_DELEG) == `INTR_S_DELEG) return 2'd1;
     if ((mideleg & (`INTR_S_DELEG | 16'h0888)) == 16'h0) return 2'd0;
+    if ((mideleg & `INTR_S_DELEG) == `INTR_S_DELEG) return 2'd1;
     return 2'd2;
 endfunction
 `endif // S_SUPPORTED
@@ -826,7 +829,8 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         // Sail does not let M-level interrupts be delegated (mideleg MEI, MTI, and MSI stay 0),
         // so bits 11, 7, and 3 are don't care in ones.
         mideleg_both: coverpoint interrupts_mideleg_class(get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIDELEG)[15:0]) {
-            bins ones  = {2'd1}; // every delegatable S-level interrupt (LCOFI, SEI, STI, SSI) delegated
+            // every delegatable S-level interrupt (LCOFI, SEI, STI, SSI) delegated. No bin if there are none.
+            bins ones  = {2'd1} with (`INTR_S_DELEG != 0);
             bins zeros = {2'd0};
         }
     `else
@@ -1057,8 +1061,9 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         bins pairs[] = {[0:$]} with ($countones(item) == 2 && (item & ~`INTR_ALL) == 0);
     }
 
-    // Exactly two S-level interrupts pending, and no M-level or VS-level interrupts. Both are delegatable, so
-    // either one can be the one mideleg delegates in cp_priority_mideleg
+    // Exactly two delegatable S-level interrupts pending, so either one can be the one mideleg delegates in
+    // cp_priority_mideleg. The tests also raise pairs with an interrupt that mideleg cannot delegate, which
+    // have no bins.
     `ifdef S_SUPPORTED
         mip_pairs_noh: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP)[15:0] & `INTR_S_DELEG) {
             bins pairs[] = {[0:$]} with ($countones(item) == 2 && (item & ~`INTR_S_DELEG) == 0);
@@ -1492,22 +1497,26 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
         mip_levels: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIP)[3], get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIP)[1],
                                 get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HVIP)[2]} {
             `ifdef UDB_MSI_INTR_IMPL
-                `ifdef UDB_SSI_INTR_IMPL
+                `ifdef UDB_MIDELEG_DELEGATABLE_1
                     bins m_hs    = {3'b110};
                     bins m_hs_vs = {3'b111};
                 `endif
                 bins m_vs = {3'b101};
             `endif
-            `ifdef UDB_SSI_INTR_IMPL
+            `ifdef UDB_MIDELEG_DELEGATABLE_1
                 bins hs_vs = {3'b011};
             `endif
         }
-        mie_levels: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIE)[3], get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIE)[1],
-                                get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIE)[2]} {
-            bins all = {3'b111};
+        // MSI, SSI and VSSI enabled, leaving out any that is not implemented
+        mie_levels: coverpoint ((get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIE)[15:0] & `INTR_ALL & 16'h000E) == (`INTR_ALL & 16'h000E)) {
+            bins all = {1'b1};
         }
         mideleg_ssi: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIDELEG)[3], get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIDELEG)[1]} {
-            bins hs = {2'b01};
+            `ifdef UDB_MIDELEG_DELEGATABLE_1
+                bins hs = {2'b01};
+            `else
+                bins none = {2'b00}; // only m_vs, which does not use SSI
+            `endif
         }
         hideleg_vssi: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HIDELEG)[2] {
             bins vs = {1};
@@ -1573,8 +1582,8 @@ covergroup Interrupts_Sgei_cg with function sample(ins_t ins);
     hideleg_none : coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HIDELEG)[10], get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HIDELEG)[6], get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HIDELEG)[2]} {
         bins none = {3'b000};
     }
-    sie_ones : coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIE)[9], get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIE)[5], get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIE)[1]} {
-        bins ones = {3'b111};
+    sie_ones : coverpoint ((get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIE)[15:0] & `INTR_S_DELEG) == `INTR_S_DELEG) {
+        bins ones = {1'b1};
     }
 
     sgei_pending : coverpoint ((get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGEIP) & get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HGEIE)) != 0) {
@@ -1586,9 +1595,15 @@ covergroup Interrupts_Sgei_cg with function sample(ins_t ins);
     }
     sip_s : coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIP)[9], get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIP)[5], get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIP)[1]} {
         bins none = {3'b000};
-        bins sei  = {3'b100};
-        bins sti  = {3'b010};
-        bins ssi  = {3'b001};
+        `ifdef UDB_MIDELEG_DELEGATABLE_9
+            bins sei  = {3'b100};
+        `endif
+        `ifdef UDB_MIDELEG_DELEGATABLE_5
+            bins sti  = {3'b010};
+        `endif
+        `ifdef UDB_MIDELEG_DELEGATABLE_1
+            bins ssi  = {3'b001};
+        `endif
     }
     mstatus_mpv_mpp_lower : coverpoint {`INT_MPV, get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0]} {
         bins U_mode  = {3'b000};
@@ -1604,7 +1619,7 @@ covergroup Interrupts_Sgei_cg with function sample(ins_t ins);
     cp_trigger_sgei_lower: cross priv_mode_m, mret_insn, mstatus_mpv_mpp_lower, hie_sgeie, sgei_pending;
     // A pending S-level interrupt, or none, is taken before SGEI, which is taken before the VS-level interrupts
     cp_priority_sgei:      cross priv_mode_hs, set_sie, sgei_pending, hie_1444, sie_ones, sip_s, hvip_all, hideleg_none;
-    `ifdef SSCOFPMF_SUPPORTED
+    `ifdef UDB_MIDELEG_DELEGATABLE_13
         sie_lcofie_one : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIE)[13] {
             bins one = {1};
         }

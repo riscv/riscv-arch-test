@@ -93,10 +93,9 @@ exclude_extensions:
   - ExceptionsZve64d
   - ExceptionsZvfh
   - ExceptionsZvfhmin
-  # Vector loads and stores: indexed segment instructions access only field 0; with EMUL > 1, unit-stride segment
-  # instructions use the wrong registers for fields 1 and up and masked segment stores read the wrong mask bits
-  # (https://github.com/gem5/gem5/pull/3900 fixes both); strided loads keep the wrong masked-off and tail elements,
-  # which also fails the strided store tests that read the stored data back.
+  # Unit-stride segment instructions with EMUL > 1 use the wrong registers for fields 1 and up, and masked stores
+  # read the wrong mask bits. The pinned commit predates the fix (https://github.com/gem5/gem5/pull/3900).
+  # Indexed segment instructions access only field 0 (https://github.com/gem5/gem5/issues/3974).
   - Zve32x-vloxseg2ei8.v
   - Zve32x-vloxseg2ei16.v
   - Zve32x-vloxseg2ei32.v
@@ -118,7 +117,6 @@ exclude_extensions:
   - Zve32x-vloxseg8ei8.v
   - Zve32x-vloxseg8ei16.v
   - Zve32x-vloxseg8ei32.v
-  - Zve32x-vlse32.v
   - Zve32x-vlseg2e8.v
   - Zve32x-vlseg2e8ff.v
   - Zve32x-vlseg2e16.v
@@ -137,15 +135,6 @@ exclude_extensions:
   - Zve32x-vlseg4e16ff.v
   - Zve32x-vlseg4e32.v
   - Zve32x-vlseg4e32ff.v
-  - Zve32x-vlsseg2e16.v
-  - Zve32x-vlsseg2e32.v
-  - Zve32x-vlsseg3e16.v
-  - Zve32x-vlsseg3e32.v
-  - Zve32x-vlsseg4e32.v
-  - Zve32x-vlsseg5e16.v
-  - Zve32x-vlsseg6e32.v
-  - Zve32x-vlsseg7e16.v
-  - Zve32x-vlsseg8e32.v
   - Zve32x-vluxseg2ei8.v
   - Zve32x-vluxseg2ei16.v
   - Zve32x-vluxseg2ei32.v
@@ -188,8 +177,6 @@ exclude_extensions:
   - Zve32x-vsoxseg8ei8.v
   - Zve32x-vsoxseg8ei16.v
   - Zve32x-vsoxseg8ei32.v
-  - Zve32x-vsse16.v
-  - Zve32x-vsse32.v
   - Zve32x-vsseg2e8.v
   - Zve32x-vsseg2e16.v
   - Zve32x-vsseg2e32.v
@@ -199,12 +186,6 @@ exclude_extensions:
   - Zve32x-vsseg4e8.v
   - Zve32x-vsseg4e16.v
   - Zve32x-vsseg4e32.v
-  - Zve32x-vssseg2e16.v
-  - Zve32x-vssseg2e32.v
-  - Zve32x-vssseg4e32.v
-  - Zve32x-vssseg5e32.v
-  - Zve32x-vssseg6e16.v
-  - Zve32x-vssseg8e16.v
   - Zve32x-vsuxseg2ei8.v
   - Zve32x-vsuxseg2ei16.v
   - Zve32x-vsuxseg2ei32.v
@@ -254,7 +235,6 @@ exclude_extensions:
   - Zve64x-vloxseg8ei16.v
   - Zve64x-vloxseg8ei32.v
   - Zve64x-vloxseg8ei64.v
-  - Zve64x-vlse64.v
   - Zve64x-vlseg2e16.v
   - Zve64x-vlseg2e16ff.v
   - Zve64x-vlseg2e32.v
@@ -273,9 +253,6 @@ exclude_extensions:
   - Zve64x-vlseg4e32ff.v
   - Zve64x-vlseg4e64.v
   - Zve64x-vlseg4e64ff.v
-  - Zve64x-vlsseg3e64.v
-  - Zve64x-vlsseg4e64.v
-  - Zve64x-vlsseg6e64.v
   - Zve64x-vluxseg2ei8.v
   - Zve64x-vluxseg2ei16.v
   - Zve64x-vluxseg2ei32.v
@@ -332,7 +309,6 @@ exclude_extensions:
   - Zve64x-vsoxseg8ei16.v
   - Zve64x-vsoxseg8ei32.v
   - Zve64x-vsoxseg8ei64.v
-  - Zve64x-vsse64.v
   - Zve64x-vsseg2e16.v
   - Zve64x-vsseg2e32.v
   - Zve64x-vsseg2e64.v
@@ -342,10 +318,6 @@ exclude_extensions:
   - Zve64x-vsseg4e16.v
   - Zve64x-vsseg4e32.v
   - Zve64x-vsseg4e64.v
-  - Zve64x-vssseg2e64.v
-  - Zve64x-vssseg3e64.v
-  - Zve64x-vssseg7e64.v
-  - Zve64x-vssseg8e64.v
   - Zve64x-vsuxseg2ei8.v
   - Zve64x-vsuxseg2ei16.v
   - Zve64x-vsuxseg2ei32.v
@@ -374,6 +346,57 @@ exclude_extensions:
   - Zve64x-vsuxseg8ei16.v
   - Zve64x-vsuxseg8ei32.v
   - Zve64x-vsuxseg8ei64.v
+  # Strided loads with EEW > SEW fill masked-off elements in SEW-sized pieces. Store tests read memory back with
+  # the same loads. Whether a test fails depends on its random masks, vl and data, so all strided load and store
+  # tests with EEW > SEW are excluded. The pinned commit predates the fix (https://github.com/gem5/gem5/pull/3915).
+  - Zve32x-vlse16.v
+  - Zve32x-vlse32.v
+  - Zve32x-vlsseg2e16.v
+  - Zve32x-vlsseg2e32.v
+  - Zve32x-vlsseg3e16.v
+  - Zve32x-vlsseg3e32.v
+  - Zve32x-vlsseg4e16.v
+  - Zve32x-vlsseg4e32.v
+  - Zve32x-vlsseg5e16.v
+  - Zve32x-vlsseg5e32.v
+  - Zve32x-vlsseg6e16.v
+  - Zve32x-vlsseg6e32.v
+  - Zve32x-vlsseg7e16.v
+  - Zve32x-vlsseg7e32.v
+  - Zve32x-vlsseg8e16.v
+  - Zve32x-vlsseg8e32.v
+  - Zve32x-vsse16.v
+  - Zve32x-vsse32.v
+  - Zve32x-vssseg2e16.v
+  - Zve32x-vssseg2e32.v
+  - Zve32x-vssseg3e16.v
+  - Zve32x-vssseg3e32.v
+  - Zve32x-vssseg4e16.v
+  - Zve32x-vssseg4e32.v
+  - Zve32x-vssseg5e16.v
+  - Zve32x-vssseg5e32.v
+  - Zve32x-vssseg6e16.v
+  - Zve32x-vssseg6e32.v
+  - Zve32x-vssseg7e16.v
+  - Zve32x-vssseg7e32.v
+  - Zve32x-vssseg8e16.v
+  - Zve32x-vssseg8e32.v
+  - Zve64x-vlse64.v
+  - Zve64x-vlsseg2e64.v
+  - Zve64x-vlsseg3e64.v
+  - Zve64x-vlsseg4e64.v
+  - Zve64x-vlsseg5e64.v
+  - Zve64x-vlsseg6e64.v
+  - Zve64x-vlsseg7e64.v
+  - Zve64x-vlsseg8e64.v
+  - Zve64x-vsse64.v
+  - Zve64x-vssseg2e64.v
+  - Zve64x-vssseg3e64.v
+  - Zve64x-vssseg4e64.v
+  - Zve64x-vssseg5e64.v
+  - Zve64x-vssseg6e64.v
+  - Zve64x-vssseg7e64.v
+  - Zve64x-vssseg8e64.v
   # vxsat is a member of the shared StaticInst and is never cleared, so once an encoding saturates every later
   # execution reports saturation (isa/templates/vector_arith.isa). Which tests fail depends on execution
   # order; the other saturating instructions (vsmul, vnclip, vnclipu, .vi forms) are exposed too.

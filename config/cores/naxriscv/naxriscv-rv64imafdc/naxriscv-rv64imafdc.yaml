@@ -8,8 +8,7 @@
 #   sbt "runMain naxriscv.Gen64 --withRvc --withFloat --withDouble"
 # Written against SpinalHDL/NaxRiscv commit 9f452d50560d02fb391bc8039f5453c54e0911af. Below,
 # SRC = https://github.com/SpinalHDL/NaxRiscv/blob/9f452d50560d02fb391bc8039f5453c54e0911af/src/main/scala/naxriscv/
-# The values were measured on the generated RTL with the UDB feature extractor and checked
-# against the source; every value that is not the ordinary one says why.
+# Every value that is not the ordinary one says why.
 ---
 $schema: config_schema.json#
 kind: architecture configuration

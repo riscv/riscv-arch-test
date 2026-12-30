@@ -1,5 +1,4 @@
-// Sail configuration for LiteX's "imac" VexRiscv (VexRiscv_IMAC.v at litex-hub/pythondata-cpu-vexriscv
-// commit 642ecfed1c84460555d6d803d660cc60cfc1ecb6). Must agree with vexriscv-imac.yaml.
+// Sail configuration for LiteX's "imac" VexRiscv. Must agree with vexriscv-imac.yaml.
 // mtvec ignores MODE writes and keeps BASE (Xtvec_Ignore keeps the old MODE, which is always 0).
 {
   "$schema": "https://github.com/riscv/sail-riscv/releases/download/0.17.1/sail_riscv_config_schema.json",
@@ -245,7 +244,9 @@
     "hartid": 0,
     "cache_block_size_exp": 6,
     // The core keeps one reservation bit and no address; a 4 KiB set is the closest Sail allows,
-    // so the Zalrsc tests depend on each lr and its sc being in the same 4 KiB block (README.md).
+    // so the Zalrsc tests depend on each lr and its sc being in the same 4 KiB block.
+    // sc_pairs_latest_lr (lr at scratch, lr at scratch + 256, sc at scratch) would fail if scratch
+    // were at page offset 0xF00.
     "reservation": {
       "reservation_set_size_exp": 12,
       "require_exact_reservation_addr": false,

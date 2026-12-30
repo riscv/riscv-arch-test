@@ -1,7 +1,6 @@
 // rvmodel_macros.h
 // RVMODEL macro definitions for the LiteX VexRiscv "imac" netlist in the ACT Verilator testbench
-// (.github/scripts/vexriscv-tb.cpp). Netlist: pythondata_cpu_vexriscv/verilog/VexRiscv_IMAC.v in
-// litex-hub/pythondata-cpu-vexriscv commit 642ecfed1c84460555d6d803d660cc60cfc1ecb6.
+// (.github/scripts/vexriscv-tb.cpp).
 // Copyright (c) 2026, Harvey Mudd College
 // SPDX-License-Identifier: Apache-2.0
 
@@ -24,7 +23,6 @@
 // mip.MEIP is the OR of externalInterruptArray AND a mask in the custom CSR 0xBC0, which resets
 // to 0. LiteX's interrupt code sets the mask bit of each source it uses; enable source 0, which
 // the testbench drives from VEX_IO_EXTINT.
-//   https://github.com/litex-hub/pythondata-cpu-vexriscv/blob/642ecfed1c84460555d6d803d660cc60cfc1ecb6/pythondata_cpu_vexriscv/verilog/src/main/scala/vexriscv/GenCoreDefault.scala#L252-L259
 #define RVMODEL_BOOT \
   li   t0, 1                              ;\
   csrw 0xBC0, t0                          ;
@@ -32,8 +30,6 @@
 // RVMODEL_ACCESS_FAULT_ADDRESS is not defined: no address raises an access fault. The core has
 // no PMA or PMP checks, and its Wishbone bridges ignore ERR (rsp.error := False in
 // InstructionCache.toWishbone and DataCache.toWishbone), so a bus error is never reported.
-//   https://github.com/SpinalHDL/VexRiscv/blob/b6118e5cc2a33323425df6455697139021d50c72/src/main/scala/vexriscv/ip/DataCache.scala#L377
-//   https://github.com/SpinalHDL/VexRiscv/blob/b6118e5cc2a33323425df6455697139021d50c72/src/main/scala/vexriscv/ip/InstructionCache.scala#L250
 
 ##### TERMINATION #####
 

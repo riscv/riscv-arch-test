@@ -14,8 +14,7 @@
 #   (src/main/scala/vexriscv/GenCoreDefault.scala, VexRiscv_IMAC.v), and VEX = the VexRiscv
 #   source it builds, its ext/VexRiscv submodule:
 #   https://github.com/SpinalHDL/VexRiscv/blob/b6118e5cc2a33323425df6455697139021d50c72/src/main/scala/vexriscv/
-# The values were measured on the netlist with the UDB feature extractor and checked against
-# the source; every value that is not the ordinary one says why.
+# Every value that is not the ordinary one says why.
 ---
 $schema: config_schema.json#
 kind: architecture configuration
@@ -32,10 +31,11 @@ description: LiteX VexRiscv "imac" variant (GenCoreDefault --csrPluginConfig all
 # to NONE), so it is emulated from the testbench's mtime (TIME_CSR_IMPLEMENTED below).
 # Zihpm is not claimed: the core is machine-mode only (userGen and supervisorGen default to false
 # in CsrPluginConfig.all), so there is no less-privileged mode to read hpmcounter3-31 from.
-# Not claimed although the feature extractor reported them: U (mstatus.MPP reads 3 whatever is
-# written, and there is no privilege register without userGen), and Zcb and Zcmop (their
-# encodings are reserved in this core, which executes some of them as other instructions instead
-# of raising an illegal-instruction exception, e.g. c.not as c.and and c.mop.1 as c.lui x1, 0).
+# U is not claimed: mstatus.MPP reads 3 whatever is written, and there is no privilege register
+# without userGen.
+# Zcb and Zcmop are not claimed: their encodings are reserved in this core, which executes some of
+# them as other instructions instead of raising an illegal-instruction exception, e.g. c.not as
+# c.and and c.mop.1 as c.lui x1, 0.
 implemented_extensions:
   - { name: I, version: "= 2.1" }
   - { name: M, version: "= 2.0" }

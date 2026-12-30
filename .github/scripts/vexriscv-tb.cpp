@@ -24,8 +24,7 @@
 // Each Wishbone beat is acknowledged one cycle after the request (registered ack), and ack
 // drops for a cycle between beats, as in LiteX's wishbone.SRAM.
 //
-// Usage: vexriscv-tb <elf> [+max-cycles=N] [+trace-fetch]
-// +trace-fetch prints the address of every instruction-bus beat to stderr.
+// Usage: vexriscv-tb <elf> [+max-cycles=N]
 // Exit status: the value written to the exit register, 3 at the cycle limit, 2 on usage error.
 
 #include <cstdint>
@@ -49,6 +48,13 @@ static const uint32_t CLINT_MTIME = 0xF001BFF8u;
 static const uint64_t MTIME_DIV = 10;
 
 static uint8_t *ram;
+
+// Replace the bytes of old that the Wishbone byte enables select.
+static uint32_t merge(uint32_t old, uint32_t wdata, uint32_t sel) {
+  for (int b = 0; b < 4; b++)
+    if (sel & (1u << b)) old = (old & ~(0xFFu << (8 * b))) | (wdata & (0xFFu << (8 * b)));
+  return old;
+}
 
 static bool load_elf(const char *path) {
   FILE *f = fopen(path, "rb");
@@ -83,14 +89,12 @@ static bool load_elf(const char *path) {
 int main(int argc, char **argv) {
   const char *elf = nullptr;
   uint64_t max_cycles = 50000000;
-  bool trace_fetch = false;
   for (int i = 1; i < argc; i++) {
     if (!strncmp(argv[i], "+max-cycles=", 12)) max_cycles = strtoull(argv[i] + 12, nullptr, 0);
-    else if (!strcmp(argv[i], "+trace-fetch")) trace_fetch = true;
     else if (argv[i][0] != '+') elf = argv[i];
   }
   if (!elf) {
-    fprintf(stderr, "Usage: vexriscv-tb <elf> [+max-cycles=N] [+trace-fetch]\n");
+    fprintf(stderr, "Usage: vexriscv-tb <elf> [+max-cycles=N]\n");
     return 2;
   }
   ram = (uint8_t *)calloc(RAM_SIZE, 1);
@@ -143,7 +147,6 @@ int main(int argc, char **argv) {
         top->iBusWishbone_ERR = 1;
       }
       iack = true;
-      if (trace_fetch) fprintf(stderr, "I %08x\n", a);
     }
     // Data bus
     top->dBusWishbone_ACK = 0;
@@ -158,12 +161,13 @@ int main(int argc, char **argv) {
       uint32_t rdata = 0;
       bool err = false;
       if (a >= RAM_BASE && a - RAM_BASE < RAM_SIZE) {
-        uint8_t *p = ram + (a - RAM_BASE);
+        uint32_t v;
+        memcpy(&v, ram + (a - RAM_BASE), 4);
         if (we) {
-          for (int b = 0; b < 4; b++)
-            if (sel & (1u << b)) p[b] = (uint8_t)(wdata >> (8 * b));
+          v = merge(v, wdata, sel);
+          memcpy(ram + (a - RAM_BASE), &v, 4);
         } else {
-          memcpy(&rdata, p, 4);
+          rdata = v;
         }
       } else if (a == IO_CONSOLE) {
         if (we) {
@@ -187,24 +191,15 @@ int main(int argc, char **argv) {
       } else if (a == CLINT_MSIP) {
         if (we) msip = wdata & 1;
         rdata = msip;
-      } else if (a == CLINT_MTIMECMP || a == CLINT_MTIMECMP + 4) {
-        int sh = (a == CLINT_MTIMECMP) ? 0 : 32;
-        uint64_t mask = 0xFFFFFFFFull << sh;
-        uint64_t cur = (mtimecmp & mask) >> sh;
-        uint32_t nv = (uint32_t)cur;
-        for (int b = 0; b < 4; b++)
-          if (we && (sel & (1u << b))) nv = (nv & ~(0xFFu << (8 * b))) | (wdata & (0xFFu << (8 * b)));
-        if (we) mtimecmp = (mtimecmp & ~mask) | ((uint64_t)nv << sh);
-        rdata = (uint32_t)(mtimecmp >> sh);
-      } else if (a == CLINT_MTIME || a == CLINT_MTIME + 4) {
-        int sh = (a == CLINT_MTIME) ? 0 : 32;
+      } else if ((a & ~4u) == CLINT_MTIMECMP || (a & ~4u) == CLINT_MTIME) {
+        uint64_t &reg = (a & ~4u) == CLINT_MTIME ? mtime : mtimecmp;
+        int sh = (a & 4) ? 32 : 0;
+        uint32_t half = (uint32_t)(reg >> sh);
         if (we) {
-          uint32_t nv = (uint32_t)(mtime >> sh);
-          for (int b = 0; b < 4; b++)
-            if (sel & (1u << b)) nv = (nv & ~(0xFFu << (8 * b))) | (wdata & (0xFFu << (8 * b)));
-          mtime = (mtime & ~(0xFFFFFFFFull << sh)) | ((uint64_t)nv << sh);
+          half = merge(half, wdata, sel);
+          reg = (reg & ~(0xFFFFFFFFull << sh)) | ((uint64_t)half << sh);
         }
-        rdata = (uint32_t)(mtime >> sh);
+        rdata = half;
       } else {
         err = true;
       }

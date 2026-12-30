@@ -1,7 +1,6 @@
 // rvmodel_macros.h
 // RVMODEL macro definitions for NaxRiscv (naxriscv.Gen64 --withRvc --withFloat --withDouble) in
-// NaxRiscv's own Verilator simulator, src/test/cpp/naxriscv, at SpinalHDL/NaxRiscv commit
-// 9f452d50560d02fb391bc8039f5453c54e0911af.
+// NaxRiscv's own Verilator simulator, src/test/cpp/naxriscv.
 // Copyright (c) 2026, Harvey Mudd College
 // SPDX-License-Identifier: Apache-2.0
 
@@ -12,8 +11,7 @@
 
 #define STANDARD_SM_SUPPORTED
 
-// Simulator peripherals (src/test/cpp/naxriscv/src/main.cpp#L210-L240):
-//   https://github.com/SpinalHDL/NaxRiscv/blob/9f452d50560d02fb391bc8039f5453c54e0911af/src/test/cpp/naxriscv/src/main.cpp#L210-L240
+// Simulator peripherals (src/test/cpp/naxriscv/src/main.cpp).
 .EQU NAX_PUTC,           0x10000000
 .EQU NAX_MEXT_INT,       0x10000010
 .EQU NAX_SEXT_INT,       0x10000018
@@ -37,7 +35,6 @@
 // LRSC is not defined: an sc.w with no reservation fails without a bus access, so it raises no
 // access fault. This is legal: bus errors are implementation-defined
 // (https://github.com/riscv/riscv-isa-manual/issues/3350).
-//   https://github.com/SpinalHDL/NaxRiscv/blob/9f452d50560d02fb391bc8039f5453c54e0911af/src/main/scala/naxriscv/lsu2/Lsu2Plugin.scala#L1716-L1719
 #define RVMODEL_ACCESS_FAULT_ADDRESS_LOAD  0x1F000000
 #define RVMODEL_ACCESS_FAULT_ADDRESS_STORE 0x1F000000
 #define RVMODEL_ACCESS_FAULT_ADDRESS_FETCH 0x1F000000

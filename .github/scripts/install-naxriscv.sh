@@ -7,10 +7,7 @@
 # checksum is pinned here too, so a changed patch also changes the key.
 #
 # The core is NaxRiscv's standard RV64 configuration, the default target (rv64imafdcsu) of its
-# Makefile:
-#   sbt "runMain naxriscv.Gen64 --withRvc --withFloat --withDouble"
-# config/cores/naxriscv/README.md describes the configuration. The simulator is built as
-# NaxRiscv's Makefile builds it, with two changes listed below.
+# Makefile. The simulator is built as that Makefile builds it, except for the changes in step 5.
 
 set -euo pipefail
 
@@ -23,14 +20,12 @@ JOBS="${JOBS:-$(nproc)}"
 NAXRISCV_REPO="https://github.com/SpinalHDL/NaxRiscv.git"
 NAXRISCV_COMMIT="9f452d50560d02fb391bc8039f5453c54e0911af" # main, 2026-01-23
 ELFIO_COMMIT="d251da09a07dff40af0b63b8f6c8ae71d2d1938d"    # ELFIO_VERSION in NaxRiscv's Makefile
-VERILATOR_VERSION="v5.036"
+VERILATOR_VERSION="v5.052"
 JDK_URL="https://api.adoptium.net/v3/binary/version/jdk-17.0.16%2B8/linux/x64/jdk/hotspot/normal/eclipse"
 SBT_VERSION="1.10.11"
 
 PATCH_DIR="$SCRIPT_DIR/../../config/cores/naxriscv/patches"
-# Simulator (src/test/cpp/naxriscv/src/main.cpp): mtime is writable and advances once every 10
-# cycles instead of every cycle, and mip.MTIP is set when mtime >= mtimecmp instead of >.
-# See config/cores/naxriscv/README.md.
+# Changes the simulator's mtime and mip.MTIP; see config/cores/naxriscv/README.md.
 SIM_PATCH="naxriscv-sim-mtime.patch"
 SIM_PATCH_SHA256="16373f8e6b55a223675e71c708459f967cc141ec2224f416bd21cd731a615390"
 
@@ -82,13 +77,11 @@ git clone https://github.com/serge1/ELFIO.git "$TOOLS/elfio"
 git -C "$TOOLS/elfio" checkout "$ELFIO_COMMIT"
 cp -R "$TOOLS/elfio/elfio" "$SPIKE/include/"
 
-# 5. Build the simulator (with the patch applied in step 2). Three changes to
-#    src/test/cpp/naxriscv/makefile:
+# 5. Build the simulator, with these changes to src/test/cpp/naxriscv/makefile's defaults:
 #    - Link Spike's static libraries only. The makefile also links package.so, a shared library
 #      made from the same objects, and the second copy of Spike's device registry makes the
 #      simulator abort at start with 'Plugin "clint" already registered'.
-#    - No Boost libraries: Spike is built without Boost, and Boost 1.89 dropped libboost_system,
-#      so ubuntu-26.04 has none to link.
+#    - Link no Boost libraries: Spike is built without Boost.
 #    - TRACE=no: no FST waveform support, which also drops the libz dependency.
 cd "$NAXRISCV_DIR/src/test/cpp/naxriscv"
 # shellcheck disable=SC2016 # ${SPIKE_BUILD} is makefile text, not a shell expansion

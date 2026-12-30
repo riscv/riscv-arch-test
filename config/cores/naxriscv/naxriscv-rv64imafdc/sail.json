@@ -1,6 +1,5 @@
-// Sail configuration for NaxRiscv (naxriscv.Gen64 --withRvc --withFloat --withDouble) at
-// SpinalHDL/NaxRiscv commit 9f452d50560d02fb391bc8039f5453c54e0911af. Must agree with
-// naxriscv-rv64imafdc.yaml.
+// Sail configuration for NaxRiscv (naxriscv.Gen64 --withRvc --withFloat --withDouble).
+// Must agree with naxriscv-rv64imafdc.yaml.
 {
   "$schema": "https://github.com/riscv/sail-riscv/releases/download/0.17.1/sail_riscv_config_schema.json",
   "base": {
@@ -104,8 +103,9 @@
       "fcsr_rm": "Fcsr_RM_Illegal",
       "pmpcfg_write_only": "PMP_ClearPermissions",
       "xenvcfg_cbie": "Xenvcfg_ClearPermissions",
+      // mtvec ignores MODE writes and keeps BASE (Xtvec_Ignore keeps the old MODE, which is always 0).
       "xtvec_mode": "Xtvec_Ignore",
-      // An mstatus.MPP write of 2 keeps the previous value (misc/PrivilegedPlugin.scala, the MPP switch has no case for 2).
+      // An mstatus.MPP write of 2 keeps the previous value.
       "illegal_privilege": "IllegalPriv_Ignore",
       "rv32zdinx_odd_register": "Zdinx_Illegal"
     },
@@ -244,8 +244,7 @@
     "impid": 0,
     "hartid": 0,
     "cache_block_size_exp": 6,
-    // lr records its full physical address and sc succeeds only on an exact address match
-    // (lsu2/Lsu2Plugin.scala#L1716 in the commit above).
+    // lr records its full physical address and sc succeeds only on an exact address match.
     "reservation": {
       "reservation_set_size_exp": 3,
       "require_exact_reservation_addr": true,
@@ -294,7 +293,7 @@
       "supported": true,
       "mutable_misa": false,
       // Every committed FP instruction except fmv.x.w/d, fsw and fsd sets mstatus.FS to dirty,
-      // whether or not it changes fflags (execute/fpu/FpuWriteback.scala#L105-L107, #L223-L225).
+      // whether or not it changes fflags.
       "fflags_dirty_policy": "Fflags_Dirty_Instruction"
     },
     "D": {

@@ -214,4 +214,21 @@
   `define INTR_ALL (`INTR_MEI | `INTR_MTI | `INTR_MSI)
 `endif
 
+// ---- COUNTER_MASK, COUNTER_READABLE_MASK ----
+// Bit n stands for the counter that mcounteren[n] enables (cycle, time, instret, hpmcounter3-31):
+// COUNTER_MASK:          cycle, time, instret and the implemented hpmcounters
+// COUNTER_READABLE_MASK: counters that the lowest privilege mode can read, once the counter-enable registers allow it
+`ifdef ZIHPM_SUPPORTED
+  `define COUNTER_MASK (32'h7 | `UDB_HPM_COUNTER_EN_MASK)
+`else
+  `define COUNTER_MASK 32'h7
+`endif
+`ifdef S_SUPPORTED
+  `define COUNTER_READABLE_MASK (`COUNTER_MASK & `UDB_MCOUNTENABLE_EN_MASK & `UDB_SCOUNTENABLE_EN_MASK)
+`elsif U_SUPPORTED
+  `define COUNTER_READABLE_MASK (`COUNTER_MASK & `UDB_MCOUNTENABLE_EN_MASK)
+`else
+  `define COUNTER_READABLE_MASK `COUNTER_MASK
+`endif
+
 `endif // DERIVED_CONFIG_SVH

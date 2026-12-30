@@ -585,759 +585,37 @@ covergroup S_Zicntr_cg with function sample(ins_t ins);
     // counter access in supervisor mode
 
     mcounteren_ones: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN){
-        bins ones = {32'b11111111111111111111111111111111};
+        bins ones = {`UDB_MCOUNTENABLE_EN_MASK};
     }
     mcounteren_zeros: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN){
         bins zeros = {32'b0};
     }
-    counters_scounteren: coverpoint {ins.current.insn[31:20], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCOUNTEREN)[31:0]} {
-    bins cycle_enabled         = {44'b110000000000_00000000000000000000000000000001};
-    bins time_enabled          = {44'b110000000001_00000000000000000000000000000010};
-    bins instret_enabled       = {44'b110000000010_00000000000000000000000000000100};
-    `ifdef ZIHPM_SUPPORTED
-      `ifdef UDB_HPM_COUNTER_EN_3
-        bins hpmcounter3_enabled   = {44'b110000000011_00000000000000000000000000001000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_4
-        bins hpmcounter4_enabled   = {44'b110000000100_00000000000000000000000000010000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_5
-        bins hpmcounter5_enabled   = {44'b110000000101_00000000000000000000000000100000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_6
-        bins hpmcounter6_enabled   = {44'b110000000110_00000000000000000000000001000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_7
-        bins hpmcounter7_enabled   = {44'b110000000111_00000000000000000000000010000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_8
-        bins hpmcounter8_enabled   = {44'b110000001000_00000000000000000000000100000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_9
-        bins hpmcounter9_enabled   = {44'b110000001001_00000000000000000000001000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_10
-        bins hpmcounter10_enabled  = {44'b110000001010_00000000000000000000010000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_11
-        bins hpmcounter11_enabled  = {44'b110000001011_00000000000000000000100000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_12
-        bins hpmcounter12_enabled  = {44'b110000001100_00000000000000000001000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_13
-        bins hpmcounter13_enabled  = {44'b110000001101_00000000000000000010000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_14
-        bins hpmcounter14_enabled  = {44'b110000001110_00000000000000000100000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_15
-        bins hpmcounter15_enabled  = {44'b110000001111_00000000000000001000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_16
-        bins hpmcounter16_enabled  = {44'b110000010000_00000000000000010000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_17
-        bins hpmcounter17_enabled  = {44'b110000010001_00000000000000100000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_18
-        bins hpmcounter18_enabled  = {44'b110000010010_00000000000001000000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_19
-        bins hpmcounter19_enabled  = {44'b110000010011_00000000000010000000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_20
-        bins hpmcounter20_enabled  = {44'b110000010100_00000000000100000000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_21
-        bins hpmcounter21_enabled  = {44'b110000010101_00000000001000000000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_22
-        bins hpmcounter22_enabled  = {44'b110000010110_00000000010000000000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_23
-        bins hpmcounter23_enabled  = {44'b110000010111_00000000100000000000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_24
-        bins hpmcounter24_enabled  = {44'b110000011000_00000001000000000000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_25
-        bins hpmcounter25_enabled  = {44'b110000011001_00000010000000000000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_26
-        bins hpmcounter26_enabled  = {44'b110000011010_00000100000000000000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_27
-        bins hpmcounter27_enabled  = {44'b110000011011_00001000000000000000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_28
-        bins hpmcounter28_enabled  = {44'b110000011100_00010000000000000000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_29
-        bins hpmcounter29_enabled  = {44'b110000011101_00100000000000000000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_30
-        bins hpmcounter30_enabled  = {44'b110000011110_01000000000000000000000000000000};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_31
-        bins hpmcounter31_enabled  = {44'b110000011111_10000000000000000000000000000000};
-      `endif
-    `endif
-
-    bins cycle_disabled         = {44'b110000000000_11111111111111111111111111111110};
-    bins time_disabled          = {44'b110000000001_11111111111111111111111111111101};
-    bins instret_disabled       = {44'b110000000010_11111111111111111111111111111011};
-    `ifdef ZIHPM_SUPPORTED
-      `ifdef UDB_HPM_COUNTER_EN_3
-        bins hpmcounter3_disabled   = {44'b110000000011_11111111111111111111111111110111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_4
-        bins hpmcounter4_disabled   = {44'b110000000100_11111111111111111111111111101111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_5
-        bins hpmcounter5_disabled   = {44'b110000000101_11111111111111111111111111011111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_6
-        bins hpmcounter6_disabled   = {44'b110000000110_11111111111111111111111110111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_7
-        bins hpmcounter7_disabled   = {44'b110000000111_11111111111111111111111101111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_8
-        bins hpmcounter8_disabled   = {44'b110000001000_11111111111111111111111011111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_9
-        bins hpmcounter9_disabled   = {44'b110000001001_11111111111111111111110111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_10
-        bins hpmcounter10_disabled  = {44'b110000001010_11111111111111111111101111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_11
-        bins hpmcounter11_disabled  = {44'b110000001011_11111111111111111111011111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_12
-        bins hpmcounter12_disabled  = {44'b110000001100_11111111111111111110111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_13
-        bins hpmcounter13_disabled  = {44'b110000001101_11111111111111111101111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_14
-        bins hpmcounter14_disabled  = {44'b110000001110_11111111111111111011111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_15
-        bins hpmcounter15_disabled  = {44'b110000001111_11111111111111110111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_16
-        bins hpmcounter16_disabled  = {44'b110000010000_11111111111111101111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_17
-        bins hpmcounter17_disabled  = {44'b110000010001_11111111111111011111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_18
-        bins hpmcounter18_disabled  = {44'b110000010010_11111111111110111111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_19
-        bins hpmcounter19_disabled  = {44'b110000010011_11111111111101111111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_20
-        bins hpmcounter20_disabled  = {44'b110000010100_11111111111011111111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_21
-        bins hpmcounter21_disabled  = {44'b110000010101_11111111110111111111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_22
-        bins hpmcounter22_disabled  = {44'b110000010110_11111111101111111111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_23
-        bins hpmcounter23_disabled  = {44'b110000010111_11111111011111111111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_24
-        bins hpmcounter24_disabled  = {44'b110000011000_11111110111111111111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_25
-        bins hpmcounter25_disabled  = {44'b110000011001_11111101111111111111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_26
-        bins hpmcounter26_disabled  = {44'b110000011010_11111011111111111111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_27
-        bins hpmcounter27_disabled  = {44'b110000011011_11110111111111111111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_28
-        bins hpmcounter28_disabled  = {44'b110000011100_11101111111111111111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_29
-        bins hpmcounter29_disabled  = {44'b110000011101_11011111111111111111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_30
-        bins hpmcounter30_disabled  = {44'b110000011110_10111111111111111111111111111111};
-      `endif
-      `ifdef UDB_HPM_COUNTER_EN_31
-        bins hpmcounter31_disabled  = {44'b110000011111_01111111111111111111111111111111};
-      `endif
-    `endif
-
-    `ifdef UDB_MXLEN_32
-        bins cycleh_enabled         = {44'b110010000000_00000000000000000000000000000001};
-        bins timeh_enabled          = {44'b110010000001_00000000000000000000000000000010};
-        bins instreth_enabled       = {44'b110010000010_00000000000000000000000000000100};
-        `ifdef ZIHPM_SUPPORTED
-          `ifdef UDB_HPM_COUNTER_EN_3
-            bins hpmcounter3h_enabled   = {44'b110010000011_00000000000000000000000000001000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_4
-            bins hpmcounter4h_enabled   = {44'b110010000100_00000000000000000000000000010000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_5
-            bins hpmcounter5h_enabled   = {44'b110010000101_00000000000000000000000000100000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_6
-            bins hpmcounter6h_enabled   = {44'b110010000110_00000000000000000000000001000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_7
-            bins hpmcounter7h_enabled   = {44'b110010000111_00000000000000000000000010000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_8
-            bins hpmcounter8h_enabled   = {44'b110010001000_00000000000000000000000100000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_9
-            bins hpmcounter9h_enabled   = {44'b110010001001_00000000000000000000001000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_10
-            bins hpmcounter10h_enabled  = {44'b110010001010_00000000000000000000010000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_11
-            bins hpmcounter11h_enabled  = {44'b110010001011_00000000000000000000100000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_12
-            bins hpmcounter12h_enabled  = {44'b110010001100_00000000000000000001000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_13
-            bins hpmcounter13h_enabled  = {44'b110010001101_00000000000000000010000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_14
-            bins hpmcounter14h_enabled  = {44'b110010001110_00000000000000000100000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_15
-            bins hpmcounter15h_enabled  = {44'b110010001111_00000000000000001000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_16
-            bins hpmcounter16h_enabled  = {44'b110010010000_00000000000000010000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_17
-            bins hpmcounter17h_enabled  = {44'b110010010001_00000000000000100000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_18
-            bins hpmcounter18h_enabled  = {44'b110010010010_00000000000001000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_19
-            bins hpmcounter19h_enabled  = {44'b110010010011_00000000000010000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_20
-            bins hpmcounter20h_enabled  = {44'b110010010100_00000000000100000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_21
-            bins hpmcounter21h_enabled  = {44'b110010010101_00000000001000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_22
-            bins hpmcounter22h_enabled  = {44'b110010010110_00000000010000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_23
-            bins hpmcounter23h_enabled  = {44'b110010010111_00000000100000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_24
-            bins hpmcounter24h_enabled  = {44'b110010011000_00000001000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_25
-            bins hpmcounter25h_enabled  = {44'b110010011001_00000010000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_26
-            bins hpmcounter26h_enabled  = {44'b110010011010_00000100000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_27
-            bins hpmcounter27h_enabled  = {44'b110010011011_00001000000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_28
-            bins hpmcounter28h_enabled  = {44'b110010011100_00010000000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_29
-            bins hpmcounter29h_enabled  = {44'b110010011101_00100000000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_30
-            bins hpmcounter30h_enabled  = {44'b110010011110_01000000000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_31
-            bins hpmcounter31h_enabled  = {44'b110010011111_10000000000000000000000000000000};
-          `endif
-        `endif
-
-        bins cycleh_disabled         = {44'b110010000000_11111111111111111111111111111110};
-        bins timeh_disabled          = {44'b110010000001_11111111111111111111111111111101};
-        bins instreth_disabled       = {44'b110010000010_11111111111111111111111111111011};
-        `ifdef ZIHPM_SUPPORTED
-          `ifdef UDB_HPM_COUNTER_EN_3
-            bins hpmcounter3h_disabled   = {44'b110010000011_11111111111111111111111111110111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_4
-            bins hpmcounter4h_disabled   = {44'b110010000100_11111111111111111111111111101111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_5
-            bins hpmcounter5h_disabled   = {44'b110010000101_11111111111111111111111111011111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_6
-            bins hpmcounter6h_disabled   = {44'b110010000110_11111111111111111111111110111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_7
-            bins hpmcounter7h_disabled   = {44'b110010000111_11111111111111111111111101111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_8
-            bins hpmcounter8h_disabled   = {44'b110010001000_11111111111111111111111011111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_9
-            bins hpmcounter9h_disabled   = {44'b110010001001_11111111111111111111110111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_10
-            bins hpmcounter10h_disabled  = {44'b110010001010_11111111111111111111101111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_11
-            bins hpmcounter11h_disabled  = {44'b110010001011_11111111111111111111011111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_12
-            bins hpmcounter12h_disabled  = {44'b110010001100_11111111111111111110111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_13
-            bins hpmcounter13h_disabled  = {44'b110010001101_11111111111111111101111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_14
-            bins hpmcounter14h_disabled  = {44'b110010001110_11111111111111111011111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_15
-            bins hpmcounter15h_disabled  = {44'b110010001111_11111111111111110111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_16
-            bins hpmcounter16h_disabled  = {44'b110010010000_11111111111111101111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_17
-            bins hpmcounter17h_disabled  = {44'b110010010001_11111111111111011111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_18
-            bins hpmcounter18h_disabled  = {44'b110010010010_11111111111110111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_19
-            bins hpmcounter19h_disabled  = {44'b110010010011_11111111111101111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_20
-            bins hpmcounter20h_disabled  = {44'b110010010100_11111111111011111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_21
-            bins hpmcounter21h_disabled  = {44'b110010010101_11111111110111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_22
-            bins hpmcounter22h_disabled  = {44'b110010010110_11111111101111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_23
-            bins hpmcounter23h_disabled  = {44'b110010010111_11111111011111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_24
-            bins hpmcounter24h_disabled  = {44'b110010011000_11111110111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_25
-            bins hpmcounter25h_disabled  = {44'b110010011001_11111101111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_26
-            bins hpmcounter26h_disabled  = {44'b110010011010_11111011111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_27
-            bins hpmcounter27h_disabled  = {44'b110010011011_11110111111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_28
-            bins hpmcounter28h_disabled  = {44'b110010011100_11101111111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_29
-            bins hpmcounter29h_disabled  = {44'b110010011101_11011111111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_30
-            bins hpmcounter30h_disabled  = {44'b110010011110_10111111111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_31
-            bins hpmcounter31h_disabled  = {44'b110010011111_01111111111111111111111111111111};
-          `endif
-        `endif
-    `endif
-}
-    counters_mcounteren: coverpoint {ins.current.insn[31:20], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN)[31:0] } {
-        bins cycle_enabled         = {44'b110000000000_00000000000000000000000000000001};
-        bins time_enabled          = {44'b110000000001_00000000000000000000000000000010};
-        bins instret_enabled       = {44'b110000000010_00000000000000000000000000000100};
-        `ifdef ZIHPM_SUPPORTED
-          `ifdef UDB_HPM_COUNTER_EN_3
-            bins hpmcounter3_enabled   = {44'b110000000011_00000000000000000000000000001000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_4
-            bins hpmcounter4_enabled   = {44'b110000000100_00000000000000000000000000010000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_5
-            bins hpmcounter5_enabled   = {44'b110000000101_00000000000000000000000000100000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_6
-            bins hpmcounter6_enabled   = {44'b110000000110_00000000000000000000000001000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_7
-            bins hpmcounter7_enabled   = {44'b110000000111_00000000000000000000000010000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_8
-            bins hpmcounter8_enabled   = {44'b110000001000_00000000000000000000000100000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_9
-            bins hpmcounter9_enabled   = {44'b110000001001_00000000000000000000001000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_10
-            bins hpmcounter10_enabled  = {44'b110000001010_00000000000000000000010000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_11
-            bins hpmcounter11_enabled  = {44'b110000001011_00000000000000000000100000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_12
-            bins hpmcounter12_enabled  = {44'b110000001100_00000000000000000001000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_13
-            bins hpmcounter13_enabled  = {44'b110000001101_00000000000000000010000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_14
-            bins hpmcounter14_enabled  = {44'b110000001110_00000000000000000100000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_15
-            bins hpmcounter15_enabled  = {44'b110000001111_00000000000000001000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_16
-            bins hpmcounter16_enabled  = {44'b110000010000_00000000000000010000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_17
-            bins hpmcounter17_enabled  = {44'b110000010001_00000000000000100000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_18
-            bins hpmcounter18_enabled  = {44'b110000010010_00000000000001000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_19
-            bins hpmcounter19_enabled  = {44'b110000010011_00000000000010000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_20
-            bins hpmcounter20_enabled  = {44'b110000010100_00000000000100000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_21
-            bins hpmcounter21_enabled  = {44'b110000010101_00000000001000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_22
-            bins hpmcounter22_enabled  = {44'b110000010110_00000000010000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_23
-            bins hpmcounter23_enabled  = {44'b110000010111_00000000100000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_24
-            bins hpmcounter24_enabled  = {44'b110000011000_00000001000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_25
-            bins hpmcounter25_enabled  = {44'b110000011001_00000010000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_26
-            bins hpmcounter26_enabled  = {44'b110000011010_00000100000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_27
-            bins hpmcounter27_enabled  = {44'b110000011011_00001000000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_28
-            bins hpmcounter28_enabled  = {44'b110000011100_00010000000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_29
-            bins hpmcounter29_enabled  = {44'b110000011101_00100000000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_30
-            bins hpmcounter30_enabled  = {44'b110000011110_01000000000000000000000000000000};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_31
-            bins hpmcounter31_enabled  = {44'b110000011111_10000000000000000000000000000000};
-          `endif
-        `endif
-
-        bins cycle_disabled         = {44'b110000000000_11111111111111111111111111111110};
-        bins time_disabled          = {44'b110000000001_11111111111111111111111111111101};
-        bins instret_disabled       = {44'b110000000010_11111111111111111111111111111011};
-        `ifdef ZIHPM_SUPPORTED
-          `ifdef UDB_HPM_COUNTER_EN_3
-            bins hpmcounter3_disabled   = {44'b110000000011_11111111111111111111111111110111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_4
-            bins hpmcounter4_disabled   = {44'b110000000100_11111111111111111111111111101111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_5
-            bins hpmcounter5_disabled   = {44'b110000000101_11111111111111111111111111011111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_6
-            bins hpmcounter6_disabled   = {44'b110000000110_11111111111111111111111110111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_7
-            bins hpmcounter7_disabled   = {44'b110000000111_11111111111111111111111101111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_8
-            bins hpmcounter8_disabled   = {44'b110000001000_11111111111111111111111011111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_9
-            bins hpmcounter9_disabled   = {44'b110000001001_11111111111111111111110111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_10
-            bins hpmcounter10_disabled  = {44'b110000001010_11111111111111111111101111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_11
-            bins hpmcounter11_disabled  = {44'b110000001011_11111111111111111111011111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_12
-            bins hpmcounter12_disabled  = {44'b110000001100_11111111111111111110111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_13
-            bins hpmcounter13_disabled  = {44'b110000001101_11111111111111111101111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_14
-            bins hpmcounter14_disabled  = {44'b110000001110_11111111111111111011111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_15
-            bins hpmcounter15_disabled  = {44'b110000001111_11111111111111110111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_16
-            bins hpmcounter16_disabled  = {44'b110000010000_11111111111111101111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_17
-            bins hpmcounter17_disabled  = {44'b110000010001_11111111111111011111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_18
-            bins hpmcounter18_disabled  = {44'b110000010010_11111111111110111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_19
-            bins hpmcounter19_disabled  = {44'b110000010011_11111111111101111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_20
-            bins hpmcounter20_disabled  = {44'b110000010100_11111111111011111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_21
-            bins hpmcounter21_disabled  = {44'b110000010101_11111111110111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_22
-            bins hpmcounter22_disabled  = {44'b110000010110_11111111101111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_23
-            bins hpmcounter23_disabled  = {44'b110000010111_11111111011111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_24
-            bins hpmcounter24_disabled  = {44'b110000011000_11111110111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_25
-            bins hpmcounter25_disabled  = {44'b110000011001_11111101111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_26
-            bins hpmcounter26_disabled  = {44'b110000011010_11111011111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_27
-            bins hpmcounter27_disabled  = {44'b110000011011_11110111111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_28
-            bins hpmcounter28_disabled  = {44'b110000011100_11101111111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_29
-            bins hpmcounter29_disabled  = {44'b110000011101_11011111111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_30
-            bins hpmcounter30_disabled  = {44'b110000011110_10111111111111111111111111111111};
-          `endif
-          `ifdef UDB_HPM_COUNTER_EN_31
-            bins hpmcounter31_disabled  = {44'b110000011111_01111111111111111111111111111111};
-          `endif
-        `endif
-
+    // The accessed counter and its own enable bit: 0 for each counter that exists, 1 where the bit is writable
+    counters_scounteren: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCOUNTEREN)[int'(ins.current.insn[24:20])], ins.current.insn[31:20]} {
+        bins disabled[] = {[{1'b0, CSR_CYCLE}:{1'b0, CSR_HPMCOUNTER31}]} with ((`COUNTER_MASK >> item[4:0]) & 1);
+        bins enabled[]  = {[{1'b1, CSR_CYCLE}:{1'b1, CSR_HPMCOUNTER31}]} with (((`COUNTER_MASK & `UDB_SCOUNTENABLE_EN_MASK) >> item[4:0]) & 1);
         `ifdef UDB_MXLEN_32
-            bins cycleh_enabled         = {44'b110010000000_00000000000000000000000000000001};
-            bins timeh_enabled          = {44'b110010000001_00000000000000000000000000000010};
-            bins instreth_enabled       = {44'b110010000010_00000000000000000000000000000100};
-            `ifdef ZIHPM_SUPPORTED
-              `ifdef UDB_HPM_COUNTER_EN_3
-                bins hpmcounter3h_enabled   = {44'b110010000011_00000000000000000000000000001000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_4
-                bins hpmcounter4h_enabled   = {44'b110010000100_00000000000000000000000000010000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_5
-                bins hpmcounter5h_enabled   = {44'b110010000101_00000000000000000000000000100000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_6
-                bins hpmcounter6h_enabled   = {44'b110010000110_00000000000000000000000001000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_7
-                bins hpmcounter7h_enabled   = {44'b110010000111_00000000000000000000000010000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_8
-                bins hpmcounter8h_enabled   = {44'b110010001000_00000000000000000000000100000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_9
-                bins hpmcounter9h_enabled   = {44'b110010001001_00000000000000000000001000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_10
-                bins hpmcounter10h_enabled  = {44'b110010001010_00000000000000000000010000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_11
-                bins hpmcounter11h_enabled  = {44'b110010001011_00000000000000000000100000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_12
-                bins hpmcounter12h_enabled  = {44'b110010001100_00000000000000000001000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_13
-                bins hpmcounter13h_enabled  = {44'b110010001101_00000000000000000010000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_14
-                bins hpmcounter14h_enabled  = {44'b110010001110_00000000000000000100000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_15
-                bins hpmcounter15h_enabled  = {44'b110010001111_00000000000000001000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_16
-                bins hpmcounter16h_enabled  = {44'b110010010000_00000000000000010000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_17
-                bins hpmcounter17h_enabled  = {44'b110010010001_00000000000000100000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_18
-                bins hpmcounter18h_enabled  = {44'b110010010010_00000000000001000000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_19
-                bins hpmcounter19h_enabled  = {44'b110010010011_00000000000010000000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_20
-                bins hpmcounter20h_enabled  = {44'b110010010100_00000000000100000000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_21
-                bins hpmcounter21h_enabled  = {44'b110010010101_00000000001000000000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_22
-                bins hpmcounter22h_enabled  = {44'b110010010110_00000000010000000000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_23
-                bins hpmcounter23h_enabled  = {44'b110010010111_00000000100000000000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_24
-                bins hpmcounter24h_enabled  = {44'b110010011000_00000001000000000000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_25
-                bins hpmcounter25h_enabled  = {44'b110010011001_00000010000000000000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_26
-                bins hpmcounter26h_enabled  = {44'b110010011010_00000100000000000000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_27
-                bins hpmcounter27h_enabled  = {44'b110010011011_00001000000000000000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_28
-                bins hpmcounter28h_enabled  = {44'b110010011100_00010000000000000000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_29
-                bins hpmcounter29h_enabled  = {44'b110010011101_00100000000000000000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_30
-                bins hpmcounter30h_enabled  = {44'b110010011110_01000000000000000000000000000000};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_31
-                bins hpmcounter31h_enabled  = {44'b110010011111_10000000000000000000000000000000};
-              `endif
-            `endif
-
-            bins cycleh_disabled         = {44'b110010000000_11111111111111111111111111111110};
-            bins timeh_disabled          = {44'b110010000001_11111111111111111111111111111101};
-            bins instreth_disabled       = {44'b110010000010_11111111111111111111111111111011};
-            `ifdef ZIHPM_SUPPORTED
-              `ifdef UDB_HPM_COUNTER_EN_3
-                bins hpmcounter3h_disabled   = {44'b110010000011_11111111111111111111111111110111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_4
-                bins hpmcounter4h_disabled   = {44'b110010000100_11111111111111111111111111101111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_5
-                bins hpmcounter5h_disabled   = {44'b110010000101_11111111111111111111111111011111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_6
-                bins hpmcounter6h_disabled   = {44'b110010000110_11111111111111111111111110111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_7
-                bins hpmcounter7h_disabled   = {44'b110010000111_11111111111111111111111101111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_8
-                bins hpmcounter8h_disabled   = {44'b110010001000_11111111111111111111111011111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_9
-                bins hpmcounter9h_disabled   = {44'b110010001001_11111111111111111111110111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_10
-                bins hpmcounter10h_disabled  = {44'b110010001010_11111111111111111111101111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_11
-                bins hpmcounter11h_disabled  = {44'b110010001011_11111111111111111111011111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_12
-                bins hpmcounter12h_disabled  = {44'b110010001100_11111111111111111110111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_13
-                bins hpmcounter13h_disabled  = {44'b110010001101_11111111111111111101111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_14
-                bins hpmcounter14h_disabled  = {44'b110010001110_11111111111111111011111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_15
-                bins hpmcounter15h_disabled  = {44'b110010001111_11111111111111110111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_16
-                bins hpmcounter16h_disabled  = {44'b110010010000_11111111111111101111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_17
-                bins hpmcounter17h_disabled  = {44'b110010010001_11111111111111011111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_18
-                bins hpmcounter18h_disabled  = {44'b110010010010_11111111111110111111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_19
-                bins hpmcounter19h_disabled  = {44'b110010010011_11111111111101111111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_20
-                bins hpmcounter20h_disabled  = {44'b110010010100_11111111111011111111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_21
-                bins hpmcounter21h_disabled  = {44'b110010010101_11111111110111111111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_22
-                bins hpmcounter22h_disabled  = {44'b110010010110_11111111101111111111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_23
-                bins hpmcounter23h_disabled  = {44'b110010010111_11111111011111111111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_24
-                bins hpmcounter24h_disabled  = {44'b110010011000_11111110111111111111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_25
-                bins hpmcounter25h_disabled  = {44'b110010011001_11111101111111111111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_26
-                bins hpmcounter26h_disabled  = {44'b110010011010_11111011111111111111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_27
-                bins hpmcounter27h_disabled  = {44'b110010011011_11110111111111111111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_28
-                bins hpmcounter28h_disabled  = {44'b110010011100_11101111111111111111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_29
-                bins hpmcounter29h_disabled  = {44'b110010011101_11011111111111111111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_30
-                bins hpmcounter30h_disabled  = {44'b110010011110_10111111111111111111111111111111};
-              `endif
-              `ifdef UDB_HPM_COUNTER_EN_31
-                bins hpmcounter31h_disabled  = {44'b110010011111_01111111111111111111111111111111};
-              `endif
-            `endif
+            bins disabledh[] = {[{1'b0, CSR_CYCLEH}:{1'b0, CSR_HPMCOUNTER31H}]} with ((`COUNTER_MASK >> item[4:0]) & 1);
+            bins enabledh[]  = {[{1'b1, CSR_CYCLEH}:{1'b1, CSR_HPMCOUNTER31H}]} with (((`COUNTER_MASK & `UDB_SCOUNTENABLE_EN_MASK) >> item[4:0]) & 1);
+        `endif
+    }
+    counters_mcounteren: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN)[int'(ins.current.insn[24:20])], ins.current.insn[31:20]} {
+        bins disabled[] = {[{1'b0, CSR_CYCLE}:{1'b0, CSR_HPMCOUNTER31}]} with ((`COUNTER_MASK >> item[4:0]) & 1);
+        bins enabled[]  = {[{1'b1, CSR_CYCLE}:{1'b1, CSR_HPMCOUNTER31}]} with (((`COUNTER_MASK & `UDB_MCOUNTENABLE_EN_MASK) >> item[4:0]) & 1);
+        `ifdef UDB_MXLEN_32
+            bins disabledh[] = {[{1'b0, CSR_CYCLEH}:{1'b0, CSR_HPMCOUNTER31H}]} with ((`COUNTER_MASK >> item[4:0]) & 1);
+            bins enabledh[]  = {[{1'b1, CSR_CYCLEH}:{1'b1, CSR_HPMCOUNTER31H}]} with (((`COUNTER_MASK & `UDB_MCOUNTENABLE_EN_MASK) >> item[4:0]) & 1);
+        `endif
+    }
+    // The same for a counter whose mcounteren and scounteren bits are equal
+    counters_mscounteren: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN)[int'(ins.current.insn[24:20])], ins.current.insn[31:20]}
+        iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN)[int'(ins.current.insn[24:20])] ==
+             get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCOUNTEREN)[int'(ins.current.insn[24:20])]) {
+        bins disabled[] = {[{1'b0, CSR_CYCLE}:{1'b0, CSR_HPMCOUNTER31}]} with ((`COUNTER_MASK >> item[4:0]) & 1);
+        bins enabled[]  = {[{1'b1, CSR_CYCLE}:{1'b1, CSR_HPMCOUNTER31}]} with ((`COUNTER_READABLE_MASK >> item[4:0]) & 1);
+        `ifdef UDB_MXLEN_32
+            bins disabledh[] = {[{1'b0, CSR_CYCLEH}:{1'b0, CSR_HPMCOUNTER31H}]} with ((`COUNTER_MASK >> item[4:0]) & 1);
+            bins enabledh[]  = {[{1'b1, CSR_CYCLEH}:{1'b1, CSR_HPMCOUNTER31H}]} with ((`COUNTER_READABLE_MASK >> item[4:0]) & 1);
         `endif
     }
     csraccess: coverpoint ins.current.insn  {
@@ -1349,7 +627,8 @@ covergroup S_Zicntr_cg with function sample(ins_t ins);
     cp_mcounteren_access_s: cross csraccess, counters_mcounteren, priv_mode_s;
     cp_scounteren_access_s: cross csraccess, counters_scounteren, mcounteren_ones, priv_mode_s;
     cp_scounteren_access_u: cross csraccess, counters_scounteren, mcounteren_ones, priv_mode_u;
-    cp_mscounteren_access_u: cross csraccess, counters_mcounteren, priv_mode_u iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN) == get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCOUNTEREN));
+    cp_mscounteren_access_u: cross csraccess, counters_mscounteren, priv_mode_u;
+    `ifdef UDB_MCOUNTENABLE_EN_2
     cp_mcounter_inc_inaccessible: cross mcounteren_zeros, priv_mode_s;
 
     // ---- instret delta coverpoints ----
@@ -1371,14 +650,13 @@ covergroup S_Zicntr_cg with function sample(ins_t ins);
             bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_LOAD};
         }
     `endif
+    // Serves crosses that a config may compile out, so only the crosses count
     wfi: coverpoint ins.current.insn {
+        type_option.weight = 0;
         bins wfi = {WFI};
     }
     insn_add: coverpoint ins.current.insn {
         wildcard bins add = {ADD};
-    }
-    insn_sret: coverpoint ins.current.insn {
-        wildcard bins sret = {SRET};
     }
     `ifdef ZAWRS_SUPPORTED
         wrs_nto: coverpoint ins.current.insn {
@@ -1408,18 +686,21 @@ covergroup S_Zicntr_cg with function sample(ins_t ins);
             bins one = {1};
         }
     `endif
-    `ifdef SSTC_SUPPORTED
-        mip_stip_zero: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIP, "stip")[0] {
-            bins zero = {0};
-        }
+    `ifdef SSTC_SUPPORTED `ifdef UDB_MCOUNTENABLE_EN_1
         mie_stie_one: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIE, "stie")[0] {
             bins one = {1};
         }
-    `endif
+    `endif `endif
 
     // retiring instructions
     cp_instret_add:  cross priv_mode_s, insn_add, prev_instret_read;
-    cp_instret_sret: cross priv_mode_s, insn_sret, prev_instret_read;
+    // The test reads instret in U-mode after the sret
+    `ifdef UDB_SCOUNTENABLE_EN_2
+        insn_sret: coverpoint ins.current.insn {
+            wildcard bins sret = {SRET};
+        }
+        cp_instret_sret: cross priv_mode_s, insn_sret, prev_instret_read;
+    `endif
 
     // instructions that trap before retiring
     cp_instret_ecall:  cross priv_mode_s, ecall, prev_ecall_li;
@@ -1436,13 +717,17 @@ covergroup S_Zicntr_cg with function sample(ins_t ins);
     `ifdef UDB_SSI_INTR_IMPL
         cp_instret_wfi_pending: cross priv_mode_s, wfi, mip_ssip_one, mie_ssie_one, mstatus_sie_zero, prev_instret_read;
     `endif
-    `ifdef SSTC_SUPPORTED
-        cp_instret_wfi_wake: cross priv_mode_s, wfi, mip_stip_zero, mie_stie_one, mstatus_sie_zero;
-    `endif
+    // S-mode can write stimecmp only if mcounteren.TM is writable
+    `ifdef SSTC_SUPPORTED `ifdef UDB_MCOUNTENABLE_EN_1
+        // The test runs wfi only after reading sip.STIP = 0; a trace may attribute the timer's mip.STIP change
+        // to the instruction that retires with the woken wfi, so the cross does not check STIP
+        cp_instret_wfi_wake: cross priv_mode_s, wfi, mie_stie_one, mstatus_sie_zero;
+    `endif `endif
     `ifdef ZAWRS_SUPPORTED
         cp_instret_wrs_nto: cross priv_mode_s, wrs_nto, prev_instret_read;
         cp_instret_wrs_sto: cross priv_mode_s, wrs_sto, prev_instret_read;
     `endif
+    `endif // UDB_MCOUNTENABLE_EN_2
 endgroup
 `endif
 

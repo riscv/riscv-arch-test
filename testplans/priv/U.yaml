@@ -9,11 +9,11 @@ coverpoints:
   - name: cp_csr_ro
     description: Write User read-only CSRs C00-CFF
   - heading: User-mode access to the F and V CSRs is tested in the U_F and U_V rows below, and to the counters in Zicntr and Zihpm.
-  - heading: "U_Zicntr tests: counter access and instret counting in U-mode, run when Zicntr is also supported. The counters are cycle, time, instret and each hpmcounter that HPM_COUNTER_EN implements."
+  - heading: "U_Zicntr tests: counter access and instret counting in U-mode, run when Zicntr is also supported. The counters are cycle, time, instret and each hpmcounter that HPM_COUNTER_EN implements. The counter-enable coverpoints sample the accessed counter's own bit. That bit may be read-only zero, so the bins with it = 1 need MCOUNTENABLE_EN. cp_mcounter_inc_inaccessible and cp_instret_* need MCOUNTENABLE_EN[2] and, with S-mode, SCOUNTENABLE_EN[2]."
   - name: cp_mcounteren_access_u
     goal: mcounteren gates counter reads in U-mode
     description: If S-mode is supported, write scounteren = all 1s.  Write walking 1s and 0s to mcounteren.  Read from corresponding counter and counterh in U-mode and attempt to write it
-    expectation: Reads raise illegal instruction when the mcounteren bit is 0 and succeed when it is 1; writes raise illegal instruction, because the counters are read-only
+    expectation: Reads raise illegal instruction when the mcounteren bit is 0 or, with S-mode, the scounteren bit is read-only zero, and succeed otherwise; writes raise illegal instruction, because the counters are read-only
     bins: "{csrr, csrw} x counters x mcounteren bit {0, 1}"
   - name: cp_mcounter_inc_inaccessible
     goal: instret keeps counting while it is inaccessible

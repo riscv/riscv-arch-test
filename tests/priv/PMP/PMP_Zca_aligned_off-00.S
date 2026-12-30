@@ -96,24 +96,24 @@ RVTEST_DATA_BEGIN
 // Test data
 
   .p2align 12
-  .p2align (UDB_PMP_GRANULARITY)
+  .balign REGION_SIZE
 TEST_FOR_EXECUTION_0:
   .rept PMP_NAPOT_REGION_PAD_WORDS
   jalr x0, x1, 0
   .endr
-  .p2align (UDB_PMP_GRANULARITY)
+  .balign REGION_SIZE
 TEST_FOR_EXECUTION_1:
   jalr x0, x1, 0
   .rept ((REGION_SIZE - 4) / 2)
   nop
   .endr
-  .p2align (UDB_PMP_GRANULARITY)
+  .balign REGION_SIZE
 TEST_FOR_EXECUTION_2:
   jalr x0, x1, 0
   .rept ((REGION_SIZE - 4) / 2)
   nop
   .endr
-  .p2align (UDB_PMP_GRANULARITY)
+  .balign REGION_SIZE
 TEST_FOR_EXECUTION_3:
   .rept (REGION_SIZE / 2)
   nop

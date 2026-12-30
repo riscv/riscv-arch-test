@@ -866,7 +866,7 @@ normative_rule_definitions:
   # PMP checks are also applied to page-table accesses for virtual-address translation,
   # for which the effective privilege mode is S.
   - name: pmp_with_paging
-    # Representative coverpoints; also pmp0_pte_{noread,nowrite,noexec}_u
+    # Representative coverpoints; also PMP_H_cg/{cp_pmp_hlv_pt_m,cp_pmp_mprv_pt}
     coverpoint:
       [
         "PMP_Sv_cg/pmp0_pte_{noread,nowrite,noexec}_s",

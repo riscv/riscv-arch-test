@@ -162,8 +162,10 @@ coverpoints:
       RVTEST_CLR_<type>_INT for all
     expectation: highest priority enabled interrupt will fire
     bins: 21 int * 4 priv
-  - name: cp_xret_same_mode
-    goal: sret back to HS-mode enables a pending interrupt
+  - name: |-
+      cp_xret_same_mode
+      cp_xret_same_mode_csrs
+    goal: sret back to HS-mode, or a write of sstatus.SIE, enables a pending interrupt
     description: |-
       S-mode only
       For <type> = {LCOFI, STI, SSI, SEI, VSTI, VSEI, VSSI}
@@ -174,8 +176,16 @@ coverpoints:
       write sstatus.SPIE = {0/1}, SPP = S, hstatus.SPV = 0, sepc = next instruction
       sret
       RVTEST_CLR_<type>_INT_S
-    expectation: with SPIE = 1 the interrupt is taken at the instruction after the sret (sepc checked, Priv 1.12+); with SPIE = 0 it is not taken
-    bins: 7 int * 2 SPIE
+      cp_xret_same_mode_csrs: for each pair of types adjacent in priority order (and STI with LCOFI)
+      write sstatus.SIE = 0, sie (and hie) = 1s
+      RVTEST_SET_<type>_INT_S for both
+      RVTEST_IDLE_FOR_INT
+      write sstatus.SIE = 1
+      RVTEST_CLR_<type>_INT_S for both
+    expectation: |-
+      with SPIE = 1 the interrupt is taken at the instruction after the sret (sepc checked, Priv 1.12+); with SPIE = 0 it is not taken
+      cp_xret_same_mode_csrs: the higher-priority interrupt, then the other, is taken at the instruction after the sstatus write
+    bins: 7 int * 2 SPIE + 7 pairs
   - name: cp_undeleg_hideleg
     goal: Clearing the delegation of a pending VS-level interrupt makes it taken at once in HS-mode
     description: |-
@@ -197,7 +207,7 @@ coverpoints:
       For <type> = {VSTI, VSEI, VSSI}, in HS-mode write hideleg = <type> only, then
         hie = <type>, vsstatus.SIE = 0, RVTEST_SET_<type>_INT_S; in VS-mode write sstatus.SIE = 1
         hie = 0, vsstatus.SIE = 1, RVTEST_SET_<type>_INT_S; in VS-mode write sie = <type>
-        hie = <type>, vsstatus.SIE = 0, RVTEST_SET_<type>_INT_S; in VS-mode write sstatus.SPP = S, SPIE = 1, sepc = next instruction, sret
+        hie = <type>, vsstatus.SIE = 0, SPP = S, SPIE = 1, RVTEST_SET_<type>_INT_S; in VS-mode write sepc = next instruction, sret
       cp_vs_enable_immediate_sip: hideleg = hie = VSSI, vsstatus.SIE = 1; in VS-mode write sip.SSIP = 1
       RVTEST_CLR_<type>_INT_S in HS-mode
     expectation: VS-mode takes the interrupt at the instruction after the enabling write or sret (vsepc checked, Priv 1.12+)

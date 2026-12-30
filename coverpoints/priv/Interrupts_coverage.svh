@@ -329,6 +329,15 @@ covergroup Interrupts_cg with function sample(ins_t ins);
                                                                     get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "sie")[0]) {
         // autofill 0/1
     }
+    // cp_xret_same_mode_csrs: a csrsi that sets sstatus.SIE
+    csrsi_sstatus_sie: coverpoint ins.current.insn {
+        wildcard bins csrsi = {CSRRSI} iff (ins.current.insn[31:20] == CSR_SSTATUS && ins.current.insn[16]);
+    }
+    // Two interrupts pending that are adjacent in priority order: SEI, SSI, STI, VSEI, VSSI, VSTI, LCOFI.
+    // LCOFI also follows STI, for configurations without H.
+    sip_adjacent_pairs: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP)[15:0] & `INTR_BELOW_M) {
+        bins pairs[] = {16'h0202, 16'h0022, 16'h0420, 16'h0404, 16'h0044, 16'h2040, 16'h2020} with ((item & ~`INTR_BELOW_M) == 0);
+    }
     // cp_xret_same_mode: sret from HS-mode back to HS-mode (SPV = 0, SPP = S)
     sret_to_hs: coverpoint `S_SRET_TO {
         bins HS_mode = {3'b101};
@@ -668,6 +677,8 @@ covergroup Interrupts_cg with function sample(ins_t ins);
     // One interrupt pending and enabled in sie (or hie) but masked by SIE = 0. An sret to HS-mode with
     // SPIE = 1 enables it, so it is taken on the sret; with SPIE = 0 it stays masked.
     cp_xret_same_mode:          cross priv_mode_hs, sret_to_hs, sstatus_sie_zero, sstatus_spie, mideleg_s_ones, walking_sie_one, sip_matches_sie_one;
+    // Two interrupts pending and enabled in sie (or hie) but masked by SIE = 0, which a csrsi then sets
+    cp_xret_same_mode_csrs:     cross priv_mode_hs, csrsi_sstatus_sie, sstatus_sie_zero, mideleg_s_ones, sie_ones, sip_adjacent_pairs;
     // With SIE = 1 and hie = 1s, a VS-level interrupt pending but delegated to VS is taken in HS-mode on
     // the write that clears its hideleg bit
     `ifdef H_SUPPORTED
@@ -686,12 +697,12 @@ covergroup Interrupts_cg with function sample(ins_t ins);
             wildcard bins csrs_sie = {CSRRS} iff (ins.current.insn[31:20] == CSR_SIE && `VS_SIE_BEFORE &&
                                                   ((ins.current.rs1_val[15:0] << 1) & ~get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIE)[15:0] &
                                                    `VS_PENDING) != 0);
-            // sret to the next instruction in VS-mode (SPP = S) with SIE = 0, SPIE = 1 and the interrupt enabled in vsie.
+            // sret to the next instruction in VS-mode (SPP = S) with SIE = 0, SPIE = 1 and the interrupt enabled in hie.
             // Trap handlers' srets return elsewhere.
             bins sret_spie = {SRET} iff (!`VS_SIE_BEFORE && get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS)[5] &&
                                          get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS)[8] &&
                                          get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SEPC) == ins.current.pc_rdata + 4 &&
-                                         ((get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SIE)[15:0] << 1) & `VS_PENDING) != 0);
+                                         (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIE)[15:0] & `VS_PENDING) != 0);
         }
         vsstatus_sie_one: coverpoint `VS_SIE_BEFORE {
             bins one = {1};
@@ -1271,6 +1282,14 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     mstatus_mpp_m: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0] {
         bins M_mode = {2'b11};
     }
+    // cp_xret_same_mode_csrs: a csrsi that sets mstatus.MIE
+    csrsi_mstatus_mie: coverpoint ins.current.insn {
+        wildcard bins csrsi = {CSRRSI} iff (ins.current.insn[31:20] == CSR_MSTATUS && ins.current.insn[18]);
+    }
+    // Two interrupts pending that are adjacent in the order M-mode takes them: MEI, MSI, MTI, SEI, SSI, STI, LCOFI
+    mip_adjacent_pairs: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP)[15:0] & `INTR_ALL) {
+        bins pairs[] = {16'h0808, 16'h0088, 16'h0280, 16'h0202, 16'h0022, 16'h2020} with ((item & ~`INTR_ALL) == 0);
+    }
     // cp_undeleg_mideleg: a write that clears the mideleg bit of a pending S-level interrupt.
     // The bin names that interrupt.
     `ifdef S_SUPPORTED
@@ -1458,6 +1477,8 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     // One interrupt pending and enabled in mie but masked by MIE = 0. An mret to M-mode with MPIE = 1
     // enables it, so it is taken on the mret; with MPIE = 0 it stays masked.
     cp_xret_same_mode:          cross priv_mode_m, mret_insn, mstatus_mpp_m, mstatus_mie_zero, mstatus_mpie, mideleg_zeros, walking_mie_one, mip_matches_mie_one;
+    // Two interrupts pending and enabled in mie but masked by MIE = 0, which a csrsi then sets
+    cp_xret_same_mode_csrs:     cross priv_mode_m, csrsi_mstatus_mie, mstatus_mie_zero, mideleg_zeros, mie_ones, mip_adjacent_pairs;
     // With MIE = 1 and mie = 1s, an S-level interrupt pending but delegated to S is taken in M-mode on the
     // write that clears its mideleg bit
     `ifdef S_SUPPORTED

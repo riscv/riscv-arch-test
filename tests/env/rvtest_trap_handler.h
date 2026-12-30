@@ -2401,8 +2401,7 @@ tsbi_instr_table:
 //              = GVA/MPV/SPVP in place of xstatus[16:14] on M-mode and HS-mode traps
 // A hypervisor build adds two more words to an M-mode or HS-mode exception entry:
 // word 4 is the second trap value (mtval2 / htval) and word 5 is xtinst.
-// An interrupt entry adds a last word (word 4, or 6 for M and HS with H): xEPC when the test
-// armed rvtest_int_xepc, else 0 (see common_\__MODE__\()int_handler).
+// An interrupt entry adds a last word (see common_\__MODE__\()int_handler).
 
 sv_\__MODE__\()vect:
         LREG    T3, xtvec_new_off(sp)              // T3 = actual trampoline table address (BASE, no MODE bits)
@@ -2716,7 +2715,7 @@ common_\__MODE__\()int_handler:
         csrrc   T3, CSR_XIP, T3                      // read xIP, then attempt to clear pending bit
   .endif
   .ifc \__MODE__ , M
-        // Record only bits 15:0 of mip; bits 16 and up hold platform, custom or AIA local interrupts
+        // Record only the standard interrupt bits 15:0 of mip; bits 16 and up are for platform use
         slli    T3, T3, __riscv_xlen-16
         srli    T3, T3, __riscv_xlen-16
   .endif

@@ -198,9 +198,9 @@ def _generate_cp_vs_enable_immediate(
     """VS-mode's own write or sret enables a pending VS-level interrupt that hideleg delegates to VS-mode.
 
     HS-mode raises the interrupt through hvip and enters VS-mode, where vsstatus.SIE = 0 or vsie masks it.
-    VS-mode then sets sstatus.SIE or sie (vsstatus and vsie), or sets sie and then runs an sret with
-    SPIE = 1, or sets sip.SSIP (hvip.VSSIP) with VSSI enabled. The interrupt is taken before the next instruction
-    (norm:intr_mip_mie_xret_csrwr), so vsepc is checked.
+    VS-mode then sets sstatus.SIE or sie (vsstatus and vsie), or runs an sret with SPIE = 1, or sets sip.SSIP
+    (hvip.VSSIP) with VSSI enabled. The interrupt is taken before the next instruction (norm:intr_mip_mie_xret_csrwr),
+    so vsepc is checked.
     """
 
     ######################################
@@ -223,8 +223,8 @@ def _generate_cp_vs_enable_immediate(
         setup = [
             f"LI(x{tmp_reg}, {1 << bit:#x})",
             f"csrw hideleg, x{tmp_reg} # hideleg delegates {int_type} to VS-mode",
-            f"LI(x{tmp_reg}, {0 if how in ('sie', 'sret') else 1 << bit:#x})",
-            f"csrw hie, x{tmp_reg} # hie = {'0' if how in ('sie', 'sret') else f'{int_type}E only'}",
+            f"LI(x{tmp_reg}, {0 if how == 'sie' else 1 << bit:#x})",
+            f"csrw hie, x{tmp_reg} # hie = {'0' if how == 'sie' else f'{int_type}E only'}",
             f"LI(x{tmp_reg}, 0x22) # SIE, SPIE",
             f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = SPIE = 0",
         ]
@@ -237,10 +237,9 @@ def _generate_cp_vs_enable_immediate(
         label = test_data.add_testcase(
             f"priv_{priv}_{how}_{int_type}", f"{coverpoint}_sip" if how == "sip" else coverpoint, suite.covergroup
         )
-        enable_vsie = [f"LI(x{tmp_reg}, {vs_bit:#x})", f"csrs sie, x{tmp_reg} # vsie enables {int_type}"]
         enable = {
             "sstatus": [f"LI(x{tmp_reg}, SSTATUS_SIE)", f"csrs sstatus, x{tmp_reg} # vsstatus.SIE = 1"],
-            "sie": enable_vsie,
+            "sie": [f"LI(x{tmp_reg}, {vs_bit:#x})", f"csrs sie, x{tmp_reg} # vsie enables {int_type}"],
             "sret": [
                 f"LA(x{tmp_reg}, {int_xepc_label(test_data)})",
                 f"csrw sepc, x{tmp_reg} # sret to the next instruction",
@@ -253,8 +252,6 @@ def _generate_cp_vs_enable_immediate(
             *setup,
             label,
             *mode_enter(suite, priv),
-            # With vsstatus.SIE = 0, the vsie write leaves it masked for the sret to enable
-            *(enable_vsie if how == "sret" else []),
             *int_xepc_checked(test_data, tmp_reg, enable),
             *mode_exit(suite, priv),
             f"RVTEST_CLR_{macro}_INT_S # Clear the interrupt",

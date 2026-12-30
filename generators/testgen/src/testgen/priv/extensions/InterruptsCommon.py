@@ -196,39 +196,25 @@ def hideleg_vs_target(hideleg: int, int_type: str, mode: int, sie: int, reg: int
     ]
 
 
-def int_xepc_arm(reg: int) -> list[str]:
-    """Make the trap handler record xEPC in the trap signature entry of each interrupt.
-
-    Emit right before the CSR write or xRET that enables an interrupt that is already pending (or the
-    CSR write that raises an enabled one). Such an interrupt must be taken before the next instruction
-    (norm:intr_mip_mie_xret_csrwr), so its xEPC is the same on every hart. Interrupts that arrive after
-    an unspecified delay must not be taken while armed. The rule is new in Priv 1.12, so earlier harts
-    may take the interrupt a few instructions later and are not checked.
-    """
-    return [
-        "#ifdef SM1P12P0_OR_LATER_SUPPORTED",
-        f"LA(x{reg}, rvtest_int_xepc)",
-        f"SREG x{reg}, 0(x{reg}) # arm: the trap handler records the xEPC of interrupts",
-        "#endif // SM1P12P0_OR_LATER_SUPPORTED",
-    ]
-
-
 def int_xepc_label(test_data: TestData) -> str:
     """Label of the instruction after the current testcase's checked CSR write or xRET (see int_xepc_checked)."""
     return f"{test_data.current_testcase_label}_xepc"
 
 
 def int_xepc_checked(test_data: TestData, reg: int, lines: list[str], checked: bool = True) -> list[str]:
-    """Check the xEPC of the interrupts that ``lines`` enable or raise: arm the check before them (int_xepc_arm),
-    and after them place int_xepc_label, where those interrupts are taken, and disarm. The handler of one returns
-    there and its xRET enables the next, which is taken there too. An interrupt taken in the two instructions
-    before the disarming store records its late xEPC, and a later one records 0, so both mismatch. ``lines``
-    alone if not ``checked``.
+    """Arm rvtest_int_xepc around ``lines``, which enable a pending interrupt or raise an enabled one, so that the
+    trap handler records its xEPC, which must be int_xepc_label. Return ``lines`` alone if not ``checked``.
+
+    An interrupt that arrives after an unspecified delay must not be taken while armed. Harts before Priv 1.12 may
+    take the interrupt a few instructions later, so they are not checked.
     """
     if not checked:
         return lines
     return [
-        *int_xepc_arm(reg),
+        "#ifdef SM1P12P0_OR_LATER_SUPPORTED",
+        f"LA(x{reg}, rvtest_int_xepc)",
+        f"SREG x{reg}, 0(x{reg}) # arm: the trap handler records the xEPC of interrupts",
+        "#endif // SM1P12P0_OR_LATER_SUPPORTED",
         *lines,
         f"{int_xepc_label(test_data)}: # an interrupt enabled by the previous instruction is taken here",
         "#ifdef SM1P12P0_OR_LATER_SUPPORTED",
@@ -533,6 +519,9 @@ def generate_cp_xret_same_mode(
     With xPIE = 1 the xRET enables it, so it is taken at the xRET's target, the next instruction
     (norm:intr_mip_mie_xret_csrwr). With xPIE = 0 it stays masked. VS-level interrupts are never taken
     in M-mode, so Interrupts_Sm records no interrupt for them.
+
+    cp_xret_same_mode_csrs sets the global enable with csrsi instead, with two enabled interrupts pending. The
+    higher-priority one is taken first. The pairs are adjacent in priority order, so they check the whole order.
     """
 
     ######################################
@@ -546,7 +535,8 @@ def generate_cp_xret_same_mode(
     tc = test_data.new_test_chunk(test_chunks, f"xret_same_mode_{priv}")
     tc.section_header = comment_banner(
         coverpoint,
-        f"{xret} to {priv}-mode with {csr}.{xie} = 0, {xpie} = 0/1 and one pending interrupt enabled in {suite.ie}",
+        f"{xret} to {priv}-mode with {csr}.{xie} = 0, {xpie} = 0/1 and one pending interrupt enabled in {suite.ie}\n"
+        f"{coverpoint}_csrs: csrsi of {csr}.{xie} with two enabled interrupts pending",
     )
     tmp_reg = test_data.int_regs.get_register()
 
@@ -585,6 +575,31 @@ def generate_cp_xret_same_mode(
                 f"#endif // {guard_symbol(int_type)}",
                 "",
             ]
+
+    # SEI is raised through mip.SEIP in M-mode, as in cp_priority. The next lower priority after STI is LCOFI without
+    # H and in M-mode, which does not take the VS-level interrupts.
+    if m:
+        pairs = [("MEI", "MSI"), ("MSI", "MTI"), ("MTI", "MIP_SEIP"), ("MIP_SEIP", "SSI"), ("SSI", "STI")]
+    else:
+        pairs = [("SEI", "SSI"), ("SSI", "STI"), ("STI", "VSEI"), ("VSEI", "VSSI"), ("VSSI", "VSTI"), ("VSTI", "LCOFI")]
+    for first, second in [*pairs, ("STI", "LCOFI")]:
+        pair = [first, second]
+        tc.code += [
+            f"#ifdef {guard_symbol(first)}",
+            f"#ifdef {guard_symbol(second)}",
+            *suite.deleg,
+            f"csrci {csr}, {ie_bit:#x} # {csr}.{xie} = 0",
+            f"LI(x{tmp_reg}, {STANDARD_INTERRUPT_BITS:#x})",
+            *write_ie(suite, tmp_reg, "all"),
+            test_data.add_testcase(f"priv_{priv}_{first}_{second}", f"{coverpoint}_csrs", suite.covergroup),
+            *_raise(pair, pair, "SET", priv),
+            f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait until both interrupts are pending",
+            *int_xepc_checked(test_data, tmp_reg, [f"csrsi {csr}, {ie_bit:#x} # {csr}.{xie} = 1"]),
+            *_raise(pair, pair, "CLR", priv),
+            f"#endif // {guard_symbol(second)}",
+            f"#endif // {guard_symbol(first)}",
+            "",
+        ]
 
     test_data.int_regs.return_register(tmp_reg)
 

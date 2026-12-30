@@ -1124,10 +1124,7 @@
   rvtest_wait_loop:
     .dword 0, 0
 
-  // Nonzero while a test checks where interrupts are taken: common_Xint_handler then records
-  // xEPC in the last word of each interrupt's trap-signature entry, and 0 otherwise. A test arms
-  // it right before a CSR write or xRET that enables an already pending interrupt and disarms it
-  // a few instructions later (int_xepc_arm and int_xepc_disarm in the test generator).
+  // Nonzero while a test checks where interrupts are taken (see common_Xint_handler)
   .p2align 3
   .global rvtest_int_xepc
   rvtest_int_xepc:

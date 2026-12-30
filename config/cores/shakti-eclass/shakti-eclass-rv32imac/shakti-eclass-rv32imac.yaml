@@ -75,10 +75,12 @@ params:
   TRAP_ON_ILLEGAL_WLRL: false
 
   # Every exception writes the badaddr that stage 2 computes, rs1 + immediate, to mtval
-  # (src/core/stage2.bsv#L271-L272, src/core/csrfile.bsv#L1199). For misaligned and fetch
-  # access faults that is the faulting address. Load and store access faults write 0 (the bus
-  # response data, src/core/stage3.bsv#L267-L268). For ebreak it is PC + 1, which is neither the
-  # PC nor 0; the config expects the PC, and the tests report the difference.
+  # (src/core/stage2.bsv#L271-L272, src/core/csrfile.bsv#L1199). For misaligned faults that is the
+  # faulting address. For a fetch access fault the core decodes the fetch address as an instruction and
+  # adds its immediate to the PC; the config expects the faulting address, and the tests report the
+  # difference. Load and store access faults write 0 (the bus response data,
+  # src/core/stage3.bsv#L267-L268). For ebreak it is PC + 1, which is neither the PC nor 0; the config
+  # expects the PC, and the tests report the difference.
   REPORT_VA_IN_MTVAL_ON_BREAKPOINT: true
   REPORT_VA_IN_MTVAL_ON_LOAD_MISALIGNED: true
   REPORT_VA_IN_MTVAL_ON_STORE_AMO_MISALIGNED: true

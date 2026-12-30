@@ -245,10 +245,10 @@
     "hartid": 0,
     "cache_block_size_exp": 6,
     "reservation": {
-      // C-class compares only address bits 2:0, which Sail cannot model (LRSC_RESERVATION_STRATEGY in
-      // shakti-cclass-rv64gc.yaml), so ci.yaml excludes Zalrsc-sc.w and Zalrsc-sc.d.
-      "reservation_set_size_exp": 3,
-      "require_exact_reservation_addr": true,
+      // The core compares only bits 2:0 of the LR and SC addresses. This 4 KiB set approximates that:
+      // the core fails an SC to A+4 after an LR to A, and Sail lets it succeed.
+      "reservation_set_size_exp": 12,
+      "require_exact_reservation_addr": false,
       // Only an SC clears the reservation.
       "invalidate_on_same_hart_store": false,
       "invalidate_on_xret": false
@@ -423,10 +423,10 @@
       "supported": true
     },
     "Zihintntl": {
-      "supported": false
+      "supported": true
     },
     "Zihintpause": {
-      "supported": false
+      "supported": true
     },
     "Zihpm": {
       "supported": true

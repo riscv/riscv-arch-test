@@ -94,14 +94,12 @@
 
 // install-shakti.sh connects a byte register in the signature-dump device to the core's external
 // interrupt input.
-#define SHAKTI_SET_EXT_INT(_R1, _R2, _ADDRESS) \
-  LI(_R1, _ADDRESS);                         \
-  LI(_R2, 1);                                \
+#define RVMODEL_SET_MEXT_INT(_R1, _R2) \
+  LI(_R1, 0x20004);                    \
+  LI(_R2, 1);                          \
   sb _R2, 0(_R1);
-#define SHAKTI_CLR_EXT_INT(_R1, _R2, _ADDRESS) \
-  LI(_R1, _ADDRESS);                         \
+#define RVMODEL_CLR_MEXT_INT(_R1, _R2) \
+  LI(_R1, 0x20004);                    \
   sb zero, 0(_R1);
-#define RVMODEL_SET_MEXT_INT(_R1, _R2) SHAKTI_SET_EXT_INT(_R1, _R2, 0x20004)
-#define RVMODEL_CLR_MEXT_INT(_R1, _R2) SHAKTI_CLR_EXT_INT(_R1, _R2, 0x20004)
 
 #endif // _RVMODEL_MACROS_H

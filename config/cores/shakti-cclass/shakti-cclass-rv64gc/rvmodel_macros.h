@@ -20,8 +20,6 @@
 // A write to offset 0xC of the signature-dump device ends the simulation
 // (test_soc/c64_c32/sign_dump.bsv). So does committing `j .` or `c.j .` (test_soc/c64_c32/TbSoc.bsv).
 .EQU SHAKTI_END_SIM,     0x2000c
-// CLINT (devices/clint/clint.defines): msip at +0, mtimecmp at +0x4000, mtime at +0xBFF8.
-.EQU SHAKTI_CLINT_BASE,  0x2000000
 
 // The fabric sends every address outside the memory map to an error slave, which answers with
 // a bus error.

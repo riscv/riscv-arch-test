@@ -52,8 +52,8 @@ exclude_extensions:
   - PMP_Zalrsc_cfg_wr
   - Sv_ExceptionsZalrsc
   - Sv_ExceptionsZalrscSm_sv39_exceptions_Zalrsc_mprv
-  # Legal: a pmpcfg write with a reserved bit set leaves the entry unchanged, which the WARL rules
-  # allow and Sail cannot model.
+  # Core bug: a write that puts an illegal value in one field of a pmpcfg entry (reserved bits 6:5, RWX or A)
+  # leaves the whole entry unchanged, but the other fields must take the legal values written to them.
   - PMP_Sm_pmpcfg_walk_02
   - PMP_Sm_pmpcfg_walk_03
   - PMP_Sm_pmpcfg_walk_04
@@ -62,8 +62,10 @@ exclude_extensions:
   - PMP_Sm_pmpcfg_walk_07
   - PMP_Sm_pmpcfg_walk_08
   - PMP_Sm_pmpcfg_walk_09
-  # TOR and NAPOT entries match one granule too many
-  # (https://gitlab.com/shaktiproject/uncore/caches_mmu/-/issues/55).
+  # A TOR entry also matches the granule at its top address, and an 8-byte NAPOT entry can also match
+  # the granules below it (https://gitlab.com/shaktiproject/uncore/caches_mmu/-/issues/55). A NAPOT entry
+  # of 16 bytes or more matches only the lower half of its region, which fails PMP_Sm_priority and
+  # PMP_Sv_sv39_pmp_on_pa (https://gitlab.com/shaktiproject/cores/c-class/-/issues/329).
   - PMP_S_napot_legal_lxwr-01-
   - PMP_S_napot_legal_lxwr-02-
   - PMP_Sm_napot_legal_lxwr-01-
@@ -92,12 +94,6 @@ exclude_extensions:
   # FENCE and FENCE.I write 0 to a nonzero rd (https://gitlab.com/shaktiproject/cores/c-class/-/issues/322).
   - I-fence
   - Zifencei-fence.i
-  # Legal: an SC succeeds at any address with the same address bits 2:0 as the LR, because the
-  # reservation holds only those bits. The spec allows an arbitrarily large reservation set, but Sail
-  # cannot model this one. https://gitlab.com/shaktiproject/uncore/caches_mmu/-/issues/56 asks
-  # whether it is intended.
-  - Zalrsc-sc.d
-  - Zalrsc-sc.w
 
 apt_packages: "autoconf flex bison help2man libfl-dev ccache libgmp10 python3-venv"
 install_script: ".github/scripts/install-shakti.sh"

@@ -1348,8 +1348,7 @@ def mprv_setup(test_data: TestData) -> list[str]:
             [
                 ("pm_lo_page", 4096),
                 ("mprv_page", 4096),
-                ("fp_sigupd_temp", 16),
-                ("rvtest_data_begin", "end_signature"),
+                ("fp_sigupd_temp", "end_signature"),
             ],
             test_data,
         ),

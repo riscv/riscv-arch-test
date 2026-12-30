@@ -76,3 +76,9 @@ def random_range(min_val: int, max_val: int, *, nonzero: bool = False) -> int:
     else:
         # Fast path: no filtering needed
         return randint(min_val, max_val)
+
+
+def random_log_int(bits: int) -> int:
+    """Generate a random unsigned value of random width, from 0 to bits, so small values are as likely as large ones."""
+    width = randint(0, bits)
+    return randint(1 << (width - 1), (1 << width) - 1) if width else 0

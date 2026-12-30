@@ -51,10 +51,12 @@ fwvf_acc_config = InstructionTypeConfig(
 fvvfp_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
     required_params={"vd", "fs1", "vs2"},
-    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")}),
+    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")}, observed_at_vlmax={"vs2"}),
 )
 fvvfp_down_config = InstructionTypeConfig(
-    instruction_class=["vector_fp"], required_params={"vd", "fs1", "vs2"}, vector_data=VectorTypeConfig()
+    instruction_class=["vector_fp"],
+    required_params={"vd", "fs1", "vs2"},
+    vector_data=VectorTypeConfig(observed_at_vlmax={"vs2"}),
 )
 
 

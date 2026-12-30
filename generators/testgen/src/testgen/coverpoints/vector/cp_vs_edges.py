@@ -5,12 +5,9 @@
 # SPDX-License-Identifier: Apache-2.0
 ##################################
 
-import math
 import re
-from typing import Literal
 
 from testgen.asm.vector_helpers import get_lmul_flag
-from testgen.constants import VLEN_MAX
 from testgen.coverpoints.registry import add_coverpoint_generator
 from testgen.coverpoints.vector.helpers import extract_coverpoint_sews, make_and_register_edge_label
 from testgen.data.edges import VECTOR_EDGES
@@ -19,8 +16,12 @@ from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase
 from testgen.formatters.registry import get_instruction_type_config
-from testgen.instructions.vector import get_base_lmul, parse_vector_instruction_info, runs_at_vlmax
-from testgen.instructions.vector_params import generate_random_vector_params, vlmax_label_length
+from testgen.instructions.vector import get_base_lmul, parse_vector_instruction_info
+from testgen.instructions.vector_params import (
+    generate_random_vector_params,
+    observable_suite_vl,
+    vlmax_label_length,
+)
 
 
 @add_coverpoint_generator("cp_vs2_edges")
@@ -35,7 +36,7 @@ def make_vs_edges(instr_name: str, instr_type: str, coverpoint: str, test_data: 
 
     edges = VECTOR_EDGES.vx_edges
     suffix = ""
-    vl: int | Literal["vlmax"] = 1
+    vl = 1
     register = coverpoint.split("_")[1]
     ignore_vector_safety = False
 
@@ -79,16 +80,12 @@ def make_vs_edges(instr_name: str, instr_type: str, coverpoint: str, test_data: 
                 suffix += f"_emul{get_lmul_flag(16 / sew)}"
                 ignore_vector_safety = True
 
-        suite: Literal["base", "length"] = "base"
-        vlmax_count = vlmax_label_length(instr_type, register, lmul, sew)
-        if runs_at_vlmax(instr_name, coverpoint):
-            # A length-suite test reads VLMAX elements of the edge register
-            suite = "length"
-            vl = "vlmax"
-            vlmax_count = math.ceil(VLEN_MAX * lmul / sew)
+        suite, test_vl = observable_suite_vl(instr_type, register, base_vl=vl)
 
         for edge in edges:
-            label = make_and_register_edge_label(register, edge, suffix, test_data, sew, vlmax_count)
+            label = make_and_register_edge_label(
+                register, edge, suffix, test_data, sew, vlmax_label_length(instr_type, register, lmul, sew, suite)
+            )
 
             presets = {f"{register}_val_pointer": label}
 
@@ -98,7 +95,7 @@ def make_vs_edges(instr_name: str, instr_type: str, coverpoint: str, test_data: 
                 instr_type,
                 lmul,
                 sew,
-                vl=vl,
+                vl=test_vl,
                 additional_no_overlap=additional_no_overlap,
                 masked=False,
                 suite=suite,

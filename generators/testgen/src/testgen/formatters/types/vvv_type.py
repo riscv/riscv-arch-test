@@ -26,6 +26,7 @@ from testgen.formatters.registry import (
     add_instruction_formatter,
     get_instruction_type_config,
 )
+from testgen.instructions.vector_data import clip_elements, compress_mask_elements
 
 vvv_config = InstructionTypeConfig(required_params={"vd", "vs1", "vs2"}, vector_data=VectorTypeConfig())
 wvv_config = InstructionTypeConfig(
@@ -37,6 +38,7 @@ vwv_config = InstructionTypeConfig(
     vector_data=VectorTypeConfig(
         overlap_constraints={("vd", "vs2_top"), ("vs1", "vs2")},
         widened_regs={"vs2"},
+        random_element_generator=clip_elements,
     ),
 )
 wwv_config = InstructionTypeConfig(
@@ -69,6 +71,8 @@ vcompress_config = InstructionTypeConfig(
     vector_data=VectorTypeConfig(
         overlap_constraints={("vd", "vs1"), ("vd", "vs2"), ("vs1", "vs2")},
         maskable=False,
+        random_element_generator=compress_mask_elements,
+        observed_at_vlmax={"vs1"},
         require_zero_vstart=True,
     ),
 )

@@ -26,6 +26,7 @@ from testgen.formatters.registry import (
     add_instruction_formatter,
     get_instruction_type_config,
 )
+from testgen.instructions.vector_data import clip_elements
 
 vvx_config = InstructionTypeConfig(required_params={"vd", "rs1", "vs2"}, vector_data=VectorTypeConfig())
 wvx_config = InstructionTypeConfig(
@@ -34,7 +35,9 @@ wvx_config = InstructionTypeConfig(
 )
 vwx_config = InstructionTypeConfig(
     required_params={"vd", "rs1", "vs2"},
-    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2_top")}, widened_regs={"vs2"}),
+    vector_data=VectorTypeConfig(
+        overlap_constraints={("vd", "vs2_top")}, widened_regs={"vs2"}, random_element_generator=clip_elements
+    ),
 )
 wwx_config = InstructionTypeConfig(
     required_params={"vd", "rs1", "vs2"}, vector_data=VectorTypeConfig(widened_regs={"vd", "vs2"})
@@ -59,9 +62,12 @@ vvxp_down_config = InstructionTypeConfig(
 )
 # vslide1up.vx and vslide1down.vx: rs1 is data, and vs2 is read only below vl
 vvxp_slide1_config = InstructionTypeConfig(
-    required_params={"vd", "rs1", "vs2"}, vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")})
+    required_params={"vd", "rs1", "vs2"},
+    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")}, observed_at_vlmax={"vs2"}),
 )
-vvxp_slide1_down_config = InstructionTypeConfig(required_params={"vd", "rs1", "vs2"}, vector_data=VectorTypeConfig())
+vvxp_slide1_down_config = InstructionTypeConfig(
+    required_params={"vd", "rs1", "vs2"}, vector_data=VectorTypeConfig(observed_at_vlmax={"vs2"})
+)
 
 
 @add_instruction_formatter("VVX", vvx_config)
@@ -238,7 +244,7 @@ def format_vvx_like_type(
         setup.extend(scalar_from_vlmax(params.rs1, params.rs1val_vlmax, params))
     else:
         setup.append(f"LI (x{params.rs1}, {params.rs1val})")
-        if vector_data.index_register == "rs1" and not params.ignore_vector_safety and params.rs1val != 0:
+        if vector_data.index_register == "rs1" and not params.ignore_vector_safety:
             setup.extend(scalar_index_safety(params.rs1, params))
 
     setup.append(load_test_vtype(params, random_vl_reg))

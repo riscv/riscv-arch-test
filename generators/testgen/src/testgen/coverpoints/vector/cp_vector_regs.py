@@ -6,7 +6,6 @@
 ##################################
 
 import itertools
-from typing import Literal
 
 from testgen.asm.vector_helpers import get_egs_lmul_for_register
 from testgen.coverpoints.registry import add_coverpoint_generator
@@ -14,8 +13,8 @@ from testgen.coverpoints.vector.helpers import extract_coverpoint_sews
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase
-from testgen.instructions.vector import get_base_lmul, runs_at_vlmax
-from testgen.instructions.vector_params import generate_random_vector_params
+from testgen.instructions.vector import get_base_lmul
+from testgen.instructions.vector_params import generate_random_vector_params, observable_suite_vl
 
 
 @add_coverpoint_generator("cp_vs2")
@@ -39,8 +38,7 @@ def make_vs2(instr_name: str, instr_type: str, coverpoint: str, test_data: TestD
         elif suffix.startswith("egs"):
             egs = int(suffix[len("egs") :])
 
-    suite: Literal["base", "length"] = "length" if runs_at_vlmax(instr_name, coverpoint) else "base"
-    vl: Literal["vlmax"] | None = "vlmax" if suite == "length" else None
+    suite, vl = observable_suite_vl(instr_type, "vs2", base_vl=None)
 
     test_chunks = []
     for v, sew in itertools.product(range(lower_limit, upper_limit, emul), sews):
@@ -81,12 +79,14 @@ def make_vs1(instr_name: str, instr_type: str, coverpoint: str, test_data: TestD
         elif suffix.startswith("egs"):
             egs = int(suffix[len("egs") :])
 
+    suite, vl = observable_suite_vl(instr_type, "vs1", base_vl=None)
+
     test_chunks = []
     for v, sew in itertools.product(range(lower_limit, upper_limit, emul), sews):
         lmul = get_egs_lmul_for_register(v, egs) if egs > 1 else get_base_lmul(instr_name, instr_type, sew)
 
         test_data.vec_regs.allocate_operand("vs1", v, int(max(lmul, 1)))
-        params = generate_random_vector_params(test_data, instr_name, instr_type, lmul, sew, vs1=v)
+        params = generate_random_vector_params(test_data, instr_name, instr_type, lmul, sew, vs1=v, suite=suite, vl=vl)
 
         desc = f"cp_vs1 (Test source vs1 = v{v}, sew={sew})"
         bin_name = f"cp_vs1_b{v}_sew{sew}"

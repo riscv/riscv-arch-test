@@ -25,6 +25,7 @@ from testgen.formatters.registry import (
     add_instruction_formatter,
     get_instruction_type_config,
 )
+from testgen.instructions.vector_data import clip_elements
 
 vvi_config = InstructionTypeConfig(
     required_params={"vd", "immval", "vs2"}, imm_bits=5, imm_signed=True, vector_data=VectorTypeConfig()
@@ -39,7 +40,9 @@ vwi_config = InstructionTypeConfig(
     required_params={"vd", "immval", "vs2"},
     imm_bits=5,
     imm_signed=False,
-    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2_top")}, widened_regs={"vs2"}),
+    vector_data=VectorTypeConfig(
+        overlap_constraints={("vd", "vs2_top")}, widened_regs={"vs2"}, random_element_generator=clip_elements
+    ),
 )
 wvi_config = InstructionTypeConfig(
     required_params={"vd", "immval", "vs2"},
@@ -59,13 +62,15 @@ vvip_config = InstructionTypeConfig(
     required_params={"vd", "immval", "vs2"},
     imm_bits=5,
     imm_signed=False,
-    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")}, vlmax_regs={"vs2"}),
+    vector_data=VectorTypeConfig(
+        overlap_constraints={("vd", "vs2")}, vlmax_regs={"vs2"}, observed_at_vlmax={"immval"}, imm_log_random=True
+    ),
 )
 vvip_down_config = InstructionTypeConfig(
     required_params={"vd", "immval", "vs2"},
     imm_bits=5,
     imm_signed=False,
-    vector_data=VectorTypeConfig(vlmax_regs={"vs2"}),
+    vector_data=VectorTypeConfig(vlmax_regs={"vs2"}, observed_at_vlmax={"immval"}, imm_log_random=True),
 )
 vvi_egs4_config = InstructionTypeConfig(
     required_params={"vd", "immval", "vs2"},

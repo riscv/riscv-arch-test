@@ -53,15 +53,15 @@ coverpoints:
       priv_mode VU x senvcfg.LPE {0, 1} x henvcfg.LPE {0, 1} x {jalr, c.jr, c.jalr} x target {not_lpad, lpad_mismatch}
       = 24 bins (8 without Zca)
   - name: cp_trap_entry_spelp
-    goal: A trap from VS-mode or VU-mode saves ELP in vsstatus.SPELP when taken in VS-mode and in sstatus.SPELP when taken in HS-mode
+    goal: hedeleg delegates traps from VS-mode and VU-mode only, and a trap saves ELP in vsstatus.SPELP when taken in VS-mode and in sstatus.SPELP when taken in HS-mode
     description: |-
-      henvcfg.LPE = senvcfg.LPE = 1.  Trap into VS-mode (hedeleg[3] = hedeleg[18] = 1) or into HS-mode (hedeleg = 0), from VS-mode and from VU-mode:
+      menvcfg.LPE = henvcfg.LPE = senvcfg.LPE = 1.  With hedeleg[3] = hedeleg[18] = 1 and with hedeleg = 0, trap from HS, U, VS and VU-mode:
       - ELP = LP_EXPECTED: jalr through a non-link register to a non-LPAD instruction, which raises a software-check exception.
       - ELP = NO_LP_EXPECTED: an ebreak that no indirect jump precedes.
-    expectation: The trap saves ELP in the SPELP of the handler's mode and the handler's SRET restores it.  After an LP_EXPECTED trap the next non-LPAD instruction traps again before the LPAD that resumes the test; after a NO_LP_EXPECTED trap the instruction after the ebreak does not trap.
+    expectation: Traps from VS-mode and VU-mode with hedeleg set are taken in VS-mode, and all others in HS-mode.  The trap saves ELP in the SPELP of the handler's mode and the handler's SRET restores it.  After an LP_EXPECTED trap the next non-LPAD instruction traps again before the LPAD that resumes the test; after a NO_LP_EXPECTED trap the instruction after the ebreak does not trap.
     bins: |-
-      priv_mode {VS, VU} x LPE of the mode enabled x ELP {lp_expected, no_lp_expected} x handler {HS, VS}
-      = 8 bins
+      priv_mode {HS, U, VS, VU} x LPE of the mode enabled x ELP {lp_expected, no_lp_expected} x hedeleg[18] {0, 1}
+      = 16 bins
   - name: cp_vs_sret_spelp
     goal: SRET executed in VS-mode restores ELP from vsstatus.SPELP and clears it
     description: |-

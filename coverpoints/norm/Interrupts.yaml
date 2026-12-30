@@ -21,7 +21,7 @@ normative_rule_definitions:
       [
         "Interrupts_cg/cp_trigger",
         "Interrupts_Sm_cg/cp_priority_mideleg",
-        "Exceptions_Sm_cg/cp_medeleg_msu_softwarecheck",
+        "Zicfilp_Sm_cg/cp_medeleg_software_check_zicfilp",
       ]
 
   - name: mideleg_enc_img

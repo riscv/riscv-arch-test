@@ -510,27 +510,6 @@ covergroup Exceptions_Sm_cg with function sample(ins_t ins);
         cp_medeleg_msu_ecall:                cross priv_mode_m_s_u, ecall,                        medeleg_walk;
         cp_medeleg_msu_ebreak:               cross priv_mode_m_s_u, ebreak,                       medeleg_walk;
         cp_xstatus_ie:                       cross priv_mode_s_u, ecall, mstatus_MIE, mstatus_SIE, medeleg_b8;
-        `ifdef ZICFILP_SUPPORTED
-            // The previous instruction was a jalr through a register other than x1, x5 and x7, and the current
-            // one is not an lpad: with xLPE = 1, a software-check exception (landing pad fault)
-            missing_lpad: coverpoint ((ins.prev.insn ==? JALR) && !(ins.prev.insn[19:15] inside {5'd1, 5'd5, 5'd7}) &&
-                                      !(ins.current.insn ==? LPAD)) {
-                bins missing_lpad = {1};
-            }
-            // xLPE of the current mode: mseccfg.MLPE in M-mode, menvcfg.LPE in S-mode, senvcfg.LPE in U-mode
-            lpe_enabled: coverpoint ((ins.prev.mode == 2'b11) ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSECCFG, "mlpe") :
-                                     (ins.prev.mode == 2'b01) ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "lpe") :
-                                                                get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "lpe")) {
-                bins enabled = {1};
-            }
-            // medeleg values of the software-check walk: none, bit 18 alone, and medeleg_walk's ones plus bit 18
-            medeleg_swcheck_walk: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MEDELEG) {
-                bins zeros                  = {20'b0000_0000_0000_0000_0000};
-                bins softwarecheck_enabled  = {20'b0100_0000_0000_0000_0000};
-                wildcard bins ones          = {20'b0100_1011_00?1_1111_111?};
-            }
-            cp_medeleg_msu_softwarecheck:    cross priv_mode_m_s_u, missing_lpad, lpe_enabled, medeleg_swcheck_walk;
-        `endif
     `endif
     // Loads with rd = x0 still raise their exceptions
     `ifndef UDB_MISALIGNED_LDST
@@ -1719,28 +1698,6 @@ covergroup Exceptions_H_cg with function sample(ins_t ins);
         // An HSV fault taken into HS-mode sets hstatus.GVA
         cp_hstatus_gva_hsv: cross priv_mode_s_u, hsv_w, hsv_illegal_address, hstatus_gva_set;
     `endif
-    `ifdef ZICFILP_SUPPORTED
-        // The previous instruction was a jalr through a register other than x1, x5 and x7, and the current one is
-        // not an lpad: with xLPE = 1, a software-check exception (landing pad fault)
-        missing_lpad: coverpoint ((ins.prev.insn ==? JALR) && !(ins.prev.insn[19:15] inside {5'd1, 5'd5, 5'd7}) &&
-                                  !(ins.current.insn ==? LPAD)) {
-            bins missing_lpad = {1};
-        }
-        // xLPE of the current mode: menvcfg.LPE in HS-mode, henvcfg.LPE in VS-mode, senvcfg.LPE in U-mode and VU-mode
-        lpe_enabled: coverpoint ((ins.prev.mode == 2'b00) ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "lpe") :
-                                 ins.prev.mode_virt       ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HENVCFG, "lpe") :
-                                                            get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "lpe")) {
-            bins enabled = {1};
-        }
-        hedeleg_softwarecheck: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HEDELEG, "deleg")[18] {
-            // auto fills 0 and 1
-        }
-        // A missing landing pad in HS, VS, U and VU modes with medeleg[18] = 1 and hedeleg[18] = 0 and 1
-        medeleg_softwarecheck_delegated: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MEDELEG, "deleg")[18] {
-            bins delegated = {1};
-        }
-        cp_hedeleg_software_check: cross priv_mode_hs_vs_u_vu, missing_lpad, lpe_enabled, medeleg_softwarecheck_delegated, hedeleg_softwarecheck;
-    `endif
 
     // Exceptions from VS-mode on explicit memory accesses by AMOs, LR/SC, compressed loads and stores and CBOs write
     // htval = 0 and htinst = 0 or the transformed instruction (bit 1 = 0 when compressed)
@@ -1806,25 +1763,22 @@ covergroup Exceptions_H_cg with function sample(ins_t ins);
     `endif
     // CBOs take the store access-fault address; rs1 is their address
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
+        illegal_address_cbo: coverpoint ins.current.rs1_val {
+            bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_STORE};
+        }
         `ifdef ZICBOM_SUPPORTED
             cbom_instrs: coverpoint ins.current.insn {
                 wildcard bins cbo_clean = {CBO_CLEAN};
                 wildcard bins cbo_flush = {CBO_FLUSH};
                 wildcard bins cbo_inval = {CBO_INVAL};
             }
-            illegal_address_cbom: coverpoint ins.current.rs1_val {
-                bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_STORE};
-            }
-            cp_xtinst_cbom_access: cross priv_mode_vs, cbom_instrs, illegal_address_cbom, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+            cp_xtinst_cbom_access: cross priv_mode_vs, cbom_instrs, illegal_address_cbo, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
         `endif
         `ifdef ZICBOZ_SUPPORTED
             cbo_zero: coverpoint ins.current.insn {
                 wildcard bins cbo_zero = {CBO_ZERO};
             }
-            illegal_address_cboz: coverpoint ins.current.rs1_val {
-                bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_STORE};
-            }
-            cp_xtinst_cboz_access: cross priv_mode_vs, cbo_zero, illegal_address_cboz, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+            cp_xtinst_cboz_access: cross priv_mode_vs, cbo_zero, illegal_address_cbo, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
         `endif
     `endif
 endgroup
@@ -2053,25 +2007,6 @@ covergroup Exceptions_HSm_cg with function sample(ins_t ins);
         // Highest-priority exception of hsv.w on legal and access-fault addresses, aligned and misaligned
         cp_priority_hsv: cross priv_mode_m, hsv_w, hsv_address_legality, hlv_addr_alignment, hstatus_hu;
     `endif
-    `ifdef ZICFILP_SUPPORTED
-        // The previous instruction was a jalr through a register other than x1, x5 and x7, and the current one is
-        // not an lpad: with xLPE = 1, a software-check exception (landing pad fault)
-        missing_lpad: coverpoint ((ins.prev.insn ==? JALR) && !(ins.prev.insn[19:15] inside {5'd1, 5'd5, 5'd7}) &&
-                                  !(ins.current.insn ==? LPAD)) {
-            bins missing_lpad = {1};
-        }
-        // xLPE of the current mode: menvcfg.LPE in HS-mode, henvcfg.LPE in VS-mode, senvcfg.LPE in U-mode and VU-mode
-        lpe_enabled: coverpoint ((ins.prev.mode == 2'b00) ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "lpe") :
-                                 ins.prev.mode_virt       ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HENVCFG, "lpe") :
-                                                            get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "lpe")) {
-            bins enabled = {1};
-        }
-        hedeleg_softwarecheck: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HEDELEG, "deleg")[18] {
-            // auto fills 0 and 1
-        }
-        // A missing landing pad in HS, VS, U and VU modes with medeleg = 0 and hedeleg[18] = 0 and 1 traps to M-mode
-        cp_software_check_to_m: cross priv_mode_hs_vs_u_vu, missing_lpad, lpe_enabled, medeleg_delegation, hedeleg_softwarecheck;
-    `endif
 
     // Exceptions from VS-mode on explicit memory accesses by AMOs, LR/SC, compressed loads and stores and CBOs write
     // mtval2 = 0 and mtinst = 0 or the transformed instruction (bit 1 = 0 when compressed)
@@ -2137,25 +2072,22 @@ covergroup Exceptions_HSm_cg with function sample(ins_t ins);
     `endif
     // CBOs take the store access-fault address; rs1 is their address
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
+        illegal_address_cbo: coverpoint ins.current.rs1_val {
+            bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_STORE};
+        }
         `ifdef ZICBOM_SUPPORTED
             cbom_instrs: coverpoint ins.current.insn {
                 wildcard bins cbo_clean = {CBO_CLEAN};
                 wildcard bins cbo_flush = {CBO_FLUSH};
                 wildcard bins cbo_inval = {CBO_INVAL};
             }
-            illegal_address_cbom: coverpoint ins.current.rs1_val {
-                bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_STORE};
-            }
-            cp_xtinst_cbom_access: cross priv_mode_vs, cbom_instrs, illegal_address_cbom, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+            cp_xtinst_cbom_access: cross priv_mode_vs, cbom_instrs, illegal_address_cbo, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
         `endif
         `ifdef ZICBOZ_SUPPORTED
             cbo_zero: coverpoint ins.current.insn {
                 wildcard bins cbo_zero = {CBO_ZERO};
             }
-            illegal_address_cboz: coverpoint ins.current.rs1_val {
-                bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_STORE};
-            }
-            cp_xtinst_cboz_access: cross priv_mode_vs, cbo_zero, illegal_address_cboz, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+            cp_xtinst_cboz_access: cross priv_mode_vs, cbo_zero, illegal_address_cbo, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
         `endif
     `endif
 endgroup

@@ -547,13 +547,14 @@ coverpoints:
       tdata1.match = {1/9} (each value in UDB_SDTRIG_MCONTROL6_MATCH_LEGAL_VALUES)
       for x in 0:min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1)-1 (legal NAPOT sizes only):
       inside: tdata2 = the 2^(x+1)-byte range holding scratch (bit x clear, bits x-1:0 set);
-      LB from the address in that range with bit x set and bits x-1:0 clear (match = 1) or from scratch (match = 9)
-      outside: tdata2 = the adjacent range (bit x+1 flipped); LB from scratch
+      outside: tdata2 = the adjacent range (bit x+1 flipped)
+      LB from scratch + 2^x for x <= 7 (bits x:0 all differ from tdata2's), else from scratch
       sign rvtest_trap_count after each load
       Runs in Sdtrig_Sm only (range matching does not depend on the mode)
     expectation: |-
-      match = 1 fires inside, before any access to the address (an address breakpoint has priority over access
-      faults), and not outside; match = 9 fires outside and not inside
+      match = 1 fires inside and not outside; match = 9 fires outside and not inside.
+      For ranges wider than 256 bytes, a range one bit too narrow is caught only if bit x of the address of scratch is 1.
+      cp_mcontrol6_match_napot checks both edges of every range for data
     bins: NTRIG * legal matches (up to 2) * min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1) ranges * 2 loads
   - name: cp_mcontrol6_napot_allones
     goal: An all-ones write to bits maskmax6-1:0 of tdata2 clears bit maskmax6-1

@@ -3005,18 +3005,14 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
             for xlen, store in ((32, "sw"), (64, "sd")):
                 ones = (1 << xlen) - 1
                 lines.append(f"#if __riscv_xlen == {xlen}")
-                # tdata2 is all ones except bit zero_bit, a NAPOT range of 2^(zero_bit+1) bytes; every range from 2^1
-                # to 2^maskmax6 is supported (norm:Sdtrig_mcontrol6_napot_range), and M > 0 needs zero_bit < XLEN-1.
-                # The range is all ones above zero_bit. range_low (bits zero_bit:0 clear) matches only if every bit
-                # tdata2 masks is ignored, ones (bit zero_bit set) only if bit zero_bit is, and outside (all ones but
-                # bit zero_bit+1) must not match, so a range one bit too narrow or too wide is caught
-                for zero_bit in range(xlen - 1):
+                # tdata2 is all ones except bit zero_bit, a NAPOT range of 2^(zero_bit+1) bytes
+                for zero_bit in range(xlen - 1):  # M > 0 needs zero_bit < XLEN-1
                     tdata2 = ones & ~(1 << zero_bit)
-                    range_low = ones & ~((2 << zero_bit) - 1)
+                    range_low = ones & ~((2 << zero_bit) - 1)  # bits zero_bit:0 clear
                     store_values = (
                         ("zero", 0),
                         ("range_low", range_low),
-                        ("outside", ones ^ (2 << zero_bit)),
+                        ("outside", ones ^ (2 << zero_bit)),  # bit zero_bit+1 flipped
                         ("ones", ones),
                     )
                     lines.extend(
@@ -3045,13 +3041,8 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
     ######################################
     coverpoint = "cp_mcontrol6_match_napot_adr"
     ######################################
-    # Sdtrig_Sm only: NAPOT range matching does not depend on the mode. A select = 0 load trigger on every legal range
-    # of 2^(zero_bit+1) bytes. tdata2 is computed from the address of scratch at run time. inside loads from the
-    # address in scratch's range whose bits zero_bit:0 all differ from tdata2's (bit zero_bit set, the bits below it
-    # clear), so it matches only if every masked bit is ignored. That address need not be accessible: with match = 1
-    # the breakpoint is taken before the access (an address breakpoint has priority over access faults), and with
-    # match = 9 inside loads from scratch itself. outside loads from scratch with tdata2 in the adjacent range (bit
-    # zero_bit+1 flipped), so a range one bit too wide is caught. Every load that does not fire reads scratch.
+    # Sdtrig_Sm only: NAPOT range matching does not depend on the mode. Every load is from scratch, because a load
+    # trigger may fire after the load. tdata2 is computed from the address of scratch at run time.
     if mode == "Sm":
         lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
         lines.extend(_global_ie(mode, True))
@@ -3069,6 +3060,9 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                     lines.append(f"#if __riscv_xlen == {xlen}")
                     for zero_bit in range(xlen - 1):
                         low = (2 << zero_bit) - 1  # the bits the range masks, zero_bit:0
+                        # scratch is 256-byte aligned: up to bit 7, set only bit zero_bit of the address, so that bits
+                        # zero_bit:0 all differ from tdata2's
+                        offset = 1 << zero_bit if zero_bit <= 7 else 0
                         lines.append(f"\n#if UDB_SDTRIG_MCONTROL6_MASKMAX6 > {zero_bit}")
                         for case in ("inside", "outside"):
                             # tdata2: scratch's range (inside) or the adjacent one (outside), bit zero_bit clear
@@ -3084,21 +3078,11 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                                 f"LI(x{data_reg}, 0x{low >> 1:x})",
                                 f"or x{temp_reg}, x{temp_reg}, x{data_reg} # bits zero_bit-1:0 set",
                             ]
-                            if case == "inside" and match == 1:
-                                address = [
-                                    f"LA(x{addr_reg}, scratch)",
-                                    f"LI(x{data_reg}, 0x{ones & ~low:x})",
-                                    f"and x{addr_reg}, x{addr_reg}, x{data_reg}",
-                                    f"LI(x{data_reg}, 0x{(low + 1) >> 1:x})",
-                                    f"or x{addr_reg}, x{addr_reg}, x{data_reg} # bit zero_bit set, bits below clear",
-                                ]
-                            else:
-                                address = [f"LA(x{addr_reg}, scratch)"]
                             binname = f"RV{xlen}_trig_num_{trig_num}_match_{match}_zero_bit_{zero_bit}_{case}"
                             lines.extend(
                                 [
                                     _add_tc(test_data, binname, coverpoint, covergroup),
-                                    *address,
+                                    f"LA(x{addr_reg}, scratch + {offset})",
                                     *_config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=0b001, match=match),
                                     f"lb x{data_reg}, 0(x{addr_reg})",
                                     *_disable_trigger(mode),

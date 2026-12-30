@@ -1,11 +1,12 @@
 # Review rules for ACT changes
 
 These rules are distilled from maintainer reviews of ACT PRs. Each is a default, not a law: report a departure when it
-makes the change harder to read, maintain or trust, and say which rule it breaks. Every section can apply; [ACTBot.md](ACTBot.md)
-lists the ones each kind of change needs at least. The rules in [AGENTS.md](../AGENTS.md) apply too and are not repeated here.
+makes the change harder to read, maintain or trust, and say which rule it breaks. Every section can apply;
+[ACTBot.md](ACTBot.md) lists the ones each kind of change needs at least. The rules in [AGENTS.md](../AGENTS.md) apply
+too.
 
-Report what the change adds or edits. Old code that breaks a rule is not a finding, unless the change makes a defect in it
-reachable.
+Report only what the change adds or edits. Old code that breaks a rule is not a finding, unless the change exposes a
+defect in it.
 
 ## 1. Scope and hygiene
 
@@ -27,7 +28,7 @@ reachable.
 
 ## 2. Comments and docstrings
 
-- No account of alternatives that didn't work.
+- Don't describe alternatives that didn't work.
 - Keep only what a later reader needs. Leave out simulator internals, language-syntax lessons, and details of other
   functions that will drift out of sync. Do keep the reason for anything that looks like an omission, such as a mask
   that drops bits or a variant that a sibling coverpoint has and this one lacks.
@@ -103,13 +104,15 @@ reachable.
 
 ## 4. Test design
 
-- An extension with its own privileged tests has one suite, with a group for each mode the tests start in. The group's name
-  and boot define match its kind:
-  - `_Sm` and `_SmH` boot with `BOOT_TO_MMODE` and test what needs M-mode (`m*deleg`, PMP, M-level interrupts). Only they
-    use `RVTEST_TSBI_GOTO_MMODE`.
-  - `_S` and `_H` boot with `BOOT_TO_SMODE` and `_U` with `BOOT_TO_UMODE`. They reach higher privilege only through T-SBI.
-  - Its hypervisor tests are a group of that suite (`Zicfilp_H`), not part of `H` or `Sm`. Tests of a base feature that only
-    need another extension stay in the base suite (`Sm_F`).
+- An extension with its own privileged tests has one suite, with a group for each mode the tests start in. The group's
+  name matches its boot define:
+  - `_Sm`, and `_SmH` or `_HSm` for hypervisor tests, define `BOOT_TO_MMODE` and test what needs M-mode (`m*deleg`, PMP,
+    M-level interrupts). Only M-mode groups use `RVTEST_TSBI_GOTO_MMODE`.
+  - `_S`, `_H`, and groups of `Ss*` and `Sv*` suites that name no mode define `BOOT_TO_SMODE`. `_U` defines neither,
+    which boots to U-mode. These groups reach higher privilege only through T-SBI.
+  - Every PMP group defines `BOOT_TO_MMODE`, including `PMP_S` and `PMP_U`.
+  - Its hypervisor tests are a group of that suite (`Zicfilp_H`), not part of `H` or `Sm`. Tests of a base feature that
+    only need another extension stay in the base suite (`Sm_F`).
 - Unprivileged suites have no boot define, make no T-SBI calls, and touch no CSRs other than the F and V user CSRs. They
   trap only where the instruction under test traps by design.
 - The testplan covers every feature the spec defines for the extension, with sensible crosses of what affects it. It
@@ -128,8 +131,7 @@ reachable.
   parameter, not an ACT gate that hides the behavior. Gate `prefetch.*` tests and
   coverpoints on Zicbop. Gate any other HINT only if the spec says it can behave differently.
 - S- and U-mode test content doesn't guard on `STANDARD_SM_SUPPORTED`; T-SBI exists to hide a nonstandard M-mode.
-- Mode changes never use the legacy `RVTEST_GOTO_*`. S- and U-mode groups take their traps in S-mode, not M-mode. If T-SBI
-  falls short, fix it rather than working around it.
+- S- and U-mode groups take their traps in S-mode, not M-mode. If T-SBI falls short, fix it; don't work around it.
 - Never weaken a test because a simulator disagrees. Keep the test and its coverage, exclude the failing config, and
   file an issue against the simulator.
 - A test whose result depends on an extension Sail does not support yet runs only when the DUT does not have that
@@ -196,6 +198,8 @@ reachable.
   first uses it.
 - New suites use Python generators, not handwritten tests.
 - DUTs define `RVMODEL_*` macros, never `RVTEST_*`.
+- Code in the trap handler that differs between the DUT and Sail builds is the same size in both, so later labels don't
+  move.
 - No simulator-specific logic in `run_tests.py`.
 - Watch test count and runtime: `testcases_per_file` and trap-signature size. Split a test that will run more than
   about 100,000 dynamic instructions into more files; don't cut its cases or thin its cross to make it shorter. Give
@@ -260,11 +264,10 @@ reachable.
   which simulator versions CI pins.
 - Normative mapping (`coverpoints/norm/*.yaml`): the coverpoints listed for a rule reasonably exercise it; about four
   at most, marked representative if more apply. Rules about loads, stores and fetches each list the coverpoints for that
-  access, not one shared list. Every listed coverpoint exists. A missing rule that an existing
-  coverpoint plainly covers should be added. When the change adds or edits the note of a rule without a coverpoint, or with a
-  gap in its coverage, the note starts with one of the prefixes listed in `docs/ctp/src/strategy.adoc`, not "TODO".
+  access, not one shared list. Every listed coverpoint exists. A missing rule that an existing coverpoint plainly covers
+  should be added. A rule the change adds or edits that has no coverpoint, or a gap in its coverage, has a note that
+  starts with one of the prefixes in `docs/ctp/src/strategy.adoc`, not "TODO".
 - The CTP links to the suite's coverpoints and rules.
-- Configs: the UDB yaml, `sail.json`, linker script, `run_cmd.txt` and the DUT must agree. A config claims an
-  extension only if the DUT supports it. When
-  configs disagree, change the wrong one (usually not Sail's unless Sail's is wrong). Flag mistakes in `RVMODEL_*`
-  macros rather than letting them produce wrong values.
+- Configs: the UDB yaml, `sail.json`, linker script, `run_cmd.txt` and the DUT must agree. A config claims an extension
+  only if the DUT supports it. When configs disagree, change the wrong one (usually not Sail's unless Sail's is wrong).
+  Flag mistakes in `RVMODEL_*` macros rather than letting them produce wrong values.

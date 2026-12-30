@@ -1,7 +1,7 @@
 # ACTBot: static review of ACT changes
 
 ACTBot is a review procedure that any AI agent (or person) can follow to review a riscv-arch-test change before it is
-opened as a PR, or to review an existing PR. It checks the change against the rules in
+opened as a PR, or to review an existing PR. It checks the change against the rules in [AGENTS.md](../AGENTS.md) and
 [ReviewRules.md](ReviewRules.md). It only reads: CI builds and runs every simulator, so ACTBot never runs `make`,
 simulators, `run_tests.py` or coverage, never modifies files, and never commits, pushes or posts to GitHub.
 
@@ -34,9 +34,10 @@ it needs to go to confirm or drop a finding, including into unchanged code the c
 
 ### 2. Decide what applies
 
-Read [AGENTS.md](../AGENTS.md), and [ReviewRules.md](ReviewRules.md) as it is on the act4 reference (`git show <act4 ref>:docs/ReviewRules.md`), so a
-change that edits the rules is reviewed against the current ones; if act4 doesn't have the file yet, read the working
-tree's. Classify the changed files; each class needs at least these sections, and any other rule that fits applies too:
+Read [AGENTS.md](../AGENTS.md) and [ReviewRules.md](ReviewRules.md) as they are on the act4 reference
+(`git show <act4 ref>:AGENTS.md` and `git show <act4 ref>:docs/ReviewRules.md`), so a change that edits the rules is
+reviewed against the current ones; if act4 doesn't have a file yet, read the working tree's. Classify the changed files;
+each class needs at least these sections, and any other rule that fits applies too:
 
 - docs, README, AGENTS.md: sections 1-2;
 - CI workflows, `config/`: sections 1-2 and the config rules in 6;

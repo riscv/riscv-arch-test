@@ -9,4 +9,4 @@ agent: actbot
 Review this riscv-arch-test change: $ARGUMENTS
 
 If that is a PR number, review that PR. If it is empty, review the current branch against act4, including uncommitted
-changes. Follow `docs/ACTBot.md` and `docs/ReviewRules.md`, and return only the report.
+changes. Follow `docs/ACTBot.md`, with the rules in `AGENTS.md` and `docs/ReviewRules.md`, and return only the report.

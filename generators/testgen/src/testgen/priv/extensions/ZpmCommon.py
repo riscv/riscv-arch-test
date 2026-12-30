@@ -515,7 +515,7 @@ def pmm_ifdef(csr: str, pmlen: int, body: list[str]) -> list[str]:
     return _ifdef(f"UDB_SUPPORTED_PMLEN_{_PMM_EXTENSION[csr]}_{pmlen}", body)
 
 
-def _in_mode(mode: str | None, lines: list[str]) -> list[str]:
+def in_mode(mode: str | None, lines: list[str]) -> list[str]:
     """Run *lines* in *mode* (VS, VU or U), entered from and returning to S-mode through T-SBI, or in place for None."""
     if mode is None:
         return lines
@@ -538,9 +538,7 @@ def _access(
     With *mode* (VS, VU or U), the access runs in that mode, entered from and returning to S-mode through T-SBI.
     """
     if mode is not None:
-        return _in_mode(
-            mode, _access(instr, addr, bin_name, test_data, coverpoint, covergroup, via_sp, arch_extensions)
-        )
+        return in_mode(mode, _access(instr, addr, bin_name, test_data, coverpoint, covergroup, via_sp, arch_extensions))
     if not via_sp:
         return [
             test_data.add_testcase(bin_name, coverpoint, covergroup),
@@ -679,7 +677,7 @@ def probe_amo(
         *_seed(base_reg, value),
         f"LI(x{value}, {hex(VALUE_NEW)})",
         f"LI(x{result}, {hex(SENTINEL)})",
-        *_in_mode(
+        *in_mode(
             mode,
             [
                 test_data.add_testcase(bin_name, coverpoint, covergroup),
@@ -769,7 +767,7 @@ def probe_zacas(
             f"LI(x{comparand + 1}, 0)                  # comparand.hi matches the seeded value",
             f"LI(x{replacement}, {hex(VALUE_NEW)})",
             f"LI(x{replacement + 1}, {hex(VALUE_NEW)})",
-            *_in_mode(
+            *in_mode(
                 mode,
                 [
                     test_data.add_testcase(bin_name, coverpoint, covergroup),
@@ -792,7 +790,7 @@ def probe_zacas(
         *_seed(base_reg, comparand),
         f"LI(x{comparand}, {hex(VALUE_OLD)})   # comparand matches the seeded value",
         f"LI(x{replacement}, {hex(VALUE_NEW)})",
-        *_in_mode(
+        *in_mode(
             mode,
             [
                 test_data.add_testcase(bin_name, coverpoint, covergroup),
@@ -825,7 +823,7 @@ def probe_cbo(
     lines = [
         *_tagged_address(base_reg, addr, base_address, upper_tag),
         *_seed(base_reg, readback_reg),
-        *_in_mode(mode, [test_data.add_testcase(bin_name, coverpoint, covergroup), f"{mnemonic} 0(x{addr})"]),
+        *in_mode(mode, [test_data.add_testcase(bin_name, coverpoint, covergroup), f"{mnemonic} 0(x{addr})"]),
     ]
     if mnemonic != "cbo.inval":
         lines.extend([f"ld x{readback_reg}, 0(x{base_reg})", write_sigupd(readback_reg, test_data)])
@@ -858,9 +856,7 @@ def probe_vec(
         f"vsetivli x0, 2, e{sew}, m1, ta, ma",
         "vmv.v.i v4, 0   # zero index vector: indexed probes address the base itself",
         f"vmv.v.x v2, x{value}",
-        *_in_mode(
-            mode, [test_data.add_testcase(bin_name, coverpoint, covergroup), instruction_template.format(a=addr)]
-        ),
+        *in_mode(mode, [test_data.add_testcase(bin_name, coverpoint, covergroup), instruction_template.format(a=addr)]),
     ]
     if is_load:
         lines.extend([f"vmv.x.s x{value}, v2", "csrw vstart, x0"])

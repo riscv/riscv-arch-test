@@ -73,20 +73,20 @@ covergroup Smnpm_S_cg with function sample(ins_t ins);
     `ifdef UDB_MISALIGNED_LDST
         `ifdef SV57_SUPPORTED
             `ifdef UDB_SUPPORTED_PMLEN_SMNPM_7
-                seam_sv57: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode")[3:0],
-                                       get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "pmm")[1:0]} {
+                sv57_pmlen7: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode")[3:0],
+                                         get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "pmm")[1:0]} {
                     bins sv57_pmlen7 = {6'b1010_10};
                 }
-                cp_pmlen_misaligned_seam_sv57: cross priv_mode_s, seam_insn, seam_bit56, seam_sv57, seam_trap;
+                cp_pmlen_misaligned_seam_sv57: cross priv_mode_s, seam_insn, seam_bit56, sv57_pmlen7, seam_trap;
             `endif
         `endif
         `ifdef SV48_SUPPORTED
             `ifdef UDB_SUPPORTED_PMLEN_SMNPM_16
-                seam_sv48: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode")[3:0],
-                                       get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "pmm")[1:0]} {
+                sv48_pmlen16: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode")[3:0],
+                                          get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "pmm")[1:0]} {
                     bins sv48_pmlen16 = {6'b1001_11};
                 }
-                cp_pmlen_misaligned_seam_sv48: cross priv_mode_s, seam_insn, seam_bit47, seam_sv48, seam_trap;
+                cp_pmlen_misaligned_seam_sv48: cross priv_mode_s, seam_insn, seam_bit47, sv48_pmlen16, seam_trap;
             `endif
         `endif
     `endif // UDB_MISALIGNED_LDST
@@ -150,20 +150,20 @@ covergroup Smnpm_SSm_cg with function sample(ins_t ins);
     `ifdef UDB_MISALIGNED_LDST
         `ifdef SV57_SUPPORTED
             `ifdef UDB_SUPPORTED_PMLEN_SMNPM_7
-                seam_sv57: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode")[3:0],
-                                       get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "pmm")[1:0]} {
+                sv57_pmlen7: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode")[3:0],
+                                         get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "pmm")[1:0]} {
                     bins sv57_pmlen7 = {6'b1010_10};
                 }
-                cp_pmlen_misaligned_seam_sv57: cross priv_mode_m, mprv_bit, mpp_field_s, seam_insn, seam_bit56, seam_sv57, seam_trap;
+                cp_pmlen_misaligned_seam_sv57: cross priv_mode_m, mprv_bit, mpp_field_s, seam_insn, seam_bit56, sv57_pmlen7, seam_trap;
             `endif
         `endif
         `ifdef SV48_SUPPORTED
             `ifdef UDB_SUPPORTED_PMLEN_SMNPM_16
-                seam_sv48: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode")[3:0],
-                                       get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "pmm")[1:0]} {
+                sv48_pmlen16: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode")[3:0],
+                                          get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "pmm")[1:0]} {
                     bins sv48_pmlen16 = {6'b1001_11};
                 }
-                cp_pmlen_misaligned_seam_sv48: cross priv_mode_m, mprv_bit, mpp_field_s, seam_insn, seam_bit47, seam_sv48, seam_trap;
+                cp_pmlen_misaligned_seam_sv48: cross priv_mode_m, mprv_bit, mpp_field_s, seam_insn, seam_bit47, sv48_pmlen16, seam_trap;
             `endif
         `endif
     `endif // UDB_MISALIGNED_LDST

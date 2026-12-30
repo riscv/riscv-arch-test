@@ -11,10 +11,9 @@ store instructions, and on the addresses that two-stage translation produces.
 
 The group boots to M-mode and delegates nothing, so the M-mode handler takes every trap.  PMP checks the
 supervisor physical address that G-stage translation produces and the implicit page-table reads of both
-stages (machine.adoc pmp_with_paging, hypervisor.adoc H_pmp), including the hardware A/D updates that
-Svadu makes.  A page or guest-page fault of the translation takes priority over an access fault on the
-final address, while an access fault on a page-table access is the first fault the walk encounters
-(hypervisor.adoc HSyncExcPrio).
+stages (pmp_with_paging, H_pmp), including the hardware A/D updates that Svadu makes.  A page or
+guest-page fault of the translation takes priority over an access fault on the final address, while an
+access fault on a page-table access is the first fault the walk encounters (the HSyncExcPrio table).
 """
 
 from collections.abc import Callable
@@ -33,6 +32,7 @@ from testgen.priv.extensions.pmp.helpers import (
     cfg_shift,
     lxwr_walk_body,
     napot_mask_defines,
+    set_pmpcfg,
     zero_pmp_regs,
 )
 from testgen.priv.extensions.pmp.probes import Cross, covergroup
@@ -71,21 +71,22 @@ _MAPPINGS = ("vs", "g")
 def _deny(regions: list[tuple[str, int, str]], lxwr: str = "0000") -> list[str]:
     """Clear the unlocked PMP entries, then make each (address, entry, NAPOT ones) a NAPOT region with ``lxwr``.
 
-    An address is a label or a register.  Uses x4 and x5 only, so allocator registers survive.  HFENCE.VVMA
-    flushes cached VS-stage translations, which HFENCE.GVMA need not flush (hypervisor.adoc hfence.vma NOTE).
+    An address is a label or a register.  No two entries may share a pmpcfg CSR.  Uses x4 and x5 only, so
+    allocator registers survive.  HFENCE.VVMA flushes cached VS-stage translations, which HFENCE.GVMA need
+    not flush.
     """
     lines = [*zero_pmp_regs()]
     for address, entry, ones in regions:
         load = f"mv x5, {address}" if address.startswith("x") else f"LA(x5, {address})"
-        lines.extend([load, "srli x5, x5, PMP_SHIFT", f"ori x5, x5, {ones}", f"csrw pmpaddr{entry}, x5"])
-    for xlen, per_csr in ((32, 4), (64, 8)):
-        csrs: dict[int, list[str]] = {}
-        for _, entry, _ in regions:
-            csrs.setdefault((entry // per_csr) * (xlen // 32), []).append(cfg_byte(lxwr, "napot", cfg_shift(entry)))
-        lines.append(f"#if __riscv_xlen == {xlen}")
-        for csr, values in csrs.items():
-            lines.extend([f"LI(x4, {' | '.join(values)})", f"csrw pmpcfg{csr}, x4"])
-        lines.append("#endif")
+        lines.extend(
+            [
+                load,
+                "srli x5, x5, PMP_SHIFT",
+                f"ori x5, x5, {ones}",
+                f"csrw pmpaddr{entry}, x5",
+                *set_pmpcfg(entry, cfg_byte(lxwr, "napot", cfg_shift(entry))),
+            ]
+        )
     return [*lines, "sfence.vma", "hfence.gvma", "hfence.vvma"]
 
 
@@ -117,8 +118,8 @@ def _hlv_probes(test_data: TestData, case: str, coverpoint: Cross, region: str) 
 def _make_hlv_chunk(test_data: TestData, hs: bool) -> TestChunk:
     """hsv, hlv and hlvx from M-mode (effective privilege VS) or HS-mode (VU) against each legal XWR.
 
-    HLVX needs both R and X from PMP (hypervisor.adoc hlsv_u_op).  An hlv from M-mode is still checked
-    against unlocked PMP entries, because its effective privilege is VS or VU.
+    HLVX needs both R and X from PMP (hlsv_u_op).  An hlv from M-mode is still checked against unlocked
+    PMP entries, because its effective privilege is VS or VU.
     """
     mode = "HS" if hs else "M"
     chunk = test_data.begin_test_chunk(f"H_hlv_{mode.lower()}")

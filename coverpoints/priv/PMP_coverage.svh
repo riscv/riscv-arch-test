@@ -3846,10 +3846,10 @@ covergroup PMP_H_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0], l
     bins on = {1};
   }
   `else
-  menvcfg_adue: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFGH)[29] {
+  menvcfg_adue: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFGH, "adue") {
     bins on = {1};
   }
-  henvcfg_adue: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HENVCFGH)[29] {
+  henvcfg_adue: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HENVCFGH, "adue") {
     bins on = {1};
   }
   `endif

@@ -40,7 +40,7 @@ tree's. Classify the changed files; each class needs at least these sections, an
 
 - docs, README, AGENTS.md: sections 1-2;
 - CI workflows, `config/`: sections 1-2 and the config rules in 6;
-- framework (`framework/`, `run_tests.py`, `tests/env`): sections 1-3;
+- framework (`framework/`, `run_tests.py`, `tests/env`): sections 1-4;
 - generators, testplans, templates: sections 1-4, and 6 for spec claims;
 - coverpoints and `coverpoints/norm/`: sections 1-2, 5 and 6.
 

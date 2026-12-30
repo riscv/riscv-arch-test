@@ -143,20 +143,22 @@ def begin_sv_test(
     return chunk
 
 
-def invalid_data_identity(sv: SvMode, regs: SvRegs, *, user: bool = False) -> tuple[str, ...]:
+def invalid_data_identity(sv: SvMode, regs: SvRegs) -> tuple[str, ...]:
     """Invalidate the root identity PTE of rvtest_data_1, for ``setup_asm`` of a test whose data accesses use MPRV.
 
     MPRV does not apply to instruction fetch. If it did, a fetch from rvtest_data_1 would page fault.
     """
-    top = sv.levels - 1
-    # regs.value is free here: begin_sv_test initializes it after setup_asm.
-    pa, perms, temp, table, va = (f"x{reg}" for reg in (regs.addr, regs.load, regs.value, regs.result, regs.scratch))
     return (
-        f"LA({pa}, rvtest_data_1)",
-        f"LI({perms}, {PteFlags(valid=False, user=user)})",
-        f"LA({table}, {sv.page_table_label(top)})",
-        f"LA({va}, rvtest_data_1)",
-        f"PTE_SETUP_COMMON({pa}, {perms}, {temp}, {table}, {va}, LEVEL{top})",
+        *write_pte(
+            sv,
+            level=sv.levels - 1,
+            flags=PteFlags(valid=False),
+            virtual_address="rvtest_data_1",
+            physical_address="rvtest_data_1",
+            regs=(regs.addr, regs.load, regs.scratch),
+            va_is_label=True,
+            superpage=True,
+        ),
         "sfence.vma",
     )
 

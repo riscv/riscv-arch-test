@@ -67,7 +67,7 @@ def _t_mstatus_mprv(test_data: TestData, test_chunks: list[TestChunk], sv: SvMod
             mode,
             f"Sm_{sv.name}_mstatus_mprv_{mode}",
             coverpoint=cross_names(_MPRV),
-            setup_asm=invalid_data_identity(sv, regs, user=mode == "Umode"),
+            setup_asm=invalid_data_identity(sv, regs),
         )
         style = "mprv_s" if mode == "Smode" else "mprv_u"
         for number, level in enumerate(sv.levels_desc, start=1):

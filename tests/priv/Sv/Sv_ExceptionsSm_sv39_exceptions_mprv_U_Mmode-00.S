@@ -59,11 +59,18 @@ RVTEST_BEGIN
   sfence.vma
 
   csrr x8, medeleg
+  LA(x15, rvtest_data_1)
+  srli x15, x15, 30
+  slli x15, x15, 55
+  srli x15, x15, 52
+  LA(x6, rvtest_Sroot_pg_tbl)
+  add x15, x15, x6
   LA(x14, rvtest_data_1)
-  LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R)
-  LA(x13, rvtest_Sroot_pg_tbl)
-  LA(x6, rvtest_data_1)
-  PTE_SETUP_COMMON(x14, x15, x9, x13, x6, LEVEL2)
+  srli x14, x14, 30
+  slli x14, x14, 28
+  LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R)
+  or x14, x14, x6
+  SREG x14, 0(x15)
   sfence.vma
 
   LI(x9, 0x800) // Test signature initialization

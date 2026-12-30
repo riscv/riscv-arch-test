@@ -216,7 +216,7 @@ def _make_mode_test(
         setup_asm = (f"csrr x{saved_medeleg}, medeleg",)
     regs = SvRegs.allocate(test_data)
     if target.mprv and target.operation == "rwx":
-        setup_asm = (*setup_asm, *invalid_data_identity(sv, regs, user=target.effective_mode == "Umode"))
+        setup_asm = (*setup_asm, *invalid_data_identity(sv, regs))
 
     suffix = target.mode[0].lower()
     if not base_cases:
@@ -255,7 +255,7 @@ def _make_mode_test(
             else:
                 for fault_address, operations in _FAULT_ADDRESSES[target.operation]:
                     if misaligned and target.mprv and operations == ("exec",):
-                        continue
+                        continue  # _add_access drops the fetch, which leaves no access to make
                     access = _add_access(
                         test_data,
                         sv,

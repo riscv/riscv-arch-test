@@ -242,11 +242,11 @@ covergroup Svadu_H_cg with function sample(ins_t ins);
         }
         // The write pseudoinstruction that htinst holds after a guest-page fault on a VS-stage A/D update, which only
         // a guest-page fault taken in HS-mode writes
-        `ifdef UDB_MEDELEG_DELEGATABLE_20 `ifdef UDB_MEDELEG_DELEGATABLE_21 `ifdef UDB_MEDELEG_DELEGATABLE_23
+        `ifdef UDB_MEDELEG_DELEGATABLE_21 `ifdef UDB_MEDELEG_DELEGATABLE_23
             htinst_write : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTINST) iff (ins.current.csr_wb[CSR_HTINST]) {
                 bins write = {'h3020};
             }
-        `endif `endif `endif
+        `endif `endif
     `else
         menvcfg_adue : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFGH, "adue") {
             bins off = {0};
@@ -259,11 +259,11 @@ covergroup Svadu_H_cg with function sample(ins_t ins);
         henvcfg : coverpoint ins.current.insn[31:20] {
             bins henvcfgh = {CSR_HENVCFGH};
         }
-        `ifdef UDB_MEDELEG_DELEGATABLE_20 `ifdef UDB_MEDELEG_DELEGATABLE_21 `ifdef UDB_MEDELEG_DELEGATABLE_23
+        `ifdef UDB_MEDELEG_DELEGATABLE_21 `ifdef UDB_MEDELEG_DELEGATABLE_23
             htinst_write : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTINST) iff (ins.current.csr_wb[CSR_HTINST]) {
                 bins write = {'h2020};
             }
-        `endif `endif `endif
+        `endif `endif
     `endif
 
     // VS-stage A/D bits (hgatp = Bare): Svade faults with henvcfg.ADUE = 0; Svadu updates them with henvcfg.ADUE = 1
@@ -279,8 +279,10 @@ covergroup Svadu_H_cg with function sample(ins_t ins);
     // A guest-page fault on the implicit store that updates a VS-stage A or D bit, taken in HS-mode
     `ifdef UDB_MEDELEG_DELEGATABLE_20 `ifdef UDB_MEDELEG_DELEGATABLE_21 `ifdef UDB_MEDELEG_DELEGATABLE_23
         cp_implicit_gpf  : cross priv_mode_vs, access, stage_modes, htinst_write;
-        cp_hlv_implicit  : cross priv_mode_hs, hlv, stage_modes, htinst_write;
     `endif `endif `endif
+    `ifdef UDB_MEDELEG_DELEGATABLE_21 `ifdef UDB_MEDELEG_DELEGATABLE_23
+        cp_hlv_implicit  : cross priv_mode_hs, hlv, stage_modes, htinst_write;
+    `endif `endif
     // henvcfg.ADUE is read-only zero while menvcfg.ADUE = 0
     cp_henvcfg_menvcfg : cross priv_mode_hs, csrrs, henvcfg, menvcfg_adue;
 endgroup

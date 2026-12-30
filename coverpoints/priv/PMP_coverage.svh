@@ -3382,7 +3382,7 @@ covergroup PMP_Sv_cg with function sample(ins_t ins);
     sw: coverpoint ins.current.insn {
         wildcard bins sw = {SW};
     }
-    jalr: coverpoint ins.prev.insn {
+    jalr: coverpoint ins.current.insn {
         wildcard bins jalr = {JALR};
     }
 
@@ -3613,7 +3613,7 @@ covergroup PMP_Svadu_cg with function sample(ins_t ins);
         }
     `endif
 
-    jalr: coverpoint ins.prev.insn {
+    jalr: coverpoint ins.current.insn {
         wildcard bins jalr = {JALR};
     }
     lw: coverpoint ins.current.insn {
@@ -3622,14 +3622,14 @@ covergroup PMP_Svadu_cg with function sample(ins_t ins);
     sw: coverpoint ins.current.insn {
         wildcard bins sw = {SW};
     }
-    load_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) {
-        bins load_acc_fault = {LOAD_ACCESS_FAULT} iff (ins.current.trap);
+    load_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC]) {
+        bins load_acc_fault = {LOAD_ACCESS_FAULT};
     }
-    store_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) {
-        bins store_acc_fault = {STORE_AMO_ACCESS_FAULT} iff (ins.current.trap);
+    store_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC]) {
+        bins store_acc_fault = {STORE_AMO_ACCESS_FAULT};
     }
-    ins_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) {
-        bins ins_acc_fault  = {INSTRUCTION_ACCESS_FAULT} iff (ins.current.trap);
+    ins_acc_fault: coverpoint  get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE) iff (ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC]) {
+        bins ins_acc_fault  = {INSTRUCTION_ACCESS_FAULT};
     }
 
     `ifdef UDB_MXLEN_64

@@ -1,0 +1,31 @@
+# Copyright (c) 2026, Harvey Mudd College
+# SPDX-License-Identifier: Apache-2.0
+# CI configuration for the VexRiscv core (LiteX "imac" netlist)
+
+ci_enabled: true
+
+exclude_extensions:
+  # ebreak and c.ebreak raise an illegal-instruction exception, not a breakpoint, because
+  # CsrPluginConfig.all leaves ebreakGen false:
+  # https://github.com/SpinalHDL/VexRiscv/blob/b6118e5cc2a33323425df6455697139021d50c72/src/main/scala/vexriscv/plugin/CsrPlugin.scala#L63
+  - Exceptions_Sm-
+  - Exceptions_Zc
+  # mepc[0] is writable (SpinalHDL/VexRiscv#489).
+  - Zicsr
+  - Sm_mcsr_access
+  # Writing a read-only CSR (cycle, mvendorid, ...) does not trap (SpinalHDL/VexRiscv#465).
+  - Sm_csr_ro
+  # ecall writes its encoding to mtval instead of 0 (SpinalHDL/VexRiscv#490).
+  # The trailing - keeps Sm_Zicntr_mtime.
+  - Sm_inst
+  - Sm_Zicntr-
+  # An interrupt leaves mtval unchanged instead of writing 0 (SpinalHDL/VexRiscv#492).
+  - Interrupts_Sm_trigger_M
+  # mret sets mstatus.MPP to 0 (U) on a hart without U-mode (SpinalHDL/VexRiscv#488).
+  - Sm_xret
+  # minstret counts the csrw that wrote it, so it reads one higher than written
+  # (SpinalHDL/VexRiscv#341, closed without a fix).
+  - Sm_mcsr_cntr
+
+apt_packages: "autoconf flex bison help2man libfl-dev ccache"
+install_script: ".github/scripts/install-vexriscv.sh"

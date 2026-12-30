@@ -1,0 +1,57 @@
+# Copyright (c) 2026, Harvey Mudd College
+# SPDX-License-Identifier: Apache-2.0
+# CI configuration for the NaxRiscv core
+
+ci_enabled: true
+
+exclude_extensions:
+  # A fetch from the I/O region (RVMODEL_ACCESS_FAULT_ADDRESS_FETCH) raises an instruction page
+  # fault, not an access fault, because the fetch stage folds !ALLOW_EXECUTE into WORD_FAULT_PAGE:
+  # https://github.com/SpinalHDL/NaxRiscv/blob/9f452d50560d02fb391bc8039f5453c54e0911af/src/main/scala/naxriscv/fetch/FetchCachePlugin.scala#L545
+  - Exceptions_Sm
+  - Exceptions_S
+  - Exceptions_U
+  - Sv_Exceptions_sv39_exceptions
+  # An AMO to unmapped I/O (RVMODEL_ACCESS_FAULT_ADDRESS_AMO) goes through the data cache instead of
+  # the peripheral bus and completes without a fault (SpinalHDL/NaxRiscv#187).
+  - Exceptions_Zaamo
+  - Sv_ExceptionsZaamo
+  - Sv_ExceptionsZaamoSm_sv39_exceptions_Zaamo_mprv
+  # mcounteren and scounteren read 0 but do not gate S-mode and U-mode access to cycle, instret and
+  # hpmcounter*. The trailing - keeps Sm_Zicntr_mtime.
+  # https://github.com/SpinalHDL/NaxRiscv/blob/9f452d50560d02fb391bc8039f5453c54e0911af/src/main/scala/naxriscv/misc/PerformanceCounterPlugin.scala#L49-L57
+  - Sm_Zicntr-
+  - S_Zicntr
+  - U_Zicntr
+  # STI is taken before SSI (SpinalHDL/NaxRiscv#184). Separately, an undelegated SEI, SSI or STI is
+  # taken before MEI, MSI and MTI, because the last interrupt registered wins:
+  # https://github.com/SpinalHDL/NaxRiscv/blob/9f452d50560d02fb391bc8039f5453c54e0911af/src/main/scala/naxriscv/misc/PrivilegedPlugin.scala#L645-L660
+  - Interrupts_Sm_priority_mideleg_M
+  - Interrupts_Sm_priority_mie
+  - Interrupts_Sm_priority_mip
+  - Interrupts_priority
+  # With mstatus.MPRV = 1 and MPP = S, SUM and the U-page check use the current privilege (M)
+  # instead of MPP (SpinalHDL/NaxRiscv#183).
+  - Sv_Sm_sv39_upage_mprv_set_sum_unset
+  # mret to S or U clears mstatus.MPRV, which privileged spec 1.12 requires. This config claims 1.11,
+  # which leaves MPRV alone on xRET, and so does Sail since riscv/sail-riscv#2096.
+  - Sm_xret
+  # Sv39 does not check that VA bits 63:39 equal bit 38, so a non-canonical address is translated
+  # (SpinalHDL/NaxRiscv#179, SpinalHDL/NaxRiscv#185).
+  - Sv_sv39_canonical
+  # feq, flt, fle, fmin and fmax treat the subnormal with only the top mantissa bit set (single
+  # 0x00400000, double 0x0008000000000000) as equal to zero of the same sign
+  # (SpinalHDL/NaxRiscv#176, SpinalHDL/NaxRiscv#167).
+  - F-feq.s
+  - F-fle.s
+  - F-flt.s
+  - F-fmax.s
+  - F-fmin.s
+  - D-feq.d
+  - D-fle.d
+  - D-flt.d
+  - D-fmax.d
+  - D-fmin.d
+
+apt_packages: "autoconf flex bison help2man libfl-dev ccache device-tree-compiler libsdl2-dev"
+install_script: ".github/scripts/install-naxriscv.sh"

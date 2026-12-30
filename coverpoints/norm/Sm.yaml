@@ -442,8 +442,8 @@ normative_rule_definitions:
   - name: mstatus_mstatush_xbe_warl
     coverpoint:
       [
-        "Sm_mcsr_cg/cp_mcsr_access_masked/mstatus",
-        "Sm_mcsr_cg/cp_mcsr_access_masked/mstatush",
+        "Sm_mcsr_cg/cp_mcsrwalk_masked/{mstatus, mstatush}",
+        "Needs infrastructure: writing a writable MBE, SBE or UBE needs big-endian support in the reference model.",
       ]
 
   # The TVM (Trap Virtual Memory) bit is a WARL field that supports intercepting
@@ -1302,7 +1302,7 @@ normative_rule_definitions:
   # a legal implementation is to make both the counter and its corresponding event
   # selector be read-only 0.
   - name: mhpmcounter_mhpmevent_rdonly0
-    coverpoint: ["Sm_mcsr_cg/cp_cntr_access", "Sm_mcsr_cg/cp_mcsr_access"]
+    coverpoint: ["Sm_mcsr_cg/cp_cntr_access", "Sm_mcsr_cg/cp_mhpmevent_access"]
 
   # support up to 64 bits of precision on RV32 and RV64.
   - name: mhpmcounter_sz
@@ -1312,7 +1312,11 @@ normative_rule_definitions:
   # csr:mhpmevent3[]&amp;#8205;&amp;#8211;&amp;#8205;csr:mhpmevent31[], are 64-bit WARL
   # registers that control which event causes the corresponding counter to increment.
   - name: mhpmevent_sz_warl_op
-    coverpoint: ["Sm_mcsr_cg/cp_mcsr_access"]
+    coverpoint:
+      [
+        "Sm_mcsr_cg/cp_mhpmevent_access (absent counters, where mhpmevent is read-only zero)",
+        "Needs infrastructure: accessing the mhpmevent of an implemented counter needs a reference-model parameter for its legal event values.",
+      ]
 
   # The meaning of these events is defined by the platform, but event 0 is defined
   # to mean "no event."

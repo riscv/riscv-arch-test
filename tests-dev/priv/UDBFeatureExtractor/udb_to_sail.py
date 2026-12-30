@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 RISC-V International
 #
-# Convert a UDB configuration into a Sail RISC-V (0.16) configuration file.
+# Convert a UDB configuration into a configuration file for the Sail version the framework pins.
 #
 # Written by David Harris with assistance from Claude.
 #
@@ -31,21 +31,34 @@ from pathlib import Path
 from typing import Any
 
 import pyjson5
+from act.config import REQUIRED_SAIL_VERSION
 from ruamel.yaml import YAML
 
-SAIL_SCHEMA = "https://github.com/riscv/sail-riscv/releases/download/0.16/sail_riscv_config_schema.json"
+SAIL_SCHEMA = (
+    f"https://github.com/riscv/sail-riscv/releases/download/{REQUIRED_SAIL_VERSION}/sail_riscv_config_schema.json"
+)
 
-# UDB extensions that Sail names differently
-SAIL_EXT_PATH = {"Smstateen": "Stateen.Smstateen", "Ssstateen": "Stateen.Ssstateen"}
-
-# Sail stateen bits, the UDB parameter that describes each (if any), and how to derive the bit
-# from the extension list when neither UDB nor the extractor gives it
+# Sail stateen bits and the UDB parameter that describes each
 STATEEN_TYPE = {"rw": "CSRBit_Writable", "read-only-0": "CSRBit_ReadOnlyZero", "read-only-1": "CSRBit_ReadOnlyOne"}
 STATEEN_UDB = {
+    "mstateen0.SE0": "MSTATEEN0_SE0_TYPE",
     "mstateen0.ENVCFG": "MSTATEEN_ENVCFG_TYPE",
+    "mstateen0.CSRIND": "MSTATEEN_CSRIND_TYPE",
     "mstateen0.CONTEXT": "MSTATEEN_CONTEXT_TYPE",
+    "mstateen0.P1P13": "MSTATEEN0_P1P13_TYPE",
+    "mstateen0.SRMCFG": "MSTATEEN0_SRMCFG_TYPE",
+    "mstateen0.FCSR": "MSTATEEN0_FCSR_TYPE",
+    "mstateen0.C": "MSTATEEN0_C_TYPE",
+    "mstateen1.SE1": "MSTATEEN1_SE1_TYPE",
+    "mstateen2.SE2": "MSTATEEN2_SE2_TYPE",
+    "mstateen3.SE3": "MSTATEEN3_SE3_TYPE",
     "hstateen0.ENVCFG": "HSTATEEN_ENVCFG_TYPE",
+    "hstateen0.CSRIND": "HSTATEEN_CSRIND_TYPE",
     "hstateen0.CONTEXT": "HSTATEEN_CONTEXT_TYPE",
+    "hstateen0.FCSR": "HSTATEEN0_FCSR_TYPE",
+    "hstateen0.C": "HSTATEEN0_C_TYPE",
+    "sstateen0.FCSR": "SSTATEEN0_FCSR_TYPE",
+    "sstateen0.C": "SSTATEEN0_C_TYPE",
 }
 
 XTVAL = {
@@ -103,7 +116,12 @@ def sail_default(sim: str, xlen: int) -> dict[str, Any]:
 
 
 def leaves(d: object, prefix: str = "") -> dict[str, Any]:
-    """Dotted leaf keys of a Sail configuration; {len, value} bitvectors and option types are leaves."""
+    """Dotted leaf keys of a Sail configuration; {len, value} bitvectors and option types are leaves.
+
+    The Sdtrig trigger list, one single-key object per trigger type, is keyed by the type.
+    """
+    if isinstance(d, list) and d and all(isinstance(t, dict) and len(t) == 1 for t in d):
+        d = {k: v for t in d for k, v in t.items()}
     if isinstance(d, dict) and d and not ({"len", "value"} >= set(d) or set(d) <= {"None", "Some"}):
         out: dict[str, Any] = {}
         for k, v in d.items():
@@ -153,11 +171,16 @@ class Converter:
         self.reads.update(f"ext:{n}" for n in names)
         return any(n in self.exts for n in names)
 
+    def node(self, path: str) -> dict[str, Any]:
+        """The object at a dotted path; the Sdtrig trigger list is indexed by trigger type."""
+        node: Any = self.cfg
+        for k in path.split("."):
+            node = next(t[k] for t in node if k in t) if isinstance(node, list) else node[k]
+        return node
+
     def set(self, key: str, value: object) -> None:
-        node = self.cfg
         parts = key.split(".")
-        for k in parts[:-1]:
-            node = node[k]
+        node = self.node(".".join(parts[:-1]))
         old = node.get(parts[-1])
         if isinstance(old, dict) and "value" in old and isinstance(value, int) and not isinstance(value, bool):
             value = {"len": old["len"], "value": f"0x{value:X}"}
@@ -181,17 +204,9 @@ class Converter:
         if any(v != first for v in values.values()):
             self.unmodelled.append(f"{key}: Sail has one setting but UDB has {values}")
 
-    def interrupts(self) -> int:
-        """The interrupt codes this hart can have, as a mask."""
-        irq = 0x888 | (0x222 if self.has("S") else 0) | (0x1444 if self.has("H") else 0)
-        return irq | (1 << 13 if self.has("Sscofpmf") else 0)
-
     def exceptions(self) -> int:
-        """The exception codes this hart can raise, as a mask (Sail rejects reserved ones)."""
-        exc = 0x00FDBFFF
-        if not self.has("H"):
-            exc &= ~((1 << 10) | (0xF << 20))
-        return exc
+        """The exception codes Sail does not treat as reserved, as a mask; 24-31 and 48-63 are custom."""
+        return 0xFFFF0000FF0DBBFF | (0xF00400 if self.has("H") else 0)
 
     # -- sections -----------------------------------------------------------------------------
     def base(self) -> None:
@@ -202,6 +217,8 @@ class Converter:
             self.set("base.privileged_isa_version", f"Privileged_ISA_1_{m.group(1)}")
         self.set("base.xlen", self.xlen)
         self.set("base.E", self.has("E") and not self.has("I"))
+        self.set_param("base.misa.implemented", "MISA_CSR_IMPLEMENTED")
+        self.set_param("base.misa.has_non_standard_extensions", "NON_STANDARD_EXTENSION_IMPLEMENTED")
         hpm_en = p.get("HPM_COUNTER_EN") if self.has("Zihpm") else None
         self.set("base.writable_hpm_counters", mask(hpm_en) & ~7)
         widths = {
@@ -253,7 +270,7 @@ class Converter:
             medeleg &= ~(3 << 18) | keep
         self.set("base.medeleg.delegatable_bits", medeleg)
         # mideleg bits 2, 6, 10 and 12 are read-only one with H, so Sail does not count them as delegatable
-        self.set("base.mideleg.delegatable_bits", mask(p.get("MIDELEG_DELEGATABLE")) & self.interrupts() & 0x2222)
+        self.set("base.mideleg.delegatable_bits", mask(p.get("MIDELEG_DELEGATABLE")) & 0x2222)
         if self.xlen == 32 and not self.has("Sscofpmf"):
             self.set("base.hpmevent_width_bits", 32)
         for key, params in XTVAL.items():
@@ -440,116 +457,117 @@ class Converter:
     def sdtrig(self) -> None:
         p = self.p
         t = "extensions.Sdtrig"
+        for ctx, exts in (("tcontrol", ()), ("mcontext", ()), ("hcontext", ("H",)), ("scontext", ("S",))):
+            self.set(
+                f"{t}.{ctx}.supported",
+                self.has("Sdtrig") and all(map(self.has, exts)) and bool(p.get(f"{ctx.upper()}_IMPLEMENTED")),
+            )
         if not self.has("Sdtrig"):
-            for ctx in ("mcontext", "hcontext", "scontext", "icount", "itrigger", "etrigger", "mcontrol6"):
-                self.set(f"{t}.{ctx}.supported", False)
+            self.set(f"{t}.num_triggers", 0)
+            self.set(f"{t}.triggers", [])
+            self.set(f"{t}.textra.supported", False)
             return
-        n = p.get("SDTRIG_NUM_TRIGGERS")
-        if n is not None:
-            if n > 16:
-                self.unmodelled.append(f"{t}.num_triggers: SDTRIG_NUM_TRIGGERS = {n}, Sail allows at most 16")
-            self.set(f"{t}.num_triggers", min(n, 16))
+        self.set_param(f"{t}.num_triggers", "SDTRIG_NUM_TRIGGERS")
         self.set_param(f"{t}.breakpoint_reentrancy", "SDTRIG_BREAKPOINT_REENTRANCY")
-        self.set(f"{t}.mcontext.supported", bool(p.get("MCONTEXT_IMPLEMENTED")))
-        self.set(f"{t}.hcontext.supported", bool(p.get("HCONTEXT_IMPLEMENTED")) and self.has("H"))
-        self.set(f"{t}.scontext.supported", bool(p.get("SCONTEXT_IMPLEMENTED")) and self.has("S"))
-        for trig in ("icount", "itrigger", "etrigger", "mcontrol6"):
-            per = p.get(f"SDTRIG_{trig.upper()}_SUPPORTED_TRIGGERS")
-            if per is not None:
-                self.set(f"{t}.{trig}.supported", any(per))
-                if any(per) and not all(per):
-                    self.unmodelled.append(f"{t}.{trig}.supported: Sail applies it to every trigger, UDB has {per}")
-        self.set_param(f"{t}.icount.count_hardwired_one", "SDTRIG_ICOUNT_COUNT_HARDWIRED_1")
-        self.set_param(f"{t}.icount.self_write_sets_pending", "SDTRIG_ICOUNT_SELF_WRITE_SETS_PENDING")
-        for trig, param in (
-            ("etrigger.supported_exceptions", "EXCEPTIONS"),
-            ("itrigger.supported_interrupts", "INTERRUPTS"),
-        ):
-            codes = p.get(f"SDTRIG_{trig.split('.')[0].upper()}_SUPPORTED_{param}")
-            if codes is not None:
-                legal = self.exceptions() if param == "EXCEPTIONS" else self.interrupts()
-                self.set(f"{t}.{trig}", sum(1 << c for c in codes if c < self.xlen) & legal)
+        self.set_param(f"{t}.hcontext.width", "DBG_HCONTEXT_WIDTH")
+        self.set_param(f"{t}.scontext.width", "DBG_SCONTEXT_WIDTH")
+        self.set_param(f"{t}.mcontrol6.max_chain_length", "SDTRIG_MAX_CHAIN_LENGTH")
+        self.set_param(f"{t}.textra.supported", "TDATA3_IMPLEMENTED")
+        self.set_param(f"{t}.textra.mhvalue_len", "SDTRIG_TEXTRA_MHVALUE_LEN")
+        self.set_param(f"{t}.textra.svalue_len", "SDTRIG_TEXTRA_SVALUE_LEN")
+
+        # One trigger object per type, starting from Sail's default for it; UDB's other trigger
+        # parameters apply to every trigger, so a type never needs two objects that differ
+        triggers = self.cfg["extensions"]["Sdtrig"]["triggers"]
+        tselects = {
+            kind: [i for i, supported in enumerate(p.get(f"SDTRIG_{kind.upper()}_SUPPORTED_TRIGGERS", [])) if supported]
+            for trigger in triggers
+            for kind in trigger
+        }
+        triggers[:] = [trigger for trigger in triggers if tselects[next(iter(trigger))]]
+        for trigger in triggers:
+            kind = next(iter(trigger))
+            key = f"{t}.triggers.{kind}"
+            self.set(f"{key}.tselects", tselects[kind])
+            for mode, exts in (("m", ()), ("s", ("S",)), ("u", ("U",)), ("vs", ("H",)), ("vu", ("H",))):
+                self.set(
+                    f"{key}.allowed_modes.{mode}",
+                    all(map(self.has, exts)) and bool(p.get(f"SDTRIG_{mode.upper()}_WRITABLE")),
+                )
+            if p.get("TDATA3_IMPLEMENTED"):
+                select = f"{key}.textra_cfg"
+                match = {
+                    "mhselect": {
+                        "mcontext_match": bool(p.get("SDTRIG_TEXTRA_MHSELECT_MCONTEXT_MATCH")),
+                        "vmid_match": bool(p.get("SDTRIG_TEXTRA_MHSELECT_VMID_MATCH")),
+                    },
+                    "sselect": {
+                        "scontext_match": bool(p.get("SDTRIG_TEXTRA_SSELECT_SCONTEXT_MATCH")),
+                        "asid_match": bool(p.get("SDTRIG_TEXTRA_SSELECT_ASID_MATCH")),
+                    },
+                }
+                self.set(select, {"Some": match})
+            else:
+                self.set(f"{key}.textra_cfg", {"None": None})
+            if kind == "mcontrol6":
+                self.mcontrol6(key)
+            elif kind == "icount":
+                self.set_param(f"{key}.count_is_hardwired_one", "SDTRIG_ICOUNT_COUNT_HARDWIRED_1")
+                self.set_param(f"{key}.self_write_sets_pending", "SDTRIG_ICOUNT_SELF_WRITE_SETS_PENDING")
+            else:
+                # Sail rejects reserved codes; interrupts 16 and up are for platform use
+                codes, legal = (
+                    ("interrupts", ~0xFFFF | 0x3EEE) if kind == "itrigger" else ("exceptions", self.exceptions())
+                )
+                self.set_param(
+                    f"{key}.supported_{codes}",
+                    f"SDTRIG_{kind.upper()}_SUPPORTED_{codes.upper()}",
+                    lambda v, legal=legal: sum(1 << c for c in v) & legal,
+                )
+
+    def mcontrol6(self, key: str) -> None:
+        p = self.p
         maskmax = p.get("SDTRIG_MCONTROL6_MASKMAX6")
         if maskmax is not None:
             if maskmax > self.xlen - 1:
                 self.unmodelled.append(
-                    f"{t}.mcontrol6.maskmax6: SDTRIG_MCONTROL6_MASKMAX6 = {maskmax}, Sail allows at most XLEN-1"
+                    f"{key}.maskmax6: SDTRIG_MCONTROL6_MASKMAX6 = {maskmax}, Sail allows at most XLEN-1"
                 )
-            self.set(f"{t}.mcontrol6.maskmax6", min(maskmax, self.xlen - 1))
-        self.set_param(f"{t}.mcontrol6.max_chain_length", "SDTRIG_MAX_CHAIN_LENGTH")
-        self.set(
-            f"{t}.textra.mhselect.mcontext_match",
-            bool(p.get("SDTRIG_TEXTRA_MHSELECT_MCONTEXT_MATCH")) and bool(p.get("MCONTEXT_IMPLEMENTED")),
+            self.set(f"{key}.maskmax6", min(maskmax, self.xlen - 1))
+        sizes = p.get("SDTRIG_MCONTROL6_SIZE_LEGAL_VALUES", [])
+        for code, size in enumerate((8, 16, 32, 48, 64, 128), 1):
+            self.set(f"{key}.supported_address_access_sizes.bits{size}", code in sizes)
+            if size <= 64:
+                self.set(
+                    f"{key}.supported_data_access_sizes.bits{size}",
+                    code in sizes and size <= self.xlen and bool(p.get("SDTRIG_MCONTROL6_SELECT_WRITABLE")),
+                )
+        accesses = "".join(
+            letter
+            for letter, name in (("R", "LOAD"), ("W", "STORE"), ("X", "EXECUTE"))
+            if p.get(f"SDTRIG_MCONTROL6_{name}_WRITABLE")
         )
-        self.set(f"{t}.textra.mhselect.vmid_match", bool(p.get("SDTRIG_TEXTRA_MHSELECT_VMID_MATCH")) and self.has("H"))
-        self.set(
-            f"{t}.textra.sselect.scontext_match",
-            bool(p.get("SDTRIG_TEXTRA_SSELECT_SCONTEXT_MATCH"))
-            and bool(self.cfg["extensions"]["Sdtrig"]["scontext"]["supported"]),
-        )
-        self.set(f"{t}.textra.sselect.asid_match", bool(p.get("SDTRIG_TEXTRA_SSELECT_ASID_MATCH")) and self.has("S"))
-        self.set_param(f"{t}.textra.mhvalue_len", "SDTRIG_TEXTRA_MHVALUE_LEN")
-        self.set_param(f"{t}.textra.svalue_len", "SDTRIG_TEXTRA_SVALUE_LEN")
+        if accesses:
+            self.set(f"{key}.allowed_accesses", "Allow_All" if accesses == "RWX" else f"Allow_Only_{accesses}")
+        else:
+            self.unmodelled.append(f"{key}.allowed_accesses: UDB has no writable LOAD, STORE or EXECUTE bit")
+        self.set_param(f"{key}.allow_chain", "SDTRIG_MAX_CHAIN_LENGTH", lambda n: n > 1)
 
     def stateen(self) -> None:
-        """Bits with a UDB parameter take it; the others are writable exactly when what they guard exists."""
+        """A bit whose UDB parameter does not exist in this configuration guards nothing, so it is read-only zero."""
         if not self.has("Smstateen", "Ssstateen"):
             return
-        sdtrig = self.cfg["extensions"]["Sdtrig"]
-        context = self.has("Sdtrig") and (sdtrig["scontext"]["supported"] or sdtrig["hcontext"]["supported"])
-        exists = {
-            "mstateen0.C": False,
-            "mstateen0.FCSR": self.has("Zfinx"),
-            "mstateen0.SE0": self.has("S"),
-            # P1P13 guards hedelegh, which exists only on RV32
-            "mstateen0.P1P13": self.has("H")
-            and self.xlen == 32
-            and self.cfg["base"]["privileged_isa_version"] == "Privileged_ISA_1_13",
-            "mstateen0.ENVCFG": self.has("S"),
-            "mstateen0.CONTEXT": context,
-            "mstateen0.SRMCFG": self.has("Ssqosid"),
-            "mstateen1.SE1": self.has("S"),
-            "mstateen2.SE2": self.has("S"),
-            "mstateen3.SE3": self.has("S"),
-            "hstateen0.C": False,
-            "hstateen0.FCSR": self.has("Zfinx"),
-            "hstateen0.ENVCFG": self.has("H"),
-            "hstateen0.CONTEXT": self.has("Sdtrig") and sdtrig["scontext"]["supported"],
-            "sstateen0.C": False,
-            "sstateen0.FCSR": self.has("Zfinx"),
-        }
-        for bit, present in exists.items():
-            value = "CSRBit_Writable" if present else "CSRBit_ReadOnlyZero"
-            param = STATEEN_UDB.get(bit)
-            if param in self.p:
-                value = STATEEN_TYPE[self.p[param]]
-                if not present and value != "CSRBit_ReadOnlyZero":
-                    self.unmodelled.append(
-                        f"extensions.Stateen.{bit}: {param} = {self.p[param]} but the feature is absent"
-                    )
-                    value = "CSRBit_ReadOnlyZero"
-            self.set(f"extensions.Stateen.{bit}", value)
+        for bit, param in STATEEN_UDB.items():
+            # Sail checks mstateen*.SE* even without Smstateen, where UDB has no mstateen parameters
+            absent = "rw" if ".SE" in bit and not self.has("Smstateen") else "read-only-0"
+            self.set(f"extensions.Stateen.{bit}", STATEEN_TYPE[self.p.get(param, absent)])
 
     def apply_extra(self) -> None:
         for key, value in self.extra.items():
-            node = self.cfg
             try:
-                for k in key.split(".")[:-1]:
-                    node = node[k]
-            except (KeyError, TypeError):
-                self.unmodelled.append(f"{key}: not a Sail 0.16 key (value {value!r})")
-                continue
-            self.set(key, value)
-        p1p13 = "extensions.Stateen.mstateen0.P1P13"
-        p1p13_exists = (
-            self.has("H") and self.xlen == 32 and self.cfg["base"]["privileged_isa_version"] == "Privileged_ISA_1_13"
-        )
-        if not p1p13_exists and self.extra.get(p1p13, "CSRBit_ReadOnlyZero") != "CSRBit_ReadOnlyZero":
-            # P1P13 guards hedelegh, which exists only with H on RV32; Sail insists the bit is otherwise read-only zero
-            self.unmodelled.append(
-                f"{p1p13}: measured {self.extra[p1p13]}, but Sail requires read-only zero without RV32 H"
-            )
-            self.set(p1p13, "CSRBit_ReadOnlyZero")
+                self.set(key, value)
+            except (KeyError, TypeError, StopIteration):
+                self.unmodelled.append(f"{key}: not a Sail key (value {value!r})")
         any_atp = any(self.has(f"Sv{n}") for n in (32, 39, 48, 57))
         if any_atp and self.extra.get("base.writable_fiom") is False:
             self.unmodelled.append(

@@ -30,21 +30,28 @@ CASES = {
     "max": {},
     "no-M": {"extensions": {"M": {"supported": False}}},
     "no-M-Zmmul": {"extensions": {"M": {"supported": False}, "Zmmul": {"supported": False}}},
-    # H requires I, and the Sh* extensions, the H exceptions (10, 20-23) in medeleg and etrigger,
-    # and the Sdtrig hcontext and VMID matching require H
+    # H requires I, and the Sh* extensions, the H exceptions (10, 20-23) in medeleg and the
+    # H fields of the Sdtrig triggers require H, so Sdtrig is off too
     "E": {
         "base": {"E": True, "medeleg": {"delegatable_bits": {"len": 64, "value": "0x0CB3FF"}}},
         "extensions": {
             **{
                 k: {"supported": False}
-                for k in ["H", "Sha", "Shcounterenw", "Shgatpa", "Shtvala", "Shvsatpa", "Shvstvala", "Shvstvecd"]
+                for k in [
+                    "H",
+                    "Sha",
+                    "Shcounterenw",
+                    "Shgatpa",
+                    "Shlcofideleg",
+                    "Shtvala",
+                    "Shvsatpa",
+                    "Shvstvala",
+                    "Shvstvecd",
+                ]
             },
-            "Stateen": {"mstateen0": {"P1P13": "CSRBit_ReadOnlyZero"}},  # hedelegh needs H
-            "Sdtrig": {
-                "hcontext": {"supported": False},
-                "textra": {"mhselect": {"vmid_match": False}},
-                "etrigger": {"supported_exceptions": {"len": "xlen", "value": "0x0DBBFF"}},
-            },
+            # these bits guard hedelegh, which needs H, and scontext, which needs Sdtrig
+            "Stateen": {"mstateen0": {"P1P13": "CSRBit_ReadOnlyZero", "CONTEXT": "CSRBit_ReadOnlyZero"}},
+            "Sdtrig": {"supported": False, "num_triggers": 0, "triggers": []},
         },
     },
     "no-A": {
@@ -72,7 +79,7 @@ CASES = {
         }
     },
     "no-C": {"extensions": {k: {"supported": False} for k in ["Zca", "Zcb", "Zcd", "Zcf", "Zcmop"]}},
-    # Zifencei is not switched off: Sail 0.14 decodes fence.i whatever the configuration says
+    # Zifencei is not switched off: Sail decodes fence.i whatever the configuration says
     "no-Zi": {
         "extensions": {
             k: {"supported": False}
@@ -169,9 +176,7 @@ CASES = {
                     "Zvkt",
                 ]
             },
-            **{k: {"supported": True} for k in ["Zfinx", "Zhinx", "Zhinxmin"]},
-            # Zdinx without D fails an assertion in Sail 0.14 (flen stays 32)
-            "Zdinx": {"supported": False},
+            **{k: {"supported": True} for k in ["Zfinx", "Zdinx", "Zhinx", "Zhinxmin"]},
         },
     },
 }

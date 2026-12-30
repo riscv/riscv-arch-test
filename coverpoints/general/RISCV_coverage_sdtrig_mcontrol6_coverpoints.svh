@@ -120,11 +120,26 @@ store_data_cmp: coverpoint (ins.current.rs2_val == '0       ? 3'd0 :
         type_option.weight = 0;
         bins zero_bit[] = {[0:((`UDB_SDTRIG_MCONTROL6_MASKMAX6 < XLEN-1) ? `UDB_SDTRIG_MCONTROL6_MASKMAX6 : XLEN-1) - 1]};
     }
-    store_data_napot: coverpoint ins.current.rs2_val {
+    store_data_napot: coverpoint sdtrig_napot_data_case(ins) {
         type_option.weight = 0;
-        bins zero           = {'0};
-        wildcard bins other = {'x} iff (ins.current.rs2_val != '0 && ins.current.rs2_val != '1);
-        bins ones           = {'1};
+        bins zero     = {2'd1};
+        bins in_range = {2'd2};
+        bins adjacent = {2'd3};
+    }
+    // The address test's ranges also stay within the physical address space
+    tdata2_napot_adr: coverpoint $clog2(~ins.current.csr[CSR_TDATA2] & (ins.current.csr[CSR_TDATA2] + 1)) iff (ins.current.csr[CSR_TDATA2] != '1) {
+        type_option.weight = 0;
+        bins zero_bit[] = {[0:((`UDB_SDTRIG_MCONTROL6_MASKMAX6 < XLEN-1) ? `UDB_SDTRIG_MCONTROL6_MASKMAX6 : XLEN-1) - 1]} with (item < `UDB_PHYS_ADDR_WIDTH - 1);
+    }
+    // cp_mcontrol6_match_napot_adr: an lb inside tdata2's range or in the adjacent one
+    load_lb: coverpoint ins.current.insn {
+        type_option.weight = 0;
+        wildcard bins lb = {LB};
+    }
+    load_napot_adr: coverpoint sdtrig_napot_adr_case(ins) {
+        type_option.weight = 0;
+        bins in_range = {2'd1};
+        bins adjacent = {2'd2};
     }
     // cp_mcontrol6_napot_allones: a csrw of all ones to tdata2
     tdata2_write_ones: coverpoint ins.current.rs1_val {

@@ -72,7 +72,7 @@ def _begin_test(
 
 
 def _make_pmp_on_pa(test_data: TestData, sv: SvMode, mode: str, amode: str = "napot") -> TestChunk:
-    """PMP entry 1 covers the translated data page. The TOR twin bounds the same bytes below with pmpaddr0."""
+    """PMP entry 1 covers the translated data page. TOR bounds the same bytes, with pmpaddr0 as the bottom."""
     regs = SvRegs.allocate(test_data)
     crosses = _crosses("PA", mode, amode)
     tor = amode == "tor"
@@ -125,7 +125,7 @@ def _make_pmp_on_pa(test_data: TestData, sv: SvMode, mode: str, amode: str = "na
 
 
 def _make_pmp_on_pte(test_data: TestData, sv: SvMode, mode: str, amode: str = "napot") -> TestChunk:
-    """PMP covers the page table at each level. NAPOT uses entry 0; the TOR twin uses entry 1, bounded
+    """PMP covers the page table at each level. NAPOT uses entry 0; TOR uses entry 1, bounded
     below by pmpaddr0, over the same bytes."""
     va_data, va_code = PMP_PTE_VAS[sv.name]
     regs = SvRegs.allocate(test_data)
@@ -148,7 +148,7 @@ def _make_pmp_on_pte(test_data: TestData, sv: SvMode, mode: str, amode: str = "n
     for number, level in enumerate(sv.levels_desc, start=1):
         top = level == sv.levels - 1
         chunk.code.extend(
-            [*pmp.set_pmpaddr(amode, entry, sv.page_table_label(level), tor_bytes=pmp.TOR_TWIN_BYTES), ""]
+            [*pmp.set_pmpaddr(amode, entry, sv.page_table_label(level), tor_bytes=pmp.NAPOT_REGION_BYTES), ""]
         )
         if top:
             chunk.code.extend(

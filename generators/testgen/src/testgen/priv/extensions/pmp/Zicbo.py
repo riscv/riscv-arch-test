@@ -14,10 +14,10 @@ from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.pmp.helpers import (
     LOCKED_LXWR_CASES,
+    lxwr_parts,
     lxwr_walk_body,
     make_exec_region,
     napot_mask_defines,
-    tor_twin_parts,
 )
 from testgen.priv.extensions.pmp.probes import (
     ProbeGenerator,
@@ -26,7 +26,7 @@ from testgen.priv.extensions.pmp.probes import (
 )
 from testgen.priv.registry import add_priv_test_generator
 
-#: The page-sized region: NAPOT encodes it from PMP_REGION_SHIFT; a TOR twin bounds the same bytes.
+#: The page-sized region: NAPOT encodes it from PMP_REGION_SHIFT; TOR bounds the same bytes.
 _PAGE_BYTES = "(1 << PMP_REGION_SHIFT)"
 
 # The locked NAPOT region is max(page, grain) bytes from TEST_FOR_EXECUTION; pad to its end so that
@@ -39,7 +39,7 @@ _CBOZ_INSTRUCTIONS = ("cbo.zero",)
 
 def _make_cbo_chunks(test_data: TestData, name: str, instructions: tuple[str, ...], amode: str) -> list[TestChunk]:
     """cbo.* against one locked page-sized region, one WR encoding per file. NAPOT uses entry 0;
-    the TOR twin uses entry 1, bounded below by pmpaddr0."""
+    TOR uses entry 1, bounded below by pmpaddr0."""
     tor = "_tor" if amode == "tor" else ""
     probe_generator: ProbeGenerator = partial(gen_cbo, instructions=instructions)
     names = [f"cp_cbo_{instruction.removeprefix('cbo.')}{tor}" for instruction in instructions]
@@ -70,18 +70,10 @@ def _make_cbo_chunks(test_data: TestData, name: str, instructions: tuple[str, ..
 
 
 def _prefetch_chunks(test_data: TestData, amode: str) -> list[TestChunk]:
-    """prefetch.* against a locked page-sized region with each legal XWR. The TOR twin stacks its
-    cases on entries 5, 3 and 1, so it takes two files."""
-    if amode == "tor":
-        parts = [
-            (f"Zicbo_prefetch_tor-{part:02d}", cases, 3 * part - 2)
-            for part, cases in enumerate(tor_twin_parts(LOCKED_LXWR_CASES), 1)
-        ]
-    else:
-        parts = [("Zicbo_prefetch", LOCKED_LXWR_CASES, 1)]
+    """prefetch.* against a locked page-sized region with each legal XWR."""
     tor = "_tor" if amode == "tor" else ""
     chunks = []
-    for name, cases, first in parts:
+    for name, cases, first in lxwr_parts(f"Zicbo_prefetch{tor}", LOCKED_LXWR_CASES, amode):
         chunk = test_data.begin_test_chunk(name)
         chunk.section_header = comment_banner(
             f"cp_prefetch_i{tor}, cp_prefetch_r{tor} and cp_prefetch_w{tor}",

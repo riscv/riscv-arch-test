@@ -162,26 +162,32 @@ LOCKED_LXWR_CASES: list[tuple[str, int]] = [
 #: The same six encodings with L=0.
 UNLOCKED_LXWR_CASES: list[tuple[str, int]] = [(f"0{lxwr[1:]}", entry) for lxwr, entry in LOCKED_LXWR_CASES]
 
-#: TOR regions need two pmpaddr CSRs, so each half of the six cases uses every other entry. Entries 0-5
+#: TOR regions need two pmpaddr CSRs, so stacked cases use every other entry, three to a file. Entries 0-5
 #: lie below the background entry whenever at least 8 entries are usable.
 TOR_ENTRIES: tuple[int, ...] = (5, 3, 1)
 
-#: The TOR twins of the NAPOT tests place each region on entries 5, 3 and 1 (bottoms in
-#: pmpaddr4, 2 and 0), so they need only seven usable entries. Six stacked cases therefore
-#: take two test files.
-TOR_TWIN_ENTRIES = (5, 3, 1)
-
-#: A TOR twin bounds the same region as the NAPOT test it mirrors: the NAPOT region under test
-#: (PMP_NAPOT_REGION_START, g_napot bytes), so the probes and address coverpoints are shared.
-TOR_TWIN_BYTES = "PMP_NAPOT_REGION_BYTES"
+#: Bytes in the smallest NAPOT region. The TOR version of a NAPOT test bounds the same bytes, so the two share their
+#: probes and address coverpoints.
+NAPOT_REGION_BYTES = "PMP_NAPOT_REGION_BYTES"
 
 
-def tor_twin_parts(cases: list[tuple[str, int]]) -> list[list[tuple[str, int]]]:
-    """Split stacked NAPOT LXWR cases into files of three, each on TOR entries 5, 3 and 1."""
-    return [
-        list(zip([lxwr for lxwr, _ in cases[start : start + 3]], TOR_TWIN_ENTRIES, strict=False))
-        for start in range(0, len(cases), 3)
-    ]
+def lxwr_parts(
+    name: str, cases: list[tuple[str, int]], amode: str, *, split: bool = False
+) -> list[tuple[str, list[tuple[str, int]], int]]:
+    """Divide stacked LXWR ``cases`` into test files: (chunk name, cases, number of the first case) for each.
+
+    TOR takes three cases per file, on TOR_ENTRIES. The other modes keep every case and its entry in one
+    file, or put three in each if ``split``.
+    """
+    if amode != "tor" and not split:
+        return [(name, cases, 1)]
+    parts = []
+    for part, start in enumerate(range(0, len(cases), 3), start=1):
+        chosen = cases[start : start + 3]
+        if amode == "tor":
+            chosen = [(lxwr, entry) for (lxwr, _), entry in zip(chosen, TOR_ENTRIES, strict=True)]
+        parts.append((f"{name}-{part:02d}", chosen, start + 1))
+    return parts
 
 
 def lxwr_walk_body(

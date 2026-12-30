@@ -38,7 +38,7 @@ def _add_pte_readback(test_data: TestData, sv: SvMode, regs: SvRegs, level: int,
 
 def _make_svadupmp_mode(test_data: TestData, sv: SvMode, mode: str, amode: str = "napot") -> TestChunk:
     """PMP removes W from the page table at each level, so the hardware A/D update faults. NAPOT uses
-    entry 0; the TOR twin uses entry 1, bounded below by pmpaddr0, over the same bytes."""
+    entry 0; TOR uses entry 1, bounded below by pmpaddr0, over the same bytes."""
     csr, mask = ("menvcfg", "MENVCFG_ADUE") if sv.xlen == 64 else ("menvcfgh", "MENVCFGH_ADUE")
     regs = SvRegs.allocate(test_data)
     tor = amode == "tor"
@@ -64,7 +64,7 @@ def _make_svadupmp_mode(test_data: TestData, sv: SvMode, mode: str, amode: str =
             number += 1
             if index == 0:
                 chunk.code.extend(
-                    [*pmp.set_pmpaddr(amode, entry, sv.page_table_label(level), tor_bytes=pmp.TOR_TWIN_BYTES), ""]
+                    [*pmp.set_pmpaddr(amode, entry, sv.page_table_label(level), tor_bytes=pmp.NAPOT_REGION_BYTES), ""]
                 )
                 if level == sv.levels - 1:
                     chunk.code.extend(

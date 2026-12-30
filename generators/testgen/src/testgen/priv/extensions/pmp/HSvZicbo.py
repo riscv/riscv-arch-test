@@ -24,7 +24,7 @@ from testgen.priv.registry import add_priv_test_generator
 
 def _pmp_cases_for(amode: str) -> Callable[[TestData, Chunk, str], list[str]]:
     """PMP denies the test page (XWR = 000), then allows only reads (XWR = 001), through both stages'
-    kilopages. NAPOT uses entry 0; the TOR twin uses entry 1, bounded below by pmpaddr0.
+    kilopages. NAPOT uses entry 0; TOR uses entry 1, bounded below by pmpaddr0.
 
     set_pmpaddr clobbers x5 and x6 before each case loads its registers.
     """

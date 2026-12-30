@@ -15,20 +15,19 @@ from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.pmp.helpers import (
     CSR_CHECK_REG,
     LOCKED_LXWR_CASES,
+    NAPOT_REGION_BYTES,
     PARTIAL_CASES,
     PARTIAL_DATA,
     REGION_BLOBS,
-    TOR_ENTRIES,
-    TOR_TWIN_BYTES,
     UNLOCKED_LXWR_CASES,
     cfg_byte,
     cfg_shift,
+    lxwr_parts,
     lxwr_walk_body,
     napot_mask_defines,
     partial_match_body,
     set_pmpaddr,
     set_pmpcfg,
-    tor_twin_parts,
     zero_pmp_regs,
 )
 from testgen.priv.extensions.pmp.probes import (
@@ -92,36 +91,35 @@ def _make_cfg_a_off_chunk(test_data: TestData, mode: Mode) -> TestChunk:
     return test_data.end_test_chunk()
 
 
-def _make_cfg_xwr_chunk(
-    test_data: TestData, mode: Mode, *, locked: bool, amode: str = "napot", part: int | None = None
-) -> TestChunk:
-    """Every load and store width plus a jalr from the lower mode at the region under test. The TOR
-    twin bounds the same region with entries 5, 3 and 1, so its six cases take two files."""
-    name = "cfg_XWR" if locked else "cfg_XWR_unlocked"
-    cases = LOCKED_LXWR_CASES if locked else UNLOCKED_LXWR_CASES
-    suffix = ""
-    first = 1
-    if amode == "tor":
-        assert part is not None
-        cases = tor_twin_parts(cases)[part - 1]
-        suffix = f"_tor-{part:02d}"
-        first = 3 * (part - 1) + 1
-    chunk = test_data.begin_test_chunk(f"{mode.letter}_{name}{suffix}")
+def _make_cfg_xwr_chunks(test_data: TestData, mode: Mode, amode: str, *, locked: bool) -> list[TestChunk]:
+    """Every load and store width plus a jalr from the lower mode at the region under test."""
     tor = "_tor" if amode == "tor" else ""
-    chunk.section_header = comment_banner(
-        f"{mode.suite} cp_cfg_X{tor}, cp_cfg_R{tor} and cp_cfg_W{tor}",
-        f"Every load and store width plus a jalr from {mode.letter} mode at the start of a {amode.upper()} region, "
-        f"L = {int(locked)}, each legal XWR.",
-    )
+    name = f"{mode.letter}_cfg_XWR{'' if locked else '_unlocked'}{tor}"
     crosses = cross_by_access(execute=f"cp_cfg_X{tor}", load=f"cp_cfg_R{tor}", store=f"cp_cfg_W{tor}")
-    chunk.code.extend(
-        lxwr_walk_body(
-            test_data, cases, amode, gen_rwx_all, crosses, first=first, lower_mode=mode.letter, tor_bytes=TOR_TWIN_BYTES
+    chunks = []
+    for chunk_name, cases, first in lxwr_parts(name, LOCKED_LXWR_CASES if locked else UNLOCKED_LXWR_CASES, amode):
+        chunk = test_data.begin_test_chunk(chunk_name)
+        chunk.section_header = comment_banner(
+            f"{mode.suite} cp_cfg_X{tor}, cp_cfg_R{tor} and cp_cfg_W{tor}",
+            f"Every load and store width plus a jalr from {mode.letter} mode at the start of a {amode.upper()} region, "
+            f"L = {int(locked)}, each legal XWR.",
         )
-    )
-    # The NAPOT pad keeps the region 8-byte aligned at every grain, so ld and sd stay naturally aligned.
-    chunk.raw_data.extend(REGION_BLOBS["napot_pad"])
-    return test_data.end_test_chunk()
+        chunk.code.extend(
+            lxwr_walk_body(
+                test_data,
+                cases,
+                amode,
+                gen_rwx_all,
+                crosses,
+                first=first,
+                lower_mode=mode.letter,
+                tor_bytes=NAPOT_REGION_BYTES,
+            )
+        )
+        # The NAPOT pad keeps the region 8-byte aligned at every grain, so ld and sd stay naturally aligned.
+        chunk.raw_data.extend(REGION_BLOBS["napot_pad"])
+        chunks.append(test_data.end_test_chunk())
+    return chunks
 
 
 def _csr_walk(symbol: str, first: str, count: int, string_label: str, mode: Mode) -> list[str]:
@@ -165,12 +163,12 @@ def _make_csr_access_chunk(test_data: TestData, mode: Mode) -> TestChunk:
     return test_data.end_test_chunk()
 
 
-def _make_mprv_chunk(test_data: TestData, mode: Mode, part: int, amode: str = "napot") -> TestChunk:
-    """M-mode accesses with MPRV = {0, 1} and MPP = the lower mode. The NAPOT test uses entry 0;
-    the TOR twin uses entry 1, bounded below by pmpaddr0."""
-    tor = amode == "tor"
+def _make_mprv_chunk(test_data: TestData, mode: Mode, part: int, amode: str) -> TestChunk:
+    """M-mode accesses with MPRV = {0, 1} and MPP = the lower mode. NAPOT uses entry 0;
+    TOR uses entry 1, bounded below by pmpaddr0."""
+    tor = "_tor" if amode == "tor" else ""
     entry = 1 if tor else 0
-    chunk = test_data.begin_test_chunk(f"{mode.letter}_mprv_check{'_tor' if tor else ''}-0{part}")
+    chunk = test_data.begin_test_chunk(f"{mode.letter}_mprv_check{tor}-0{part}")
     xwr = "000" if part == 1 else "111"
     body = [
         *zero_pmp_regs(),
@@ -186,14 +184,13 @@ def _make_mprv_chunk(test_data: TestData, mode: Mode, part: int, amode: str = "n
         "RVTEST_PMP_SET_BACKGROUND x4",
         "",
     ]
-    suffix = "_tor" if tor else ""
-    crosses = cross_by_access(execute=f"cp_mprv{suffix}_jalr", load=f"cp_mprv{suffix}_lw", store=f"cp_mprv{suffix}_sw")
+    crosses = cross_by_access(execute=f"cp_mprv{tor}_jalr", load=f"cp_mprv{tor}_lw", store=f"cp_mprv{tor}_sw")
     n = 0
     for lock in (0, 1):
         body.extend(
             [
                 "",
-                *set_pmpaddr(amode, entry, tor_bytes=TOR_TWIN_BYTES),
+                *set_pmpaddr(amode, entry, tor_bytes=NAPOT_REGION_BYTES),
                 *set_pmpcfg(entry, f"PMPREGION_LXWR_{lock}{xwr}"),
             ]
         )
@@ -209,7 +206,7 @@ def _make_mprv_chunk(test_data: TestData, mode: Mode, part: int, amode: str = "n
                 ]
             )
     chunk.section_header = comment_banner(
-        f"{mode.suite} cp_mprv{suffix}_jalr, cp_mprv{suffix}_lw and cp_mprv{suffix}_sw",
+        f"{mode.suite} cp_mprv{tor}_jalr, cp_mprv{tor}_lw and cp_mprv{tor}_sw",
         f"{{jalr, sw, lw}} from M-mode with mstatus.MPRV = {{0, 1}} and MPP = {mode.letter}, "
         f"{amode.upper()} region on entry {entry}, L = {{0, 1}}, XWR = {xwr}.",
     )
@@ -218,37 +215,30 @@ def _make_mprv_chunk(test_data: TestData, mode: Mode, part: int, amode: str = "n
     return test_data.end_test_chunk()
 
 
-def _make_legal_chunk(test_data: TestData, mode: Mode, amode: str, part: int | None = None) -> TestChunk:
+def _make_legal_chunks(test_data: TestData, mode: Mode, amode: str) -> list[TestChunk]:
     """The six unlocked XWR encodings against one NA4, NAPOT or TOR region, from the lower mode."""
-    cases = UNLOCKED_LXWR_CASES if part is None else UNLOCKED_LXWR_CASES[3 * (part - 1) : 3 * part]
-    if amode == "tor":
-        cases = [(lxwr, entry) for (lxwr, _), entry in zip(cases, TOR_ENTRIES, strict=True)]
-    name = f"{amode}_legal_lxwr" + ("" if part is None else f"-0{part}")
     generator = {"na4": gen_rwx_na4, "napot": gen_rwx_napot, "tor": gen_rwx_legal}[amode]
-    chunk = test_data.begin_test_chunk(f"{mode.letter}_{name}")
-    chunk.section_header = comment_banner(
-        f"{mode.suite} cp_cfg_A_{amode}_jalr, cp_cfg_A_{amode}_lw and cp_cfg_A_{amode}_sw",
-        f"{{jalr, sw, lw}} from {mode.letter} mode at and around a {amode.upper()} region, L = 0, each legal XWR.",
+    crosses = cross_by_access(
+        execute=f"cp_cfg_A_{amode}_jalr",
+        load="cp_cfg_R",
+        store="cp_cfg_W",
+        lw=f"cp_cfg_A_{amode}_lw",
+        sw=f"cp_cfg_A_{amode}_sw",
     )
-    chunk.code.extend(
-        lxwr_walk_body(
-            test_data,
-            cases,
-            amode,
-            generator,
-            cross_by_access(
-                execute=f"cp_cfg_A_{amode}_jalr",
-                load="cp_cfg_R",
-                store="cp_cfg_W",
-                lw=f"cp_cfg_A_{amode}_lw",
-                sw=f"cp_cfg_A_{amode}_sw",
-            ),
-            first=1 if part is None else 3 * (part - 1) + 1,
-            lower_mode=mode.letter,
+    name = f"{mode.letter}_{amode}_legal_lxwr"
+    chunks = []
+    for chunk_name, cases, first in lxwr_parts(name, UNLOCKED_LXWR_CASES, amode, split=amode == "napot"):
+        chunk = test_data.begin_test_chunk(chunk_name)
+        chunk.section_header = comment_banner(
+            f"{mode.suite} cp_cfg_A_{amode}_jalr, cp_cfg_A_{amode}_lw and cp_cfg_A_{amode}_sw",
+            f"{{jalr, sw, lw}} from {mode.letter} mode at and around a {amode.upper()} region, L = 0, each legal XWR.",
         )
-    )
-    chunk.raw_data.extend(REGION_BLOBS[amode])
-    return test_data.end_test_chunk()
+        chunk.code.extend(
+            lxwr_walk_body(test_data, cases, amode, generator, crosses, first=first, lower_mode=mode.letter)
+        )
+        chunk.raw_data.extend(REGION_BLOBS[amode])
+        chunks.append(test_data.end_test_chunk())
+    return chunks
 
 
 def make_lower_mode_base(test_data: TestData, mode: Mode) -> list[TestChunk]:
@@ -258,19 +248,11 @@ def make_lower_mode_base(test_data: TestData, mode: Mode) -> list[TestChunk]:
 
 def make_lower_mode_amode(test_data: TestData, mode: Mode, amode: str) -> list[TestChunk]:
     """Build lower-mode PMP tests for one PMP address mode."""
-    if amode == "na4":
-        return [_make_legal_chunk(test_data, mode, amode)]
-    chunks = [_make_legal_chunk(test_data, mode, amode, part) for part in (1, 2)]
-    if amode == "napot":
-        chunks.extend(_make_cfg_xwr_chunk(test_data, mode, locked=locked) for locked in (True, False))
-        chunks.extend(_make_mprv_chunk(test_data, mode, part) for part in (1, 2))
-    else:
-        chunks.extend(
-            _make_cfg_xwr_chunk(test_data, mode, locked=locked, amode="tor", part=part)
-            for locked in (True, False)
-            for part in (1, 2)
-        )
-        chunks.extend(_make_mprv_chunk(test_data, mode, part, "tor") for part in (1, 2))
+    chunks = _make_legal_chunks(test_data, mode, amode)
+    if amode != "na4":
+        for locked in (True, False):
+            chunks.extend(_make_cfg_xwr_chunks(test_data, mode, amode, locked=locked))
+        chunks.extend(_make_mprv_chunk(test_data, mode, part, amode) for part in (1, 2))
     return chunks
 
 

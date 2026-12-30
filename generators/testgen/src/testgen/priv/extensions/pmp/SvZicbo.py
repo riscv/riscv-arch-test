@@ -84,7 +84,7 @@ def _begin_test(
 
 
 def _make_on_pa(test_data: TestData, sv: SvMode, mode: str, extension: str, amode: str = "napot") -> TestChunk:
-    """PMP covers the translated data page with X only. NAPOT uses entry 0; the TOR twin uses entry 1,
+    """PMP covers the translated data page with X only. NAPOT uses entry 0; TOR uses entry 1,
     bounded below by pmpaddr0, over the same bytes."""
     regs = SvRegs.allocate(test_data)
     tor = amode == "tor"
@@ -132,7 +132,7 @@ def _make_on_pa(test_data: TestData, sv: SvMode, mode: str, extension: str, amod
 
 
 def _make_on_pte(test_data: TestData, sv: SvMode, mode: str, extension: str, amode: str = "napot") -> TestChunk:
-    """PMP covers the page table at each level with X only. NAPOT uses entry 0; the TOR twin uses
+    """PMP covers the page table at each level with X only. NAPOT uses entry 0; TOR uses
     entry 1, bounded below by pmpaddr0, over the same bytes."""
     va_data, va_code = PMP_PTE_VAS[sv.name]
     regs = SvRegs.allocate(test_data)
@@ -155,7 +155,7 @@ def _make_on_pte(test_data: TestData, sv: SvMode, mode: str, extension: str, amo
     for number, level in enumerate(sv.levels_desc, start=1):
         top = level == sv.levels - 1
         chunk.code.extend(
-            [*pmp.set_pmpaddr(amode, entry, sv.page_table_label(level), tor_bytes=pmp.TOR_TWIN_BYTES), ""]
+            [*pmp.set_pmpaddr(amode, entry, sv.page_table_label(level), tor_bytes=pmp.NAPOT_REGION_BYTES), ""]
         )
         if top:
             chunk.code.extend(

@@ -32,7 +32,7 @@ implemented_extensions: # VERIFIED against User Manual (Introduction)
   - { name: U, version: "= 1.0.0" } # always implemented: CV32E40S has Machine and User modes
 
 params:
-  NON_STANDARD_EXTENSION_IMPLEMENTED: false
+  NON_STANDARD_EXTENSION_IMPLEMENTED: true # misa.X is always 1
   # XLEN parameters (VERIFIED — User Manual, Introduction; RV32I base ISA)
   MXLEN: 32
   PHYS_ADDR_WIDTH: 32 # VERIFIED — 32-bit addressing, no Sv32
@@ -62,7 +62,7 @@ params:
   REPORT_VA_IN_MTVAL_ON_STORE_AMO_ACCESS_FAULT: false
   REPORT_VA_IN_MTVAL_ON_INSTRUCTION_ACCESS_FAULT: false
   REPORT_ENCODING_IN_MTVAL_ON_ILLEGAL_INSTRUCTION: false
-  MTVAL_WIDTH: 32 # 32-bit field, RO hardwired to 0 — all REPORT_* flags are false
+  MTVAL_WIDTH: 0 # mtval is read-only zero
 
   # Misaligned load/store support (VERIFIED — User Manual, Pipeline Details: split transactions for misaligned)
   MISALIGNED_LDST: true # VERIFIED — misaligned accesses supported via split bus transactions (main memory only)
@@ -99,7 +99,7 @@ params:
   MARCHID_IMPLEMENTED: true
   MIMPID_IMPLEMENTED: true
   PMA_GRANULARITY: 2 # Schema minimum (= 4 bytes); PMA_NUM_REGIONS=1, region 0 covers 0x00000000–0x003FFFFF
-  NUM_PMP_ENTRIES: 16 # PMP_NUM_REGIONS=16; 16 PMP regions with full CSR access
+  NUM_PMP_ENTRIES: 64 # all PMP CSRs exist; entries 16-63 are read-only zero (PMP_NUM_REGIONS=16)
   PMP_GRANULARITY: 2 # VERIFIED — G=0 → minimum 4-byte granularity (User Manual, Physical Memory Protection); UDB PMP_GRANULARITY = G+2 = 2
   NUM_USABLE_PMP_ENTRIES: 16
   PMP_NA4_SUPPORTED: true

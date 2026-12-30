@@ -1,6 +1,7 @@
 // Wrapper for the CV32E40S in the cv32e40x-dv "core" testbench: CV32E40S, memory and
 // virtual peripherals. install-cve4.sh builds it with cv32e40x-dv's tb_top, mm_ram and
 // dp_ram, which are core-independent apart from the wrapper's name.
+// CI's cache key covers only install-cve4.sh, so change that file too when editing this one.
 //
 // Adapted from cv32e40x-dv 93ce70f tb/core/cv32e40x_tb_wrapper.sv.
 // Copyright 2018 Robert Balas <balasr@student.ethz.ch>

@@ -11,7 +11,7 @@
       "implemented": true,
       // Whether non-standard extensions are supported.  This affects
       // the value of the `misa.X` bit, which is currently read-only.
-      "has_non_standard_extensions": false
+      "has_non_standard_extensions": true
     },
     // Whether a `mhpmcounter` increments if the event it is counting
     // was generated during a write to its corresponding `mhpmevent`
@@ -205,8 +205,8 @@
     "vmidlen": 7,
     "pmp": {
       "grain": 0,
-      // PMP_NUM_REGIONS=16, PMP_GRANULARITY=0 (G=0)
-      "count": 16,
+      // All 64 entries exist; entries 16-63 are read-only zero (PMP_NUM_REGIONS=16)
+      "count": 64,
       "usable_count": 16,
       "tor_supported": true,
       "na4_supported": true,
@@ -494,7 +494,7 @@
     "Zihintntl": { "supported": false },
     "Zihintpause": { "supported": false },
     // no hpmcounter3-31 CSRs; mhpmcounter3-31(h) and mhpmevent3-31 are hard-wired to 0,
-    // which Sail 0.16 provides without Zihpm (User Manual, Performance Counters)
+    // which Sail provides without Zihpm (User Manual, Performance Counters)
     "Zihpm": { "supported": false },
     "Zimop": { "supported": false },
     "Zmmul": { "supported": true },

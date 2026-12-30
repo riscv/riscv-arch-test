@@ -150,6 +150,7 @@ def _h_chunks(test_data: TestData, *modes: SvMode) -> list[TestChunk]:
     return [_h_chunk(test_data, sv, mode) for sv in modes for mode in ("VS", "VU")]
 
 
+# march_extensions is empty because GNU as does not accept svrsw60t59b in -march
 @add_priv_test_generator(
     "Svrsw60t59b",
     required_extensions=["Sv39", "Svrsw60t59b"],

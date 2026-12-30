@@ -101,23 +101,57 @@ class TrapEntry:
     test_label: str | None
 
 
-def _parse_symbol_table(nm_exe: Path, elf_path: Path) -> dict[int, str]:
-    """Run nm on the ELF and return an address->label mapping for the text section."""
+# Load, store and AMO faults: their xtval is the address the access touched
+DATA_ACCESS_CAUSES = frozenset({4, 5, 6, 7, 13, 15, 21, 23})
+
+# Data the test framework owns, as [begin label, end label) ranges. No test faults on these on purpose, so a fault there
+# means that a framework access failed, such as a signature update from a mode that can't reach its temporary, and that
+# its check never ran. The scratch area just below fp_sigupd_temp belongs to the tests, which do fault on it.
+FRAMEWORK_DATA_RANGES = (
+    ("fp_sigupd_temp", "rvtest_data_begin"),
+    ("begin_failure_scratch", "end_failure_scratch"),
+    ("begin_signature", "end_signature"),
+)
+
+
+def _read_symbols(nm_exe: Path, elf_path: Path) -> list[tuple[int, str, str]]:
+    """Run nm on the ELF and return the (address, type, name) of each symbol, in address order."""
     result = subprocess.run(
         [str(nm_exe), "--numeric-sort", str(elf_path)],
         capture_output=True,
         text=True,
-        check=False,
+        check=True,
     )
-    if result.returncode != 0:
-        return {}
+    rows = (line.split() for line in result.stdout.splitlines())
+    return [(int(row[0], 16), row[1], row[2]) for row in rows if len(row) == 3]
 
-    symbols: dict[int, str] = {}
-    for line in result.stdout.splitlines():
-        parts = line.split()
-        if len(parts) >= 3 and parts[1] in ("t", "T"):
-            symbols[int(parts[0], 16)] = parts[2]
-    return symbols
+
+def check_framework_data_traps(sig_path: Path, elf_path: Path, xlen: int, nm_exe: Path) -> None:
+    """
+    Fail if the reference model took a load, store or AMO fault on framework data. The DUT takes the same fault, so the
+    test would pass although the check that made the access never ran. This can't see a fault whose xtval is not the
+    linked address of the data, such as one that is always 0.
+    """
+    faults = [
+        (entry, entry.xtval)
+        for entry in _decode_all_traps(_parse_trap_words(sig_path, xlen) or [], xlen, [], {})
+        if not entry.is_interrupt and entry.cause in DATA_ACCESS_CAUSES and entry.xtval is not None
+    ]
+    if not faults:
+        return
+    address = {name: value for value, _, name in _read_symbols(nm_exe, elf_path)}
+    bad = [
+        f"  trap #{entry.index}: {entry.cause_name} at xepc {_format_hex(entry.xepc or 0, xlen)}, "
+        f"xtval {_format_hex(xtval, xlen)} in [{begin}, {end})"
+        for entry, xtval in faults
+        for begin, end in FRAMEWORK_DATA_RANGES
+        if address[begin] <= xtval < address[end]
+    ]
+    if bad:
+        raise RuntimeError(
+            f"{sig_path.name}: the reference model faulted on test framework data, "
+            "so the checks that made these accesses never ran:\n" + "\n".join(bad)
+        )
 
 
 def _find_nearest_label(address: int, sorted_addrs: list[int], symbols: dict[int, str]) -> str | None:
@@ -344,7 +378,7 @@ def _format_trap_report(entries: list[TrapEntry], test_name: str, xlen: int) -> 
     return "\n".join(lines)
 
 
-def generate_trap_report(sig_path: Path, xlen: int, elf_path: Path | None, nm_exe: Path | None) -> None:
+def generate_trap_report(sig_path: Path, xlen: int, elf_path: Path, nm_exe: Path) -> None:
     """Generate a trap report from a signature file.
 
     Decodes the trap signature region and writes a human-readable report.
@@ -367,10 +401,7 @@ def generate_trap_report(sig_path: Path, xlen: int, elf_path: Path | None, nm_ex
         report_path.write_text(f"Trap Report: {test_name} (RV{xlen})\nNo traps occurred.\n")
         return
 
-    # Parse symbol table if elf is available
-    symbols: dict[int, str] = {}
-    if elf_path is not None and elf_path.exists() and nm_exe is not None:
-        symbols = _parse_symbol_table(nm_exe, elf_path)
+    symbols = {address: name for address, kind, name in _read_symbols(nm_exe, elf_path) if kind in ("t", "T")}
 
     sorted_addrs = sorted(symbols.keys())
 

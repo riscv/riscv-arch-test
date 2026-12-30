@@ -81,7 +81,7 @@ class Toolchain:
         self.compiler_exe = compiler_exe
         self.compiler_type = compiler_type
         self._version: str | None = None
-        self._assembler: Path | None = None
+        self._programs: dict[str, Path] = {}
         self._isa_support: dict[tuple[int, bool], dict[str, str | None]] = {}
 
     def version(self) -> str:
@@ -92,6 +92,26 @@ class Toolchain:
             )
             self._version = result.stdout.strip()
         return self._version
+
+    def program(self, name: str) -> Path:
+        """Return the path of a program that the compiler driver selects, such as as or nm."""
+        if name not in self._programs:
+            selected = subprocess.run(
+                [str(self.compiler_exe), f"-print-prog-name={name}"],
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=5,
+            ).stdout.strip()
+            resolved = shutil.which(selected)
+            if resolved is None:
+                raise FileNotFoundError(f"Program {name} selected by {self.compiler_exe} was not found: {selected}")
+            self._programs[name] = Path(resolved)
+        return self._programs[name]
+
+    def nm(self) -> Path:
+        """Return the path of the symbol table reader."""
+        return self.program("llvm-nm" if self.compiler_type == CompilerType.CLANG else "nm")
 
     def compile_prefix(self, xlen: int) -> tuple[str, ...]:
         """Build the compiler command prefix for one RISC-V target."""
@@ -151,22 +171,8 @@ class Toolchain:
                 command = [str(self.compiler_exe), f"--target=riscv{xlen}", "-print-supported-extensions"]
                 tool = str(self.compiler_exe)
             elif assembly:
-                if self._assembler is None:
-                    assembler = subprocess.run(
-                        [str(self.compiler_exe), "-print-prog-name=as"],
-                        capture_output=True,
-                        text=True,
-                        check=True,
-                        timeout=5,
-                    ).stdout.strip()
-                    if Path(assembler).is_absolute():
-                        self._assembler = Path(assembler)
-                    elif resolved := shutil.which(assembler):
-                        self._assembler = Path(resolved)
-                    else:
-                        raise FileNotFoundError(f"Assembler selected by {self.compiler_exe} was not found: {assembler}")
-                command = [str(self._assembler), "-march=help"]
-                tool = str(self._assembler)
+                tool = str(self.program("as"))
+                command = [tool, "-march=help"]
             else:
                 command = [str(self.compiler_exe), "-march=help"]
                 tool = str(self.compiler_exe)

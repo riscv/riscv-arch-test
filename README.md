@@ -92,7 +92,7 @@ and the other documented targets work as usual.
 #### 3. RISC-V Compiler (GCC or LLVM)
 
 The ACT framework is compatible with GCC/Binutils or LLVM/Clang. Only the latest release of each is officially supported and tested in CI.
-Currently, that is GCC 15/Binutils 2.44 or LLVM/Clang 22.
+Currently, that is GCC 15/Binutils 2.44 or LLVM/Clang 22. The framework also uses the `nm` or `llvm-nm` that comes with the compiler; some distributions package `llvm-nm` separately from Clang.
 
 This guide uses GCC, but if you prefer LLVM you just need to set the path for the compiler appropriately when [creating your config file](#act-framework-configuration-file). See [config/sail/sail-rv64-max-clang/test_config.yaml](./config/sail/sail-rv64-max-clang/test_config.yaml) for an example.
 

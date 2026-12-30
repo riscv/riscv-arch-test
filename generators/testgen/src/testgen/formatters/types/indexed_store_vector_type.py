@@ -11,6 +11,7 @@ from dataclasses import replace
 
 from testgen.asm.vector_helpers import (
     VectorLoad,
+    get_lmul_flag,
     handle_parameter_exclusions,
     index_register_safety,
     load_test_vtype,
@@ -29,13 +30,13 @@ from testgen.instructions.vector import parse_vector_instruction_info
 
 
 def unordered_index_element_generator(element_count: int, sew: int, register: str) -> list[int]:
-    # Only the indices need this; the stored data (vs3) is random, so a dropped or misplaced store changes memory
+    # Only the indices need this; the data loaded into vs3 is random, so a dropped or misplaced store changes memory
     if register != "vs2":
         return [random_int(sew, signed=False) for _ in range(element_count)]
 
     # vlmax can take on values of any power of two, from 1 to the power of two exceeding element_count
     # All items in the generated list from [0, vlmax) must be unique mod 2*vlmax for all possible vlmaxes
-    # LIMITATIONS: For SEW=8, unique indices are not guaranteed
+    # LIMITATIONS: For SEW=8, unique indices are not guaranteed; see index_dependent_data
 
     res = []
     sew_limit = 2**sew - 1
@@ -96,6 +97,36 @@ vsoxseg_config = InstructionTypeConfig(
 )
 
 
+def index_dependent_data(params: InstructionParams, segments: int, test_data: TestData) -> list[str]:
+    """
+    Compute vs3 from the 8-bit indices in vs2. The indices are aligned to a whole segment, so they repeat once
+    VLEN * LMUL * segments (rounded up to a power of 2) > 1024. An unordered store may write elements with equal
+    indices in any order, so those elements must hold equal data. The odd multiplier keeps the data of different indices
+    different, and adding the field number, which is less than the index alignment, does the same for the fields.
+    """
+    assert params.vs3 is not None and params.sew is not None and params.lmul is not None
+    copy = "vmv.v.v" if params.sew == 8 else f"vzext.vf{params.sew // 8}"
+    multiplier = test_data.int_regs.get_register(exclude_regs=[0])
+    lines = [
+        "# vs3 depends only on the index, because elements that store to the same address have no defined order",
+        f"vsetvli x{params.temp_reg}, x0, e{params.sew}, m{get_lmul_flag(params.lmul)}, ta, ma",
+    ]
+    for field in range(segments):
+        vs3 = params.vs3 + field * int(max(params.lmul, 1))
+        if vs3 == params.vs2:  # legal only for 8-bit data, which then already equals the index
+            continue
+        lines.extend(
+            [
+                f"{copy} v{vs3}, v{params.vs2}",
+                f"LI(x{multiplier}, {random_int(min(params.sew, test_data.xlen), signed=False) | 1:#x})",
+                f"vmul.vx v{vs3}, v{vs3}, x{multiplier}",
+                *([f"vadd.vi v{vs3}, v{vs3}, {field}"] if field else []),
+            ]
+        )
+    test_data.int_regs.return_register(multiplier)
+    return lines
+
+
 @add_instruction_formatter("VSOX", vsox_config)
 def format_vlox_type(
     instr_str: str, test_data: TestData, params: InstructionParams
@@ -152,19 +183,16 @@ def format_vsxseg_like_type(
         test_data.test_chunk.vector_labels.append(
             (params.rs1val_pointer, *test_data.vector_labels[params.rs1val_pointer])
         )
-    test_data.test_chunk.vector_labels.extend(
-        [
-            (params.vs2_val_pointer, *test_data.vector_labels[params.vs2_val_pointer]),
-            (params.vs3_val_pointer, *test_data.vector_labels[params.vs3_val_pointer]),
-        ]
-    )
-
     # Extract General Instruction Info
     info = parse_vector_instruction_info(instr_str, instr_type)
     index_eew = info.index_eew
     assert index_eew is not None, f"Could not extract an Index EEW from {instr_type}-type instruction {instr_str}"
     index_emul = params.lmul * index_eew / params.sew
     segments = info.segments
+    compute_vs3 = params.vector_suite == "length" and index_eew == 8 and instr_type in ("VSUX", "VSUXSEG")
+
+    for pointer in [params.vs2_val_pointer, *([] if compute_vs3 else [params.vs3_val_pointer])]:
+        test_data.test_chunk.vector_labels.append((pointer, *test_data.vector_labels[pointer]))
 
     setup = []
 
@@ -179,11 +207,11 @@ def format_vsxseg_like_type(
 
     vd_vl = params.vl if params.vector_suite == "base" else "vlmax"
     to_load = [
-        VectorLoad(reg="vs3", vl=vd_vl, no_fractional_load=True, segments=segments),
         VectorLoad(reg="vd", segments=segments, no_fractional_load=True, only_setup_tail=True),
+        VectorLoad(reg="vs2", lmul=index_emul, sew=index_eew),
     ]
-
-    to_load.append(VectorLoad(reg="vs2", lmul=index_emul, sew=index_eew))
+    if not compute_vs3:
+        to_load.insert(0, VectorLoad(reg="vs3", vl=vd_vl, no_fractional_load=True, segments=segments))
 
     load_code, random_vl_reg = load_vec_regs(to_load, params, test_data)
     setup.extend(load_code)
@@ -192,6 +220,9 @@ def format_vsxseg_like_type(
         # The length suite uses every index up to VLMAX (see below), so all of them must be safe
         safety_params = replace(params, vl="vlmax") if params.vector_suite == "length" else params
         setup.extend(index_register_safety(params.vs2, index_eew, segments, random_vl_reg, test_data, safety_params))
+
+    if compute_vs3:
+        setup.extend(index_dependent_data(params, segments, test_data))
 
     setup.extend(ls_base_address(params))
     target_instr = instr_str

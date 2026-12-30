@@ -728,7 +728,7 @@ covergroup S_Zicntr_cg with function sample(ins_t ins);
         cp_instret_wrs_nto: cross priv_mode_s, wrs_nto, prev_instret_read;
         cp_instret_wrs_sto: cross priv_mode_s, wrs_sto, prev_instret_read;
     `endif
-    `endif
+    `endif // UDB_MCOUNTENABLE_EN_2
 endgroup
 `endif
 

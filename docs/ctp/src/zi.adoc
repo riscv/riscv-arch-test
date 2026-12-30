@@ -59,7 +59,7 @@ The boot code sets every writable `mcounteren` and `scounteren` bit.
 |Coverpoint|Bins|Definition
 |cp_cntr|up to 3 (6 on RV32)|Read each of the counters (`cycle`, `time`, `instret`) twice using `csrrs rd, csr, x0` and check that the difference is exactly right for `instret` and at least 1 for `cycle` and `time`. The test reads `time` up to 2000 times waiting for it to change.
 For RV32, also read `cycleh`, `timeh`, and `instreth` twice and check that they do not change.
-There is one bin per counter that U-mode can read (see <<zicntr-readable, readable counters>>).
+There is one bin per readable counter (see <<zicntr-readable, readable counters>>).
 |===
 
 ==== ext:zihpm[] Hardware Performance Counters
@@ -78,7 +78,7 @@ include::norm/Zihpm_norm_rules.adoc[]
 |Coverpoint|Bins|Definition
 |cp_cntr_hpm|up to 29 (58 on RV32)|Read each implemented `hpmcounter<n>` twice using `csrrs rd, csr, x0` (and `csrrc`) and check that the difference is non-negative.
 For RV32, also read `hpmcounter<n>h` and check that the difference is exactly 0.
-There is one bin per counter with HPM_COUNTER_EN[n] = True that U-mode can read (see <<zicntr-readable, readable counters>>).
+There is one bin per readable counter with HPM_COUNTER_EN[n] = True (see <<zicntr-readable, readable counters>>).
 The boot code writes `mhpmevent<n> = 0` (no event), so the counters are frozen and this is an accessibility check: each read must not trap and the value must be stable.
 |===
 

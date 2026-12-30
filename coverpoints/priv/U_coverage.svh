@@ -312,7 +312,6 @@ covergroup U_Zicntr_cg with function sample(ins_t ins);
     `ifdef UDB_WFI_FINITE
         `ifdef UDB_WFI_U_MODE
             wfi: coverpoint ins.current.insn {
-                type_option.weight = 0;
                 bins wfi = {WFI};
             }
         `endif
@@ -362,7 +361,7 @@ covergroup U_Zicntr_cg with function sample(ins_t ins);
         cp_instret_wrs_sto: cross priv_mode_u, wrs_sto, prev_instret_read;
     `endif
 
-    `endif
+    `endif // U_ZICNTR_INSTRET_READABLE
     `undef U_ZICNTR_INSTRET_READABLE
 endgroup
 `endif

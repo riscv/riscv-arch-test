@@ -478,7 +478,7 @@ covergroup Sdtrig_Sm_mcontrol6_cg with function sample(ins_t ins);
     `endif
     `ifdef SDTRIG_MATCH_NAPOT
     `ifdef UDB_SDTRIG_MCONTROL6_LOAD_WRITABLE
-        cp_mcontrol6_match_napot_adr: cross priv_mode_m, triggernum_mcontrol6, tdata1_type_mcontrol6, tdata1_m_on, tdata1_chain_disabled, tdata1_size_any, tdata1_select_adr, tdata1_xsl_load, tdata1_match_napot, tdata2_napot, load_lb, load_napot_adr; // NTRIG * 2 match * min(maskmax6, XLEN-1) tdata2 * 2
+        cp_mcontrol6_match_napot_adr: cross priv_mode_m, triggernum_mcontrol6, tdata1_type_mcontrol6, tdata1_m_on, tdata1_chain_disabled, tdata1_size_any, tdata1_select_adr, tdata1_xsl_load, tdata1_match_napot, tdata2_napot_adr, load_lb, load_napot_adr; // NTRIG * 2 match * min(maskmax6, XLEN-1, PHYS_ADDR_WIDTH-1) tdata2 * 2
     `endif
     `endif
     `ifdef SDTRIG_MATCH_SIZE_STORE

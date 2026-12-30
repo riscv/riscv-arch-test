@@ -3030,7 +3030,13 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                                 "nop # spacer (data match fires after)",
                             ]
                         )
-                    lines.extend([*_disable_trigger(mode), "#endif // UDB_SDTRIG_MCONTROL6_MASKMAX6"])
+                    lines.extend(
+                        [
+                            *_disable_trigger(mode),
+                            *_sign_trap_count(temp_reg, test_data),
+                            "#endif // UDB_SDTRIG_MCONTROL6_MASKMAX6",
+                        ]
+                    )
                 lines.append("#endif // __riscv_xlen")
             lines.append(f"#endif // {_match_legal(match)}")
         lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(0b010)))
@@ -3059,7 +3065,10 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                         # scratch is 256-byte aligned: up to bit 7, set only bit zero_bit of the address, so that bits
                         # zero_bit:0 all differ from tdata2's
                         offset = 1 << zero_bit if zero_bit <= 7 else 0
-                        lines.append(f"\n#if UDB_SDTRIG_MCONTROL6_MASKMAX6 > {zero_bit}")
+                        # Matching against an invalid address is optional, so bit zero_bit+1 must be a physical address bit
+                        lines.append(
+                            f"\n#if UDB_SDTRIG_MCONTROL6_MASKMAX6 > {zero_bit} && UDB_PHYS_ADDR_WIDTH > {zero_bit + 1}"
+                        )
                         for case, flip in (("in_range", 1 << zero_bit), ("adjacent", 3 << zero_bit)):
                             tdata2 = [
                                 f"LI(x{data_reg}, 0x{(2 << zero_bit) - 1:x})",
@@ -3380,14 +3389,15 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
 #     that compares more than the low N bits misses the cases that should fire (norm:Sdtrig_mcontrol6_comparisons);
 #   - the data values have bit N-1 set and loads sign-extend, so an XLEN-wide or signed compare goes wrong;
 #   - equal/not-equal miss by one bit (the lowest and the top compared bits), ge/lt miss by one step and by a
-#     value that a signed compare would order the other way, NAPOT misses by the lowest compared bit and the top
-#     bit, and the mask matches miss by one masked bit while an unmasked difference still fires;
+#     value that a signed compare would order the other way, NAPOT misses by the lowest compared bit (for execute, the
+#     lowest free field bit) and a high bit, and the mask matches miss by one masked bit while an unmasked difference
+#     still fires;
 #   - accesses of another width, with a tdata2 their own value would match, never fire (only accesses of size N
 #     can), as they would on a hart that ignored size or matched the access's own width.
 # The mask matches (4, 5, 12, 13) and NAPOT (1, 9) follow the XLEN-half reading of riscv-isa-manual#3461 that
 # Sail, Whisper and ImperasDV implement; the other matches compare the low N bits of the value and tdata2.
 # NAPOT ranges are 2^1, masking only bit 0: tdata2 is legal only if the range is at most 2^maskmax6
-# (norm:Sdtrig_mcontrol6_match_napot_legal), and every hart with NAPOT supports 2^1 (norm:Sdtrig_mcontrol6_napot_range).
+# (norm:mcontrol6_match_napot_legal), and every hart with NAPOT supports 2^1 (norm:mcontrol6_match_napot_range).
 # cp_mcontrol6_match_napot tests the wider ranges.
 
 _MS_MATCHES = (0, 1, 2, 3, 4, 5, 8, 9, 12, 13)

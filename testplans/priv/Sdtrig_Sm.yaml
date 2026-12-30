@@ -534,18 +534,20 @@ coverpoints:
       tdata2 = all ones except tdata2[x] = 0, a range of 2^(x+1) masking bits x:0
       perform SW (RV32) / SD (RV64) to scratch of:
       zero, in_range (all ones but bits x-1:0, so every masked bit differs from tdata2), adjacent (all ones but bit x+1)
+      sign rvtest_trap_count after each range
     expectation: |-
       Breakpoint exception if the store data meets the condition set by tdata1.match: with match = 1 only
       in_range fires and with match = 9 only zero and adjacent, so a range one bit too narrow or too wide is caught
       (every range from 2^1 to 2^min(maskmax6, XLEN-1) is tested)
     bins: legal matches (up to 2) * min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1) values * 3 stores
   - name: cp_mcontrol6_match_napot_adr
-    goal: NAPOT and not-NAPOT address matching on every legal range
+    goal: NAPOT and not-NAPOT address matching on every legal range of physical addresses
     description: |-
       tdata1.select = 0 (address)
       tdata1.XSL = 001
       tdata1.match = {1/9} (each value in UDB_SDTRIG_MCONTROL6_MATCH_LEGAL_VALUES)
-      for x in 0:min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1)-1 (legal NAPOT sizes only):
+      for x in 0:min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1)-1 (legal NAPOT sizes only), with
+      x+1 < UDB_PHYS_ADDR_WIDTH (matching against an invalid address is optional):
       in_range: tdata2 = the 2^(x+1)-byte range holding scratch (bit x clear, bits x-1:0 set);
       adjacent: tdata2 = the adjacent range (bit x+1 flipped)
       LB from scratch + 2^x for x <= 7 (bits x:0 all differ from tdata2's), else from scratch
@@ -555,7 +557,7 @@ coverpoints:
       match = 1 fires in_range and not adjacent; match = 9 fires adjacent and not in_range.
       For x > 7, a range one bit too narrow is caught only if bit x of the address of scratch is 1.
       cp_mcontrol6_match_napot checks both edges of every range for data
-    bins: NTRIG * legal matches (up to 2) * min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1) ranges * 2 loads
+    bins: NTRIG * legal matches (up to 2) * min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1, UDB_PHYS_ADDR_WIDTH-1) ranges * 2 loads
   - name: cp_mcontrol6_napot_allones
     goal: An all-ones write to bits maskmax6-1:0 of tdata2 clears bit maskmax6-1
     description: |-

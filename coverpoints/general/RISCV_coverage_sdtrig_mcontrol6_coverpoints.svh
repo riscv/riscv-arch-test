@@ -126,6 +126,11 @@ store_data_cmp: coverpoint (ins.current.rs2_val == '0       ? 3'd0 :
         bins in_range = {2'd2};
         bins adjacent = {2'd3};
     }
+    // The address test's ranges also stay within the physical address space
+    tdata2_napot_adr: coverpoint $clog2(~ins.current.csr[CSR_TDATA2] & (ins.current.csr[CSR_TDATA2] + 1)) iff (ins.current.csr[CSR_TDATA2] != '1) {
+        type_option.weight = 0;
+        bins zero_bit[] = {[0:((`UDB_SDTRIG_MCONTROL6_MASKMAX6 < XLEN-1) ? `UDB_SDTRIG_MCONTROL6_MASKMAX6 : XLEN-1) - 1]} with (item < `UDB_PHYS_ADDR_WIDTH - 1);
+    }
     // cp_mcontrol6_match_napot_adr: an lb inside tdata2's range or in the adjacent one
     load_lb: coverpoint ins.current.insn {
         type_option.weight = 0;

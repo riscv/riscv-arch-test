@@ -440,6 +440,7 @@ coverpoints:
       tdata2 = all ones except tdata2[x] = 0, a range of 2^(x+1) masking bits x:0
       perform SW (RV32) / SD (RV64) to scratch of:
       zero, in_range (all ones but bits x-1:0, so every masked bit differs from tdata2), adjacent (all ones but bit x+1)
+      sign rvtest_trap_count after each range
     expectation: |-
       Breakpoint exception if the store data meets the condition set by tdata1.match: with match = 1 only
       in_range fires and with match = 9 only zero and adjacent, so a range one bit too narrow or too wide is caught

@@ -201,29 +201,23 @@ covergroup Ssdbltrp_HSm_cg with function sample(ins_t ins);
     `ifdef SMDBLTRP_SUPPORTED
         // MRET (by mstatus.MPV and MPP) and SRET in M-mode (by hstatus.SPV and sstatus.SPP) to VS-mode and VU-mode.
         // The test writes SPP and SDT through sstatus, so the coverpoints read them there.
-        `ifdef UDB_MXLEN_64
-            m_xret_to_virt : coverpoint ins.current.insn {
+        m_xret_to_virt : coverpoint ins.current.insn {
+            `ifdef UDB_MXLEN_64
                 bins mret_to_vs = {MRET} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpv")[0] &&
                                               get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0] == 2'b01);
                 bins mret_to_vu = {MRET} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpv")[0] &&
                                               get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0] == 2'b00);
-                bins sret_to_vs = {SRET} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "spv")[0] &&
-                                              get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "spp")[0]);
-                bins sret_to_vu = {SRET} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "spv")[0] &&
-                                              !get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "spp")[0]);
-            }
-        `else
-            m_xret_to_virt : coverpoint ins.current.insn {
+            `else
                 bins mret_to_vs = {MRET} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUSH, "mpv")[0] &&
                                               get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0] == 2'b01);
                 bins mret_to_vu = {MRET} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUSH, "mpv")[0] &&
                                               get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0] == 2'b00);
-                bins sret_to_vs = {SRET} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "spv")[0] &&
-                                              get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "spp")[0]);
-                bins sret_to_vu = {SRET} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "spv")[0] &&
-                                              !get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "spp")[0]);
-            }
-        `endif
+            `endif
+            bins sret_to_vs = {SRET} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "spv")[0] &&
+                                          get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "spp")[0]);
+            bins sret_to_vu = {SRET} iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "spv")[0] &&
+                                          !get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "spp")[0]);
+        }
         // sstatus.SDT is bit 24
         sstatus_sdt_set : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS)[24] {
             bins one = {1};

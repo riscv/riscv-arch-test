@@ -153,7 +153,9 @@ normative_rule_definitions:
   # conditions expressly depend (including sip, sie and sstatus).
   - name: sie_sip_strap_time_constraint
     coverpoint:
-      ["Interrupts_cg/{cp_xret_same_mode, cp_xret_same_mode_csrs, cp_vs_enable_immediate, cp_vs_enable_immediate_sip}"]
+      [
+        "Interrupts_cg/{cp_xret_same_mode, cp_xret_same_mode_csrs, cp_vs_enable_immediate, cp_vs_enable_immediate_sip}",
+      ]
 
   # Interrupts to S-mode take priority over any interrupts to lower privilege modes.
   # HS-mode takes an undelegated interrupt before one delegated to VS-mode, from VS and VU modes

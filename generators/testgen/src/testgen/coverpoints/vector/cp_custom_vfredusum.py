@@ -13,8 +13,8 @@ The result of an unordered reduction depends on the tree and on the format of ea
 compare vd[0] with the reference model's value. For each testcase, _redusum_model computes every legal outcome at
 generation time, and the assembly checks that vd[0] is one of them and that fflags holds every flag that must be
 raised and no flag that cannot be. A passing check records 0 in the signature; a failing one records the result
-(never 0) and fflags | 0x100, so the failure report shows what the DUT produced; its expected value 0 is the pass
-code, and the legal range is in the comments after the testcase label in the generated test.
+(never 0) and fflags | 0x100, so the failure report shows what the DUT produced. Its expected value 0 is the pass
+code, so the testcase's Test Info string also lists the legal results and flags.
 
 The reductions use LMUL=8 so that vl can reach VLMAX = 8*VLEN/SEW. The preprocessor removes testcases whose vl
 exceeds VLMAX for the configuration. vl = 1 is left to the regular edge-value tests: one element and the scalar
@@ -38,6 +38,7 @@ from testgen.data.test_chunk import TestChunk
 _VL_SWEEP = (2, 3, 4, 7, 8, 16, 32, 64, 128, 256, 512)
 _DETERMINISM_VLS = (3, 7)
 _NOACTIVE_VL = 7
+_RANDOM_ELEMS = 7
 _LMUL = 8
 _MASK_BITS = 8 * VLEN_MAX // 16  # VLMAX at SEW=16, LMUL=8 and the largest VLEN ACT supports
 _REPORT_FLAGS = 0x100  # set in a failing fflags report so that fflags = 0 still reads as a failure
@@ -110,6 +111,12 @@ class _Ctx:
     def testcase(self, bin_name: str) -> str:
         """Add a testcase for bin_name at this SEW; return its label line."""
         return self.td.add_testcase(f"{bin_name}_sew{self.sew}", self.coverpoint)
+
+    def explain(self, legal: str) -> None:
+        """Add what is legal to the string that a failure of the current testcase prints."""
+        assert self.td.test_chunk is not None
+        strings = self.td.test_chunk.data_strings
+        strings[-1] = strings[-1].removesuffix('\\""') + f'; {legal}\\""'
 
     def acc_const(self, name: str, value: int) -> str:
         return self.data(f"{name}_{value:x}", [value], self.w)
@@ -206,6 +213,26 @@ def _cancel_family(ctx: _Ctx, vl: int, scale: int = 0, negate: bool = False) -> 
     for j in range(num_small):
         elems[inner[(j * len(inner)) // num_small]] = small
     return _fval(ctx.acc, 3 * sign, exp_small + scale), elems
+
+
+def _random_family(ctx: _Ctx, vl: int) -> tuple[int, list[int]]:
+    """
+    Random signs, fractions and exponents for the scalar and up to _RANDOM_ELEMS elements spread over vl; the other
+    elements are signed zeros, because the model's cost grows exponentially with the number of different values. The
+    exponents span 16 bits more than the accumulator has beyond the element format, so that most results depend on the tree.
+    """
+    span = ctx.acc.prec - ctx.efmt.prec + 16
+
+    def value(fmt: model.Fmt) -> int:
+        fraction = random.getrandbits(fmt.frac_bits)
+        exponent = fmt.emax + random.randint(-(span // 2), span // 2)
+        return random.getrandbits(1) * fmt.sign_bit | exponent << fmt.frac_bits | fraction
+
+    elems = [ctx.efmt.sign_bit if i % 2 else 0 for i in range(vl)]
+    count = min(vl, _RANDOM_ELEMS)
+    for j in range(count):
+        elems[j * vl // count] = value(ctx.efmt)
+    return value(ctx.acc), elems
 
 
 def _random_mask() -> list[int]:
@@ -313,8 +340,9 @@ def _sign_lines(ctx: _Ctx) -> list[str]:
     return [f"LI(x{tmp}, {ctx.w - 1})", f"vmv.v.i v{sign}, 1", f"vsll.vx v{sign}, v{sign}, x{tmp} # sign bit"]
 
 
-def _report(ctx: _Ctx, value_ok: int, flags_ok: int, src: int) -> list[str]:
-    """Record 0 for a pass; otherwise the result (never 0) and fflags | 0x100."""
+def _report(ctx: _Ctx, value_ok: int, flags_ok: int, src: int, legal: str) -> list[str]:
+    """Record 0 for a pass; otherwise the result (never 0) and fflags | 0x100. A failure prints what is legal."""
+    ctx.explain(f"{legal} (bad value: vd[0], or fflags | {_REPORT_FLAGS:#x} if vd[0] is legal)")
     result, scratch, flags = ctx.x.result, ctx.x.scratch, ctx.x.flags
     return [
         f"vmv.x.s x{result}, v{src} # result for the failure report",
@@ -330,29 +358,49 @@ def _report(ctx: _Ctx, value_ok: int, flags_ok: int, src: int) -> list[str]:
     ]
 
 
+def _legal(res: model.Result) -> str:
+    """Describe the legal outcomes in res for a failure report."""
+
+    def names(flags: int) -> str:
+        return "|".join(name for name in ("NV", "DZ", "OF", "UF", "NX") if flags & getattr(model, name)) or "none"
+
+    if res.passthrough is not None:
+        return (
+            f"legal: vs1[0] with no flags or, unless VFREDUSUM_NAN is no_change, the canonical NaN with flags "
+            f"{names(res.passthrough_canon_flags)}"
+        )
+    values = []
+    if res.lo_bits is not None:
+        values.append(f"{res.lo_bits:#x}" + (f" to {res.hi_bits:#x}" if res.hi_bits != res.lo_bits else ""))
+    values += [name for ok, name in ((res.pos_inf, "+inf"), (res.neg_inf, "-inf"), (res.nan, "canonical NaN")) if ok]
+    return f"vd[0] of a legal tree: {' or '.join(values)}; flags required: {names(res.must)}, allowed: {names(res.may)}"
+
+
 def _check(ctx: _Ctx, res: model.Result) -> list[str]:
     """Check vd[0] and fflags against every legal outcome in res."""
     x, v = ctx.x, ctx.v
     lines: list[str] = []
     if res.passthrough is not None:
-        # No active elements and a NaN scalar: vs1[0] unchanged with no flags, or canonicalized
+        # No active elements and a NaN scalar: vs1[0] unchanged with no flags, or canonicalized if the DUT may do so
         canon = ctx.acc_const("canon_nan", ctx.acc.canonical_nan)
         lines += [
-            f"vmseq.vv v{v.match}, v{v.vd}, v{v.vs1} # vs1[0] unchanged",
-            f"vcpop.m x{x.legal}, v{v.match}",
-            f"seqz x{x.tmp}, x{x.flags} # with no flags",
-            f"and x{x.legal}, x{x.legal}, x{x.tmp}",
+            f"vmseq.vv v{v.match}, v{v.vd}, v{v.vs1}",
+            f"vcpop.m x{x.legal}, v{v.match} # 1 if vs1[0] is unchanged",
+            f"seqz x{x.tmp}, x{x.flags}",
+            f"and x{x.tmp}, x{x.tmp}, x{x.legal} # and there are no flags",
+            "#ifndef UDB_VFREDUSUM_NAN_NO_CHANGE",
             f"LA(x{x.addr}, {canon})",
             f"vle{ctx.w}.v v{v.ref}, (x{x.addr})",
-            f"vmseq.vv v{v.match}, v{v.vd}, v{v.ref} # or the canonical NaN",
-            f"vcpop.m x{x.scratch}, v{v.match}",
-            f"xori x{x.tmp}, x{x.flags}, {res.passthrough_canon_flags:#x}",
-            f"seqz x{x.tmp}, x{x.tmp} # with NV exactly when vs1[0] is a signaling NaN",
-            f"and x{x.scratch}, x{x.scratch}, x{x.tmp}",
+            f"vmseq.vv v{v.match}, v{v.vd}, v{v.ref}",
+            f"vcpop.m x{x.scratch}, v{v.match} # 1 if vd[0] is the canonical NaN",
             f"or x{x.legal}, x{x.legal}, x{x.scratch}",
-            f"mv x{x.tmp}, x{x.legal}",
+            f"xori x{x.result}, x{x.flags}, {res.passthrough_canon_flags:#x}",
+            f"seqz x{x.result}, x{x.result}",
+            f"and x{x.scratch}, x{x.scratch}, x{x.result} # and NV is set exactly when vs1[0] is a signaling NaN",
+            f"or x{x.tmp}, x{x.tmp}, x{x.scratch}",
+            "#endif",
         ]
-        return lines + _report(ctx, x.legal, x.tmp, v.vd)
+        return lines + _report(ctx, x.legal, x.tmp, v.vd, _legal(res))
     if res.lo_bits is not None:
         assert res.hi_bits is not None
         lo = ctx.acc_const("key", model.key_of_bits(res.lo_bits, ctx.w))
@@ -393,7 +441,7 @@ def _check(ctx: _Ctx, res: model.Result) -> list[str]:
         f"or x{x.tmp}, x{x.tmp}, x{x.scratch}",
         f"seqz x{x.tmp}, x{x.tmp} # 1 if fflags are legal",
     ]
-    return lines + _report(ctx, x.legal, x.tmp, v.vd)
+    return lines + _report(ctx, x.legal, x.tmp, v.vd, _legal(res))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -420,7 +468,7 @@ def cp_custom_vfredusum_sweep(
     """
     vl = 2, 3, 4, 7, 8, 16, ... VLMAX at every rounding mode, unmasked, with a pseudo-random mask and with no
     active elements, for data whose sum differs by a few ulps by tree (mild) or ranges from 0 to well above the
-    exact sum by tree (cancel).
+    exact sum by tree (cancel), and for random data.
     """
     del instr_type
     return _per_sew(_sweep, instr_name, coverpoint, test_data)
@@ -431,6 +479,7 @@ def _sweep(ctx: _Ctx) -> None:
     mild_scalar, mild_elems = _mild_family(ctx)
     data = [("mild", mild_scalar, mild_elems, vl) for vl in sweep]
     data += [("cancel", *_cancel_family(ctx, vl), vl) for vl in sweep]
+    data += [("random", *_random_family(ctx, vl), vl) for vl in sweep]
 
     masks = {
         "unmasked": None,
@@ -438,7 +487,10 @@ def _sweep(ctx: _Ctx) -> None:
         "noactive": (f"{ctx.prefix}_mask_zero", [0] * (_MASK_BITS // 8)),
     }
     for family, scalar, elems, vl in data:
+        suffix = "" if family == "mild" else f"_n{vl}"  # the mild data is the same for every vl
         for mask_tag, mask in masks.items():
+            if mask_tag == "noactive" and family != "mild":
+                continue  # the elements don't matter
             for mode in model.MODES:
                 active = elems[:vl] if mask is None else _active(elems, mask[1], vl)
                 res = (
@@ -446,16 +498,14 @@ def _sweep(ctx: _Ctx) -> None:
                     if active
                     else model.reduce_bits(scalar, [], mode, ctx.sew, ctx.widening)
                 )
-                scalar_label = f"{ctx.prefix}_{family}_scalar"
-                elems_label = f"{ctx.prefix}_{family}_elems" + (f"_n{vl}" if family == "cancel" else "")
                 _data_case(
                     ctx,
                     f"{family}_vl{vl}_{mask_tag}_{model.MODE_NAMES[mode]}",
                     f"{family} data, vl={vl}, {mask_tag}, frm={model.MODE_NAMES[mode]}",
                     vl,
                     mode,
-                    (scalar_label, [scalar], ctx.w),
-                    (elems_label, elems, ctx.sew),
+                    (f"{ctx.prefix}_{family}_scalar{suffix}", [scalar], ctx.w),
+                    (f"{ctx.prefix}_{family}_elems{suffix}", elems, ctx.sew),
                     None if mask is None else (mask[0], mask[1], 8),
                     res,
                 )
@@ -564,7 +614,8 @@ def cp_custom_vfredusum_noactive(
     """
     No active elements: vl = 7 with an all-zero mask and signaling-NaN elements, for every vs1[0] value of the
     standard edge coverpoint (cp_vs1_edges_f), at RNE and RDN (whose additive identities differ). vd[0] must be
-    vs1[0]; a NaN scalar may instead become the canonical NaN, with NV only if it was signaling. Also vl = 0,
+    vs1[0]; unless VFREDUSUM_NAN is no_change, a NaN scalar may instead become the canonical NaN, with NV only if it was
+    signaling. Also vl = 0,
     which must leave vd and fflags unchanged.
     """
     del instr_type
@@ -668,13 +719,13 @@ def _determinism_case(
             ctx, mode, ctx.testcase(bin_name), repeat=repeat
         )
 
-    def compare(expected: int, actual: int, flags_ref: int) -> list[str]:
+    def compare(expected: int, actual: int, flags_ref: int, rule: str) -> list[str]:
         return [
             f"vmseq.vv v{v.match}, v{actual}, v{expected}",
             f"vcpop.m x{x.legal}, v{v.match} # 1 if the result matches",
             f"xor x{x.tmp}, x{x.flags}, x{flags_ref}",
             f"seqz x{x.tmp}, x{x.tmp} # 1 if fflags match",
-            *_report(ctx, x.legal, x.tmp, actual),
+            *_report(ctx, x.legal, x.tmp, actual, f"the same tree must give {rule}, with the same fflags"),
         ]
 
     zero_keep = [
@@ -689,7 +740,7 @@ def _determinism_case(
     lines += [f"vmv1r.v v{v.first}, v{v.vd}", f"mv x{x.flags_first}, x{x.flags}"]
     # D again, from other registers
     lines += run("d", model.RNE, f"{family}_vl{vl}_repeat", repeat=True)
-    lines += compare(v.first, v.vd_repeat, x.flags_first)
+    lines += compare(v.first, v.vd_repeat, x.flags_first, "the first result again")
     # 2^k * D
     lines += run("s", model.RNE, f"{family}_vl{vl}_scaled")
     lines += [
@@ -699,12 +750,12 @@ def _determinism_case(
         f"vsll.vx v{v.ref}, v{v.ref}, x{x.tmp}",
         f"vadd.vv v{v.ref}, v{v.ref}, v{v.first} # first result times 2^{scale_exp}",
         *zero_keep,
-        *compare(v.ref, v.vd, x.flags_first),
+        *compare(v.ref, v.vd, x.flags_first, f"2^{scale_exp} times the first result"),
     ]
     # -D at RNE
     lines += run("n", model.RNE, f"{family}_vl{vl}_negated")
     lines += [*_sign_lines(ctx), f"vxor.vv v{v.ref}, v{v.first}, v{v.sign} # negated first result", *zero_keep]
-    lines += compare(v.ref, v.vd, x.flags_first)
+    lines += compare(v.ref, v.vd, x.flags_first, "the negated first result")
     # D at RDN, range-checked and kept; -D at RUP must be its negation
     res = _outcomes(ctx, data[0], data[1][:vl], model.RDN)
     lines += run("d", model.RDN, f"{family}_vl{vl}_rdn")
@@ -712,6 +763,6 @@ def _determinism_case(
     lines += [f"vmv1r.v v{v.first_rdn}, v{v.vd}", f"mv x{x.flags_rdn}, x{x.flags}"]
     lines += run("n", model.RUP, f"{family}_vl{vl}_rup_negated")
     lines += [*_sign_lines(ctx), f"vxor.vv v{v.ref}, v{v.first_rdn}, v{v.sign} # negated RDN result"]
-    lines += compare(v.ref, v.vd, x.flags_rdn)
+    lines += compare(v.ref, v.vd, x.flags_rdn, "the negated RDN result")
     lines += _endguard(ctx, vl, at_vlmax)
     ctx.end(lines)

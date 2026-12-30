@@ -16,8 +16,8 @@ covergroup Sstvala_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
 
-    // The instruction coverpoints and stval_address and stval_target serve crosses that a config may compile out,
-    // so only the crosses count
+    // The instruction coverpoints and stval_address, stval_target and stval_fetch serve crosses that a config may
+    // compile out, so only the crosses count
     loadops : coverpoint ins.current.insn {
         type_option.weight = 0;
         wildcard bins lb  = {LB};
@@ -94,16 +94,25 @@ covergroup Sstvala_cg with function sample(ins_t ins);
         type_option.weight = 0;
         bins match = {1};
     }
+    // On a fetch fault, sepc is the address of the instruction whose fetch failed, which stval also holds because the
+    // test's jalr targets are aligned.  Only a trap writes both scause and sepc, so a handler's access to one of them
+    // does not count.  The fetch crosses match all of scause, so an interrupt with the same code does not count either.
+    stval_fetch : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_STVAL) ==
+                             get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SEPC)
+        iff (ins.current.csr_wb[CSR_SEPC]) {
+        type_option.weight = 0;
+        bins match = {1};
+    }
     stval_insn : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_STVAL) == `UDB_MXLEN'(ins.current.insn) {
         bins match = {1};
     }
 
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_FETCH
-        instr_access_fault : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code")
+        instr_access_fault : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE)
             iff (ins.current.csr_wb[CSR_SCAUSE]) {
             bins scause = {1};
         }
-        cp_instr_access_fault: cross priv_mode_s_u, jalr,     instr_access_fault, stval_target;
+        cp_instr_access_fault: cross priv_mode_s_u, instr_access_fault, stval_fetch;
     `endif
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LOAD
         load_access_fault : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code")
@@ -193,7 +202,7 @@ covergroup Sstvala_cg with function sample(ins_t ins);
         `define SSTVALA_PAGE_FAULTS
     `endif
     `ifdef SSTVALA_PAGE_FAULTS
-        instr_page_fault : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code")
+        instr_page_fault : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE)
             iff (ins.current.csr_wb[CSR_SCAUSE]) {
             bins scause = {12};
         }
@@ -207,7 +216,7 @@ covergroup Sstvala_cg with function sample(ins_t ins);
         }
         cp_load_page_fault:  cross priv_mode_s, pf_loadops,  load_page_fault,  stval_address;
         cp_store_page_fault: cross priv_mode_s, pf_storeops, store_page_fault, stval_address;
-        cp_instr_page_fault: cross priv_mode_s, jalr,        instr_page_fault, stval_target;
+        cp_instr_page_fault: cross priv_mode_s, instr_page_fault, stval_fetch;
     `endif
 endgroup
 

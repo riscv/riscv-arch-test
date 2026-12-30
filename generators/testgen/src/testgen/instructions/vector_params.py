@@ -592,7 +592,7 @@ def generate_random_vector_params(
     # Base-suite loads and stores start at a random element of the shared random data region, so each test reads
     # different data. The region (asm/sections.py) extends at least 8*VLEN_MAX bytes forward and 2*VLEN_MAX back. The
     # offset is below 4*VLEN_MAX bytes, and from there a base test reaches at most VLEN_MAX bytes forward (8 whole
-    # registers) and 384 bytes back (3 strides of -128 bytes at vl=4). Indexed accesses, which have no load_store_eew,
+    # registers) and 48 bytes back (3 strides of -16 bytes at vl=4). Indexed accesses, which have no load_store_eew,
     # start at the label.
     if suite == "base" and params.rs1val_pointer == "vector_ls_random_base" and info.load_store_eew is not None:
         params.rs1val_pointer_offset = random_range(0, LS_BASE_OFFSET_ELEMENTS - 1) * (info.load_store_eew // 8)

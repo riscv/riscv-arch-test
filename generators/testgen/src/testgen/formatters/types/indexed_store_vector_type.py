@@ -200,8 +200,8 @@ def format_vsxseg_like_type(
     if params.vector_suite == "base" and params.rs1val_pointer == "vector_ls_random_base":
         # Fill and read back element 0's target with unit-stride accesses at an address computed with scalar code, so
         # a hart whose indexed loads and stores share a wrong address calculation (such as sign-extending the index)
-        # cannot pass by reloading from the same wrong address. The misaligned tests move rs1 after this setup, so they
-        # read back through rs1
+        # cannot pass by reloading from the same wrong address. The misaligned tests can move rs1 after this setup, so
+        # they read back through rs1
         assert params.vl == 1, f"base-suite indexed stores check element 0 only, so vl must be 1, got {params.vl}"
         target_reg = test_data.int_regs.get_register(exclude_regs=[0])
         setup.extend(element0_target(target_reg, params.vs2, params.rs1, index_eew, test_data.xlen))

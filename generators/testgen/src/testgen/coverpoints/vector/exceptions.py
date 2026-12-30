@@ -334,19 +334,31 @@ def cp_misalignv(instr_name: str, instr_type: str, coverpoint: str, test_data: T
     if base_ptr not in test_data.vector_labels:
         test_data.register_vector_data(base_ptr, 64, random_elements=VLEN_MAX * 8 // 64)
 
+    info = parse_vector_instruction_info(instr_name, instr_type)
+
     for sew in sews:
         lmul = get_base_lmul(instr_name, instr_type, sew)
+        element_bytes = (info.load_store_eew or sew) // 8
         for offset in range(8):
+            # An element-aligned offset goes in the base address, so that a store's setup fills the target under test.
+            # Any other offset is added after the setup, because only the instruction under test may trap
+            aligned = offset % element_bytes == 0
             params = generate_random_vector_params(
-                test_data, instr_name, instr_type, lmul, sew, rs1val_pointer="misaligned_ls_base"
+                test_data,
+                instr_name,
+                instr_type,
+                lmul,
+                sew,
+                rs1val_pointer=base_ptr,
+                rs1val_pointer_offset=offset if aligned else 0,
             )
 
             tc = test_data.begin_test_chunk()
             label_line = test_data.add_testcase(f"sew{sew}_offset{offset}", coverpoint)
             setup, test, check = format_instruction(instr_name, instr_type, test_data, params)
-            add_offset = f"addi x{params.rs1}, x{params.rs1}, {offset}"
+            add_offset = [] if aligned else [f"addi x{params.rs1}, x{params.rs1}, {offset}"]
 
-            tc.code.extend([setup, add_offset, label_line, test, check])
+            tc.code.extend([setup, *add_offset, label_line, test, check])
 
             tc = test_data.end_test_chunk()
             return_testcase_registers(test_data, params)

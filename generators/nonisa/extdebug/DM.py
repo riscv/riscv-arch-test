@@ -24,11 +24,11 @@ def cp_dmcontrol_dmactive_reset() -> None:
     """Test that dmactive can be cleared and set by writing dmcontrol"""
 
     # Write dmcontrol to clear dmactive and reset the DM.  Poll for completion
-    dm_write(DMCONTROL, 0)  # write dmactive to set dmcontrol=0
+    dmi_write(DMCONTROL, 0)  # write dmactive to set dmcontrol=0
     dm_poll(DMCONTROL, DMACTIVE, 0, "Timeout waiting for dmactive to clear after writing dmcontrol=0")
 
     # Write dmcontrol to set dmactive and resume.  Poll for completion
-    dm_write(DMCONTROL, 1)  # write dmactive = 1, everything else is 0
+    dmi_write(DMCONTROL, 1)  # write dmactive = 1, everything else is 0
     dm_poll(DMCONTROL, DMACTIVE, 1, "Timeout waiting for dmactive to set after writing dmcontrol=1")
 
 
@@ -85,7 +85,7 @@ def cp_access_register() -> None:
     dm_write_field(DMCONTROL, HALTREQ, 0)
 
     cmderr = dm_access_register(0x1000, 0, 2)  # read x0 into data register 0
-    val = dm_read(DATA0)
+    val = dmi_read(DATA0)
     dm_assert(
         (cmderr == 0) and (val == 0), f"Access Register x0 abstract command failed with cmderr={cmderr}, val={val}"
     )

@@ -15,14 +15,15 @@ import contextlib
 import socket
 import time
 from collections.abc import Callable
+from pathlib import Path
 
+from EDAL import dut
 from EDAL.base import DMIEDAL, EDALError
+from EDAL.config import DutConfig
 
 # JTAG DTM instructions (Debug Spec section 6.1.2)
-IR_IDCODE = 0x01
 IR_DTMCS = 0x10
 IR_DMI = 0x11
-IR_BYPASS = 0x1F
 
 # dtmcs fields
 DTMCS_DMIRESET = 1 << 16
@@ -138,10 +139,6 @@ class JtagDtm:
             self.tap.scan_ir(ir)
             self.ir = ir
 
-    def idcode(self) -> int:
-        self._select(IR_IDCODE)
-        return self.tap.scan_dr(0, 32)
-
     def read_dtmcs(self) -> int:
         self._select(IR_DTMCS)
         return self.tap.scan_dr(0, 32)
@@ -179,22 +176,25 @@ class JtagDtm:
 
 
 class JtagEDAL(DMIEDAL):
-    """EDAL for a DUT that serves remote_bitbang JTAG on host:port"""
+    """EDAL for a DUT that serves remote_bitbang JTAG on a port that it prints"""
 
     name = "JtagEDAL"
+    stop_timeout = 5.0  # seconds for the DUT to exit before it is killed
 
     def __init__(
-        self,
-        xlen: int,
-        host: str,
-        port: int,
-        ir_length: int = 5,
-        timeout: float = 30.0,
-        alive: Callable[[], bool] = lambda: True,
+        self, config: DutConfig, command: list[str], log: Path, timeout: float, env: dict[str, str] | None = None
     ) -> None:
-        super().__init__(xlen)
-        self.cable = RemoteBitbang(host, port, timeout, alive)
-        self.dtm = JtagDtm(JtagTap(self.cable, ir_length))
+        """Start the DUT with command and connect to its JTAG DTM"""
+        super().__init__(config.xlen)
+        self.log = log
+        self.proc = dut.start(config, command, log, env)
+        try:
+            port = dut.wait_for_port(self.proc, log, r"remote bitbang connection on port (\d+)", timeout)
+            self.cable = RemoteBitbang("127.0.0.1", port, timeout, alive=lambda: self.proc.poll() is None)
+            self.dtm = JtagDtm(JtagTap(self.cable))
+        except BaseException:
+            dut.stop(self.proc)
+            raise
 
     def dmi_read(self, addr: int) -> int:
         return self.dtm.dmi_read(addr)
@@ -203,4 +203,7 @@ class JtagEDAL(DMIEDAL):
         self.dtm.dmi_write(addr, data)
 
     def close(self) -> None:
-        self.cable.close()
+        try:
+            self.cable.close()
+        finally:
+            dut.stop(self.proc, self.stop_timeout)

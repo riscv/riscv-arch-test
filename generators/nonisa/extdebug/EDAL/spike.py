@@ -26,17 +26,4 @@ class SpikeEDAL(JtagEDAL):
         # The hart idles until the test ends, so drop the instruction limit.
         command = dut.drop_option(config.command, "--instructions", takes_value=True)
         command = [*command, "--rbb-port=0", *shlex.split(args), str(elf)]
-        self.log = config.extdebug_dir / "spike.log"
-        self.proc = dut.start(config, command, self.log)
-        try:
-            port = dut.wait_for_port(self.proc, self.log, r"remote bitbang connection on port (\d+)", timeout)
-            super().__init__(config.xlen, "127.0.0.1", port, timeout=timeout, alive=lambda: self.proc.poll() is None)
-        except BaseException:
-            dut.stop(self.proc)
-            raise
-
-    def close(self) -> None:
-        try:
-            super().close()
-        finally:
-            dut.stop(self.proc)
+        super().__init__(config, command, config.extdebug_dir / "spike.log", timeout)

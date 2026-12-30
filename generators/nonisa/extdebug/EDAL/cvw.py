@@ -19,7 +19,6 @@ import os
 import shlex
 from pathlib import Path
 
-from EDAL import dut
 from EDAL.base import EDALError, EDALUnsupported
 from EDAL.config import DutConfig
 from EDAL.jtag import JtagEDAL
@@ -35,6 +34,7 @@ class CvwEDAL(JtagEDAL):
     """Start wsim on an idle program with +RBB_PORT=0 and connect to Wally's JTAG DTM"""
 
     name = "cvw"
+    stop_timeout = 30.0
 
     def __init__(self, config: DutConfig, args: str = "", timeout: float = START_TIMEOUT) -> None:
         wally = Path(os.environ.get("WALLY", ""))
@@ -52,17 +52,4 @@ class CvwEDAL(JtagEDAL):
             raise EDALError(f"{config.name}: expected run_cmd.txt to end with --elf")
         elf = config.build_idle_elf()
         command = [*command[:-1], "--args", "+RBB_PORT=0", *shlex.split(args), "--elf", str(elf)]
-        self.log = config.extdebug_dir / "wsim.log"
-        self.proc = dut.start(config, command, self.log, env={"WALLY": str(wally)})
-        try:
-            port = dut.wait_for_port(self.proc, self.log, r"remote bitbang connection on port (\d+)", timeout)
-            super().__init__(config.xlen, "127.0.0.1", port, timeout=timeout, alive=lambda: self.proc.poll() is None)
-        except BaseException:
-            dut.stop(self.proc)
-            raise
-
-    def close(self) -> None:
-        try:
-            super().close()
-        finally:
-            dut.stop(self.proc, timeout=30.0)
+        super().__init__(config, command, config.extdebug_dir / "wsim.log", timeout, env={"WALLY": str(wally)})

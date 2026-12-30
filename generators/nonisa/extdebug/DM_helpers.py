@@ -20,7 +20,7 @@ from EDAL import dmi_read, dmi_write
 
 DM_TIMEOUT = 1000
 
-Field = int | tuple[int, int]  # a bit number, or (msb, lsb)
+Field = tuple[int, int]  # (msb, lsb)
 P = ParamSpec("P")
 R = TypeVar("R")
 
@@ -61,75 +61,38 @@ def coverpoint(test: Callable[P, R]) -> Callable[P, R]:
     return run
 
 
-def findfirstone(value: int) -> int:
-    """Return the index of the first 1 bit in value, or -1 if none"""
-    for i in range(32):
-        if (value & (1 << i)) != 0:
-            return i
-    return -1
-
-
 def replace_bits(rval: int, field: Field, value: int) -> int:
     """Replace the bits in rval corresponding to field with value"""
-    if isinstance(field, int):
-        # single-bit field
-        mask = 1 << field
-        rval = (rval & ~mask) | ((value << field) & mask)
-    else:
-        # multi-bit field
-        msb, lsb = field
-        mask = ((1 << (msb - lsb + 1)) - 1) << lsb
-        rval = (rval & ~mask) | ((value << lsb) & mask)
-    return rval
+    msb, lsb = field
+    mask = ((1 << (msb - lsb + 1)) - 1) << lsb
+    return (rval & ~mask) | ((value << lsb) & mask)
 
 
 def dm_write_field(reg: int, field: Field, value: int) -> None:
     """Write a Debug Module register field"""
-    rval = dm_read(reg)  # read the register to get the current value
-    wval = replace_bits(rval, field, value)  # replace the field bits with the new value
-    dmi_write(reg, wval)
+    rval = dmi_read(reg)  # read the register to get the current value
+    dmi_write(reg, replace_bits(rval, field, value))
 
 
 def dm_read_field(reg: int, field: Field) -> int:
     """Read a Debug Module register field"""
-    rval = dm_read(reg)  # read the register to get the current value
-    if isinstance(field, int):
-        # single-bit field
-        return (rval >> field) & 1
-    else:
-        # multi-bit field
-        msb, lsb = field
-        mask = (1 << (msb - lsb + 1)) - 1
-        return (rval >> lsb) & mask
+    msb, lsb = field
+    return (dmi_read(reg) >> lsb) & ((1 << (msb - lsb + 1)) - 1)
+
+
+def swap_hartsel(value: int) -> int:
+    """Convert between hartsel and the dmcontrol field, which holds hartsello above hartselhi"""
+    return ((value & 0x3FF) << 10) | ((value >> 10) & 0x3FF)
 
 
 def dm_write_hartsel(value: int) -> None:
-    """Write the HARTSEL field of the DMCONTROL register"""
-    # swizzle hartsello and hartselhi to make hartsel
-    hartsello = value & 0x3FF  # bits 9:0
-    hartselhi = (value >> 10) & 0x3FF  # bits 19:10
-    hartsel = (hartsello << 10) | hartselhi
-    dm_write_field(DMCONTROL, HARTSEL, hartsel)
+    """Write hartsel, the hart index, to dmcontrol"""
+    dm_write_field(DMCONTROL, HARTSEL, swap_hartsel(value))
 
 
 def dm_read_hartsel() -> int:
-    """Read the HARTSEL field of the DMCONTROL register"""
-    # swizzle hartsello and hartselhi to make hartsel
-    rval = dm_read_field(DMCONTROL, HARTSEL)
-    hartsello = rval & 0x3FF  # bits 9:0
-    hartselhi = (rval >> 10) & 0x3FF  # bits 19:10
-    hartsel = (hartsello << 10) | hartselhi
-    return hartsel
-
-
-def dm_write(reg: int, value: int) -> None:
-    """Write a Debug Module register"""
-    dmi_write(reg, value)
-
-
-def dm_read(reg: int) -> int:
-    """Read a Debug Module register"""
-    return dmi_read(reg)
+    """Read hartsel, the hart index, from dmcontrol"""
+    return swap_hartsel(dm_read_field(DMCONTROL, HARTSEL))
 
 
 def dm_assert(condition: bool, msg: str) -> None:
@@ -156,7 +119,7 @@ def dm_poll(reg: int, field: Field, expected_value: int, error_msg: str) -> int:
 def dm_abstract_command(command: int) -> int:
     """Write an abstract command, whose arguments are already in the data registers, and poll for completion.
     Return cmderr, and clear it because the DM starts no command while it is nonzero."""
-    dm_write(COMMAND, command)
+    dmi_write(COMMAND, command)
     dm_poll(ABSTRACTCS, BUSY, 0, "Timeout waiting for abstract command to complete")
     cmderr = dm_read_field(ABSTRACTCS, CMDERR)
     if cmderr:
@@ -186,16 +149,8 @@ def dm_access_register(regno: int, write: int, aarsize: int, data: int = 0) -> i
         | regno
     )
     if write:
-        if aarsize == 2:
-            dm_write(DATA0, data)
-        elif aarsize == 3:
-            dm_write(DATA0, data & 0xFFFFFFFF)
-            dm_write(DATA1, (data >> 32) & 0xFFFFFFFF)
-        elif aarsize == 4:
-            dm_write(DATA0, data & 0xFFFFFFFF)
-            dm_write(DATA1, (data >> 32) & 0xFFFFFFFF)
-            dm_write(DATA2, (data >> 64) & 0xFFFFFFFF)
-            dm_write(DATA3, (data >> 96) & 0xFFFFFFFF)
+        for i in range(2**aarsize // 4):
+            dmi_write(DATA0 + i, (data >> (32 * i)) & 0xFFFFFFFF)
     return dm_abstract_command(command)
 
 
@@ -232,14 +187,9 @@ def dm_error(msg: str, stacklevel: int = 1) -> None:
     dm_errors.append(DMError(_covergroup, _coverpoint, msg, Path(caller.filename).name, caller.lineno))
 
 
-def dm_error_count() -> int:
-    """Number of errors reported so far in this test"""
-    return len(dm_errors)
-
-
 def dm_report() -> None:
     """Print what the tests learned about the DUT and the number of errors"""
-    print(f"      hartsellen = {DUT.hartsellen}, numharts = {DUT.numharts}, errors = {dm_error_count()}", flush=True)
+    print(f"      hartsellen = {DUT.hartsellen}, numharts = {DUT.numharts}, errors = {len(dm_errors)}", flush=True)
 
 
 def dm_reset() -> None:

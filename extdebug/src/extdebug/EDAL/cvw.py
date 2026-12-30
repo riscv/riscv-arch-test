@@ -26,7 +26,7 @@ from extdebug.EDAL.jtag import JtagEDAL
 # Base cvw configuration -> derivative configuration with DEBUG_SUPPORTED
 DEBUG_CONFIGS = {"rv64gc": "debug64", "rv32gc": "debug32"}
 
-# The first run compiles the simulation, which takes a few minutes.
+# Long enough for the first run to compile the simulation
 START_TIMEOUT = 900.0
 
 

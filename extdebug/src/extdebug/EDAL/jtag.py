@@ -36,6 +36,7 @@ DMI_OP_FAILED = 2
 DMI_OP_BUSY = 3
 
 MAX_BUSY_RETRIES = 100
+IO_TIMEOUT = 60.0  # seconds for the DUT to answer one scan, which takes even a simulation much less
 
 
 class RemoteBitbang:
@@ -54,6 +55,7 @@ class RemoteBitbang:
                 if time.monotonic() > deadline:
                     raise EDALError(f"no remote_bitbang server on {host}:{port}") from None
                 time.sleep(0.05)
+        self.sock.settimeout(IO_TIMEOUT)
         self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
 
     def clock(self, bits: list[tuple[int, int, bool]]) -> list[int]:
@@ -70,13 +72,16 @@ class RemoteBitbang:
                 out += b"R"
                 nsamples += 1
             out += b"%d" % (4 | (tms << 1) | tdi)
-        self.sock.sendall(out)
         resp = bytearray()
-        while len(resp) < nsamples:
-            chunk = self.sock.recv(nsamples - len(resp))
-            if not chunk:
-                raise EDALError("remote_bitbang connection closed")
-            resp += chunk
+        try:
+            self.sock.sendall(out)
+            while len(resp) < nsamples:
+                chunk = self.sock.recv(nsamples - len(resp))
+                if not chunk:
+                    raise EDALError("remote_bitbang connection closed")
+                resp += chunk
+        except OSError as err:  # including a timeout
+            raise EDALError(f"remote_bitbang connection failed: {err}") from err
         return [b - ord("0") for b in resp]
 
     def close(self) -> None:
@@ -200,7 +205,7 @@ class JtagEDAL(DMIEDAL):
             self.cable = RemoteBitbang("127.0.0.1", port, timeout, alive=lambda: self.proc.poll() is None)
             self.dtm = JtagDtm(JtagTap(self.cable))
         except BaseException:
-            dut.stop(self.proc)
+            dut.stop(self.proc, self.stop_timeout)
             raise
 
     def dmi_read(self, addr: int) -> int:

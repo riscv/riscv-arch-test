@@ -41,7 +41,7 @@ Each extension's normative rule table lists the coverpoints that test each rule.
 `Configuration requirement:`:: The rule constrains the configuration, such as an extension dependency. The explanation says whether UDB checks it, and if so links the UDB file that does.
 `Needs test:`:: The behavior can be tested, but no test checks it yet. The explanation says what the test should do.
 `Needs infrastructure:`:: Testing the rule needs something the framework does not have, such as multiple harts or platform I/O regions.
-`Out of scope:`:: ACT does not test the rule. The explanation says why.
+`Out of scope:`:: ACT will not test the rule. The explanation says why.
 
 === Coverpoints
 

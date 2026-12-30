@@ -472,14 +472,14 @@ normative_rule_definitions:
   - name: pma_mo_io_chan_def
     coverpoint:
       [
-        "Out of scope: needs multiple harts, and platform I/O regions for channels other than 0. PBMT=IO mappings of RAM can supply channel 0.",
+        "Needs infrastructure: multiple harts, and platform I/O regions for channels other than 0. PBMT=IO mappings of RAM can supply channel 0.",
       ]
   # Channel 0 is used to indicate point-to-point strong ordering only, where only accesses by the
   # hart to the single associated I/O region are strongly ordered.
   - name: pma_mo_io_chan_0
     coverpoint:
       [
-        "Out of scope: needs multiple harts. PBMT=IO mappings of RAM can supply channel 0 I/O attributes.",
+        "Needs infrastructure: multiple harts. PBMT=IO mappings of RAM can supply channel 0 I/O attributes.",
       ]
   # Channel 1 is used to provide global strong ordering across all I/O regions. Any accesses by a
   # hart to any I/O region associated with channel 1 can only be observed to have occurred in
@@ -489,13 +489,13 @@ normative_rule_definitions:
   # instruction before and after the instruction.
   - name: pma_mo_io_chan_1
     coverpoint:
-      ["Out of scope: needs platform channel 1 regions and multiple harts."]
+      ["Needs infrastructure: platform channel 1 regions and multiple harts."]
   # Other larger channel numbers provide program ordering to accesses by that hart across any
   # regions with the same channel number
   - name: pma_mo_io_chan_other
     coverpoint:
       [
-        "Out of scope: needs platform I/O regions on channels above 1 and multiple harts.",
+        "Needs infrastructure: platform I/O regions on channels above 1 and multiple harts.",
       ]
   # Systems might support dynamic configuration of ordering properties on each memory region.
   - name: pma_mo_dyn

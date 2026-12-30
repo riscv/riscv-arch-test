@@ -216,6 +216,7 @@ normative_rule_definitions:
   # The Zvkt extension requires all implemented instructions from the following list to be executed
   # with data-independent execution latency as defined in the RISC-V Scalar Cryptography Extensions
   # specification.
+  #
   # Data-independent execution latency (DIEL) applies to all data operands of an instruction, even
   # those that are not a part of the body or that are inactive. However, DIEL does not apply to
   # other values such as vl, vtype, and the mask (when used to control execution of a masked vector

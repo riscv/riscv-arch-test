@@ -86,4 +86,4 @@ coverpoints:
     bins: |-
       PTE A = 0 (or D = 0) x PageType_d x Svadu_enabled x CBO x mode {S-mode}
       = 28 bins on RV64, 8 on RV32 for each
-    notes: The tests run with Sv32 and Sv39. The Sv48 bins need tests.
+    notes: The tests run with Sv32, Sv39 and Sv48. Sv57 has no page-type bins. The superpage bins need a trace that reports the page type, which Sail's does not.

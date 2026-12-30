@@ -399,3 +399,23 @@ def make_svadu_sv39_zicbom(test_data: TestData) -> list[TestChunk]:
 )
 def make_svadu_sv39_zicboz(test_data: TestData) -> list[TestChunk]:
     return [_make_cbo_adue(test_data, SV39, "zicboz")]
+
+
+@add_priv_test_generator(
+    "Svadu",
+    required_extensions=["Sv48", "Svadu", "Zicbom"],
+    march_extensions=["Svadu", "Zicbom"],
+    extra_defines=["#define BOOT_TO_SMODE"],
+)
+def make_svadu_sv48_zicbom(test_data: TestData) -> list[TestChunk]:
+    return [_make_cbo_adue(test_data, SV48, "zicbom")]
+
+
+@add_priv_test_generator(
+    "Svadu",
+    required_extensions=["Sv48", "Svadu", "Zicboz"],
+    march_extensions=["Svadu", "Zicboz"],
+    extra_defines=["#define BOOT_TO_SMODE"],
+)
+def make_svadu_sv48_zicboz(test_data: TestData) -> list[TestChunk]:
+    return [_make_cbo_adue(test_data, SV48, "zicboz")]

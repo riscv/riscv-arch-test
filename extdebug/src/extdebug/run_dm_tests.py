@@ -81,8 +81,10 @@ def main() -> int:
     )
     parser.add_argument("--dut-args", default="", help="extra simulator arguments, e.g. '--dm-progsize=0' for Spike")
     args = parser.parse_args()
-    # The DUT runs in its own session, so on SIGTERM unwind and stop it, as Ctrl-C does.
-    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    # The DUT runs in its own session, so on these signals unwind and stop it, as Ctrl-C does.
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        if signal.getsignal(sig) != signal.SIG_IGN:  # nohup ignores SIGHUP
+            signal.signal(sig, signal.default_int_handler)
 
     try:
         config_dirs = [d for selector in (args.config or ["spike-rv64-max"]) for d in EDAL.find_configs(selector)]

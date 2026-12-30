@@ -87,12 +87,14 @@ def stop(proc: subprocess.Popen[bytes], timeout: float = 5.0) -> None:
             return False
         return True
 
-    deadline = time.monotonic() + timeout
-    signal_group(signal.SIGTERM)
-    while time.monotonic() < deadline:
-        proc.poll()  # reap proc, which stays in the group until then
-        if not signal_group(0):
-            return
-        time.sleep(0.05)
-    signal_group(signal.SIGKILL)
-    proc.wait()
+    try:
+        deadline = time.monotonic() + timeout
+        signal_group(signal.SIGTERM)
+        while time.monotonic() < deadline:
+            proc.poll()  # reap proc, which stays in the group until then
+            if not signal_group(0):
+                return
+            time.sleep(0.05)
+    finally:  # also when a second Ctrl-C or SIGTERM interrupts the wait
+        signal_group(signal.SIGKILL)
+        proc.wait()

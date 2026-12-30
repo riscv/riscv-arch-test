@@ -4054,17 +4054,17 @@ def _generate_etrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
         lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for code, raisable in codes_to_test.items():
             name = ETRIGGER_EXCODE_NAMES[code]
-            # A DUT that emulates instructions in M takes a delegated illegal instruction in M and forwards it to S in
-            # software. With tcontrol, entering M clears MTE, so the trigger does not fire as it does in hardware.
-            illegal_gate = code == 2 and mode != "Sm"
-            if illegal_gate:
-                lines.append(
-                    "\n#if !defined(S_SUPPORTED) || defined(UDB_SDTRIG_BREAKPOINT_REENTRANCY_USE_INTERRUPT_ENABLES)"
-                )
             lines.append(f"\n#ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_{code} // {name}")
             raised_codes = (code, 2) if raisable and code != 2 else (2,)
             for priv_en in (0, 1):
                 privbits = MODE_PRIVBIT[mode] if priv_en else 0
+                # A DUT that emulates instructions in M-mode takes a delegated illegal instruction there first and
+                # forwards it to S-mode. Unless breakpoints are delegated too, the trigger fires only when S-mode takes
+                # the exception directly.
+                illegal_gate = code == 2 and priv_en and mode != "Sm"
+                if illegal_gate:
+                    no_s = "!defined(S_SUPPORTED) || " if mode == "U" else ""
+                    lines.append(f"#if {no_s}defined(UDB_MEDELEG_DELEGATABLE_3)")
                 for raised_code in raised_codes:
                     raised = ETRIGGER_EXCODE_NAMES[raised_code]
                     binname = f"trig_num_{trig_num}_code_{name}_priv{priv_en}_raise_{raised}"
@@ -4103,9 +4103,9 @@ def _generate_etrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                         lines.append("#endif // paging")
                     if fault_macro:
                         lines.append(f"#endif // {fault_macro}")
+                if illegal_gate:
+                    lines.append("#endif // UDB_MEDELEG_DELEGATABLE_3")
             lines.append(f"#endif // UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_{code}")
-            if illegal_gate:
-                lines.append("#endif // illegal instruction")
         lines.extend(
             [f"#endif // {_mode_writable(mode)}", f"#endif // UDB_SDTRIG_ETRIGGER_SUPPORTED_TRIGGERS_{trig_num}"]
         )

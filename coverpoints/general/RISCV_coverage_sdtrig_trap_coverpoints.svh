@@ -97,8 +97,14 @@ etrigger_exception: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE
 etrigger_route: coverpoint {sdtrig_trap_handler(ins), sdtrig_bp_into(ins, CSR_MCAUSE), sdtrig_trap_cause(ins)[7:0]} {
     type_option.weight = 0;
     `ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_1 wildcard bins iacc = {11'b01_?_00000001}; `endif
-    `ifdef UDB_SDTRIG_BREAKPOINT_REENTRANCY_USE_INTERRUPT_ENABLES
-        `ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_2 wildcard bins ill  = {11'b01_?_00000010, 11'b11_0_00000010}; `endif
+    `ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_2
+        `ifdef UDB_MEDELEG_DELEGATABLE_3
+            wildcard bins ill = {11'b01_?_00000010, 11'b11_0_00000010};
+        `elsif S_SUPPORTED
+            // Left out: the two routes give different results, so the tests skip it when the mode's bit is set
+        `else
+            bins ill = {11'b11_0_00000010};
+        `endif
     `endif
     `ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_5 wildcard bins lacc = {11'b01_?_00000101}; `endif
     `ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_7 wildcard bins sacc = {11'b01_?_00000111}; `endif

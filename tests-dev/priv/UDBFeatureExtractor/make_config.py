@@ -17,7 +17,7 @@
 #      name each probe as it starts, then leave out the probe the run stopped in, until it finishes.
 #   3. Write <name>.yaml: the extensions and parameters the extractor reported, then every parameter
 #      UDB still requires, filled with the value most ACT configurations use and marked as assumed,
-#      until `udb validate cfg` accepts the file.
+#      until UDB accepts the file.
 #   4. Write sail.json from the yaml with udb_to_sail.py, adding the Sail-only values the extractor
 #      measured ("# sail:" lines).
 
@@ -35,11 +35,12 @@ import signal
 import subprocess
 import sys
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from functools import cache
 from pathlib import Path
 from typing import Any
 
+import riscv_udb
 from ruamel.yaml import YAML
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -50,7 +51,6 @@ import run_tests
 
 SRC_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SRC_DIR.parents[2]
-GEMFILE = REPO_ROOT / "framework/src/act/data/Gemfile"
 
 TIMESTAMP_RE = re.compile(r"^\[\s*\d+ [a-z]+\] ")
 # How to make each simulator write the console output to a file; anything else prints it on stdout
@@ -85,6 +85,12 @@ def find_configs() -> list[tuple[Path, Path]]:
         if len(yamls) == 1:
             out.append((d, yamls[0]))
     return out
+
+
+def architecture_yamls() -> list[tuple[Path, dict[str, Any]]]:
+    """Every UDB architecture configuration under config/, with its contents."""
+    docs = [(f, load_yaml(f.read_text())) for f in sorted((REPO_ROOT / "config").glob("**/*.yaml"))]
+    return [(f, doc) for f, doc in docs if isinstance(doc, dict) and doc.get("kind") == "architecture configuration"]
 
 
 def untested_extensions(text: str) -> set[str]:
@@ -287,93 +293,37 @@ def parse_output(text: str) -> tuple[list[str], dict[str, Any], dict[str, Any], 
 # ---------------------------------------------------------------------------------------------
 # Completing the yaml with UDB
 
-
-# UDB caches each resolved configuration under its name in $XDG_DATA_HOME/udb, and reuses it when it
-# is newer than the yaml; a generated yaml shares its name with the checked-in one, so its UDB runs
-# use a data directory of their own
-UDB_DATA_HOME: Path | None = None
+NOT_IN_UDB = "not a UDB parameter"
 
 
-def bundle_env() -> dict[str, str]:
-    env = {**os.environ, "BUNDLE_GEMFILE": str(GEMFILE)}
-    if UDB_DATA_HOME is not None:
-        # RubyGems puts user-installed gems under $XDG_DATA_HOME/gem, so keep the original gem path
-        env["GEM_PATH"] = gem_path()
-        data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
-        env.setdefault("MISE_DATA_DIR", str(data_home / "mise"))
-        env["XDG_DATA_HOME"] = str(UDB_DATA_HOME)
-    return env
+def udb_architecture(exts: dict[str, str], params: dict[str, Any], *, others: bool) -> riscv_udb.ConfiguredArchitecture:
+    """UDB's view of a hart with these extensions and parameters, whether or not the list is complete.
 
-
-@cache
-def gem_path() -> str:
-    """RubyGems' search path in the caller's environment."""
-    return subprocess.run(
-        ruby("-e", "puts Gem.path.join(File::PATH_SEPARATOR)"),
-        env={**os.environ, "BUNDLE_GEMFILE": str(GEMFILE)},
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
-
-
-def ruby(*args: str) -> list[str]:
-    """A ruby command line, through `mise exec` when mise is installed (see bundle)."""
-    return ["mise", "exec", "--", "ruby", *args] if shutil.which("mise") else ["ruby", *args]
-
-
-def bundle(*args: str) -> list[str]:
-    """A bundle command line.  The repository's mise configuration chooses the Ruby, and mise puts
-    it on PATH only inside the repository, so go through `mise exec` when mise is installed."""
-    return ["mise", "exec", "--", "bundle", *args] if shutil.which("mise") else ["bundle", *args]
-
-
-@cache
-def udb_param_dir() -> Path:
-    path = subprocess.run(
-        bundle("info", "udb", "--path"), env=bundle_env(), cwd=REPO_ROOT, capture_output=True, text=True, check=True
-    ).stdout.strip()
-    return Path(path) / ".data/spec/std/isa/param"
-
-
-def udb_validate(path: Path) -> list[tuple[str, list[str]]]:
-    """UDB's complaints about a configuration, each with its failing conditions."""
-    r = subprocess.run(
-        bundle("exec", "udb", "validate", "cfg", str(path.resolve())),
-        env=bundle_env(),
-        cwd=REPO_ROOT,  # mise chooses the Ruby by directory
-        capture_output=True,
-        text=True,
-        check=False,
+    others allows for what the extractor cannot see: more extensions, and later versions of these.
+    """
+    return riscv_udb.Database.bundled().configure(
+        riscv_udb.Configuration(
+            {
+                "$schema": "config_schema.json#",
+                "kind": "architecture configuration",
+                "type": "partially configured",
+                "name": "extracted",
+                "description": "Feature extractor results",
+                "mandatory_extensions": [
+                    {"name": name, "version": f"{'>=' if others else '='} {version}"} for name, version in exts.items()
+                ],
+                "additional_extensions": others,
+                "params": params,
+            }
+        )
     )
-    if r.returncode == 0:
-        return []
-    errors: list[tuple[str, list[str]]] = []
-    # udb 0.1.18 crashes, rather than reporting the parameter missing, when a parameter that
-    # another check reads is absent (SXLEN with S, for example)
-    for name in re.findall(r'param_values\["(\w+)"\]', r.stdout + r.stderr):
-        errors.append((f"Parameter is required but missing: '{name}'", ["udb crashed reading it"]))
-    if errors:
-        return errors
-    for line in (r.stdout + r.stderr).splitlines():
-        if m := re.match(r"^\s*\* (.*)$", line):
-            errors.append((m.group(1).strip(), []))
-        elif (m := re.match(r"^\s+- (.*)$", line)) and errors:
-            errors[-1][1].append(m.group(1).strip())
-    return errors or [(" ".join((r.stdout + r.stderr).split())[:300], [])]
 
 
 @cache
 def typical_values(xlen: int) -> dict[str, Counter[str]]:
     """How often each value of each parameter appears in the ACT configurations of this XLEN."""
     counts: dict[str, Counter[str]] = {}
-    for f in (REPO_ROOT / "config").glob("**/*.yaml"):
-        if f.name == "test_config.yaml" or f.name.startswith("ci"):
-            continue
-        doc = load_yaml(f.read_text())
-        if not isinstance(doc, dict) or doc.get("kind") != "architecture configuration":
-            continue
+    for _, doc in architecture_yamls():
         params = doc.get("params") or {}
         if params.get("MXLEN") != xlen:
             continue
@@ -382,41 +332,19 @@ def typical_values(xlen: int) -> dict[str, Counter[str]]:
     return counts
 
 
-def schema_value(name: str, xlen: int) -> object:
+def schema_value(schema: Mapping[str, Any]) -> object:
     """A legal value from the parameter's schema, for parameters no ACT configuration sets."""
-    doc = load_yaml((udb_param_dir() / f"{name}.yaml").read_text())
-    schema = doc.get("schema", {})
-    if "oneOf" in schema:
-        schema = (
-            next(
-                (s for s in schema["oneOf"] if s.get("when", {}).get("param", {}).get("equal") in (xlen, None)),
-                schema["oneOf"][0],
-            )["schema"]
-            if "schema" in schema["oneOf"][0]
-            else schema["oneOf"][0]
-        )
-    if "enum" in schema:
-        return schema["enum"][0]
     if "const" in schema:
         return schema["const"]
-    kind = schema.get("type")
-    if kind == "boolean":
-        return False
-    if kind == "integer":
-        return schema.get("minimum", 0)
-    if kind == "string":
-        return ""
-    if kind == "array":
-        items = schema.get("items", {})
-        n = schema.get("minItems", 0)
-
-        def first(item: dict[str, Any]) -> object:
-            return item.get("enum", [False if item.get("type") == "boolean" else item.get("minimum", 0)])[0]
-
-        if isinstance(items, list):  # one schema per position
-            return [first(i) for i in items][: max(n, len(items))]
-        return [first(items)] * n
-    return None
+    if "enum" in schema:
+        return schema["enum"][0]
+    if schema.get("type") == "array":
+        # items is one schema for every item, or a tuple of them followed by additionalItems
+        items = schema["items"]
+        first, rest = (items, schema.get("additionalItems", {})) if isinstance(items, tuple) else ((), items)
+        count = schema.get("minItems", 0)
+        return [schema_value(first[i] if i < len(first) else rest) for i in range(count)]
+    return schema.get("minimum", 0) if schema.get("type") == "integer" else False
 
 
 # Parameters no probe can measure that get a fixed value instead of the one most configurations
@@ -438,7 +366,8 @@ def fill_values(name: str, xlen: int) -> list[tuple[Any, str]]:
         (json.loads(v), f"assumed: not extracted; the value {n} of {total} RV{xlen} ACT configurations use")
         for v, n in counts.most_common()
     ]
-    return out + [(schema_value(name, xlen), "assumed: not extracted; a legal value from the UDB schema")]
+    schema = riscv_udb.Database.bundled().get("parameter", name).data["schema"]
+    return [*out, (schema_value(schema), "assumed: not extracted; a legal value from the UDB schema")]
 
 
 @cache
@@ -604,90 +533,122 @@ def complete_yaml(
 ) -> tuple[dict[str, Any], dict[str, str], list[str], list[str]]:
     """Make UDB accept the configuration.
 
-    Missing parameters are filled in; parameters that do not apply or that the schema rejects are
-    dropped; an extension another one requires is added when the extractor cannot probe it, and an
-    extension's version is raised when another one requires the later version.  Returns the
+    An extension another one requires is added when the extractor cannot probe it, and an
+    extension's version is raised when another one requires the later version.  Parameters that do
+    not apply or that UDB rejects are dropped, and missing parameters are filled in.  Returns the
     params, a note for each assumption, the dropped values and the complaints that remain.
     """
     params = dict(params)
     notes: dict[str, str] = {}
     dropped: list[str] = []
-    errors: list[tuple[str, list[str]]] = []
-    exts = {re.search(r"name: (\w+)", e).group(1): e for e in ext_lines}  # type: ignore[union-attr]
-    tried: dict[str, int] = {}
+    exts = {m[1]: m[2] for e in ext_lines if (m := re.search(r'name: (\w+), version: "= ([^"]*)"', e))}
+    ext_notes: dict[str, str] = {}
+    tried: Counter[str] = Counter()
     untested = {n for h in header if h.startswith("untested:") for n in h.split()[1:]}
 
     def assume(name: str) -> bool:
         """Give an undetermined parameter its next candidate value; False when none is left."""
         candidates = fill_values(name, xlen)
-        i = tried.get(name, -1) + 1
-        if i >= len(candidates):
+        if tried[name] >= len(candidates):
             return False
-        tried[name] = i
-        params[name], notes[name] = candidates[i]
+        params[name], notes[name] = candidates[tried[name]]
+        tried[name] += 1
         return True
 
-    for _ in range(16):
-        out.write_text(render_yaml(name, description, header, list(exts.values()), params, notes, dropped))
-        errors = udb_validate(out)
-        progress = False
-        for e, conditions in errors:
-            if (
-                (m := re.match(r"Parameter is required but missing: '(\w+)'", e))
-                or (m := re.match(r"Parameter requirements not met: '(\w+)'", e))
-                and m.group(1) in notes
-            ):
-                progress |= assume(m.group(1))
-            elif (
-                m := re.match(
-                    r"Parameter (value violates the schema|has no definition|is not defined by this config): '(\w+)'", e
-                )
-            ) and m.group(2) in params:
-                why = m.group(1) + (f" ({'; '.join(conditions)})" if conditions else "")
-                dropped.append(f"{m.group(2)}: {json.dumps(params.pop(m.group(2)))}: {why}")
-                notes.pop(m.group(2), None)
-                progress = True
-            elif m := re.match(r"Extension requirement is unmet: (\w+)@", e):
-                for c in conditions:
-                    if (r := re.fullmatch(r"`(\w+)(~>|=|>=)([\d.]+)`\{false\}", c)) is None:
-                        continue
-                    ext, version = r.group(1), r.group(3) + ".0" * (2 - r.group(3).count("."))
-                    if ext in exts:
-                        exts[ext] = (
-                            f'- {{ name: {ext}, version: "= {version}" }}  # assumed: {m.group(1)} requires {ext} {version}'
-                        )
-                    elif ext in untested:
-                        # only an extension the extractor cannot look for may be added; one it found
-                        # absent stays absent, and UDB's complaint is reported
-                        exts[ext] = f'- {{ name: {ext}, version: "= {version}" }}  # assumed: {m.group(1)} requires it'
-                    else:
-                        continue
-                    progress = True
-        if not errors or not progress:
-            break
-    ext_lines[:] = list(exts.values())
-    return params, notes, dropped, [e + (": " + "; ".join(c) if c else "") for e, c in errors]
+    def drop(name: str, why: str) -> None:
+        dropped.append(f"{name}: {json.dumps(params.pop(name))}: {why}")
+
+    arch = udb_architecture(exts, {"MXLEN": xlen}, others=True)
+    if arch.check().valid:
+        for ext in arch.mandatory_extensions:
+            lowest = min(v.version for v in arch.possible_extension_versions(ext.name))
+            if ext.name in exts and lowest > riscv_udb.Version.parse(exts[ext.name]):
+                ext_notes[ext.name] = f"another extension requires version {lowest}"
+            elif ext.name not in exts and ext.name in untested:
+                # only an extension the extractor cannot look for may be added; one it found
+                # absent stays absent, and UDB's complaint is reported
+                ext_notes[ext.name] = "another extension requires it"
+            else:
+                continue
+            exts[ext.name] = str(lowest)
+
+    arch = udb_architecture(exts, {"MXLEN": xlen}, others=False)
+    if arch.check().valid:
+        out_of_scope = {p.name for p in arch.out_of_scope_parameters}
+        for param, value in list(params.items()):
+            if param not in arch.parameter_domains:
+                drop(param, NOT_IN_UDB)
+            elif not arch.validate_parameter_value(param, value):
+                drop(param, "not a legal value")
+            elif param in out_of_scope:
+                drop(param, "does not apply to this configuration")
+
+        for _ in range(64):
+            arch = udb_architecture(exts, params, others=False)
+            result = arch.check()
+            if result.valid:
+                missing = arch.parameters_without_values
+                if not missing:
+                    break
+                # some parameters exist only for certain values of others, so fill those others first
+                required = [p for p in missing if arch.object_presence(p) is riscv_udb.QueryPresence.MANDATORY]
+                filled = [assume(p.name) for p in required or missing]
+                if not any(filled):
+                    break
+                continue
+            # The smallest set of statements UDB cannot reconcile, as labels
+            conflict = "\n".join(result.conflict)
+            undefined = re.findall(r"^configuration parameter (\w+) is defined$", conflict, re.MULTILINE)
+            owners = re.findall(r"^parameter (\w+) requirements$", conflict, re.MULTILINE)
+            values = re.findall(r"^configuration parameter (\w+)=", conflict, re.MULTILINE)
+            measured = [n for n in undefined + owners + values if n in params and n not in notes and n != "MXLEN"]
+            if inapplicable := [n for n in undefined if n in notes]:
+                del params[inapplicable[0]], notes[inapplicable[0]]
+            elif any(assume(n) for n in values if n in notes):
+                pass
+            elif measured:
+                others = sorted({n for n in values if n != measured[0]})
+                drop(measured[0], "conflicts with " + (", ".join(others) or "the extensions"))
+            else:
+                break
+
+    ext_lines[:] = [
+        f'- {{ name: {n}, version: "= {v}" }}' + (f"  # assumed: {ext_notes[n]}" if n in ext_notes else "")
+        for n, v in exts.items()
+    ]
+    out.write_text(render_yaml(name, description, header, ext_lines, params, notes, dropped))
+    result = riscv_udb.Database.bundled().configure(out).check()
+    return params, notes, dropped, [d.message for d in result.diagnostics]
 
 
 # ---------------------------------------------------------------------------------------------
 
 
-def make_config(config_dir: Path, out_dir: Path, timeout: int, sim: str = "sail_riscv_sim") -> dict[str, Any]:
-    global UDB_DATA_HOME
+def extract(config_dir: Path, out_dir: Path, timeout: int) -> dict[str, Any]:
+    """Run the extractor on the DUT."""
     config_dir = config_dir.resolve()
     out_dir = out_dir.resolve()  # the DUT runs in the repository root
     out_dir.mkdir(parents=True, exist_ok=True)
-    if UDB_DATA_HOME is None:
-        UDB_DATA_HOME = out_dir.resolve() / "udb-data"
     test_config = load_yaml((config_dir / "test_config.yaml").read_text())
-    name = test_config.get("name", config_dir.name)
-    build = out_dir / "build"
-
-    xlen = detect_xlen(config_dir, test_config, build, timeout)
+    xlen = detect_xlen(config_dir, test_config, out_dir / "build", timeout)
     text, skipped, incomplete = run_extractor(config_dir, test_config, xlen, out_dir, timeout)
-    ext_lines, params, sail_extra, comments = parse_output(text)
-    if not ext_lines:
+    if not parse_output(text)[0]:
         raise RuntimeError(f"the extractor reported nothing ({incomplete}); see {out_dir}/extractor_output.txt")
+    return {
+        "name": test_config.get("name", config_dir.name),
+        "xlen": xlen,
+        "text": text,
+        "skipped_probes": skipped,
+        "incomplete": incomplete,
+    }
+
+
+def make_config(config_dir: Path, out_dir: Path, extracted: dict[str, Any], sim: str) -> dict[str, Any]:
+    """Write the yaml and sail.json for the results of extract()."""
+    config_dir = config_dir.resolve()
+    out_dir = out_dir.resolve()
+    name, xlen, incomplete = extracted["name"], extracted["xlen"], extracted["incomplete"]
+    ext_lines, params, sail_extra, comments = parse_output(extracted["text"])
     if incomplete:
         comments.append(f"# warning: the extractor did not finish: {incomplete}; parameters after that are assumed")
 
@@ -716,8 +677,7 @@ def make_config(config_dir: Path, out_dir: Path, timeout: int, sim: str = "sail_
     sail_path.write_text(sail_text)
     sail_error = udb_to_sail.validate(sail_path, sim)
     return {
-        "name": name,
-        "xlen": xlen,
+        **extracted,
         "yaml": yaml_path,
         "sail": sail_path,
         "assumed": notes,
@@ -727,8 +687,6 @@ def make_config(config_dir: Path, out_dir: Path, timeout: int, sim: str = "sail_
         "sail_defaulted": conv.defaulted(),
         "sail_unmodelled": conv.unmodelled,
         "sail_extra": sail_extra,
-        "skipped_probes": skipped,
-        "incomplete": incomplete,
     }
 
 
@@ -739,7 +697,7 @@ def main() -> None:
     ap.add_argument("--timeout", type=int, default=3600, help="seconds allowed per DUT run")
     ap.add_argument("--sim", default="sail_riscv_sim", help="Sail executable for the default configuration")
     args = ap.parse_args()
-    r = make_config(args.config_dir, args.out_dir, args.timeout, args.sim)
+    r = make_config(args.config_dir, args.out_dir, extract(args.config_dir, args.out_dir, args.timeout), args.sim)
     print(f"{r['yaml']}: RV{r['xlen']}, {len(r['assumed'])} parameters assumed, {len(r['dropped'])} dropped")
     for e in r["udb_errors"]:
         print(f"  UDB: {e}")

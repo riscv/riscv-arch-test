@@ -10,7 +10,7 @@
 #   make -f tests-dev/priv/UDBFeatureExtractor/Makefile            # build and run on Sail (RVA23S64)
 #   make -f tests-dev/priv/UDBFeatureExtractor/Makefile XLEN=32 CONFIG_DIR=config/sail/sail-rv32-max
 #   make -f tests-dev/priv/UDBFeatureExtractor/Makefile test       # self-test against Sail configurations
-#   make -f tests-dev/priv/UDBFeatureExtractor/Makefile regression JOBS=8   # every config/ vs its UDB yaml
+#   make -f tests-dev/priv/UDBFeatureExtractor/Makefile regression JOBS=8   # every config/ vs its own files
 #   make -f tests-dev/priv/UDBFeatureExtractor/Makefile elf CONFIG_DIR=config/cores/cvw/cvw-rv64gc
 #
 # CONFIG_DIR supplies the DUT's rvmodel_macros.h (console output and halt) and link.ld (memory
@@ -53,7 +53,7 @@ SRCS := start.S feature_extractor.c parameters.c console.c
 DEPS := extensions.h probe.h console.h
 ELF  := $(BUILD_DIR)/feature_extractor$(XLEN).elf
 
-.PHONY: all elf xlen-elf run dump test regression config config-regression clean help
+.PHONY: all elf xlen-elf run dump test regression config clean help
 all: run
 
 $(BUILD_DIR):
@@ -85,20 +85,18 @@ dump: $(ELF)
 test:
 	uv run $(SRC_DIR)/test/run_sail_tests.py --repo-root $(REPO_ROOT) --sim $(SIM) --build-dir $(BUILD_DIR)
 
-# Run the extractor on every configuration under config/ that has a run_cmd.txt, using that
-# command, and compare the result with the configuration's UDB yaml.  JOBS configurations run in
-# parallel; configurations whose simulator is not installed are skipped.
+# Convert every UDB yaml under config/ for Sail, then generate the yaml and sail.json of every
+# configuration that has a run_cmd.txt and compare them with the checked-in ones.  JOBS
+# configurations run in parallel; configurations whose simulator is not installed are skipped.
 JOBS ?= 1
 regression:
 	uv run $(SRC_DIR)/test/regression.py --build-dir $(BUILD_DIR)/regression --jobs $(JOBS)
 
 # Generate CONFIG_DIR's UDB yaml and sail.json in CONFIG_OUT from its test_config.yaml, run_cmd.txt,
-# link.ld and rvmodel_macros.h; config-regression does that for every configuration and compares
+# link.ld and rvmodel_macros.h
 CONFIG_OUT ?= $(BUILD_DIR)/config/$(notdir $(CONFIG_DIR))
 config:
 	uv run $(SRC_DIR)/make_config.py --config-dir $(CONFIG_DIR) --out-dir $(CONFIG_OUT)
-config-regression:
-	uv run $(SRC_DIR)/test/make_config_regression.py --build-dir $(BUILD_DIR)/make_config --jobs $(JOBS)
 
 clean:
 	rm -rf $(BUILD_DIR)
@@ -109,7 +107,6 @@ help:
 	@echo "  elf   build only"
 	@echo "  dump  disassemble"
 	@echo "  test  self-test against the Sail max configurations for both XLENs"
-	@echo "  regression  run every config/**/run_cmd.txt configuration and compare with its UDB yaml (JOBS=n)"
+	@echo "  regression  generate every configuration and compare with the checked-in yaml and sail.json (JOBS=n)"
 	@echo "  config     generate CONFIG_DIR's UDB yaml and sail.json in CONFIG_OUT"
-	@echo "  config-regression  generate every configuration and compare with the checked-in yaml and sail.json"
 	@echo "  clean remove $(BUILD_DIR)"

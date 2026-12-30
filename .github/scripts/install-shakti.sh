@@ -125,93 +125,9 @@ build_eclass() {
     read -r name url commit <<<"$dep"
     fetch "$url" "$commit" "$ECLASS/base-sim/$name"
   done
-  # Add independent byte controls for the testbench's external interrupt inputs.
+  # Let a store to offset 4 of the signature-dump device drive the core's external interrupt input
+  # (MEIP), which base-sim leaves unconnected.
   patch -p1 -l -d "$ECLASS" <<'ACT_ECLASS_INTERRUPTS'
---- a/base-sim/sign_dump.bsv
-+++ b/base-sim/sign_dump.bsv
-@@ -49,9 +49,11 @@
-     interface AXI4_Master_IFC#(`paddr, XLEN, USERSPACE) master;
-     interface AXI4_Slave_IFC#(`paddr, XLEN, USERSPACE) slave;
-     method Bool mv_end_simulation;
-+    method Bit#(2) mv_ext_interrupts;
-   endinterface
-   (*synthesize*)
-   module mksign_dump_axi4(Ifc_sign_dump_axi4);
-+    Reg#(Bit#(2)) rg_ext_interrupts <- mkRegA(0);
-     let word_count = 128/valueOf(XLEN);
-
-     Reg#(Bool) rg_start<- mkRegA(False);
-@@ -85,9 +87,20 @@
-     rule configure_registers(!rg_start);
-       let aw <- pop_o (s_xactor.o_wr_addr);
-       let w  <- pop_o (s_xactor.o_wr_data);
-+      Bit#(TLog#(TDiv#(XLEN, 8))) byte_offset = truncate(aw.awaddr);
-+      let write_data = w.wdata >> {byte_offset, 3'b0};
-       let b = AXI4_Wr_Resp {bresp: AXI4_SLVERR, buser: aw.awuser, bid:aw.awid};
-       if (aw.awaddr[3:0]=='h0) begin
-         rg_start_address<=truncate(w.wdata);
-+        b.bresp=AXI4_OKAY;
-+      end
-+      // ACT interrupt controls: byte 4 drives MEIP, byte 5 drives SEIP.
-+      else if (aw.awaddr[3:0]=='h4) begin
-+        rg_ext_interrupts <= {rg_ext_interrupts[1], write_data[0]};
-+        b.bresp=AXI4_OKAY;
-+      end
-+      else if (aw.awaddr[3:0]=='h5) begin
-+        rg_ext_interrupts <= {write_data[0], rg_ext_interrupts[0]};
-         b.bresp=AXI4_OKAY;
-       end
-       else if (aw.awaddr[3:0]=='h8) begin
-@@ -129,6 +142,7 @@
-       if(rg_total_count==1)
-         rg_start<=False;
-     endrule
-+    method mv_ext_interrupts = rg_ext_interrupts;
-     interface master=m_xactor.axi_side;
-     interface slave=s_xactor.axi_side;
-     method mv_end_simulation = rg_end_sim[1];
-@@ -138,10 +152,12 @@
-     interface AXI4_Lite_Master_IFC#(`paddr, XLEN, USERSPACE) master;
-     interface AXI4_Lite_Slave_IFC#(`paddr, XLEN, USERSPACE) slave;
-     method Bool mv_end_simulation;
-+    method Bit#(2) mv_ext_interrupts;
-   endinterface
-
-   (*synthesize*)
-   module mksign_dump_axi4lite(Ifc_sign_dump_axi4lite);
-+    Reg#(Bit#(2)) rg_ext_interrupts <- mkRegA(0);
-     let word_count = 128/valueOf(XLEN);
-
-     Reg#(Bool) rg_start<- mkRegA(False);
-@@ -175,9 +191,20 @@
-     rule configure_registers(!rg_start);
-       let aw <- pop_o (s_xactor.o_wr_addr);
-       let w  <- pop_o (s_xactor.o_wr_data);
-+      Bit#(TLog#(TDiv#(XLEN, 8))) byte_offset = truncate(aw.awaddr);
-+      let write_data = w.wdata >> {byte_offset, 3'b0};
-       let b = AXI4_Lite_Wr_Resp {bresp: AXI4_LITE_SLVERR, buser: aw.awuser};
-       if (aw.awaddr[3:0]=='h0) begin
-         rg_start_address<=truncate(w.wdata);
-+        b.bresp=AXI4_LITE_OKAY;
-+      end
-+      // ACT interrupt controls: byte 4 drives MEIP, byte 5 drives SEIP.
-+      else if (aw.awaddr[3:0]=='h4) begin
-+        rg_ext_interrupts <= {rg_ext_interrupts[1], write_data[0]};
-+        b.bresp=AXI4_LITE_OKAY;
-+      end
-+      else if (aw.awaddr[3:0]=='h5) begin
-+        rg_ext_interrupts <= {write_data[0], rg_ext_interrupts[0]};
-         b.bresp=AXI4_LITE_OKAY;
-       end
-       else if (aw.awaddr[3:0]=='h8) begin
-@@ -219,6 +246,7 @@
-       if(rg_total_count==1)
-         rg_start<=False;
-     endrule
-+    method mv_ext_interrupts = rg_ext_interrupts;
-     interface master=m_xactor.axi_side;
-     interface slave=s_xactor.axi_side;
-     method mv_end_simulation = rg_end_sim[1];
 --- a/base-sim/Soc.bsv
 +++ b/base-sim/Soc.bsv
 @@ -248,6 +248,9 @@
@@ -219,11 +135,44 @@ build_eclass() {
      mkConnection(eclass.sb_clint_mtip,clint.sb_clint_mtip);
      mkConnection(eclass.sb_clint_mtime,clint.sb_clint_mtime);
 +    rule rl_connect_external_interrupt;
-+      eclass.sb_ext_interrupt.put(signature.mv_ext_interrupts[0]);
++      eclass.sb_ext_interrupt.put(signature.mv_meip);
 +    endrule
 
      `ifdef rtldump
        interface io_dump= eclass.io_dump;
+--- a/base-sim/sign_dump.bsv
++++ b/base-sim/sign_dump.bsv
+@@ -49,9 +49,11 @@
+     interface AXI4_Master_IFC#(`paddr, XLEN, USERSPACE) master;
+     interface AXI4_Slave_IFC#(`paddr, XLEN, USERSPACE) slave;
+     method Bool mv_end_simulation;
++    method Bit#(1) mv_meip;
+   endinterface
+   (*synthesize*)
+   module mksign_dump_axi4(Ifc_sign_dump_axi4);
++    Reg#(Bit#(1)) rg_meip <- mkRegA(0);
+     let word_count = 128/valueOf(XLEN);
+
+     Reg#(Bool) rg_start<- mkRegA(False);
+@@ -90,6 +92,10 @@
+         rg_start_address<=truncate(w.wdata);
+         b.bresp=AXI4_OKAY;
+       end
++      else if (aw.awaddr[3:0]=='h4) begin
++        rg_meip <= w.wdata[0];
++        b.bresp=AXI4_OKAY;
++      end
+       else if (aw.awaddr[3:0]=='h8) begin
+         rg_end_address<=truncate(w.wdata);
+         b.bresp=AXI4_OKAY;
+@@ -129,6 +135,7 @@
+       if(rg_total_count==1)
+         rg_start<=False;
+     endrule
++    method mv_meip = rg_meip;
+     interface master=m_xactor.axi_side;
+     interface slave=s_xactor.axi_side;
+     method mv_end_simulation = rg_end_sim[1];
 ACT_ECLASS_INTERRUPTS
   (
     cd "$ECLASS/base-sim"
@@ -275,6 +224,8 @@ build_cclass() {
     read -r name url commit <<<"$dep"
     fetch "$url" "$commit" "$CCLASS/$name"
   done
+  # Let stores to offsets 4 and 5 of the signature-dump device drive the core's external interrupt
+  # inputs (MEIP and SEIP), which test_soc ties to 0.
   patch -p1 -l -d "$CCLASS" <<'ACT_CCLASS_INTERRUPTS'
 --- a/test_soc/c64_c32/sign_dump.bsv
 +++ b/test_soc/c64_c32/sign_dump.bsv

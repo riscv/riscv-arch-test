@@ -12,6 +12,10 @@
 
 `define COVER_SSCOFPMF
 
+// Bits 31:3 (hpmcounter3-31) of the UDB masks, sized to match the 29-bit coverpoints
+`define SSCOFPMF_HPM_ENABLE_MASK 29'(`UDB_MCOUNTENABLE_EN_MASK >> 3)
+`define SSCOFPMF_HPM_IMPL_MASK   29'(`UDB_HPM_COUNTER_EN_MASK >> 3)
+
 // Sm tests are not part of a certificate without Sm (EXCLUDE_SM), so neither is their covergroup
 `ifndef EXCLUDE_SM
 covergroup Sscofpmf_Sm_cg with function sample(ins_t ins);
@@ -60,7 +64,7 @@ covergroup Sscofpmf_Sm_cg with function sample(ins_t ins);
         }
     `endif
 
-    mcounteren_all_ones_state: coverpoint (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN, "enable")[28:0] == (`UDB_MCOUNTENABLE_EN_MASK >> 3)) {
+    mcounteren_all_ones_state: coverpoint (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN, "enable")[28:0] == `SSCOFPMF_HPM_ENABLE_MASK) {
         bins yes = {1};
     }
 
@@ -71,10 +75,10 @@ covergroup Sscofpmf_Sm_cg with function sample(ins_t ins);
                            29'h4000, 29'h8000, 29'h10000, 29'h20000, 29'h40000,
                            29'h80000, 29'h100000, 29'h200000, 29'h400000, 29'h800000,
                            29'h1000000, 29'h2000000, 29'h4000000, 29'h8000000, 29'h10000000} with (
-            (item & ~(`UDB_MCOUNTENABLE_EN_MASK >> 3)) != 0);
+            (item & ~`SSCOFPMF_HPM_ENABLE_MASK) != 0);
 
         bins all_zeros = {29'h0};
-        bins all_ones  = {29'h1FFFFFFF & (`UDB_MCOUNTENABLE_EN_MASK >> 3)};
+        bins all_ones  = {29'h1FFFFFFF & `SSCOFPMF_HPM_ENABLE_MASK};
         bins walking[] = {29'h1, 29'h2, 29'h4, 29'h8, 29'h10, 29'h20, 29'h40, 29'h80,
                            29'h100, 29'h200, 29'h400, 29'h800, 29'h1000, 29'h2000,
                            29'h4000, 29'h8000, 29'h10000, 29'h20000, 29'h40000,
@@ -89,9 +93,9 @@ covergroup Sscofpmf_Sm_cg with function sample(ins_t ins);
                            29'h4000, 29'h8000, 29'h10000, 29'h20000, 29'h40000,
                            29'h80000, 29'h100000, 29'h200000, 29'h400000, 29'h800000,
                            29'h1000000, 29'h2000000, 29'h4000000, 29'h8000000, 29'h10000000} with (
-            (item & ~(`UDB_HPM_COUNTER_EN_MASK >> 3)) != 0);
+            (item & ~`SSCOFPMF_HPM_IMPL_MASK) != 0);
         bins all_zeros = {29'h0};
-        bins all_ones  = {29'h1FFFFFFF & (`UDB_HPM_COUNTER_EN_MASK >> 3)};
+        bins all_ones  = {29'h1FFFFFFF & `SSCOFPMF_HPM_IMPL_MASK};
         bins walking[] = {29'h1, 29'h2, 29'h4, 29'h8, 29'h10, 29'h20, 29'h40, 29'h80,
                            29'h100, 29'h200, 29'h400, 29'h800, 29'h1000, 29'h2000,
                            29'h4000, 29'h8000, 29'h10000, 29'h20000, 29'h40000,
@@ -100,9 +104,9 @@ covergroup Sscofpmf_Sm_cg with function sample(ins_t ins);
     }
 
     of_write_pattern: coverpoint (`OF_VEC) {
-            bins all_ones     = {29'h1FFFFFFF & (`UDB_HPM_COUNTER_EN_MASK >> 3)};
-            bins checker_even = {29'b1_0101_0101_0101_0101_0101_0101_0101 & (`UDB_HPM_COUNTER_EN_MASK >> 3)}; // even-indexed OF bits set
-            bins checker_odd  = {29'b0_1010_1010_1010_1010_1010_1010_1010 & (`UDB_HPM_COUNTER_EN_MASK >> 3)}; // odd-indexed OF bits set
+            bins all_ones     = {29'h1FFFFFFF & `SSCOFPMF_HPM_IMPL_MASK};
+            bins checker_even = {29'b1_0101_0101_0101_0101_0101_0101_0101 & `SSCOFPMF_HPM_IMPL_MASK}; // even-indexed OF bits set
+            bins checker_odd  = {29'b0_1010_1010_1010_1010_1010_1010_1010 & `SSCOFPMF_HPM_IMPL_MASK}; // odd-indexed OF bits set
     }
 
     lcofi_ip_one: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MIP, "lcofip")[0] {
@@ -236,7 +240,7 @@ covergroup Sscofpmf_S_cg with function sample(ins_t ins);
         }
     `endif
 
-    mcounteren_all_ones_state: coverpoint (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN, "enable")[28:0] == (`UDB_MCOUNTENABLE_EN_MASK >> 3)) {
+    mcounteren_all_ones_state: coverpoint (get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN, "enable")[28:0] == `SSCOFPMF_HPM_ENABLE_MASK) {
         bins yes = {1};
     }
 
@@ -247,10 +251,10 @@ covergroup Sscofpmf_S_cg with function sample(ins_t ins);
                            29'h4000, 29'h8000, 29'h10000, 29'h20000, 29'h40000,
                            29'h80000, 29'h100000, 29'h200000, 29'h400000, 29'h800000,
                            29'h1000000, 29'h2000000, 29'h4000000, 29'h8000000, 29'h10000000} with (
-            (item & ~(`UDB_MCOUNTENABLE_EN_MASK >> 3)) != 0);
+            (item & ~`SSCOFPMF_HPM_ENABLE_MASK) != 0);
 
         bins all_zeros = {29'h0};
-        bins all_ones  = {29'h1FFFFFFF & (`UDB_MCOUNTENABLE_EN_MASK >> 3)};
+        bins all_ones  = {29'h1FFFFFFF & `SSCOFPMF_HPM_ENABLE_MASK};
         bins walking[] = {29'h1, 29'h2, 29'h4, 29'h8, 29'h10, 29'h20, 29'h40, 29'h80,
                            29'h100, 29'h200, 29'h400, 29'h800, 29'h1000, 29'h2000,
                            29'h4000, 29'h8000, 29'h10000, 29'h20000, 29'h40000,
@@ -265,9 +269,9 @@ covergroup Sscofpmf_S_cg with function sample(ins_t ins);
                            29'h4000, 29'h8000, 29'h10000, 29'h20000, 29'h40000,
                            29'h80000, 29'h100000, 29'h200000, 29'h400000, 29'h800000,
                            29'h1000000, 29'h2000000, 29'h4000000, 29'h8000000, 29'h10000000} with (
-            (item & ~(`UDB_HPM_COUNTER_EN_MASK >> 3)) != 0);
+            (item & ~`SSCOFPMF_HPM_IMPL_MASK) != 0);
         bins all_zeros = {29'h0};
-        bins all_ones  = {29'h1FFFFFFF & (`UDB_HPM_COUNTER_EN_MASK >> 3)};
+        bins all_ones  = {29'h1FFFFFFF & `SSCOFPMF_HPM_IMPL_MASK};
         bins walking[] = {29'h1, 29'h2, 29'h4, 29'h8, 29'h10, 29'h20, 29'h40, 29'h80,
                            29'h100, 29'h200, 29'h400, 29'h800, 29'h1000, 29'h2000,
                            29'h4000, 29'h8000, 29'h10000, 29'h20000, 29'h40000,
@@ -276,9 +280,9 @@ covergroup Sscofpmf_S_cg with function sample(ins_t ins);
     }
 
     of_write_pattern: coverpoint (`OF_VEC) {
-            bins all_ones     = {29'h1FFFFFFF & (`UDB_HPM_COUNTER_EN_MASK >> 3)};
-            bins checker_even = {29'b1_0101_0101_0101_0101_0101_0101_0101 & (`UDB_HPM_COUNTER_EN_MASK >> 3)}; // even-indexed OF bits set
-            bins checker_odd  = {29'b0_1010_1010_1010_1010_1010_1010_1010 & (`UDB_HPM_COUNTER_EN_MASK >> 3)}; // odd-indexed OF bits set
+            bins all_ones     = {29'h1FFFFFFF & `SSCOFPMF_HPM_IMPL_MASK};
+            bins checker_even = {29'b1_0101_0101_0101_0101_0101_0101_0101 & `SSCOFPMF_HPM_IMPL_MASK}; // even-indexed OF bits set
+            bins checker_odd  = {29'b0_1010_1010_1010_1010_1010_1010_1010 & `SSCOFPMF_HPM_IMPL_MASK}; // odd-indexed OF bits set
     }
 
     hpm_csr_target: coverpoint ins.current.insn[31:20] {

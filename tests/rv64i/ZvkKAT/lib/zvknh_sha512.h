@@ -8,10 +8,7 @@
 //
 // SHA-512 routine using the Zvknhb instructions (vsha2ms, vsha2cl, vsha2ch).
 //
-// It requires VLEN being a multiple of 256 bits.
-// When using vector units with smaller VLEN values, LMUL>1 should be used
-// to present vector groups that contain multiples of 128bits/256bits.
-// This is not being validated here.
+// It requires VLEN being a multiple of 256 bits. This is not being validated here.
 //
 // DISCLAIMER OF WARRANTY:
 //  This code is not intended for use in real cryptographic applications,
@@ -103,7 +100,7 @@ static const uint64_t kSha512RoundConstants[sha512_rounds] = {
 /* We arrange the initial hash value to remove the need for byte-swapping
  * and re-arranging in the SHA logic.
  * The logic wants H0 (a), ... H7 (h) in the following order (listed
- * from most significant to least significant in each group of 4 32b values):
+ * from most significant to least significant in each group of 4 64b values):
  *  {a,b,e,f} {h,g,d,c}
  *
  * So we want the constant array content arranged as:

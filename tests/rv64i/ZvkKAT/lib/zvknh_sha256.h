@@ -8,10 +8,7 @@
 //
 // SHA-256 routine using the Zvknha/Zvknhb instructions (vsha2ms, vsha2cl, vsha2ch).
 //
-// It requires VLEN being a multiple of 128 bits.
-// When using vector units with smaller VLEN values, LMUL>1 should be used
-// to present vector groups that contain multiples of 128bits/256bits.
-// This is not being validated here.
+// It requires VLEN being a multiple of 128 bits. This is not being validated here.
 //
 // DISCLAIMER OF WARRANTY:
 //  This code is not intended for use in real cryptographic applications,

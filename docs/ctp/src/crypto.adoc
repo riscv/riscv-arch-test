@@ -79,11 +79,11 @@ include::norm/Zkt_norm_rules.adoc[]
 
 ==== Vector Cryptography
 
-===== ext:zvkb[] Vector Cryptography Bit Manipulation
-
 There are several Zvk* vector cryptography extensions.
 
 The ZvkKAT suite supplements the Zvkg, Zvkned, Zvknha, Zvknhb, Zvksed and Zvksh suites with known-answer tests.  They run AES-CBC, AES-GCM, SHA-256, SHA-512, SM4 and SM3 on published test vectors, so their expected results do not come from the reference model.  They are handwritten C programs for RV64 with no coverpoints.  They do not run `vgmul.vv`, `vaesz.vs`, or the `.vs` forms of the AES and SM4 round instructions.
+
+===== ext:zvkb[] Vector Cryptography Bit Manipulation
 
 include::{testplansdir}/Zvkb.adoc[]
 

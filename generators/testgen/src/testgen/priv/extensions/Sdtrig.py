@@ -219,8 +219,8 @@ _TCONTROL_MPTE = 0x80
 # ── textra (tdata3) ─────────────────────────────────────────────────────────
 _TEXTRA_DATA = 0x12345678  # the textra mcontrol6 cases' store data match (_xlen_value widens it on RV64)
 # Context and textra values are assembler expressions limited to the implemented bits (_mcontext, _mhvalue, _scontext,
-# _scontext_svalue), so each case matches or misses as listed for any implemented context and textra widths. mcontext
-# and hcontext are the same register.
+# _scontext_svalue). Each textra value differs from the context in the listed bits that its textra field implements,
+# whatever the context width. mcontext and hcontext are the same register.
 _MHVALUE_MASK = "((1 << UDB_SDTRIG_TEXTRA_MHVALUE_LEN) - 1)"
 _SVALUE_MASK = "((1 << UDB_SDTRIG_TEXTRA_SVALUE_LEN) - 1)"
 _MCONTEXT_MASK = "((1 << UDB_DBG_HCONTEXT_WIDTH) - 1)"
@@ -915,9 +915,9 @@ def _xlen_li_expr(reg: int, expr32: str, expr64: str) -> list[str]:
     return ["#if __riscv_xlen == 64", f"LI(x{reg}, {expr64})", "#else", f"LI(x{reg}, {expr32})", "#endif"]
 
 
-def _svalue(val: int | str) -> str:
+def _svalue(val: str) -> str:
     """svalue limited to the SDTRIG_TEXTRA_SVALUE_LEN implemented bits."""
-    return f"(({val if isinstance(val, str) else hex(val)}) & {_SVALUE_MASK})"
+    return f"(({val}) & {_SVALUE_MASK})"
 
 
 def _mcontext(val: int) -> str:

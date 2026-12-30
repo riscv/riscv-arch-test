@@ -22,7 +22,7 @@ from testgen.data.state import TestData
 from testgen.formatters import get_instruction_type_config
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig
 from testgen.instructions.vector import VectorInstructionInfo, parse_vector_instruction_info
-from testgen.instructions.vector_data import instruction_random_elements
+from testgen.instructions.vector_data import instruction_immediate, instruction_random_elements, instruction_rs1val
 
 
 def get_register_emul(
@@ -502,9 +502,14 @@ def generate_random_vector_params(
             params, info, source_dest_different_eew, lmul, sew, instr_type_config.vector_data
         )
 
+    if params.rs1val is not None and "rs1val" not in fixed_params:
+        params.rs1val = instruction_rs1val(instruction, suite, params.rs1val)
+
     # Immediate handling, before the data, which can depend on the immediate
     if instr_type_config.required_params and params.immval is None and "immval" in instr_type_config.required_params:
-        if instr_type_config.imm_range is not None:
+        if (immval := instruction_immediate(instruction, suite)) is not None:
+            params.immval = immval
+        elif instr_type_config.imm_range is not None:
             min_val, max_val = instr_type_config.imm_range
             params.immval = random_range(min_val, max_val, nonzero=instr_type_config.imm_nonzero)
         elif instr_type_config.imm_bits is not None:
@@ -559,7 +564,7 @@ def generate_random_vector_params(
             element_count = math.ceil(VLEN_MAX * lmul / sew)
         else:
             element_count = max(params.vl, egs) if isinstance(params.vl, int) else egs
-        elements = instruction_random_elements(instruction, register, element_count, eew, sew, params, test_data)
+        elements = instruction_random_elements(instruction, register, suite, element_count, eew, sew, params, test_data)
         if elements is None and instr_type_config.vector_data.random_element_generator:
             elements = instr_type_config.vector_data.random_element_generator(element_count, eew, register)
         if elements is not None:

@@ -119,7 +119,8 @@ def _stride_edge_vl(instr_name: str, instr_type: str, stride: int) -> int:
     """
     Return the vl for a strided load/store stride edge test. Several elements are accessed so the stride
     determines addresses. LMUL is at most 1, so that every segmented form is legal, and vl is capped at VLMAX: at
-    VLEN=128, a SEW or EEW of 64 accesses two elements, which is enough to see a wrong stride or sign.
+    VLEN=128, a SEW or EEW of 64 accesses two elements, which is enough to see a wrong stride or sign. When VLEN
+    equals the larger of SEW and EEW, VLMAX is 1 and the stride has no effect, so only the smaller sizes check it.
 
     Strided stores write elements in no particular order, so a store whose element writes would overlap (a zero
     stride, or a stride smaller than a segment) runs with one element.

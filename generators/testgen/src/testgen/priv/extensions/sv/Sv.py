@@ -15,7 +15,7 @@ from testgen.asm.helpers import comment_banner, load_constant, write_sigupd
 from testgen.asm.tsbi import tsbi_call
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk, trap_sigupd_count
-from testgen.priv.extensions.sv.access import Crosses, add_rwx_test, cross_names
+from testgen.priv.extensions.sv.access import Crosses, add_rwx_test, cross_names, mode_switch
 from testgen.priv.extensions.sv.assembly import VA_ONES_DATA
 from testgen.priv.extensions.sv.generate import SvRegs, begin_sv_test, end_sv_test, sv_data
 from testgen.priv.extensions.sv.page_tables import (
@@ -130,7 +130,6 @@ def _extreme_access(
     regs: SvRegs,
     name: str,
     va: str,
-    mode: str,
     style: str,
     driver_mode: str,
     crosses: Crosses,
@@ -143,7 +142,8 @@ def _extreme_access(
         for operation in operations
     }
     value, addr = f"x{regs.value}", f"x{regs.addr}"
-    lines = [*([] if mode == driver_mode else [f"RVTEST_TSBI_GOTO_{mode.upper()}"]), load_constant(addr, va)]
+    enter, leave = mode_switch("Smode", driver_mode)
+    lines = [*enter, load_constant(addr, va)]
     if style.startswith("rw"):
         instruction = "sw" if style == "rw_word" else "sb"
         load = "lw" if style == "rw_word" else "lbu"
@@ -156,7 +156,7 @@ def _extreme_access(
                 f"{labels['load']}:",
                 f"{load} x{regs.load}, 0({addr})",
                 "nop",
-                *([] if mode == driver_mode else [f"RVTEST_TSBI_GOTO_{driver_mode.upper()}"]),
+                *leave,
                 write_sigupd(regs.value, test_data, label=labels["store"]),
                 write_sigupd(regs.load, test_data, label=labels["load"]),
             ]
@@ -167,7 +167,7 @@ def _extreme_access(
                 f"{labels['exec']}:",
                 f"jalr ra, {addr}, 0",
                 "nop",
-                *([] if mode == driver_mode else [f"RVTEST_TSBI_GOTO_{driver_mode.upper()}"]),
+                *leave,
                 write_sigupd(regs.result, test_data, label=labels["exec"]),
             ]
         )
@@ -999,7 +999,7 @@ def add_va_extreme_test(
             ),
             "sfence.vma",
             "",
-            *_extreme_access(test_data, regs, f"test{number}", va, "Smode", style, driver_mode, crosses),
+            *_extreme_access(test_data, regs, f"test{number}", va, style, driver_mode, crosses),
             "",
         ]
     )

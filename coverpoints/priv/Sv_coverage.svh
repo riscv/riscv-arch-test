@@ -1106,7 +1106,7 @@ covergroup Sv_Sm_VA_cg with function sample(ins_t ins);
     `endif
 
     // virt_adr_d is also 0 for an instruction that accesses no memory
-    ls_ins: coverpoint ins.current.insn {
+    ls_ins: coverpoint ins.current.insn iff (ins.trap == 0) {
         wildcard bins load  = {LW, LBU};
         wildcard bins store = {SW, SB};
     }

@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Exceptions_ZicboU
-source: https://docs.google.com/spreadsheets/d/1W95I4jPbuQBnXzDdIZtOG4kae8vi7djpKtJXWCXPxMU/edit?gid=1054505393#gid=1054505393
 description: |
   Tests done in user mode.  Configure menvcfg via T-SBI.
 coverpoints:
@@ -29,7 +28,7 @@ coverpoints:
     goal: Access fault
     description: |-
       For each supported cbo op {inval, clean, flush, zero, prefetch.{i/w/r}}
-      Execute op to RVMODEL_ACCESS_FAULT_ADDRESS with menvcfg enabled
+      Execute op to RVMODEL_ACCESS_FAULT_ADDRESS_STORE with menvcfg enabled
     expectation: |-
       CBO: Store access fault
       Prefetch: no access fault

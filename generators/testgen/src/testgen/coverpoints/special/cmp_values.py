@@ -7,12 +7,11 @@
 
 """Compare register values coverpoint generators (cmp_rd_rs1_val_eq, cmp_rd_rs1_val_lsb, cmp_rd_rs1_val_hw, cmp_rd_rs1_val_w, cmp_rd_rs1_pair_partial_val, cmp_rd_sign_ext)."""
 
-from testgen.asm.helpers import load_int_reg
 from testgen.coverpoints.registry import add_coverpoint_generator
 from testgen.data.random import random_range
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
-from testgen.formatters import format_instruction
+from testgen.formatters import format_single_testcase
 from testgen.instructions.params import generate_random_params
 
 
@@ -23,10 +22,9 @@ def generate_cmp_testcase(
     coverpoint: str,
     desc: str,
     bin_name: str,
-    rd_val: int,
+    rd_val: int | None,
     rs1_val: int,
     rs2_val: int,
-    load_rd: bool = True,
 ) -> TestChunk:
     """Generate a generic compare test case for CAS instructions"""
 
@@ -37,7 +35,6 @@ def generate_cmp_testcase(
     mask = (1 << test_data.xlen) - 1
     mask_val = (1 << (2 * test_data.xlen)) - 1 if is_pair else mask
 
-    rd_val &= mask_val
     rs1_val &= mask_val
     rs2_val &= mask_val
 
@@ -46,35 +43,12 @@ def generate_cmp_testcase(
         test_data,
         instr_type,
         exclude_regs=[0],
-        rdval=rd_val,
+        rdval=rd_val & mask_val if rd_val is not None else None,
         rs1val=rs1_val,
         rs2val=rs2_val,
     )
 
-    if params.rd is None or params.rs1 is None or params.rs2 is None:
-        raise ValueError("Could not allocate registers for CAS instruction")
-
-    rd = params.rd
-
-    params.rdval = rd_val
-    params.rs1val = rs1_val
-
-    # Begin testcase
-    tc = test_data.begin_test_chunk()
-    tc.code.append(f"# Testcase {desc}")
-    label_line = test_data.add_testcase(bin_name, coverpoint)
-
-    if load_rd and not is_pair:
-        tc.code.append(load_int_reg("rd compare value", rd, rd_val, test_data))
-
-    # Generate instruction, setup, test, and check tc.code
-    setup, test, check = format_instruction(instr_name, instr_type, test_data, params)
-    tc.code.extend([setup, label_line, test, check])
-
-    # Assign code and end testcase
-    tc = test_data.end_test_chunk()
-
-    # Cleanup temporary allocations
+    tc = format_single_testcase(instr_name, instr_type, test_data, params, desc, bin_name, coverpoint)
     return_testcase_registers(test_data, params)
 
     return tc
@@ -278,7 +252,7 @@ def make_cmp_rd_rs1_sign_ext(instr_name: str, instr_type: str, coverpoint: str, 
     test_chunks = []
 
     # RV64 only, AMOCAS.W is relevant
-    if instr_type != "A" or test_data.xlen != 64 or instr_name != "amocas.w":
+    if instr_type != "AC" or test_data.xlen != 64 or instr_name != "amocas.w":
         return test_chunks
 
     # Select corner memory values to cover sign-extension
@@ -295,10 +269,9 @@ def make_cmp_rd_rs1_sign_ext(instr_name: str, instr_type: str, coverpoint: str, 
             coverpoint,
             desc,
             bin_name,
-            rd_val=0,
+            rd_val=None,
             rs1_val=mem_val,
             rs2_val=0,
-            load_rd=False,
         )
 
         test_chunks.append(tc)

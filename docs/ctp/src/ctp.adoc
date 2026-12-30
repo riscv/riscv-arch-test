@@ -1,5 +1,6 @@
 [[manual:ctp,RISC-V Certification Test Plan]]
 = RISC-V Certification Test Plan
+:revnumber: 0.1
 :description: Certification Test Plan
 :testplansdir: testplans
 include::../common/adoc_common.adoc[]
@@ -35,8 +36,6 @@ include::abstraction.adoc[]
 
 include::coverage.adoc[]
 
-include::ref.adoc[]
-
 include::unpriv.adoc[]
 
 include::priv.adoc[]
@@ -46,3 +45,5 @@ include::nonisa.adoc[]
 include::params.adoc[]
 
 include::examples.adoc[]
+
+include::norm/long_norm_rules.adoc[]

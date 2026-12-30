@@ -17,9 +17,9 @@ from testgen.instructions.params import generate_random_params
 @add_coverpoint_generator("cp_custom_amo_aqrl")
 def make_custom_amo_aqrl(instr_name: str, instr_type: str, coverpoint: str, test_data: TestData) -> list[TestChunk]:
     """Generate tests for the acquire/release ordering bits of atomic memory operations."""
-    if instr_type not in ("A", "AP"):
+    if instr_type not in ("A", "AC", "AP"):
         raise ValueError(
-            f"cp_custom_amo_aqrl coverpoint generator only supports A and AP-type instructions, "
+            f"cp_custom_amo_aqrl coverpoint generator only supports A, AC, and AP-type instructions, "
             f"got {instr_type} for {instr_name}."
         )
 

@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: EndianSm
-source: https://docs.google.com/spreadsheets/d/1PtTkGAMFFWfY1mPLnSyZFYkNMGCV6DqEAxtEDrn74kA/edit?gid=220856688#gid=220856688
 coverpoints:
   - name: cp_mstatus_mbe_endianness
     goal: Read from memory in an endian fashion

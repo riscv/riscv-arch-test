@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: ZicsrF
-source: https://docs.google.com/spreadsheets/d/10NX0T4MgueqA4p7JNg4whCq2k3YZ9R73UCV88MtcIUA/edit?gid=1673314448#gid=1673314448
+description: |-
+  These are unprivileged tests that should never trap.  Suitable for RVI20 and other systems with no machine mode.
+  Tests run in M mode with mstatus.FS = 11 if Sm is supported, or else mode is not set.
 coverpoints:
   - name: cp_fcsr_access
     goal: |-
@@ -27,12 +29,22 @@ coverpoints:
       Writing to the CSR field
       (WARL)
     description: Write 0-7 to frm and read back fcsr, frm, fflags
+  - name: cp_frm_reserved_static_rm
+    goal: An instruction with a static rounding mode does not trap when frm holds a reserved value
+    description: Write each reserved value (5, 6, 7) to frm, then execute fadd with each static rounding mode (rne, rtz, rdn, rup, rmm)
+    expectation: No illegal-instruction exception
+    bins: 3 frm values * 5 rounding modes
   - name: cp_fflags_write
     goal: |-
       Writing to the CSR field
       (WARL)
     description: write 0-31 to fflags and read back fflags, frm, fcsr
-  - name: csr_fflags_set_m_*
+  - name: |-
+      cp_fflags_set_m_NV
+      cp_fflags_set_m_DZ
+      cp_fflags_set_m_OF
+      cp_fflags_set_m_UF
+      cp_fflags_set_m_NX
     goal: |-
       Writing to the CSR field
       (WARL)
@@ -58,12 +70,8 @@ coverpoints:
       If Zfh supported:
       fma.h.rne 0BC7 x 03FF + 8400 = 8400
       fmul.h.rup 0401 x 3BF8 = 0400
-      fcvt.h.s.rne 387FF000 = ***
-
-      Notes:
+      fcvt.h.s.rne 387FF000 = 0400
+    notes: |-
       sqrt, add, sub cannot cause underflow so are not tested
-      TODO: Adding division underflow tests would be good
+      TODO: Adding division underflow tests would be good, e.g. fdiv.h.rne 07FF / 4000 = 0400
       No Zfa tests cause underflow
-  - heading: These are unprivileged tests that should never trap.  Suitable for RVI20 and other systems with no machine mode.
-  - heading: Tests run in M mode with mstatus.FS = 11 if Sm is supported, or else mode is not set
-  - heading: fdiv.h.rne 07FF 4000 = 03FF

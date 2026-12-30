@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Sv_ExceptionsZaamo
-source: https://docs.google.com/spreadsheets/d/1W95I4jPbuQBnXzDdIZtOG4kae8vi7djpKtJXWCXPxMU/edit?gid=1747092954#gid=1747092954
 description: |
   This testplan is for systems supporting supervisor mode and virtual memory.
   Also requires Zaamo

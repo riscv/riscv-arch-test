@@ -37,435 +37,161 @@ RVTEST_BEGIN
 /////////////////////////////////
 
 // Identity map the test image in both stages
-  LA(x14, rvtest_code_begin)
-  srli x14, x14, 48
-  slli x14, x14, 53
-  srli x14, x14, 50
-  LA(x9, rvtest_Hroot_pg_tbl)
-  add x14, x14, x9
+  LA(x9, rvtest_code_begin)
+  srli x9, x9, 48
+  slli x9, x9, 53
+  srli x9, x9, 50
+  LA(x8, rvtest_Hroot_pg_tbl)
+  add x9, x9, x8
   LA(x6, rvtest_code_begin)
   srli x6, x6, 48
   slli x6, x6, 46
-  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x9
-  SREG x6, 0(x14)
-  LA(x14, rvtest_code_begin)
-  srli x14, x14, 48
-  slli x14, x14, 55
-  srli x14, x14, 52
-  LA(x9, rvtest_Vroot_pg_tbl)
-  add x14, x14, x9
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
+  LA(x9, rvtest_code_begin)
+  srli x9, x9, 48
+  slli x9, x9, 55
+  srli x9, x9, 52
+  LA(x8, rvtest_Vroot_pg_tbl)
+  add x9, x9, x8
   LA(x6, rvtest_code_begin)
   srli x6, x6, 48
   slli x6, x6, 46
-  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x9
-  SREG x6, 0(x14)
-  LA(x14, rvtest_data_begin)
-  srli x14, x14, 48
-  slli x14, x14, 53
-  srli x14, x14, 50
-  LA(x9, rvtest_Hroot_pg_tbl)
-  add x14, x14, x9
+  LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
+  LA(x9, rvtest_data_begin)
+  srli x9, x9, 48
+  slli x9, x9, 53
+  srli x9, x9, 50
+  LA(x8, rvtest_Hroot_pg_tbl)
+  add x9, x9, x8
   LA(x6, rvtest_data_begin)
   srli x6, x6, 48
   slli x6, x6, 46
-  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x9
-  SREG x6, 0(x14)
-  LA(x14, rvtest_data_begin)
-  srli x14, x14, 48
-  slli x14, x14, 55
-  srli x14, x14, 52
-  LA(x9, rvtest_Vroot_pg_tbl)
-  add x14, x14, x9
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
+  LA(x9, rvtest_data_begin)
+  srli x9, x9, 48
+  slli x9, x9, 55
+  srli x9, x9, 52
+  LA(x8, rvtest_Vroot_pg_tbl)
+  add x9, x9, x8
   LA(x6, rvtest_data_begin)
   srli x6, x6, 48
   slli x6, x6, 46
-  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x9
-  SREG x6, 0(x14)
-  LA(x14, rvtest_sig_end)
-  srli x14, x14, 48
-  slli x14, x14, 53
-  srli x14, x14, 50
-  LA(x9, rvtest_Hroot_pg_tbl)
-  add x14, x14, x9
+  LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
+  LA(x9, rvtest_sig_end)
+  srli x9, x9, 48
+  slli x9, x9, 53
+  srli x9, x9, 50
+  LA(x8, rvtest_Hroot_pg_tbl)
+  add x9, x9, x8
   LA(x6, rvtest_sig_end)
   srli x6, x6, 48
   slli x6, x6, 46
-  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x9
-  SREG x6, 0(x14)
-  LA(x14, rvtest_sig_end)
-  srli x14, x14, 48
-  slli x14, x14, 55
-  srli x14, x14, 52
-  LA(x9, rvtest_Vroot_pg_tbl)
-  add x14, x14, x9
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
+  LA(x9, rvtest_sig_end)
+  srli x9, x9, 48
+  slli x9, x9, 55
+  srli x9, x9, 52
+  LA(x8, rvtest_Vroot_pg_tbl)
+  add x9, x9, x8
   LA(x6, rvtest_sig_end)
   srli x6, x6, 48
   slli x6, x6, 46
-  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x9
-  SREG x6, 0(x14)
+  LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
 // Map the code region again at the guest alias
-  LA(x14, rvtest_Hroot_pg_tbl + (((0x3000000000000) >> 48) & 0x7ff) * 8)
+  LA(x9, rvtest_Hroot_pg_tbl + (((0x3000000000000) >> 48) & 0x7ff) * 8)
   LA(x6, rvtest_code_begin)
   srli x6, x6, 48
   slli x6, x6, 46
-  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x9
-  SREG x6, 0(x14)
-  LA(x14, rvtest_Vroot_pg_tbl + (((0x03000080000000) >> 48) & 0x1ff) * 8)
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x6, x6, x8
+  SREG x6, 0(x9)
+  LA(x9, rvtest_Vroot_pg_tbl + (((0x03000080000000) >> 48) & 0x1ff) * 8)
   LI(x6, (((0x3000000000000) >> 48) << 46) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
-  SREG x6, 0(x14)
+  SREG x6, 0(x9)
 // Register the alias of rvtest_code_begin
   LI(x6, ((0x03000080000000) >> 48) << 48)
-  LA(x14, rvtest_code_begin)
-  slli x14, x14, 16
-  srli x14, x14, 16
-  or x6, x6, x14
-  LA(x14, Vtramptbl_sv)
-  SREG x6, code_bgn_off(x14)
+  LA(x9, rvtest_code_begin)
+  slli x9, x9, 16
+  srli x9, x9, 16
+  or x6, x6, x9
+  LA(x9, Vtramptbl_sv)
+  SREG x6, code_bgn_off(x9)
 
   LI(x6, 0xa000000000000000)
-  LA(x14, rvtest_Hroot_pg_tbl)
-  srli x14, x14, 12
-  or x14, x14, x6
-  csrw hgatp, x14
+  LA(x9, rvtest_Hroot_pg_tbl)
+  srli x9, x9, 12
+  or x9, x9, x6
+  csrw hgatp, x9
   LI(x6, 0xa000000000000000)
-  LA(x14, rvtest_Vroot_pg_tbl)
-  srli x14, x14, 12
-  or x14, x14, x6
-  csrw vsatp, x14
+  LA(x9, rvtest_Vroot_pg_tbl)
+  srli x9, x9, 12
+  or x9, x9, x6
+  csrw vsatp, x9
   hfence.gvma
   hfence.vvma
-  LI(x15, SSTATUS_SUM | SSTATUS_MXR)
-  csrc sstatus, x15
-  LI(x15, SSTATUS_SUM | SSTATUS_MXR)
-  csrc vsstatus, x15
+  LI(x14, SSTATUS_SUM | SSTATUS_MXR)
+  csrc sstatus, x14
+  LI(x14, SSTATUS_SUM | SSTATUS_MXR)
+  csrc vsstatus, x14
   csrw hedeleg, zero
-  LI(x9, (0x7000000000000 >> 48) << 48)
-  LA(x8, svh_page)
-  slli x8, x8, 16
-  srli x8, x8, 16
-  add x9, x9, x8
-  LA(x6, rvtest_Vroot_pg_tbl + (((0x7000000000000) >> 48) & 0x1ff) * 8)
-  srli x15, x9, 48
-  slli x15, x15, 46
-  LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x15, x15, x8
-  SREG x15, 0(x6)
-  LA(x6, rvtest_Hroot_pg_tbl + (((0x7000000000000) >> 48) & 0x7ff) * 8)
-  LA(x15, svh_page)
-  srli x15, x15, 48
-  slli x15, x15, 46
-  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x15, x15, x8
-  SREG x15, 0(x6)
-  hfence.vvma
-  hfence.gvma
-  LI(x8, (0x7000000000000 >> 48) << 48)
-  LA(x14, svh_page)
-  slli x14, x14, 16
-  srli x14, x14, 16
-  add x8, x8, x14
-  LI(x14, 0x192)
-  RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_store:
-  sw x14, 8(x8)
-  LI(x14, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_load:
-  lw x14, 8(x8)
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_exec:
-  jalr ra, 0(x8)
-  RVTEST_TSBI_GOTO_SMODE
-  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_load, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_load_str)
-
-  LI(x9, (0x7028000000000 >> 39) << 39)
-  LA(x13, svh_page)
-  slli x13, x13, 25
-  srli x13, x13, 25
-  add x9, x9, x13
-  LA(x14, rvtest_Vroot_pg_tbl + (((0x7000000000000) >> 48) & 0x1ff) * 8)
-  srli x8, x9, 48
-  slli x8, x8, 46
-  LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x8, x8, x13
-  SREG x8, 0(x14)
-  LA(x14, rvtest_Hroot_pg_tbl + (((0x7028000000000) >> 48) & 0x7ff) * 8)
-  LA(x8, rvtest_hlvl3_pg_tbl)
-  srli x8, x8, 12
-  slli x8, x8, 10
-  LI(x13, PTE_V)
-  or x8, x8, x13
-  SREG x8, 0(x14)
-  LA(x14, rvtest_hlvl3_pg_tbl + (((0x7028000000000) >> 39) & 0x1ff) * 8)
-  LA(x8, svh_page)
-  srli x8, x8, 39
-  slli x8, x8, 37
-  LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x8, x8, x13
-  SREG x8, 0(x14)
-  hfence.vvma
-  hfence.gvma
-  LI(x9, (0x7028000000000 >> 39) << 39)
-  LA(x6, svh_page)
-  slli x6, x6, 25
-  srli x6, x6, 25
-  add x9, x9, x6
-  LI(x6, 0x195)
-  RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_store:
-  sw x6, 8(x9)
-  LI(x6, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_load:
-  lw x6, 8(x9)
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_exec:
-  jalr ra, 0(x9)
-  RVTEST_TSBI_GOTO_SMODE
-  # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x6, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_load_str)
-
-  LI(x8, (0x7028500000000 >> 30) << 30)
-  LA(x15, svh_page)
-  slli x15, x15, 34
-  srli x15, x15, 34
-  add x8, x8, x15
-  LA(x9, rvtest_Vroot_pg_tbl + (((0x7000000000000) >> 48) & 0x1ff) * 8)
-  srli x13, x8, 48
-  slli x13, x13, 46
-  LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x13, x13, x15
-  SREG x13, 0(x9)
-  LA(x9, rvtest_Hroot_pg_tbl + (((0x7028500000000) >> 48) & 0x7ff) * 8)
-  LA(x13, rvtest_hlvl3_pg_tbl)
-  srli x13, x13, 12
-  slli x13, x13, 10
-  LI(x15, PTE_V)
-  or x13, x13, x15
-  SREG x13, 0(x9)
-  LA(x9, rvtest_hlvl3_pg_tbl + (((0x7028500000000) >> 39) & 0x1ff) * 8)
-  LA(x13, rvtest_hlvl2_pg_tbl)
-  srli x13, x13, 12
-  slli x13, x13, 10
-  LI(x15, PTE_V)
-  or x13, x13, x15
-  SREG x13, 0(x9)
-  LA(x9, rvtest_hlvl2_pg_tbl + (((0x7028500000000) >> 30) & 0x1ff) * 8)
-  LA(x13, svh_page)
-  srli x13, x13, 30
-  slli x13, x13, 28
-  LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x13, x13, x15
-  SREG x13, 0(x9)
-  hfence.vvma
-  hfence.gvma
-  LI(x13, (0x7028500000000 >> 30) << 30)
-  LA(x9, svh_page)
-  slli x9, x9, 34
-  srli x9, x9, 34
-  add x13, x13, x9
-  LI(x9, 0x198)
-  RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_store:
-  sw x9, 8(x13)
-  LI(x9, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_load:
-  lw x9, 8(x13)
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_exec:
-  jalr ra, 0(x13)
-  RVTEST_TSBI_GOTO_SMODE
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_load_str)
-
-  LI(x13, (0x7028500400000 >> 21) << 21)
-  LA(x9, svh_page)
-  slli x9, x9, 43
-  srli x9, x9, 43
-  add x13, x13, x9
-  LA(x14, rvtest_Vroot_pg_tbl + (((0x7000000000000) >> 48) & 0x1ff) * 8)
-  srli x15, x13, 48
-  slli x15, x15, 46
-  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x15, x15, x9
-  SREG x15, 0(x14)
-  LA(x14, rvtest_Hroot_pg_tbl + (((0x7028500400000) >> 48) & 0x7ff) * 8)
-  LA(x15, rvtest_hlvl3_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x9, PTE_V)
-  or x15, x15, x9
-  SREG x15, 0(x14)
-  LA(x14, rvtest_hlvl3_pg_tbl + (((0x7028500400000) >> 39) & 0x1ff) * 8)
-  LA(x15, rvtest_hlvl2_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x9, PTE_V)
-  or x15, x15, x9
-  SREG x15, 0(x14)
-  LA(x14, rvtest_hlvl2_pg_tbl + (((0x7028500400000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_hlvl1_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x9, PTE_V)
-  or x15, x15, x9
-  SREG x15, 0(x14)
-  LA(x14, rvtest_hlvl1_pg_tbl + (((0x7028500400000) >> 21) & 0x1ff) * 8)
-  LA(x15, svh_page)
-  srli x15, x15, 21
-  slli x15, x15, 19
-  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x15, x15, x9
-  SREG x15, 0(x14)
-  hfence.vvma
-  hfence.gvma
-  LI(x13, (0x7028500400000 >> 21) << 21)
-  LA(x8, svh_page)
-  slli x8, x8, 43
-  srli x8, x8, 43
-  add x13, x13, x8
-  LI(x8, 0x19b)
-  RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_store:
-  sw x8, 8(x13)
-  LI(x8, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_load:
-  lw x8, 8(x13)
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_exec:
-  jalr ra, 0(x13)
-  RVTEST_TSBI_GOTO_SMODE
-  # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x8, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_load, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_load_str)
-
-  LI(x13, (0x7028500403000 >> 12) << 12)
-  LA(x9, svh_page)
-  slli x9, x9, 52
-  srli x9, x9, 52
-  add x13, x13, x9
-  LA(x8, rvtest_Vroot_pg_tbl + (((0x7000000000000) >> 48) & 0x1ff) * 8)
-  srli x15, x13, 48
-  slli x15, x15, 46
-  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x15, x15, x9
-  SREG x15, 0(x8)
-  LA(x8, rvtest_Hroot_pg_tbl + (((0x7028500403000) >> 48) & 0x7ff) * 8)
-  LA(x15, rvtest_hlvl3_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x9, PTE_V)
-  or x15, x15, x9
-  SREG x15, 0(x8)
-  LA(x8, rvtest_hlvl3_pg_tbl + (((0x7028500403000) >> 39) & 0x1ff) * 8)
-  LA(x15, rvtest_hlvl2_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x9, PTE_V)
-  or x15, x15, x9
-  SREG x15, 0(x8)
-  LA(x8, rvtest_hlvl2_pg_tbl + (((0x7028500403000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_hlvl1_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x9, PTE_V)
-  or x15, x15, x9
-  SREG x15, 0(x8)
-  LA(x8, rvtest_hlvl1_pg_tbl + (((0x7028500403000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_hlvl0_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x9, PTE_V)
-  or x15, x15, x9
-  SREG x15, 0(x8)
-  LA(x8, rvtest_hlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
-  LA(x15, svh_page)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x15, x15, x9
-  SREG x15, 0(x8)
-  hfence.vvma
-  hfence.gvma
-  LI(x6, (0x7028500403000 >> 12) << 12)
-  LA(x9, svh_page)
-  slli x9, x9, 52
-  srli x9, x9, 52
-  add x6, x6, x9
-  LI(x9, 0x19e)
-  RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_store:
-  sw x9, 8(x6)
-  LI(x9, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_load:
-  lw x9, 8(x6)
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_exec:
-  jalr ra, 0(x6)
-  RVTEST_TSBI_GOTO_SMODE
-  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_load, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_load_str)
-
-  LI(x13, (0x7000000000000 >> 48) << 48)
+  LI(x6, (0x7000000000000 >> 48) << 48)
   LA(x9, svh_page)
   slli x9, x9, 16
   srli x9, x9, 16
-  add x13, x13, x9
-  LA(x15, rvtest_Vroot_pg_tbl + (((0x7028000000000) >> 48) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl3_pg_tbl)
-  srli x6, x6, 12
-  slli x6, x6, 10
-  LI(x9, PTE_V)
-  or x6, x6, x9
-  SREG x6, 0(x15)
-  LA(x15, rvtest_vlvl3_pg_tbl + (((0x7028000000000) >> 39) & 0x1ff) * 8)
-  srli x6, x13, 39
-  slli x6, x6, 37
+  add x6, x6, x9
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x7000000000000) >> 48) & 0x1ff) * 8)
+  srli x14, x6, 48
+  slli x14, x14, 46
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x9
-  SREG x6, 0(x15)
-  LA(x15, rvtest_Hroot_pg_tbl + (((0x7000000000000) >> 48) & 0x7ff) * 8)
-  LA(x6, svh_page)
-  srli x6, x6, 48
-  slli x6, x6, 46
+  or x14, x14, x9
+  SREG x14, 0(x13)
+  LA(x13, rvtest_Hroot_pg_tbl + (((0x7000000000000) >> 48) & 0x7ff) * 8)
+  LA(x14, svh_page)
+  srli x14, x14, 48
+  slli x14, x14, 46
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
-  or x6, x6, x9
-  SREG x6, 0(x15)
+  or x14, x14, x9
+  SREG x14, 0(x13)
   hfence.vvma
   hfence.gvma
-  LI(x13, (0x7028000000000 >> 39) << 39)
+  LI(x13, (0x7000000000000 >> 48) << 48)
   LA(x14, svh_page)
-  slli x14, x14, 25
-  srli x14, x14, 25
+  slli x14, x14, 16
+  srli x14, x14, 16
   add x13, x13, x14
-  LI(x14, 0x1a1)
+  LI(x14, 0x194)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_store:
   sw x14, 8(x13)
   LI(x14, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_load:
   lw x14, 8(x13)
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_exec:
   jalr ra, 0(x13)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_load, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_load, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_load_str)
 
   LI(x6, (0x7028000000000 >> 39) << 39)
   LA(x15, svh_page)
   slli x15, x15, 25
   srli x15, x15, 25
   add x6, x6, x15
-  LA(x8, rvtest_Vroot_pg_tbl + (((0x7028000000000) >> 48) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl3_pg_tbl)
-  srli x13, x13, 12
-  slli x13, x13, 10
-  LI(x15, PTE_V)
-  or x13, x13, x15
-  SREG x13, 0(x8)
-  LA(x8, rvtest_vlvl3_pg_tbl + (((0x7028000000000) >> 39) & 0x1ff) * 8)
-  srli x13, x6, 39
-  slli x13, x13, 37
+  LA(x8, rvtest_Vroot_pg_tbl + (((0x7000000000000) >> 48) & 0x1ff) * 8)
+  srli x13, x6, 48
+  slli x13, x13, 46
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x15
   SREG x13, 0(x8)
@@ -490,34 +216,27 @@ Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_exec:
   slli x15, x15, 25
   srli x15, x15, 25
   add x6, x6, x15
-  LI(x15, 0x1a4)
+  LI(x15, 0x197)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_store:
   sw x15, 8(x6)
   LI(x15, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_load:
   lw x15, 8(x6)
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_exec:
   jalr ra, 0(x6)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_load_str)
 
   LI(x14, (0x7028500000000 >> 30) << 30)
   LA(x9, svh_page)
   slli x9, x9, 34
   srli x9, x9, 34
   add x14, x14, x9
-  LA(x15, rvtest_Vroot_pg_tbl + (((0x7028000000000) >> 48) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl3_pg_tbl)
-  srli x8, x8, 12
-  slli x8, x8, 10
-  LI(x9, PTE_V)
-  or x8, x8, x9
-  SREG x8, 0(x15)
-  LA(x15, rvtest_vlvl3_pg_tbl + (((0x7028000000000) >> 39) & 0x1ff) * 8)
-  srli x8, x14, 39
-  slli x8, x8, 37
+  LA(x15, rvtest_Vroot_pg_tbl + (((0x7000000000000) >> 48) & 0x1ff) * 8)
+  srli x8, x14, 48
+  slli x8, x8, 46
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x8, x8, x9
   SREG x8, 0(x15)
@@ -549,34 +268,27 @@ Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_exec:
   slli x15, x15, 34
   srli x15, x15, 34
   add x9, x9, x15
-  LI(x15, 0x1a7)
+  LI(x15, 0x19a)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_store:
   sw x15, 8(x9)
   LI(x15, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_load:
   lw x15, 8(x9)
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_exec:
   jalr ra, 0(x9)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_load_str)
 
   LI(x14, (0x7028500400000 >> 21) << 21)
   LA(x9, svh_page)
   slli x9, x9, 43
   srli x9, x9, 43
   add x14, x14, x9
-  LA(x6, rvtest_Vroot_pg_tbl + (((0x7028000000000) >> 48) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl3_pg_tbl)
-  srli x13, x13, 12
-  slli x13, x13, 10
-  LI(x9, PTE_V)
-  or x13, x13, x9
-  SREG x13, 0(x6)
-  LA(x6, rvtest_vlvl3_pg_tbl + (((0x7028000000000) >> 39) & 0x1ff) * 8)
-  srli x13, x14, 39
-  slli x13, x13, 37
+  LA(x6, rvtest_Vroot_pg_tbl + (((0x7000000000000) >> 48) & 0x1ff) * 8)
+  srli x13, x14, 48
+  slli x13, x13, 46
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x6)
@@ -615,34 +327,27 @@ Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_exec:
   slli x15, x15, 43
   srli x15, x15, 43
   add x13, x13, x15
-  LI(x15, 0x1aa)
+  LI(x15, 0x19d)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_store:
   sw x15, 8(x13)
   LI(x15, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_load:
   lw x15, 8(x13)
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_exec:
   jalr ra, 0(x13)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_load, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_load, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_load_str)
 
   LI(x8, (0x7028500403000 >> 12) << 12)
   LA(x9, svh_page)
   slli x9, x9, 52
   srli x9, x9, 52
   add x8, x8, x9
-  LA(x6, rvtest_Vroot_pg_tbl + (((0x7028000000000) >> 48) & 0x1ff) * 8)
-  LA(x14, rvtest_vlvl3_pg_tbl)
-  srli x14, x14, 12
-  slli x14, x14, 10
-  LI(x9, PTE_V)
-  or x14, x14, x9
-  SREG x14, 0(x6)
-  LA(x6, rvtest_vlvl3_pg_tbl + (((0x7028000000000) >> 39) & 0x1ff) * 8)
-  srli x14, x8, 39
-  slli x14, x14, 37
+  LA(x6, rvtest_Vroot_pg_tbl + (((0x7000000000000) >> 48) & 0x1ff) * 8)
+  srli x14, x8, 48
+  slli x14, x14, 46
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x9
   SREG x14, 0(x6)
@@ -688,41 +393,34 @@ Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_exec:
   slli x9, x9, 52
   srli x9, x9, 52
   add x15, x15, x9
-  LI(x9, 0x1ad)
+  LI(x9, 0x1a0)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_store:
   sw x9, 8(x15)
   LI(x9, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_load:
   lw x9, 8(x15)
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_exec:
   jalr ra, 0(x15)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_load, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_load, Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_load_str)
 
   LI(x6, (0x7000000000000 >> 48) << 48)
   LA(x9, svh_page)
   slli x9, x9, 16
   srli x9, x9, 16
   add x6, x6, x9
-  LA(x8, rvtest_Vroot_pg_tbl + (((0x7028500000000) >> 48) & 0x1ff) * 8)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0x7028000000000) >> 48) & 0x1ff) * 8)
   LA(x13, rvtest_vlvl3_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x8)
-  LA(x8, rvtest_vlvl3_pg_tbl + (((0x7028500000000) >> 39) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl2_pg_tbl)
-  srli x13, x13, 12
-  slli x13, x13, 10
-  LI(x9, PTE_V)
-  or x13, x13, x9
-  SREG x13, 0(x8)
-  LA(x8, rvtest_vlvl2_pg_tbl + (((0x7028500000000) >> 30) & 0x1ff) * 8)
-  srli x13, x6, 30
-  slli x13, x13, 28
+  LA(x8, rvtest_vlvl3_pg_tbl + (((0x7028000000000) >> 39) & 0x1ff) * 8)
+  srli x13, x6, 39
+  slli x13, x13, 37
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x8)
@@ -735,46 +433,39 @@ Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_exec:
   SREG x13, 0(x8)
   hfence.vvma
   hfence.gvma
-  LI(x13, (0x7028500000000 >> 30) << 30)
+  LI(x13, (0x7028000000000 >> 39) << 39)
   LA(x14, svh_page)
-  slli x14, x14, 34
-  srli x14, x14, 34
+  slli x14, x14, 25
+  srli x14, x14, 25
   add x13, x13, x14
-  LI(x14, 0x1b0)
+  LI(x14, 0x1a3)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_store:
   sw x14, 8(x13)
   LI(x14, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_load:
   lw x14, 8(x13)
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_exec:
   jalr ra, 0(x13)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_load, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_load, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_load_str)
 
   LI(x14, (0x7028000000000 >> 39) << 39)
   LA(x15, svh_page)
   slli x15, x15, 25
   srli x15, x15, 25
   add x14, x14, x15
-  LA(x13, rvtest_Vroot_pg_tbl + (((0x7028500000000) >> 48) & 0x1ff) * 8)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x7028000000000) >> 48) & 0x1ff) * 8)
   LA(x8, rvtest_vlvl3_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_V)
   or x8, x8, x15
   SREG x8, 0(x13)
-  LA(x13, rvtest_vlvl3_pg_tbl + (((0x7028500000000) >> 39) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl2_pg_tbl)
-  srli x8, x8, 12
-  slli x8, x8, 10
-  LI(x15, PTE_V)
-  or x8, x8, x15
-  SREG x8, 0(x13)
-  LA(x13, rvtest_vlvl2_pg_tbl + (((0x7028500000000) >> 30) & 0x1ff) * 8)
-  srli x8, x14, 30
-  slli x8, x8, 28
+  LA(x13, rvtest_vlvl3_pg_tbl + (((0x7028000000000) >> 39) & 0x1ff) * 8)
+  srli x8, x14, 39
+  slli x8, x8, 37
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x8, x8, x15
   SREG x8, 0(x13)
@@ -794,46 +485,39 @@ Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_exec:
   SREG x8, 0(x13)
   hfence.vvma
   hfence.gvma
-  LI(x9, (0x7028500000000 >> 30) << 30)
+  LI(x9, (0x7028000000000 >> 39) << 39)
   LA(x13, svh_page)
-  slli x13, x13, 34
-  srli x13, x13, 34
+  slli x13, x13, 25
+  srli x13, x13, 25
   add x9, x9, x13
-  LI(x13, 0x1b3)
+  LI(x13, 0x1a6)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_store:
   sw x13, 8(x9)
   LI(x13, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_load:
   lw x13, 8(x9)
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_exec:
   jalr ra, 0(x9)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_load_str)
 
   LI(x14, (0x7028500000000 >> 30) << 30)
   LA(x6, svh_page)
   slli x6, x6, 34
   srli x6, x6, 34
   add x14, x14, x6
-  LA(x13, rvtest_Vroot_pg_tbl + (((0x7028500000000) >> 48) & 0x1ff) * 8)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x7028000000000) >> 48) & 0x1ff) * 8)
   LA(x8, rvtest_vlvl3_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x6, PTE_V)
   or x8, x8, x6
   SREG x8, 0(x13)
-  LA(x13, rvtest_vlvl3_pg_tbl + (((0x7028500000000) >> 39) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl2_pg_tbl)
-  srli x8, x8, 12
-  slli x8, x8, 10
-  LI(x6, PTE_V)
-  or x8, x8, x6
-  SREG x8, 0(x13)
-  LA(x13, rvtest_vlvl2_pg_tbl + (((0x7028500000000) >> 30) & 0x1ff) * 8)
-  srli x8, x14, 30
-  slli x8, x8, 28
+  LA(x13, rvtest_vlvl3_pg_tbl + (((0x7028000000000) >> 39) & 0x1ff) * 8)
+  srli x8, x14, 39
+  slli x8, x8, 37
   LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x8, x8, x6
   SREG x8, 0(x13)
@@ -865,41 +549,34 @@ Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_exec:
   slli x9, x9, 34
   srli x9, x9, 34
   add x8, x8, x9
-  LI(x9, 0x1b6)
+  LI(x9, 0x1a9)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_store:
   sw x9, 8(x8)
   LI(x9, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_load:
   lw x9, 8(x8)
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_exec:
   jalr ra, 0(x8)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_load_str)
 
   LI(x14, (0x7028500400000 >> 21) << 21)
   LA(x15, svh_page)
   slli x15, x15, 43
   srli x15, x15, 43
   add x14, x14, x15
-  LA(x13, rvtest_Vroot_pg_tbl + (((0x7028500000000) >> 48) & 0x1ff) * 8)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x7028000000000) >> 48) & 0x1ff) * 8)
   LA(x6, rvtest_vlvl3_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x15, PTE_V)
   or x6, x6, x15
   SREG x6, 0(x13)
-  LA(x13, rvtest_vlvl3_pg_tbl + (((0x7028500000000) >> 39) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl2_pg_tbl)
-  srli x6, x6, 12
-  slli x6, x6, 10
-  LI(x15, PTE_V)
-  or x6, x6, x15
-  SREG x6, 0(x13)
-  LA(x13, rvtest_vlvl2_pg_tbl + (((0x7028500000000) >> 30) & 0x1ff) * 8)
-  srli x6, x14, 30
-  slli x6, x6, 28
+  LA(x13, rvtest_vlvl3_pg_tbl + (((0x7028000000000) >> 39) & 0x1ff) * 8)
+  srli x6, x14, 39
+  slli x6, x6, 37
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x6, x6, x15
   SREG x6, 0(x13)
@@ -938,41 +615,34 @@ Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_exec:
   slli x8, x8, 43
   srli x8, x8, 43
   add x9, x9, x8
-  LI(x8, 0x1b9)
+  LI(x8, 0x1ac)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_store:
   sw x8, 8(x9)
   LI(x8, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_load:
   lw x8, 8(x9)
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_exec:
   jalr ra, 0(x9)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x8, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_load, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x8, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_load, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_load_str)
 
   LI(x8, (0x7028500403000 >> 12) << 12)
   LA(x6, svh_page)
   slli x6, x6, 52
   srli x6, x6, 52
   add x8, x8, x6
-  LA(x13, rvtest_Vroot_pg_tbl + (((0x7028500000000) >> 48) & 0x1ff) * 8)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x7028000000000) >> 48) & 0x1ff) * 8)
   LA(x15, rvtest_vlvl3_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x6, PTE_V)
   or x15, x15, x6
   SREG x15, 0(x13)
-  LA(x13, rvtest_vlvl3_pg_tbl + (((0x7028500000000) >> 39) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl2_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x13)
-  LA(x13, rvtest_vlvl2_pg_tbl + (((0x7028500000000) >> 30) & 0x1ff) * 8)
-  srli x15, x8, 30
-  slli x15, x15, 28
+  LA(x13, rvtest_vlvl3_pg_tbl + (((0x7028000000000) >> 39) & 0x1ff) * 8)
+  srli x15, x8, 39
+  slli x15, x15, 37
   LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x15, x15, x6
   SREG x15, 0(x13)
@@ -1018,48 +688,41 @@ Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_exec:
   slli x14, x14, 52
   srli x14, x14, 52
   add x8, x8, x14
-  LI(x14, 0x1bc)
+  LI(x14, 0x1af)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_store:
   sw x14, 8(x8)
   LI(x14, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_load:
   lw x14, 8(x8)
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_exec:
   jalr ra, 0(x8)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_load, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_load, Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_load_str)
 
   LI(x13, (0x7000000000000 >> 48) << 48)
   LA(x14, svh_page)
   slli x14, x14, 16
   srli x14, x14, 16
   add x13, x13, x14
-  LA(x8, rvtest_Vroot_pg_tbl + (((0x7028500400000) >> 48) & 0x1ff) * 8)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0x7028500000000) >> 48) & 0x1ff) * 8)
   LA(x6, rvtest_vlvl3_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x14, PTE_V)
   or x6, x6, x14
   SREG x6, 0(x8)
-  LA(x8, rvtest_vlvl3_pg_tbl + (((0x7028500400000) >> 39) & 0x1ff) * 8)
+  LA(x8, rvtest_vlvl3_pg_tbl + (((0x7028500000000) >> 39) & 0x1ff) * 8)
   LA(x6, rvtest_vlvl2_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x14, PTE_V)
   or x6, x6, x14
   SREG x6, 0(x8)
-  LA(x8, rvtest_vlvl2_pg_tbl + (((0x7028500400000) >> 30) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl1_pg_tbl)
-  srli x6, x6, 12
-  slli x6, x6, 10
-  LI(x14, PTE_V)
-  or x6, x6, x14
-  SREG x6, 0(x8)
-  LA(x8, rvtest_vlvl1_pg_tbl + (((0x7028500400000) >> 21) & 0x1ff) * 8)
-  srli x6, x13, 21
-  slli x6, x6, 19
+  LA(x8, rvtest_vlvl2_pg_tbl + (((0x7028500000000) >> 30) & 0x1ff) * 8)
+  srli x6, x13, 30
+  slli x6, x6, 28
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x6, x6, x14
   SREG x6, 0(x8)
@@ -1072,53 +735,46 @@ Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_exec:
   SREG x6, 0(x8)
   hfence.vvma
   hfence.gvma
-  LI(x13, (0x7028500400000 >> 21) << 21)
+  LI(x13, (0x7028500000000 >> 30) << 30)
   LA(x9, svh_page)
-  slli x9, x9, 43
-  srli x9, x9, 43
+  slli x9, x9, 34
+  srli x9, x9, 34
   add x13, x13, x9
-  LI(x9, 0x1bf)
+  LI(x9, 0x1b2)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_store:
   sw x9, 8(x13)
   LI(x9, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_load:
   lw x9, 8(x13)
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_exec:
   jalr ra, 0(x13)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_load, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_load, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_load_str)
 
   LI(x13, (0x7028000000000 >> 39) << 39)
   LA(x8, svh_page)
   slli x8, x8, 25
   srli x8, x8, 25
   add x13, x13, x8
-  LA(x6, rvtest_Vroot_pg_tbl + (((0x7028500400000) >> 48) & 0x1ff) * 8)
+  LA(x6, rvtest_Vroot_pg_tbl + (((0x7028500000000) >> 48) & 0x1ff) * 8)
   LA(x15, rvtest_vlvl3_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x8, PTE_V)
   or x15, x15, x8
   SREG x15, 0(x6)
-  LA(x6, rvtest_vlvl3_pg_tbl + (((0x7028500400000) >> 39) & 0x1ff) * 8)
+  LA(x6, rvtest_vlvl3_pg_tbl + (((0x7028500000000) >> 39) & 0x1ff) * 8)
   LA(x15, rvtest_vlvl2_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x8, PTE_V)
   or x15, x15, x8
   SREG x15, 0(x6)
-  LA(x6, rvtest_vlvl2_pg_tbl + (((0x7028500400000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x8, PTE_V)
-  or x15, x15, x8
-  SREG x15, 0(x6)
-  LA(x6, rvtest_vlvl1_pg_tbl + (((0x7028500400000) >> 21) & 0x1ff) * 8)
-  srli x15, x13, 21
-  slli x15, x15, 19
+  LA(x6, rvtest_vlvl2_pg_tbl + (((0x7028500000000) >> 30) & 0x1ff) * 8)
+  srli x15, x13, 30
+  slli x15, x15, 28
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x15, x15, x8
   SREG x15, 0(x6)
@@ -1138,53 +794,46 @@ Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_exec:
   SREG x15, 0(x6)
   hfence.vvma
   hfence.gvma
-  LI(x6, (0x7028500400000 >> 21) << 21)
+  LI(x6, (0x7028500000000 >> 30) << 30)
   LA(x13, svh_page)
-  slli x13, x13, 43
-  srli x13, x13, 43
+  slli x13, x13, 34
+  srli x13, x13, 34
   add x6, x6, x13
-  LI(x13, 0x1c2)
+  LI(x13, 0x1b5)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_store:
   sw x13, 8(x6)
   LI(x13, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_load:
   lw x13, 8(x6)
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_exec:
   jalr ra, 0(x6)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_load_str)
 
   LI(x14, (0x7028500000000 >> 30) << 30)
   LA(x6, svh_page)
   slli x6, x6, 34
   srli x6, x6, 34
   add x14, x14, x6
-  LA(x13, rvtest_Vroot_pg_tbl + (((0x7028500400000) >> 48) & 0x1ff) * 8)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x7028500000000) >> 48) & 0x1ff) * 8)
   LA(x15, rvtest_vlvl3_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x6, PTE_V)
   or x15, x15, x6
   SREG x15, 0(x13)
-  LA(x13, rvtest_vlvl3_pg_tbl + (((0x7028500400000) >> 39) & 0x1ff) * 8)
+  LA(x13, rvtest_vlvl3_pg_tbl + (((0x7028500000000) >> 39) & 0x1ff) * 8)
   LA(x15, rvtest_vlvl2_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x6, PTE_V)
   or x15, x15, x6
   SREG x15, 0(x13)
-  LA(x13, rvtest_vlvl2_pg_tbl + (((0x7028500400000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x13)
-  LA(x13, rvtest_vlvl1_pg_tbl + (((0x7028500400000) >> 21) & 0x1ff) * 8)
-  srli x15, x14, 21
-  slli x15, x15, 19
+  LA(x13, rvtest_vlvl2_pg_tbl + (((0x7028500000000) >> 30) & 0x1ff) * 8)
+  srli x15, x14, 30
+  slli x15, x15, 28
   LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x15, x15, x6
   SREG x15, 0(x13)
@@ -1211,53 +860,46 @@ Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_exec:
   SREG x15, 0(x13)
   hfence.vvma
   hfence.gvma
-  LI(x14, (0x7028500400000 >> 21) << 21)
+  LI(x14, (0x7028500000000 >> 30) << 30)
   LA(x13, svh_page)
-  slli x13, x13, 43
-  srli x13, x13, 43
+  slli x13, x13, 34
+  srli x13, x13, 34
   add x14, x14, x13
-  LI(x13, 0x1c5)
+  LI(x13, 0x1b8)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_store:
   sw x13, 8(x14)
   LI(x13, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_load:
   lw x13, 8(x14)
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_exec:
   jalr ra, 0(x14)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_load_str)
 
   LI(x14, (0x7028500400000 >> 21) << 21)
   LA(x6, svh_page)
   slli x6, x6, 43
   srli x6, x6, 43
   add x14, x14, x6
-  LA(x13, rvtest_Vroot_pg_tbl + (((0x7028500400000) >> 48) & 0x1ff) * 8)
+  LA(x13, rvtest_Vroot_pg_tbl + (((0x7028500000000) >> 48) & 0x1ff) * 8)
   LA(x15, rvtest_vlvl3_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x6, PTE_V)
   or x15, x15, x6
   SREG x15, 0(x13)
-  LA(x13, rvtest_vlvl3_pg_tbl + (((0x7028500400000) >> 39) & 0x1ff) * 8)
+  LA(x13, rvtest_vlvl3_pg_tbl + (((0x7028500000000) >> 39) & 0x1ff) * 8)
   LA(x15, rvtest_vlvl2_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x6, PTE_V)
   or x15, x15, x6
   SREG x15, 0(x13)
-  LA(x13, rvtest_vlvl2_pg_tbl + (((0x7028500400000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x6, PTE_V)
-  or x15, x15, x6
-  SREG x15, 0(x13)
-  LA(x13, rvtest_vlvl1_pg_tbl + (((0x7028500400000) >> 21) & 0x1ff) * 8)
-  srli x15, x14, 21
-  slli x15, x15, 19
+  LA(x13, rvtest_vlvl2_pg_tbl + (((0x7028500000000) >> 30) & 0x1ff) * 8)
+  srli x15, x14, 30
+  slli x15, x15, 28
   LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x15, x15, x6
   SREG x15, 0(x13)
@@ -1296,48 +938,41 @@ Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_exec:
   slli x6, x6, 43
   srli x6, x6, 43
   add x14, x14, x6
-  LI(x6, 0x1c8)
+  LI(x6, 0x1bb)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_store:
   sw x6, 8(x14)
   LI(x6, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_load:
   lw x6, 8(x14)
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_exec:
   jalr ra, 0(x14)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x6, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_load, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x6, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_load, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_load_str)
 
   LI(x6, (0x7028500403000 >> 12) << 12)
   LA(x8, svh_page)
   slli x8, x8, 52
   srli x8, x8, 52
   add x6, x6, x8
-  LA(x9, rvtest_Vroot_pg_tbl + (((0x7028500400000) >> 48) & 0x1ff) * 8)
+  LA(x9, rvtest_Vroot_pg_tbl + (((0x7028500000000) >> 48) & 0x1ff) * 8)
   LA(x14, rvtest_vlvl3_pg_tbl)
   srli x14, x14, 12
   slli x14, x14, 10
   LI(x8, PTE_V)
   or x14, x14, x8
   SREG x14, 0(x9)
-  LA(x9, rvtest_vlvl3_pg_tbl + (((0x7028500400000) >> 39) & 0x1ff) * 8)
+  LA(x9, rvtest_vlvl3_pg_tbl + (((0x7028500000000) >> 39) & 0x1ff) * 8)
   LA(x14, rvtest_vlvl2_pg_tbl)
   srli x14, x14, 12
   slli x14, x14, 10
   LI(x8, PTE_V)
   or x14, x14, x8
   SREG x14, 0(x9)
-  LA(x9, rvtest_vlvl2_pg_tbl + (((0x7028500400000) >> 30) & 0x1ff) * 8)
-  LA(x14, rvtest_vlvl1_pg_tbl)
-  srli x14, x14, 12
-  slli x14, x14, 10
-  LI(x8, PTE_V)
-  or x14, x14, x8
-  SREG x14, 0(x9)
-  LA(x9, rvtest_vlvl1_pg_tbl + (((0x7028500400000) >> 21) & 0x1ff) * 8)
-  srli x14, x6, 21
-  slli x14, x14, 19
+  LA(x9, rvtest_vlvl2_pg_tbl + (((0x7028500000000) >> 30) & 0x1ff) * 8)
+  srli x14, x6, 30
+  slli x14, x14, 28
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x14, x14, x8
   SREG x14, 0(x9)
@@ -1383,55 +1018,48 @@ Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_exec:
   slli x14, x14, 52
   srli x14, x14, 52
   add x6, x6, x14
-  LI(x14, 0x1cb)
+  LI(x14, 0x1be)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_store:
   sw x14, 8(x6)
   LI(x14, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_load:
   lw x14, 8(x6)
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_exec:
   jalr ra, 0(x6)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_load, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_load, Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_load_str)
 
   LI(x14, (0x7000000000000 >> 48) << 48)
   LA(x8, svh_page)
   slli x8, x8, 16
   srli x8, x8, 16
   add x14, x14, x8
-  LA(x6, rvtest_Vroot_pg_tbl + (((0x7028500403000) >> 48) & 0x1ff) * 8)
+  LA(x6, rvtest_Vroot_pg_tbl + (((0x7028500400000) >> 48) & 0x1ff) * 8)
   LA(x15, rvtest_vlvl3_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x8, PTE_V)
   or x15, x15, x8
   SREG x15, 0(x6)
-  LA(x6, rvtest_vlvl3_pg_tbl + (((0x7028500403000) >> 39) & 0x1ff) * 8)
+  LA(x6, rvtest_vlvl3_pg_tbl + (((0x7028500400000) >> 39) & 0x1ff) * 8)
   LA(x15, rvtest_vlvl2_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x8, PTE_V)
   or x15, x15, x8
   SREG x15, 0(x6)
-  LA(x6, rvtest_vlvl2_pg_tbl + (((0x7028500403000) >> 30) & 0x1ff) * 8)
+  LA(x6, rvtest_vlvl2_pg_tbl + (((0x7028500400000) >> 30) & 0x1ff) * 8)
   LA(x15, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x8, PTE_V)
   or x15, x15, x8
   SREG x15, 0(x6)
-  LA(x6, rvtest_vlvl1_pg_tbl + (((0x7028500403000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x8, PTE_V)
-  or x15, x15, x8
-  SREG x15, 0(x6)
-  LA(x6, rvtest_vlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
-  srli x15, x14, 12
-  slli x15, x15, 10
+  LA(x6, rvtest_vlvl1_pg_tbl + (((0x7028500400000) >> 21) & 0x1ff) * 8)
+  srli x15, x14, 21
+  slli x15, x15, 19
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x15, x15, x8
   SREG x15, 0(x6)
@@ -1444,60 +1072,53 @@ Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_exec:
   SREG x15, 0(x6)
   hfence.vvma
   hfence.gvma
-  LI(x14, (0x7028500403000 >> 12) << 12)
+  LI(x14, (0x7028500400000 >> 21) << 21)
   LA(x6, svh_page)
-  slli x6, x6, 52
-  srli x6, x6, 52
+  slli x6, x6, 43
+  srli x6, x6, 43
   add x14, x14, x6
-  LI(x6, 0x1ce)
+  LI(x6, 0x1c1)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_store:
   sw x6, 8(x14)
   LI(x6, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_load:
   lw x6, 8(x14)
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_exec:
   jalr ra, 0(x14)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x6, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_load, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x6, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_load, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_load_str)
 
   LI(x9, (0x7028000000000 >> 39) << 39)
   LA(x14, svh_page)
   slli x14, x14, 25
   srli x14, x14, 25
   add x9, x9, x14
-  LA(x8, rvtest_Vroot_pg_tbl + (((0x7028500403000) >> 48) & 0x1ff) * 8)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0x7028500400000) >> 48) & 0x1ff) * 8)
   LA(x15, rvtest_vlvl3_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x14, PTE_V)
   or x15, x15, x14
   SREG x15, 0(x8)
-  LA(x8, rvtest_vlvl3_pg_tbl + (((0x7028500403000) >> 39) & 0x1ff) * 8)
+  LA(x8, rvtest_vlvl3_pg_tbl + (((0x7028500400000) >> 39) & 0x1ff) * 8)
   LA(x15, rvtest_vlvl2_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x14, PTE_V)
   or x15, x15, x14
   SREG x15, 0(x8)
-  LA(x8, rvtest_vlvl2_pg_tbl + (((0x7028500403000) >> 30) & 0x1ff) * 8)
+  LA(x8, rvtest_vlvl2_pg_tbl + (((0x7028500400000) >> 30) & 0x1ff) * 8)
   LA(x15, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x14, PTE_V)
   or x15, x15, x14
   SREG x15, 0(x8)
-  LA(x8, rvtest_vlvl1_pg_tbl + (((0x7028500403000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
-  srli x15, x15, 12
-  slli x15, x15, 10
-  LI(x14, PTE_V)
-  or x15, x15, x14
-  SREG x15, 0(x8)
-  LA(x8, rvtest_vlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
-  srli x15, x9, 12
-  slli x15, x15, 10
+  LA(x8, rvtest_vlvl1_pg_tbl + (((0x7028500400000) >> 21) & 0x1ff) * 8)
+  srli x15, x9, 21
+  slli x15, x15, 19
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x15, x15, x14
   SREG x15, 0(x8)
@@ -1517,60 +1138,53 @@ Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_exec:
   SREG x15, 0(x8)
   hfence.vvma
   hfence.gvma
-  LI(x6, (0x7028500403000 >> 12) << 12)
+  LI(x6, (0x7028500400000 >> 21) << 21)
   LA(x14, svh_page)
-  slli x14, x14, 52
-  srli x14, x14, 52
+  slli x14, x14, 43
+  srli x14, x14, 43
   add x6, x6, x14
-  LI(x14, 0x1d1)
+  LI(x14, 0x1c4)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_store:
   sw x14, 8(x6)
   LI(x14, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_load:
   lw x14, 8(x6)
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_exec:
   jalr ra, 0(x6)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_load_str)
 
   LI(x8, (0x7028500000000 >> 30) << 30)
   LA(x13, svh_page)
   slli x13, x13, 34
   srli x13, x13, 34
   add x8, x8, x13
-  LA(x15, rvtest_Vroot_pg_tbl + (((0x7028500403000) >> 48) & 0x1ff) * 8)
+  LA(x15, rvtest_Vroot_pg_tbl + (((0x7028500400000) >> 48) & 0x1ff) * 8)
   LA(x6, rvtest_vlvl3_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_V)
   or x6, x6, x13
   SREG x6, 0(x15)
-  LA(x15, rvtest_vlvl3_pg_tbl + (((0x7028500403000) >> 39) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl3_pg_tbl + (((0x7028500400000) >> 39) & 0x1ff) * 8)
   LA(x6, rvtest_vlvl2_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_V)
   or x6, x6, x13
   SREG x6, 0(x15)
-  LA(x15, rvtest_vlvl2_pg_tbl + (((0x7028500403000) >> 30) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl2_pg_tbl + (((0x7028500400000) >> 30) & 0x1ff) * 8)
   LA(x6, rvtest_vlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_V)
   or x6, x6, x13
   SREG x6, 0(x15)
-  LA(x15, rvtest_vlvl1_pg_tbl + (((0x7028500403000) >> 21) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl0_pg_tbl)
-  srli x6, x6, 12
-  slli x6, x6, 10
-  LI(x13, PTE_V)
-  or x6, x6, x13
-  SREG x6, 0(x15)
-  LA(x15, rvtest_vlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
-  srli x6, x8, 12
-  slli x6, x6, 10
+  LA(x15, rvtest_vlvl1_pg_tbl + (((0x7028500400000) >> 21) & 0x1ff) * 8)
+  srli x6, x8, 21
+  slli x6, x6, 19
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x6, x6, x13
   SREG x6, 0(x15)
@@ -1597,60 +1211,53 @@ Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_exec:
   SREG x6, 0(x15)
   hfence.vvma
   hfence.gvma
-  LI(x6, (0x7028500403000 >> 12) << 12)
+  LI(x6, (0x7028500400000 >> 21) << 21)
   LA(x8, svh_page)
-  slli x8, x8, 52
-  srli x8, x8, 52
+  slli x8, x8, 43
+  srli x8, x8, 43
   add x6, x6, x8
-  LI(x8, 0x1d4)
+  LI(x8, 0x1c7)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_store:
   sw x8, 8(x6)
   LI(x8, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_load:
   lw x8, 8(x6)
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_exec:
   jalr ra, 0(x6)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x8, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x8, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_load_str)
 
   LI(x9, (0x7028500400000 >> 21) << 21)
   LA(x6, svh_page)
   slli x6, x6, 43
   srli x6, x6, 43
   add x9, x9, x6
-  LA(x15, rvtest_Vroot_pg_tbl + (((0x7028500403000) >> 48) & 0x1ff) * 8)
+  LA(x15, rvtest_Vroot_pg_tbl + (((0x7028500400000) >> 48) & 0x1ff) * 8)
   LA(x13, rvtest_vlvl3_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x6, PTE_V)
   or x13, x13, x6
   SREG x13, 0(x15)
-  LA(x15, rvtest_vlvl3_pg_tbl + (((0x7028500403000) >> 39) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl3_pg_tbl + (((0x7028500400000) >> 39) & 0x1ff) * 8)
   LA(x13, rvtest_vlvl2_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x6, PTE_V)
   or x13, x13, x6
   SREG x13, 0(x15)
-  LA(x15, rvtest_vlvl2_pg_tbl + (((0x7028500403000) >> 30) & 0x1ff) * 8)
+  LA(x15, rvtest_vlvl2_pg_tbl + (((0x7028500400000) >> 30) & 0x1ff) * 8)
   LA(x13, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x6, PTE_V)
   or x13, x13, x6
   SREG x13, 0(x15)
-  LA(x15, rvtest_vlvl1_pg_tbl + (((0x7028500403000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl0_pg_tbl)
-  srli x13, x13, 12
-  slli x13, x13, 10
-  LI(x6, PTE_V)
-  or x13, x13, x6
-  SREG x13, 0(x15)
-  LA(x15, rvtest_vlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
-  srli x13, x9, 12
-  slli x13, x13, 10
+  LA(x15, rvtest_vlvl1_pg_tbl + (((0x7028500400000) >> 21) & 0x1ff) * 8)
+  srli x13, x9, 21
+  slli x13, x13, 19
   LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x6
   SREG x13, 0(x15)
@@ -1684,60 +1291,53 @@ Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_exec:
   SREG x13, 0(x15)
   hfence.vvma
   hfence.gvma
-  LI(x9, (0x7028500403000 >> 12) << 12)
+  LI(x9, (0x7028500400000 >> 21) << 21)
   LA(x14, svh_page)
-  slli x14, x14, 52
-  srli x14, x14, 52
+  slli x14, x14, 43
+  srli x14, x14, 43
   add x9, x9, x14
-  LI(x14, 0x1d7)
+  LI(x14, 0x1ca)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_store:
   sw x14, 8(x9)
   LI(x14, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_load:
   lw x14, 8(x9)
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_exec:
   jalr ra, 0(x9)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_load, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_load_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_load, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_load_str)
 
   LI(x6, (0x7028500403000 >> 12) << 12)
   LA(x9, svh_page)
   slli x9, x9, 52
   srli x9, x9, 52
   add x6, x6, x9
-  LA(x8, rvtest_Vroot_pg_tbl + (((0x7028500403000) >> 48) & 0x1ff) * 8)
+  LA(x8, rvtest_Vroot_pg_tbl + (((0x7028500400000) >> 48) & 0x1ff) * 8)
   LA(x13, rvtest_vlvl3_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x8)
-  LA(x8, rvtest_vlvl3_pg_tbl + (((0x7028500403000) >> 39) & 0x1ff) * 8)
+  LA(x8, rvtest_vlvl3_pg_tbl + (((0x7028500400000) >> 39) & 0x1ff) * 8)
   LA(x13, rvtest_vlvl2_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x8)
-  LA(x8, rvtest_vlvl2_pg_tbl + (((0x7028500403000) >> 30) & 0x1ff) * 8)
+  LA(x8, rvtest_vlvl2_pg_tbl + (((0x7028500400000) >> 30) & 0x1ff) * 8)
   LA(x13, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x8)
-  LA(x8, rvtest_vlvl1_pg_tbl + (((0x7028500403000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl0_pg_tbl)
-  srli x13, x13, 12
-  slli x13, x13, 10
-  LI(x9, PTE_V)
-  or x13, x13, x9
-  SREG x13, 0(x8)
-  LA(x8, rvtest_vlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
-  srli x13, x6, 12
-  slli x13, x13, 10
+  LA(x8, rvtest_vlvl1_pg_tbl + (((0x7028500400000) >> 21) & 0x1ff) * 8)
+  srli x13, x6, 21
+  slli x13, x13, 19
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x8)
@@ -1783,15 +1383,415 @@ Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_exec:
   slli x13, x13, 52
   srli x13, x13, 52
   add x14, x14, x13
-  LI(x13, 0x1da)
+  LI(x13, 0x1cd)
   RVTEST_TSBI_GOTO_VSMODE
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_store:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_store:
   sw x13, 8(x14)
   LI(x13, -1)
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_load:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_load:
   lw x13, 8(x14)
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_exec:
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_exec:
   jalr ra, 0(x14)
+  RVTEST_TSBI_GOTO_SMODE
+  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_load, Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_load_str)
+
+  LI(x15, (0x7000000000000 >> 48) << 48)
+  LA(x14, svh_page)
+  slli x14, x14, 16
+  srli x14, x14, 16
+  add x15, x15, x14
+  LA(x9, rvtest_Vroot_pg_tbl + (((0x7028500403000) >> 48) & 0x1ff) * 8)
+  LA(x13, rvtest_vlvl3_pg_tbl)
+  srli x13, x13, 12
+  slli x13, x13, 10
+  LI(x14, PTE_V)
+  or x13, x13, x14
+  SREG x13, 0(x9)
+  LA(x9, rvtest_vlvl3_pg_tbl + (((0x7028500403000) >> 39) & 0x1ff) * 8)
+  LA(x13, rvtest_vlvl2_pg_tbl)
+  srli x13, x13, 12
+  slli x13, x13, 10
+  LI(x14, PTE_V)
+  or x13, x13, x14
+  SREG x13, 0(x9)
+  LA(x9, rvtest_vlvl2_pg_tbl + (((0x7028500403000) >> 30) & 0x1ff) * 8)
+  LA(x13, rvtest_vlvl1_pg_tbl)
+  srli x13, x13, 12
+  slli x13, x13, 10
+  LI(x14, PTE_V)
+  or x13, x13, x14
+  SREG x13, 0(x9)
+  LA(x9, rvtest_vlvl1_pg_tbl + (((0x7028500403000) >> 21) & 0x1ff) * 8)
+  LA(x13, rvtest_vlvl0_pg_tbl)
+  srli x13, x13, 12
+  slli x13, x13, 10
+  LI(x14, PTE_V)
+  or x13, x13, x14
+  SREG x13, 0(x9)
+  LA(x9, rvtest_vlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
+  srli x13, x15, 12
+  slli x13, x13, 10
+  LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x14
+  SREG x13, 0(x9)
+  LA(x9, rvtest_Hroot_pg_tbl + (((0x7000000000000) >> 48) & 0x7ff) * 8)
+  LA(x13, svh_page)
+  srli x13, x13, 48
+  slli x13, x13, 46
+  LI(x14, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x14
+  SREG x13, 0(x9)
+  hfence.vvma
+  hfence.gvma
+  LI(x14, (0x7028500403000 >> 12) << 12)
+  LA(x15, svh_page)
+  slli x15, x15, 52
+  srli x15, x15, 52
+  add x14, x14, x15
+  LI(x15, 0x1d0)
+  RVTEST_TSBI_GOTO_VSMODE
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_store:
+  sw x15, 8(x14)
+  LI(x15, -1)
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_load:
+  lw x15, 8(x14)
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_exec:
+  jalr ra, 0(x14)
+  RVTEST_TSBI_GOTO_SMODE
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_load, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_load_str)
+
+  LI(x6, (0x7028000000000 >> 39) << 39)
+  LA(x9, svh_page)
+  slli x9, x9, 25
+  srli x9, x9, 25
+  add x6, x6, x9
+  LA(x15, rvtest_Vroot_pg_tbl + (((0x7028500403000) >> 48) & 0x1ff) * 8)
+  LA(x8, rvtest_vlvl3_pg_tbl)
+  srli x8, x8, 12
+  slli x8, x8, 10
+  LI(x9, PTE_V)
+  or x8, x8, x9
+  SREG x8, 0(x15)
+  LA(x15, rvtest_vlvl3_pg_tbl + (((0x7028500403000) >> 39) & 0x1ff) * 8)
+  LA(x8, rvtest_vlvl2_pg_tbl)
+  srli x8, x8, 12
+  slli x8, x8, 10
+  LI(x9, PTE_V)
+  or x8, x8, x9
+  SREG x8, 0(x15)
+  LA(x15, rvtest_vlvl2_pg_tbl + (((0x7028500403000) >> 30) & 0x1ff) * 8)
+  LA(x8, rvtest_vlvl1_pg_tbl)
+  srli x8, x8, 12
+  slli x8, x8, 10
+  LI(x9, PTE_V)
+  or x8, x8, x9
+  SREG x8, 0(x15)
+  LA(x15, rvtest_vlvl1_pg_tbl + (((0x7028500403000) >> 21) & 0x1ff) * 8)
+  LA(x8, rvtest_vlvl0_pg_tbl)
+  srli x8, x8, 12
+  slli x8, x8, 10
+  LI(x9, PTE_V)
+  or x8, x8, x9
+  SREG x8, 0(x15)
+  LA(x15, rvtest_vlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
+  srli x8, x6, 12
+  slli x8, x8, 10
+  LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x8, x8, x9
+  SREG x8, 0(x15)
+  LA(x15, rvtest_Hroot_pg_tbl + (((0x7028000000000) >> 48) & 0x7ff) * 8)
+  LA(x8, rvtest_hlvl3_pg_tbl)
+  srli x8, x8, 12
+  slli x8, x8, 10
+  LI(x9, PTE_V)
+  or x8, x8, x9
+  SREG x8, 0(x15)
+  LA(x15, rvtest_hlvl3_pg_tbl + (((0x7028000000000) >> 39) & 0x1ff) * 8)
+  LA(x8, svh_page)
+  srli x8, x8, 39
+  slli x8, x8, 37
+  LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x8, x8, x9
+  SREG x8, 0(x15)
+  hfence.vvma
+  hfence.gvma
+  LI(x8, (0x7028500403000 >> 12) << 12)
+  LA(x14, svh_page)
+  slli x14, x14, 52
+  srli x14, x14, 52
+  add x8, x8, x14
+  LI(x14, 0x1d3)
+  RVTEST_TSBI_GOTO_VSMODE
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_store:
+  sw x14, 8(x8)
+  LI(x14, -1)
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_load:
+  lw x14, 8(x8)
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_exec:
+  jalr ra, 0(x8)
+  RVTEST_TSBI_GOTO_SMODE
+  # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x14, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_load_str)
+
+  LI(x15, (0x7028500000000 >> 30) << 30)
+  LA(x6, svh_page)
+  slli x6, x6, 34
+  srli x6, x6, 34
+  add x15, x15, x6
+  LA(x8, rvtest_Vroot_pg_tbl + (((0x7028500403000) >> 48) & 0x1ff) * 8)
+  LA(x13, rvtest_vlvl3_pg_tbl)
+  srli x13, x13, 12
+  slli x13, x13, 10
+  LI(x6, PTE_V)
+  or x13, x13, x6
+  SREG x13, 0(x8)
+  LA(x8, rvtest_vlvl3_pg_tbl + (((0x7028500403000) >> 39) & 0x1ff) * 8)
+  LA(x13, rvtest_vlvl2_pg_tbl)
+  srli x13, x13, 12
+  slli x13, x13, 10
+  LI(x6, PTE_V)
+  or x13, x13, x6
+  SREG x13, 0(x8)
+  LA(x8, rvtest_vlvl2_pg_tbl + (((0x7028500403000) >> 30) & 0x1ff) * 8)
+  LA(x13, rvtest_vlvl1_pg_tbl)
+  srli x13, x13, 12
+  slli x13, x13, 10
+  LI(x6, PTE_V)
+  or x13, x13, x6
+  SREG x13, 0(x8)
+  LA(x8, rvtest_vlvl1_pg_tbl + (((0x7028500403000) >> 21) & 0x1ff) * 8)
+  LA(x13, rvtest_vlvl0_pg_tbl)
+  srli x13, x13, 12
+  slli x13, x13, 10
+  LI(x6, PTE_V)
+  or x13, x13, x6
+  SREG x13, 0(x8)
+  LA(x8, rvtest_vlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
+  srli x13, x15, 12
+  slli x13, x13, 10
+  LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x6
+  SREG x13, 0(x8)
+  LA(x8, rvtest_Hroot_pg_tbl + (((0x7028500000000) >> 48) & 0x7ff) * 8)
+  LA(x13, rvtest_hlvl3_pg_tbl)
+  srli x13, x13, 12
+  slli x13, x13, 10
+  LI(x6, PTE_V)
+  or x13, x13, x6
+  SREG x13, 0(x8)
+  LA(x8, rvtest_hlvl3_pg_tbl + (((0x7028500000000) >> 39) & 0x1ff) * 8)
+  LA(x13, rvtest_hlvl2_pg_tbl)
+  srli x13, x13, 12
+  slli x13, x13, 10
+  LI(x6, PTE_V)
+  or x13, x13, x6
+  SREG x13, 0(x8)
+  LA(x8, rvtest_hlvl2_pg_tbl + (((0x7028500000000) >> 30) & 0x1ff) * 8)
+  LA(x13, svh_page)
+  srli x13, x13, 30
+  slli x13, x13, 28
+  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x13, x13, x6
+  SREG x13, 0(x8)
+  hfence.vvma
+  hfence.gvma
+  LI(x14, (0x7028500403000 >> 12) << 12)
+  LA(x9, svh_page)
+  slli x9, x9, 52
+  srli x9, x9, 52
+  add x14, x14, x9
+  LI(x9, 0x1d6)
+  RVTEST_TSBI_GOTO_VSMODE
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_store:
+  sw x9, 8(x14)
+  LI(x9, -1)
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_load:
+  lw x9, 8(x14)
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_exec:
+  jalr ra, 0(x14)
+  RVTEST_TSBI_GOTO_SMODE
+  # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x9, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_load, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_load_str)
+
+  LI(x13, (0x7028500400000 >> 21) << 21)
+  LA(x6, svh_page)
+  slli x6, x6, 43
+  srli x6, x6, 43
+  add x13, x13, x6
+  LA(x8, rvtest_Vroot_pg_tbl + (((0x7028500403000) >> 48) & 0x1ff) * 8)
+  LA(x9, rvtest_vlvl3_pg_tbl)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x6, PTE_V)
+  or x9, x9, x6
+  SREG x9, 0(x8)
+  LA(x8, rvtest_vlvl3_pg_tbl + (((0x7028500403000) >> 39) & 0x1ff) * 8)
+  LA(x9, rvtest_vlvl2_pg_tbl)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x6, PTE_V)
+  or x9, x9, x6
+  SREG x9, 0(x8)
+  LA(x8, rvtest_vlvl2_pg_tbl + (((0x7028500403000) >> 30) & 0x1ff) * 8)
+  LA(x9, rvtest_vlvl1_pg_tbl)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x6, PTE_V)
+  or x9, x9, x6
+  SREG x9, 0(x8)
+  LA(x8, rvtest_vlvl1_pg_tbl + (((0x7028500403000) >> 21) & 0x1ff) * 8)
+  LA(x9, rvtest_vlvl0_pg_tbl)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x6, PTE_V)
+  or x9, x9, x6
+  SREG x9, 0(x8)
+  LA(x8, rvtest_vlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
+  srli x9, x13, 12
+  slli x9, x9, 10
+  LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x9, x9, x6
+  SREG x9, 0(x8)
+  LA(x8, rvtest_Hroot_pg_tbl + (((0x7028500400000) >> 48) & 0x7ff) * 8)
+  LA(x9, rvtest_hlvl3_pg_tbl)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x6, PTE_V)
+  or x9, x9, x6
+  SREG x9, 0(x8)
+  LA(x8, rvtest_hlvl3_pg_tbl + (((0x7028500400000) >> 39) & 0x1ff) * 8)
+  LA(x9, rvtest_hlvl2_pg_tbl)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x6, PTE_V)
+  or x9, x9, x6
+  SREG x9, 0(x8)
+  LA(x8, rvtest_hlvl2_pg_tbl + (((0x7028500400000) >> 30) & 0x1ff) * 8)
+  LA(x9, rvtest_hlvl1_pg_tbl)
+  srli x9, x9, 12
+  slli x9, x9, 10
+  LI(x6, PTE_V)
+  or x9, x9, x6
+  SREG x9, 0(x8)
+  LA(x8, rvtest_hlvl1_pg_tbl + (((0x7028500400000) >> 21) & 0x1ff) * 8)
+  LA(x9, svh_page)
+  srli x9, x9, 21
+  slli x9, x9, 19
+  LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x9, x9, x6
+  SREG x9, 0(x8)
+  hfence.vvma
+  hfence.gvma
+  LI(x8, (0x7028500403000 >> 12) << 12)
+  LA(x15, svh_page)
+  slli x15, x15, 52
+  srli x15, x15, 52
+  add x8, x8, x15
+  LI(x15, 0x1d9)
+  RVTEST_TSBI_GOTO_VSMODE
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_store:
+  sw x15, 8(x8)
+  LI(x15, -1)
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_load:
+  lw x15, 8(x8)
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_exec:
+  jalr ra, 0(x8)
+  RVTEST_TSBI_GOTO_SMODE
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_load, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_load_str)
+
+  LI(x6, (0x7028500403000 >> 12) << 12)
+  LA(x8, svh_page)
+  slli x8, x8, 52
+  srli x8, x8, 52
+  add x6, x6, x8
+  LA(x9, rvtest_Vroot_pg_tbl + (((0x7028500403000) >> 48) & 0x1ff) * 8)
+  LA(x14, rvtest_vlvl3_pg_tbl)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x8, PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x9)
+  LA(x9, rvtest_vlvl3_pg_tbl + (((0x7028500403000) >> 39) & 0x1ff) * 8)
+  LA(x14, rvtest_vlvl2_pg_tbl)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x8, PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x9)
+  LA(x9, rvtest_vlvl2_pg_tbl + (((0x7028500403000) >> 30) & 0x1ff) * 8)
+  LA(x14, rvtest_vlvl1_pg_tbl)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x8, PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x9)
+  LA(x9, rvtest_vlvl1_pg_tbl + (((0x7028500403000) >> 21) & 0x1ff) * 8)
+  LA(x14, rvtest_vlvl0_pg_tbl)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x8, PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x9)
+  LA(x9, rvtest_vlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
+  srli x14, x6, 12
+  slli x14, x14, 10
+  LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x9)
+  LA(x9, rvtest_Hroot_pg_tbl + (((0x7028500403000) >> 48) & 0x7ff) * 8)
+  LA(x14, rvtest_hlvl3_pg_tbl)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x8, PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x9)
+  LA(x9, rvtest_hlvl3_pg_tbl + (((0x7028500403000) >> 39) & 0x1ff) * 8)
+  LA(x14, rvtest_hlvl2_pg_tbl)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x8, PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x9)
+  LA(x9, rvtest_hlvl2_pg_tbl + (((0x7028500403000) >> 30) & 0x1ff) * 8)
+  LA(x14, rvtest_hlvl1_pg_tbl)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x8, PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x9)
+  LA(x9, rvtest_hlvl1_pg_tbl + (((0x7028500403000) >> 21) & 0x1ff) * 8)
+  LA(x14, rvtest_hlvl0_pg_tbl)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x8, PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x9)
+  LA(x9, rvtest_hlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
+  LA(x14, svh_page)
+  srli x14, x14, 12
+  slli x14, x14, 10
+  LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
+  or x14, x14, x8
+  SREG x14, 0(x9)
+  hfence.vvma
+  hfence.gvma
+  LI(x9, (0x7028500403000 >> 12) << 12)
+  LA(x13, svh_page)
+  slli x13, x13, 52
+  srli x13, x13, 52
+  add x9, x9, x13
+  LI(x13, 0x1dc)
+  RVTEST_TSBI_GOTO_VSMODE
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_store:
+  sw x13, 8(x9)
+  LI(x13, -1)
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_load:
+  lw x13, 8(x9)
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_exec:
+  jalr ra, 0(x9)
   RVTEST_TSBI_GOTO_SMODE
   # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x13, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_load, Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_load_str)
@@ -1800,15 +1800,15 @@ Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_exec:
   csrw hgatp, zero
   hfence.gvma
   hfence.vvma
-  LA(x13, rvtest_code_begin)
+  LA(x6, rvtest_code_begin)
   LA(x9, Vtramptbl_sv)
-  SREG x13, code_bgn_off(x9)
-  LI(x15, SSTATUS_SUM | SSTATUS_MXR)
-  csrc sstatus, x15
-  LI(x15, SSTATUS_SUM | SSTATUS_MXR)
-  csrc vsstatus, x15
-  LI(x15, HENVCFG_ADUE | HENVCFG_PBMTE)
-  csrc henvcfg, x15
+  SREG x6, code_bgn_off(x9)
+  LI(x14, SSTATUS_SUM | SSTATUS_MXR)
+  csrc sstatus, x14
+  LI(x14, SSTATUS_SUM | SSTATUS_MXR)
+  csrc vsstatus, x14
+  LI(x14, HENVCFG_ADUE | HENVCFG_PBMTE)
+  csrc henvcfg, x14
   RVTEST_TSBI_CSR_CLEAR(CSR_MENVCFG, MENVCFG_ADUE | MENVCFG_PBMTE)
   csrw hedeleg, zero
 
@@ -1905,81 +1905,81 @@ rvtest_vlvl3_pg_tbl:
   .endif
 
 // Testcase strings
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_store_str: .string "\"test: 147; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g256TB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_load_str: .string "\"test: 148; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g256TB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_exec_str: .string "\"test: 149; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g256TB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_store_str: .string "\"test: 150; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g512GB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_load_str: .string "\"test: 151; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g512GB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_exec_str: .string "\"test: 152; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g512GB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_store_str: .string "\"test: 153; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g1GB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_load_str: .string "\"test: 154; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g1GB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_exec_str: .string "\"test: 155; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g1GB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_store_str: .string "\"test: 156; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g2MB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_load_str: .string "\"test: 157; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g2MB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_exec_str: .string "\"test: 158; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g2MB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_store_str: .string "\"test: 159; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g4KB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_load_str: .string "\"test: 160; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g4KB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_exec_str: .string "\"test: 161; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g4KB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_store_str: .string "\"test: 162; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g256TB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_load_str: .string "\"test: 163; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g256TB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_exec_str: .string "\"test: 164; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g256TB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_store_str: .string "\"test: 165; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g512GB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_load_str: .string "\"test: 166; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g512GB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_exec_str: .string "\"test: 167; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g512GB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_store_str: .string "\"test: 168; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g1GB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_load_str: .string "\"test: 169; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g1GB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_exec_str: .string "\"test: 170; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g1GB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_store_str: .string "\"test: 171; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g2MB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_load_str: .string "\"test: 172; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g2MB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_exec_str: .string "\"test: 173; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g2MB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_store_str: .string "\"test: 174; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g4KB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_load_str: .string "\"test: 175; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g4KB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_exec_str: .string "\"test: 176; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g4KB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_store_str: .string "\"test: 177; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g256TB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_load_str: .string "\"test: 178; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g256TB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_exec_str: .string "\"test: 179; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g256TB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_store_str: .string "\"test: 180; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g512GB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_load_str: .string "\"test: 181; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g512GB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_exec_str: .string "\"test: 182; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g512GB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_store_str: .string "\"test: 183; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g1GB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_load_str: .string "\"test: 184; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g1GB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_exec_str: .string "\"test: 185; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g1GB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_store_str: .string "\"test: 186; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g2MB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_load_str: .string "\"test: 187; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g2MB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_exec_str: .string "\"test: 188; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g2MB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_store_str: .string "\"test: 189; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g4KB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_load_str: .string "\"test: 190; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g4KB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_exec_str: .string "\"test: 191; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g4KB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_store_str: .string "\"test: 192; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g256TB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_load_str: .string "\"test: 193; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g256TB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_exec_str: .string "\"test: 194; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g256TB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_store_str: .string "\"test: 195; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g512GB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_load_str: .string "\"test: 196; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g512GB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_exec_str: .string "\"test: 197; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g512GB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_store_str: .string "\"test: 198; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g1GB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_load_str: .string "\"test: 199; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g1GB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_exec_str: .string "\"test: 200; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g1GB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_store_str: .string "\"test: 201; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g2MB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_load_str: .string "\"test: 202; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g2MB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_exec_str: .string "\"test: 203; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g2MB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_store_str: .string "\"test: 204; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g4KB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_load_str: .string "\"test: 205; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g4KB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_exec_str: .string "\"test: 206; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g4KB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_store_str: .string "\"test: 207; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g256TB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_load_str: .string "\"test: 208; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g256TB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_exec_str: .string "\"test: 209; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g256TB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_store_str: .string "\"test: 210; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g512GB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_load_str: .string "\"test: 211; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g512GB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_exec_str: .string "\"test: 212; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g512GB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_store_str: .string "\"test: 213; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g1GB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_load_str: .string "\"test: 214; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g1GB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_exec_str: .string "\"test: 215; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g1GB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_store_str: .string "\"test: 216; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g2MB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_load_str: .string "\"test: 217; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g2MB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_exec_str: .string "\"test: 218; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g2MB_exec\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_store_str: .string "\"test: 219; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g4KB_store\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_load_str: .string "\"test: 220; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g4KB_load\""
-Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_exec_str: .string "\"test: 221; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g4KB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_store_str: .string "\"test: 149; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g256TB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_load_str: .string "\"test: 150; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g256TB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g256TB_exec_str: .string "\"test: 151; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g256TB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_store_str: .string "\"test: 152; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g512GB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_load_str: .string "\"test: 153; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g512GB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g512GB_exec_str: .string "\"test: 154; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g512GB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_store_str: .string "\"test: 155; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g1GB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_load_str: .string "\"test: 156; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g1GB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g1GB_exec_str: .string "\"test: 157; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g1GB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_store_str: .string "\"test: 158; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g2MB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_load_str: .string "\"test: 159; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g2MB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g2MB_exec_str: .string "\"test: 160; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g2MB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_store_str: .string "\"test: 161; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g4KB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_load_str: .string "\"test: 162; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g4KB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs256TB_g4KB_exec_str: .string "\"test: 163; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs256TB_g4KB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_store_str: .string "\"test: 164; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g256TB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_load_str: .string "\"test: 165; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g256TB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g256TB_exec_str: .string "\"test: 166; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g256TB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_store_str: .string "\"test: 167; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g512GB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_load_str: .string "\"test: 168; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g512GB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g512GB_exec_str: .string "\"test: 169; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g512GB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_store_str: .string "\"test: 170; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g1GB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_load_str: .string "\"test: 171; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g1GB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g1GB_exec_str: .string "\"test: 172; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g1GB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_store_str: .string "\"test: 173; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g2MB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_load_str: .string "\"test: 174; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g2MB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g2MB_exec_str: .string "\"test: 175; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g2MB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_store_str: .string "\"test: 176; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g4KB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_load_str: .string "\"test: 177; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g4KB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs512GB_g4KB_exec_str: .string "\"test: 178; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs512GB_g4KB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_store_str: .string "\"test: 179; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g256TB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_load_str: .string "\"test: 180; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g256TB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g256TB_exec_str: .string "\"test: 181; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g256TB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_store_str: .string "\"test: 182; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g512GB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_load_str: .string "\"test: 183; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g512GB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g512GB_exec_str: .string "\"test: 184; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g512GB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_store_str: .string "\"test: 185; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g1GB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_load_str: .string "\"test: 186; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g1GB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g1GB_exec_str: .string "\"test: 187; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g1GB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_store_str: .string "\"test: 188; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g2MB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_load_str: .string "\"test: 189; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g2MB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g2MB_exec_str: .string "\"test: 190; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g2MB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_store_str: .string "\"test: 191; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g4KB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_load_str: .string "\"test: 192; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g4KB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs1GB_g4KB_exec_str: .string "\"test: 193; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs1GB_g4KB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_store_str: .string "\"test: 194; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g256TB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_load_str: .string "\"test: 195; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g256TB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g256TB_exec_str: .string "\"test: 196; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g256TB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_store_str: .string "\"test: 197; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g512GB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_load_str: .string "\"test: 198; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g512GB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g512GB_exec_str: .string "\"test: 199; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g512GB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_store_str: .string "\"test: 200; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g1GB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_load_str: .string "\"test: 201; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g1GB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g1GB_exec_str: .string "\"test: 202; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g1GB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_store_str: .string "\"test: 203; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g2MB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_load_str: .string "\"test: 204; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g2MB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g2MB_exec_str: .string "\"test: 205; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g2MB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_store_str: .string "\"test: 206; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g4KB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_load_str: .string "\"test: 207; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g4KB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs2MB_g4KB_exec_str: .string "\"test: 208; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs2MB_g4KB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_store_str: .string "\"test: 209; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g256TB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_load_str: .string "\"test: 210; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g256TB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g256TB_exec_str: .string "\"test: 211; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g256TB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_store_str: .string "\"test: 212; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g512GB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_load_str: .string "\"test: 213; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g512GB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g512GB_exec_str: .string "\"test: 214; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g512GB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_store_str: .string "\"test: 215; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g1GB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_load_str: .string "\"test: 216; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g1GB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g1GB_exec_str: .string "\"test: 217; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g1GB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_store_str: .string "\"test: 218; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g2MB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_load_str: .string "\"test: 219; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g2MB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g2MB_exec_str: .string "\"test: 220; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g2MB_exec\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_store_str: .string "\"test: 221; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g4KB_store\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_load_str: .string "\"test: 222; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g4KB_load\""
+Sv_H_twostage_cg_cp_twostage_perm_vs4KB_g4KB_exec_str: .string "\"test: 223; cg: Sv_H_twostage_cg; cp: cp_twostage_perm; bin: vs4KB_g4KB_exec\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

@@ -71,7 +71,7 @@ printf '%s\n' "$out"
 
 # VeeR EH1's testbench ends a failing test with $finish, not $fatal, so the process exit
 # code is 0 even on failure (EL2 uses $fatal). Derive the verdict from the console instead.
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'TEST_FAILED'; then
+if [ "$rc" -eq 0 ] && grep -q 'TEST_FAILED' <<<"$out"; then
   rc=1
 fi
 

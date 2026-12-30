@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=testplan.schema.json
+suite: Exceptions_Zilx
+coverpoints:
+  - name: cp_load_address_misaligned
+    goal: Check indexed loads at all low address offsets with zero and nonzero destinations.
+    description: Sweep scratch offsets 0 through 7 for every Zilx load. Run each case with rd=x0 and with a nonzero destination initialized to a sentinel, and record both destinations.
+    expectation: Aligned loads complete. For misaligned loads, the trap and destination signatures match the reference model. A trapping load leaves its destination unchanged.
+    bins: "load x offset (0-7) x destination {x0, nonzero}: 128 on RV32, 304 on RV64"
+  - name: cp_load_access_fault
+    goal: Check inaccessible indexed loads with zero and nonzero destinations.
+    description: Execute each Zilx load at the configured load-access-fault address. Run with rd=x0 and with a nonzero destination initialized to a sentinel, and record both destinations.
+    expectation: A load access fault is recorded and the destination is unchanged.
+    bins: "load x destination {x0, nonzero}: 16 on RV32, 38 on RV64"

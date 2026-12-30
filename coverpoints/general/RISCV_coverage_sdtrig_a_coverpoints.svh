@@ -7,13 +7,13 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Description:
-//   lr/sc and AMO building blocks of the SdtrigSm/S/U a covergroups
+//   lr/sc and AMO building blocks of the Sdtrig_Sm/S/U a covergroups
 //   Weight 0: only the crosses count.
 //
 ///////////////////////////////////////////
-a_tdata2_data: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata2", "tdata2") {
+a_tdata2_data: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA2) {
     type_option.weight = 0;
-    wildcard bins value = {'x} iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "tdata2", "tdata2") != '0);
+    wildcard bins value = {'x} iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_TDATA2) != '0);
     bins zero           = {'0};
 }
 lrsc_op: coverpoint ins.current.insn {

@@ -42,6 +42,7 @@ def format_vmvxs_type(
 def format_xv_like_type(
     instr_str: str, test_data: TestData, params: InstructionParams, type_name: str, *, scalar_vs2: bool = False
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.vs2 is not None and params.vs2_val_pointer is not None, (
         f"vs2 and vs2_val_pointer must be provided for {type_name}-type instructions"
     )
@@ -83,6 +84,6 @@ def format_xv_like_type(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
 
     return (setup, test, check)

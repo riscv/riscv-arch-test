@@ -49,6 +49,7 @@ def format_fvmvsf_type(
 def format_fvmvvf_like_type(
     instr_str: str, test_data: TestData, params: InstructionParams, type_name: str, *, scalar_vd: bool = False
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.vd is not None and params.vd_val_pointer is not None, (
         f"vd and vd_val_pointer must be provided for {type_name}-type instructions"
     )
@@ -103,7 +104,7 @@ def format_fvmvvf_like_type(
     if params.maskval:
         test_data.vec_regs.return_register(0)
 
-    handle_parameter_exclusions(params.lmul, setup, check)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start)
     handle_vector_fp(setup, check, params.csr_frm_val, test_data)
 
     return (setup, test, check)

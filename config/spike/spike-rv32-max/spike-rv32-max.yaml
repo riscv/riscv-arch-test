@@ -50,9 +50,6 @@ implemented_extensions:
   - { name: Sstc, version: "= 1.0.0" }
   - { name: Sstvala, version: "= 1.0.0" }
   - { name: Sstvecd, version: "= 1.0.0" }
-  - { name: Sstvecv, version: "= 1.0.0" }
-  - { name: Ssu32xl, version: "= 1.0.0" }
-  - { name: Ssube, version: "= 1.0.0" }
   - { name: Sv32, version: "= 1.0.0" }
   - { name: Svade, version: "= 1.0.0" }
   - { name: Svadu, version: "= 1.0.0" }
@@ -284,20 +281,20 @@ params:
     ]
   NON_STANDARD_EXTENSION_IMPLEMENTED: false
   # A params
-  MISALIGNED_AMO: false
+  MISALIGNED_AMO: true
   LRSC_RESERVATION_STRATEGY: "reserve exactly enough to cover the access"
   LRSC_FAIL_ON_VA_SYNONYM: false
   LRSC_MISALIGNED_BEHAVIOR: "always raise access fault"
   LRSC_FAIL_ON_NON_EXACT_LRSC: true
-  MUTABLE_MISA_A: false
+  MUTABLE_MISA_A: true
   # M params
-  MUTABLE_MISA_M: false
+  MUTABLE_MISA_M: true
   # F params
-  MUTABLE_MISA_F: false
+  MUTABLE_MISA_F: true
   HW_MSTATUS_FS_DIRTY_UPDATE: precise
   MSTATUS_FS_LEGAL_VALUES: [0, 1, 2, 3]
   # D params
-  MUTABLE_MISA_D: false
+  MUTABLE_MISA_D: true
   # Q params
   MUTABLE_MISA_Q: false
   # C params
@@ -315,7 +312,7 @@ params:
   # U params
   WFI_U_MODE: false
   MUTABLE_MISA_U: false
-  U_MODE_ENDIANNESS: dynamic
+  U_MODE_ENDIANNESS: little
   UXLEN: [32]
   TRAP_ON_ECALL_FROM_U: true
   # S params
@@ -324,7 +321,7 @@ params:
   STI_INTR_IMPL: true
   MUTABLE_MISA_S: false
   ASID_WIDTH: 9
-  S_MODE_ENDIANNESS: dynamic
+  S_MODE_ENDIANNESS: little
   SXLEN: [32]
   REPORT_VA_IN_MTVAL_ON_LOAD_PAGE_FAULT: true
   REPORT_VA_IN_MTVAL_ON_STORE_AMO_PAGE_FAULT: true
@@ -392,8 +389,7 @@ params:
   TRAP_ON_EBREAK: true
   MARCHID_IMPLEMENTED: true
   ARCH_ID_VALUE: 0x5
-  MIMPID_IMPLEMENTED: true
-  IMP_ID_VALUE: 0
+  MIMPID_IMPLEMENTED: false
   VENDOR_ID_BANK: 0
   VENDOR_ID_OFFSET: 0
   MISALIGNED_LDST: true
@@ -416,14 +412,14 @@ params:
   CONFIG_PTR_ADDRESS: 0
   PMA_GRANULARITY: 3
   PHYS_ADDR_WIDTH: 34
-  M_MODE_ENDIANNESS: dynamic
+  M_MODE_ENDIANNESS: little
   MISA_CSR_IMPLEMENTED: true
   MTVEC_ACCESS: rw
   MTVEC_MODES: [0, 1]
   MTVEC_BASE_ALIGNMENT_DIRECT: 4
   MTVEC_BASE_ALIGNMENT_VECTORED: 4
-  MTVEC_ILLEGAL_WRITE_BEHAVIOR: retain
-  NUM_PMP_ENTRIES: 16
+  MTVEC_ILLEGAL_WRITE_BEHAVIOR: custom
+  NUM_PMP_ENTRIES: 64
   PMP_GRANULARITY: 2
   NUM_USABLE_PMP_ENTRIES: 16
   PMP_NA4_SUPPORTED: true
@@ -493,7 +489,7 @@ params:
   HPM_COUNTER29_WIDTH: 64
   HPM_COUNTER30_WIDTH: 64
   HPM_COUNTER31_WIDTH: 64
-  HPM_EVENTS: [0]
+  HPM_EVENTS: [0, 1] # event 1 counts slt x0, x0, x0
   MCOUNTINHIBIT_IMPLEMENTED: true
   COUNTINHIBIT_EN:
     [
@@ -566,7 +562,7 @@ params:
       true,
     ]
   # Vector params
-  MUTABLE_MISA_V: false
+  MUTABLE_MISA_V: true
   VLEN: 128
   ELEN: 64
   FOLLOW_VTYPE_RESET_RECOMMENDATION: true
@@ -579,22 +575,22 @@ params:
   RESERVED_VSET_X0X0_VLMAX_CHANGE: "always"
   VECTOR_LS_INDEX_MAX_EEW: "XLEN"
   VECTOR_FF_UPDATE_PAST_TRIM: "update_none"
-  VECTOR_FF_SEG_EXCEPTION_PARTIAL_LOAD: "no_subsegment_loaded"
+  VECTOR_FF_SEG_EXCEPTION_PARTIAL_LOAD: custom
   VECTOR_LS_MISALIGNED_LEGAL: true
   VECTOR_LOAD_PAST_TRAP: false
   VECTOR_LOAD_SEG_FF_OVERWRITE_ELEMENTS_AFTER_FAULT: "no_overwrite"
-  VECTOR_LS_SEG_PARTIAL_ACCESS: false
+  VECTOR_LS_SEG_PARTIAL_ACCESS: true
   LEGAL_VSTART: "1_stride"
   VECTOR_LS_WHOLEREG_MISALIGNED_LEGAL: true
   VSSTATUS_VS_EXISTS: true
   VECTOR_FF_NO_EXCEPTION_TRIM: false
-  VFREDUSUM_NAN: "no_change"
+  VFREDUSUM_NAN: custom
   VFREDUSUM_NODE_ROUNDING_BEHAVIOR: "SEW_precision"
   VFREDUSUM_INACTIVE_NODE_ELEMENT_BEHAVIOR: "additive_identity"
   VFREDUSUM_FINAL_NODE_ELEMENT_BEHAVIOR: "additive_identity"
   IMPRECISE_VECTOR_TRAP_SETTABLE: false
   # H params
-  MUTABLE_MISA_H: false
+  MUTABLE_MISA_H: true
   VSXLEN: [32]
   VUXLEN: [32]
   VMID_WIDTH: 7
@@ -604,7 +600,8 @@ params:
   VSSTAGE_MODE_BARE: true
   VSTVEC_MODES: [0, 1]
   HSTATEEN_ENVCFG_TYPE: rw
-  IGNORE_INVALID_VSATP_MODE_WRITES_WHEN_V_EQ_ZERO: true
+  # At V=0, a vsatp write with an unsupported MODE keeps MODE and writes ASID and PPN (compute_new_satp)
+  IGNORE_INVALID_VSATP_MODE_WRITES_WHEN_V_EQ_ZERO: false
   # Spike's IMSIC has 31 guest interrupt files (GEILEN in riscv/platform.h), whatever the XLEN
   NUM_EXTERNAL_GUEST_INTERRUPTS: 31
   REPORT_ENCODING_IN_VSTVAL_ON_ILLEGAL_INSTRUCTION: true
@@ -678,6 +675,8 @@ params:
       true,
       true,
     ]
+  HEDELEG_IAM_WRITABLE: true
+  HSTATEEN0_C_TYPE: read-only-0
   # Zicfilp params
   REPORT_CAUSE_IN_MTVAL_ON_LANDING_PAD_SOFTWARE_CHECK: true
   REPORT_CAUSE_IN_STVAL_ON_LANDING_PAD_SOFTWARE_CHECK: true
@@ -702,6 +701,14 @@ params:
   # Smstateen params
   MSTATEEN_ENVCFG_TYPE: rw
   MSTATEEN_CONTEXT_TYPE: rw
+  MSTATEEN0_C_TYPE: read-only-0
+  MSTATEEN0_SE0_TYPE: rw
+  MSTATEEN0_SRMCFG_TYPE: rw
+  MSTATEEN1_SE1_TYPE: rw
+  MSTATEEN2_SE2_TYPE: rw
+  MSTATEEN3_SE3_TYPE: rw
+  SSTATEEN0_C_TYPE: read-only-0
+  MSTATEEN0_P1P13_TYPE: rw
   # Csrind params
   HSTATEEN_CSRIND_TYPE: rw
   MSTATEEN_CSRIND_TYPE: rw

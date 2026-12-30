@@ -12,7 +12,7 @@ Verifies that misaligned loads, stores, and AMOs that do not cross a
 naturally aligned 16-byte boundary do NOT raise a misaligned fault.
 """
 
-from testgen.asm.helpers import comment_banner, write_sigupd
+from testgen.asm.helpers import comment_banner, indexed_load, write_sigupd
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.registry import add_priv_test_generator
@@ -35,6 +35,25 @@ _LOAD_OPS: list[tuple[str, int, bool, str | None]] = [
     ("flh", 2, True, "#ifdef ZFH_SUPPORTED"),
     ("flw", 4, True, "#ifdef F_SUPPORTED"),
     ("fld", 8, True, "#if defined(D_SUPPORTED) && __riscv_xlen == 64"),
+    ("lxh", 2, False, "#ifdef ZILX_SUPPORTED"),
+    ("lxw", 4, False, "#ifdef ZILX_SUPPORTED"),
+    ("lxhu", 2, False, "#ifdef ZILX_SUPPORTED"),
+    ("lxsb", 1, False, "#ifdef ZILX_SUPPORTED"),
+    ("lxsh", 2, False, "#ifdef ZILX_SUPPORTED"),
+    ("lxsw", 4, False, "#ifdef ZILX_SUPPORTED"),
+    ("lxsbu", 1, False, "#ifdef ZILX_SUPPORTED"),
+    ("lxshu", 2, False, "#ifdef ZILX_SUPPORTED"),
+    ("lxd", 8, False, "#if defined(ZILX_SUPPORTED) && __riscv_xlen == 64"),
+    ("lxwu", 4, False, "#if defined(ZILX_SUPPORTED) && __riscv_xlen == 64"),
+    ("lxsd", 8, False, "#if defined(ZILX_SUPPORTED) && __riscv_xlen == 64"),
+    ("lxswu", 4, False, "#if defined(ZILX_SUPPORTED) && __riscv_xlen == 64"),
+    ("lxsuwb", 1, False, "#if defined(ZILX_SUPPORTED) && __riscv_xlen == 64"),
+    ("lxsuwh", 2, False, "#if defined(ZILX_SUPPORTED) && __riscv_xlen == 64"),
+    ("lxsuww", 4, False, "#if defined(ZILX_SUPPORTED) && __riscv_xlen == 64"),
+    ("lxsuwd", 8, False, "#if defined(ZILX_SUPPORTED) && __riscv_xlen == 64"),
+    ("lxsuwbu", 1, False, "#if defined(ZILX_SUPPORTED) && __riscv_xlen == 64"),
+    ("lxsuwhu", 2, False, "#if defined(ZILX_SUPPORTED) && __riscv_xlen == 64"),
+    ("lxsuwwu", 4, False, "#if defined(ZILX_SUPPORTED) && __riscv_xlen == 64"),
 ]
 
 _STORE_OPS: list[tuple[str, int, bool, str | None]] = [
@@ -142,6 +161,7 @@ def _generate_load_tests(test_data: TestData) -> list[str]:
     """Generate per-instruction load tests."""
     covergroup = "Zama16b_cg"
     addr_reg, dest_reg, sentinel_reg, base_reg = test_data.int_regs.get_registers(4)
+    index = test_data.int_regs.get_register()
     fp_reg = test_data.float_regs.get_register()  # allocate one FP reg for load result
 
     lines = [
@@ -189,17 +209,18 @@ def _generate_load_tests(test_data: TestData) -> list[str]:
                     ]
                 )
             else:
-                lines.extend(
-                    [
-                        f"{mnemonic} x{dest_reg}, 0(x{addr_reg})",
-                        write_sigupd(dest_reg, test_data),
-                    ]
-                )
+                if mnemonic.startswith("lx"):
+                    setup, load, cleanup = indexed_load(mnemonic, dest_reg, addr_reg, index)
+                    # Set the index before the label so the testcase identifies the load.
+                    label = lines.pop()
+                    lines.extend([*setup, label, load, *cleanup, write_sigupd(dest_reg, test_data)])
+                else:
+                    lines.extend([f"{mnemonic} x{dest_reg}, 0(x{addr_reg})", write_sigupd(dest_reg, test_data)])
 
     if prev_guard is not None:
         lines.append("#endif")
 
-    test_data.int_regs.return_registers([addr_reg, dest_reg, sentinel_reg, base_reg])
+    test_data.int_regs.return_registers([addr_reg, dest_reg, sentinel_reg, base_reg, index])
     test_data.float_regs.return_register(fp_reg)
     return lines
 

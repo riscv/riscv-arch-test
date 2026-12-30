@@ -20,7 +20,7 @@ import itertools
 from collections.abc import Callable, Mapping
 from typing import NamedTuple
 
-from testgen.asm.helpers import comment_banner, write_sigupd
+from testgen.asm.helpers import comment_banner, gated, write_sigupd
 from testgen.asm.tsbi import tsbi_call
 from testgen.data.random import random_int
 from testgen.data.state import TestData
@@ -51,15 +51,19 @@ OPS = {
 }
 _FIELDS = {"zicbom": ("cbie", "cbcfe"), "zicboz": ("cbze",)}
 DATA = "svhzicbo_data"
+_FAULT = "RVMODEL_ACCESS_FAULT_ADDRESS_STORE"
+# A page-table read is an implicit load, so a table in the access-fault region uses the LOAD region
+_TABLE_FAULT = "RVMODEL_ACCESS_FAULT_ADDRESS_LOAD"
+_TABLE_GATE = f"defined({_FAULT}) && defined({_TABLE_FAULT})"
 _DATA_REGION = [".p2align 12", f"{DATA}:", f".fill 1024, 4, {CBO_ZERO_FILL:#x}"]
 
 
 class Chunk(NamedTuple):
-    """One chunk's CBO family, translation modes, covergroup and home mode ("S" or "M", which checks the results), and
-    the register that holds each case's guest address."""
+    """One chunk's CBO family, translation modes (g = None for hgatp = Bare), covergroup and home mode ("S" or "M",
+    which checks the results), and the register that holds each case's guest address."""
 
     family: str
-    g: SvMode
+    g: SvMode | None
     vs: SvMode
     covergroup: str
     home: str
@@ -116,6 +120,7 @@ def _pte(
 
 def vs_identity(test_data: TestData, c: Chunk, mode: str) -> list[str]:
     """The VS-stage superpage leaf that maps g.data_va to the same guest physical address."""
+    assert c.g is not None
     flags = PteFlags(user=mode == "vu")
     return _pte(test_data, c.vs, c.vs.levels - 1, flags, c.g.data_va, c.g.data_va, superpage=True)
 
@@ -135,6 +140,7 @@ def case(
     va: str | None = None,
     guest: tuple[list[str], list[str]] = ([], []),
     ifdef: str | None = None,
+    gate: str | None = None,
 ) -> list[str]:
     """Write ``ptes``, form the guest virtual address of ``offset`` in the mapping of ``va`` (by default
     stage.data_va) at ``level``, and run the CBOs in ``mode`` between the ``guest`` setup and cleanup lines.  The home
@@ -171,7 +177,7 @@ def case(
     if check:
         lines.extend([f"lw x{val}, 0(x{addr})", write_sigupd(val, test_data)])
     test_data.int_regs.return_registers([addr, val])
-    return [f"#ifdef {ifdef}", *lines, "#endif"] if ifdef else lines
+    return gated([f"#ifdef {ifdef}", *lines, "#endif"] if ifdef else lines, gate)
 
 
 def _leaf_cases(
@@ -191,8 +197,7 @@ def _leaf_cases(
         ),
     ]
     if level == 0:
-        pointer = PteFlags.nonleaf(*(["PTE_U"] if flags.user else []))
-        leaves.append(("pointer", f"{fault}: a pointer in place of a leaf", pointer))
+        leaves.append(("pointer", f"{fault}: a pointer in place of a leaf", PteFlags.nonleaf()))
     cases = [(name, expected, mapping(test_data, stage, level, leaf)) for name, expected, leaf in leaves]
     if level < stage.levels - 1:
         for bit in ("D", "A", "U"):
@@ -211,6 +216,7 @@ def _leaf_cases(
 def _vs_cases(test_data: TestData, c: Chunk, mode: str) -> list[str]:
     """VS-stage PTE cases at each level.  The G-stage identity maps the test data."""
     vs, g = c.vs, c.g
+    assert g is not None
     user = PteFlags(user=mode == "vu")
     fault = "store page fault"
     sum_reg = test_data.int_regs.get_register()
@@ -261,13 +267,15 @@ def _vs_cases(test_data: TestData, c: Chunk, mode: str) -> list[str]:
         )
         if level < vs.levels - 1:
             # The non-leaf PTE above the leaf points at a table at guest physical address g_base, which is unmapped,
-            # or which a G-stage kilopage maps to the page of the access-fault region.  There, the access-fault case's
+            # or which a G-stage kilopage maps to the page of the load access-fault region.  There, the access-fault case's
             # index selects a PTE inside the region.
             table = [
                 *mapping(test_data, vs, level, user),
                 *_pte(test_data, vs, level + 1, PteFlags.nonleaf(), vs.data_va, g_base),
             ]
-            faulting_table = mapping(test_data, g, 0, PteFlags(user=True), vs.access_fault_pte_address(), va=g_base)
+            faulting_table = mapping(
+                test_data, g, 0, PteFlags(user=True), vs.access_fault_pte_address(_TABLE_FAULT), va=g_base
+            )
             lines.extend(
                 [
                     *case(
@@ -291,11 +299,38 @@ def _vs_cases(test_data: TestData, c: Chunk, mode: str) -> list[str]:
                         [*table, *faulting_table],
                         stage=vs,
                         level=level,
-                        va=vs.access_fault_walk_va(vs.data_va, level),
-                        ifdef="RVMODEL_ACCESS_FAULT_ADDRESS",
+                        va=vs.access_fault_walk_va(vs.data_va, level, _TABLE_FAULT),
+                        gate=_TABLE_GATE,
                     ),
                 ]
             )
+    test_data.int_regs.return_register(sum_reg)
+    return lines
+
+
+def _vs_bare_cases(test_data: TestData, c: Chunk, mode: str) -> list[str]:
+    """VS-stage kilopage leaves with hgatp = Bare: invalid, read-only (a cache-block management instruction needs read
+    or write permission, cbo.zero write permission), and a user page with vsstatus.SUM = 0 and 1."""
+    vs = c.vs
+    fault = "store page fault"
+    sum_reg = test_data.int_regs.get_register()
+    sum_on = ([f"LI(x{sum_reg}, SSTATUS_SUM)", f"csrs sstatus, x{sum_reg}"], [f"csrc sstatus, x{sum_reg}"])
+    cases = (
+        ("v0", "cp_vsatp_cbo_pte", f"{fault}: PTE.V unset", PteFlags(valid=False), ([], [])),
+        (
+            "r",
+            "cp_vsatp_cbo_pte",
+            "no fault" if c.family == "zicbom" else f"{fault}: cbo.zero needs write permission",
+            PteFlags(write=False, execute=False),
+            ([], []),
+        ),
+        ("u1_sum0", "cp_vsatp_cbo_pte", f"{fault}: VS-mode cannot access a user page", PteFlags(user=True), ([], [])),
+        ("u1_sum1", "cp_vsatp_cbo_sum", "no fault: vsstatus.SUM = 1", PteFlags(user=True), sum_on),
+    )
+    lines = []
+    for name, coverpoint, expected, flags, guest in cases:
+        ptes = mapping(test_data, vs, 0, flags)
+        lines.extend(case(test_data, c, mode, name, coverpoint, expected, ptes, stage=vs, level=0, guest=guest))
     test_data.int_regs.return_register(sum_reg)
     return lines
 
@@ -304,6 +339,7 @@ def _g_cases(test_data: TestData, c: Chunk, mode: str) -> list[str]:
     """G-stage PTE cases at each level, reached through a VS-stage identity superpage, and a non-leaf G-stage PTE that
     points at the page of the access-fault region, with an index there that selects a PTE inside the region."""
     g = c.g
+    assert g is not None
     user = PteFlags(user=True)
     fault = "store guest-page fault"
     identity = vs_identity(test_data, c, mode)
@@ -330,11 +366,11 @@ def _g_cases(test_data: TestData, c: Chunk, mode: str) -> list[str]:
                     "leaf_access_fault",
                     "cp_g_pa",
                     "store access fault on the final supervisor physical address",
-                    [*identity, *mapping(test_data, g, level, user, "RVMODEL_ACCESS_FAULT_ADDRESS")],
+                    [*identity, *mapping(test_data, g, level, user, _FAULT)],
                     stage=g,
                     level=level,
-                    offset="RVMODEL_ACCESS_FAULT_ADDRESS",
-                    ifdef="RVMODEL_ACCESS_FAULT_ADDRESS",
+                    offset=_FAULT,
+                    ifdef=_FAULT,
                 ),
             ]
         )
@@ -342,7 +378,7 @@ def _g_cases(test_data: TestData, c: Chunk, mode: str) -> list[str]:
         ptes = [
             *identity,
             *mapping(test_data, g, level, user),
-            *_pte(test_data, g, level + 1, PteFlags.nonleaf(), g.data_va, g.access_fault_pte_address()),
+            *_pte(test_data, g, level + 1, PteFlags.nonleaf(), g.data_va, g.access_fault_pte_address(_TABLE_FAULT)),
         ]
         lines.extend(
             case(
@@ -355,8 +391,8 @@ def _g_cases(test_data: TestData, c: Chunk, mode: str) -> list[str]:
                 ptes,
                 stage=g,
                 level=level,
-                va=g.access_fault_walk_va(g.data_va, level),
-                ifdef="RVMODEL_ACCESS_FAULT_ADDRESS",
+                va=g.access_fault_walk_va(g.data_va, level, _TABLE_FAULT),
+                gate=_TABLE_GATE,
             )
         )
     return lines
@@ -366,6 +402,7 @@ def _prefetch_cases(test_data: TestData, c: Chunk, mode: str) -> list[str]:
     """Prefetches at kilopage leaves of each stage.  A prefetch is a HINT, so it raises no exception where a load or
     store would fault in either stage."""
     vs, g = c.vs, c.g
+    assert g is not None
     user = mode == "vu"
     identity = vs_identity(test_data, c, mode)
     unmapped_gpa = _pte(test_data, g, g.levels - 1, "0", g.data_va, "0")
@@ -435,7 +472,7 @@ _SECTIONS = (
 def make_chunk(
     test_data: TestData,
     family: str,
-    g: SvMode,
+    g: SvMode | None,
     vs: SvMode,
     *,
     group: str,
@@ -443,15 +480,18 @@ def make_chunk(
     home: str,
     section: tuple[str, str, str, Callable[[TestData, Chunk, str], list[str]]],
     setup: tuple[str, ...] = (),
+    modes: tuple[str, ...] = ("vs", "vu"),
 ) -> TestChunk:
-    """One file of ``group``, with a section's cases from VS-mode and VU-mode, after ``setup``.
+    """One file of ``group``, with a section's cases from each of ``modes``, after ``setup``.  With g = None, hgatp
+    is Bare.
 
     section is (file name, coverpoints, description, cases for one mode).  The CBOs are enabled in henvcfg and
     senvcfg, and cleared there at the end; boot enables them in menvcfg.
     """
     name, title, description, cases = section
-    tc = test_data.begin_test_chunk(f"{group}_{g.name}_{family}_{name}")
-    tc.section_header = comment_banner(title, f"{description}, for {', '.join(OPS[family])} from VS and VU")
+    tc = test_data.begin_test_chunk(f"{group}_{(g or vs).name}_{family}_{name}")
+    from_modes = " and ".join(mode.upper() for mode in modes)
+    tc.section_header = comment_banner(title, f"{description}, for {', '.join(OPS[family])} from {from_modes}")
     chunk = Chunk(family, g, vs, covergroup, home, test_data.int_regs.get_register())
     body = [
         f"LI(x{chunk.gva}, HENVCFG_CBIE | HENVCFG_CBCFE | HENVCFG_CBZE)",
@@ -460,7 +500,7 @@ def make_chunk(
         f"csrs senvcfg, x{chunk.gva}",
         *setup,
     ]
-    for mode in ("vs", "vu"):
+    for mode in modes:
         body.extend(
             [
                 *guest_translation_setup(test_data, g, vs, f"{mode.upper()}mode"),
@@ -480,6 +520,30 @@ def make_chunk(
     tc.code.extend(body)
     tc.raw_data.extend([*_DATA_REGION, *guest_table_data()])
     return test_data.end_test_chunk()
+
+
+_VS_BARE_SECTION = (
+    "vs",
+    "cp_vsatp_cbo_pte, cp_vsatp_cbo_sum",
+    "VS-stage leaves with hgatp = Bare: invalid, read-only, and user pages with vsstatus.SUM = 0 and 1",
+    _vs_bare_cases,
+)
+
+
+def _make_svhzicbo_vs(test_data: TestData, vs: SvMode, family: str) -> list[TestChunk]:
+    return [
+        make_chunk(
+            test_data,
+            family,
+            None,
+            vs,
+            group="HZicbo",
+            covergroup="Sv_HZicbo_cg",
+            home="S",
+            section=_VS_BARE_SECTION,
+            modes=("vs",),
+        )
+    ]
 
 
 def _make_svhzicbo(test_data: TestData, g: SvMode, vs: SvMode, family: str) -> list[TestChunk]:
@@ -569,6 +633,46 @@ def make_svhzicbo_zicbom_henvcfg(test_data: TestData) -> list[TestChunk]:
 )
 def make_svhzicbo_zicboz_henvcfg(test_data: TestData) -> list[TestChunk]:
     return _make_henvcfg(test_data, "zicboz")
+
+
+@add_priv_test_generator(
+    "Sv",
+    required_extensions=["H", "Zicbom"],
+    extra_defines=["#define BOOT_TO_SMODE"],
+    params=["SV39_VSMODE_TRANSLATION: true"],
+)
+def make_svhzicbo_vs_sv39_zicbom(test_data: TestData) -> list[TestChunk]:
+    return _make_svhzicbo_vs(test_data, VS_SV39, "zicbom")
+
+
+@add_priv_test_generator(
+    "Sv",
+    required_extensions=["H", "Zicboz"],
+    extra_defines=["#define BOOT_TO_SMODE"],
+    params=["SV39_VSMODE_TRANSLATION: true"],
+)
+def make_svhzicbo_vs_sv39_zicboz(test_data: TestData) -> list[TestChunk]:
+    return _make_svhzicbo_vs(test_data, VS_SV39, "zicboz")
+
+
+@add_priv_test_generator(
+    "Sv",
+    required_extensions=["H", "Zicbom"],
+    extra_defines=["#define BOOT_TO_SMODE"],
+    params=["SV32_VSMODE_TRANSLATION: true"],
+)
+def make_svhzicbo_vs_sv32_zicbom(test_data: TestData) -> list[TestChunk]:
+    return _make_svhzicbo_vs(test_data, VS_SV32, "zicbom")
+
+
+@add_priv_test_generator(
+    "Sv",
+    required_extensions=["H", "Zicboz"],
+    extra_defines=["#define BOOT_TO_SMODE"],
+    params=["SV32_VSMODE_TRANSLATION: true"],
+)
+def make_svhzicbo_vs_sv32_zicboz(test_data: TestData) -> list[TestChunk]:
+    return _make_svhzicbo_vs(test_data, VS_SV32, "zicboz")
 
 
 @add_priv_test_generator(

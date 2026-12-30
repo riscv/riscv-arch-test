@@ -52,7 +52,7 @@ trap_result_other: coverpoint sdtrig_trap_result(ins) {
     bins priv_clear_suppressed = {4'b11_0_0, 4'b01_0_0};
     bins priv_set_suppressed   = {4'b11_1_0, 4'b01_1_0};
 }
-// SdtrigS/U (medeleg[3] = 1): handled in S, the origin mode's tdata1 bit clear or set. Whether the trigger fires then
+// Sdtrig_S/U (medeleg[3] = 1): handled in S, the origin mode's tdata1 bit clear or set. Whether the trigger fires then
 // depends on the hart's re-entrancy option (suppressed with SIE = 0, or into M with tcontrol), so it is not a bin.
 trap_handled_s: coverpoint sdtrig_trap_result(ins)[3:1] {
     type_option.weight = 0;
@@ -64,7 +64,7 @@ trap_priv: coverpoint sdtrig_trap_result(ins)[1] {
     type_option.weight = 0;
 }
 // the selected trigger is an itrigger and an interrupt was taken on this record
-itrigger_interrupt: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "tdata1", "type")[3:0] iff (sdtrig_trap_interrupt(ins)) {
+itrigger_interrupt: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_TDATA1, "type")[3:0] iff (sdtrig_trap_interrupt(ins)) {
     type_option.weight = 0;
     bins itrigger = {4'd4};
 }
@@ -85,12 +85,12 @@ itrigger_code_s: coverpoint sdtrig_trap_cause(ins)[7:0] {
     `endif
 }
 // the selected trigger is an etrigger and an exception was taken on this record
-etrigger_exception: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "tdata1", "type")[3:0] iff (sdtrig_trap_exception(ins)) {
+etrigger_exception: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_TDATA1, "type")[3:0] iff (sdtrig_trap_exception(ins)) {
     type_option.weight = 0;
     bins etrigger = {4'd5};
 }
 `ifndef SDTRIG_SUITE_SM
-// SdtrigS/U: {handler, fired, cause} of an exception raised in the mode the tests run in. The causes the suite
+// Sdtrig_S/U: {handler, fired, cause} of an exception raised in the mode the tests run in. The causes the suite
 // delegates (medeleg) are handled in S, where whether the trigger fires depends on the hart's re-entrancy option.
 // ecall from S is not delegated (the T-SBI uses it), so it is handled in M and never fires; ecall from U is delegated
 // to S. An illegal instruction is handled in S, or in M on a DUT that emulates the time CSR and forwards it.

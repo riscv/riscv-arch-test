@@ -53,7 +53,7 @@ covergroup H_hscsr_cg with function sample(ins_t ins);
         bins hgeie      = {CSR_HGEIE};
         bins hip        = {CSR_HIP};
         bins hvip       = {CSR_HVIP};
-        `ifdef ZICNTR_SUPPORTED
+        `ifdef UDB_TIME_CSR_IMPLEMENTED
             bins htimedelta = {CSR_HTIMEDELTA};
         `endif
         bins vsstatus   = {CSR_VSSTATUS};
@@ -70,7 +70,7 @@ covergroup H_hscsr_cg with function sample(ins_t ins);
             `ifdef SM1P13P0_OR_LATER_SUPPORTED
                 bins hedelegh = {CSR_HEDELEGH}; // every bit is reserved, so the walk checks that each reads zero
             `endif
-            `ifdef ZICNTR_SUPPORTED
+            `ifdef UDB_TIME_CSR_IMPLEMENTED
                 bins htimedeltah = {CSR_HTIMEDELTAH};
             `endif
             `ifdef SSTC_SUPPORTED
@@ -99,6 +99,75 @@ covergroup H_hscsr_cg with function sample(ins_t ins);
     cp_hcsr_access_zero:    cross priv_mode_hs, hcsrname_zero, csraccesses;
     cp_hcsr_access_masked:  cross priv_mode_hs, hcsrname_masked, csraccesses_masked;
     cp_hcsr_access_ro:      cross priv_mode_hs, hgeip, csraccesses;
+
+    // CSR immediate forms: CSRRWI always writes, including zimm=0; CSRRSI/CSRRCI
+    // suppress writes only when zimm=0. Test generator checks rd and readback.
+    csrimmops : coverpoint ins.current.insn {
+        wildcard bins csrrwi = {CSRRWI};
+        wildcard bins csrrsi = {CSRRSI};
+        wildcard bins csrrci = {CSRRCI};
+    }
+    hcsr_zimm : coverpoint ins.current.insn[19:15] {
+        bins zero = {5'd0};
+        bins five = {5'd5};
+    }
+    // Zero-only CSRs have no portable result for a nonzero immediate
+    hcsr_zimm_zero : coverpoint ins.current.insn[19:15] {
+        type_option.weight = 0;
+        bins zero = {5'd0};
+    }
+    cp_hcsr_imm:        cross priv_mode_hs, hcsrname, csrimmops, hcsr_zimm;
+    cp_hcsr_imm_zero:   cross priv_mode_hs, hcsrname_zero, csrimmops, hcsr_zimm_zero;
+    cp_hcsr_imm_masked: cross priv_mode_hs, hcsrname_masked, csrimmops, hcsr_zimm;
+    cp_hcsr_imm_ro:     cross priv_mode_hs, hgeip, csrimmops, hcsr_zimm;
+
+    // With a non-x0 register containing zero, CSRRS/CSRRC still attempt a write.
+    // With rs1=x0 they read without writing, including on read-only hgeip.
+    hgeip_zero_regop : coverpoint ins.current.insn {
+        wildcard bins csrrs_x0   = {CSRRS} iff (ins.current.insn[19:15] == 5'd0);
+        wildcard bins csrrc_x0   = {CSRRC} iff (ins.current.insn[19:15] == 5'd0);
+        wildcard bins csrrs_reg0 = {CSRRS} iff (ins.current.insn[19:15] != 5'd0 && ins.current.rs1_val == 0);
+        wildcard bins csrrc_reg0 = {CSRRC} iff (ins.current.insn[19:15] != 5'd0 && ins.current.rs1_val == 0);
+    }
+    cp_hcsr_ro_reg0: cross priv_mode_hs, hgeip, hgeip_zero_regop;
+
+    // rd receives the old value. CSRRW with rs1=x0 writes zero;
+    // only CSRRS/CSRRC with rs1=x0 suppress the write.
+    hcsr_regops : coverpoint ins.current.insn {
+        wildcard bins csrrw      = {CSRRW} iff (ins.current.insn[19:15] != 5'd0);
+        wildcard bins csrrs_reg0 = {CSRRS} iff (ins.current.insn[19:15] != 5'd0 && ins.current.rs1_val == 0);
+        wildcard bins csrrc_reg0 = {CSRRC} iff (ins.current.insn[19:15] != 5'd0 && ins.current.rs1_val == 0);
+        wildcard bins csrrs_x0   = {CSRRS} iff (ins.current.insn[19:15] == 5'd0);
+        wildcard bins csrrc_x0   = {CSRRC} iff (ins.current.insn[19:15] == 5'd0);
+        wildcard bins csrrw_x0   = {CSRRW} iff (ins.current.insn[19:15] == 5'd0);
+    }
+    hcsr_nonzero_rd : coverpoint ins.current.insn[11:7] {
+        type_option.weight = 0;
+        bins nonzero = {[1:31]};
+    }
+    // Only the old-value tests classify the reserved RV32 hedelegh with the zero cases.
+    hcsrname_oldvalue_zero : coverpoint ins.current.insn[31:20] {
+        type_option.weight = 0;
+        bins htval  = {CSR_HTVAL};
+        bins htinst = {CSR_HTINST};
+        bins hgatp  = {CSR_HGATP};
+        bins vsatp  = {CSR_VSATP};
+        `ifdef UDB_MXLEN_32
+            `ifdef SM1P13P0_OR_LATER_SUPPORTED
+                bins hedelegh = {CSR_HEDELEGH};
+            `endif
+        `endif
+    }
+    cp_hcsr_oldvalue: cross priv_mode_hs, hcsrname, hcsr_regops, hcsr_nonzero_rd {
+        `ifdef UDB_MXLEN_32
+            `ifdef SM1P13P0_OR_LATER_SUPPORTED
+                ignore_bins hedelegh_reserved = binsof(hcsrname.hedelegh);
+            `endif
+        `endif
+    }
+    cp_hcsr_oldvalue_zero:   cross priv_mode_hs, hcsrname_oldvalue_zero, hcsr_regops, hcsr_nonzero_rd;
+    cp_hcsr_oldvalue_masked: cross priv_mode_hs, hcsrname_masked, hcsr_regops, hcsr_nonzero_rd;
+
     cp_hcsrwalk:            cross priv_mode_hs, hcsrname, csrop, walking_ones {
         // vsepc and vstval may legalize invalid addresses, so they are walked with valid addresses instead
         ignore_bins vaddr = binsof(hcsrname.vsepc) || binsof(hcsrname.vstval);
@@ -387,7 +456,7 @@ covergroup H_vscsr_cg with function sample(ins_t ins);
         bins vsepc      = {CSR_VSEPC};
         bins vscause    = {CSR_VSCAUSE};
         bins vsatp      = {CSR_VSATP};
-        `ifdef ZICNTR_SUPPORTED
+        `ifdef UDB_TIME_CSR_IMPLEMENTED
             bins htimedelta = {CSR_HTIMEDELTA};
         `endif
         `ifdef SSTC_SUPPORTED
@@ -397,7 +466,7 @@ covergroup H_vscsr_cg with function sample(ins_t ins);
             `ifdef SM1P13P0_OR_LATER_SUPPORTED
                 bins hedelegh = {CSR_HEDELEGH};
             `endif
-            `ifdef ZICNTR_SUPPORTED
+            `ifdef UDB_TIME_CSR_IMPLEMENTED
                 bins htimedeltah = {CSR_HTIMEDELTAH};
             `endif
             bins henvcfgh = {CSR_HENVCFGH};
@@ -457,10 +526,10 @@ covergroup H_vscsr_cg with function sample(ins_t ins);
             bins scountinhibit = {CSR_SCOUNTINHIBIT};
         }
         `ifdef UDB_MXLEN_64
-            menvcfg_cde : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "menvcfg", "cde")[0] {
+            menvcfg_cde : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "cde")[0] {
             }
         `else
-            menvcfg_cde : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "menvcfgh", "cde")[0] {
+            menvcfg_cde : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFGH, "cde")[0] {
             }
         `endif
         cp_scountinhibit_vs:    cross priv_mode_vs, scountinhibit, csraccesses, menvcfg_cde;
@@ -497,11 +566,29 @@ covergroup H_vucsr_cg with function sample(ins_t ins);
 
     csr_nonuser: coverpoint ins.current.insn[31:20]  {
         bins nonuser_0[]  = {[12'h100:12'h3FF]};
-        bins nonuser_1a[] = {[12'h500:12'h7A9]};
+        // ignore the custom supervisor and hypervisor CSRs (0x5C0-0x5FF, 0x6C0-0x6FF, 0x9C0-0x9FF, 0xAC0-0xAFF,
+        // 0xDC0-0xDFF, 0xEC0-0xEFF), which raise virtual instruction if implemented
+        bins nonuser_1a[] = {[12'h500:12'h5BF]};
+        // htimedelta and htimedeltah need exist only if the time CSR does (norm:time_htimedelta_req), so the walk
+        // leaves them out without it; htimedeltah never exists on RV64
+        bins nonuser_1b[] = {[12'h600:12'h604]};
+        bins nonuser_1e[] = {[12'h606:12'h614]};
+        bins nonuser_1f[] = {[12'h616:12'h6BF]};
+        `ifdef UDB_TIME_CSR_IMPLEMENTED
+            bins htimedelta  = {CSR_HTIMEDELTA};
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `elsif UDB_MXLEN_64
+            bins htimedeltah = {CSR_HTIMEDELTAH};
+        `endif
         // ignore mscontext at 0x7aa, which may be accessible from S mode
-        bins nonuser_1b[] = {[12'h7AB:12'h7FF]};
-        bins nonuser_2[] = {[12'h900:12'hBFF]};
-        bins nonuser_3[] = {[12'hD00:12'hFFF]};
+        bins nonuser_1c[] = {[12'h700:12'h7A9]};
+        bins nonuser_1d[] = {[12'h7AB:12'h7FF]};
+        bins nonuser_2a[] = {[12'h900:12'h9BF]};
+        bins nonuser_2b[] = {[12'hA00:12'hABF]};
+        bins nonuser_2c[] = {[12'hB00:12'hBFF]};
+        bins nonuser_3a[] = {[12'hD00:12'hDBF]};
+        bins nonuser_3b[] = {[12'hE00:12'hEBF]};
+        bins nonuser_3c[] = {[12'hF00:12'hFFF]};
     }
     csrr: coverpoint ins.current.insn  {
         wildcard bins csrr = {CSRR};
@@ -519,6 +606,46 @@ covergroup H_vucsr_cg with function sample(ins_t ins);
 
     cp_csr_insufficient_priv: cross priv_mode_vu, csrr, csr_nonuser, nonzerord;
     cp_csr_ro:                cross priv_mode_vu, csrw, csr_uro;
+
+    // Separate write-denial cases from the broad numeric read-access sweeps.
+    denied_hcsr_op : coverpoint ins.current.insn {
+        wildcard bins csrrw = {CSRRW}
+            iff (ins.current.insn[11:7] != 0 && ins.current.insn[19:15] != 0 && ins.current.rs1_val != 0);
+    }
+    denied_hcsr_name : coverpoint ins.current.insn[31:20] {
+        bins base[] = {CSR_HSTATUS, CSR_HEDELEG, CSR_HIDELEG, CSR_HIE,
+                       CSR_HCOUNTEREN, CSR_HGEIE, CSR_HENVCFG, CSR_HTVAL,
+                       CSR_HIP, CSR_HVIP, CSR_HTINST, CSR_HGATP, CSR_HGEIP,
+                       CSR_VSSTATUS, CSR_VSIE, CSR_VSTVAL, CSR_VSIP,
+                       CSR_VSTVEC, CSR_VSSCRATCH, CSR_VSEPC, CSR_VSCAUSE, CSR_VSATP};
+        `ifdef ZICNTR_SUPPORTED
+            bins htimedelta = {CSR_HTIMEDELTA};
+        `endif
+        `ifdef SSTC_SUPPORTED
+            bins vstimecmp = {CSR_VSTIMECMP};
+        `endif
+    }
+    cp_csr_write_denied: cross priv_mode_vu, denied_hcsr_op, denied_hcsr_name {
+        // CSRRW to hgeip is illegal even in HS-mode. The generator still checks the trap and rd.
+        ignore_bins hs_denied = binsof(denied_hcsr_name) intersect {CSR_HGEIP};
+    }
+
+    // The RV32 high-half rule depends on the same access to the low-half partner.
+    `ifdef UDB_MXLEN_32
+        denied_hcsr_high_name : coverpoint ins.current.insn[31:20] {
+            `ifdef SM1P13P0_OR_LATER_SUPPORTED
+                bins hedelegh = {CSR_HEDELEGH};
+            `endif
+            `ifdef ZICNTR_SUPPORTED
+                bins htimedeltah = {CSR_HTIMEDELTAH};
+            `endif
+            bins henvcfgh = {CSR_HENVCFGH};
+            `ifdef SSTC_SUPPORTED
+                bins vstimecmph = {CSR_VSTIMECMPH};
+            `endif
+        }
+        cp_csr_write_denied_high: cross priv_mode_vu, denied_hcsr_op, denied_hcsr_high_name;
+    `endif
 endgroup
 
 covergroup H_inst_cg with function sample(ins_t ins);
@@ -550,7 +677,7 @@ covergroup H_inst_cg with function sample(ins_t ins);
             `endif
         }
         // hlv, hlvx and hsv from HS-mode and from U-mode with hstatus.HU = 1, which U-mode needs to execute them
-        hstatus_hu : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "hstatus", "hu")[0] {
+        hstatus_hu : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "hu")[0] {
             bins on = {1};
         }
         cp_hlv:  cross priv_mode_s_u, hlv, hstatus_hu;
@@ -561,13 +688,13 @@ covergroup H_inst_cg with function sample(ins_t ins);
             wildcard bins hlv_w = {HLV_W};
             wildcard bins hsv_w = {HSV_W};
         }
-        vsatp_mode : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vsatp", "mode") {
+        vsatp_mode : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode") {
             bins bare  = {0};
             bins paged = {[1:15]};
         }
         // The instruction traps to HS-mode with a load (21) or store (23) guest-page fault.  csr_wb shows that this
         // instruction wrote scause, so the scause of an earlier trap does not count.
-        guest_page_fault : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "scause", "code")
+        guest_page_fault : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code")
                            iff (ins.current.csr_wb[CSR_SCAUSE]) {
             bins load_store = {21, 23};
         }
@@ -593,9 +720,41 @@ covergroup H_inst_cg with function sample(ins_t ins);
     }
     cp_hfence:        cross priv_mode_hs_vs_u_vu, hfence;
 
+    // Separate write-denial cases from the broad numeric read-access sweeps.
+    denied_hcsr_op : coverpoint ins.current.insn {
+        wildcard bins csrrw = {CSRRW}
+            iff (ins.current.insn[11:7] != 0 && ins.current.insn[19:15] != 0 && ins.current.rs1_val != 0);
+    }
+    denied_hcsr_name : coverpoint ins.current.insn[31:20] {
+        bins base[] = {CSR_HSTATUS, CSR_HEDELEG, CSR_HIDELEG, CSR_HIE,
+                       CSR_HCOUNTEREN, CSR_HGEIE, CSR_HENVCFG, CSR_HTVAL,
+                       CSR_HIP, CSR_HVIP, CSR_HTINST, CSR_HGATP, CSR_HGEIP,
+                       CSR_VSSTATUS, CSR_VSIE, CSR_VSTVAL, CSR_VSIP,
+                       CSR_VSTVEC, CSR_VSSCRATCH, CSR_VSEPC, CSR_VSCAUSE, CSR_VSATP};
+        `ifdef ZICNTR_SUPPORTED
+            bins htimedelta = {CSR_HTIMEDELTA};
+        `endif
+        `ifdef SSTC_SUPPORTED
+            bins vstimecmp = {CSR_VSTIMECMP};
+        `endif
+        `ifdef UDB_MXLEN_32
+            `ifdef SM1P13P0_OR_LATER_SUPPORTED
+                bins hedelegh = {CSR_HEDELEGH};
+            `endif
+            `ifdef ZICNTR_SUPPORTED
+                bins htimedeltah = {CSR_HTIMEDELTAH};
+            `endif
+            bins henvcfgh = {CSR_HENVCFGH};
+            `ifdef SSTC_SUPPORTED
+                bins vstimecmph = {CSR_VSTIMECMPH};
+            `endif
+        `endif
+    }
+    cp_csr_write_denied: cross priv_mode_u, denied_hcsr_op, denied_hcsr_name;
+
     // hstatus.VTVM = 1 makes sfence.vma and satp accesses raise virtual instruction in VS-mode, but does not trap
     // hfence.vvma in HS-mode.  mstatus.TVM needs M-mode, so it is in Sm_H.
-    hstatus_vtvm : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "hstatus", "vtvm")[0] {
+    hstatus_vtvm : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "vtvm")[0] {
     }
     sfence_vma : coverpoint ins.current.insn {
         wildcard bins sfence_vma = {SFENCE_VMA};
@@ -615,13 +774,13 @@ covergroup H_inst_cg with function sample(ins_t ins);
     cp_vtvm_hfence_vvma: cross priv_mode_hs, hfence_vvma, hstatus_vtvm;
 
     // In VS-mode the trace reports vsstatus as sstatus
-    old_spp : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "sstatus", "spp")[0] {
+    old_spp : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "spp")[0] {
     }
-    old_spie : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "sstatus", "spie")[0] {
+    old_spie : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "spie")[0] {
     }
-    old_spv : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "hstatus", "spv")[0] {
+    old_spv : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "spv")[0] {
     }
-    old_vtsr : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "hstatus", "vtsr")[0] {
+    old_vtsr : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "vtsr")[0] {
     }
     cp_sret_hs:  cross priv_mode_hs, sret, old_spp, old_spie, old_spv;
     cp_sret_vs:  cross priv_mode_vs, sret, old_spp, old_spie, old_vtsr;
@@ -640,7 +799,7 @@ covergroup H_F_cg with function sample(ins_t ins);
     `include "general/RISCV_coverage_priv_f_coverpoints.svh"
 
     // vsstatus.FS is sampled from vsstatus; the HS-level FS from sstatus
-    vsstatus_FS: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vsstatus", "fs")[1:0] {
+    vsstatus_FS: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "fs")[1:0] {
         bins off     = {2'b00};
         `ifdef UDB_MSTATUS_FS_LEGAL_VALUES_1
             bins initial_state = {2'b01};
@@ -650,7 +809,7 @@ covergroup H_F_cg with function sample(ins_t ins);
         `endif
         bins dirty   = {2'b11};
     }
-    hsstatus_FS: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "sstatus", "fs")[1:0] {
+    hsstatus_FS: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "fs")[1:0] {
         bins off     = {2'b00};
         `ifdef UDB_MSTATUS_FS_LEGAL_VALUES_1
             bins initial_state = {2'b01};
@@ -660,11 +819,11 @@ covergroup H_F_cg with function sample(ins_t ins);
         `endif
         bins dirty   = {2'b11};
     }
-    vsstatus_FS_off_dirty: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vsstatus", "fs")[1:0] {
+    vsstatus_FS_off_dirty: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "fs")[1:0] {
         bins off     = {2'b00};
         bins dirty   = {2'b11};
     }
-    hsstatus_FS_off_dirty: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "sstatus", "fs")[1:0] {
+    hsstatus_FS_off_dirty: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "fs")[1:0] {
         bins off     = {2'b00};
         bins dirty   = {2'b11};
     }
@@ -776,7 +935,7 @@ covergroup H_V_cg with function sample(ins_t ins);
 
     // Initial and Clean only when MSTATUS_VS_LEGAL_VALUES includes them (otherwise a write
     // of either reads back as Dirty)
-    vsstatus_vs_on : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vsstatus", "vs") {
+    vsstatus_vs_on : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "vs") {
         `ifdef UDB_MSTATUS_VS_LEGAL_VALUES_1
             bins first = {1};
         `endif
@@ -785,7 +944,7 @@ covergroup H_V_cg with function sample(ins_t ins);
         `endif
         bins dirty  = {3};
     }
-    vsstatus_vs_all : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vsstatus", "vs") {
+    vsstatus_vs_all : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "vs") {
         bins off = {0};
         `ifdef UDB_MSTATUS_VS_LEGAL_VALUES_1
             bins first = {1};
@@ -795,7 +954,7 @@ covergroup H_V_cg with function sample(ins_t ins);
         `endif
         bins dirty  = {3};
     }
-    hsstatus_vs_on : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "sstatus", "vs") {
+    hsstatus_vs_on : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "vs") {
         `ifdef UDB_MSTATUS_VS_LEGAL_VALUES_1
             bins first = {1};
         `endif
@@ -804,7 +963,7 @@ covergroup H_V_cg with function sample(ins_t ins);
         `endif
         bins dirty  = {3};
     }
-    hsstatus_vs_all : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "sstatus", "vs") {
+    hsstatus_vs_all : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "vs") {
         bins off = {0};
         `ifdef UDB_MSTATUS_VS_LEGAL_VALUES_1
             bins first = {1};
@@ -820,14 +979,14 @@ covergroup H_V_cg with function sample(ins_t ins);
     cp_vsstatus_vs_set_dirty_vcsr       : cross priv_mode_vs_vu, vcsrs_writable, csrops,                                 vsstatus_vs_on, hsstatus_vs_on;
 
     // VS off at either level
-    cp_vsstatus_vs_off_arithmetic       : cross priv_mode_vs_vu, vsstatus_vs_all, hsstatus_vs_all, vector_vector_arithmetic_instruction iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vill") == 0 &
-                                                                                                                                  get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vstart", "vstart") == 0 &
-                                                                                                                                  get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vl", "vl") != 0 ) {
+    cp_vsstatus_vs_off_arithmetic       : cross priv_mode_vs_vu, vsstatus_vs_all, hsstatus_vs_all, vector_vector_arithmetic_instruction iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 0 &
+                                                                                                                                  get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTART) == 0 &
+                                                                                                                                  get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) != 0 ) {
         ignore_bins both_on = binsof(vsstatus_vs_all) intersect {[1:3]} && binsof(hsstatus_vs_all) intersect {[1:3]};
     }
-    cp_vsstatus_vs_off_csr              : cross priv_mode_vs_vu, vsstatus_vs_all, hsstatus_vs_all, vsetvli_instruction iff (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vill") == 0 &
-                                                                                                                 get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vstart", "vstart") == 0 &
-                                                                                                                 get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vl", "vl") != 0 ) {
+    cp_vsstatus_vs_off_csr              : cross priv_mode_vs_vu, vsstatus_vs_all, hsstatus_vs_all, vsetvli_instruction iff (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 0 &
+                                                                                                                 get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTART) == 0 &
+                                                                                                                 get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) != 0 ) {
         ignore_bins both_on = binsof(vsstatus_vs_all) intersect {[1:3]} && binsof(hsstatus_vs_all) intersect {[1:3]};
     }
 
@@ -842,11 +1001,11 @@ covergroup H_VF_cg with function sample(ins_t ins);
 
     // The VS-level status is sampled from vsstatus and the HS-level status from sstatus.
     //cross vtype_prev_vill_clear, vstart_zero, vl_nonzero;
-    std_trap_vec : coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vtype", "vill") == 0 &
-                        get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vstart", "vstart") == 0 &
-                        get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vl", "vl") != 0 &
-                        get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vsstatus", "vs") != 0 &
-                        get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "sstatus", "vs") != 0
+    std_trap_vec : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vill") == 0 &
+                        get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSTART) == 0 &
+                        get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) != 0 &
+                        get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "vs") != 0 &
+                        get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "vs") != 0
                     }
     {
         bins true = {1'b1};
@@ -854,7 +1013,7 @@ covergroup H_VF_cg with function sample(ins_t ins);
 
     // Initial and Clean only when MSTATUS_FS_LEGAL_VALUES includes them (otherwise a write
     // of either reads back as Dirty)
-    vsstatus_fs_on : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vsstatus", "fs") {
+    vsstatus_fs_on : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "fs") {
         `ifdef UDB_MSTATUS_FS_LEGAL_VALUES_1
             bins first_state = {1};
         `endif
@@ -863,7 +1022,7 @@ covergroup H_VF_cg with function sample(ins_t ins);
         `endif
         bins dirty  = {3};
     }
-    vsstatus_fs_all : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "vsstatus", "fs") {
+    vsstatus_fs_all : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "fs") {
         bins off = {0};
         `ifdef UDB_MSTATUS_FS_LEGAL_VALUES_1
             bins first_state = {1};
@@ -873,7 +1032,7 @@ covergroup H_VF_cg with function sample(ins_t ins);
         `endif
         bins dirty  = {3};
     }
-    hsstatus_fs_on : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "sstatus", "fs") {
+    hsstatus_fs_on : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "fs") {
         `ifdef UDB_MSTATUS_FS_LEGAL_VALUES_1
             bins first_state = {1};
         `endif
@@ -882,7 +1041,7 @@ covergroup H_VF_cg with function sample(ins_t ins);
         `endif
         bins dirty  = {3};
     }
-    hsstatus_fs_all : coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, "sstatus", "fs") {
+    hsstatus_fs_all : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSTATUS, "fs") {
         bins off = {0};
         `ifdef UDB_MSTATUS_FS_LEGAL_VALUES_1
             bins first_state = {1};
@@ -1108,23 +1267,23 @@ covergroup H_Zicntr_cg with function sample(ins_t ins);
     }
 
     // The enable bit of the accessed counter in each counter-enable register
-    mcounteren_bit: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "mcounteren", "mcounteren")[int'(ins.current.insn[24:20])] {}
-    hcounteren_bit: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "hcounteren", "hcounteren")[int'(ins.current.insn[24:20])] {}
-    scounteren_bit: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "scounteren", "scounteren")[int'(ins.current.insn[24:20])] {}
+    mcounteren_bit: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN)[int'(ins.current.insn[24:20])] {}
+    hcounteren_bit: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HCOUNTEREN)[int'(ins.current.insn[24:20])] {}
+    scounteren_bit: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCOUNTEREN)[int'(ins.current.insn[24:20])] {}
     // The same bits held while another counter-enable register is walked
-    mcounteren_one: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "mcounteren", "mcounteren")[int'(ins.current.insn[24:20])] {
+    mcounteren_one: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCOUNTEREN)[int'(ins.current.insn[24:20])] {
         bins one = {1};
     }
-    hcounteren_one: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "hcounteren", "hcounteren")[int'(ins.current.insn[24:20])] {
+    hcounteren_one: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HCOUNTEREN)[int'(ins.current.insn[24:20])] {
         bins one = {1};
     }
-    hcounteren_zero: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "hcounteren", "hcounteren")[int'(ins.current.insn[24:20])] {
+    hcounteren_zero: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HCOUNTEREN)[int'(ins.current.insn[24:20])] {
         bins zero = {0};
     }
-    scounteren_one: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "scounteren", "scounteren")[int'(ins.current.insn[24:20])] {
+    scounteren_one: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCOUNTEREN)[int'(ins.current.insn[24:20])] {
         bins one = {1};
     }
-    scounteren_zero: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "scounteren", "scounteren")[int'(ins.current.insn[24:20])] {
+    scounteren_zero: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCOUNTEREN)[int'(ins.current.insn[24:20])] {
         bins zero = {0};
     }
 
@@ -1133,47 +1292,58 @@ covergroup H_Zicntr_cg with function sample(ins_t ins);
         wildcard bins csrw = {CSRW};
     }
 
-    // htimedelta = {0, 2^30, 2^32-1, 2^60, -1, -2^30, -2^60} while time and timeh are read
-    csrr_time: coverpoint ins.current.insn[31:20] iff (ins.current.insn ==? CSRR) {
-        bins read_time = {CSR_TIME};
-        `ifdef UDB_MXLEN_32
-            bins read_timeh = {CSR_TIMEH};
+    // htimedelta need exist only if the time CSR does (norm:time_htimedelta_req)
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        // htimedelta = {0, 2^30, 2^32-1, 2^60, -1, -2^30, -2^60} while time and timeh are read
+        csrr_time: coverpoint ins.current.insn[31:20] iff (ins.current.insn ==? CSRR) {
+            bins read_time = {CSR_TIME};
+            `ifdef UDB_MXLEN_32
+                bins read_timeh = {CSR_TIMEH};
+            `endif
+        }
+        `ifdef UDB_MXLEN_64
+            htimedelta: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA) {
+        `else
+            htimedelta: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTAH)[31:0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_HTIMEDELTA)[31:0]} {
         `endif
-    }
-    `ifdef UDB_MXLEN_64
-        htimedelta: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "htimedelta", "htimedelta") {
-    `else
-        htimedelta: coverpoint {get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "htimedeltah", "htimedeltah")[31:0], get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, "htimedelta", "htimedelta")[31:0]} {
+            bins zero       = {64'h0000000000000000};
+            bins pos_2p30   = {64'h0000000040000000};
+            bins pos_2p32m1 = {64'h00000000FFFFFFFF};
+            bins pos_2p60   = {64'h1000000000000000};
+            bins neg_1      = {64'hFFFFFFFFFFFFFFFF};
+            bins neg_2p30   = {64'hFFFFFFFFC0000000};
+            bins neg_2p60   = {64'hF000000000000000};
+        }
     `endif
-        bins zero       = {64'h0000000000000000};
-        bins pos_2p30   = {64'h0000000040000000};
-        bins pos_2p32m1 = {64'h00000000FFFFFFFF};
-        bins pos_2p60   = {64'h1000000000000000};
-        bins neg_1      = {64'hFFFFFFFFFFFFFFFF};
-        bins neg_2p30   = {64'hFFFFFFFFC0000000};
-        bins neg_2p60   = {64'hF000000000000000};
-    }
 
     // HS-mode
     cp_scounteren_access_hs: cross csraccess, counter, scounteren_bit, mcounteren_one, hcounteren_zero, priv_mode_hs;
-    cp_delta_hs: cross csrr_time, htimedelta, priv_mode_hs;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_hs: cross csrr_time, htimedelta, priv_mode_hs;
+    `endif
 
     // VS-mode
     cp_mcounteren_access_vs: cross csraccess, counter, mcounteren_bit, hcounteren_one, scounteren_zero, priv_mode_vs;
     cp_mcounteren_access_vs_h0: cross csraccess, counter, mcounteren_bit, hcounteren_zero, scounteren_zero, priv_mode_vs;
     cp_hcounteren_access_vs: cross csraccess, counter, hcounteren_bit, mcounteren_one, scounteren_zero, priv_mode_vs;
-    cp_delta_vs: cross csrr_time, htimedelta, priv_mode_vs;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_vs: cross csrr_time, htimedelta, priv_mode_vs;
+    `endif
 
     // U-mode
     cp_scounteren_access_u: cross csraccess, counter, scounteren_bit, mcounteren_one, hcounteren_zero, priv_mode_u;
-    cp_delta_u: cross csrr_time, htimedelta, priv_mode_u;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_u: cross csrr_time, htimedelta, priv_mode_u;
+    `endif
 
     // VU-mode
     cp_mcounteren_access_vu: cross csraccess, counter, mcounteren_bit, hcounteren_one, scounteren_one, priv_mode_vu;
     cp_mcounteren_access_vu_hs0: cross csraccess, counter, mcounteren_bit, hcounteren_zero, scounteren_zero, priv_mode_vu;
     cp_hcounteren_access_vu: cross csraccess, counter, hcounteren_bit, mcounteren_one, scounteren_one, priv_mode_vu;
     cp_scounteren_access_vu: cross csraccess, counter, scounteren_bit, mcounteren_one, hcounteren_one, priv_mode_vu;
-    cp_delta_vu: cross csrr_time, htimedelta, priv_mode_vu;
+    `ifdef UDB_TIME_CSR_IMPLEMENTED
+        cp_delta_vu: cross csrr_time, htimedelta, priv_mode_vu;
+    `endif
 endgroup
 `endif
 

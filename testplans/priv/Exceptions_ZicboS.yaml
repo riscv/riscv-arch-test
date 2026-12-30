@@ -8,6 +8,7 @@ coverpoints:
     description: |-
       If ZICBOM_SUPPORTED & SM1P12P0_OR_LATER_SUPPORTED:
       Execute cbo.inval in {supervisor/user} mode with {menvcfg x senvcfg}.cbie = {00/01/11 x 00/01/11}
+      menvcfg.cbie = 11 is left out with FORCE_UPGRADE_CBO_INVAL_TO_FLUSH.
     expectation: Trap when prohibited
     bins: 2 modes * 3 menvcfg * 3 senvcfg
   - name: cp_cbcfe

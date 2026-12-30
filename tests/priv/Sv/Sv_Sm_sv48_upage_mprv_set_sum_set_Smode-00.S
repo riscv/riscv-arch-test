@@ -57,6 +57,20 @@ RVTEST_BEGIN
   SATP_SETUP_RV64(sv48) // Enable address translation.
   sfence.vma
 
+  LA(x8, rvtest_data_1)
+  srli x8, x8, 39
+  slli x8, x8, 55
+  srli x8, x8, 52
+  LA(x6, rvtest_Sroot_pg_tbl)
+  add x8, x8, x6
+  LA(x14, rvtest_data_1)
+  srli x14, x14, 39
+  slli x14, x14, 37
+  LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R)
+  or x14, x14, x6
+  SREG x14, 0(x8)
+  sfence.vma
+
   LI(x13, 0x800) // Test signature initialization
 
 

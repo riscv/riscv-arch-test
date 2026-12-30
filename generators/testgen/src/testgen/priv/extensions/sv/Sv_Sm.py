@@ -12,7 +12,7 @@ from testgen.asm.helpers import comment_banner
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk, trap_sigupd_count
 from testgen.priv.extensions.sv.access import Crosses, cross_names
-from testgen.priv.extensions.sv.generate import SvRegs, begin_sv_test, end_sv_test, sv_data
+from testgen.priv.extensions.sv.generate import SvRegs, begin_sv_test, end_sv_test, invalid_data_identity, sv_data
 from testgen.priv.extensions.sv.page_tables import (
     PTE_SETUP_ADDR_REG,
     PTE_SETUP_VALUE_REG,
@@ -61,7 +61,13 @@ def _t_mstatus_mprv(test_data: TestData, test_chunks: list[TestChunk], sv: SvMod
     for mode in ("Smode", "Umode"):
         regs = SvRegs.allocate(test_data)
         chunk = begin_sv_test(
-            test_data, regs, sv, mode, f"Sm_{sv.name}_mstatus_mprv_{mode}", coverpoint=cross_names(_MPRV)
+            test_data,
+            regs,
+            sv,
+            mode,
+            f"Sm_{sv.name}_mstatus_mprv_{mode}",
+            coverpoint=cross_names(_MPRV),
+            setup_asm=invalid_data_identity(sv, regs),
         )
         style = "mprv_s" if mode == "Smode" else "mprv_u"
         for number, level in enumerate(sv.levels_desc, start=1):
@@ -93,7 +99,13 @@ def _t_upage_mprv(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode)
         sum_state = "set" if faults_per_case == 0 else "unset"
         crosses = _UPAGE_MPRV[sum_state]
         chunk = begin_sv_test(
-            test_data, regs, sv, "Smode", f"Sm_{sv.name}_{topic}_Smode", coverpoint=cross_names(crosses)
+            test_data,
+            regs,
+            sv,
+            "Smode",
+            f"Sm_{sv.name}_{topic}_Smode",
+            coverpoint=cross_names(crosses),
+            setup_asm=invalid_data_identity(sv, regs),
         )
         expected = "No Fault" if faults_per_case == 0 else "Load & Store page fault"
         for number, level in enumerate(sv.levels_desc, start=1):

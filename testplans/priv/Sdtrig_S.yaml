@@ -276,6 +276,15 @@ coverpoints:
     notes: |-
       coverpoint drafted: 9/10
       coverpoint reviewed: 9/10
+  - name: cp_tselect_nonexistent
+    goal: A nonexistent trigger reads tinfo.info = 1 and tdata1 = 0
+    description: |-
+      CSRW tselect = UDB_SDTRIG_NUM_TRIGGERS (the first unimplemented index), CSRR tselect
+      if tselect kept the index: CSRW tdata1 with dmode = 1, CSRR tinfo, CSRR tdata1
+    expectation: |-
+      tselect is WARL and may hold another index; only when it keeps the nonexistent index:
+      tinfo.info = 1, and tdata1 = 0 (type 0, with dmode and data hard-wired to 0)
+    bins: "1"
   - name: cp_tdata1_mode_hardwired
     goal: Non supported mode bits are hardwired zero
     description: |-

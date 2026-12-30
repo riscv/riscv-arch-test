@@ -2425,7 +2425,7 @@ def _generate_csr_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     return chunks
 
 
-def _generate_tcontrol_tests(test_data: TestData, mode: str) -> list[TestChunk]:
+def _generate_tcontrol_tests(test_data: TestData) -> list[TestChunk]:
     """Generate tcontrol tests (Sdtrig_Sm; harts with TCONTROL_IMPLEMENTED).
 
     cp_tcontrol_enable (harts that use tcontrol for reentrancy) arms an M-mode mcontrol6 execute trigger and runs its
@@ -2433,7 +2433,7 @@ def _generate_tcontrol_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     cp_tcontrol_mtrap and cp_tcontrol_mret set mte and mpte, then take an illegal-instruction trap (and return with
     mret) or execute mret, and record tcontrol: a trap copies mte to mpte and clears mte, and mret copies mpte to mte.
     """
-    covergroup = f"Sdtrig_{mode}_tcontrol_cg"
+    covergroup = "Sdtrig_Sm_tcontrol_cg"
     chunks: list[TestChunk] = []
     cfg_reg, data_reg, temp_reg = test_data.int_regs.get_registers(3, exclude_regs=[2], reg_range=list(range(8, 16)))
 
@@ -2449,27 +2449,27 @@ def _generate_tcontrol_tests(test_data: TestData, mode: str) -> list[TestChunk]:
         )
     )
     # mte gates M-mode triggers on harts that use it for reentrancy; others may implement tcontrol without that
-    lines.extend(["#ifdef UDB_SDTRIG_BREAKPOINT_REENTRANCY_USE_TCONTROL", *_global_ie(mode, True)])
+    lines.extend(["#ifdef UDB_SDTRIG_BREAKPOINT_REENTRANCY_USE_TCONTROL", *_global_ie("Sm", True)])
     for trig_num in TRIGGERS:
-        gates = [*_mcontrol6_gates(trig_num, mode), *_xsl_ifdefs(0b100)]
-        lines.extend([*gates, *_select_trigger(cfg_reg, trig_num, mode)])
+        gates = [*_mcontrol6_gates(trig_num, "Sm"), *_xsl_ifdefs(0b100)]
+        lines.extend([*gates, *_select_trigger(cfg_reg, trig_num, "Sm")])
         for mte in (0, 1):
             label = f"tcontrol_enable_trig_num_{trig_num}_mte_{mte}"
             lines.extend(
                 [
                     _add_tc(test_data, f"trig_num_{trig_num}_mte_{mte}", coverpoint, covergroup),
-                    *_config_mcontrol6(cfg_reg, trig_num, label, mode, xsl=0b100, select=0),
+                    *_config_mcontrol6(cfg_reg, trig_num, label, "Sm", xsl=0b100, select=0),
                     f"{'csrsi' if mte else 'csrci'} tcontrol, 0x{_TCONTROL_MTE:x} # mte = {mte}",
                     "nop # mte is set before the matched instruction",
                     f"{label}:",
                     f"add x0, x1, x2 # PC == tdata2: fires iff mte = {mte} is 1",
                     "nop # spacer",
-                    *_disable_trigger(mode),
+                    *_disable_trigger("Sm"),
                     *_sign_trap_count(data_reg, test_data),
                 ]
             )
         lines.extend(_close_gates(gates))
-    lines.extend([*_global_ie(mode, False), "#endif // UDB_SDTRIG_BREAKPOINT_REENTRANCY_USE_TCONTROL"])
+    lines.extend([*_global_ie("Sm", False), "#endif // UDB_SDTRIG_BREAKPOINT_REENTRANCY_USE_TCONTROL"])
 
     ######################################
     coverpoint = "cp_tcontrol_mtrap"
@@ -4595,16 +4595,20 @@ def register_sdtrig_group(mode: str, required_extensions: list[str | list[str]],
         @add_priv_test_generator(
             suite, required_extensions=required_extensions, march_extensions=[], extra_defines=imprecise
         )
-        def make_sdtrig_tcontrol(test_data: TestData) -> list[TestChunk]:
-            """tcontrol tests."""
-            return _in_group(_generate_tcontrol_tests(test_data, mode))
+        def make_sdtrig_address_matches(test_data: TestData) -> list[TestChunk]:
+            """tdata2 address storage and translated execute-trigger tests."""
+            return _in_group(_generate_address_matches_tests(test_data, mode))
+
+    if mode == "Sm":
+        # tcontrol is an M-mode CSR that gates only M-mode triggers, so Sdtrig_S, which runs its tests in S-mode,
+        # cannot exercise it.
 
         @add_priv_test_generator(
             suite, required_extensions=required_extensions, march_extensions=[], extra_defines=imprecise
         )
-        def make_sdtrig_address_matches(test_data: TestData) -> list[TestChunk]:
-            """tdata2 address storage and translated execute-trigger tests."""
-            return _in_group(_generate_address_matches_tests(test_data, mode))
+        def make_sdtrig_tcontrol(test_data: TestData) -> list[TestChunk]:
+            """tcontrol tests."""
+            return _in_group(_generate_tcontrol_tests(test_data))
 
     @add_priv_test_generator(
         suite, required_extensions=required_extensions, march_extensions=[], extra_defines=imprecise

@@ -143,6 +143,26 @@ def begin_sv_test(
     return chunk
 
 
+def invalid_data_identity(sv: SvMode, regs: SvRegs) -> tuple[str, ...]:
+    """Invalidate the root identity PTE of rvtest_data_1, for ``setup_asm`` of a test whose data accesses use MPRV.
+
+    MPRV does not apply to instruction fetch. If it did, a fetch from rvtest_data_1 would page fault.
+    """
+    return (
+        *write_pte(
+            sv,
+            level=sv.levels - 1,
+            flags=PteFlags(valid=False),
+            virtual_address="rvtest_data_1",
+            physical_address="rvtest_data_1",
+            regs=(regs.addr, regs.load, regs.scratch),
+            va_is_label=True,
+            superpage=True,
+        ),
+        "sfence.vma",
+    )
+
+
 def set_atp(mode: SvMode, reg: int, tmp: int) -> list[str]:
     """Write ``mode``'s MODE and root table to its CSR (satp, vsatp or hgatp), using two scratch registers."""
     return [

@@ -38,7 +38,7 @@ BARE_PAIR exists only when vsatp = Bare is supported and PAGED_PAIR only with a 
 cp_vu_pmm_writer_vs and cp_pmm_vsuxl_clear run on both.  hgatp = Bare is optional when an x4 mode is supported, and
 BARE_PAIR uses it only without one.
 
-The test image must lie below 255 GiB, so that it is outside the root entries of _SPARE_VA and _GPF_GPA.  The
+The test image must lie outside the root entries of _SPARE_VA and _GPF_GPA, as it does anywhere below 255 GiB.  The
 access-fault cases identity map RVMODEL_ACCESS_FAULT_ADDRESS_* and run only where it fits (_fault_fits).
 """
 
@@ -110,9 +110,11 @@ _IMAGE = ("rvtest_code_begin", "rvtest_data_begin", "rvtest_sig_end")
 # its own.  cp_vs_gstage_no_pmm and the upper-half probes of a paged VS stage map it.
 _HIGH_VA = 0xFFFF_FFFF_C000_0000
 # For vsatp = Bare, a guest physical address with bit 63 - PMLEN set for each PMM, which the G stage maps to pm_lo_page
-# for the upper-half probes.  Under a split Sv57x4 root, the level-3 index of the PMLEN 16 one, 0x100, is not the test
-# image's.
-_UPPER_GPA = {0b10: 0x0140_8000_0000_0000, 0b11: 0x0000_8000_0000_0000}
+# for the upper-half probes.  The PMLEN 16 one sets bits 46:39 so its level-3 index is 0x1FF, which is not the test
+# image's under a split Sv57x4 root: a low image base (< 255 GiB) has level-3 index 0 and a high one with bit 47 set
+# (e.g. RAM_ORIGIN 0x800008000000) has 0x100, so _map_page's non-leaf write never overwrites the image's level-3
+# superpage leaf.  Bits 46:39 are below the PMLEN 16 masking boundary (bit 47), so masking and the tags are unchanged.
+_UPPER_GPA = {0b10: 0x0140_8000_0000_0000, 0b11: 0x0000_FF80_0000_0000}
 # The tags of the upper-half probes: one keeps bits 63:48, the other flips every bit that masking replaces
 _UPPER_TAGS = {0b10: (0x0000, 0xFE00), 0b11: (0x0000, 0xFFFF)}
 # A guest physical address inside every G-stage width that the G stage never maps: its Sv39x4 and Sv48x4 root entries

@@ -164,9 +164,8 @@ def _region_body(test_data: TestData, amode: str, misaligned: bool) -> list[str]
     return lines
 
 
-_GRAIN_ALIGN = ".p2align (UDB_PMP_GRANULARITY)"
-#: A NAPOT region is at least 8 bytes, so at G = 0 its regions start on a coarser boundary than the grain.
-_NAPOT_ALIGN = ".p2align (PMP_NAPOT_ALIGN)"
+#: A NAPOT region must start on a multiple of its size, which is coarser than the grain at G = 0.
+_REGION_ALIGN = ".balign REGION_SIZE"
 _STRADDLE_NOTE = (
     "// No alignment before these labels: the c.nop offsets above make the jalr straddle the region boundary"
 )
@@ -178,31 +177,30 @@ def _filler(count: str, insn: str = "nop") -> list[str]:
 
 def _aligned_data(amode: str) -> list[str]:
     """One uncompressed jalr at the start of each of the first two regions."""
-    align = _NAPOT_ALIGN if amode == "napot" else _GRAIN_ALIGN
-    lines = [".p2align 12", align]
+    lines = [".p2align 12", _REGION_ALIGN]
     if amode == "off":
         lines.extend(["TEST_FOR_EXECUTION_0:", *_filler(NAPOT_REGION_WORDS, "jalr x0, x1, 0")])
     else:
         lines.extend(["TEST_FOR_EXECUTION_0:", _JALR])
     for n in (1, 2):
-        lines.extend([align, f"TEST_FOR_EXECUTION_{n}:", _JALR])
+        lines.extend([_REGION_ALIGN, f"TEST_FOR_EXECUTION_{n}:", _JALR])
         if amode != "na4":
             lines.extend(_filler("((REGION_SIZE - 4) / 2)"))
     if amode != "na4":
-        lines.extend([align, "TEST_FOR_EXECUTION_3:", *_filler("(REGION_SIZE / 2)")])
+        lines.extend([_REGION_ALIGN, "TEST_FOR_EXECUTION_3:", *_filler("(REGION_SIZE / 2)")])
     lines.extend(RETURN_TRAMPOLINE)
     return lines
 
 
 def _misaligned_data(amode: str) -> list[str]:
     """An uncompressed jalr straddling the start and the end of the second region."""
-    lines = [".p2align 12", _GRAIN_ALIGN]
+    lines = [".p2align 12", _REGION_ALIGN]
     if amode == "na4":
         lines.extend(
             [
                 "TEST_FOR_EXECUTION_X:",
                 _JALR,
-                _GRAIN_ALIGN,
+                _REGION_ALIGN,
                 "TEST_FOR_EXECUTION_0:",
                 "c.nop",
                 _STRADDLE_NOTE,
@@ -215,10 +213,8 @@ def _misaligned_data(amode: str) -> list[str]:
     else:
         if amode == "off":
             lines.extend(["TEST_FOR_EXECUTION_0:", *_filler(NAPOT_REGION_WORDS, "jalr x0, x1, 0")])
-        elif amode == "napot":
-            lines.extend(["TEST_FOR_EXECUTION_0:", _JALR, _NAPOT_ALIGN])
         else:
-            lines.extend(["TEST_FOR_EXECUTION_0:", _JALR, _GRAIN_ALIGN])
+            lines.extend(["TEST_FOR_EXECUTION_0:", _JALR, _REGION_ALIGN])
         lines.extend(
             [
                 "TEST_FOR_EXECUTION_1:",
@@ -230,7 +226,7 @@ def _misaligned_data(amode: str) -> list[str]:
                 *_filler("((REGION_SIZE / 2) - 2)", "c.nop"),
                 "TEST_FOR_EXECUTION_4:",
                 _JALR,
-                _GRAIN_ALIGN,
+                _REGION_ALIGN,
                 "TEST_FOR_EXECUTION_5:",
                 *_filler("(REGION_SIZE / 2)"),
             ]

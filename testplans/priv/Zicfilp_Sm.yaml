@@ -22,6 +22,7 @@ description: |
       cp_pelp_trap_entry_guarded_zicfilp
       cp_pelp_trap_return_zicfilp
       cp_elp_async_interrupt_zicfilp
+      cp_medeleg_software_check_zicfilp
   - All other assumptions, instruction types, and execution conditions
     are identical to the Zicfilp_common testplan.
 
@@ -41,6 +42,14 @@ coverpoints:
       An ECALL cannot be used for the LP_EXPECTED case, because an ECALL at the target of an ELP-setting branch raises the software-check exception first. The ECALL back to M-mode covers the ELP=NO_LP_EXPECTED case.
     expectation: Trap is delivered to M-mode. Previous ELP value (LP_EXPECTED) is saved in mstatus.MPELP. After executing MRET, ELP is restored to LP_EXPECTED in the returning privilege mode
     bins: Origin mode (U/S) × Trap target (M-mode) × ELP states
+  - name: cp_medeleg_software_check_zicfilp
+    goal: Delegation of the software-check exception to S-mode by medeleg[18]
+    description: |-
+      With S-mode. xLPE=1 in the mode, and medeleg = bit 18 alone, or bit 18 with the other exceptions that S-mode can take (0xB1FF).
+      From M, S and U-mode, jalr through a register other than x1, x5 and x7 to a non-LPAD instruction.
+    expectation: Software-check exception (cause 18) with xtval = 2, or 0 by the REPORT_CAUSE_IN_xTVAL_ON_LANDING_PAD_SOFTWARE_CHECK parameters. It is taken in S-mode from S-mode and U-mode, and in M-mode from M-mode.
+    bins: 3 modes (M/S/U) x 2 medeleg values = 6
+    notes: cp_elp_state_preservation_zicfilp covers medeleg = 0 from S-mode and U-mode.
   - name: cp_pelp_trap_entry_zicfilp
     goal: Verify xPELP and ELP on trap entry to M-mode
     description: |-

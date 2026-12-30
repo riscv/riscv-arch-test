@@ -858,23 +858,8 @@ normative_rule_definitions:
       [
         "Exceptions_H_cg/cp_hedeleg_{breakpoint, ecall, hs_u_breakpoint, hs_u_ecall, hs_u_illegal_instruction, hs_u_instr_access_fault, hs_u_instr_misaligned_jalr, hs_u_load_access_fault, hs_u_load_misaligned, hs_u_store_access_fault, hs_u_store_misaligned, illegal_instruction, instr_access_fault, instr_misaligned_jalr, load_access_fault, load_misaligned, store_access_fault, store_misaligned}",
         "Exceptions_HSm_cg/cp_hedeleg_{breakpoint, ecall, illegal_instruction, instr_access_fault, instr_misaligned_jalr, load_access_fault, load_misaligned, store_access_fault, store_misaligned}",
-        "Exceptions_H_cg/cp_hedeleg_software_check",
-        "Exceptions_HSm_cg/cp_software_check_to_m",
-      ]
-
-  # On a software-check exception, xtval holds its code: 2 for a landing pad fault.  The trap record checks mtval
-  # for traps into M-mode, and stval or vstval for traps delegated to HS-mode or VS-mode.
-  - names: [mtval_swchk_lead_in, mtval_swchk_list]
-    coverpoint:
-      [
-        "Exceptions_Sm_cg/cp_medeleg_msu_softwarecheck",
-        "Exceptions_HSm_cg/cp_software_check_to_m",
-      ]
-  - name: stval_exception_info
-    coverpoint:
-      [
-        "Exceptions_Sm_cg/cp_medeleg_msu_softwarecheck",
-        "Exceptions_H_cg/cp_hedeleg_software_check",
+        "Zicfilp_H_cg/{cp_trap_entry_spelp, cp_vs_trap_delivery}",
+        "Zicfilp_SmH_cg/cp_trap_mpelp_virt",
       ]
 
   # A trap into HS-mode writes sstatus.SPP/SPIE/SIE and hstatus.SPV/GVA, and writes SPVP only for traps from V = 1

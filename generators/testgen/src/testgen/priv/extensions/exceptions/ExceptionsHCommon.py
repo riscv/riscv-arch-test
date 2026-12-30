@@ -12,18 +12,15 @@ Modes are named as the T-SBI GOTO macros name them: m, s (HS), vs, u and vu.
 """
 
 from collections.abc import Callable, Sequence
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 
 from testgen.asm.csr import setup_mret
 from testgen.asm.helpers import arch_block, comment_banner, gated, write_sigupd
 from testgen.data.state import TestData
 from testgen.priv.extensions.exceptions.ExceptionsCommon import (
     DELEGATED_FAULT_KINDS,
-    ZICFILP_LINK_REGS,
     generate_delegated_fault_tests,
-    missing_lpad_tests,
 )
-from testgen.priv.extensions.Zicfilp import Mode, set_lpe
 
 # hedeleg bits 0-8, 12, 13, 15, 18 and 19, which the spec requires to be writable (bit 0 only with IALIGN = 32;
 # bits 18 and 19 only from Priv 1.13).  The tests write these values but never read hedeleg back.
@@ -80,47 +77,6 @@ def hedeleg_tests(
     lines.append(f"csrw hedeleg, x{save_reg}")
     test_data.int_regs.return_registers([save_reg, val_reg, addr_reg, data_reg, check_reg])
     return lines
-
-
-# The T-SBI mode names of ExceptionsH and ExceptionsHSm, as Zicfilp names them
-_ZICFILP_MODE: dict[str, Mode] = {"m": "M", "s": "S", "u": "U", "vs": "VS", "vu": "VU"}
-
-# Traps from one software_check_tests call: two for each of 4 modes x 2 hedeleg values
-SOFTWARE_CHECK_TRAPS = 16
-
-
-def software_check_tests(test_data: TestData, covergroup: str, coverpoint: str, home: str) -> list[str]:
-    """A missing landing pad in HS, U, VS and VU modes with hedeleg[18] = 0 and 1, set in the home mode.
-
-    The home mode sets xLPE of the mode under test (menvcfg.LPE for HS, henvcfg.LPE for VS, senvcfg.LPE for U and
-    VU) only around each case.  Each case raises two software-check exceptions (see missing_lpad_tests).
-    """
-    jump_reg = test_data.int_regs.get_register(exclude_regs=ZICFILP_LINK_REGS)
-    temp_reg, save_reg = test_data.int_regs.get_registers(2)
-    lines = [
-        comment_banner(
-            coverpoint,
-            "With xLPE = 1 in HS, U, VS and VU modes and hedeleg[18] = 0 and 1, jalr to an instruction that is not\n"
-            "an lpad: a software-check exception",
-        ),
-        f"csrr x{save_reg}, hedeleg",
-    ]
-    for mode in ("s", "u", "vs", "vu"):
-        for hedeleg18 in (0, 1):
-            lines.extend(
-                [
-                    f"LI(x{temp_reg}, {hedeleg18 << 18:#x})",
-                    f"csrw hedeleg, x{temp_reg}",
-                    *set_lpe(_ZICFILP_MODE[home], _ZICFILP_MODE[mode], temp_reg, True),
-                    *([f"RVTEST_TSBI_GOTO_{mode.upper()}MODE"] if mode != home else []),
-                    *missing_lpad_tests(test_data, f"{mode}_hedeleg18_{hedeleg18}", coverpoint, covergroup, jump_reg),
-                    *([f"RVTEST_TSBI_GOTO_{home.upper()}MODE"] if mode != home else []),
-                    *set_lpe(_ZICFILP_MODE[home], _ZICFILP_MODE[mode], temp_reg, False),
-                ]
-            )
-    lines.append(f"csrw hedeleg, x{save_reg}")
-    test_data.int_regs.return_registers([jump_reg, temp_reg, save_reg])
-    return gated(lines, "defined(ZICFILP_SUPPORTED)")
 
 
 def hlv_priority_tests(test_data: TestData, covergroup: str, mode: str, home: str) -> list[str]:
@@ -200,6 +156,9 @@ def hlv_priority_tests(test_data: TestData, covergroup: str, mode: str, home: st
     return lines
 
 
+XtinstMode = Literal["M", "S", "U", "VS"]
+
+
 class XtinstCase(NamedTuple):
     """One exception raised by xtinst_exception_tests."""
 
@@ -210,12 +169,12 @@ class XtinstCase(NamedTuple):
     instr: list[str]  # the trapping instruction
     check: Callable[[], list[str]]  # lines after the trap that record what the instruction left behind
     extensions: tuple[str, ...] = ()  # enabled with .option arch around the trapping instruction
-    mode: str = "vs"  # the mode that raises the exception
+    mode: XtinstMode = "VS"  # the mode that raises the exception
 
 
-def xtinst_exception_tests(test_data: TestData, covergroup: str, home: str) -> list[str]:
-    """cp_xtinst_*: exceptions from VS-mode with hedeleg = 0, and for cp_xtinst_v0_* from the modes with V = 0 that
-    trap to the home mode, taken in HS-mode (home "s") or M-mode (home "m").
+def xtinst_exception_tests(test_data: TestData, covergroup: str, home: str, *, v0: bool) -> list[str]:
+    """cp_xtinst_*: exceptions with hedeleg = 0, taken in HS-mode (home "s") or M-mode (home "m").  They come from
+    VS-mode, or with v0 from the modes with V = 0 that trap to the home mode (cp_xtinst_v0_*).
 
     Before each one, the home mode writes a nonzero value to htval and htinst (mtval2 and mtinst) and enters the mode.
     The trap record holds the values the exception writes.  Explicit memory accesses by loads, stores, AMOs, LR/SC,
@@ -227,13 +186,13 @@ def xtinst_exception_tests(test_data: TestData, covergroup: str, home: str) -> l
     rd, rand_reg, temp_reg = test_data.int_regs.get_registers(3)
     tval2, tinst = ("mtval2", "mtinst") if home == "m" else ("htval", "htinst")
 
-    def enter(mode: str) -> list[str]:
+    def enter(mode: XtinstMode) -> list[str]:
         """Enter mode from the home mode.  M-mode uses mret, because a T-SBI call would overwrite mtval2 and mtinst."""
-        if mode == home:
+        if mode == "M" or mode.lower() == home:
             return []
         if home == "m":
-            return [*setup_mret(mode.upper(), temp_reg, "1f"), "mret", "1:"]
-        return [f"RVTEST_TSBI_GOTO_{mode.upper()}MODE"]
+            return [*setup_mret(mode, temp_reg, "1f"), "mret", "1:"]
+        return [f"RVTEST_TSBI_GOTO_{mode}MODE"]
 
     def fault(kind: str) -> str:
         return f"LI_FIXED_LEN(x{addr_reg}, RVMODEL_ACCESS_FAULT_ADDRESS_{kind})"
@@ -263,6 +222,7 @@ def xtinst_exception_tests(test_data: TestData, covergroup: str, home: str) -> l
     amo_gate = fault_gate("AMO", "ZAAMO")
     lrsc_gate = fault_gate("LRSC", "ZALRSC")
     zacas_gate = fault_gate("AMO", "ZACAS")
+    v0_modes: tuple[tuple[XtinstMode, str], ...] = (("M", "m"), ("S", "hs"), ("U", "u"))
     cases = [
         XtinstCase(
             "instr_misaligned",
@@ -444,8 +404,8 @@ def xtinst_exception_tests(test_data: TestData, covergroup: str, home: str) -> l
         # Traps from V = 0 write the second trap value and xtinst too
         *(
             case
-            for mode, name in (("m", "m"), ("s", "hs"), ("u", "u"))
-            if mode != "m" or home == "m"
+            for mode, name in v0_modes
+            if mode != "M" or home == "m"
             for case in (
                 XtinstCase(
                     "v0_illegalinstr",
@@ -479,6 +439,8 @@ def xtinst_exception_tests(test_data: TestData, covergroup: str, home: str) -> l
         f"LI(x{rand_reg}, 0x5A5A5A5B)",
     ]
     for case in cases:
+        if (case.mode != "VS") != v0:
+            continue
         body = [
             f"csrw {tval2}, x{rand_reg}",
             f"csrw {tinst}, x{rand_reg}",
@@ -487,7 +449,7 @@ def xtinst_exception_tests(test_data: TestData, covergroup: str, home: str) -> l
             test_data.add_testcase(case.bin_name, f"cp_xtinst_{case.coverpoint}", covergroup),
             *arch_block(case.instr, *case.extensions),
             *case.check(),
-            *([f"RVTEST_TSBI_GOTO_{home.upper()}MODE"] if case.mode != home else []),
+            *([f"RVTEST_TSBI_GOTO_{home.upper()}MODE"] if case.mode.lower() != home else []),
         ]
         lines.extend(gated(body, case.gate))
     test_data.int_regs.return_registers([addr_reg, data_reg, rd, rand_reg, temp_reg])

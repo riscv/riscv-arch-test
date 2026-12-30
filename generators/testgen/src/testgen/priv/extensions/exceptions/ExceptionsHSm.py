@@ -18,10 +18,8 @@ from testgen.priv.extensions.exceptions.ExceptionsHCommon import (
     DELEGATED_FAULTS,
     HEDELEG_WRITABLE,
     HS_TRAP_CSRS,
-    SOFTWARE_CHECK_TRAPS,
     hedeleg_tests,
     hlv_priority_tests,
-    software_check_tests,
     trap_isolation_tests,
     xtinst_exception_tests,
 )
@@ -204,14 +202,10 @@ def make_exceptionshsm(test_data: TestData) -> list[TestChunk]:
     tc = test_data.new_test_chunk(test_chunks, "HSm_hlv")
     tc.code.extend([*_hlv_fault_tests(test_data), *hlv_priority_tests(test_data, CG, "m", "m")])
 
-    tc = test_data.new_test_chunk(test_chunks, "HSm_swcheck")
-    tc.code.extend(software_check_tests(test_data, CG, "cp_software_check_to_m", "m"))
-    tc.trap_sigupd_count = trap_sigupd_count(SOFTWARE_CHECK_TRAPS)
-
     tc = test_data.new_test_chunk(test_chunks, "HSm_xtinst")
-    tc.code.extend(xtinst_exception_tests(test_data, CG, "m"))
+    tc.code.extend(xtinst_exception_tests(test_data, CG, "m", v0=False))
 
-    # medeleg and hedeleg delegate only illegal instruction, so it goes to VS-mode, and the T-SBI ecalls go to M-mode
+    # For the trap into VS-mode, medeleg and hedeleg delegate only illegal instruction, so the T-SBI ecalls go to M-mode
     tc = test_data.new_test_chunk(test_chunks, "HSm_trap_csrs")
     tc.code.extend(
         [
@@ -220,6 +214,7 @@ def make_exceptionshsm(test_data: TestData) -> list[TestChunk]:
             *trap_isolation_tests(test_data, CG, "cp_vs_trap_isolation", "m", HS_TRAP_CSRS),
             "csrw hedeleg, zero",
             "csrw medeleg, zero",
+            *xtinst_exception_tests(test_data, CG, "m", v0=True),
         ]
     )
 

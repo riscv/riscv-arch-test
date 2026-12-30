@@ -8,6 +8,8 @@
 
 """CSR test utilities for privileged test generation."""
 
+from typing import Literal
+
 from testgen.asm.helpers import gated, write_sigupd
 from testgen.asm.tsbi import tsbi_call_or_direct
 from testgen.constants import INDENT
@@ -552,7 +554,7 @@ def write_stce(test_data: TestData, enable: bool, priv: str, henvcfg: bool = Fal
     return lines
 
 
-def write_mpv(op: str, reg: int) -> list[str]:
+def write_mpv(op: Literal["csrs", "csrc"], reg: int) -> list[str]:
     """Set (op "csrs") or clear ("csrc") mstatus.MPV, which is in mstatush on RV32, using temporary register reg."""
     return [
         "#if __riscv_xlen == 64",
@@ -565,11 +567,12 @@ def write_mpv(op: str, reg: int) -> list[str]:
     ]
 
 
-def setup_mret(mode: str, reg: int, target: str) -> list[str]:
+def setup_mret(mode: Literal["S", "U", "VS", "VU"], reg: int, target: str) -> list[str]:
     """
     Set up mstatus.MPP, MPV and mepc in M-mode so that the next mret enters mode at target.
 
-    RVTEST_TSBI_GOTO_* also enters the mode, but it traps, which overwrites the M-mode trap CSRs.
+    RVTEST_TSBI_GOTO_* also enters the mode, but it traps, which overwrites the M-mode trap CSRs, and it clears
+    medeleg[2] so that M-mode sees every illegal instruction first.  This leaves medeleg[2] alone.
 
     Args:
         mode: Privilege mode to enter: "S" (HS when H is implemented), "U", "VS" or "VU"

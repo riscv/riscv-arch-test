@@ -47,6 +47,13 @@
 `endif
 `endif
 
+// Virtual address of the shadow stack page (ZICFISS_VA_SS in Zicfiss.py)
+`ifdef UDB_MXLEN_64
+    `define ZICFISS_SS_VA 64'h140300000
+`else
+    `define ZICFISS_SS_VA 32'hC0300000
+`endif
+
 `ifndef EXCLUDE_SM
 covergroup Zicfiss_Sm_cg with function sample(ins_t ins);
     option.per_instance = 0;
@@ -80,32 +87,29 @@ covergroup Zicfiss_Sm_cg with function sample(ins_t ins);
             bins henvcfg = {CSR_HENVCFG};
         }
         // SSAMOSWAP at M with MPRV=1 and MPV=1, effective mode VS (MPP=S) or VU (MPP=U), as
-        // {MPRV, MPP, MPV, vsatp.MODE != Bare, henvcfg.SSE, rs1 on the SS page, on the read-only
+        // {MPRV, MPP, vsatp.MODE != Bare, henvcfg.SSE, rs1 on the SS page, on the read-only
         // G-stage window, on the user alias}. The windows are those of the H group.
+        `ifdef UDB_MXLEN_64
+            mpv_set: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpv") {
+                bins set = {1};
+            }
+        `else
+            mpv_set: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUSH, "mpv") {
+                bins set = {1};
+            }
+        `endif
         mprv_virt_access: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mprv")[0],
                                       get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpp")[1:0],
-                                      `ifdef UDB_MXLEN_64
-                                          get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUS, "mpv")[0],
-                                          (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode")[3:0] != 0),
-                                      `else
-                                          get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSTATUSH, "mpv")[0],
-                                          (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode")[0] != 0),
-                                      `endif
+                                      (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode") != 0),
                                       get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HENVCFG, "sse")[0],
-                                      `ifdef UDB_MXLEN_64
-                                          (ins.current.rs1_val[63:12] == 52'h140300),
-                                          (ins.current.rs1_val[63:12] == 52'h140331),
-                                          (ins.current.rs1_val[63:12] == 52'h140328)} {
-                                      `else
-                                          (ins.current.rs1_val[31:12] == 20'hC0300),
-                                          (ins.current.rs1_val[31:12] == 20'hC0331),
-                                          (ins.current.rs1_val[31:12] == 20'hC0328)} {
-                                      `endif
-            bins s_ss_page        = {9'b1_01_1_1_1_100};
-            bins s_henvcfg_sse0   = {9'b1_01_1_1_0_100};
-            bins s_g_read_only    = {9'b1_01_1_1_1_010};
-            bins s_vsatp_bare     = {9'b1_01_1_0_1_000};
-            bins u_user_page      = {9'b1_00_1_1_1_001};
+                                      ((ins.current.rs1_val - `ZICFISS_SS_VA) >> 12 == 'h0),
+                                      ((ins.current.rs1_val - `ZICFISS_SS_VA) >> 12 == 'h31),
+                                      ((ins.current.rs1_val - `ZICFISS_SS_VA) >> 12 == 'h28)} {
+            bins s_ss_page        = {8'b1_01_1_1_100};
+            bins s_henvcfg_sse0   = {8'b1_01_1_0_100};
+            bins s_g_read_only    = {8'b1_01_1_1_010};
+            bins s_vsatp_bare     = {8'b1_01_0_1_000};
+            bins u_user_page      = {8'b1_00_1_1_001};
         }
     `endif
     // Ordinary word/doubleword load and store, for the SS page encoding check.
@@ -232,7 +236,7 @@ covergroup Zicfiss_Sm_cg with function sample(ins_t ins);
     `ifdef H_SUPPORTED
         cp_envcfg_sse_rdonly0_henvcfg: cross priv_mode_m, henvcfg_csr, menvcfg_sse, sse_bit_write;
         // SSAMOSWAP with MPRV=1, MPV=1: two-stage translation with the guest's shadow stack rules.
-        cp_ssamoswap_mprv_virt:        cross priv_mode_m, ssamoswap_instr, mprv_virt_access;
+        cp_ssamoswap_mprv_virt:        cross priv_mode_m, ssamoswap_instr, mpv_set, mprv_virt_access;
     `endif
 
 endgroup
@@ -543,278 +547,132 @@ covergroup Zicfiss_H_cg with function sample(ins_t ins);
     `include "general/Zicfiss_U_coverpoints.svh"
 
     // ── Address windows ───────────────────────────────────────────────────
+    // 4 KiB pages counted from the shadow stack page's guest virtual address, the same offsets on RV64 and RV32
     // The shadow stack page itself (ssp, for pushes and pops)
-    ssp_ss_page: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) {
+    ssp_ss_page: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins ss_page = {[64'h140300000:64'h140300FFF]};
-        `else
-            bins ss_page = {[32'hC0300000:32'hC0300FFF]};
-        `endif
+        bins ss_page = {'h0};
     }
     // The shadow stack page itself (rs1)
-    rs1_ss_page: coverpoint ins.current.rs1_val {
+    rs1_ss_page: coverpoint (ins.current.rs1_val - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins ss_page = {[64'h140300000:64'h140300FFF]};
-        `else
-            bins ss_page = {[32'hC0300000:32'hC0300FFF]};
-        `endif
+        bins ss_page = {'h0};
     }
     // The shadow stack page with each VS-stage pte.xwr (ssp, for pushes and pops)
-    ssp_xwr_alias: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) {
+    ssp_xwr_alias: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins xwr_000 = {[64'h140310000:64'h140310FFF]};
-            bins xwr_001 = {[64'h140311000:64'h140311FFF]};
-            bins xwr_010 = {[64'h140312000:64'h140312FFF]};
-            bins xwr_011 = {[64'h140313000:64'h140313FFF]};
-            bins xwr_100 = {[64'h140314000:64'h140314FFF]};
-            bins xwr_101 = {[64'h140315000:64'h140315FFF]};
-            bins xwr_110 = {[64'h140316000:64'h140316FFF]};
-            bins xwr_111 = {[64'h140317000:64'h140317FFF]};
-        `else
-            bins xwr_000 = {[32'hC0310000:32'hC0310FFF]};
-            bins xwr_001 = {[32'hC0311000:32'hC0311FFF]};
-            bins xwr_010 = {[32'hC0312000:32'hC0312FFF]};
-            bins xwr_011 = {[32'hC0313000:32'hC0313FFF]};
-            bins xwr_100 = {[32'hC0314000:32'hC0314FFF]};
-            bins xwr_101 = {[32'hC0315000:32'hC0315FFF]};
-            bins xwr_110 = {[32'hC0316000:32'hC0316FFF]};
-            bins xwr_111 = {[32'hC0317000:32'hC0317FFF]};
-        `endif
+        bins xwr[] = {['h10:'h17]};  // 'h10 + pte.xwr
     }
     // The shadow stack page with each VS-stage pte.xwr (rs1)
-    rs1_xwr_alias: coverpoint ins.current.rs1_val {
+    rs1_xwr_alias: coverpoint (ins.current.rs1_val - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins xwr_000 = {[64'h140310000:64'h140310FFF]};
-            bins xwr_001 = {[64'h140311000:64'h140311FFF]};
-            bins xwr_010 = {[64'h140312000:64'h140312FFF]};
-            bins xwr_011 = {[64'h140313000:64'h140313FFF]};
-            bins xwr_100 = {[64'h140314000:64'h140314FFF]};
-            bins xwr_101 = {[64'h140315000:64'h140315FFF]};
-            bins xwr_110 = {[64'h140316000:64'h140316FFF]};
-            bins xwr_111 = {[64'h140317000:64'h140317FFF]};
-        `else
-            bins xwr_000 = {[32'hC0310000:32'hC0310FFF]};
-            bins xwr_001 = {[32'hC0311000:32'hC0311FFF]};
-            bins xwr_010 = {[32'hC0312000:32'hC0312FFF]};
-            bins xwr_011 = {[32'hC0313000:32'hC0313FFF]};
-            bins xwr_100 = {[32'hC0314000:32'hC0314FFF]};
-            bins xwr_101 = {[32'hC0315000:32'hC0315FFF]};
-            bins xwr_110 = {[32'hC0316000:32'hC0316FFF]};
-            bins xwr_111 = {[32'hC0317000:32'hC0317FFF]};
-        `endif
+        bins xwr[] = {['h10:'h17]};  // 'h10 + pte.xwr
     }
     // The shadow stack page with each VS-stage pte.A/D pair (ssp, for pushes and pops)
-    ssp_ad_alias: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) {
+    ssp_ad_alias: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins a0_d0 = {[64'h140320000:64'h140320FFF]};
-            bins a1_d0 = {[64'h140321000:64'h140321FFF]};
-            bins a0_d1 = {[64'h140322000:64'h140322FFF]};
-            bins a1_d1 = {[64'h140323000:64'h140323FFF]};
-        `else
-            bins a0_d0 = {[32'hC0320000:32'hC0320FFF]};
-            bins a1_d0 = {[32'hC0321000:32'hC0321FFF]};
-            bins a0_d1 = {[32'hC0322000:32'hC0322FFF]};
-            bins a1_d1 = {[32'hC0323000:32'hC0323FFF]};
-        `endif
+        bins da[] = {['h20:'h23]};  // 'h20 + pte.{D, A}
     }
     // The shadow stack page with each VS-stage pte.A/D pair (rs1)
-    rs1_ad_alias: coverpoint ins.current.rs1_val {
+    rs1_ad_alias: coverpoint (ins.current.rs1_val - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins a0_d0 = {[64'h140320000:64'h140320FFF]};
-            bins a1_d0 = {[64'h140321000:64'h140321FFF]};
-            bins a0_d1 = {[64'h140322000:64'h140322FFF]};
-            bins a1_d1 = {[64'h140323000:64'h140323FFF]};
-        `else
-            bins a0_d0 = {[32'hC0320000:32'hC0320FFF]};
-            bins a1_d0 = {[32'hC0321000:32'hC0321FFF]};
-            bins a0_d1 = {[32'hC0322000:32'hC0322FFF]};
-            bins a1_d1 = {[32'hC0323000:32'hC0323FFF]};
-        `endif
+        bins da[] = {['h20:'h23]};  // 'h20 + pte.{D, A}
     }
     // The shadow stack page with the mode's own pte.U, and with it flipped (ssp, for pushes and pops)
-    ssp_u_window: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) {
+    ssp_u_window: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins own_u = {[64'h140300000:64'h140300FFF]};
-            bins flipped_u = {[64'h140328000:64'h140328FFF]};
-        `else
-            bins own_u = {[32'hC0300000:32'hC0300FFF]};
-            bins flipped_u = {[32'hC0328000:32'hC0328FFF]};
-        `endif
+        bins own_u     = {'h0};
+        bins flipped_u = {'h28};
     }
     // The shadow stack page with the mode's own pte.U, and with it flipped (rs1)
-    rs1_u_window: coverpoint ins.current.rs1_val {
+    rs1_u_window: coverpoint (ins.current.rs1_val - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins own_u = {[64'h140300000:64'h140300FFF]};
-            bins flipped_u = {[64'h140328000:64'h140328FFF]};
-        `else
-            bins own_u = {[32'hC0300000:32'hC0300FFF]};
-            bins flipped_u = {[32'hC0328000:32'hC0328FFF]};
-        `endif
+        bins own_u     = {'h0};
+        bins flipped_u = {'h28};
     }
     // The alias whose walk is cached before henvcfg.SSE changes
-    rs1_no_fence_alias: coverpoint ins.current.rs1_val {
+    rs1_no_fence_alias: coverpoint (ins.current.rs1_val - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins no_fence = {[64'h140329000:64'h140329FFF]};
-        `else
-            bins no_fence = {[32'hC0329000:32'hC0329FFF]};
-        `endif
+        bins no_fence = {'h29};
     }
     // VS-stage SS pages over each G-stage leaf (ssp, for pushes and pops)
-    ssp_g_alias: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) {
+    ssp_g_alias: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins rw = {[64'h140330000:64'h140330FFF]};
-            bins r = {[64'h140331000:64'h140331FFF]};
-            bins x = {[64'h140332000:64'h140332FFF]};
-            bins rw_no_u = {[64'h140333000:64'h140333FFF]};
-            bins invalid = {[64'h140334000:64'h140334FFF]};
-            bins xwr010 = {[64'h140335000:64'h140335FFF]};
-        `else
-            bins rw = {[32'hC0330000:32'hC0330FFF]};
-            bins r = {[32'hC0331000:32'hC0331FFF]};
-            bins x = {[32'hC0332000:32'hC0332FFF]};
-            bins rw_no_u = {[32'hC0333000:32'hC0333FFF]};
-            bins invalid = {[32'hC0334000:32'hC0334FFF]};
-            bins xwr010 = {[32'hC0335000:32'hC0335FFF]};
-        `endif
+        bins rw      = {'h30};
+        bins r       = {'h31};
+        bins x       = {'h32};
+        bins rw_no_u = {'h33};
+        bins invalid = {'h34};
+        bins xwr010  = {'h35};
     }
     // VS-stage SS pages over each G-stage leaf (rs1)
-    rs1_g_alias: coverpoint ins.current.rs1_val {
+    rs1_g_alias: coverpoint (ins.current.rs1_val - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins rw = {[64'h140330000:64'h140330FFF]};
-            bins r = {[64'h140331000:64'h140331FFF]};
-            bins x = {[64'h140332000:64'h140332FFF]};
-            bins rw_no_u = {[64'h140333000:64'h140333FFF]};
-            bins invalid = {[64'h140334000:64'h140334FFF]};
-            bins xwr010 = {[64'h140335000:64'h140335FFF]};
-        `else
-            bins rw = {[32'hC0330000:32'hC0330FFF]};
-            bins r = {[32'hC0331000:32'hC0331FFF]};
-            bins x = {[32'hC0332000:32'hC0332FFF]};
-            bins rw_no_u = {[32'hC0333000:32'hC0333FFF]};
-            bins invalid = {[32'hC0334000:32'hC0334FFF]};
-            bins xwr010 = {[32'hC0335000:32'hC0335FFF]};
-        `endif
+        bins rw      = {'h30};
+        bins r       = {'h31};
+        bins x       = {'h32};
+        bins rw_no_u = {'h33};
+        bins invalid = {'h34};
+        bins xwr010  = {'h35};
     }
     // A VS-stage RWX page over the reserved G-stage xwr=010
-    rs1_g_rwx_alias: coverpoint ins.current.rs1_val {
+    rs1_g_rwx_alias: coverpoint (ins.current.rs1_val - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins g_xwr010 = {[64'h140336000:64'h140336FFF]};
-        `else
-            bins g_xwr010 = {[32'hC0336000:32'hC0336FFF]};
-        `endif
+        bins g_xwr010 = {'h36};
     }
     // Store/AMO guest-page faults: on the access itself, or on the VS-stage walk's table read
-    ssp_gpf_window: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) {
+    ssp_gpf_window: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins explicit = {[64'h140334000:64'h140334FFF]};
-            bins implicit = {[64'h140B00000:64'h140B00FFF]};
-        `else
-            bins explicit = {[32'hC0334000:32'hC0334FFF]};
-            bins implicit = {[32'hC0B00000:32'hC0B00FFF]};
-        `endif
+        bins explicit = {'h34};
+        bins implicit = {'h800};
     }
     // Store/AMO guest-page faults for SSAMOSWAP
-    rs1_gpf_window: coverpoint ins.current.rs1_val {
+    rs1_gpf_window: coverpoint (ins.current.rs1_val - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins explicit = {[64'h140334000:64'h140334FFF]};
-            bins implicit = {[64'h140B00000:64'h140B00FFF]};
-        `else
-            bins explicit = {[32'hC0334000:32'hC0334FFF]};
-            bins implicit = {[32'hC0B00000:32'hC0B00FFF]};
-        `endif
+        bins explicit = {'h34};
+        bins implicit = {'h800};
     }
     // VS-stage PBMT over G-stage PBMT (ssp, for pushes and pops)
-    ssp_pbmt_alias: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) {
+    ssp_pbmt_alias: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins vs_pma_g_pma = {[64'h140340000:64'h140340FFF]};
-            bins vs_pma_g_nc = {[64'h140341000:64'h140341FFF]};
-            bins vs_pma_g_io = {[64'h140342000:64'h140342FFF]};
-            bins vs_nc_g_pma = {[64'h140343000:64'h140343FFF]};
-            bins vs_nc_g_nc = {[64'h140344000:64'h140344FFF]};
-            bins vs_nc_g_io = {[64'h140345000:64'h140345FFF]};
-            bins vs_io_g_pma = {[64'h140346000:64'h140346FFF]};
-            bins vs_io_g_nc = {[64'h140347000:64'h140347FFF]};
-            bins vs_io_g_io = {[64'h140348000:64'h140348FFF]};
-        `else
-            bins vs_pma_g_pma = {[32'hC0340000:32'hC0340FFF]};
-            bins vs_pma_g_nc = {[32'hC0341000:32'hC0341FFF]};
-            bins vs_pma_g_io = {[32'hC0342000:32'hC0342FFF]};
-            bins vs_nc_g_pma = {[32'hC0343000:32'hC0343FFF]};
-            bins vs_nc_g_nc = {[32'hC0344000:32'hC0344FFF]};
-            bins vs_nc_g_io = {[32'hC0345000:32'hC0345FFF]};
-            bins vs_io_g_pma = {[32'hC0346000:32'hC0346FFF]};
-            bins vs_io_g_nc = {[32'hC0347000:32'hC0347FFF]};
-            bins vs_io_g_io = {[32'hC0348000:32'hC0348FFF]};
-        `endif
+        bins vs_pma_g_pma = {'h40};
+        bins vs_pma_g_nc  = {'h41};
+        bins vs_pma_g_io  = {'h42};
+        bins vs_nc_g_pma  = {'h43};
+        bins vs_nc_g_nc   = {'h44};
+        bins vs_nc_g_io   = {'h45};
+        bins vs_io_g_pma  = {'h46};
+        bins vs_io_g_nc   = {'h47};
+        bins vs_io_g_io   = {'h48};
     }
     // VS-stage PBMT over G-stage PBMT (rs1)
-    rs1_pbmt_alias: coverpoint ins.current.rs1_val {
+    rs1_pbmt_alias: coverpoint (ins.current.rs1_val - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins vs_pma_g_pma = {[64'h140340000:64'h140340FFF]};
-            bins vs_pma_g_nc = {[64'h140341000:64'h140341FFF]};
-            bins vs_pma_g_io = {[64'h140342000:64'h140342FFF]};
-            bins vs_nc_g_pma = {[64'h140343000:64'h140343FFF]};
-            bins vs_nc_g_nc = {[64'h140344000:64'h140344FFF]};
-            bins vs_nc_g_io = {[64'h140345000:64'h140345FFF]};
-            bins vs_io_g_pma = {[64'h140346000:64'h140346FFF]};
-            bins vs_io_g_nc = {[64'h140347000:64'h140347FFF]};
-            bins vs_io_g_io = {[64'h140348000:64'h140348FFF]};
-        `else
-            bins vs_pma_g_pma = {[32'hC0340000:32'hC0340FFF]};
-            bins vs_pma_g_nc = {[32'hC0341000:32'hC0341FFF]};
-            bins vs_pma_g_io = {[32'hC0342000:32'hC0342FFF]};
-            bins vs_nc_g_pma = {[32'hC0343000:32'hC0343FFF]};
-            bins vs_nc_g_nc = {[32'hC0344000:32'hC0344FFF]};
-            bins vs_nc_g_io = {[32'hC0345000:32'hC0345FFF]};
-            bins vs_io_g_pma = {[32'hC0346000:32'hC0346FFF]};
-            bins vs_io_g_nc = {[32'hC0347000:32'hC0347FFF]};
-            bins vs_io_g_io = {[32'hC0348000:32'hC0348FFF]};
-        `endif
+        bins vs_pma_g_pma = {'h40};
+        bins vs_pma_g_nc  = {'h41};
+        bins vs_pma_g_io  = {'h42};
+        bins vs_nc_g_pma  = {'h43};
+        bins vs_nc_g_nc   = {'h44};
+        bins vs_nc_g_io   = {'h45};
+        bins vs_io_g_pma  = {'h46};
+        bins vs_io_g_nc   = {'h47};
+        bins vs_io_g_io   = {'h48};
     }
     // PBMT windows whose final memory type is not NC: SSAMOSWAP skips NC (see cp_ss_non_idempotent)
-    rs1_pbmt_not_nc: coverpoint ins.current.rs1_val {
+    rs1_pbmt_not_nc: coverpoint (ins.current.rs1_val - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins vs_pma_g_pma = {[64'h140340000:64'h140340FFF]};
-            bins vs_pma_g_io = {[64'h140342000:64'h140342FFF]};
-            bins vs_io_g_pma = {[64'h140346000:64'h140346FFF]};
-            bins vs_io_g_nc = {[64'h140347000:64'h140347FFF]};
-            bins vs_io_g_io = {[64'h140348000:64'h140348FFF]};
-        `else
-            bins vs_pma_g_pma = {[32'hC0340000:32'hC0340FFF]};
-            bins vs_pma_g_io = {[32'hC0342000:32'hC0342FFF]};
-            bins vs_io_g_pma = {[32'hC0346000:32'hC0346FFF]};
-            bins vs_io_g_nc = {[32'hC0347000:32'hC0347FFF]};
-            bins vs_io_g_io = {[32'hC0348000:32'hC0348FFF]};
-        `endif
+        bins vs_pma_g_pma = {'h40};
+        bins vs_pma_g_io  = {'h42};
+        bins vs_io_g_pma  = {'h46};
+        bins vs_io_g_nc   = {'h47};
+        bins vs_io_g_io   = {'h48};
     }
 
     // The read-only and read/write aliases, where an SS instruction raises a store/AMO page fault and access fault.
-    ssp_fault_alias: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) {
+    ssp_fault_alias: coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SSP) - `ZICFISS_SS_VA) >> 12 {
         type_option.weight = 0;
-        `ifdef UDB_MXLEN_64
-            bins read_only  = {[64'h140311000:64'h140311FFF]};
-            bins read_write = {[64'h140313000:64'h140313FFF]};
-        `else
-            bins read_only  = {[32'hC0311000:32'hC0311FFF]};
-            bins read_write = {[32'hC0313000:32'hC0313FFF]};
-        `endif
+        bins read_only  = {'h11};
+        bins read_write = {'h13};
     }
 
     // ── Enable-chain building blocks ──────────────────────────────────────

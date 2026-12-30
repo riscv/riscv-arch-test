@@ -70,6 +70,15 @@ coverpoints:
     expectation: Reserved encodings and encodings of unimplemented extensions raise illegal-instruction or virtual-instruction.
     bins: One bin per swept encoding
   - name: |-
+      cp_zilx_aqrl
+      cp_zilx_funct3_rsv
+      cp_zilx_unscaled_byte_rsv
+      cp_zilx_rv32_rsv
+    goal: Reserved Zilx encodings
+    description: Same sweep as Ssstrict_S, from VS-mode and VU-mode.
+    expectation: Reserved encodings raise illegal-instruction or virtual-instruction.
+    bins: One bin per swept encoding and privilege mode
+  - name: |-
       cp_Ftype
       cp_fsqrt
       cp_fclass

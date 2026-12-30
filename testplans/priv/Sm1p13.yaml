@@ -43,8 +43,8 @@ coverpoints:
     notes: |-
       Sm_mcsr_cg/cp_msip
   - heading: "Notes:"
-  - heading: "NOTE : It's tests and coverage files are under the S.py and S_coverage.svh respectvely with the guard of  `ifdef SM1P13_SUPPORTED"
-  - heading: LCOFI tested in Sscofpmf test plan
+  - heading: "NOTE: Tests and coverage are in Sm.py and Sm_coverage.svh, guarded by `ifdef SM1P13P0_OR_LATER_SUPPORTED."
+  - heading: LCOFI tested in Sscofpmf testplan
   - heading: VS-mode counter overflow tested in Shlcofideleg
   - heading: Hints with MXLEN > XLEN not tested
   - heading: Hardware errors tested with Smrnmi

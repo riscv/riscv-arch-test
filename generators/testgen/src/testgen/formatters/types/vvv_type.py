@@ -212,6 +212,7 @@ def format_vvv_like_type(
     enable_vs2_preload: bool = False,
     egs: int = 1,
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.vs1 is not None and params.vs1_val_pointer is not None, (
         f"vs1 and vs1_val_pointer must be provided for {type_name}-type instructions"
     )
@@ -291,6 +292,6 @@ def format_vvv_like_type(
         test_data.vec_regs.return_register(0)
 
     min_vlen = compute_egs_vlen(params.sew, params.lmul, egs)
-    handle_parameter_exclusions(params.lmul, params.sew, setup, check, min_vlen=min_vlen)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start, min_vlen=min_vlen)
 
     return (setup, test, check)

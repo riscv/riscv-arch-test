@@ -1,0 +1,52 @@
+
+=== Bit Manipulation Extensions
+
+==== ext:zba[] Address Generation
+
+include::{testplansdir}/Zba.adoc[]
+
+include::norm/Zba_norm_rules.adoc[]
+
+==== ext:zbb[] Basic Bit Manipulation
+
+include::{testplansdir}/Zbb.adoc[]
+
+include::norm/Zbb_norm_rules.adoc[]
+
+==== ext:zbs[] Single-Bit Manipulation
+
+include::{testplansdir}/Zbs.adoc[]
+
+include::norm/Zbs_norm_rules.adoc[]
+
+==== ext:b[] Bit Manipulation
+
+B has no tests of its own.  It is tested by Zba, Zbb, and Zbs.
+
+==== ext:zbc[] Carry-Less Multiplication
+
+include::{testplansdir}/Zbc.adoc[]
+
+include::norm/Zbc_norm_rules.adoc[]
+
+==== ext:zbkb[] Bit Manipulation for Cryptography
+
+include::{testplansdir}/Zbkb.adoc[]
+
+include::norm/Zbkb_norm_rules.adoc[]
+
+See also normative rules from <<t-Zbb-normative-rules,Zbb>>.
+
+==== ext:zbkc[] Carry-Less Multiplication for Cryptography
+
+include::{testplansdir}/Zbkc.adoc[]
+
+include::norm/Zbkc_norm_rules.adoc[]
+
+See also normative rules from <<t-Zbc-normative-rules,Zbc>>.
+
+==== ext:zbkx[] Crossbar Permutations
+
+include::{testplansdir}/Zbkx.adoc[]
+
+include::norm/Zbkx_norm_rules.adoc[]

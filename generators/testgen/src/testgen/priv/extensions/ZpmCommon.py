@@ -15,7 +15,7 @@ test generators.
 from dataclasses import dataclass
 
 from testgen.asm.csr import gen_csr_write_sigupd
-from testgen.asm.helpers import arch_block, comment_banner, write_sigupd
+from testgen.asm.helpers import arch_block, comment_banner, indexed_load, write_sigupd
 from testgen.asm.tsbi import tsbi_call
 from testgen.data.state import TestData
 from testgen.priv.extensions.sv.page_tables import RV64_SV_MODES, SV39, PteFlags, create_page_mapping
@@ -65,6 +65,27 @@ CP_MASKING = "cp_pmlen_masking"
 # Scalar loads and stores. Store entries are (store mnemonic, readback load).
 READS = ["lb", "lbu", "lh", "lhu", "lw", "lwu", "ld"]
 WRITES = [("sb", "lbu"), ("sh", "lhu"), ("sw", "lwu"), ("sd", "ld")]
+ZILX_LOAD_OPS = (
+    "lxh",
+    "lxw",
+    "lxd",
+    "lxhu",
+    "lxwu",
+    "lxsb",
+    "lxsh",
+    "lxsw",
+    "lxsd",
+    "lxsbu",
+    "lxshu",
+    "lxswu",
+    "lxsuwb",
+    "lxsuwh",
+    "lxsuww",
+    "lxsuwd",
+    "lxsuwbu",
+    "lxsuwhu",
+    "lxsuwwu",
+)
 AMO_OPS = ["swap", "add", "xor", "and", "or", "min", "max", "minu", "maxu"]
 # AMO tables contain (mnemonic, readback instruction).
 RV64A_AMOS = [(f"amo{op}.{size}", readback) for op in AMO_OPS for size, readback in (("w", "lw"), ("d", "ld"))]
@@ -847,6 +868,24 @@ def generate_instruction_sweep_tests(
             lines.extend(probe_load(mn, upper, _binname(prefix, upper, mn), test_data, cg))
         for mn, rb in WRITES:
             lines.extend(probe_store(mn, rb, upper, _binname(prefix, upper, mn), test_data, cg))
+        lines.append("#ifdef ZILX_SUPPORTED")
+        for mn in ZILX_LOAD_OPS:
+            addr, base, result, index = test_data.int_regs.get_registers(4)
+            setup, load, cleanup = indexed_load(mn, result, addr, index)
+            lines.extend(
+                [
+                    *_tagged_address(base, addr, "pm_lo_page", upper),
+                    *_seed(base, result),
+                    f"LI(x{result}, {hex(SENTINEL)})",
+                    *setup,
+                    test_data.add_testcase(_binname(prefix, upper, mn), CP_MASKING, cg),
+                    load,
+                    *cleanup,
+                    write_sigupd(result, test_data),
+                ]
+            )
+            test_data.int_regs.return_registers([addr, base, result, index])
+        lines.append("#endif")
 
         amos = []
         for mn, rb in RV64A_AMOS:
@@ -1264,7 +1303,8 @@ def set_mprv(enable: bool, test_data: TestData, mpp: str = "PRV_M") -> list[str]
 
 def _mprv_lw_sw_probe(mpp: str, cp: str, prefix: str, test_data: TestData, cg: str) -> list[str]:
     """lw/sw through a pointer with MPRV=1/MPP=mpp, swept over _MPRV_UPPER_PATTERNS.
-    MPRV stays set between accesses and is cleared once the sweep is done.
+    MPRV is set for each probe access and cleared before each signature update, so the
+    signature access uses M-mode rules, not the translation and protection of MPP.
     """
     b, a, data, chk = test_data.int_regs.get_registers(4)
     lines = []
@@ -1277,6 +1317,7 @@ def _mprv_lw_sw_probe(mpp: str, cp: str, prefix: str, test_data: TestData, cg: s
                 *set_mprv(True, test_data, mpp),
                 test_data.add_testcase(_binname(prefix, upper, "lw"), cp, cg),
                 f"lw x{chk}, 0(x{a})",
+                *set_mprv(False, test_data),
                 write_sigupd(chk, test_data),
                 *_seed(b, data),
                 f"LI(x{data}, {hex(VALUE_NEW)})",
@@ -1285,6 +1326,7 @@ def _mprv_lw_sw_probe(mpp: str, cp: str, prefix: str, test_data: TestData, cg: s
                 f"sw x{data}, 0(x{a})",
                 *set_mprv(True, test_data, mpp),
                 f"lw x{chk}, 0(x{b})",
+                *set_mprv(False, test_data),
                 write_sigupd(chk, test_data),
             ]
         )

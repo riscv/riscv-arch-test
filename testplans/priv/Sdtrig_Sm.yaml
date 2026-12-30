@@ -24,12 +24,7 @@ notes: |
   optional context registers hold 0 if they exist
 coverpoints:
   - heading: Access
-  - name: |-
-      cp_csr_access_common_disabled
-      cp_csr_access_common_icount
-      cp_csr_access_common_itrigger
-      cp_csr_access_common_etrigger
-      cp_csr_access_common_mcontrol6
+  - name: cp_csr_access_common_disabled
     goal: |-
       Access all Sdtrig CSRs common to all triggers
       Accesses to trigger CSRs used by any of the implemented triggers must succeed
@@ -43,8 +38,20 @@ coverpoints:
     expectation: |-
       WARL
       illegal instruction exception on CSR access if it is not implemented by any trigger
-    bins: triggers that support the type * implemented regs (2-8) * 5 accesses
+    bins: triggers with type = 15 (disabled) * implemented regs (2-8) * 5 accesses
     notes: "comments on test results: No exceptions. Tcontrol and mscontext not implemented on spike"
+  - name: cp_csr_access_common_icount
+    goal: Same as cp_csr_access_common_disabled, for triggers that support type 3 (icount)
+    bins: triggers that support icount * implemented regs (2-8) * 5 accesses
+  - name: cp_csr_access_common_itrigger
+    goal: Same as cp_csr_access_common_disabled, for triggers that support type 4 (itrigger)
+    bins: triggers that support itrigger * implemented regs (2-8) * 5 accesses
+  - name: cp_csr_access_common_etrigger
+    goal: Same as cp_csr_access_common_disabled, for triggers that support type 5 (etrigger)
+    bins: triggers that support etrigger * implemented regs (2-8) * 5 accesses
+  - name: cp_csr_access_common_mcontrol6
+    goal: Same as cp_csr_access_common_disabled, for triggers that support type 6 (mcontrol6)
+    bins: triggers that support mcontrol6 * implemented regs (2-8) * 5 accesses
   - heading: "Note: Use CSRW/CSRR to access registers in all modes"
   - heading: "Native Triggers: breakpoint delegation from S/U-mode is tested in Sdtrig_S and Sdtrig_U (cp_mcontrol6_delegate_s/u, cp_icount_delegate_s/u)"
   - name: A Extension
@@ -147,9 +154,9 @@ coverpoints:
       Breakpoint exception when the element at tdata2 is active
       No breakpoint exception when the element at tdata2 is masked off
     bins: 2 mask states * 4 SEW * 2 ops
-  - name: cp_cm_pop_push (not generated)
+  - name: cp_cm_pop_push
     status: >-
-      Not generated until the Sail reference model supports Zcmp: Sail 0.16 has no Zcmp extension
+      Not tested until the Sail reference model supports Zcmp: Sail 0.16 has no Zcmp extension
       (model/core/extensions.sail has no Ext_Zcmp; riscv/sail-riscv#730 adds it and is open), and no CI
       configuration claims both Zcmp and Sdtrig. With #730, cm.push and cm.pop make one vmem_write or vmem_read
       per register, which Sail's per-access trigger matching (model/sys/vmem_utils.sail) checks individually
@@ -1117,8 +1124,8 @@ coverpoints:
       After each case, rvtest_trap_count is written to the signature.
     expectation: Breakpoint into M just before the first instruction of the S-mode handler iff the context matches
     bins: NTRIG * 2 per available context
-  - name: cp_smode_fields_hardwired (not generated)
-    status: "Not generated: the textra tests do not check svalue/sselect on harts without S"
+  - name: cp_smode_fields_hardwired
+    status: "Not tested: the textra tests do not check svalue/sselect on harts without S"
     description: |-
       NOT GENERATED: svalue/sselect "should" (not must) be tied to 0 without S-mode, so a hart that implements them is legal.
       For each of UDB_SDTRIG_NUM_TRIGGERS in tselect:

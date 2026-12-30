@@ -47,7 +47,7 @@ coverpoints:
     expectation: |-
       (a) virtual-instruction exception when V=1 and henvcfg.SSE=0.
       (b) virtual-instruction exception in VU-mode when senvcfg.SSE=0.
-      Note the flavour split, which is why this is separate from the U sheet: the SAME gating condition yields ILLEGAL-instruction when V=0 and VIRTUAL-instruction when V=1. Gating by menvcfg.SSE stays ILLEGAL even at V=1.
+      Note the flavour split, which is why this is separate from the U testplan: the SAME gating condition yields ILLEGAL-instruction when V=0 and VIRTUAL-instruction when V=1. Gating by menvcfg.SSE stays ILLEGAL even at V=1.
       Memory, rd and ssp unchanged.
     bins: instr {SSAMOSWAP.W, SSAMOSWAP.D} x mode {VS, VU} x gate {henvcfg.SSE=0, (henvcfg.SSE=1 & senvcfg.SSE=0)} x result {virtual_instruction}
   - name: cp_ss_instr_inactive_virt
@@ -130,7 +130,7 @@ coverpoints:
       With V=1, menvcfg.SSE=1, henvcfg.SSE=1 (and senvcfg.SSE=1 for VU), map the shadow stack page with a VS-stage PTE of xwr=010 and a G-stage PTE with R=W=1, U=1. Sweep the VS-stage PBMT and the G-stage PBMT independently over {PMA, NC, IO}, and execute each SS instruction that accesses memory from VS-mode and from VU-mode: SSPUSH x1/x5, C.SSPUSH x1, SSPOPCHK x1/x5, C.SSPOPCHK x5, SSAMOSWAP.W and SSAMOSWAP.D.
       Repeat with henvcfg.PBMTE=0 (menvcfg.PBMTE=1), and with menvcfg.PBMTE=0, which makes henvcfg.PBMTE read-only zero.
       Svpbmt applies the two stages in order: "if hgatp.MODE is not equal to zero, non-zero G-stage PTE PBMT bits override the attributes in the PMA to produce an intermediate set of attributes" ([norm:Svpbmt_hgatp_stage_override_rule]), then "if vsatp.MODE is not equal to zero, non-zero VS-stage PTE PBMT bits override the intermediate attributes to produce the final set of attributes used by accesses to the page in question" ([norm:Svpbmt_vsatp_stage_override_rule]).
-      SSAMOSWAP is not executed where the final type is NC, for the reason given in cp_ss_non_idempotent_s_zicfiss on the Zicfiss_S sheet.
+      SSAMOSWAP is not executed where the final type is NC, for the reason given in cp_ss_non_idempotent_s_zicfiss in the Zicfiss_S testplan.
     expectation: |-
       menvcfg.PBMTE=1 and henvcfg.PBMTE=1: the final memory type is the VS-stage PBMT if it is nonzero, else the G-stage PBMT if it is nonzero, else the PMA.
        Final type IO is non-idempotent: store/AMO access-fault (cause=7), with the faulting guest VA in the tval register of the mode the trap is taken in. This covers VS=IO over any G-stage PBMT, and VS=PMA over G=IO.
@@ -157,7 +157,7 @@ coverpoints:
        cp_ss_page_access_zicfiss
        cp_ss_page_crossing_zicfiss
        cp_ss_page_ad_bits_zicfiss
-      NOT re-run: cp_ssp_csr_gating_u_zicfiss, cp_ss_instr_inactive_zicfiss, cp_ssamoswap_sse_gating_zicfiss and cp_ss_non_idempotent_zicfiss -- their virtualised equivalents are cp_ssp_csr_gating_vs and cp_ssp_csr_gating_vu, cp_ss_enable_chain_cross, cp_ssamoswap_sse_gating_vs and cp_ssamoswap_sse_gating_vu and cp_ss_non_idempotent_virt_zicfiss on this sheet.
+      NOT re-run: cp_ssp_csr_gating_u_zicfiss, cp_ss_instr_inactive_zicfiss, cp_ssamoswap_sse_gating_zicfiss and cp_ss_non_idempotent_zicfiss -- their virtualised equivalents are cp_ssp_csr_gating_vs and cp_ssp_csr_gating_vu, cp_ss_enable_chain_cross, cp_ssamoswap_sse_gating_vs and cp_ssamoswap_sse_gating_vu and cp_ss_non_idempotent_virt_zicfiss in this testplan.
       Two V=1 differences apply to every re-run: translation is two-stage, so a fault may surface as a guest-page-fault (cause 23) instead of 15; and the gating flavour differs, ILLEGAL for menvcfg versus VIRTUAL for henvcfg/senvcfg.
     expectation: Identical architectural results to the U-mode runs except where two-stage translation or the enable-chain flavour changes the reported cause, as described above.
     bins: priv_mode {vs, vu} x (all bins of each reused coverpoint)

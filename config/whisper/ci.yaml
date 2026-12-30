@@ -4,9 +4,10 @@
 
 ci_enabled: true
 exclude_extensions:
-  # Max configs: Whisper uses mstatus.MIE/SIE for breakpoint reentrancy but keeps tcontrol.mte/mpte
-  # writable (https://github.com/tenstorrent/whisper/issues/445). Sail hardwires them to 0.
-  - Sdtrig_Sm_tcontrol
+  # When XLEN < SEW, Whisper zero-extends the scalar operand of vclmul.vx and vclmulh.vx, but Sail incorrectly
+  # sign-extends it (https://github.com/riscv/sail-riscv/issues/2229).
+  - ZvbcZve64x-vclmul.vx
+  - ZvbcZve64x-vclmulh.vx
 install_script: ".github/scripts/install-whisper.sh"
 apt_packages: "libboost-program-options-dev"
 shards: 2

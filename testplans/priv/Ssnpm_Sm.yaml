@@ -3,7 +3,7 @@ suite: Ssnpm_Sm
 title: Ssnpm Coverpoints (M-mode with MPRV)
 notes: |
   Ssnpm provides pointer masking for U-mode via senvcfg.PMM.
-  In this sheet , test plan is for the M-mode part of Ssnpm: M-mode accesses memory as U-mode via MPRV.
+  This testplan is for the M-mode part of Ssnpm: M-mode accesses memory as U-mode via MPRV.
   - tests run in M-mode with mstatus.MPRV=1 and mstatus.MPP=U
   - The suite requires Ssnpm because senvcfg.PMM governs the access. mseccfg.PMM is swept only if Smmpm is supported, to show that it does not apply.
 coverpoints:

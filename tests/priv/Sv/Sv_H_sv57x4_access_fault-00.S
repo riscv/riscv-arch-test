@@ -210,7 +210,7 @@ RVTEST_BEGIN
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_hlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
-  LI_FIXED_LEN(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS_STORE) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
+  LI_FIXED_LEN(x15, ((((RVMODEL_ACCESS_FAULT_ADDRESS_STORE) >> 12) << 10) & 0x3ffffffffffc00) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x15, 0(x6)
   hfence.vvma
   hfence.gvma
@@ -275,7 +275,7 @@ Sv_H_twostage_cg_cp_twostage_access_fault_store_leaf_store:
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_hlvl0_pg_tbl + ((((0x7028500403000 + 0x1000)) >> 12) & 0x1ff) * 8)
-  LI_FIXED_LEN(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
+  LI_FIXED_LEN(x15, ((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) >> 12) << 10) & 0x3ffffffffffc00) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x15, 0(x6)
   hfence.vvma
   hfence.gvma
@@ -317,7 +317,7 @@ Sv_H_twostage_cg_cp_twostage_access_fault_store_vs_table_store:
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_vlvl0_pg_tbl + (((0x07028500403000) >> 12) & 0x1ff) * 8)
-  LI_FIXED_LEN(x15, ((((((0x7028500403000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  LI_FIXED_LEN(x15, (((((((0x7028500403000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 12) << 10) & 0x3ffffffffffc00) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x15, 0(x6)
   LA(x6, rvtest_Hroot_pg_tbl + ((((((0x7028500403000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 48) & 0x7ff) * 8)
   LA(x15, rvtest_hlvl3_pg_tbl)
@@ -341,7 +341,7 @@ Sv_H_twostage_cg_cp_twostage_access_fault_store_vs_table_store:
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_hlvl1_pg_tbl + ((((((0x7028500403000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 21) & 0x1ff) * 8)
-  LI_FIXED_LEN(x15, (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7)) >> 12) << 10) | (PTE_V))
+  LI_FIXED_LEN(x15, ((((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7)) >> 12) << 10) & 0x3ffffffffffc00) | (PTE_V))
   SREG x15, 0(x6)
   hfence.vvma
   hfence.gvma
@@ -415,7 +415,7 @@ Sv_H_twostage_cg_cp_twostage_access_fault_store_g_table_store:
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_hlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
-  LI_FIXED_LEN(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
+  LI_FIXED_LEN(x15, ((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) >> 12) << 10) & 0x3ffffffffffc00) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x15, 0(x6)
   hfence.vvma
   hfence.gvma
@@ -483,7 +483,7 @@ Sv_H_twostage_cg_cp_twostage_access_fault_load_leaf_load:
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_hlvl0_pg_tbl + ((((0x7028500403000 + 0x1000)) >> 12) & 0x1ff) * 8)
-  LI_FIXED_LEN(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
+  LI_FIXED_LEN(x15, ((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) >> 12) << 10) & 0x3ffffffffffc00) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x15, 0(x6)
   hfence.vvma
   hfence.gvma
@@ -528,7 +528,7 @@ Sv_H_twostage_cg_cp_twostage_access_fault_load_vs_table_load:
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_vlvl0_pg_tbl + (((0x07028500403000) >> 12) & 0x1ff) * 8)
-  LI_FIXED_LEN(x15, ((((((0x7028500403000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  LI_FIXED_LEN(x15, (((((((0x7028500403000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 12) << 10) & 0x3ffffffffffc00) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x15, 0(x6)
   LA(x6, rvtest_Hroot_pg_tbl + ((((((0x7028500403000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 48) & 0x7ff) * 8)
   LA(x15, rvtest_hlvl3_pg_tbl)
@@ -552,7 +552,7 @@ Sv_H_twostage_cg_cp_twostage_access_fault_load_vs_table_load:
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_hlvl1_pg_tbl + ((((((0x7028500403000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 21) & 0x1ff) * 8)
-  LI_FIXED_LEN(x15, (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7)) >> 12) << 10) | (PTE_V))
+  LI_FIXED_LEN(x15, ((((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7)) >> 12) << 10) & 0x3ffffffffffc00) | (PTE_V))
   SREG x15, 0(x6)
   hfence.vvma
   hfence.gvma
@@ -629,7 +629,7 @@ Sv_H_twostage_cg_cp_twostage_access_fault_load_g_table_load:
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_hlvl0_pg_tbl + (((0x7028500403000) >> 12) & 0x1ff) * 8)
-  LI_FIXED_LEN(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS_FETCH) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
+  LI_FIXED_LEN(x15, ((((RVMODEL_ACCESS_FAULT_ADDRESS_FETCH) >> 12) << 10) & 0x3ffffffffffc00) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x15, 0(x6)
   hfence.vvma
   hfence.gvma
@@ -694,7 +694,7 @@ Sv_H_twostage_cg_cp_twostage_access_fault_fetch_leaf_exec:
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_hlvl0_pg_tbl + ((((0x7028500403000 + 0x1000)) >> 12) & 0x1ff) * 8)
-  LI_FIXED_LEN(x15, (((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) >> 12) << 10) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
+  LI_FIXED_LEN(x15, ((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) >> 12) << 10) & 0x3ffffffffffc00) | (PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x15, 0(x6)
   hfence.vvma
   hfence.gvma
@@ -736,7 +736,7 @@ Sv_H_twostage_cg_cp_twostage_access_fault_fetch_vs_table_exec:
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_vlvl0_pg_tbl + (((0x07028500403000) >> 12) & 0x1ff) * 8)
-  LI_FIXED_LEN(x15, ((((((0x7028500403000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 12) << 10) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
+  LI_FIXED_LEN(x15, (((((((0x7028500403000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 12) << 10) & 0x3ffffffffffc00) | (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V))
   SREG x15, 0(x6)
   LA(x6, rvtest_Hroot_pg_tbl + ((((((0x7028500403000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 48) & 0x7ff) * 8)
   LA(x15, rvtest_hlvl3_pg_tbl)
@@ -760,7 +760,7 @@ Sv_H_twostage_cg_cp_twostage_access_fault_fetch_vs_table_exec:
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_hlvl1_pg_tbl + ((((((0x7028500403000) & ~0x1ff000) | (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7) & 0xFFF) / 8) << 12))) >> 21) & 0x1ff) * 8)
-  LI_FIXED_LEN(x15, (((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7)) >> 12) << 10) | (PTE_V))
+  LI_FIXED_LEN(x15, ((((((RVMODEL_ACCESS_FAULT_ADDRESS_LOAD + 7) & ~7)) >> 12) << 10) & 0x3ffffffffffc00) | (PTE_V))
   SREG x15, 0(x6)
   hfence.vvma
   hfence.gvma

@@ -22,10 +22,10 @@ normative_rule_definitions:
   # Mnemonic|Instruction === insn:vandn.*[]|<<insns-vandn>>¶ insn:vbrev8.v*[]|<<insns-vbrev8>>¶
   # insn:vrev8.v*[]|<<insns-vrev8>>¶ insn:vrol.*[]|<<insns-vrol>>¶ insn:vror.*[]|<<insns-vror>> ===
   - name: Zvkb_insns_tbl
-    # Representative coverpoints; also the Zvkb8, Zvkb16 and Zvkb64 covergroups
+    # Representative coverpoints; also the Zvkb SEW=8, Zvkb SEW=16 and Zvkb SEW=64 covergroups
     coverpoint:
       [
-        "Zvkb32_{vandn_vv,vandn_vx,vbrev8_v,vrev8_v,vrol_vv,vrol_vx,vror_vv,vror_vx,vror_vi}_cg/cp_asm_count",
+        "Zvkb_{vandn_vv,vandn_vx,vbrev8_v,vrev8_v,vrol_vv,vrol_vx,vror_vv,vror_vx,vror_vi}_sew32_cg/cp_asm_count",
       ]
 
   # Instruction Group|Extension|EGW|EEW|EGS === AES|extzvkned|128|32|4¶ SHA256|extzvknha|128|32|4¶
@@ -35,12 +35,12 @@ normative_rule_definitions:
     # Representative coverpoints: one instruction of each group; also cr_vl_lmul_egs* of the others
     coverpoint:
       [
-        "Zvkned_vaesef_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvknha_vsha2ch_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvknhb64_vsha2ch_vv_cg/cr_vl_lmul_egs4_sew64",
-        "Zvkg_vghsh_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvksed_vsm4r_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvksh_vsm3c_vi_cg/cr_vl_lmul_egs8_sew32",
+        "Zvkned_vaesef_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvknha_vsha2ch_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "ZvknhbZve64x_vsha2ch_vv_sew64_cg/cr_vl_lmul_egs4_sew64",
+        "Zvkg_vghsh_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksed_vsm4r_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksh_vsm3c_vi_sew32_cg/cr_vl_lmul_egs8_sew32",
       ]
 
   # Instructions|Required SEW === insn:vaes*[]|32¶ Zvknha: insn:vsha2*[]|32¶ Zvknhb:
@@ -49,13 +49,13 @@ normative_rule_definitions:
     # Representative coverpoints: one instruction of each group; also cr_vl_lmul_egs* of the others
     coverpoint:
       [
-        "Zvkned_vaesef_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvknha_vsha2ch_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvknhb32_vsha2ch_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvknhb64_vsha2ch_vv_cg/cr_vl_lmul_egs4_sew64",
-        "Zvkg_vghsh_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvksed_vsm4r_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvksh_vsm3c_vi_cg/cr_vl_lmul_egs8_sew32",
+        "Zvkned_vaesef_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvknha_vsha2ch_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvknhb_vsha2ch_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "ZvknhbZve64x_vsha2ch_vv_sew64_cg/cr_vl_lmul_egs4_sew64",
+        "Zvkg_vghsh_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksed_vsm4r_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksh_vsm3c_vi_sew32_cg/cr_vl_lmul_egs8_sew32",
       ]
 
   # Since vl and vstart refer to elements, Vector Crypto instructions that use element
@@ -94,7 +94,7 @@ normative_rule_definitions:
   # scalar element group. These instructions enable a single key, specified as a scalar
   # element group in vs2, to be applied to each element group of register group vd.
   - name: veccrypto_vsins_vs2
-    coverpoint: ["Zvkned_vaesdf_vs_cg/cp_vs2_egs4"]
+    coverpoint: ["Zvkned_vaesdf_vs_sew32_cg/cp_vs2_egs4"]
 
   # For implementations with VLEN >= 128, vs2 refers to a single register. Thus, the vd
   # register group must not overlap the vs2 register. However, in implementations where VLEN
@@ -107,7 +107,7 @@ normative_rule_definitions:
 
   # they return vector results to vd, which is also a source vector operand.
   - name: veccrypto_vsins_vd
-    coverpoint: ["Zvkg_vghsh_vv_cg/cp_vd_egs4"]
+    coverpoint: ["Zvkg_vghsh_vv_sew32_cg/cp_vd_egs4"]
 
   # The Zvknhb, Zvkn, Zvknc, Zvkng, and Zvksc extensions depend on ext:zve64x[].
   - name: Zvknhb_Zvkn_Zvknc_Zvkng_Zvksc_depZve64x
@@ -132,13 +132,13 @@ normative_rule_definitions:
 
   # Each bit of Op1 is inverted and logically ANDed with the corresponding bits in vs2.
   - name: vandn_op
-    # Representative coverpoints; also Zvkb16, Zvkb32 and the Zvbb vandn covergroups
+    # Representative coverpoints; also Zvkb SEW=16, Zvkb SEW=32 and the Zvbb vandn covergroups
     coverpoint:
       [
-        "Zvkb8_vandn_vv_cg/cr_vs2_vs1_edges",
-        "Zvkb8_vandn_vx_cg/cr_vs2_rs1_edges",
-        "Zvkb64_vandn_vv_cg/cr_vs2_vs1_edges",
-        "Zvkb64_vandn_vx_cg/cr_vs2_rs1_edges",
+        "Zvkb_vandn_vv_sew8_cg/cr_vs2_vs1_edges",
+        "Zvkb_vandn_vx_sew8_cg/cr_vs2_rs1_edges",
+        "ZvkbZve64x_vandn_vv_sew64_cg/cr_vs2_vs1_edges",
+        "ZvkbZve64x_vandn_vx_sew64_cg/cr_vs2_rs1_edges",
       ]
 
   # In the vector-scalar version, Op1 is the sign-extended or truncated value in scalar register
@@ -147,10 +147,10 @@ normative_rule_definitions:
     # Representative coverpoints; also the Zvbb vandn.vx covergroups
     coverpoint:
       [
-        "Zvkb8_vandn_vx_cg/cr_vs2_rs1_edges",
-        "Zvkb16_vandn_vx_cg/cr_vs2_rs1_edges",
-        "Zvkb32_vandn_vx_cg/cr_vs2_rs1_edges",
-        "Zvkb64_vandn_vx_cg/cr_vs2_rs1_edges",
+        "Zvkb_vandn_vx_sew8_cg/cr_vs2_rs1_edges",
+        "Zvkb_vandn_vx_sew16_cg/cr_vs2_rs1_edges",
+        "Zvkb_vandn_vx_sew32_cg/cr_vs2_rs1_edges",
+        "ZvkbZve64x_vandn_vx_sew64_cg/cr_vs2_rs1_edges",
       ]
 
   # In the vector-vector version, Op1 is vs1.
@@ -158,41 +158,41 @@ normative_rule_definitions:
     # Representative coverpoints; also the Zvbb vandn.vv covergroups
     coverpoint:
       [
-        "Zvkb8_vandn_vv_cg/cr_vs2_vs1_edges",
-        "Zvkb16_vandn_vv_cg/cr_vs2_vs1_edges",
-        "Zvkb32_vandn_vv_cg/cr_vs2_vs1_edges",
-        "Zvkb64_vandn_vv_cg/cr_vs2_vs1_edges",
+        "Zvkb_vandn_vv_sew8_cg/cr_vs2_vs1_edges",
+        "Zvkb_vandn_vv_sew16_cg/cr_vs2_vs1_edges",
+        "Zvkb_vandn_vv_sew32_cg/cr_vs2_vs1_edges",
+        "ZvkbZve64x_vandn_vv_sew64_cg/cr_vs2_vs1_edges",
       ]
 
   # A bit reversal is performed on the bits of each byte.
   - name: vbrev8-v_op
-    # Representative coverpoints; also Zvkb16, Zvkb32 and the Zvbb vbrev8 covergroups
+    # Representative coverpoints; also Zvkb SEW=16, Zvkb SEW=32 and the Zvbb vbrev8 covergroups
     coverpoint:
       [
-        "Zvkb8_vbrev8_v_cg/{cp_vs2_edges, cr_vl_lmul_sew8}",
-        "Zvkb64_vbrev8_v_cg/{cp_vs2_edges, cr_vl_lmul_sew64}",
+        "Zvkb_vbrev8_v_sew8_cg/{cp_vs2_edges, cr_vl_lmul_sew8}",
+        "ZvkbZve64x_vbrev8_v_sew64_cg/{cp_vs2_edges, cr_vl_lmul_sew64}",
       ]
 
   # A byte reversal is performed on each element of vs2, effectively performing an endian swap.
   - name: vrev8-v_op
-    # Representative coverpoints; also Zvkb16, Zvkb32 and the Zvbb vrev8 covergroups
+    # Representative coverpoints; also Zvkb SEW=16, Zvkb SEW=32 and the Zvbb vrev8 covergroups
     coverpoint:
       [
-        "Zvkb8_vrev8_v_cg/{cp_vs2_edges, cr_vl_lmul_sew8}",
-        "Zvkb64_vrev8_v_cg/{cp_vs2_edges, cr_vl_lmul_sew64}",
+        "Zvkb_vrev8_v_sew8_cg/{cp_vs2_edges, cr_vl_lmul_sew8}",
+        "ZvkbZve64x_vrev8_v_sew64_cg/{cp_vs2_edges, cr_vl_lmul_sew64}",
       ]
 
   # The elements in vs2 are rotated left by the rotate amount specified by either the corresponding
   # elements of vs1 (vector-vector), or integer register rs1 (vector-scalar). Only the low log2(SEW)
   # bits of the rotate-amount value are used, all other bits are ignored.
   - name: vrol_op
-    # Representative coverpoints; also Zvkb16, Zvkb32 and the Zvbb vrol covergroups
+    # Representative coverpoints; also Zvkb SEW=16, Zvkb SEW=32 and the Zvbb vrol covergroups
     coverpoint:
       [
-        "Zvkb8_vrol_vv_cg/cr_vs2_vs1_edges",
-        "Zvkb8_vrol_vx_cg/cr_vs2_rs1_edges",
-        "Zvkb64_vrol_vv_cg/cr_vs2_vs1_edges",
-        "Zvkb64_vrol_vx_cg/cr_vs2_rs1_edges",
+        "Zvkb_vrol_vv_sew8_cg/cr_vs2_vs1_edges",
+        "Zvkb_vrol_vx_sew8_cg/cr_vs2_rs1_edges",
+        "ZvkbZve64x_vrol_vv_sew64_cg/cr_vs2_vs1_edges",
+        "ZvkbZve64x_vrol_vx_sew64_cg/cr_vs2_rs1_edges",
       ]
 
   # The elements in vs2 are rotated right by the rotate amount specified by either the corresponding
@@ -200,13 +200,13 @@ normative_rule_definitions:
   # (vector-immediate). Only the low log2(SEW) bits of the rotate-amount value are used, all other
   # bits are ignored.
   - name: vror_op
-    # Representative coverpoints; also Zvkb16, Zvkb32, Zvkb64 and the Zvbb vror covergroups
+    # Representative coverpoints; also Zvkb SEW=16, Zvkb SEW=32, Zvkb SEW=64 and the Zvbb vror covergroups
     coverpoint:
       [
-        "Zvkb8_vror_vv_cg/cr_vs2_vs1_edges",
-        "Zvkb8_vror_vx_cg/cr_vs2_rs1_edges",
-        "Zvkb8_vror_vi_cg/cr_vs2_imm_edges",
-        "Zvkb64_vror_vi_cg/cr_vs2_imm_edges",
+        "Zvkb_vror_vv_sew8_cg/cr_vs2_vs1_edges",
+        "Zvkb_vror_vx_sew8_cg/cr_vs2_rs1_edges",
+        "Zvkb_vror_vi_sew8_cg/cr_vs2_imm_edges",
+        "ZvkbZve64x_vror_vi_sew64_cg/cr_vs2_imm_edges",
         "TODO: vror.vi with i5=1 (rotate amounts 32-63 at SEW=64)",
       ]
 

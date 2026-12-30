@@ -13,7 +13,7 @@ normative_rule_definitions:
   - name: Zvkned_insns_tbl
     coverpoint:
       [
-        "Zvkned_{vaesef_vv,vaesef_vs,vaesem_vv,vaesem_vs,vaesdf_vv,vaesdf_vs,vaesdm_vv,vaesdm_vs,vaeskf1_vi,vaeskf2_vi,vaesz_vs}_cg/cp_asm_count",
+        "Zvkned_{vaesef_vv,vaesef_vs,vaesem_vv,vaesem_vs,vaesdf_vv,vaesdf_vs,vaesdm_vv,vaesdm_vs,vaeskf1_vi,vaeskf2_vi,vaesz_vs}_sew32_cg/cp_asm_count",
       ]
 
   # All of these instructions work on 128-bit element groups comprised of four 32-bit
@@ -21,10 +21,10 @@ normative_rule_definitions:
   - name: Zvkned_egw128b_elem32b
     coverpoint:
       [
-        "Zvkned_vaesef_vv_cg/cp_csr_vtype_lmul_egs4_sew32",
-        "Zvkned_vaesef_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvkned_vaeskf1_vi_cg/cr_vl_lmul_egs4_sew32",
-        "Zvkned_vaesz_vs_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesef_vv_sew32_cg/cp_csr_vtype_lmul_egs4_sew32",
+        "Zvkned_vaesef_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaeskf1_vi_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesz_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # To help avoid side-channel timing attacks, these instructions shall be implemented
@@ -39,9 +39,9 @@ normative_rule_definitions:
     # Representative coverpoints; cr_vl_lmul_egs4_sew32 in every Zvkned covergroup
     coverpoint:
       [
-        "Zvkned_vaesef_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvkned_vaeskf1_vi_cg/cr_vl_lmul_egs4_sew32",
-        "Zvkned_vaesz_vs_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesef_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaeskf1_vi_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesz_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # Likewise, vstart must be a multiple of EGS=4.
@@ -52,11 +52,11 @@ normative_rule_definitions:
   - name: vaesdf_final
     coverpoint:
       [
-        "Zvkned_vaesdf_vv_cg/cp_vd_egs4",
-        "Zvkned_vaesdf_vv_cg/cr_vs2_vd_edges_egs4_subbytes_0",
-        "Zvkned_vaesdf_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvkned_vaesdf_vs_cg/cr_vs2_vd_edges_egs4_subbytes_0",
-        "Zvkned_vaesdf_vs_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesdf_vv_sew32_cg/cp_vd_egs4",
+        "Zvkned_vaesdf_vv_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesdf_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesdf_vs_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesdf_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # The InvShiftRows and InvSubBytes steps are applied to each round state element
@@ -64,11 +64,11 @@ normative_rule_definitions:
   - name: vaesdf_ops
     coverpoint:
       [
-        "Zvkned_vaesdf_vv_cg/cp_vd_egs4",
-        "Zvkned_vaesdf_vv_cg/cp_vd_edges_egs4_byte_0",
-        "Zvkned_vaesdf_vv_cg/cp_vd_edges_egs4_byte_15",
-        "Zvkned_vaesdf_vs_cg/cp_vd_edges_egs4_byte_0",
-        "Zvkned_vaesdf_vs_cg/cp_vd_edges_egs4_byte_15",
+        "Zvkned_vaesdf_vv_sew32_cg/cp_vd_egs4",
+        "Zvkned_vaesdf_vv_sew32_cg/cp_vd_edges_egs4_byte_0",
+        "Zvkned_vaesdf_vv_sew32_cg/cp_vd_edges_egs4_byte_15",
+        "Zvkned_vaesdf_vs_sew32_cg/cp_vd_edges_egs4_byte_0",
+        "Zvkned_vaesdf_vs_sew32_cg/cp_vd_edges_egs4_byte_15",
       ]
 
   # This is then XORed with the round key in either the corresponding element group
@@ -76,22 +76,22 @@ normative_rule_definitions:
   - name: vaesdf_xor_form
     coverpoint:
       [
-        "{Zvkned_vaesdf_vv_cg,Zvkned_vaesdf_vs_cg}/cp_vs2_egs4",
-        "Zvkned_vaesdf_vv_cg/cp_vs2_edges_egs4",
-        "Zvkned_vaesdf_vv_cg/cr_vs2_vd_edges_egs4_subbytes_0",
-        "Zvkned_vaesdf_vs_cg/cp_vs2_edges_egs4",
-        "Zvkned_vaesdf_vs_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesdf_{vv,vs}_sew32_cg/cp_vs2_egs4",
+        "Zvkned_vaesdf_vv_sew32_cg/cp_vs2_edges_egs4",
+        "Zvkned_vaesdf_vv_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesdf_vs_sew32_cg/cp_vs2_edges_egs4",
+        "Zvkned_vaesdf_vs_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
       ]
 
   # A middle-round AES block cipher decryption is performed.
   - name: vaesdm_mid
     coverpoint:
       [
-        "Zvkned_vaesdm_vv_cg/cp_vd_egs4",
-        "Zvkned_vaesdm_vv_cg/cr_vs2_vd_edges_egs4_subbytes_0",
-        "Zvkned_vaesdm_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvkned_vaesdm_vs_cg/cr_vs2_vd_edges_egs4_subbytes_0",
-        "Zvkned_vaesdm_vs_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesdm_vv_sew32_cg/cp_vd_egs4",
+        "Zvkned_vaesdm_vv_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesdm_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesdm_vs_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesdm_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # The InvShiftRows and InvSubBytes steps are applied to each round state element
@@ -99,11 +99,11 @@ normative_rule_definitions:
   - name: vaesdm_ops
     coverpoint:
       [
-        "Zvkned_vaesdm_vv_cg/cp_vd_egs4",
-        "Zvkned_vaesdm_vv_cg/cp_vd_edges_egs4_byte_0",
-        "Zvkned_vaesdm_vv_cg/cp_vd_edges_egs4_byte_15",
-        "Zvkned_vaesdm_vs_cg/cp_vd_edges_egs4_byte_0",
-        "Zvkned_vaesdm_vs_cg/cp_vd_edges_egs4_byte_15",
+        "Zvkned_vaesdm_vv_sew32_cg/cp_vd_egs4",
+        "Zvkned_vaesdm_vv_sew32_cg/cp_vd_edges_egs4_byte_0",
+        "Zvkned_vaesdm_vv_sew32_cg/cp_vd_edges_egs4_byte_15",
+        "Zvkned_vaesdm_vs_sew32_cg/cp_vd_edges_egs4_byte_0",
+        "Zvkned_vaesdm_vs_sew32_cg/cp_vd_edges_egs4_byte_15",
       ]
 
   # This is then XORed with the round key in either the corresponding element group
@@ -112,31 +112,31 @@ normative_rule_definitions:
   - name: vaesdm_xor_form
     coverpoint:
       [
-        "{Zvkned_vaesdm_vv_cg,Zvkned_vaesdm_vs_cg}/cp_vs2_egs4",
-        "Zvkned_vaesdm_vv_cg/cp_vs2_edges_egs4",
-        "Zvkned_vaesdm_vv_cg/cr_vs2_vd_edges_egs4_subbytes_0",
-        "Zvkned_vaesdm_vs_cg/cp_vs2_edges_egs4",
-        "Zvkned_vaesdm_vs_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesdm_{vv,vs}_sew32_cg/cp_vs2_egs4",
+        "Zvkned_vaesdm_vv_sew32_cg/cp_vs2_edges_egs4",
+        "Zvkned_vaesdm_vv_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesdm_vs_sew32_cg/cp_vs2_edges_egs4",
+        "Zvkned_vaesdm_vs_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
       ]
 
   # InvMixColumns step.
   - name: vaesdm_invmix
     coverpoint:
       [
-        "Zvkned_vaesdm_vv_cg/cp_vd_egs4",
-        "Zvkned_vaesdm_vv_cg/cr_vs2_vd_edges_egs4_subbytes_0",
-        "Zvkned_vaesdm_vs_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesdm_vv_sew32_cg/cp_vd_egs4",
+        "Zvkned_vaesdm_vv_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesdm_vs_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
       ]
 
   # A final-round encryption function of the AES block cipher is performed.
   - name: vaesef_final
     coverpoint:
       [
-        "Zvkned_vaesef_vv_cg/cp_vd_egs4",
-        "Zvkned_vaesef_vv_cg/cr_vs2_vd_edges_egs4_subbytes_0",
-        "Zvkned_vaesef_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvkned_vaesef_vs_cg/cr_vs2_vd_edges_egs4_subbytes_0",
-        "Zvkned_vaesef_vs_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesef_vv_sew32_cg/cp_vd_egs4",
+        "Zvkned_vaesef_vv_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesef_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesef_vs_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesef_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # The SubBytes and ShiftRows steps are applied to each round state element group
@@ -144,11 +144,11 @@ normative_rule_definitions:
   - name: vaesef_ops
     coverpoint:
       [
-        "Zvkned_vaesef_vv_cg/cp_vd_egs4",
-        "Zvkned_vaesef_vv_cg/cp_vd_edges_egs4_byte_0",
-        "Zvkned_vaesef_vv_cg/cp_vd_edges_egs4_byte_15",
-        "Zvkned_vaesef_vs_cg/cp_vd_edges_egs4_byte_0",
-        "Zvkned_vaesef_vs_cg/cp_vd_edges_egs4_byte_15",
+        "Zvkned_vaesef_vv_sew32_cg/cp_vd_egs4",
+        "Zvkned_vaesef_vv_sew32_cg/cp_vd_edges_egs4_byte_0",
+        "Zvkned_vaesef_vv_sew32_cg/cp_vd_edges_egs4_byte_15",
+        "Zvkned_vaesef_vs_sew32_cg/cp_vd_edges_egs4_byte_0",
+        "Zvkned_vaesef_vs_sew32_cg/cp_vd_edges_egs4_byte_15",
       ]
 
   # This is then XORed with the round key in either the corresponding element group
@@ -157,22 +157,22 @@ normative_rule_definitions:
   - name: vaesef_xor_form
     coverpoint:
       [
-        "{Zvkned_vaesef_vv_cg,Zvkned_vaesef_vs_cg}/cp_vs2_egs4",
-        "Zvkned_vaesef_vv_cg/cp_vs2_edges_egs4",
-        "Zvkned_vaesef_vv_cg/cr_vs2_vd_edges_egs4_subbytes_0",
-        "Zvkned_vaesef_vs_cg/cp_vs2_edges_egs4",
-        "Zvkned_vaesef_vs_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesef_{vv,vs}_sew32_cg/cp_vs2_egs4",
+        "Zvkned_vaesef_vv_sew32_cg/cp_vs2_edges_egs4",
+        "Zvkned_vaesef_vv_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesef_vs_sew32_cg/cp_vs2_edges_egs4",
+        "Zvkned_vaesef_vs_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
       ]
 
   # A middle-round encryption function of the AES block cipher is performed.
   - name: vaesem_mid
     coverpoint:
       [
-        "Zvkned_vaesem_vv_cg/cp_vd_egs4",
-        "Zvkned_vaesem_vv_cg/cr_vs2_vd_edges_egs4_subbytes_0",
-        "Zvkned_vaesem_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvkned_vaesem_vs_cg/cr_vs2_vd_edges_egs4_subbytes_0",
-        "Zvkned_vaesem_vs_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesem_vv_sew32_cg/cp_vd_egs4",
+        "Zvkned_vaesem_vv_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesem_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesem_vs_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesem_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # The SubBytes, ShiftRows, and MixColumns steps are applied to each round state
@@ -180,11 +180,11 @@ normative_rule_definitions:
   - name: vaesem_ops
     coverpoint:
       [
-        "Zvkned_vaesem_vv_cg/cp_vd_egs4",
-        "Zvkned_vaesem_vv_cg/cp_vd_edges_egs4_byte_0",
-        "Zvkned_vaesem_vv_cg/cp_vd_edges_egs4_byte_15",
-        "Zvkned_vaesem_vs_cg/cp_vd_edges_egs4_byte_0",
-        "Zvkned_vaesem_vs_cg/cp_vd_edges_egs4_byte_15",
+        "Zvkned_vaesem_vv_sew32_cg/cp_vd_egs4",
+        "Zvkned_vaesem_vv_sew32_cg/cp_vd_edges_egs4_byte_0",
+        "Zvkned_vaesem_vv_sew32_cg/cp_vd_edges_egs4_byte_15",
+        "Zvkned_vaesem_vs_sew32_cg/cp_vd_edges_egs4_byte_0",
+        "Zvkned_vaesem_vs_sew32_cg/cp_vd_edges_egs4_byte_15",
       ]
 
   # This is then XORed with the round key in either the corresponding element group
@@ -193,22 +193,22 @@ normative_rule_definitions:
   - name: vaesem_xor_form
     coverpoint:
       [
-        "{Zvkned_vaesem_vv_cg,Zvkned_vaesem_vs_cg}/cp_vs2_egs4",
-        "Zvkned_vaesem_vv_cg/cp_vs2_edges_egs4",
-        "Zvkned_vaesem_vv_cg/cr_vs2_vd_edges_egs4_subbytes_0",
-        "Zvkned_vaesem_vs_cg/cp_vs2_edges_egs4",
-        "Zvkned_vaesem_vs_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesem_{vv,vs}_sew32_cg/cp_vs2_egs4",
+        "Zvkned_vaesem_vv_sew32_cg/cp_vs2_edges_egs4",
+        "Zvkned_vaesem_vv_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
+        "Zvkned_vaesem_vs_sew32_cg/cp_vs2_edges_egs4",
+        "Zvkned_vaesem_vs_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_0",
       ]
 
   # A single round of the forward AES-128 KeySchedule is performed.
   - name: vaeskf1_round
     coverpoint:
       [
-        "Zvkned_vaeskf1_vi_cg/cp_vd_egs4",
-        "Zvkned_vaeskf1_vi_cg/cp_imm_5bit_u",
-        "Zvkned_vaeskf1_vi_cg/cp_vs2_edges_egs4_byte_0",
-        "Zvkned_vaeskf1_vi_cg/cp_vs2_edges_egs4_byte_15",
-        "Zvkned_vaeskf1_vi_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaeskf1_vi_sew32_cg/cp_vd_egs4",
+        "Zvkned_vaeskf1_vi_sew32_cg/cp_imm_5bit_u",
+        "Zvkned_vaeskf1_vi_sew32_cg/cp_vs2_edges_egs4_byte_0",
+        "Zvkned_vaeskf1_vi_sew32_cg/cp_vs2_edges_egs4_byte_15",
+        "Zvkned_vaeskf1_vi_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # The next round key is generated word by word from the current round key element
@@ -216,29 +216,29 @@ normative_rule_definitions:
   - name: vaeskf1_wordgen
     coverpoint:
       [
-        "Zvkned_vaeskf1_vi_cg/cp_vs2_egs4",
-        "Zvkned_vaeskf1_vi_cg/cp_vs2_edges_egs4_byte_0",
-        "Zvkned_vaeskf1_vi_cg/cp_vs2_edges_egs4_byte_15",
+        "Zvkned_vaeskf1_vi_sew32_cg/cp_vs2_egs4",
+        "Zvkned_vaeskf1_vi_sew32_cg/cp_vs2_edges_egs4_byte_0",
+        "Zvkned_vaeskf1_vi_sew32_cg/cp_vs2_edges_egs4_byte_15",
       ]
 
   # ranges from 1 to 10, comes from uimm[3:0]; uimm[4] is ignored.
   - name: vaeskf1_uimm_src
-    coverpoint: ["Zvkned_vaeskf1_vi_cg/cp_imm_5bit_u"]
+    coverpoint: ["Zvkned_vaeskf1_vi_sew32_cg/cp_imm_5bit_u"]
 
   # The out-of-range uimm[3:0] values of 0 and 11-15 are mapped to in-range values by
   # inverting uimm[3].
   - name: vaeskf1_uimm_map
-    coverpoint: ["Zvkned_vaeskf1_vi_cg/cp_imm_5bit_u"]
+    coverpoint: ["Zvkned_vaeskf1_vi_sew32_cg/cp_imm_5bit_u"]
 
   # A single round of the forward AES-256 KeySchedule is performed.
   - name: vaeskf2_round
     coverpoint:
       [
-        "Zvkned_vaeskf2_vi_cg/cp_vd_egs4",
-        "Zvkned_vaeskf2_vi_cg/cp_imm_5bit_u",
-        "Zvkned_vaeskf2_vi_cg/cr_vs2_vd_edges_egs4_subbytes_vs2_0",
-        "Zvkned_vaeskf2_vi_cg/cr_vs2_vd_edges_egs4_subbytes_vs2_15",
-        "Zvkned_vaeskf2_vi_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaeskf2_vi_sew32_cg/cp_vd_egs4",
+        "Zvkned_vaeskf2_vi_sew32_cg/cp_imm_5bit_u",
+        "Zvkned_vaeskf2_vi_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_vs2_0",
+        "Zvkned_vaeskf2_vi_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_vs2_15",
+        "Zvkned_vaeskf2_vi_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # The next round key is generated word by word from the previous round key element
@@ -246,8 +246,8 @@ normative_rule_definitions:
   - name: vaeskf2_wordgen
     coverpoint:
       [
-        "Zvkned_vaeskf2_vi_cg/cp_vd_edges_egs4",
-        "Zvkned_vaeskf2_vi_cg/cr_vs2_vd_edges_egs4_subbytes_vs2_0",
+        "Zvkned_vaeskf2_vi_sew32_cg/cp_vd_edges_egs4",
+        "Zvkned_vaeskf2_vi_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_vs2_0",
       ]
 
   # least significant word of the next round key is generated by applying a function
@@ -256,46 +256,46 @@ normative_rule_definitions:
   - name: vaeskf2_rcon_lsw
     coverpoint:
       [
-        "Zvkned_vaeskf2_vi_cg/cp_vs2_egs4",
-        "Zvkned_vaeskf2_vi_cg/cp_imm_5bit_u",
-        "Zvkned_vaeskf2_vi_cg/cp_vs2_edges_egs4_byte_12",
-        "Zvkned_vaeskf2_vi_cg/cp_vs2_edges_egs4_byte_15",
+        "Zvkned_vaeskf2_vi_sew32_cg/cp_vs2_egs4",
+        "Zvkned_vaeskf2_vi_sew32_cg/cp_imm_5bit_u",
+        "Zvkned_vaeskf2_vi_sew32_cg/cp_vs2_edges_egs4_byte_12",
+        "Zvkned_vaeskf2_vi_sew32_cg/cp_vs2_edges_egs4_byte_15",
       ]
 
   # The round number is used to select the round constant as well as the function.
   - name: vaeskf2_rcon_func
-    coverpoint: ["Zvkned_vaeskf2_vi_cg/cp_imm_5bit_u"]
+    coverpoint: ["Zvkned_vaeskf2_vi_sew32_cg/cp_imm_5bit_u"]
 
   # ranges from 2 to 14, comes from uimm[3:0]; uimm[4] is ignored.
   - name: vaeskf2_uimm_src
-    coverpoint: ["Zvkned_vaeskf2_vi_cg/cp_imm_5bit_u"]
+    coverpoint: ["Zvkned_vaeskf2_vi_sew32_cg/cp_imm_5bit_u"]
 
   # The out-of-range uimm[3:0] values of 0-1 and 15 are mapped to in-range values by
   # inverting uimm[3].
   - name: vaeskf2_uimm_map
-    coverpoint: ["Zvkned_vaeskf2_vi_cg/cp_imm_5bit_u"]
+    coverpoint: ["Zvkned_vaeskf2_vi_sew32_cg/cp_imm_5bit_u"]
 
   # A round-0 AES block cipher operation is performed.
   - name: vaesz_round0
     coverpoint:
       [
-        "Zvkned_vaesz_vs_cg/cp_vd_egs4",
-        "Zvkned_vaesz_vs_cg/cr_vs2_vd_edges_egs4",
-        "Zvkned_vaesz_vs_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesz_vs_sew32_cg/cp_vd_egs4",
+        "Zvkned_vaesz_vs_sew32_cg/cr_vs2_vd_edges_egs4",
+        "Zvkned_vaesz_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # There is only a *.vs form of the instruction.
   - name: vaesz-vs_only
-    coverpoint: ["Zvkned_vaesz_vs_cg/cp_asm_count"]
+    coverpoint: ["Zvkned_vaesz_vs_sew32_cg/cp_asm_count"]
 
   # vs2 holds a scalar element group that is used as the round key for all of the
   # round state element groups.
   - name: vaesz_vs2_rk
     coverpoint:
       [
-        "Zvkned_vaesz_vs_cg/cp_vs2_egs4",
-        "Zvkned_vaesz_vs_cg/cp_vs2_edges_egs4",
-        "Zvkned_vaesz_vs_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesz_vs_sew32_cg/cp_vs2_egs4",
+        "Zvkned_vaesz_vs_sew32_cg/cp_vs2_edges_egs4",
+        "Zvkned_vaesz_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # All instructions shall be implemented with data-independent timing. That is, the latency of the
@@ -308,10 +308,10 @@ normative_rule_definitions:
     # Representative coverpoints; cr_vl_lmul_egs* in every vector crypto covergroup
     coverpoint:
       [
-        "Zvkned_vaesef_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvkg_vghsh_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvknhb64_vsha2ch_vv_cg/cr_vl_lmul_egs4_sew64",
-        "Zvksh_vsm3c_vi_cg/cr_vl_lmul_egs8_sew32",
+        "Zvkned_vaesef_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkg_vghsh_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "ZvknhbZve64x_vsha2ch_vv_sew64_cg/cr_vl_lmul_egs4_sew64",
+        "Zvksh_vsm3c_vi_sew32_cg/cr_vl_lmul_egs8_sew32",
       ]
 
   # Since vl and vstart refer to elements, Vector Crypto instructions that use elements groups
@@ -320,8 +320,8 @@ normative_rule_definitions:
     # Representative coverpoints; cr_vl_lmul_egs* in every vector crypto covergroup
     coverpoint:
       [
-        "Zvkned_vaesef_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvksh_vsm3me_vv_cg/cr_vl_lmul_egs8_sew32",
+        "Zvkned_vaesef_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksh_vsm3me_vv_sew32_cg/cr_vl_lmul_egs8_sew32",
         "TODO: vstart set to a nonzero multiple of EGS",
       ]
 
@@ -339,9 +339,9 @@ normative_rule_definitions:
     # Representative coverpoints; cp_vs2_edges_egs4 in every Zvkned and Zvksed *.vs covergroup
     coverpoint:
       [
-        "Zvkned_vaesef_vs_cg/cp_vs2_edges_egs4",
-        "Zvkned_vaesz_vs_cg/cp_vs2_edges_egs4",
-        "Zvksed_vsm4r_vs_cg/cp_vs2_edges_egs4",
+        "Zvkned_vaesef_vs_sew32_cg/cp_vs2_edges_egs4",
+        "Zvkned_vaesz_vs_sew32_cg/cp_vs2_edges_egs4",
+        "Zvksed_vsm4r_vs_sew32_cg/cp_vs2_edges_egs4",
       ]
 
   # they return vector results to vd, which is also a source vector operand.
@@ -349,8 +349,8 @@ normative_rule_definitions:
     # Representative coverpoints; the same coverpoints in the other Zvkned *.vs covergroups
     coverpoint:
       [
-        "Zvkned_vaesef_vs_cg/{cp_vd_edges_egs4_byte_0, cr_vl_lmul_egs4_sew32}",
-        "Zvksed_vsm4r_vs_cg/{cp_vd_edges_egs4_sm_byte_0, cr_vl_lmul_egs4_sew32}",
+        "Zvkned_vaesef_vs_sew32_cg/{cp_vd_edges_egs4_byte_0, cr_vl_lmul_egs4_sew32}",
+        "Zvksed_vsm4r_vs_sew32_cg/{cp_vd_edges_egs4_sm_byte_0, cr_vl_lmul_egs4_sew32}",
       ]
 
   # These instructions enable a single key, specified as a scalar element group in vs2, to be
@@ -359,10 +359,10 @@ normative_rule_definitions:
     # Representative coverpoints; also Zvkned_vaesdm_vs_cg and Zvkned_vaesem_vs_cg
     coverpoint:
       [
-        "Zvkned_vaesef_vs_cg/cr_vl_lmul_egs4_sew32",
-        "Zvkned_vaesdf_vs_cg/cr_vl_lmul_egs4_sew32",
-        "Zvkned_vaesz_vs_cg/cr_vl_lmul_egs4_sew32",
-        "Zvksed_vsm4r_vs_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesef_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesdf_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvkned_vaesz_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksed_vsm4r_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # It is important to note that the Vector Crypto instructions are independent of the

@@ -8,9 +8,9 @@ normative_rule_definitions:
   - name: Zvksh_egw256b_elem32b
     coverpoint:
       [
-        "Zvksh_vsm3c_vi_cg/cp_csr_vtype_lmul_egs8_sew32",
-        "Zvksh_vsm3c_vi_cg/cr_vl_lmul_egs8_sew32",
-        "Zvksh_vsm3me_vv_cg/cr_vl_lmul_egs8_sew32",
+        "Zvksh_vsm3c_vi_sew32_cg/cp_csr_vtype_lmul_egs8_sew32",
+        "Zvksh_vsm3c_vi_sew32_cg/cr_vl_lmul_egs8_sew32",
+        "Zvksh_vsm3me_vv_sew32_cg/cr_vl_lmul_egs8_sew32",
       ]
 
   # To help avoid side-channel timing attacks, these instructions shall be implemented with data-
@@ -23,8 +23,8 @@ normative_rule_definitions:
   - name: Zvksh_vl
     coverpoint:
       [
-        "Zvksh_vsm3c_vi_cg/cr_vl_lmul_egs8_sew32",
-        "Zvksh_vsm3me_vv_cg/cr_vl_lmul_egs8_sew32",
+        "Zvksh_vsm3c_vi_sew32_cg/cr_vl_lmul_egs8_sew32",
+        "Zvksh_vsm3me_vv_sew32_cg/cr_vl_lmul_egs8_sew32",
       ]
 
   # Likewise, vstart must be a multiple of EGS=8.
@@ -51,10 +51,10 @@ normative_rule_definitions:
   - name: vsm3c-vi_op
     coverpoint:
       [
-        "Zvksh_vsm3c_vi_cg/cp_vd_egs8",
-        "Zvksh_vsm3c_vi_cg/cp_imm_5bit_u",
-        "Zvksh_vsm3c_vi_cg/cr_vs2_vd_edges_egs8",
-        "Zvksh_vsm3c_vi_cg/cr_vl_lmul_egs8_sew32",
+        "Zvksh_vsm3c_vi_sew32_cg/cp_vd_egs8",
+        "Zvksh_vsm3c_vi_sew32_cg/cp_imm_5bit_u",
+        "Zvksh_vsm3c_vi_sew32_cg/cr_vs2_vd_edges_egs8",
+        "Zvksh_vsm3c_vi_sew32_cg/cr_vl_lmul_egs8_sew32",
       ]
 
   # SEW is any value other than 32.
@@ -75,9 +75,9 @@ normative_rule_definitions:
   - name: vsm3me-vv_op
     coverpoint:
       [
-        "Zvksh_vsm3me_vv_cg/cp_vd_egs8",
-        "Zvksh_vsm3me_vv_cg/cr_vs2_vs1_edges_egs8",
-        "Zvksh_vsm3me_vv_cg/cr_vl_lmul_egs8_sew32",
+        "Zvksh_vsm3me_vv_sew32_cg/cp_vd_egs8",
+        "Zvksh_vsm3me_vv_sew32_cg/cr_vs2_vs1_edges_egs8",
+        "Zvksh_vsm3me_vv_sew32_cg/cr_vl_lmul_egs8_sew32",
       ]
 
   # The current state of eight 32-bit words is read in as an element group from vd. Eight 32-bit
@@ -90,14 +90,14 @@ normative_rule_definitions:
   - name: vsm3c-vi_op_sm3
     coverpoint:
       [
-        "Zvksh_vsm3c_vi_cg/{cp_vd_edges_egs8, cp_vs2_edges_egs8, cr_vs2_vd_edges_egs8, cp_imm_5bit_u}",
+        "Zvksh_vsm3c_vi_sew32_cg/{cp_vd_edges_egs8, cp_vs2_edges_egs8, cr_vs2_vd_edges_egs8, cp_imm_5bit_u}",
       ]
 
   # The round number is provided by the 5-bit uimm unsigned immediate. Legal values are 0–31 and
   # indicate which group of two rounds are being performed. For example, if uimm=1, then rounds 2
   # and 3 are being performed.
   - name: vsm3c-vi_op_rnd
-    coverpoint: ["Zvksh_vsm3c_vi_cg/cp_imm_5bit_u"]
+    coverpoint: ["Zvksh_vsm3c_vi_sew32_cg/cp_imm_5bit_u"]
 
   # The sixteen most recent 32-bit message words are read in as two eight-element groups from vs1
   # and vs2. Each of these words is swapped from big endian to little endian. The next eight 32-bit
@@ -106,11 +106,14 @@ normative_rule_definitions:
   - name: vsm3me-vv_op_sm3
     coverpoint:
       [
-        "Zvksh_vsm3me_vv_cg/{cp_vs1_edges_egs8, cp_vs2_edges_egs8, cr_vs2_vs1_edges_egs8}",
+        "Zvksh_vsm3me_vv_sew32_cg/{cp_vs1_edges_egs8, cp_vs2_edges_egs8, cr_vs2_vs1_edges_egs8}",
       ]
 
   # SEW|EGW|Mnemonic|Instruction === 32|256|insn:vsm3me.vv[]|<<insns-vsm3me>>¶
   # 32|256|insn:vsm3c.vi[]|<<insns-vsm3c>> ===
   - name: Zvksh_insns_tbl
     coverpoint:
-      ["Zvksh_vsm3c_vi_cg/cp_asm_count", "Zvksh_vsm3me_vv_cg/cp_asm_count"]
+      [
+        "Zvksh_vsm3c_vi_sew32_cg/cp_asm_count",
+        "Zvksh_vsm3me_vv_sew32_cg/cp_asm_count",
+      ]

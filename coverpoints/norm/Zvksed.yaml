@@ -8,10 +8,10 @@ normative_rule_definitions:
   - name: Zvksed_egw128b_elem32b
     coverpoint:
       [
-        "Zvksed_vsm4k_vi_cg/cp_csr_vtype_lmul_egs4_sew32",
-        "Zvksed_vsm4k_vi_cg/cr_vl_lmul_egs4_sew32",
-        "Zvksed_vsm4r_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvksed_vsm4r_vs_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksed_vsm4k_vi_sew32_cg/cp_csr_vtype_lmul_egs4_sew32",
+        "Zvksed_vsm4k_vi_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksed_vsm4r_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksed_vsm4r_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # To help avoid side-channel timing attacks, these instructions shall be implemented with data-
@@ -24,9 +24,9 @@ normative_rule_definitions:
   - name: Zvksed_vl
     coverpoint:
       [
-        "Zvksed_vsm4k_vi_cg/cr_vl_lmul_egs4_sew32",
-        "Zvksed_vsm4r_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvksed_vsm4r_vs_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksed_vsm4k_vi_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksed_vsm4r_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksed_vsm4r_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # Likewise, vstart must be a multiple of EGS=4.
@@ -48,11 +48,11 @@ normative_rule_definitions:
   - name: vsm4k-vi_op
     coverpoint:
       [
-        "Zvksed_vsm4k_vi_cg/cp_vd_egs4",
-        "Zvksed_vsm4k_vi_cg/cp_imm_5bit_u",
-        "Zvksed_vsm4k_vi_cg/cp_vs2_edges_egs4_sm_byte_0",
-        "Zvksed_vsm4k_vi_cg/cp_vs2_edges_egs4_sm_byte_3",
-        "Zvksed_vsm4k_vi_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksed_vsm4k_vi_sew32_cg/cp_vd_egs4",
+        "Zvksed_vsm4k_vi_sew32_cg/cp_imm_5bit_u",
+        "Zvksed_vsm4k_vi_sew32_cg/cp_vs2_edges_egs4_sm_byte_0",
+        "Zvksed_vsm4k_vi_sew32_cg/cp_vs2_edges_egs4_sm_byte_3",
+        "Zvksed_vsm4k_vi_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # SEW is any value other than 32.
@@ -75,11 +75,11 @@ normative_rule_definitions:
   - name: vsm4r_op
     coverpoint:
       [
-        "Zvksed_vsm4r_vv_cg/cp_vd_egs4",
-        "Zvksed_vsm4r_vv_cg/cr_vs2_vd_edges_egs4_subbytes_sm_0",
-        "Zvksed_vsm4r_vv_cg/cr_vl_lmul_egs4_sew32",
-        "Zvksed_vsm4r_vs_cg/cr_vs2_vd_edges_egs4_subbytes_sm_0",
-        "Zvksed_vsm4r_vs_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksed_vsm4r_vv_sew32_cg/cp_vd_egs4",
+        "Zvksed_vsm4r_vv_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_sm_0",
+        "Zvksed_vsm4r_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
+        "Zvksed_vsm4r_vs_sew32_cg/cr_vs2_vd_edges_egs4_subbytes_sm_0",
+        "Zvksed_vsm4r_vs_sew32_cg/cr_vl_lmul_egs4_sew32",
       ]
 
   # This extension (Zvks) is shorthand for the following set of other extensions: Zvksed, Zvksh,
@@ -111,7 +111,7 @@ normative_rule_definitions:
   - name: vsm4k-vi_op_sm4k
     coverpoint:
       [
-        "Zvksed_vsm4k_vi_cg/{cp_vs2_edges_egs4_sm_byte_0, cp_vs2_edges_egs4_sm_byte_1, cp_vs2_edges_egs4_sm_byte_2, cp_vs2_edges_egs4_sm_byte_3}",
+        "Zvksed_vsm4k_vi_sew32_cg/{cp_vs2_edges_egs4_sm_byte_0, cp_vs2_edges_egs4_sm_byte_1, cp_vs2_edges_egs4_sm_byte_2, cp_vs2_edges_egs4_sm_byte_3}",
       ]
 
   # The Round group number comes from uimm[2:0]; the bits in uimm[4:3] are ignored. Round group
@@ -119,7 +119,7 @@ normative_rule_definitions:
   # Keys range from 0–31. For example, if uimm=1, then round keys 4, 5, 6, and 7 are being
   # generated.
   - name: vsm4k-vi_op_rnd
-    coverpoint: ["Zvksed_vsm4k_vi_cg/cp_imm_5bit_u"]
+    coverpoint: ["Zvksed_vsm4k_vi_sew32_cg/cp_imm_5bit_u"]
 
   # The four words of current state are read as a 4-element group from vd and the round keys are
   # read from either the corresponding 4-element group in vs2 (vector-vector form) or the scalar
@@ -131,8 +131,8 @@ normative_rule_definitions:
     # Representative coverpoints; also the _sm_1 through _sm_3 byte coverpoints and crosses
     coverpoint:
       [
-        "Zvksed_vsm4r_vv_cg/{cp_vd_edges_egs4_sm_byte_0, cr_vs2_vd_edges_egs4_subbytes_sm_0}",
-        "Zvksed_vsm4r_vs_cg/{cp_vd_edges_egs4_sm_byte_0, cr_vs2_vd_edges_egs4_subbytes_sm_0}",
+        "Zvksed_vsm4r_vv_sew32_cg/{cp_vd_edges_egs4_sm_byte_0, cr_vs2_vd_edges_egs4_subbytes_sm_0}",
+        "Zvksed_vsm4r_vs_sew32_cg/{cp_vd_edges_egs4_sm_byte_0, cr_vs2_vd_edges_egs4_subbytes_sm_0}",
       ]
 
   # SEW|EGW|Mnemonic|Instruction === 32|128|insn:vsm4k.vi[]|<<insns-vsm4k>>¶
@@ -140,7 +140,7 @@ normative_rule_definitions:
   - name: Zvksed_insns_tbl
     coverpoint:
       [
-        "Zvksed_vsm4k_vi_cg/cp_asm_count",
-        "Zvksed_vsm4r_vs_cg/cp_asm_count",
-        "Zvksed_vsm4r_vv_cg/cp_asm_count",
+        "Zvksed_vsm4k_vi_sew32_cg/cp_asm_count",
+        "Zvksed_vsm4r_vs_sew32_cg/cp_asm_count",
+        "Zvksed_vsm4r_vv_sew32_cg/cp_asm_count",
       ]

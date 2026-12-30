@@ -13,4 +13,4 @@ coverpoints:
     bins: "2"
     notes: |-
       NOTE : Already covered in cp_scause_write_exception
-  - heading: "NOTE : Tests and coverage files are under the S.py and S_coverage.svh respectvely with the guard of  `ifdef SS1P13_SUPPORTED"
+  - heading: "NOTE: Tests and coverage are in S.py and S_coverage.svh, guarded by `ifdef S1P13P0_OR_LATER_SUPPORTED."

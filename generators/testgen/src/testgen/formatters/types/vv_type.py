@@ -102,6 +102,7 @@ def format_vv_like_type(
     egs: int = 1,
     widened_regs: set[str] | None = None,
 ) -> tuple[list[str], list[str], list[str]]:
+    data_start = test_data.data_count
     assert params.vs2 is not None and params.vs2_val_pointer is not None, (
         f"vs2 and vs2_val_pointer must be provided for {type_name}-type instructions"
     )
@@ -175,6 +176,6 @@ def format_vv_like_type(
 
     min_vlen = compute_egs_vlen(params.sew, lmul, egs)
     # Guard on the LMUL in vtype, which differs from the lmul variable for VMVR
-    handle_parameter_exclusions(params.lmul, params.sew, setup, check, min_vlen=min_vlen)
+    handle_parameter_exclusions(params.lmul, params.sew, setup, check, test_data, data_start, min_vlen=min_vlen)
 
     return (setup, test, check)

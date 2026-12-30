@@ -557,60 +557,58 @@ _LEGAL_XWR = ("000", "100", "001", "101", "011", "111")
 def _make_xwr_all_chunk(test_data: TestData, part: int, amode: str) -> TestChunk:
     """Roll the six legal XWR over locked regions on entries 14..0 (NAPOT) or 13, 11, ..., 1 (TOR, each bounded below
     by the preceding pmpaddr). TOR entries that would reach the bottom of the background entry are compiled out."""
-    tor = "_tor" if amode == "tor" else ""
-    if tor:
-        entries = _TOR_ODD_ENTRIES
+    if amode == "tor":
+        tor, entries, which = "_tor", _TOR_ODD_ENTRIES, "13, 11, ..., 1"
         codes = [_LEGAL_XWR[(part - 1 + index) % 6] for index in range(len(entries))]
+        masks, set_regions = [], []
     else:
-        entries = _ENTRIES
+        tor, entries, which = "", _ENTRIES, "14..0"
         codes = _XWR_ROLL[part - 1].split()
+        masks = napot_mask_defines()
+        set_regions = [
+            "",
+            "// Every entry covers the region; only its permissions vary below.",
+            *set_pmpaddr("napot", 0)[:-1],
+            ".set pmpaddri, CSR_PMPADDR0",
+            ".rept UDB_NUM_PMP_ENTRIES",
+            "csrw pmpaddri, x5",
+            ".set pmpaddri, pmpaddri+1",
+            ".endr",
+            "",
+        ]
     chunk = test_data.begin_test_chunk(f"Sm_cfg_XWR_all{tor}-{part:02d}")
     body = [
         *zero_pmp_regs(),
         "",
         *(f"#define PMPREGION_XWR_{xwr} {cfg_byte(f'1{xwr}', amode, '0')}" for xwr in sorted(set(codes))),
         "#define REGIONSTART TEST_FOR_EXECUTION",
-        *([] if tor else napot_mask_defines()),
+        *masks,
         "",
         "RVTEST_PMP_SET_BACKGROUND x4",
+        *set_regions,
     ]
-    if not tor:
-        body.extend(
-            [
-                "",
-                "// Every entry covers the region; only its permissions vary below.",
-                *set_pmpaddr("napot", 0)[:-1],
-                ".set pmpaddri, CSR_PMPADDR0",
-                ".rept UDB_NUM_PMP_ENTRIES",
-                "csrw pmpaddri, x5",
-                ".set pmpaddri, pmpaddri+1",
-                ".endr",
-                "",
-            ]
-        )
     for n, (entry, xwr) in enumerate(zip(entries, codes, strict=True), start=len(entries) * (part - 1) + 1):
         crosses = cross_by_access(
             execute=f"cp_cfg_X{xwr[0]}_all{tor}",
             load=f"cp_cfg_Rw{xwr[2]}{xwr[1]}_all{tor}",
             store=f"cp_cfg_rW{xwr[2]}{xwr[1]}_all{tor}",
         )
-        body.extend(
-            [
-                "",
-                *([f"#if UDB_NUM_USABLE_PMP_ENTRIES >= {entry + 3}"] if tor else []),
-                f"// PMP configuration {n}: L = 1 and XWR = {xwr} on PMP entry {entry}",
-                *(set_pmpaddr("tor", entry, tor_bytes=NAPOT_REGION_BYTES) if tor else []),
-                *set_pmpcfg(entry, f"(PMPREGION_XWR_{xwr} << {cfg_shift(entry)})"),
-                "RVTEST_SFENCE_VMA_IF_SUPPORTED",
-                *gen_rwx_all(test_data, f"entry{entry}_lxwr{xwr}", crosses),
-                *(["#endif"] if tor else []),
-            ]
-        )
+        title = f"// PMP configuration {n}: L = 1 and XWR = {xwr} on PMP entry {entry}"
+        probe = [
+            *set_pmpcfg(entry, f"(PMPREGION_XWR_{xwr} << {cfg_shift(entry)})"),
+            "RVTEST_SFENCE_VMA_IF_SUPPORTED",
+            *gen_rwx_all(test_data, f"entry{entry}_lxwr{xwr}", crosses),
+        ]
+        if tor:
+            region = set_pmpaddr("tor", entry, tor_bytes=NAPOT_REGION_BYTES)
+            body.extend(["", f"#if UDB_NUM_USABLE_PMP_ENTRIES >= {entry + 3}", title, *region, *probe, "#endif"])
+        else:
+            body.extend(["", title, *probe])
     chunk.section_header = comment_banner(
         f"cp_cfg_X0_all{tor}, cp_cfg_X1_all{tor}, cp_cfg_Rw00_all{tor}, cp_cfg_Rw10_all{tor}, cp_cfg_Rw11_all{tor}, "
         f"cp_cfg_rW00_all{tor}, cp_cfg_rW10_all{tor} and cp_cfg_rW11_all{tor}",
         f"Every load and store width plus a jalr at a locked {amode.upper()} region, rolling the six legal XWR over "
-        f"entries {'13, 11, ..., 1' if tor else '14..0'}.",
+        f"entries {which}.",
     )
     chunk.code.extend(body)
     chunk.raw_data.extend(tuple(REGION_BLOBS["napot_pad"]))

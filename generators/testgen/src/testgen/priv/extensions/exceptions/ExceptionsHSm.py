@@ -205,16 +205,17 @@ def make_exceptionshsm(test_data: TestData) -> list[TestChunk]:
     tc = test_data.new_test_chunk(test_chunks, "HSm_xtinst")
     tc.code.extend(xtinst_exception_tests(test_data, CG, "m", v0=False))
 
-    # For the trap into VS-mode, medeleg and hedeleg delegate only illegal instruction, so the T-SBI ecalls go to M-mode
+    # The V=0 rows enter their modes with setup_mret, so they precede the medeleg write.  For the trap into VS-mode,
+    # medeleg and hedeleg delegate only illegal instruction, so the T-SBI ecalls go to M-mode.
     tc = test_data.new_test_chunk(test_chunks, "HSm_trap_csrs")
     tc.code.extend(
         [
+            *xtinst_exception_tests(test_data, CG, "m", v0=True),
             "csrwi medeleg, 1 << CAUSE_ILLEGAL_INSTRUCTION",
             "csrwi hedeleg, 1 << CAUSE_ILLEGAL_INSTRUCTION",
             *trap_isolation_tests(test_data, CG, "cp_vs_trap_isolation", "m", HS_TRAP_CSRS),
             "csrw hedeleg, zero",
             "csrw medeleg, zero",
-            *xtinst_exception_tests(test_data, CG, "m", v0=True),
         ]
     )
 

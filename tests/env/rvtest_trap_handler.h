@@ -396,9 +396,99 @@
 // Both handlers move a caller entering the guest (GOTO_VSMODE/VUMODE from M, HS or
 // U) from the code region to that alias, and a caller leaving it (GOTO_M/S/UMODE
 // with mstatus.MPV or hstatus.SPV set) back. Calls within the guest stay put.
+#ifdef RVMODEL_VA_OFFSET
+// _R = bits 63:39 of image addresses in the mode that this handler's xRET returns to. Clobbers _T.
+// The S handler reads satp here, so a test that sets mstatus.TVM must not use it with RVMODEL_VA_OFFSET.
+.macro RVTEST_RETURN_VIEW __MODE__, _R, _T
+  .ifc \__MODE__ , M
+        csrr    \_R, CSR_MSTATUS
+        LI(     \_T, MSTATUS_MPP)
+        and     \_R, \_R, \_T
+        bne     \_R, \_T, .Lview_lower_\@
+        LI_FIXED_LEN(\_R, RVMODEL_VA_OFFSET)          // M-mode uses physical addresses
+        j       .Lview_done_\@
+.Lview_lower_\@:
+  .endif
+  #ifdef H_SUPPORTED
+    .ifc \__MODE__ , M
+        csrr    \_R, CSR_MSTATUS
+        srli    \_R, \_R, 32
+    .else
+        csrr    \_R, CSR_HSTATUS
+    .endif
+        andi    \_R, \_R, (1 << MPV_LSB)             // mstatus.MPV and hstatus.SPV are both bit 7
+        beqz    \_R, .Lview_host_\@
+        RVTEST_GUEST_VIEW \_R, \_T
+        j       .Lview_done_\@
+.Lview_host_\@:
+  #endif
+        RVTEST_ATP_VIEW \_R, \_T, CSR_SATP
+.Lview_done_\@:
+.endm
+
+#ifdef H_SUPPORTED
+// _R = bits 63:39 of image addresses in the guest: set by vsatp, or by hgatp when vsatp is Bare.
+.macro RVTEST_GUEST_VIEW _R, _T
+        csrr    \_R, CSR_VSATP
+        srli    \_R, \_R, 60
+        beqz    \_R, .Lgview_g_\@
+        RVTEST_ATP_VIEW \_R, \_T, CSR_VSATP
+        j       .Lgview_done_\@
+.Lgview_g_\@:
+        RVTEST_ATP_VIEW \_R, \_T, CSR_HGATP
+.Lgview_done_\@:
+.endm
+#endif
+
+// If xEPC is in the test image, give it the view of the mode returned to, or with _PA the
+// physical address. An alias that a test maps elsewhere is left alone. Clobbers T2..T4.
+.macro RVTEST_XEPC_VIEW __MODE__, _PA=0
+        csrr    T4, CSR_XEPC
+        srli    T2, T4, 39
+        beqz    T2, .Lxepc_image_\@
+        LI_FIXED_LEN(T3, RVMODEL_VA_OFFSET >> 39)
+        beq     T2, T3, .Lxepc_image_\@
+        LI_FIXED_LEN(T3, RVTEST_SV57_VIEW >> 39)
+        bne     T2, T3, .Lxepc_done_\@
+.Lxepc_image_\@:
+        RVTEST_SET_VIEW T4, x0
+        RVTEST_VA(T2, rvtest_entry_point)
+        bltu    T4, T2, .Lxepc_done_\@
+        RVTEST_VA(T2, _end)
+        bgeu    T4, T2, .Lxepc_done_\@
+  .if \_PA
+        LI_FIXED_LEN(T2, RVMODEL_VA_OFFSET)
+  .else
+        RVTEST_RETURN_VIEW \__MODE__, T2, T3
+  .endif
+        or      T4, T4, T2
+        csrw    CSR_XEPC, T4
+.Lxepc_done_\@:
+.endm
+
+// Move one mode's trap vector, scratch pointer and save-area addresses to view T4. Clobbers T2, T3.
+.macro RVTEST_MOVE_TRAP_STATE __AREA__, _TVEC, _SCRATCH
+        csrr    T3, \_TVEC
+        RVTEST_SET_VIEW T3, T4
+        csrw    \_TVEC, T3
+        csrr    T3, \_SCRATCH
+        RVTEST_SET_VIEW T3, T4
+        csrw    \_SCRATCH, T3
+        LA(     T2, \__AREA__\()tramptbl_sv)
+  .irp _OFF, tentry_addr_off, xtvec_new_off, sig_bgn_off
+        LREG    T3, \_OFF(T2)
+        RVTEST_SET_VIEW T3, T4
+        SREG    T3, \_OFF(T2)
+  .endr
+.endm
+#endif
+
 .macro TSBI_RELOCATE_EPC __MODE__
 // Without S-mode there is no satp, and no S save area to register an alias in.
 #ifdef S_SUPPORTED
+  #ifdef RVMODEL_VA_OFFSET
+        RVTEST_XEPC_VIEW \__MODE__, 1                // the save areas hold physical addresses
+  #endif
   #ifdef H_SUPPORTED
         // Guests use the code alias registered in the V save area.
         LA(     T2, Mtramptbl_sv)
@@ -1338,6 +1428,12 @@ common_\__MODE__\()entry:                       // common entry for all traps in
         bne     T5, T4, \__MODE__\()fail_fetch_done
 \__MODE__\()fail_fetch_chk:
         csrr    T4, CSR_XEPC
+  #ifdef RVMODEL_VA_OFFSET
+    .ifc \__MODE__ , M
+        LI_FIXED_LEN(T3, RVMODEL_VA_OFFSET)          // compare physical addresses
+        RVTEST_SET_VIEW T4, T3
+    .endif
+  #endif
         LA(T3, failedtest_x5_x4)
         bltu    T4, T3, \__MODE__\()fail_fetch_done
         LA(T3, failedtest_saveregs)
@@ -1486,7 +1582,7 @@ tsbi_\__MODE__\()goto_m:
         csrc    CSR_MSTATUS, T2                       // RV64: clear MPV in mstatus
     #endif
   #endif
-        j       resto_\__MODE__\()rtn               // restore T1..T6, sp; mret -> returns in M-mode
+        j       resto_\__MODE__\()goto               // restore T1..T6, sp; mret -> returns in M-mode
 
         //--- GOTO S-mode: set MPP=01 (S), clear MPV ---
 tsbi_\__MODE__\()goto_s:
@@ -1506,7 +1602,7 @@ tsbi_\__MODE__\()goto_s:
         csrc    CSR_MSTATUS, T2                       // RV64: clear MPV
     #endif
   #endif
-        j       resto_\__MODE__\()rtn               // mret -> returns in S-mode at mepc
+        j       resto_\__MODE__\()goto               // mret -> returns in S-mode at mepc
 
         //--- GOTO U-mode: set MPP=00 (U), clear MPV ---
 tsbi_\__MODE__\()goto_u:
@@ -1524,7 +1620,7 @@ tsbi_\__MODE__\()goto_u:
         csrc    CSR_MSTATUS, T2                       // RV64: clear MPV
     #endif
   #endif
-        j       resto_\__MODE__\()rtn               // mret -> returns in U-mode at mepc
+        j       resto_\__MODE__\()goto               // mret -> returns in U-mode at mepc
 
   #ifdef H_SUPPORTED
         //--- GOTO VS-mode: set MPP=01 (S), set MPV=1 (virtual) ---
@@ -1543,7 +1639,7 @@ tsbi_\__MODE__\()goto_vs:
         slli    T2, T2, 32                            // RV64: shift to upper half
         csrs    CSR_MSTATUS, T2                       // RV64: set MPV=1 in mstatus
     #endif
-        j       resto_\__MODE__\()rtn               // mret -> returns in VS-mode (MPP=S + MPV=1) at mepc
+        j       resto_\__MODE__\()goto               // mret -> returns in VS-mode (MPP=S + MPV=1) at mepc
 
         //--- GOTO VU-mode: set MPP=00 (U), set MPV=1 (virtual) ---
 tsbi_\__MODE__\()goto_vu:
@@ -1559,7 +1655,7 @@ tsbi_\__MODE__\()goto_vu:
         slli    T2, T2, 32                            // RV64: shift to upper half
         csrs    CSR_MSTATUS, T2                       // RV64: set MPV=1 in mstatus
     #endif
-        j       resto_\__MODE__\()rtn               // mret -> returns in VU-mode (MPP=U + MPV=1) at mepc
+        j       resto_\__MODE__\()goto               // mret -> returns in VU-mode (MPP=U + MPV=1) at mepc
   #endif // H_SUPPORTED
 .endif  // --------- END M-MODE T-SBI DISPATCH ---------
 
@@ -1744,7 +1840,7 @@ tsbi_\__MODE__\()goto_s:                          // Return to HS/S-mode (VS-mod
         LI(     T3, HSTATUS_SPV)                    // leave virtual mode
         csrc    CSR_HSTATUS, T3
 #endif
-        j       resto_\__MODE__\()rtn              // sret returns to HS-mode at sepc
+        j       resto_\__MODE__\()goto              // sret returns to HS-mode at sepc
 
 tsbi_\__MODE__\()goto_u:                          // Return to U-mode (VU-mode for the VS handler) via sret
         LI(     T3, SSTATUS_SPP)                   // T3 = SPP bit mask
@@ -1753,7 +1849,7 @@ tsbi_\__MODE__\()goto_u:                          // Return to U-mode (VU-mode f
         LI(     T3, HSTATUS_SPV)                    // leave virtual mode
         csrc    CSR_HSTATUS, T3
 #endif
-        j       resto_\__MODE__\()rtn              // sret returns to U-mode at sepc
+        j       resto_\__MODE__\()goto              // sret returns to U-mode at sepc
 
   .ifc \__MODE__ , S
   #ifdef H_SUPPORTED
@@ -1762,14 +1858,14 @@ tsbi_\__MODE__\()goto_vs:                         // Return to VS-mode via sret
         csrs    CSR_XSTATUS, T3                     // set sstatus.SPP = 1 (virtual supervisor)
         LI(     T3, HSTATUS_SPV)                    // enter virtual mode
         csrs    CSR_HSTATUS, T3
-        j       resto_\__MODE__\()rtn              // sret returns to VS-mode at sepc
+        j       resto_\__MODE__\()goto              // sret returns to VS-mode at sepc
 
 tsbi_\__MODE__\()goto_vu:                         // Return to VU-mode via sret
         LI(     T3, SSTATUS_SPP)                   // T3 = SPP bit mask
         csrc    CSR_XSTATUS, T3                     // clear sstatus.SPP = 0 (virtual user)
         LI(     T3, HSTATUS_SPV)                    // enter virtual mode
         csrs    CSR_HSTATUS, T3
-        j       resto_\__MODE__\()rtn              // sret returns to VU-mode at sepc
+        j       resto_\__MODE__\()goto              // sret returns to VU-mode at sepc
   #endif
   .endif
 
@@ -1795,6 +1891,33 @@ tsbi_\__MODE__\()forward:
         sret                                       // sret back to the caller
 
   .ifc \__MODE__ , S
+  #ifdef RVMODEL_VA_OFFSET
+        //--- S-mode forwarding of a satp access to M-mode ---
+        // As above, but M-mode moves this handler to the image's new addresses, so the U-mode
+        // caller's return address needs the same change. A read returns its value in a0.
+tsbi_\__MODE__\()forward_satp:
+        csrr    T3, CSR_XEPC
+        addi    T3, T3, 4
+        csrw    CSR_XEPC, T3
+        LREG    T1, trap_sv_off+1*REGWIDTH(sp)
+        LREG    T2, trap_sv_off+2*REGWIDTH(sp)
+        LREG    T3, trap_sv_off+3*REGWIDTH(sp)
+        LREG    T4, trap_sv_off+4*REGWIDTH(sp)
+        LREG    T5, trap_sv_off+5*REGWIDTH(sp)
+        LREG    T6, trap_sv_off+6*REGWIDTH(sp)
+        LREG    sp, trap_sv_off+7*REGWIDTH(sp)
+        ecall
+        csrrw   sp, CSR_XSCRATCH, sp                // the save area is free again: keep T1 in it
+        SREG    T1, trap_sv_off+1*REGWIDTH(sp)
+        RVTEST_ATP_VIEW a1, T1, CSR_SATP
+        csrr    T1, CSR_XEPC
+        RVTEST_SET_VIEW T1, a1
+        csrw    CSR_XEPC, T1
+        LREG    T1, trap_sv_off+1*REGWIDTH(sp)
+        csrrw   sp, CSR_XSCRATCH, sp
+        sret
+  #endif
+
         //--- S-mode forwarding of GOTO_MMODE to M-mode ---
         // Same forwarding as above, but the caller must RESUME IN M-MODE, so the plain sret path
         // cannot be used: the M-mode handler sets MPP=M and mrets back to the instruction after
@@ -1817,6 +1940,11 @@ tsbi_\__MODE__\()forward_goto_m:
         //--- S-mode CSR_ACCESS ---
 tsbi_\__MODE__\()csr_access:
         // a0 still holds the caller's CSR instruction encoding
+  #ifdef RVMODEL_VA_OFFSET
+        srli    T2, a0, 20
+        li      T4, CSR_SATP
+        beq     T2, T4, tsbi_\__MODE__\()forward_satp
+  #endif
         // Check if CSR address indicates M-mode CSR: addr bits [11:10] in encoding bits [31:30]
         srli    T2, a0, 28                          // T2 = encoding[31:28] (top 4 bits)
         andi    T2, T2, 0x3                         // T2 = CSR_addr[11:10] (2 MSBs of CSR address)
@@ -1955,8 +2083,56 @@ tsbi_\__MODE__\()instr_found:
         csrr    T3, CSR_XEPC                     // T3 = xepc
         addi    T3, T3, 4                        // skip past ecall
         csrw    CSR_XEPC, T3                     // xepc += 4
+  #if defined(RVMODEL_VA_OFFSET) && defined(S_SUPPORTED)
+    .ifc \__MODE__ , M
+        lwu     T3, 0(T2)                        // the instruction: a0 may hold its result
+        srli    T3, T3, 20
+        li      T4, CSR_SATP
+        beq     T3, T4, tsbi_\__MODE__\()satp_written
+    .endif
+  #endif
         j       resto_\__MODE__\()rtn           // restore handler regs and xret
 .endif
+
+#if defined(RVMODEL_VA_OFFSET) && defined(S_SUPPORTED)
+.ifc \__MODE__ , M
+        // The caller accessed satp. Unless the test replaced root entry 0, set it for the new mode:
+        // it maps the image in Sv48, in Sv57 and, when the image is in the first GiB, in Sv39.
+        // Otherwise Sv39 maps VA 0 to PA 0, as without an offset.
+        // Then move the S-mode trap state to the image's new addresses.
+  .set sv48_leaf, (RVMODEL_VA_OFFSET >> 2) | 0xCF
+  .set sv57_leaf, ((RVMODEL_VA_OFFSET - RVTEST_SV57_VIEW) >> 2) | 0xCF
+tsbi_\__MODE__\()satp_written:
+        csrr    T4, CSR_SATP
+        srli    T4, T4, 60
+        beqz    T4, 3f
+        LI_FIXED_LEN(T1, sv48_leaf)
+        li      T3, SATP_MODE_SV48
+        beq     T4, T3, 1f
+        RVTEST_VA(T2, rvtest_code_begin)
+        srli    T2, T2, 30
+        li      T3, SATP_MODE_SV57
+        beq     T4, T3, 0f
+        beqz    T2, 1f
+        li      T1, 0xCF
+        j       1f
+0:      LI_FIXED_LEN(T1, sv57_leaf)
+1:
+        LA(     T4, rvtest_Sroot_pg_tbl)
+        ld      T3, 0(T4)
+        li      T2, 0xCF
+        beq     T3, T2, 2f
+        LI_FIXED_LEN(T2, sv48_leaf)
+        beq     T3, T2, 2f
+        LI_FIXED_LEN(T2, sv57_leaf)
+        bne     T3, T2, 3f
+2:      sd      T1, 0(T4)
+3:
+        RVTEST_ATP_VIEW T4, T3, CSR_SATP
+        RVTEST_MOVE_TRAP_STATE S, CSR_STVEC, CSR_SSCRATCH
+        j       resto_\__MODE__\()goto
+.endif
+#endif
 
 .ifc \__MODE__ , S
 tsbi_\__MODE__\()instr_not_found:
@@ -2664,7 +2840,39 @@ dispatch_\__MODE__\()spcl_excpt_handler:
 // temporaries, and a0 may carry a T-SBI return value that must reach the caller.
 //==============================================================================
 
+// T-SBI calls that change the caller's mode or its translation return here.
+resto_\__MODE__\()goto:
+#ifdef RVMODEL_VA_OFFSET
+  .ifnc \__MODE__ , V
+        // Move the caller's x2 (signature) and x3 (data) to the view it returns to
+        RVTEST_RETURN_VIEW \__MODE__, T2, T3
+        RVTEST_SET_VIEW x3, T2
+        LREG    T3, trap_sv_off+7*REGWIDTH(sp)
+        RVTEST_SET_VIEW T3, T2
+        SREG    T3, trap_sv_off+7*REGWIDTH(sp)
+  #ifdef H_SUPPORTED
+        // On entry to a guest, move the VS-mode trap state to the guest's view too
+    .ifc \__MODE__ , M
+        csrr    T3, CSR_MSTATUS
+        srli    T3, T3, 32
+    .else
+        csrr    T3, CSR_HSTATUS
+    .endif
+        andi    T3, T3, (1 << MPV_LSB)
+        beqz    T3, 1f
+        mv      T4, T2
+        RVTEST_MOVE_TRAP_STATE V, CSR_VSTVEC, CSR_VSSCRATCH
+1:
+  #endif
+  .endif
+#endif
+
  resto_\__MODE__\()rtn:
+#ifdef RVMODEL_VA_OFFSET
+  .ifnc \__MODE__ , V
+        RVTEST_XEPC_VIEW \__MODE__
+  .endif
+#endif
         LREG    T1, trap_sv_off+1*REGWIDTH(sp)    // restore T1 (x6)
         LREG    T2, trap_sv_off+2*REGWIDTH(sp)    // restore T2 (x7)
         LREG    T3, trap_sv_off+3*REGWIDTH(sp)    // restore T3 (x8)
@@ -2746,7 +2954,11 @@ dispatch_\__MODE__\()int_handler:
 
 spcl_\__MODE__\()handler:
         auipc   T3, 0                               // T3 = PC of this instruction
+#ifdef RVMODEL_VA_OFFSET
+        addi    T3, T3, 20*4                         // address of clrint_Xtbl (20 instrs ahead)
+#else
         addi    T3, T3, 15*4                         // T3 = PC + 60 = address of clrint_Xtbl (15 instrs ahead)
+#endif
         add     T3, T3, T2                           // add int/exception table offset
         slli    T2, T5, 3                            // T2 = cause * 8 (dword-aligned index)
         add     T3, T3, T2                           // T3 = table_base + cause*8
@@ -2767,9 +2979,14 @@ spcl_\__MODE__\()dispatch_handling:
   .endif
 
 // The entry is in T2 (x7) because a jump through x7 does not set ELP (Zicfilp), so the
-// handler routines need no landing pad. The 15*4 offset above counts the instructions
+// handler routines need no landing pad. The offset above counts the instructions
 // from the auipc to the table, so keep this sequence the same length.
 spcl_\__MODE__\()dispatch:
+#ifdef RVMODEL_VA_OFFSET
+        srli    T3, sp, 39                           // the table holds physical addresses: use the view in sp
+        slli    T3, T3, 39
+        RVTEST_SET_VIEW T2, T3
+#endif
         jr      T2                                   // jump to handler routine (clr_Msw_int, etc.)
 
 //==============================================================================

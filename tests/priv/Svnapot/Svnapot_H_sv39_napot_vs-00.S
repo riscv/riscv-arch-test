@@ -35,38 +35,40 @@ RVTEST_BEGIN
 //   In VS-mode, store, load and fetch in pages 0, 2 and 15 of a 64 KiB NAPOT mapping in the VS-stage (hgatp = Bare)
 /////////////////////////////////
 
+// Set hgatp first, because RVTEST_GPA reads it
+  csrw hgatp, zero
 // Identity map the test image in both stages
-  LA(x15, rvtest_code_begin)
+  RVTEST_VA(x15, rvtest_code_begin)
   srli x15, x15, 30
   slli x15, x15, 55
   srli x15, x15, 52
   LA(x14, rvtest_Vroot_pg_tbl)
   add x15, x15, x14
-  LA(x9, rvtest_code_begin)
+  RVTEST_GPA(x9, x14, rvtest_code_begin)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x14
   SREG x9, 0(x15)
-  LA(x15, rvtest_data_begin)
+  RVTEST_VA(x15, rvtest_data_begin)
   srli x15, x15, 30
   slli x15, x15, 55
   srli x15, x15, 52
   LA(x14, rvtest_Vroot_pg_tbl)
   add x15, x15, x14
-  LA(x9, rvtest_data_begin)
+  RVTEST_GPA(x9, x14, rvtest_data_begin)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x14
   SREG x9, 0(x15)
-  LA(x15, rvtest_sig_end)
+  RVTEST_VA(x15, rvtest_sig_end)
   srli x15, x15, 30
   slli x15, x15, 55
   srli x15, x15, 52
   LA(x14, rvtest_Vroot_pg_tbl)
   add x15, x15, x14
-  LA(x9, rvtest_sig_end)
+  RVTEST_GPA(x9, x14, rvtest_sig_end)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -74,7 +76,7 @@ RVTEST_BEGIN
   SREG x9, 0(x15)
 // Map the code region again at the guest alias
   LA(x15, rvtest_Vroot_pg_tbl + (((0x180000000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_code_begin)
+  RVTEST_GPA(x9, x14, rvtest_code_begin)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -89,9 +91,8 @@ RVTEST_BEGIN
   LA(x15, Vtramptbl_sv)
   SREG x9, code_bgn_off(x15)
 
-  csrw hgatp, zero
+  RVTEST_GPA(x15, x9, rvtest_Vroot_pg_tbl)
   LI(x9, 0x8000000000000000)
-  LA(x15, rvtest_Vroot_pg_tbl)
   srli x15, x15, 12
   or x15, x15, x9
   csrw vsatp, x15
@@ -103,126 +104,126 @@ RVTEST_BEGIN
   csrc vsstatus, x6
   csrw hedeleg, zero
   LA(x14, rvtest_Vroot_pg_tbl + (((0x140800000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x9, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl1_pg_tbl + (((0x140800000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x13, x9, rvtest_vlvl0_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x140800000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x140801000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x140803000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x140804000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x140805000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x140806000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x140807000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x140808000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x140809000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x14080a000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x14080b000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x14080c000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x14080d000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x14080e000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x14080f000) >> 12) & 0x1ff) * 8)
-  LA(x13, svh_napot)
+  RVTEST_GPA(x13, x9, svh_napot)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_N | (1 << 13) | PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -276,7 +277,7 @@ Svnapot_H_cg_cp_vsatp_napot_vsatp_napot_page15_exec:
   csrw hgatp, zero
   hfence.gvma
   hfence.vvma
-  LA(x15, rvtest_code_begin)
+  RVTEST_PA(x15, rvtest_code_begin)
   LA(x13, Vtramptbl_sv)
   SREG x15, code_bgn_off(x13)
   LI(x6, SSTATUS_SUM | SSTATUS_MXR)

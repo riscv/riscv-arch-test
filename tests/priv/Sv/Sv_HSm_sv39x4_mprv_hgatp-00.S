@@ -37,44 +37,44 @@ RVTEST_BEGIN
 //   VU.  Only hlv.w, hsv.w, and lw and sw with MPRV = 1, MPV = 1 and MPP = S or U, raise guest-page faults
 /////////////////////////////////
 
-  LA(x8, svh_page)
+  RVTEST_VA(x8, svh_page)
   srli x8, x8, 30
   slli x8, x8, 53
   srli x8, x8, 50
   LA(x13, rvtest_Hroot_pg_tbl)
   add x8, x8, x13
-  LA(x6, rvtest_hlvl1_pg_tbl)
+  RVTEST_PA(x6, rvtest_hlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_V)
   or x6, x6, x13
   SREG x6, 0(x8)
-  LA(x8, svh_page)
+  RVTEST_VA(x8, svh_page)
   srli x8, x8, 21
   slli x8, x8, 55
   srli x8, x8, 52
   LA(x13, rvtest_hlvl1_pg_tbl)
   add x8, x8, x13
-  LA(x6, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x6, rvtest_hlvl0_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_V)
   or x6, x6, x13
   SREG x6, 0(x8)
-  LA(x8, svh_page)
+  RVTEST_VA(x8, svh_page)
   srli x8, x8, 12
   slli x8, x8, 55
   srli x8, x8, 52
   LA(x13, rvtest_hlvl0_pg_tbl)
   add x8, x8, x13
-  LA(x6, svh_page)
+  RVTEST_PA(x6, svh_page)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_V)
   or x6, x6, x13
   SREG x6, 0(x8)
+  RVTEST_PA(x8, rvtest_Hroot_pg_tbl)
   LI(x6, 0x8000000000000000)
-  LA(x8, rvtest_Hroot_pg_tbl)
   srli x8, x8, 12
   or x8, x8, x6
   csrw hgatp, x8
@@ -85,6 +85,9 @@ RVTEST_BEGIN
   hfence.vvma
   LA(x13, svh_page + 8)
   LI(x8, 0x100)
+#ifdef RVMODEL_VA_OFFSET
+  LA(x13, svh_page + 8)
+#endif
   LI(x9, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x9
   LI(x9, MSTATUS_MPP)
@@ -93,6 +96,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_m_store:
   sw x8, 8(x13)
   LI(x9, MSTATUS_MPRV)
   csrc mstatus, x9
+#ifdef RVMODEL_VA_OFFSET
+  LA(x13, svh_page + 8)
+#endif
   LI(x8, -1)
   LI(x9, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x9
@@ -104,6 +110,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_m_load:
   csrc mstatus, x9
   # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x8, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_m_load, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_m_load_str)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x13, x9, svh_page + 8)
+#endif
   LI(x9, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x9
   LI(x9, MSTATUS_MPP)
@@ -112,6 +121,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_m_hsv:
   hsv.w x8, (x13)
   LI(x9, MSTATUS_MPRV)
   csrc mstatus, x9
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x13, x9, svh_page + 8)
+#endif
   LI(x8, -1)
   LI(x9, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x9
@@ -126,6 +138,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_m_hlv:
 
   LA(x6, svh_page + 8)
   LI(x15, 0x104)
+#ifdef RVMODEL_VA_OFFSET
+  LA(x6, svh_page + 8)
+#endif
   LI(x14, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x14
   LI(x14, MSTATUS_MPP | MSTATUS_MPV)
@@ -134,6 +149,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_m_mpv1_store:
   sw x15, 8(x6)
   LI(x14, MSTATUS_MPRV)
   csrc mstatus, x14
+#ifdef RVMODEL_VA_OFFSET
+  LA(x6, svh_page + 8)
+#endif
   LI(x15, -1)
   LI(x14, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x14
@@ -145,6 +163,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_m_mpv1_load:
   csrc mstatus, x14
   # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x15, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_m_mpv1_load, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_m_mpv1_load_str)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x6, x14, svh_page + 8)
+#endif
   LI(x14, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x14
   LI(x14, MSTATUS_MPP | MSTATUS_MPV)
@@ -153,6 +174,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_m_mpv1_hsv:
   hsv.w x15, (x6)
   LI(x14, MSTATUS_MPRV)
   csrc mstatus, x14
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x6, x14, svh_page + 8)
+#endif
   LI(x15, -1)
   LI(x14, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x14
@@ -167,6 +191,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_m_mpv1_hlv:
 
   LA(x9, svh_page + 8)
   LI(x8, 0x108)
+#ifdef RVMODEL_VA_OFFSET
+  LA(x9, svh_page + 8)
+#endif
   LI(x6, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x6
   LI(x6, MPP_SMODE)
@@ -175,6 +202,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_hs_store:
   sw x8, 8(x9)
   LI(x6, MSTATUS_MPRV)
   csrc mstatus, x6
+#ifdef RVMODEL_VA_OFFSET
+  LA(x9, svh_page + 8)
+#endif
   LI(x8, -1)
   LI(x6, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x6
@@ -186,6 +216,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_hs_load:
   csrc mstatus, x6
   # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x8, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_hs_load, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_hs_load_str)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x9, x6, svh_page + 8)
+#endif
   LI(x6, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x6
   LI(x6, MPP_SMODE)
@@ -194,6 +227,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_hs_hsv:
   hsv.w x8, (x9)
   LI(x6, MSTATUS_MPRV)
   csrc mstatus, x6
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x9, x6, svh_page + 8)
+#endif
   LI(x8, -1)
   LI(x6, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x6
@@ -208,6 +244,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_hs_hlv:
 
   LA(x13, svh_page + 8)
   LI(x6, 0x10c)
+#ifdef RVMODEL_VA_OFFSET
+  LA(x13, svh_page + 8)
+#endif
   LI(x14, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x14
   LI(x14, MPP_SMODE | MSTATUS_MPV)
@@ -216,6 +255,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_vs_store:
   sw x6, 8(x13)
   LI(x14, MSTATUS_MPRV)
   csrc mstatus, x14
+#ifdef RVMODEL_VA_OFFSET
+  LA(x13, svh_page + 8)
+#endif
   LI(x6, -1)
   LI(x14, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x14
@@ -227,6 +269,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_vs_load:
   csrc mstatus, x14
   # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x6, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_vs_load, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_vs_load_str)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x13, x14, svh_page + 8)
+#endif
   LI(x14, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x14
   LI(x14, MPP_SMODE | MSTATUS_MPV)
@@ -235,6 +280,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_vs_hsv:
   hsv.w x6, (x13)
   LI(x14, MSTATUS_MPRV)
   csrc mstatus, x14
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x13, x14, svh_page + 8)
+#endif
   LI(x6, -1)
   LI(x14, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x14
@@ -249,12 +297,18 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_vs_hlv:
 
   LA(x8, svh_page + 8)
   LI(x6, 0x110)
+#ifdef RVMODEL_VA_OFFSET
+  LA(x8, svh_page + 8)
+#endif
   LI(x14, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x14
 Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_u_store:
   sw x6, 8(x8)
   LI(x14, MSTATUS_MPRV)
   csrc mstatus, x14
+#ifdef RVMODEL_VA_OFFSET
+  LA(x8, svh_page + 8)
+#endif
   LI(x6, -1)
   LI(x14, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x14
@@ -264,12 +318,18 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_u_load:
   csrc mstatus, x14
   # Check if x6 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x6, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_u_load, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_u_load_str)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x8, x14, svh_page + 8)
+#endif
   LI(x14, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x14
 Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_u_hsv:
   hsv.w x6, (x8)
   LI(x14, MSTATUS_MPRV)
   csrc mstatus, x14
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x8, x14, svh_page + 8)
+#endif
   LI(x6, -1)
   LI(x14, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x14
@@ -282,6 +342,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_u_hlv:
 
   LA(x9, svh_page + 8)
   LI(x14, 0x114)
+#ifdef RVMODEL_VA_OFFSET
+  LA(x9, svh_page + 8)
+#endif
   LI(x6, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x6
   LI(x6, MSTATUS_MPV)
@@ -290,6 +353,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_vu_store:
   sw x14, 8(x9)
   LI(x6, MSTATUS_MPRV)
   csrc mstatus, x6
+#ifdef RVMODEL_VA_OFFSET
+  LA(x9, svh_page + 8)
+#endif
   LI(x14, -1)
   LI(x6, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x6
@@ -301,6 +367,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_vu_load:
   csrc mstatus, x6
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x14, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_vu_load, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_vu_load_str)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x9, x6, svh_page + 8)
+#endif
   LI(x6, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x6
   LI(x6, MSTATUS_MPV)
@@ -309,6 +378,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_vu_hsv:
   hsv.w x14, (x9)
   LI(x6, MSTATUS_MPRV)
   csrc mstatus, x6
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x9, x6, svh_page + 8)
+#endif
   LI(x14, -1)
   LI(x6, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x6
@@ -323,6 +395,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv0_vu_hlv:
 
   LA(x14, svh_page + 8)
   LI(x8, 0x118)
+#ifdef RVMODEL_VA_OFFSET
+  LA(x14, svh_page + 8)
+#endif
   LI(x13, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x13
   LI(x13, MSTATUS_MPRV | MSTATUS_MPP)
@@ -331,6 +406,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_m_store:
   sw x8, 8(x14)
   LI(x13, MSTATUS_MPRV)
   csrc mstatus, x13
+#ifdef RVMODEL_VA_OFFSET
+  LA(x14, svh_page + 8)
+#endif
   LI(x8, -1)
   LI(x13, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x13
@@ -342,6 +420,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_m_load:
   csrc mstatus, x13
   # Check if x8 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x8, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_m_load, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_m_load_str)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x14, x13, svh_page + 8)
+#endif
   LI(x13, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x13
   LI(x13, MSTATUS_MPRV | MSTATUS_MPP)
@@ -350,6 +431,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_m_hsv:
   hsv.w x8, (x14)
   LI(x13, MSTATUS_MPRV)
   csrc mstatus, x13
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x14, x13, svh_page + 8)
+#endif
   LI(x8, -1)
   LI(x13, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x13
@@ -364,6 +448,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_m_hlv:
 
   LA(x14, svh_page + 8)
   LI(x15, 0x11c)
+#ifdef RVMODEL_VA_OFFSET
+  LA(x14, svh_page + 8)
+#endif
   LI(x9, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x9
   LI(x9, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
@@ -372,6 +459,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_m_mpv1_store:
   sw x15, 8(x14)
   LI(x9, MSTATUS_MPRV)
   csrc mstatus, x9
+#ifdef RVMODEL_VA_OFFSET
+  LA(x14, svh_page + 8)
+#endif
   LI(x15, -1)
   LI(x9, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x9
@@ -383,6 +473,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_m_mpv1_load:
   csrc mstatus, x9
   # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x15, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_m_mpv1_load, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_m_mpv1_load_str)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x14, x9, svh_page + 8)
+#endif
   LI(x9, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x9
   LI(x9, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
@@ -391,6 +484,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_m_mpv1_hsv:
   hsv.w x15, (x14)
   LI(x9, MSTATUS_MPRV)
   csrc mstatus, x9
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x14, x9, svh_page + 8)
+#endif
   LI(x15, -1)
   LI(x9, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x9
@@ -405,6 +501,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_m_mpv1_hlv:
 
   LA(x6, svh_page + 8)
   LI(x9, 0x120)
+#ifdef RVMODEL_VA_OFFSET
+  LA(x6, svh_page + 8)
+#endif
   LI(x8, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x8
   LI(x8, MSTATUS_MPRV | MPP_SMODE)
@@ -413,6 +512,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_hs_store:
   sw x9, 8(x6)
   LI(x8, MSTATUS_MPRV)
   csrc mstatus, x8
+#ifdef RVMODEL_VA_OFFSET
+  LA(x6, svh_page + 8)
+#endif
   LI(x9, -1)
   LI(x8, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x8
@@ -424,6 +526,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_hs_load:
   csrc mstatus, x8
   # Check if x9 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x9, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_hs_load, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_hs_load_str)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x6, x8, svh_page + 8)
+#endif
   LI(x8, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x8
   LI(x8, MSTATUS_MPRV | MPP_SMODE)
@@ -432,6 +537,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_hs_hsv:
   hsv.w x9, (x6)
   LI(x8, MSTATUS_MPRV)
   csrc mstatus, x8
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x6, x8, svh_page + 8)
+#endif
   LI(x9, -1)
   LI(x8, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x8
@@ -446,6 +554,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_hs_hlv:
 
   LA(x6, svh_page + 8)
   LI(x15, 0x124)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x6, x13, svh_page + 8)
+#endif
   LI(x13, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x13
   LI(x13, MSTATUS_MPRV | MPP_SMODE | MSTATUS_MPV)
@@ -454,6 +565,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_vs_store:
   sw x15, 8(x6)
   LI(x13, MSTATUS_MPRV)
   csrc mstatus, x13
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x6, x13, svh_page + 8)
+#endif
   LI(x15, -1)
   LI(x13, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x13
@@ -465,6 +579,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_vs_load:
   csrc mstatus, x13
   # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x15, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_vs_load, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_vs_load_str)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x6, x13, svh_page + 8)
+#endif
   LI(x13, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x13
   LI(x13, MSTATUS_MPRV | MPP_SMODE | MSTATUS_MPV)
@@ -473,6 +590,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_vs_hsv:
   hsv.w x15, (x6)
   LI(x13, MSTATUS_MPRV)
   csrc mstatus, x13
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x6, x13, svh_page + 8)
+#endif
   LI(x15, -1)
   LI(x13, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x13
@@ -487,6 +607,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_vs_hlv:
 
   LA(x14, svh_page + 8)
   LI(x15, 0x128)
+#ifdef RVMODEL_VA_OFFSET
+  LA(x14, svh_page + 8)
+#endif
   LI(x8, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x8
   LI(x8, MSTATUS_MPRV)
@@ -495,6 +618,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_u_store:
   sw x15, 8(x14)
   LI(x8, MSTATUS_MPRV)
   csrc mstatus, x8
+#ifdef RVMODEL_VA_OFFSET
+  LA(x14, svh_page + 8)
+#endif
   LI(x15, -1)
   LI(x8, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x8
@@ -506,6 +632,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_u_load:
   csrc mstatus, x8
   # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x15, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_u_load, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_u_load_str)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x14, x8, svh_page + 8)
+#endif
   LI(x8, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x8
   LI(x8, MSTATUS_MPRV)
@@ -514,6 +643,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_u_hsv:
   hsv.w x15, (x14)
   LI(x8, MSTATUS_MPRV)
   csrc mstatus, x8
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x14, x8, svh_page + 8)
+#endif
   LI(x15, -1)
   LI(x8, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x8
@@ -528,6 +660,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_u_hlv:
 
   LA(x13, svh_page + 8)
   LI(x14, 0x12c)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x13, x6, svh_page + 8)
+#endif
   LI(x6, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x6
   LI(x6, MSTATUS_MPRV | MSTATUS_MPV)
@@ -536,6 +671,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_vu_store:
   sw x14, 8(x13)
   LI(x6, MSTATUS_MPRV)
   csrc mstatus, x6
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x13, x6, svh_page + 8)
+#endif
   LI(x14, -1)
   LI(x6, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x6
@@ -547,6 +685,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_vu_load:
   csrc mstatus, x6
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x14, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_vu_load, Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_vu_load_str)
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x13, x6, svh_page + 8)
+#endif
   LI(x6, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x6
   LI(x6, MSTATUS_MPRV | MSTATUS_MPV)
@@ -555,6 +696,9 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_vu_hsv:
   hsv.w x14, (x13)
   LI(x6, MSTATUS_MPRV)
   csrc mstatus, x6
+#ifdef RVMODEL_VA_OFFSET
+  RVTEST_GPA(x13, x6, svh_page + 8)
+#endif
   LI(x14, -1)
   LI(x6, MSTATUS_MPRV | MSTATUS_MPP | MSTATUS_MPV)
   csrc mstatus, x6
@@ -571,7 +715,7 @@ Sv_HSm_mprv_cg_cp_hgatp_mprv_effects_mprv1_vu_hlv:
   csrw hgatp, zero
   hfence.gvma
   hfence.vvma
-  LA(x8, rvtest_code_begin)
+  RVTEST_PA(x8, rvtest_code_begin)
   LA(x14, Vtramptbl_sv)
   SREG x8, code_bgn_off(x14)
   LI(x6, SSTATUS_SUM | SSTATUS_MXR)

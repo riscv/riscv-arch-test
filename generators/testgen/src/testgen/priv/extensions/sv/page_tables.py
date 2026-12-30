@@ -50,7 +50,7 @@ class SvMode:
 
     @property
     def satp_setup(self) -> str:
-        return "SATP_SETUP_SV32" if self.xlen == 32 else f"SATP_SETUP_RV64({self.name})"
+        return f"RVTEST_SATP({self.name})"
 
     @property
     def levels_desc(self) -> range:
@@ -214,8 +214,18 @@ def _check_macro_stage(mode: SvMode) -> None:
 
 def _pte_setup_macro(macro: str, mode: SvMode, address: str) -> str:
     """The PTE_SETUP_* macro that loads ``address``: the _FIXED variant, which uses LI_FIXED_LEN, for an
-    RVMODEL_* address, and otherwise the variant that uses LA."""
+    RVMODEL_* address, and otherwise the variant that uses RVTEST_PA."""
     return f"{macro}_{mode.suffix}{'_FIXED' if 'RVMODEL_' in address else ''}"
+
+
+def load_va(mode: SvMode, reg: int, label: str) -> str:
+    """Load the address that ``mode`` translates to reach ``label`` in the test image."""
+    return f"{'RVTEST_VA_SV57' if mode.levels == 5 else 'RVTEST_VA'}(x{reg}, {label})"
+
+
+def load_pa(mode: SvMode, reg: int, tmp: int, label: str) -> str:
+    """Load the address of ``label`` that a PTE or root pointer of ``mode`` holds: guest physical in the VS-stage."""
+    return f"RVTEST_GPA(x{reg}, x{tmp}, {label})" if mode.stage == "vs" else f"RVTEST_PA(x{reg}, {label})"
 
 
 def write_pte(
@@ -234,7 +244,7 @@ def write_pte(
 ) -> list[str]:
     """Emit code that writes one PTE into ``mode``'s table at ``level``, using three scratch registers.
 
-    A label address is loaded with LA at run time; any other address is an assembler constant.  With ``pa_reg``,
+    A label address is loaded by load_va or load_pa at run time; any other address is an assembler constant.  With ``pa_reg``,
     register x{pa_reg} holds the physical address instead, and with ``va_reg`` register x{va_reg} holds the virtual
     address.  The PPN is the physical address shifted right by 12, or for a superpage by the leaf's page offset width.
     """
@@ -247,7 +257,7 @@ def write_pte(
     if va_is_label or va_reg is not None:
         top = mode.xlen - mode.index_bits(level)
         lines = [
-            *([f"LA(x{addr}, {virtual_address})"] if va_reg is None else []),
+            *([load_va(mode, addr, virtual_address)] if va_reg is None else []),
             f"srli x{addr}, x{addr if va_reg is None else va_reg}, {shift}",
             f"slli x{addr}, x{addr}, {top}",
             f"srli x{addr}, x{addr}, {top - size_bits}",
@@ -259,7 +269,7 @@ def write_pte(
     if pa_reg is not None or pa_is_label:
         lines.extend(
             [
-                *([f"LA(x{pte}, {physical_address})"] if pa_reg is None else []),
+                *([load_pa(mode, pte, tmp, physical_address)] if pa_reg is None else []),
                 f"srli x{pte}, x{pte if pa_reg is None else pa_reg}, {ppn_shift}",
                 f"slli x{pte}, x{pte}, {ppn_shift - 2}",
                 f"LI(x{tmp}, {_pte_expression(flags)})",

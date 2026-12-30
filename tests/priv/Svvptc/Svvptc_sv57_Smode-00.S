@@ -54,7 +54,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL4)
 
-  SATP_SETUP_RV64(sv57) // Enable address translation.
+  RVTEST_SATP(sv57) // Enable address translation.
   sfence.vma
 
   LI(x8, 0x800) // Value for the stores

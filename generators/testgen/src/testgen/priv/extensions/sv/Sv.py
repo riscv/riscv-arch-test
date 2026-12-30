@@ -1118,11 +1118,17 @@ def satp_mode_value(sv: SvMode, reg: int, scratch: int, *, root: bool) -> list[s
     if not root:
         return [f"LI(x{reg}, SATP_MODE_{sv.suffix} << {shift})"]
     return [
-        f"LA(x{reg}, rvtest_Sroot_pg_tbl)",
+        f"RVTEST_PA(x{reg}, rvtest_Sroot_pg_tbl)",
         f"srli x{reg}, x{reg}, 12",
         f"LI(x{scratch}, SATP_MODE_{sv.suffix} << {shift})",
         f"or x{reg}, x{reg}, x{scratch}",
     ]
+
+
+def _satp_view_on(satp: str) -> list[str]:
+    """Where the image's virtual address is not its physical address, turn translation on through T-SBI, so that the
+    test's own S-mode satp writes keep the image mapped at the PC."""
+    return ["#ifdef RVMODEL_VA_OFFSET", f"RVTEST_SATP_WRITE({satp})", "#endif"]
 
 
 def _t_satp_access(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode) -> None:
@@ -1137,10 +1143,11 @@ def _t_satp_access(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode
         # clear the lowest ASID bit; return to Bare with all-zero satp before the U-mode accesses.
         chunk.code.extend(satp_mode_value(sv, base_reg, satp_reg, root=True))
         chunk.code.append(f"LI({bit_value}, 1 << {asid_shift})")
+        chunk.code.extend(_satp_view_on(base))
         chunk.code.extend(satp_access_ops(test_data, "Smode", (base_reg, bit_reg, bit_reg), check_reg))
         chunk.code.extend(
             [
-                "csrw satp, zero",
+                "RVTEST_SATP_WRITE(x0)",
                 "RVTEST_TSBI_GOTO_UMODE",
                 "csrw satp, x0",
                 "csrs satp, x0",
@@ -1152,6 +1159,7 @@ def _t_satp_access(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode
         [
             "// satp.PPN points at the identity-mapped root table so the S-mode code keeps running",
             *satp_mode_value(sv, base_reg, satp_reg, root=True),
+            *_satp_view_on(base),
             f"csrw satp, {base}",
         ]
     )

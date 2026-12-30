@@ -54,7 +54,7 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL3)
 
-  SATP_SETUP_RV64(sv48) // Enable address translation.
+  RVTEST_SATP(sv48) // Enable address translation.
   sfence.vma
 
   LI(x14, 0x800) // Test signature initialization

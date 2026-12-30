@@ -29,6 +29,7 @@ from testgen.priv.extensions.sv.generate import (
     guest_translation_setup,
     guest_translation_teardown,
     identity_map_image,
+    set_atp,
     sv_data,
 )
 from testgen.priv.extensions.sv.page_tables import (
@@ -1396,7 +1397,7 @@ def _t_gpa_wide(test_data: TestData, test_chunks: list[TestChunk], g: SvMode, vs
         ]
         table_setup = [
             *create_page_walk(vs, leaf_level=1, virtual_address=va, regs=regs),
-            f"LA(x{table}, rvtest_vlvl0_pg_tbl)",
+            f"RVTEST_GPA(x{table}, x{tmp}, rvtest_vlvl0_pg_tbl)",
             f"LI(x{tmp}, {high:#x})",
             f"or x{table}, x{table}, x{tmp}",
             *write_pte(
@@ -1694,7 +1695,19 @@ def _t_atp_mode(test_data: TestData, test_chunks: list[TestChunk]) -> None:
     # The VS-stage identity maps the test image for Sv39 (gigapages) and for Sv48 and Sv57 (the terapage or
     # petapage at root index 0), so VS-mode keeps running whatever MODE it selects.
     regs = (save, val, check)
-    code.extend(["// Identity map the test image in the VS-stage", *identity_map_image(((VS_SV39, PteFlags()),), regs)])
+    code.extend(
+        [
+            "#ifdef RVMODEL_VA_OFFSET",
+            "// Use low guest physical addresses, which every VS-stage mode can map to themselves",
+            *set_atp(SV39X4, save, val),
+            *identity_map_image(((SV39X4, PteFlags(user=True)),), regs),
+            "#else",
+            "csrw hgatp, zero",
+            "#endif",
+            "// Identity map the test image in the VS-stage",
+            *identity_map_image(((VS_SV39, PteFlags()),), regs),
+        ]
+    )
     code.extend(
         [
             *write_pte(
@@ -1708,7 +1721,6 @@ def _t_atp_mode(test_data: TestData, test_chunks: list[TestChunk]) -> None:
                 superpage=True,
             ),
             "csrw vsatp, zero",
-            "csrw hgatp, zero",
             "hfence.vvma",
             "hfence.gvma",
             "RVTEST_TSBI_GOTO_VSMODE",
@@ -1733,7 +1745,7 @@ def _t_atp_mode(test_data: TestData, test_chunks: list[TestChunk]) -> None:
                     gen_csr_read_sigupd(check, ("satp", None), test_data),
                 ]
             )
-    code.extend(["csrw satp, zero", "sfence.vma", "RVTEST_TSBI_GOTO_SMODE"])
+    code.extend(["csrw satp, zero", "sfence.vma", "RVTEST_TSBI_GOTO_SMODE", "csrw hgatp, zero", "hfence.gvma"])
     test_data.int_regs.return_registers([save, val, check])
     chunk.code.extend(code)
     test_chunks.append(test_data.end_test_chunk())

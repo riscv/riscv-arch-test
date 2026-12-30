@@ -42,6 +42,7 @@ The test image must lie below 255 GiB, so that it is outside the root entries of
 access-fault cases identity map RVMODEL_ACCESS_FAULT_ADDRESS_* and run only where it fits (_fault_fits).
 """
 
+import random
 from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import groupby
@@ -61,15 +62,20 @@ from testgen.priv.extensions.sv.page_tables import (
     PteFlags,
     SvMode,
     create_page_mapping,
+    load_pa,
     lower_table_data,
     write_pte,
 )
 from testgen.priv.extensions.ZpmCommon import (
+    BARE_PMLEN16_REACHABLE,
     PMM_CONFIGS,
     SENTINEL,
+    SV57_PMLEN16_REACHABLE,
     VALUE_NEW,
     VALUE_OLD,
     HeldAddress,
+    MappedLabel,
+    ProbeBase,
     csr_op,
     data_page,
     pmm_ifdef,
@@ -81,6 +87,7 @@ from testgen.priv.extensions.ZpmCommon import (
     probe_zacas,
     set_pmm_field,
     set_sse,
+    with_offset,
 )
 from testgen.priv.registry import add_priv_test_generator
 
@@ -175,7 +182,8 @@ def _role_defines() -> list[str]:
     lines = ["// BARE_PAIR and PAGED_PAIR: hgatp.MODE of the widest supported pairs, as in pair_chosen"]
     for macro, candidates in _ROLES.values():
         for index, (value, pair) in enumerate(candidates):
-            lines.append(f"{'#if' if index == 0 else '#elif'} {_support(pair)}" if pair.g else "#else")
+            reachable = f" && {SV57_PMLEN16_REACHABLE}" if pair is _SV57_SV57X4 else ""
+            lines.append(f"{'#if' if index == 0 else '#elif'} {_support(pair)}{reachable}" if pair.g else "#else")
             lines.append(f"#define {macro} {value}")
         if macro == "SSNPMH_PAGED_PAIR":
             lines.extend(["#else", f"#define {macro} 0"])
@@ -185,7 +193,7 @@ def _role_defines() -> list[str]:
 
 def _on_defines(ext: str) -> list[str]:
     return [
-        f"#if defined(UDB_SUPPORTED_PMLEN_{ext}_16)",
+        f"#if defined(UDB_SUPPORTED_PMLEN_{ext}_16) && {BARE_PMLEN16_REACHABLE}",
         f"#define SSNPMH_{ext}_ON 3",
         f"#elif defined(UDB_SUPPORTED_PMLEN_{ext}_7)",
         f"#define SSNPMH_{ext}_ON 2",
@@ -243,25 +251,26 @@ def _setup(test_data: TestData, pair: _Pair, user: bool) -> list[str]:
     return lines
 
 
-def _split_root(test_data: TestData, mode: SvMode, flags: PteFlags) -> list[str]:
-    """Map the test image with leaves one level below mode's root, so that the rest of its root entry can map other
-    pages.  Sv57 and Sv57x4 need it for an address below 2^48 outside the image.  _map_image undoes it."""
+def _split_root(test_data: TestData, mode: SvMode, flags: PteFlags, level: int | None = None) -> list[str]:
+    """Map the test image with leaves at level (default: one below mode's root), so that the rest of its root entry can
+    map other pages.  Sv57 and Sv57x4 need it for an address below 2^48 outside the image.  _map_image undoes it."""
     pte, addr, tmp = test_data.int_regs.get_registers(3)
     regs = (pte, addr, tmp)
-    level = mode.levels - 2
+    level = mode.levels - 2 if level is None else level
     lines = identity_map_image(((mode, flags),), regs, level=level)
-    for label in _IMAGE:
-        lines.extend(
-            write_pte(
-                mode,
-                level=level + 1,
-                flags=PteFlags.nonleaf(),
-                virtual_address=label,
-                physical_address=mode.page_table_label(level),
-                regs=regs,
-                va_is_label=True,
+    for parent in range(level + 1, mode.levels):
+        for label in _IMAGE:
+            lines.extend(
+                write_pte(
+                    mode,
+                    level=parent,
+                    flags=PteFlags.nonleaf(),
+                    virtual_address=label,
+                    physical_address=mode.page_table_label(parent - 1),
+                    regs=regs,
+                    va_is_label=True,
+                )
             )
-        )
     test_data.int_regs.return_registers([pte, addr, tmp])
     return lines
 
@@ -355,7 +364,7 @@ def _unmap(test_data: TestData, mode: SvMode, va: int, level: int | None = None)
 
 def _tagged_lo_page(reg: int, tmp: int, tag: int) -> list[str]:
     """x{reg} = pm_lo_page with bits 63:48 = tag."""
-    return [f"LA(x{reg}, pm_lo_page)", f"LI(x{tmp}, {tag << 48:#x})", f"or x{reg}, x{reg}, x{tmp}"]
+    return [f"RVTEST_GPA(x{reg}, x{tmp}, pm_lo_page)", f"LI(x{tmp}, {tag << 48:#x})", f"or x{reg}, x{reg}, x{tmp}"]
 
 
 def _alias_tags(test_data: TestData, mode: SvMode, tags: tuple[int, ...], flags: PteFlags, unmap: bool) -> list[str]:
@@ -370,7 +379,7 @@ def _alias_tags(test_data: TestData, mode: SvMode, tags: tuple[int, ...], flags:
         if unmap:
             lines.extend(_unmap(test_data, mode, va))
         else:
-            lines.extend([f"LA(x{pa}, {_ALIAS})", *_map_page(test_data, mode, va, pa, flags)])
+            lines.extend([load_pa(mode, pa, pa, _ALIAS), *_map_page(test_data, mode, va, pa, flags)])
     test_data.int_regs.return_registers([va, pa])
     return [*lines, "hfence.gvma", "hfence.vvma"]
 
@@ -432,7 +441,8 @@ def _all_pmm(test_data: TestData, pmm: int) -> list[str]:
     pmlen = _PMLEN[pmm]
     lines = [line for field in _FIELDS for line in set_pmm_field(field, pmm, pmlen, test_data)]
     for csr, ext in _M_FIELDS:
-        lines.extend(_m_field(test_data, csr, ext, pmm, f" && defined(UDB_SUPPORTED_PMLEN_{ext}_{pmlen})"))
+        reachable = f" && {BARE_PMLEN16_REACHABLE}" if pmlen == 16 else ""
+        lines.extend(_m_field(test_data, csr, ext, pmm, f" && defined(UDB_SUPPORTED_PMLEN_{ext}_{pmlen}){reachable}"))
     return [*lines, "hfence.gvma", "hfence.vvma"]
 
 
@@ -477,18 +487,23 @@ def _mxr(test_data: TestData, vs_mxr: int, s_mxr: int) -> list[str]:
 # ── Probes ─────────────────────────────────────────────────────────────────
 
 
-def _stint(test_data: TestData, mode: str, build: Callable[[str | HeldAddress], list[str]]) -> list[str]:
+# pm_lo_page at the address the guest uses.  hgatp gives it, because a paged VS stage always has a G stage as wide.
+_GUEST_PAGE = MappedLabel("pm_lo_page", "RVTEST_GPA(x{reg}, x{tmp}, {label})")
+
+
+def _stint(test_data: TestData, mode: str, build: Callable[[HeldAddress | MappedLabel], list[str]]) -> list[str]:
     """build's lines, given the address of pm_lo_page, run in mode (VS, VU or U) in one T-SBI entry, or in place in
     HS-mode.  A fault traps to HS-mode, which records it and resumes at the next instruction in mode.  Code in mode runs
     at the code alias, so HS-mode loads pm_lo_page into a register for it."""
     if mode == "HS":
-        return build("pm_lo_page")
+        return build(_GUEST_PAGE)
     held = test_data.int_regs.get_register()
-    lines = build(HeldAddress(held))
+    lines = build(HeldAddress(held, "pm_lo_page" if mode == "U" else None))
     test_data.int_regs.return_register(held)
     if not lines:
         return []
-    return [f"LA(x{held}, pm_lo_page)", f"RVTEST_TSBI_GOTO_{mode}MODE", *lines, "RVTEST_TSBI_GOTO_SMODE"]
+    load = f"RVTEST_GPA(x{held}, x{held}, pm_lo_page)"
+    return [load, f"RVTEST_TSBI_GOTO_{mode}MODE", *lines, "RVTEST_TSBI_GOTO_SMODE"]
 
 
 def _probe(
@@ -499,7 +514,7 @@ def _probe(
     tag: int,
     mode: str,
     offset: int = 0,
-    base: str | HeldAddress = "pm_lo_page",
+    base: ProbeBase = _GUEST_PAGE,
 ) -> list[str]:
     """op at base + offset tagged with tag, run in mode (VS, VU or U) and checked in HS-mode, or in place when mode
     is HS."""
@@ -523,7 +538,7 @@ def _tag_probes(
 ) -> list[str]:
     """Each op at pm_lo_page with each tag, which masking with pmlen keeps or clears, in one stint in mode."""
 
-    def build(base: str | HeldAddress) -> list[str]:
+    def build(base: HeldAddress | MappedLabel) -> list[str]:
         lines = []
         for tag in tags:
             probes = [
@@ -580,7 +595,7 @@ def _page_map(
             lines.extend(_map_image(test_data, (mode, image)))
     else:
         pa = test_data.int_regs.get_register()
-        lines.extend([f"LA(x{pa}, {page})", *_map_page(test_data, mode, va, pa, flags)])
+        lines.extend([load_pa(mode, pa, pa, page), *_map_page(test_data, mode, va, pa, flags)])
         test_data.int_regs.return_register(pa)
     test_data.int_regs.return_register(va)
     return lines
@@ -596,13 +611,23 @@ def _upper_map(test_data: TestData, pair: _Pair, pmm: int, user: bool, unmap: bo
     return [*_page_map(test_data, mode, address, "pm_lo_page", flags, flags, unmap), "hfence.gvma", "hfence.vvma"]
 
 
-def _upper_probe(test_data: TestData, cp: str, name: str, op: str, address: int, base: str | HeldAddress) -> list[str]:
+def _direct_address(reg: int, base: HeldAddress | MappedLabel) -> list[str]:
+    """Load the address at which the current mode accesses base without the probe's translation."""
+    if isinstance(base, MappedLabel):
+        return [f"LA(x{reg}, {base.label})"]
+    move = [f"mv x{reg}, x{base.reg}"]
+    return with_offset([f"LA(x{reg}, {base.label})"], move) if base.label else move
+
+
+def _upper_probe(
+    test_data: TestData, cp: str, name: str, op: str, address: int, base: HeldAddress | MappedLabel
+) -> list[str]:
     """op at address, an upper-half address that masking turns into one mapped to pm_lo_page, which the probe seeds and
     checks through base, its identity-mapped address."""
     phys, addr, data = test_data.int_regs.get_registers(3)
     store = op in ("sd", "hsv.d")
     lines = [
-        f"mv x{phys}, x{base.reg}" if isinstance(base, HeldAddress) else f"LA(x{phys}, {base})",
+        *_direct_address(phys, base),
         f"LI(x{data}, {VALUE_OLD:#x})",
         f"sd x{data}, 0(x{phys})",
         f"LI(x{addr}, {address:#x})",
@@ -674,6 +699,8 @@ def _ldsd(test_data: TestData, pair: _Pair, mode: str) -> list[str]:
             *_tag_probes(test_data, pair, cp, prefix, ("ld", "sd"), _TAGS, mode, pmlen),
             *_upper(test_data, pair, cp, prefix, ("ld", "sd"), pmm, mode, user),
         ]
+        if pmlen == 16:
+            body = gated(body, {_SV57_SV57X4: SV57_PMLEN16_REACHABLE, _BARE_BARE: BARE_PMLEN16_REACHABLE}.get(pair))
         lines.extend(pmm_ifdef(field, pmlen, body))
     return [*lines, *_clear_pmm(test_data), *guest_translation_teardown(test_data)]
 
@@ -763,6 +790,8 @@ def _pmm_change_steps(
             lines.extend(_check_alias(test_data))
     for pmm in sorted({old, new} - {0}):
         lines = pmm_ifdef(csr, _PMLEN[pmm], lines)
+    if pair is _SV57_SV57X4 and 0b11 in (old, new):
+        lines = gated(lines, SV57_PMLEN16_REACHABLE)
     return lines
 
 
@@ -865,7 +894,7 @@ def _gstage_no_pmm(test_data: TestData, pair: _Pair) -> list[str]:
     lines = [
         *_setup(test_data, pair, user=False),
         f"LI(x{va}, {_HIGH_VA:#x})",
-        f"LA(x{gpa}, pm_lo_page)",
+        f"RVTEST_GPA(x{gpa}, x{tmp}, pm_lo_page)",
         f"LI(x{tmp}, {1 << _GSTAGE_NO_PMM[pair.name]:#x})",
         f"or x{gpa}, x{gpa}, x{tmp}",
         *_map_page(test_data, pair.vs, va, gpa, PteFlags()),
@@ -933,6 +962,8 @@ def _hlvx(test_data: TestData, target: _Target, pmm: int) -> list[str]:
                 *_hstatus(test_data, spvp=0, hu=0),
                 *guest_translation_teardown(test_data),
             ]
+            # senvcfg.PMM also masks the physical addresses that U-mode uses here
+            body = gated(body, BARE_PMLEN16_REACHABLE if mode == "U" and pmm == 0b11 else None)
             lines.extend(_wrap(target, body))
     return [*lines, *_clear_pmm(test_data)]
 
@@ -1004,7 +1035,7 @@ def _jalr(test_data: TestData, target: _Target, pmm: int) -> list[str]:
         ]
         for tag in _TAGS:
             probe = [
-                f"LA(x{base}, {pad})",
+                f"RVTEST_GPA(x{base}, x{addr}, {pad})",
                 f"LI(x{addr}, {tag << 48:#x})",
                 f"xor x{addr}, x{addr}, x{base}",
                 f"LI(x{check}, 0)",
@@ -1030,7 +1061,7 @@ def _misaligned(test_data: TestData, target: _Target, pmm: int) -> list[str]:
             *_pmm_case(test_data, field, pmm),
         ]
 
-        def build(base: str | HeldAddress, cp: str = cp) -> list[str]:
+        def build(base: HeldAddress | MappedLabel, cp: str = cp) -> list[str]:
             return [
                 line
                 for tag in _FULL_TAGS[pmm]
@@ -1092,7 +1123,15 @@ def _fault_gate(target: _Target, kind: str, pmlen: int) -> tuple[list[str], str]
     return [*lines, "#else", f"#define {name} 0", "#endif"], name
 
 
-def _fault_maps(test_data: TestData, pair: _Pair, user: bool, gates: dict[str, str]) -> list[str]:
+def _leaf_levels(pair: _Pair, offset: bool) -> dict[SvMode, int]:
+    """The leaf level of the image and of the access-fault addresses in each stage where _fault_maps splits the image's
+    root entry.  That is Sv57x4.  With RVMODEL_VA_OFFSET it is also the Sv48 stages, and the leaves map 1 GiB, because
+    the image's low address can be in the same 512 GiB as an access-fault address."""
+    stages = {pair.g: 2 if offset else 3} if pair.g is not None and _needs_split(pair.g) else {}
+    return stages | ({mode: 2 for mode in (pair.vs, pair.g) if mode is not None and mode.levels == 4} if offset else {})
+
+
+def _fault_maps(test_data: TestData, pair: _Pair, user: bool, gates: dict[str, str], offset: bool = False) -> list[str]:
     """Identity map the access-fault address of each kind in both stages under its condition in gates, and map
     _SPARE_VA to _GPF_GPA in a paged VS stage.  _fault_unmaps removes them.
 
@@ -1102,28 +1141,30 @@ def _fault_maps(test_data: TestData, pair: _Pair, user: bool, gates: dict[str, s
     pte, addr, tmp = test_data.int_regs.get_registers(3)
     regs = (pte, addr, tmp)
     vs_flags, g_flags = PteFlags(user=user), PteFlags(user=True)
-    split = pair.g is not None and _needs_split(pair.g)
-    lines = _split_root(test_data, pair.g, g_flags) if split and pair.g is not None else []
+    split = _leaf_levels(pair, offset)
+    lines = [
+        line
+        for mode, level in split.items()
+        for line in _split_root(test_data, mode, g_flags if mode is pair.g else vs_flags, level)
+    ]
     for kind, gate in gates.items():
         fault = f"RVMODEL_ACCESS_FAULT_ADDRESS_{kind}"
         body = []
         for mode, flags in ((pair.vs, vs_flags), (pair.g, g_flags)):
             if mode is None:
                 continue
-            level = mode.levels - 1
-            if split and mode is pair.g:
-                table = mode.page_table_label(level - 1)
+            level = split.get(mode, mode.levels - 1)
+            for parent in range(mode.levels - 1, level, -1):
                 body.extend(
                     write_pte(
                         mode,
-                        level=level,
+                        level=parent,
                         flags=PteFlags.nonleaf(),
                         virtual_address=fault,
-                        physical_address=table,
+                        physical_address=mode.page_table_label(parent - 1),
                         regs=regs,
                     )
                 )
-                level -= 1
             body.extend(
                 write_pte(
                     mode,
@@ -1155,17 +1196,19 @@ def _fault_maps(test_data: TestData, pair: _Pair, user: bool, gates: dict[str, s
     return [*lines, "hfence.gvma", "hfence.vvma"]
 
 
-def _fault_unmaps(test_data: TestData, pair: _Pair, user: bool, gates: dict[str, str]) -> list[str]:
+def _fault_unmaps(
+    test_data: TestData, pair: _Pair, user: bool, gates: dict[str, str], offset: bool = False
+) -> list[str]:
     """Remove the mappings of _fault_maps, then map the test image at the root again: that undoes the split of an
     Sv57x4 root, and an access-fault address can share a root entry with the image."""
-    split = pair.g is not None and _needs_split(pair.g)
+    split = _leaf_levels(pair, offset)
     va = test_data.int_regs.get_register()
     lines = []
     for kind, gate in gates.items():
         body = []
         for mode in (pair.vs, pair.g):
             if mode is not None:
-                body.extend(_unmap(test_data, mode, va, mode.levels - 2 if split and mode is pair.g else None))
+                body.extend(_unmap(test_data, mode, va, split.get(mode)))
         if body:
             lines.extend(gated([f"LI_FIXED_LEN(x{va}, RVMODEL_ACCESS_FAULT_ADDRESS_{kind})", *body], gate))
     if pair.vs is not None and not _needs_split(pair.vs):
@@ -1199,6 +1242,18 @@ def _fault_probe(test_data: TestData, cp: str, name: str, mode: str, op: str, ba
     return lines
 
 
+def _by_offset(build: Callable[[bool], list[str]]) -> list[str]:
+    """build(offset), with an #ifdef where RVMODEL_VA_OFFSET changes the lines.  build(True) does not advance the random
+    register choice, so that it cannot change the rest of the test."""
+    start = random.getstate()
+    off = build(False)
+    end = random.getstate()
+    random.setstate(start)
+    on = build(True)
+    random.setstate(end)
+    return off if on == off else with_offset(on, off)
+
+
 def _faults(test_data: TestData, target: _Target, pmm: int) -> list[str]:
     """cp_*_hardware_csr_writes_fault_*: lw and sw at an access-fault address and at an address with no G-stage
     mapping, untagged and with tags that masking clears.  stval holds the masked address and htval the GPA of a
@@ -1212,7 +1267,12 @@ def _faults(test_data: TestData, target: _Target, pmm: int) -> list[str]:
         user = mode == "VU"
         body = [
             comment_banner(f"cp_{mode.lower()}_hardware_csr_writes_fault_*: {field} PMM {pmm:02b}, {_name(target)}"),
-            *_on(test_data, target, user, lambda pair, user=user: _fault_maps(test_data, pair, user, gates)),
+            *_on(
+                test_data,
+                target,
+                user,
+                lambda pair, user=user: _by_offset(lambda offset: _fault_maps(test_data, pair, user, gates, offset)),
+            ),
             *_pmm_case(test_data, field, pmm),
         ]
         for tag in _FULL_TAGS[pmm]:
@@ -1226,7 +1286,7 @@ def _faults(test_data: TestData, target: _Target, pmm: int) -> list[str]:
                 body.extend(gated(gpf, "SSNPMH_BARE_PAIR != 0" if target == "bare" else None))
         unmaps = _per_pair(
             target,
-            lambda pair, user=user: _fault_unmaps(test_data, pair, user, gates),
+            lambda pair, user=user: _by_offset(lambda offset: _fault_unmaps(test_data, pair, user, gates, offset)),
             lambda pair: pair != _BARE_BARE,
         )
         lines.extend(_wrap(target, [*body, *unmaps, *guest_translation_teardown(test_data)]))
@@ -1284,7 +1344,9 @@ _VECTOR = (
 )
 
 
-def _sweep_probe(test_data: TestData, insn: _Insn, cp: str, name: str, tag: int, base: str | HeldAddress) -> list[str]:
+def _sweep_probe(
+    test_data: TestData, insn: _Insn, cp: str, name: str, tag: int, base: HeldAddress | MappedLabel
+) -> list[str]:
     if insn.probe == "amo":
         return probe_amo(insn.mnemonic, insn.readback, tag, name, test_data, _CG, coverpoint=cp, base_address=base)
     if insn.probe == "cas":
@@ -1321,7 +1383,7 @@ def _sweep_probe(test_data: TestData, insn: _Insn, cp: str, name: str, tag: int,
     )
 
 
-def _sweep(test_data: TestData, cp: str, prefix: str, tag: int, base: str | HeldAddress) -> list[str]:
+def _sweep(test_data: TestData, cp: str, prefix: str, tag: int, base: HeldAddress | MappedLabel) -> list[str]:
     """One access of each pm_h_insn group at base tagged with tag."""
 
     def name(mnemonic: str) -> str:
@@ -1351,7 +1413,7 @@ def _masking(test_data: TestData, target: _Target, pmm: int, mode: str) -> list[
     ]
     prefix = f"{_name(target)}_pmm{pmm:02b}"
 
-    def build(base: str | HeldAddress) -> list[str]:
+    def build(base: HeldAddress | MappedLabel) -> list[str]:
         lines = []
         for tag in _SWEEP_TAGS:
             lines.extend(gated(_sweep(test_data, cp, prefix, tag, base), _tag_gate(target, tag, _PMLEN[pmm])))

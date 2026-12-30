@@ -58,41 +58,43 @@ RVTEST_BEGIN
   LA(a0, Mtramptbl_sv)
   SAVE_AREA_SETUP(va_rvtest_code_begin, rvtest_code_begin, code, LEVEL2)
 
-  SATP_SETUP_RV64(sv39) // Enable address translation.
+  RVTEST_SATP(sv39) // Enable address translation.
   sfence.vma
 
+// Set hgatp first, because RVTEST_GPA reads it
+  csrw hgatp, zero
 // Identity map the test image in both stages
-  LA(x8, rvtest_code_begin)
+  RVTEST_VA(x8, rvtest_code_begin)
   srli x8, x8, 30
   slli x8, x8, 55
   srli x8, x8, 52
   LA(x14, rvtest_Vroot_pg_tbl)
   add x8, x8, x14
-  LA(x9, rvtest_code_begin)
+  RVTEST_GPA(x9, x14, rvtest_code_begin)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x14
   SREG x9, 0(x8)
-  LA(x8, rvtest_data_begin)
+  RVTEST_VA(x8, rvtest_data_begin)
   srli x8, x8, 30
   slli x8, x8, 55
   srli x8, x8, 52
   LA(x14, rvtest_Vroot_pg_tbl)
   add x8, x8, x14
-  LA(x9, rvtest_data_begin)
+  RVTEST_GPA(x9, x14, rvtest_data_begin)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x14
   SREG x9, 0(x8)
-  LA(x8, rvtest_sig_end)
+  RVTEST_VA(x8, rvtest_sig_end)
   srli x8, x8, 30
   slli x8, x8, 55
   srli x8, x8, 52
   LA(x14, rvtest_Vroot_pg_tbl)
   add x8, x8, x14
-  LA(x9, rvtest_sig_end)
+  RVTEST_GPA(x9, x14, rvtest_sig_end)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -100,7 +102,7 @@ RVTEST_BEGIN
   SREG x9, 0(x8)
 // Map the code region again at the guest alias
   LA(x8, rvtest_Vroot_pg_tbl + (((0x180000000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_code_begin)
+  RVTEST_GPA(x9, x14, rvtest_code_begin)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -115,9 +117,8 @@ RVTEST_BEGIN
   LA(x8, Vtramptbl_sv)
   SREG x9, code_bgn_off(x8)
 
-  csrw hgatp, zero
+  RVTEST_GPA(x8, x9, rvtest_Vroot_pg_tbl)
   LI(x9, 0x8000000000000000)
-  LA(x8, rvtest_Vroot_pg_tbl)
   srli x8, x8, 12
   or x8, x8, x9
   csrw vsatp, x8
@@ -129,28 +130,28 @@ RVTEST_BEGIN
   csrc vsstatus, x15
   csrw hedeleg, zero
   LA(x13, rvtest_Sroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, rvtest_slvl1_pg_tbl)
+  RVTEST_PA(x8, rvtest_slvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x6, PTE_V)
   or x8, x8, x6
   SREG x8, 0(x13)
   LA(x13, rvtest_slvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x8, rvtest_slvl0_pg_tbl)
+  RVTEST_PA(x8, rvtest_slvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x6, PTE_V)
   or x8, x8, x6
   SREG x8, 0(x13)
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x8, x6, rvtest_vlvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x6, PTE_V)
   or x8, x8, x6
   SREG x8, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x8, x6, rvtest_vlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x6, PTE_V)
@@ -158,14 +159,14 @@ RVTEST_BEGIN
   SREG x8, 0(x13)
 // same_asid: satp maps the address to iso_page_a and vsatp to iso_page_b
   LA(x8, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x9, iso_page_a)
+  RVTEST_PA(x9, iso_page_a)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x13
   SREG x9, 0(x8)
   LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x9, iso_page_b)
+  RVTEST_GPA(x9, x13, iso_page_b)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -213,14 +214,14 @@ Sv_H_vsstage_cg_cp_vsatp_v_isolation_same_asid_vs3_load:
 
 // satp_global: satp maps the address to iso_page_a and vsatp to iso_page_b
   LA(x14, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x8, iso_page_a)
+  RVTEST_PA(x8, iso_page_a)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x6, PTE_D | PTE_A | PTE_G | PTE_X | PTE_W | PTE_R | PTE_V)
   or x8, x8, x6
   SREG x8, 0(x14)
   LA(x14, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x8, iso_page_b)
+  RVTEST_GPA(x8, x6, iso_page_b)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -250,14 +251,14 @@ Sv_H_vsstage_cg_cp_vsatp_v_isolation_satp_global_vs1_load:
 
 // vsatp_global: satp maps the address to iso_page_a and vsatp to iso_page_b
   LA(x8, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x9, iso_page_a)
+  RVTEST_PA(x9, iso_page_a)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x14
   SREG x9, 0(x8)
   LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x9, iso_page_b)
+  RVTEST_GPA(x9, x14, iso_page_b)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x14, PTE_D | PTE_A | PTE_G | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -287,14 +288,14 @@ Sv_H_vsstage_cg_cp_vsatp_v_isolation_vsatp_global_s1_load:
 
 // fetch: satp maps the address to iso_page_a and vsatp to iso_page_b
   LA(x8, rvtest_slvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x13, iso_page_a)
+  RVTEST_PA(x13, iso_page_a)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x14
   SREG x13, 0(x8)
   LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x13, iso_page_b)
+  RVTEST_GPA(x13, x14, iso_page_b)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x14, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -326,7 +327,7 @@ Sv_H_vsstage_cg_cp_vsatp_v_isolation_fetch_vs1_exec:
   csrw hgatp, zero
   hfence.gvma
   hfence.vvma
-  LA(x14, rvtest_code_begin)
+  RVTEST_PA(x14, rvtest_code_begin)
   LA(x15, Vtramptbl_sv)
   SREG x14, code_bgn_off(x15)
   LI(x13, SSTATUS_SUM | SSTATUS_MXR)

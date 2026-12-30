@@ -72,6 +72,18 @@
   #define RVMODEL_ACCESS_FAULT_ADDRESS_LRSC RVMODEL_ACCESS_FAULT_ADDRESS
 #endif
 
+#ifdef RVMODEL_VA_OFFSET
+  #if UDB_MXLEN != 64
+    #error "RVMODEL_VA_OFFSET is only for RV64."
+  #endif
+  #if (RVMODEL_VA_OFFSET & ((1 << 39) - 1)) != 0
+    #error "RVMODEL_VA_OFFSET must be a multiple of 2^39."
+  #endif
+  #if (RVMODEL_VA_OFFSET >> 56) != 0
+    #error "RVMODEL_VA_OFFSET must be below 2^56, the largest physical address."
+  #endif
+#endif
+
 ##### MTIME #####
 
 #ifdef RVTEST_EMULATE_TIME_CSR

@@ -24,6 +24,7 @@ from testgen.priv.extensions.sv.page_tables import (
     PteFlags,
     SvMode,
     create_page_mapping,
+    load_pa,
     write_pte,
 )
 
@@ -146,11 +147,11 @@ def begin_sv_test(
 def set_atp(mode: SvMode, reg: int, tmp: int) -> list[str]:
     """Write ``mode``'s MODE and root table to its CSR (satp, vsatp or hgatp), using two scratch registers."""
     return [
+        load_pa(mode, tmp, reg, mode.page_table_label(mode.levels - 1)),
         f"LI(x{reg}, {mode.atp_mode:#x})",
-        f"LA(x{tmp}, {mode.page_table_label(mode.levels - 1)})",
         f"srli x{tmp}, x{tmp}, 12",
         f"or x{tmp}, x{tmp}, x{reg}",
-        f"csrw {mode.atp_csr}, x{tmp}",
+        f"RVTEST_SATP_WRITE(x{tmp})" if mode.stage == "s" else f"csrw {mode.atp_csr}, x{tmp}",
     ]
 
 
@@ -192,6 +193,8 @@ def guest_translation_setup(
     regs = (reg, tmp, spare)
     shift = alias.page_offset_bits(alias.levels - 1)
     lines = [
+        "// Set hgatp first, because RVTEST_GPA reads it",
+        *(["csrw hgatp, zero"] if g is None else set_atp(g, reg, tmp)),
         "// Identity map the test image in both stages",
         *identity_map_image(((g, PteFlags(user=True)), (vs, PteFlags())), regs),
     ]
@@ -235,7 +238,6 @@ def guest_translation_setup(
             "",
         ]
     )
-    lines.extend(["csrw hgatp, zero"] if g is None else set_atp(g, reg, tmp))
     lines.extend(["csrw vsatp, zero"] if vs is None else set_atp(vs, reg, tmp))
     lines.extend(["hfence.gvma", "hfence.vvma"])
     test_data.int_regs.return_registers(list(regs))
@@ -250,7 +252,7 @@ def guest_translation_teardown(test_data: TestData) -> list[str]:
         "csrw hgatp, zero",
         "hfence.gvma",
         "hfence.vvma",
-        f"LA(x{reg}, rvtest_code_begin)",
+        f"RVTEST_PA(x{reg}, rvtest_code_begin)",
         f"LA(x{tmp}, Vtramptbl_sv)",
         f"SREG x{reg}, code_bgn_off(x{tmp})",
     ]
@@ -279,7 +281,7 @@ def keep_image_mapped(sv: SvMode, regs: SvRegs) -> list[str]:
         shift = sv.page_offset_bits(level)
         lines.extend(
             [
-                f"LA({pte}, rvtest_code_begin)",
+                f"RVTEST_PA({pte}, rvtest_code_begin)",
                 f"srli {index}, {pte}, {shift}",
                 f"andi {index}, {index}, {index_mask}",
                 f"slli {index}, {index}, {2 if sv.xlen == 32 else 3}",
@@ -290,7 +292,7 @@ def keep_image_mapped(sv: SvMode, regs: SvRegs) -> list[str]:
         if level > 2:
             lines.extend(
                 [
-                    f"LA({pte}, rvtest_slvl{level - 1}_pg_tbl)",
+                    f"RVTEST_PA({pte}, rvtest_slvl{level - 1}_pg_tbl)",
                     f"srli {pte}, {pte}, 12",
                     f"slli {pte}, {pte}, 10",
                     f"ori {pte}, {pte}, PTE_V",

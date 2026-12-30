@@ -40,74 +40,80 @@ RVTEST_BEGIN
   csrs henvcfg, x14
   LI(x14, SENVCFG_CBIE | SENVCFG_CBCFE | SENVCFG_CBZE)
   csrs senvcfg, x14
+// Set hgatp first, because RVTEST_GPA reads it
+  RVTEST_PA(x9, rvtest_Hroot_pg_tbl)
+  LI(x13, 0x8000000000000000)
+  srli x9, x9, 12
+  or x9, x9, x13
+  csrw hgatp, x9
 // Identity map the test image in both stages
-  LA(x9, rvtest_code_begin)
+  RVTEST_VA(x9, rvtest_code_begin)
   srli x9, x9, 30
   slli x9, x9, 53
   srli x9, x9, 50
   LA(x8, rvtest_Hroot_pg_tbl)
   add x9, x9, x8
-  LA(x13, rvtest_code_begin)
+  RVTEST_PA(x13, rvtest_code_begin)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x8
   SREG x13, 0(x9)
-  LA(x9, rvtest_code_begin)
+  RVTEST_VA(x9, rvtest_code_begin)
   srli x9, x9, 30
   slli x9, x9, 55
   srli x9, x9, 52
   LA(x8, rvtest_Vroot_pg_tbl)
   add x9, x9, x8
-  LA(x13, rvtest_code_begin)
+  RVTEST_GPA(x13, x8, rvtest_code_begin)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x8
   SREG x13, 0(x9)
-  LA(x9, rvtest_data_begin)
+  RVTEST_VA(x9, rvtest_data_begin)
   srli x9, x9, 30
   slli x9, x9, 53
   srli x9, x9, 50
   LA(x8, rvtest_Hroot_pg_tbl)
   add x9, x9, x8
-  LA(x13, rvtest_data_begin)
+  RVTEST_PA(x13, rvtest_data_begin)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x8
   SREG x13, 0(x9)
-  LA(x9, rvtest_data_begin)
+  RVTEST_VA(x9, rvtest_data_begin)
   srli x9, x9, 30
   slli x9, x9, 55
   srli x9, x9, 52
   LA(x8, rvtest_Vroot_pg_tbl)
   add x9, x9, x8
-  LA(x13, rvtest_data_begin)
+  RVTEST_GPA(x13, x8, rvtest_data_begin)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x8
   SREG x13, 0(x9)
-  LA(x9, rvtest_sig_end)
+  RVTEST_VA(x9, rvtest_sig_end)
   srli x9, x9, 30
   slli x9, x9, 53
   srli x9, x9, 50
   LA(x8, rvtest_Hroot_pg_tbl)
   add x9, x9, x8
-  LA(x13, rvtest_sig_end)
+  RVTEST_PA(x13, rvtest_sig_end)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x13, x13, x8
   SREG x13, 0(x9)
-  LA(x9, rvtest_sig_end)
+  RVTEST_VA(x9, rvtest_sig_end)
   srli x9, x9, 30
   slli x9, x9, 55
   srli x9, x9, 52
   LA(x8, rvtest_Vroot_pg_tbl)
   add x9, x9, x8
-  LA(x13, rvtest_sig_end)
+  RVTEST_GPA(x13, x8, rvtest_sig_end)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -115,7 +121,7 @@ RVTEST_BEGIN
   SREG x13, 0(x9)
 // Map the code region again at the guest alias
   LA(x9, rvtest_Hroot_pg_tbl + (((0x240000000) >> 30) & 0x7ff) * 8)
-  LA(x13, rvtest_code_begin)
+  RVTEST_PA(x13, rvtest_code_begin)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x8, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -133,13 +139,8 @@ RVTEST_BEGIN
   LA(x9, Vtramptbl_sv)
   SREG x13, code_bgn_off(x9)
 
+  RVTEST_GPA(x9, x13, rvtest_Vroot_pg_tbl)
   LI(x13, 0x8000000000000000)
-  LA(x9, rvtest_Hroot_pg_tbl)
-  srli x9, x9, 12
-  or x9, x9, x13
-  csrw hgatp, x9
-  LI(x13, 0x8000000000000000)
-  LA(x9, rvtest_Vroot_pg_tbl)
   srli x9, x9, 12
   or x9, x9, x13
   csrw vsatp, x9
@@ -147,7 +148,7 @@ RVTEST_BEGIN
   hfence.vvma
 // VS-mode, sv39 level 2, valid: no fault
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x9, svhzicbo_data)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -170,7 +171,7 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l2_valid_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 2, v0: store page fault: PTE.V unset
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 30
   slli x15, x15, 28
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R)
@@ -193,7 +194,7 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l2_v0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 2, wx: store page fault: Reserved W+X without R
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 30
   slli x15, x15, 28
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_V)
@@ -216,7 +217,7 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l2_wx_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 2, w: store page fault: Reserved W without R
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x13, svhzicbo_data)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x13, PTE_D | PTE_A | PTE_W | PTE_V)
@@ -239,7 +240,7 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l2_w_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 2, rx: no fault: RX permissions
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, svhzicbo_data)
+  RVTEST_GPA(x8, x9, svhzicbo_data)
   srli x8, x8, 30
   slli x8, x8, 28
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_R | PTE_V)
@@ -262,7 +263,7 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l2_rx_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 2, a0: store page fault: PTE.A unset
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, svhzicbo_data)
+  RVTEST_GPA(x8, x15, svhzicbo_data)
   srli x8, x8, 30
   slli x8, x8, 28
   LI(x15, PTE_D | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -285,7 +286,7 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l2_a0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 2, d0: no fault: PTE.D unset
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x9, svhzicbo_data)
   srli x15, x15, 30
   slli x15, x15, 28
   LI(x9, PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -308,7 +309,7 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l2_d0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 2, misaligned: store page fault
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, svhzicbo_data)
+  RVTEST_GPA(x8, x15, svhzicbo_data)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -331,7 +332,7 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l2_misaligned_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 2, u1_sum0: store page fault: VS-mode cannot access a user page with vsstatus.SUM = 0
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x15, svhzicbo_data)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -354,7 +355,7 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l2_u1_sum0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 2, u1_sum1: no fault: vsstatus.SUM = 1
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x15, svhzicbo_data)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -402,14 +403,14 @@ Sv_HZicbo_cg_cp_vs_gpa_vs_sv39_l2_leaf_gpa_unmapped_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, valid: no fault
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x15, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x15, PTE_V)
   or x13, x13, x15
   SREG x13, 0(x8)
   LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x15, svhzicbo_data)
   srli x13, x13, 21
   slli x13, x13, 19
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -432,14 +433,14 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l1_valid_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, v0: store page fault: PTE.V unset
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x8, x13, rvtest_vlvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x13, PTE_V)
   or x8, x8, x13
   SREG x8, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x8, svhzicbo_data)
+  RVTEST_GPA(x8, x13, svhzicbo_data)
   srli x8, x8, 21
   slli x8, x8, 19
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R)
@@ -462,14 +463,14 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l1_v0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, wx: store page fault: Reserved W+X without R
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x9, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x9, svhzicbo_data)
   srli x13, x13, 21
   slli x13, x13, 19
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_V)
@@ -492,14 +493,14 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l1_wx_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, w: store page fault: Reserved W without R
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x8, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x8, PTE_V)
   or x15, x15, x8
   SREG x15, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x8, svhzicbo_data)
   srli x15, x15, 21
   slli x15, x15, 19
   LI(x8, PTE_D | PTE_A | PTE_W | PTE_V)
@@ -522,14 +523,14 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l1_w_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, rx: no fault: RX permissions
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x13, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_V)
   or x9, x9, x13
   SREG x9, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x13, svhzicbo_data)
   srli x9, x9, 21
   slli x9, x9, 19
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_R | PTE_V)
@@ -552,14 +553,14 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l1_rx_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, a0: store page fault: PTE.A unset
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x9, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x9, PTE_V)
   or x15, x15, x9
   SREG x15, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x9, svhzicbo_data)
   srli x15, x15, 21
   slli x15, x15, 19
   LI(x9, PTE_D | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -582,14 +583,14 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l1_a0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, d0: no fault: PTE.D unset
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x15, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x15, PTE_V)
   or x9, x9, x15
   SREG x9, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x15, svhzicbo_data)
   srli x9, x9, 21
   slli x9, x9, 19
   LI(x15, PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -612,14 +613,14 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l1_d0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, nonleaf_d: store page fault: D is reserved in a non-leaf PTE
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x9, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x9, PTE_D | PTE_V)
   or x15, x15, x9
   SREG x15, 0(x8)
   LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x9, svhzicbo_data)
   srli x15, x15, 21
   slli x15, x15, 19
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -642,14 +643,14 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l1_nonleaf_d_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, nonleaf_a: store page fault: A is reserved in a non-leaf PTE
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x8, x9, rvtest_vlvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x9, PTE_A | PTE_V)
   or x8, x8, x9
   SREG x8, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x8, svhzicbo_data)
+  RVTEST_GPA(x8, x9, svhzicbo_data)
   srli x8, x8, 21
   slli x8, x8, 19
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -672,14 +673,14 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l1_nonleaf_a_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, nonleaf_u: store page fault: U is reserved in a non-leaf PTE
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x8, x13, rvtest_vlvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x13, PTE_U | PTE_V)
   or x8, x8, x13
   SREG x8, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x8, svhzicbo_data)
+  RVTEST_GPA(x8, x13, svhzicbo_data)
   srli x8, x8, 21
   slli x8, x8, 19
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -702,14 +703,14 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l1_nonleaf_u_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, misaligned: store page fault
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x8, x9, rvtest_vlvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x9, PTE_V)
   or x8, x8, x9
   SREG x8, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x8, svhzicbo_data)
+  RVTEST_GPA(x8, x9, svhzicbo_data)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -732,14 +733,14 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l1_misaligned_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, u1_sum0: store page fault: VS-mode cannot access a user page with vsstatus.SUM = 0
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x8)
   LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 21
   slli x15, x15, 19
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -762,14 +763,14 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l1_u1_sum0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, u1_sum1: no fault: vsstatus.SUM = 1
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x8)
   LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 21
   slli x15, x15, 19
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -795,7 +796,7 @@ Sv_HZicbo_cg_cp_vs_sum_vs_sv39_l1_u1_sum1_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, leaf_gpa_unmapped: store guest-page fault on the final guest physical address
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x13, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_V)
@@ -824,14 +825,14 @@ Sv_HZicbo_cg_cp_vs_gpa_vs_sv39_l1_leaf_gpa_unmapped_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 1, nonleaf_gpa_unmapped: store guest-page fault on reading a table at an unmapped guest physical address
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x15, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x15, PTE_V)
   or x9, x9, x15
   SREG x9, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x15, svhzicbo_data)
   srli x9, x9, 21
   slli x9, x9, 19
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -861,14 +862,14 @@ Sv_HZicbo_cg_cp_vs_gpa_vs_sv39_l1_nonleaf_gpa_unmapped_cbo_inval:
 #if defined(RVMODEL_ACCESS_FAULT_ADDRESS_STORE) && defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
 // VS-mode, sv39 level 1, nonleaf_gpa_access_fault: store access fault on reading a table whose supervisor physical address faults
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x15, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x15, PTE_V)
   or x9, x9, x15
   SREG x9, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x15, svhzicbo_data)
   srli x9, x9, 21
   slli x9, x9, 19
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -878,14 +879,14 @@ Sv_HZicbo_cg_cp_vs_gpa_vs_sv39_l1_nonleaf_gpa_unmapped_cbo_inval:
   LI(x15, (((0x2c0000000) >> 12) << 10) | (PTE_V))
   SREG x15, 0(x9)
   LA(x8, rvtest_Hroot_pg_tbl + (((0x2c0000000) >> 30) & 0x7ff) * 8)
-  LA(x9, rvtest_hlvl1_pg_tbl)
+  RVTEST_PA(x9, rvtest_hlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x15, PTE_V)
   or x9, x9, x15
   SREG x9, 0(x8)
   LA(x8, rvtest_hlvl1_pg_tbl + (((0x2c0000000) >> 21) & 0x1ff) * 8)
-  LA(x9, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x9, rvtest_hlvl0_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x15, PTE_V)
@@ -912,21 +913,21 @@ Sv_HZicbo_cg_cp_vs_gpa_vs_sv39_l1_nonleaf_gpa_access_fault_cbo_inval:
 #endif // defined(RVMODEL_ACCESS_FAULT_ADDRESS_STORE) && defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
 // VS-mode, sv39 level 0, valid: no fault
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x8, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x8, PTE_V)
   or x15, x15, x8
   SREG x15, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x15, x8, rvtest_vlvl0_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x8, PTE_V)
   or x15, x15, x8
   SREG x15, 0(x13)
   LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x8, svhzicbo_data)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -949,21 +950,21 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l0_valid_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, v0: store page fault: PTE.V unset
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x8, x15, rvtest_vlvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_V)
   or x8, x8, x15
   SREG x8, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x8, x15, rvtest_vlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_V)
   or x8, x8, x15
   SREG x8, 0(x9)
   LA(x9, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x8, svhzicbo_data)
+  RVTEST_GPA(x8, x15, svhzicbo_data)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R)
@@ -986,21 +987,21 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l0_v0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, wx: store page fault: Reserved W+X without R
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x9, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x8)
   LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x13, x9, rvtest_vlvl0_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x8)
   LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x9, svhzicbo_data)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_V)
@@ -1023,21 +1024,21 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l0_wx_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, w: store page fault: Reserved W without R
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x8, x15, rvtest_vlvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_V)
   or x8, x8, x15
   SREG x8, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x8, x15, rvtest_vlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_V)
   or x8, x8, x15
   SREG x8, 0(x13)
   LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x8, svhzicbo_data)
+  RVTEST_GPA(x8, x15, svhzicbo_data)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_D | PTE_A | PTE_W | PTE_V)
@@ -1060,21 +1061,21 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l0_w_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, rx: no fault: RX permissions
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x8, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x8, PTE_V)
   or x15, x15, x8
   SREG x15, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x15, x8, rvtest_vlvl0_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x8, PTE_V)
   or x15, x15, x8
   SREG x15, 0(x13)
   LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x8, svhzicbo_data)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_R | PTE_V)
@@ -1097,21 +1098,21 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l0_rx_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, a0: store page fault: PTE.A unset
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl0_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x9)
   LA(x9, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_D | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1134,21 +1135,21 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l0_a0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, d0: no fault: PTE.D unset
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x8, x13, rvtest_vlvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x13, PTE_V)
   or x8, x8, x13
   SREG x8, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x8, x13, rvtest_vlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x13, PTE_V)
   or x8, x8, x13
   SREG x8, 0(x15)
   LA(x15, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x8, svhzicbo_data)
+  RVTEST_GPA(x8, x13, svhzicbo_data)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x13, PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1171,21 +1172,21 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l0_d0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, pointer: store page fault: a pointer in place of a leaf
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x8, x15, rvtest_vlvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_V)
   or x8, x8, x15
   SREG x8, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x8, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x8, x15, rvtest_vlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_V)
   or x8, x8, x15
   SREG x8, 0(x9)
   LA(x9, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x8, svhzicbo_data)
+  RVTEST_GPA(x8, x15, svhzicbo_data)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_V)
@@ -1208,21 +1209,21 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l0_pointer_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, nonleaf_d: store page fault: D is reserved in a non-leaf PTE
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x8, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x8, PTE_V)
   or x13, x13, x8
   SREG x13, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x13, x8, rvtest_vlvl0_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x8, PTE_D | PTE_V)
   or x13, x13, x8
   SREG x13, 0(x15)
   LA(x15, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x8, svhzicbo_data)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1245,21 +1246,21 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l0_nonleaf_d_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, nonleaf_a: store page fault: A is reserved in a non-leaf PTE
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x9, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x8)
   LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x13, x9, rvtest_vlvl0_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_A | PTE_V)
   or x13, x13, x9
   SREG x13, 0(x8)
   LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x9, svhzicbo_data)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1282,21 +1283,21 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l0_nonleaf_a_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, nonleaf_u: store page fault: U is reserved in a non-leaf PTE
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x8, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x8, PTE_V)
   or x13, x13, x8
   SREG x13, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x13, x8, rvtest_vlvl0_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x8, PTE_U | PTE_V)
   or x13, x13, x8
   SREG x13, 0(x15)
   LA(x15, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x8, svhzicbo_data)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x8, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1319,21 +1320,21 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l0_nonleaf_u_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, u1_sum0: store page fault: VS-mode cannot access a user page with vsstatus.SUM = 0
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x13, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_V)
   or x9, x9, x13
   SREG x9, 0(x8)
   LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x9, x13, rvtest_vlvl0_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_V)
   or x9, x9, x13
   SREG x9, 0(x8)
   LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x13, svhzicbo_data)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1356,21 +1357,21 @@ Sv_HZicbo_cg_cp_vs_pte_vs_sv39_l0_u1_sum0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, u1_sum1: no fault: vsstatus.SUM = 1
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x13, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_V)
   or x9, x9, x13
   SREG x9, 0(x8)
   LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x9, x13, rvtest_vlvl0_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_V)
   or x9, x9, x13
   SREG x9, 0(x8)
   LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x13, svhzicbo_data)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1396,14 +1397,14 @@ Sv_HZicbo_cg_cp_vs_sum_vs_sv39_l0_u1_sum1_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, leaf_gpa_unmapped: store guest-page fault on the final guest physical address
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x9, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x13, x9, rvtest_vlvl0_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
@@ -1432,21 +1433,21 @@ Sv_HZicbo_cg_cp_vs_gpa_vs_sv39_l0_leaf_gpa_unmapped_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VS-mode, sv39 level 0, nonleaf_gpa_unmapped: store guest-page fault on reading a table at an unmapped guest physical address
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x8)
   LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl0_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x8)
   LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1476,21 +1477,21 @@ Sv_HZicbo_cg_cp_vs_gpa_vs_sv39_l0_nonleaf_gpa_unmapped_cbo_inval:
 #if defined(RVMODEL_ACCESS_FAULT_ADDRESS_STORE) && defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
 // VS-mode, sv39 level 0, nonleaf_gpa_access_fault: store access fault on reading a table whose supervisor physical address faults
   LA(x8, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x8)
   LA(x8, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl0_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x8)
   LA(x8, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1500,14 +1501,14 @@ Sv_HZicbo_cg_cp_vs_gpa_vs_sv39_l0_nonleaf_gpa_unmapped_cbo_inval:
   LI(x9, (((0x2c0000000) >> 12) << 10) | (PTE_V))
   SREG x9, 0(x15)
   LA(x13, rvtest_Hroot_pg_tbl + (((0x2c0000000) >> 30) & 0x7ff) * 8)
-  LA(x8, rvtest_hlvl1_pg_tbl)
+  RVTEST_PA(x8, rvtest_hlvl1_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_V)
   or x8, x8, x15
   SREG x8, 0(x13)
   LA(x13, rvtest_hlvl1_pg_tbl + (((0x2c0000000) >> 21) & 0x1ff) * 8)
-  LA(x8, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x8, rvtest_hlvl0_pg_tbl)
   srli x8, x8, 12
   slli x8, x8, 10
   LI(x15, PTE_V)
@@ -1536,77 +1537,83 @@ Sv_HZicbo_cg_cp_vs_gpa_vs_sv39_l0_nonleaf_gpa_access_fault_cbo_inval:
   csrw hgatp, zero
   hfence.gvma
   hfence.vvma
-  LA(x6, rvtest_code_begin)
+  RVTEST_PA(x6, rvtest_code_begin)
   LA(x8, Vtramptbl_sv)
   SREG x6, code_bgn_off(x8)
+// Set hgatp first, because RVTEST_GPA reads it
+  RVTEST_PA(x8, rvtest_Hroot_pg_tbl)
+  LI(x9, 0x8000000000000000)
+  srli x8, x8, 12
+  or x8, x8, x9
+  csrw hgatp, x8
 // Identity map the test image in both stages
-  LA(x8, rvtest_code_begin)
+  RVTEST_VA(x8, rvtest_code_begin)
   srli x8, x8, 30
   slli x8, x8, 53
   srli x8, x8, 50
   LA(x13, rvtest_Hroot_pg_tbl)
   add x8, x8, x13
-  LA(x9, rvtest_code_begin)
+  RVTEST_PA(x9, rvtest_code_begin)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x13
   SREG x9, 0(x8)
-  LA(x8, rvtest_code_begin)
+  RVTEST_VA(x8, rvtest_code_begin)
   srli x8, x8, 30
   slli x8, x8, 55
   srli x8, x8, 52
   LA(x13, rvtest_Vroot_pg_tbl)
   add x8, x8, x13
-  LA(x9, rvtest_code_begin)
+  RVTEST_GPA(x9, x13, rvtest_code_begin)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x13
   SREG x9, 0(x8)
-  LA(x8, rvtest_data_begin)
+  RVTEST_VA(x8, rvtest_data_begin)
   srli x8, x8, 30
   slli x8, x8, 53
   srli x8, x8, 50
   LA(x13, rvtest_Hroot_pg_tbl)
   add x8, x8, x13
-  LA(x9, rvtest_data_begin)
+  RVTEST_PA(x9, rvtest_data_begin)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x13
   SREG x9, 0(x8)
-  LA(x8, rvtest_data_begin)
+  RVTEST_VA(x8, rvtest_data_begin)
   srli x8, x8, 30
   slli x8, x8, 55
   srli x8, x8, 52
   LA(x13, rvtest_Vroot_pg_tbl)
   add x8, x8, x13
-  LA(x9, rvtest_data_begin)
+  RVTEST_GPA(x9, x13, rvtest_data_begin)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x13
   SREG x9, 0(x8)
-  LA(x8, rvtest_sig_end)
+  RVTEST_VA(x8, rvtest_sig_end)
   srli x8, x8, 30
   slli x8, x8, 53
   srli x8, x8, 50
   LA(x13, rvtest_Hroot_pg_tbl)
   add x8, x8, x13
-  LA(x9, rvtest_sig_end)
+  RVTEST_PA(x9, rvtest_sig_end)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
   or x9, x9, x13
   SREG x9, 0(x8)
-  LA(x8, rvtest_sig_end)
+  RVTEST_VA(x8, rvtest_sig_end)
   srli x8, x8, 30
   slli x8, x8, 55
   srli x8, x8, 52
   LA(x13, rvtest_Vroot_pg_tbl)
   add x8, x8, x13
-  LA(x9, rvtest_sig_end)
+  RVTEST_GPA(x9, x13, rvtest_sig_end)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1614,7 +1621,7 @@ Sv_HZicbo_cg_cp_vs_gpa_vs_sv39_l0_nonleaf_gpa_access_fault_cbo_inval:
   SREG x9, 0(x8)
 // Map the code region again at the guest alias
   LA(x8, rvtest_Hroot_pg_tbl + (((0x240000000) >> 30) & 0x7ff) * 8)
-  LA(x9, rvtest_code_begin)
+  RVTEST_PA(x9, rvtest_code_begin)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1632,13 +1639,8 @@ Sv_HZicbo_cg_cp_vs_gpa_vs_sv39_l0_nonleaf_gpa_access_fault_cbo_inval:
   LA(x8, Vtramptbl_sv)
   SREG x9, code_bgn_off(x8)
 
+  RVTEST_GPA(x8, x9, rvtest_Vroot_pg_tbl)
   LI(x9, 0x8000000000000000)
-  LA(x8, rvtest_Hroot_pg_tbl)
-  srli x8, x8, 12
-  or x8, x8, x9
-  csrw hgatp, x8
-  LI(x9, 0x8000000000000000)
-  LA(x8, rvtest_Vroot_pg_tbl)
   srli x8, x8, 12
   or x8, x8, x9
   csrw vsatp, x8
@@ -1646,7 +1648,7 @@ Sv_HZicbo_cg_cp_vs_gpa_vs_sv39_l0_nonleaf_gpa_access_fault_cbo_inval:
   hfence.vvma
 // VU-mode, sv39 level 2, valid: no fault
   LA(x6, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 30
   slli x15, x15, 28
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1669,7 +1671,7 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l2_valid_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 2, v0: store page fault: PTE.V unset
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x6, svhzicbo_data)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R)
@@ -1692,7 +1694,7 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l2_v0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 2, wx: store page fault: Reserved W+X without R
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x6, svhzicbo_data)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_V)
@@ -1715,7 +1717,7 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l2_wx_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 2, w: store page fault: Reserved W without R
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x6, svhzicbo_data)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_W | PTE_V)
@@ -1738,7 +1740,7 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l2_w_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 2, rx: no fault: RX permissions
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x6, svhzicbo_data)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_R | PTE_V)
@@ -1761,7 +1763,7 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l2_rx_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 2, a0: store page fault: PTE.A unset
   LA(x6, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x15, svhzicbo_data)
   srli x9, x9, 30
   slli x9, x9, 28
   LI(x15, PTE_D | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1784,7 +1786,7 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l2_a0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 2, d0: no fault: PTE.D unset
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x6, svhzicbo_data)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x6, PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1807,7 +1809,7 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l2_d0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 2, misaligned: store page fault
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x6, svhzicbo_data)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1830,7 +1832,7 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l2_misaligned_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 2, u0: store page fault: VU-mode cannot access a supervisor page
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x6, svhzicbo_data)
   srli x13, x13, 30
   slli x13, x13, 28
   LI(x6, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1875,14 +1877,14 @@ Sv_HZicbo_cg_cp_vs_gpa_vu_sv39_l2_leaf_gpa_unmapped_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, valid: no fault
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x6, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x6, PTE_V)
   or x13, x13, x6
   SREG x13, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x6, svhzicbo_data)
   srli x13, x13, 21
   slli x13, x13, 19
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -1905,14 +1907,14 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l1_valid_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, v0: store page fault: PTE.V unset
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x6, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x6, PTE_V)
   or x9, x9, x6
   SREG x9, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x6, svhzicbo_data)
   srli x9, x9, 21
   slli x9, x9, 19
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R)
@@ -1935,14 +1937,14 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l1_v0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, wx: store page fault: Reserved W+X without R
   LA(x6, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x13, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_V)
   or x9, x9, x13
   SREG x9, 0(x6)
   LA(x6, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x13, svhzicbo_data)
   srli x9, x9, 21
   slli x9, x9, 19
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_V)
@@ -1965,14 +1967,14 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l1_wx_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, w: store page fault: Reserved W without R
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x6, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x6, PTE_V)
   or x9, x9, x6
   SREG x9, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x6, svhzicbo_data)
   srli x9, x9, 21
   slli x9, x9, 19
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_W | PTE_V)
@@ -1995,14 +1997,14 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l1_w_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, rx: no fault: RX permissions
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x15, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x15, PTE_V)
   or x13, x13, x15
   SREG x13, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x15, svhzicbo_data)
   srli x13, x13, 21
   slli x13, x13, 19
   LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_R | PTE_V)
@@ -2025,14 +2027,14 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l1_rx_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, a0: store page fault: PTE.A unset
   LA(x6, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x9, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x6)
   LA(x6, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x9, svhzicbo_data)
   srli x13, x13, 21
   slli x13, x13, 19
   LI(x9, PTE_D | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2055,14 +2057,14 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l1_a0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, d0: no fault: PTE.D unset
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 21
   slli x15, x15, 19
   LI(x13, PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2085,14 +2087,14 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l1_d0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, nonleaf_d: store page fault: D is reserved in a non-leaf PTE
   LA(x6, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_D | PTE_V)
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 21
   slli x15, x15, 19
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2115,14 +2117,14 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l1_nonleaf_d_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, nonleaf_a: store page fault: A is reserved in a non-leaf PTE
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x6, x13, rvtest_vlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_A | PTE_V)
   or x6, x6, x13
   SREG x6, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x6, svhzicbo_data)
+  RVTEST_GPA(x6, x13, svhzicbo_data)
   srli x6, x6, 21
   slli x6, x6, 19
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2145,14 +2147,14 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l1_nonleaf_a_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, nonleaf_u: store page fault: U is reserved in a non-leaf PTE
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x9, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x9, PTE_U | PTE_V)
   or x15, x15, x9
   SREG x15, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x9, svhzicbo_data)
   srli x15, x15, 21
   slli x15, x15, 19
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2175,14 +2177,14 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l1_nonleaf_u_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, misaligned: store page fault
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x6, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x6, PTE_V)
   or x9, x9, x6
   SREG x9, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x6, svhzicbo_data)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2205,14 +2207,14 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l1_misaligned_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, u0: store page fault: VU-mode cannot access a supervisor page
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x6, x15, rvtest_vlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x15, PTE_V)
   or x6, x6, x15
   SREG x6, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x6, svhzicbo_data)
+  RVTEST_GPA(x6, x15, svhzicbo_data)
   srli x6, x6, 21
   slli x6, x6, 19
   LI(x15, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2235,7 +2237,7 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l1_u0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, leaf_gpa_unmapped: store guest-page fault on the final guest physical address
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x6, x13, rvtest_vlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_V)
@@ -2264,14 +2266,14 @@ Sv_HZicbo_cg_cp_vs_gpa_vu_sv39_l1_leaf_gpa_unmapped_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 1, nonleaf_gpa_unmapped: store guest-page fault on reading a table at an unmapped guest physical address
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x6, x15, rvtest_vlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x15, PTE_V)
   or x6, x6, x15
   SREG x6, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x6, svhzicbo_data)
+  RVTEST_GPA(x6, x15, svhzicbo_data)
   srli x6, x6, 21
   slli x6, x6, 19
   LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2301,14 +2303,14 @@ Sv_HZicbo_cg_cp_vs_gpa_vu_sv39_l1_nonleaf_gpa_unmapped_cbo_inval:
 #if defined(RVMODEL_ACCESS_FAULT_ADDRESS_STORE) && defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
 // VU-mode, sv39 level 1, nonleaf_gpa_access_fault: store access fault on reading a table whose supervisor physical address faults
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x6, x15, rvtest_vlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x15, PTE_V)
   or x6, x6, x15
   SREG x6, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x6, svhzicbo_data)
+  RVTEST_GPA(x6, x15, svhzicbo_data)
   srli x6, x6, 21
   slli x6, x6, 19
   LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2318,14 +2320,14 @@ Sv_HZicbo_cg_cp_vs_gpa_vu_sv39_l1_nonleaf_gpa_unmapped_cbo_inval:
   LI(x13, (((0x2c0000000) >> 12) << 10) | (PTE_V))
   SREG x13, 0(x15)
   LA(x9, rvtest_Hroot_pg_tbl + (((0x2c0000000) >> 30) & 0x7ff) * 8)
-  LA(x15, rvtest_hlvl1_pg_tbl)
+  RVTEST_PA(x15, rvtest_hlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x9)
   LA(x9, rvtest_hlvl1_pg_tbl + (((0x2c0000000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x15, rvtest_hlvl0_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
@@ -2352,21 +2354,21 @@ Sv_HZicbo_cg_cp_vs_gpa_vu_sv39_l1_nonleaf_gpa_access_fault_cbo_inval:
 #endif // defined(RVMODEL_ACCESS_FAULT_ADDRESS_STORE) && defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
 // VU-mode, sv39 level 0, valid: no fault
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x6, x13, rvtest_vlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_V)
   or x6, x6, x13
   SREG x6, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x6, x13, rvtest_vlvl0_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_V)
   or x6, x6, x13
   SREG x6, 0(x15)
   LA(x15, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x6, svhzicbo_data)
+  RVTEST_GPA(x6, x13, svhzicbo_data)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2389,21 +2391,21 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l0_valid_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 0, v0: store page fault: PTE.V unset
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x6, x9, rvtest_vlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x9, PTE_V)
   or x6, x6, x9
   SREG x6, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x6, x9, rvtest_vlvl0_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x9, PTE_V)
   or x6, x6, x9
   SREG x6, 0(x15)
   LA(x15, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x6, svhzicbo_data)
+  RVTEST_GPA(x6, x9, svhzicbo_data)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R)
@@ -2426,21 +2428,21 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l0_v0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 0, wx: store page fault: Reserved W+X without R
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x6, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x6, PTE_V)
   or x13, x13, x6
   SREG x13, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x13, x6, rvtest_vlvl0_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x6, PTE_V)
   or x13, x13, x6
   SREG x13, 0(x15)
   LA(x15, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x6, svhzicbo_data)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x6, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_V)
@@ -2463,21 +2465,21 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l0_wx_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 0, w: store page fault: Reserved W without R
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x15, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x15, PTE_V)
   or x13, x13, x15
   SREG x13, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x13, x15, rvtest_vlvl0_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x15, PTE_V)
   or x13, x13, x15
   SREG x13, 0(x9)
   LA(x9, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x13, svhzicbo_data)
+  RVTEST_GPA(x13, x15, svhzicbo_data)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x15, PTE_D | PTE_A | PTE_U | PTE_W | PTE_V)
@@ -2500,21 +2502,21 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l0_w_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 0, rx: no fault: RX permissions
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x15, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x15, PTE_V)
   or x9, x9, x15
   SREG x9, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x9, x15, rvtest_vlvl0_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x15, PTE_V)
   or x9, x9, x15
   SREG x9, 0(x13)
   LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x15, svhzicbo_data)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_R | PTE_V)
@@ -2537,21 +2539,21 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l0_rx_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 0, a0: store page fault: PTE.A unset
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl0_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x9)
   LA(x9, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_D | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2574,21 +2576,21 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l0_a0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 0, d0: no fault: PTE.D unset
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x6, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x6, PTE_V)
   or x9, x9, x6
   SREG x9, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x9, x6, rvtest_vlvl0_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x6, PTE_V)
   or x9, x9, x6
   SREG x9, 0(x13)
   LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x6, svhzicbo_data)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x6, PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2611,21 +2613,21 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l0_d0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 0, pointer: store page fault: a pointer in place of a leaf
   LA(x6, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl0_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x6)
   LA(x6, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
@@ -2648,21 +2650,21 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l0_pointer_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 0, nonleaf_d: store page fault: D is reserved in a non-leaf PTE
   LA(x6, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x9, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x9, PTE_V)
   or x15, x15, x9
   SREG x15, 0(x6)
   LA(x6, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x15, x9, rvtest_vlvl0_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x9, PTE_D | PTE_V)
   or x15, x15, x9
   SREG x15, 0(x6)
   LA(x6, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x9, svhzicbo_data)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2685,21 +2687,21 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l0_nonleaf_d_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 0, nonleaf_a: store page fault: A is reserved in a non-leaf PTE
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x6, x9, rvtest_vlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x9, PTE_V)
   or x6, x6, x9
   SREG x6, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x6, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x6, x9, rvtest_vlvl0_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x9, PTE_A | PTE_V)
   or x6, x6, x9
   SREG x6, 0(x13)
   LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x6, svhzicbo_data)
+  RVTEST_GPA(x6, x9, svhzicbo_data)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x9, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2722,21 +2724,21 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l0_nonleaf_a_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 0, nonleaf_u: store page fault: U is reserved in a non-leaf PTE
   LA(x13, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x15, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x15, PTE_V)
   or x9, x9, x15
   SREG x9, 0(x13)
   LA(x13, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x9, x15, rvtest_vlvl0_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x15, PTE_U | PTE_V)
   or x9, x9, x15
   SREG x9, 0(x13)
   LA(x13, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x15, svhzicbo_data)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x15, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2759,21 +2761,21 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l0_nonleaf_u_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 0, u0: store page fault: VU-mode cannot access a supervisor page
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x9, x13, rvtest_vlvl1_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_V)
   or x9, x9, x13
   SREG x9, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x9, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x9, x13, rvtest_vlvl0_pg_tbl)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_V)
   or x9, x9, x13
   SREG x9, 0(x15)
   LA(x15, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x9, svhzicbo_data)
+  RVTEST_GPA(x9, x13, svhzicbo_data)
   srli x9, x9, 12
   slli x9, x9, 10
   LI(x13, PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2796,14 +2798,14 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv39_l0_u0_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 0, leaf_gpa_unmapped: store guest-page fault on the final guest physical address
   LA(x15, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x13, x9, rvtest_vlvl1_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
   or x13, x13, x9
   SREG x13, 0(x15)
   LA(x15, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x13, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x13, x9, rvtest_vlvl0_pg_tbl)
   srli x13, x13, 12
   slli x13, x13, 10
   LI(x9, PTE_V)
@@ -2832,21 +2834,21 @@ Sv_HZicbo_cg_cp_vs_gpa_vu_sv39_l0_leaf_gpa_unmapped_cbo_inval:
   RVTEST_TSBI_GOTO_SMODE
 // VU-mode, sv39 level 0, nonleaf_gpa_unmapped: store guest-page fault on reading a table at an unmapped guest physical address
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl0_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x9)
   LA(x9, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2876,21 +2878,21 @@ Sv_HZicbo_cg_cp_vs_gpa_vu_sv39_l0_nonleaf_gpa_unmapped_cbo_inval:
 #if defined(RVMODEL_ACCESS_FAULT_ADDRESS_STORE) && defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)
 // VU-mode, sv39 level 0, nonleaf_gpa_access_fault: store access fault on reading a table whose supervisor physical address faults
   LA(x9, rvtest_Vroot_pg_tbl + (((0x140802000) >> 30) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl1_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl1_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x9)
   LA(x9, rvtest_vlvl1_pg_tbl + (((0x140802000) >> 21) & 0x1ff) * 8)
-  LA(x15, rvtest_vlvl0_pg_tbl)
+  RVTEST_GPA(x15, x13, rvtest_vlvl0_pg_tbl)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_V)
   or x15, x15, x13
   SREG x15, 0(x9)
   LA(x9, rvtest_vlvl0_pg_tbl + (((0x140802000) >> 12) & 0x1ff) * 8)
-  LA(x15, svhzicbo_data)
+  RVTEST_GPA(x15, x13, svhzicbo_data)
   srli x15, x15, 12
   slli x15, x15, 10
   LI(x13, PTE_D | PTE_A | PTE_U | PTE_X | PTE_W | PTE_R | PTE_V)
@@ -2900,14 +2902,14 @@ Sv_HZicbo_cg_cp_vs_gpa_vu_sv39_l0_nonleaf_gpa_unmapped_cbo_inval:
   LI(x15, (((0x2c0000000) >> 12) << 10) | (PTE_V))
   SREG x15, 0(x6)
   LA(x15, rvtest_Hroot_pg_tbl + (((0x2c0000000) >> 30) & 0x7ff) * 8)
-  LA(x6, rvtest_hlvl1_pg_tbl)
+  RVTEST_PA(x6, rvtest_hlvl1_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x9, PTE_V)
   or x6, x6, x9
   SREG x6, 0(x15)
   LA(x15, rvtest_hlvl1_pg_tbl + (((0x2c0000000) >> 21) & 0x1ff) * 8)
-  LA(x6, rvtest_hlvl0_pg_tbl)
+  RVTEST_PA(x6, rvtest_hlvl0_pg_tbl)
   srli x6, x6, 12
   slli x6, x6, 10
   LI(x9, PTE_V)
@@ -2936,7 +2938,7 @@ Sv_HZicbo_cg_cp_vs_gpa_vu_sv39_l0_nonleaf_gpa_access_fault_cbo_inval:
   csrw hgatp, zero
   hfence.gvma
   hfence.vvma
-  LA(x8, rvtest_code_begin)
+  RVTEST_PA(x8, rvtest_code_begin)
   LA(x13, Vtramptbl_sv)
   SREG x8, code_bgn_off(x13)
   LI(x14, HENVCFG_CBIE | HENVCFG_CBCFE | HENVCFG_CBZE)

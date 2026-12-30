@@ -113,6 +113,14 @@
   // the M-mode trap handler use the _mmode entry (see rvtest_fail_epilogs).
     #ifdef STANDARD_SM_SUPPORTED
       RVTEST_TSBI_GOTO_MMODE
+      #ifdef RVMODEL_VA_OFFSET
+        // A message address in T5 (see below) that S-mode loaded is a virtual address
+        LI(     T4, 0xBAD0DEAD)
+        beq     T4, T5, 1f
+        LI_FIXED_LEN(T4, RVMODEL_VA_OFFSET)
+        RVTEST_SET_VIEW T5, T4
+        1:
+      #endif
     #endif
   .p2align 2
   rvtest_code_end_mmode:
@@ -385,6 +393,20 @@
           add  T3, T1, T3
           sw   T4, 0(T3)
         #else
+          #ifdef RVMODEL_VA_OFFSET
+            // Sv48 and Sv57 both map the image with root entry 0. Set it for Sv48. The T-SBI satp
+            // write switches it for Sv57.
+            RVTEST_VA(T3, rvtest_data_begin)
+            srli T3, T3, 30
+            slli T3, T3, 3
+            add  T3, T1, T3
+            srli T4, T2, 30
+            slli T4, T4, 28
+            ori  T4, T4, 0xCF
+            sd   T4, 0(T3)
+            LI_FIXED_LEN(T4, (RVMODEL_VA_OFFSET >> 2) | 0xCF)
+            sd   T4, 0(T1)
+          #else
           .set VPN_SHIFT, 21
           .rept (3)
             .set VPN_SHIFT, VPN_SHIFT+9
@@ -396,6 +418,7 @@
             add  T3, T1, T3
             sd   T4, 0(T3)
           .endr
+          #endif
         #endif
         RVTEST_SFENCE_VMA_IF_SUPPORTED
     #endif

@@ -571,8 +571,9 @@ def setup_mret(mode: Literal["S", "U", "VS", "VU"], reg: int, target: str) -> li
     """
     Set up mstatus.MPP, MPV and mepc in M-mode so that the next mret enters mode at target.
 
-    RVTEST_TSBI_GOTO_* also enters the mode, but it traps, which overwrites the M-mode trap CSRs, and it clears
-    medeleg[2] so that M-mode sees every illegal instruction first.  This leaves medeleg[2] alone.
+    RVTEST_TSBI_GOTO_* also enters the mode, but it traps, which overwrites the M-mode trap CSRs.  With the invisible
+    trap handler, it also saves medeleg[2] and clears it, and the handler delegates illegal instructions by the saved
+    value.  This leaves medeleg[2] and the saved value alone, so use it only while medeleg[2] holds its boot value.
 
     Args:
         mode: Privilege mode to enter: "S" (HS when H is implemented), "U", "VS" or "VU"

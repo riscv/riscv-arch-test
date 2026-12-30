@@ -46,6 +46,10 @@ include::norm/Zicntr_norm_rules.adoc[]
 
 The TIME_CSR_IMPLEMENTED parameter is checked by the time bin of the cp_cntr coverpoint.
 
+[[zicntr-readable]]
+With U-mode, Zicntr and Zihpm read and cover counter n only if MCOUNTENABLE_EN[n] = True and, with S-mode, SCOUNTENABLE_EN[n] = True.
+The boot code sets every writable `mcounteren` and `scounteren` bit.
+
 
 [[t-Zicntr-coverpoint-definition]]
 .Zicntr Coverpoint Definition
@@ -53,8 +57,9 @@ The TIME_CSR_IMPLEMENTED parameter is checked by the time bin of the cp_cntr cov
 [%autowidth]
 |===
 |Coverpoint|Bins|Definition
-|cp_cntr|3|Read each of the counters (`cycle`, `time`, `instret`) twice using `csrrs rd, csr, x0` and check that the difference is exactly right for `instret` and at least 1 for `cycle` and `time`. The test reads `time` up to 2000 times waiting for it to change.
+|cp_cntr|up to 3 (6 on RV32)|Read each of the counters (`cycle`, `time`, `instret`) twice using `csrrs rd, csr, x0` and check that the difference is exactly right for `instret` and at least 1 for `cycle` and `time`. The test reads `time` up to 2000 times waiting for it to change.
 For RV32, also read `cycleh`, `timeh`, and `instreth` twice and check that they do not change.
+There is one bin per counter that U-mode can read (see <<zicntr-readable, readable counters>>).
 |===
 
 ==== ext:zihpm[] Hardware Performance Counters
@@ -73,12 +78,11 @@ include::norm/Zihpm_norm_rules.adoc[]
 |Coverpoint|Bins|Definition
 |cp_cntr_hpm|up to 29 (58 on RV32)|Read each implemented `hpmcounter<n>` twice using `csrrs rd, csr, x0` (and `csrrc`) and check that the difference is non-negative.
 For RV32, also read `hpmcounter<n>h` and check that the difference is exactly 0.
-There is one bin per counter with HPM_COUNTER_EN[n] = True; other counters are not read.
+There is one bin per counter with HPM_COUNTER_EN[n] = True that U-mode can read (see <<zicntr-readable, readable counters>>).
 The boot code writes `mhpmevent<n> = 0` (no event), so the counters are frozen and this is an accessibility check: each read must not trap and the value must be stable.
 |===
 
 Accessing an unimplemented counter may trap or return a constant value, so those counters are not read.
-The suite assumes that `mcounteren` and `scounteren` allow reads of the implemented counters from U-mode (the boot code sets every bit).
 See https://github.com/riscv/riscv-isa-manual/issues/2558[RISC-V ISA Manual Issue #2558] for discussion.
 
 [NOTE]

@@ -143,6 +143,22 @@
   `endif `endif `endif
 `endif `endif `endif
 
+// Masks of counters, bit n for the counter that mcounteren[n] enables (cycle, time, instret, hpmcounter3-31):
+// COUNTER_MASK:          counters that exist
+// COUNTER_READABLE_MASK: counters that the lowest privilege mode can read, once the counter-enable registers allow it
+`ifdef ZIHPM_SUPPORTED
+  `define COUNTER_MASK (32'h7 | `UDB_HPM_COUNTER_EN_MASK)
+`else
+  `define COUNTER_MASK 32'h7
+`endif
+`ifdef S_SUPPORTED
+  `define COUNTER_READABLE_MASK (`COUNTER_MASK & `UDB_MCOUNTENABLE_EN_MASK & `UDB_SCOUNTENABLE_EN_MASK)
+`elsif U_SUPPORTED
+  `define COUNTER_READABLE_MASK (`COUNTER_MASK & `UDB_MCOUNTENABLE_EN_MASK)
+`else
+  `define COUNTER_READABLE_MASK `COUNTER_MASK
+`endif
+
 // Set register type length
 `define XLEN_BITS         bit        [`UDB_MXLEN-1:0]
 `define SIGNED_XLEN_BITS  bit signed [`UDB_MXLEN-1:0]

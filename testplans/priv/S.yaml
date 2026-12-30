@@ -84,7 +84,7 @@ coverpoints:
     notes: sepc should be pointing two instructions ahead.
   - heading: SXL tested with EndianS
   - heading: "*** if other supervisor extensions are supported, ifdef them in to run in M-mode, such as sstc to test access to stimecmp."
-  - heading: "S_Zicntr tests: counter access from S-mode and U-mode and instret counting in S-mode, run when Zicntr is also supported. The counters are cycle, time, instret and each hpmcounter that HPM_COUNTER_EN implements."
+  - heading: "S_Zicntr tests: counter access from S-mode and U-mode and instret counting in S-mode, run when Zicntr is also supported. The counters are cycle, time, instret and each hpmcounter that HPM_COUNTER_EN implements. A counter-enable bit may be read-only zero, so the bins with the bit = 1 need MCOUNTENABLE_EN for mcounteren, SCOUNTENABLE_EN for scounteren, and both for cp_mscounteren_access_u."
   - name: cp_mcounteren_access_s
     goal: mcounteren gates counter reads in S-mode
     description: Write walking 1s and 0s to mcounteren.  Read from corresponding counter and counterh in S-mode and attempt to write it
@@ -93,7 +93,7 @@ coverpoints:
   - name: cp_scounteren_access_u
     goal: scounteren gates counter reads in U-mode
     description: Write walking 1s and 0s to scounteren with mcounteren = all 1s.  Read from corresponding counter and counterh in U-mode and attempt to write it
-    expectation: Reads raise illegal instruction when the scounteren bit is 0 and succeed when it is 1; writes raise illegal instruction
+    expectation: Reads raise illegal instruction when the scounteren bit is 0 or the mcounteren bit is read-only zero, and succeed otherwise; writes raise illegal instruction
     bins: "{csrr, csrw} x counters x scounteren bit {0, 1}"
   - name: cp_mscounteren_access_u
     goal: mcounteren and scounteren together gate counter reads in U-mode
@@ -124,7 +124,7 @@ coverpoints:
     bins: "1"
   - name: cp_instret_wfi_wake
     goal: wfi woken by an interrupt retires
-    description: With Sstc (menvcfg.STCE = 1), mstatus.TW = 0, sstatus.SIE = 0 and sie.STIE = 1, set stimecmp to fire soon, read instret, execute wfi in S-mode until sip.STIP is pending, read instret again and record the difference minus the 6 instructions retired by each pass of the wait loop
+    description: With Sstc (menvcfg.STCE = 1) and MCOUNTENABLE_EN[1] (S-mode writes stimecmp only with mcounteren.TM = 1), mstatus.TW = 0, sstatus.SIE = 0 and sie.STIE = 1, set stimecmp to fire soon, read instret, execute wfi in S-mode until sip.STIP is pending, read instret again and record the difference minus the 6 instructions retired by each pass of the wait loop
     expectation: No trap is taken, because sstatus.SIE = 0; the timer interrupt wakes wfi, which retires, and the corrected difference matches the reference model on every implementation, however many times wfi resumes early
     bins: "1"
   # The S_F, S_V and S_VF rows mirror the Sm_F, Sm_V and Sm_VF rows in Sm.yaml; keep them in step.

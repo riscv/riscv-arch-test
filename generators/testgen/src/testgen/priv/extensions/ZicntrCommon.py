@@ -500,7 +500,7 @@ def _instret_wfi_s_tests(test_data: TestData, covergroup: str) -> list[str]:
     test_data.int_regs.return_register(r_tmp)
 
     lines += [
-        "#ifdef SSTC_SUPPORTED",
+        "#if defined(SSTC_SUPPORTED) && defined(UDB_MCOUNTENABLE_EN_1)  // S-mode needs mcounteren.TM for stimecmp",
         comment_banner(
             "cp_instret_wfi_wake",
             "wfi woken by an Sstc timer interrupt with sie.STIE = 1 and sstatus.SIE = 0: no trap.\n"
@@ -535,5 +535,5 @@ def _instret_wfi_s_tests(test_data: TestData, covergroup: str) -> list[str]:
         "csrw sie, zero",
     ]
     test_data.int_regs.return_registers([r_tmp, r_tally, r_before, r_after, r_diff])
-    lines += [*write_stce(test_data, False, "S"), "#endif // SSTC_SUPPORTED", ""]
+    lines += [*write_stce(test_data, False, "S"), "#endif", ""]
     return lines

@@ -152,12 +152,12 @@ coverpoints:
     goal: mcounteren does not affect M-mode counter access
     description: Only with U and Zicntr.  Write walking 1s and 0s to mcounteren.  Read from corresponding counter and counterh in M-mode and attempt to write it
     expectation: Reads always succeed, because M-mode ignores mcounteren; writes raise illegal instruction, because the counters are read-only
-    bins: "{csrr, csrw} x counters x mcounteren bit {0, 1}"
+    bins: "{csrr, csrw} x counters x mcounteren bit {0, 1}, with bit = 1 only where MCOUNTENABLE_EN is set"
   - name: cp_scounteren_access_m
     goal: scounteren does not affect M-mode counter access
     description: Only with S and Zicntr.  With mcounteren = all 1s and then all 0s, write walking 1s and 0s to scounteren.  Read from corresponding counter and counterh in M-mode and attempt to write it
     expectation: Reads always succeed, because M-mode ignores mcounteren and scounteren; writes raise illegal instruction, because the counters are read-only
-    bins: "{csrr, csrw} x counters x scounteren bit {0, 1} x mcounteren {all 1s, all 0s}"
+    bins: "{csrr, csrw} x counters x scounteren bit {0, 1} x mcounteren {all 1s, all 0s}, with bit = 1 only where SCOUNTENABLE_EN is set"
   - name: |-
       cp_instret_ecall
       cp_instret_ebreak

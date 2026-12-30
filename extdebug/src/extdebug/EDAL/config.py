@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from act.config import Config, load_config
-from act.parse_udb_config import prepare_dut_outputs
+from act.parse_udb_config import get_config_params, prepare_dut_outputs
 from act.toolchain import Toolchain
 
 from extdebug.EDAL.base import EDALError
@@ -29,6 +29,17 @@ WORK_ROOT = ACT_ROOT / "work"
 TESTS_ENV = ACT_ROOT / "tests" / "env"
 
 _DEBUG_PLACEHOLDER_RE = re.compile(r"\{debug:[^}]*\}")
+
+
+def parse_run_cmd(run_cmd: str) -> tuple[dict[str, str], list[str]]:
+    """Drop the {debug:...} placeholders and split off the leading KEY=VALUE environment assignments"""
+    command = shlex.split(_DEBUG_PLACEHOLDER_RE.sub("", run_cmd))
+    env: dict[str, str] = {}
+    while command and "=" in command[0] and not command[0].startswith("-"):
+        key, _, value = command.pop(0).partition("=")
+        env[key] = value
+    return env, command
+
 
 # The hart spins in this loop while the debugger works through the DM.
 IDLE_SOURCE = """\
@@ -86,15 +97,11 @@ class DutConfig:
     def load(cls, config_dir: Path) -> DutConfig:
         config_dir = config_dir.resolve()
         act = load_config(config_dir / "test_config.yaml")
-        m = re.search(r"^\s*MXLEN:\s*(\d+)", act.udb_config.read_text(), re.MULTILINE)
-        if not m:
+        xlen = get_config_params(act.udb_config).get("MXLEN")
+        if not isinstance(xlen, int):
             raise EDALError(f"cannot find MXLEN in {act.udb_config}")
-        tokens = shlex.split(_DEBUG_PLACEHOLDER_RE.sub("", (config_dir / "run_cmd.txt").read_text()))
-        env = {}
-        while tokens and "=" in tokens[0] and not tokens[0].startswith("-"):
-            key, _, value = tokens.pop(0).partition("=")
-            env[key] = value
-        return cls(dir=config_dir, act=act, xlen=int(m.group(1)), env=env, command=tokens)
+        env, command = parse_run_cmd((config_dir / "run_cmd.txt").read_text())
+        return cls(dir=config_dir, act=act, xlen=xlen, env=env, command=command)
 
     def build_idle_elf(self) -> Path:
         """Build the idle program the way ACT builds a self-checking test without a signature"""

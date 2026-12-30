@@ -168,7 +168,7 @@ def format_vv_like_type(
     if params.vector_suite == "length":
         check = [*write_sigupd_v_len(test_data, params, vd_lmul, widen_vd="vd" in widened_regs)]
     else:
-        check = [*write_sigupd_v(test_data, params, widen_vd="vd" in widened_regs, egs=egs)]
+        check = [*write_sigupd_v(test_data, params, widen_vd="vd" in widened_regs)]
 
     # This can only be released after sigupd
     if params.maskval:

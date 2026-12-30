@@ -95,7 +95,7 @@ def make_rs2_edges(instr_name: str, instr_type: str, coverpoint: str, test_data:
         if is_vector:
             assert sew is not None
             lmul = get_base_lmul(instr_name, instr_type, sew)
-            vl = _stride_edge_vl(instr_name, instr_type, edge_val) if "ls_e" in coverpoint else 1
+            vl = _stride_edge_vl(instr_name, instr_type, edge_val)
             params = generate_random_vector_params(test_data, instr_name, instr_type, lmul, sew, rs2val=edge_val, vl=vl)
         else:
             rs2val = edge_val | ((~edge_val & mask) << test_data.xlen) if is_pair else edge_val
@@ -118,8 +118,11 @@ STRIDE_EDGE_VL = 4
 def _stride_edge_vl(instr_name: str, instr_type: str, stride: int) -> int:
     """
     Return the vl for a strided load/store stride edge test. Several elements are accessed so the stride
-    determines addresses. Strided stores write elements in no particular order, so a store whose element
-    writes would overlap (a zero stride, or a stride smaller than a segment) runs with one element.
+    determines addresses. LMUL is at most 1, so that every segmented form is legal, and vl is capped at VLMAX: at
+    VLEN=128, a SEW or EEW of 64 accesses two elements, which is enough to see a wrong stride or sign.
+
+    Strided stores write elements in no particular order, so a store whose element writes would overlap (a zero
+    stride, or a stride smaller than a segment) runs with one element.
     """
     if "store" not in get_instruction_type_config(instr_type).instruction_class:
         return STRIDE_EDGE_VL

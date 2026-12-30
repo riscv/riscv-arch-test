@@ -261,19 +261,14 @@ def format_vvv_like_type(
     vd_vl = params.vl if params.vector_suite == "base" else "vlmax"
     vector_data = get_instruction_type_config(type_name).vector_data
     assert vector_data is not None, f"{type_name}-type instructions must have vector data"
-    vs2_at_vlmax = "vs2" in vector_data.vlmax_regs
-    vs2_vl = "vlmax" if vs2_at_vlmax else params.vl
 
     to_load = [
         VectorLoad(reg="vd", widen="vd" in widen, vl=vd_vl, no_fractional_load=True, egs=egs),
-        VectorLoad(reg="vs2", widen="vs2" in widen, vl=vs2_vl, egs=egs),
+        VectorLoad(reg="vs2", widen="vs2" in widen, egs=egs),
+        VectorLoad(reg="vs1", widen="vs1" in widen, egs=egs),
     ]
 
-    # A vs1 that shares a register with a vs2 loaded at VLMAX takes vs2's data; loading vs1 would overwrite it
-    if not (params.vs1 == params.vs2 and vs2_at_vlmax):
-        to_load.append(VectorLoad(reg="vs1", widen="vs1" in widen, egs=egs))
-
-    load_code, random_vl_reg = load_vec_regs(to_load, params, test_data)
+    load_code, random_vl_reg = load_vec_regs(to_load, params, test_data, vlmax_regs=vector_data.vlmax_regs)
     setup.extend(load_code)
 
     if vector_data.index_register == "vs1" and not params.ignore_vector_safety:
@@ -300,7 +295,7 @@ def format_vvv_like_type(
         sig_lmul = params.lmul * (2 if "vd" in widen else 1)
         check = [*write_sigupd_v_len(test_data, params, sig_lmul, widen_vd="vd" in widen, vcompress=vcompress)]
     else:
-        check = [*write_sigupd_v(test_data, params, widen_vd="vd" in widen, egs=egs)]
+        check = [*write_sigupd_v(test_data, params, widen_vd="vd" in widen)]
 
     # This can only be released after sigupd
     if params.maskval:

@@ -330,6 +330,18 @@
             wildcard bins fsd = {FSD};
         `endif
     }
+    // The bytes of the access straddle bit 63 - PMLEN, the sign bit of the masked address, for PMLEN 7 and 16.  Each
+    // byte is masked, so the bytes past the seam reach the upper half.  The size of the access is 1 << insn[13:12].
+    seam_bit56: coverpoint ((ins.current.eff_addr ^
+                             (ins.current.eff_addr + (`UDB_MXLEN'(1) << ins.current.insn[13:12]) - 1)) >> 56) & 1 {
+        type_option.weight = 0;
+        bins straddle = {1};
+    }
+    seam_bit47: coverpoint ((ins.current.eff_addr ^
+                             (ins.current.eff_addr + (`UDB_MXLEN'(1) << ins.current.insn[13:12]) - 1)) >> 47) & 1 {
+        type_option.weight = 0;
+        bins straddle = {1};
+    }
     // Whether the access completes or takes a page fault on the upper seam page
     seam_trap: coverpoint ins.trap {
         type_option.weight = 0;

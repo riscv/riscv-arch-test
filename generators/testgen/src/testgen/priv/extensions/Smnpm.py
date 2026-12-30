@@ -16,6 +16,7 @@ from testgen.priv.extensions.ZpmCommon import (
     MODES,
     PMLEN_BY_PMM,
     SEAM_PAGE,
+    SEAM_PMLEN,
     SPLITS,
     SV_MODES,
     build_4k_image_map,
@@ -34,7 +35,6 @@ from testgen.priv.extensions.ZpmCommon import (
     mprv_data_section,
     satp_clear,
     satp_setup,
-    seam_pages,
     set_mxr,
     set_pmm_field,
     set_sse,
@@ -69,7 +69,7 @@ def _smnpms_sweep(test_data: TestData, pmm: int) -> list[TestChunk]:
             tc.raw_data.extend(data_page("pm_lo_page"))
             if mode != "bare":
                 tc.raw_data.extend([*data_page("pm_hi_page"), *data_slvl_tables(mode), *ss_data_page(mode)])
-            if split == EDGE_CASES and seam_pages(mode, pmlen):
+            if split == EDGE_CASES and SEAM_PMLEN.get(mode) == pmlen:
                 tc.raw_data.extend(data_page(SEAM_PAGE))
             if guard:
                 tc.raw_data.append(f"#endif // {guard}")
@@ -120,7 +120,7 @@ def _smnpms_chunk(
     """
     guard, is_bare = MODE_GUARDS[mode], mode == "bare"
     prefix = f"{label}_{mode}"
-    seam = split == EDGE_CASES and not is_bare and seam_pages(mode, pmlen) is not None
+    seam = split == EDGE_CASES and SEAM_PMLEN.get(mode) == pmlen
     lines = [] if not guard else [f"#ifdef {guard}"]
     if not is_bare:
         lines.extend(

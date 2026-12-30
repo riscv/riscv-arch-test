@@ -350,7 +350,7 @@ def mprv_data_section(*, seam: bool = False) -> list[str]:
         lines.extend(_ifdef(guard, data_slvl_tables(mode, _MPRV_TABLE_LABEL + mode)))
     if seam:
         lines.extend(data_page("pm_hi_page"))
-        for mode in _SEAM_MODES:
+        for mode in SEAM_PMLEN:
             lines.extend(_ifdef(f"{mode.upper()}_SUPPORTED", lower_table_data(SV_MODES[mode])))
         lines.extend(data_page(SEAM_PAGE))
     return lines
@@ -1105,22 +1105,17 @@ _SEAM_SEED_HI = 0x99AA_BBCC_DDEE_FF00
 _SEAM_STORE = 0xA1B2_C3D4_E5F6_0718
 
 
-def seam_pages(mode: str, pmlen: int) -> tuple[int, int] | None:
+# The satp modes that translate exactly the bits that masking keeps, with that PMLEN.  A narrower mode finds the lower
+# seam page non-canonical, and in a wider one the test image's identity-mapped root entry holds the lower page.
+SEAM_PMLEN = {"sv48": 16, "sv57": 7}
+
+
+def seam_pages(pmlen: int) -> tuple[int, int]:
     """The virtual pages on either side of bit 63 - PMLEN, the sign bit of the masked address: the last page of the
     lower half and the first page of the upper half.
-
-    None unless *mode* translates exactly the bits that masking keeps, as Sv57 with PMLEN 7 and Sv48 with PMLEN 16 do.
-    A narrower mode finds the lower page non-canonical, and in a wider one the test image's identity-mapped root
-    entry holds the lower page.
     """
-    if pmlen == 0 or mode not in SV_MODES or SV_MODES[mode].va_bits != 64 - pmlen:
-        return None
     sign = 1 << (63 - pmlen)
     return sign - 0x1000, (1 << 64) - sign
-
-
-# The satp modes that translate both seam pages for some PMLEN
-_SEAM_MODES = [mode for mode in MODES if any(seam_pages(mode, pmlen) for _, pmlen, _ in PMM_CONFIGS)]
 
 
 def map_seam_pages(mode: str, pmlen: int, *, user: bool) -> list[str]:
@@ -1129,7 +1124,7 @@ def map_seam_pages(mode: str, pmlen: int, *, user: bool) -> list[str]:
     The walks share the rvtest_slvl tables with map_pm_hi_page: below the root the lower page takes the last entry
     of each table and the upper page the first, as HIGH_VA does, and both upper-half addresses reach pm_hi_page.
     """
-    lo, hi = seam_pages(mode, pmlen) or (0, 0)
+    lo, hi = seam_pages(pmlen)
     lines = [f"# {mode.upper()}: map {lo:#x} -> {SEAM_PAGE} and {hi:#x} -> pm_hi_page"]
     for va, pa in ((lo, SEAM_PAGE), (hi, "pm_hi_page")):
         lines.extend(
@@ -1223,7 +1218,7 @@ def generate_seam_tests(
     page fault whose xtval is the upper page's address.  *cp* defaults to cp_pmlen_misaligned_seam_<sv>.  *tsbi*
     edits that leaf through T-SBI, and *wrap* surrounds each access.
     """
-    lo, hi = seam_pages(sv.name, pmlen) or (0, 0)
+    lo, hi = seam_pages(pmlen)
     cp = cp or f"cp_pmlen_misaligned_seam_{sv.name}"
     fence = "hfence.vvma" if sv.stage == "vs" else "sfence.vma"
     full_tag = ((1 << pmlen) - 1) << (16 - pmlen)
@@ -1663,8 +1658,8 @@ def generate_mprv_lower_mode_tests(
 
 
 def generate_mprv_seam_tests(test_data: TestData, cg: str, *, mpp: str, pmm_csr: str) -> list[str]:
-    """generate_seam_tests from M-mode with MPRV=1 and MPP=*mpp*, so *pmm_csr*.PMM masks each access, for every
-    satp mode and PMM whose seam pages translate.  MPRV is cleared after each access, so the checks are untranslated.
+    """generate_seam_tests from M-mode with MPRV=1 and MPP=*mpp*, so *pmm_csr*.PMM masks each access, for each
+    satp mode and PMLEN of SEAM_PMLEN.  MPRV is cleared after each access, so the checks are untranslated.
     """
     user = mpp == "PRV_U"
 
@@ -1672,17 +1667,15 @@ def generate_mprv_seam_tests(test_data: TestData, cg: str, *, mpp: str, pmm_csr:
         return [*set_mprv(True, test_data, mpp), *lines, *set_mprv(False, test_data)]
 
     lines = []
-    for mode in _SEAM_MODES:
-        for pmm, pmlen, label in PMM_CONFIGS:
-            if seam_pages(mode, pmlen) is None:
-                continue
-            body = [
-                *map_seam_pages(mode, pmlen, user=user),
-                *satp_setup(mode, test_data),
-                *set_pmm_field(pmm_csr, pmm, pmlen, test_data),
-                *generate_seam_tests(f"mprv_{label}_{mode}", SV_MODES[mode], pmlen, test_data, cg, wrap=wrap),
-                *set_pmm_field(pmm_csr, 0b00, 0, test_data),
-                *satp_clear(),
-            ]
-            lines.extend(_ifdef(f"{mode.upper()}_SUPPORTED", pmm_ifdef(pmm_csr, pmlen, body)))
+    for mode, pmlen in SEAM_PMLEN.items():
+        pmm, label = next((pmm, label) for pmm, length, label in PMM_CONFIGS if length == pmlen)
+        body = [
+            *map_seam_pages(mode, pmlen, user=user),
+            *satp_setup(mode, test_data),
+            *set_pmm_field(pmm_csr, pmm, pmlen, test_data),
+            *generate_seam_tests(f"mprv_{label}_{mode}", SV_MODES[mode], pmlen, test_data, cg, wrap=wrap),
+            *set_pmm_field(pmm_csr, 0b00, 0, test_data),
+            *satp_clear(),
+        ]
+        lines.extend(_ifdef(f"{mode.upper()}_SUPPORTED", pmm_ifdef(pmm_csr, pmlen, body)))
     return [*lines, *mprv_teardown(test_data, sum_bit=False, mxr=False)]

@@ -44,6 +44,7 @@ access-fault cases identity map RVMODEL_ACCESS_FAULT_ADDRESS_* and run only wher
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from itertools import groupby
 from typing import NamedTuple
 
@@ -67,10 +68,12 @@ from testgen.priv.extensions.sv.page_tables import (
 from testgen.priv.extensions.ZpmCommon import (
     PMM_CONFIGS,
     SEAM_PAGE,
+    SEAM_PMLEN,
     SENTINEL,
     VALUE_NEW,
     VALUE_OLD,
     HeldAddress,
+    _in_mode,
     csr_op,
     data_page,
     generate_seam_tests,
@@ -1478,7 +1481,7 @@ def _seam(test_data: TestData, pair: _Pair, pmm: int) -> list[str]:
     pm_lo_page, whose leaf _HIGH_VA shares, and each access runs alone in the guest mode."""
     assert pair.vs is not None
     vs, pmlen = pair.vs, _PMLEN[pmm]
-    pages = seam_pages(vs.name, pmlen) or (0, 0)
+    pages = seam_pages(pmlen)
     lines = []
     for mode, field in (("VS", "henvcfg"), ("VU", "senvcfg")):
         flags = PteFlags(execute=False, user=mode == "VU")
@@ -1493,9 +1496,6 @@ def _seam(test_data: TestData, pair: _Pair, pmm: int) -> list[str]:
                 "hfence.vvma",
             ]
 
-        def wrap(body: list[str], mode: str = mode) -> list[str]:
-            return [f"RVTEST_TSBI_GOTO_{mode}MODE", *body, "RVTEST_TSBI_GOTO_SMODE"]
-
         lines.extend(
             [
                 *_setup(test_data, pair, mode == "VU"),
@@ -1508,7 +1508,7 @@ def _seam(test_data: TestData, pair: _Pair, pmm: int) -> list[str]:
                     test_data,
                     _CG,
                     cp=f"cp_{mode.lower()}_pmlen_misaligned_seam_{vs.name}",
-                    wrap=wrap,
+                    wrap=partial(_in_mode, mode),
                     upper_page="pm_lo_page",
                 ),
                 *maps(unmap=True),
@@ -1582,7 +1582,7 @@ def _make_pair(test_data: TestData, pair: _Pair) -> list[TestChunk]:
             )
         )
     for pmm, pmlen, _ in PMM_CONFIGS:
-        if pair.vs is not None and seam_pages(pair.vs.name, pmlen):
+        if pair.vs is not None and SEAM_PMLEN.get(pair.vs.name) == pmlen:
             chunk = _chunk(
                 test_data,
                 None,

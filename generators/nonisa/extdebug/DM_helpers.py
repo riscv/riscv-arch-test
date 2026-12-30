@@ -33,7 +33,7 @@ class DUT:
     """What the tests have learned about the DUT's Debug Module"""
 
     hartsellen = 0  # number of writable bits in dmcontrol.hartsel
-    numharts = 0  # number of harts that exist
+    numharts = 0  # number of harts found
 
 
 _covergroup = "?"

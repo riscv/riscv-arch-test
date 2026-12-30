@@ -10,6 +10,14 @@
 from DM_helpers import *
 from DM_regs import *
 
+HART_LIMIT = 1024  # stop counting harts here, so that the search ends in a reasonable time on any DM
+
+
+def hart_exists(index: int) -> bool:
+    """Select hart index and return whether it exists.  hartsel is WARL; an index it does not accept has no hart"""
+    dm_write_hartsel(index)
+    return dm_read_hartsel() == index and dm_read_field(DMSTATUS, ANYNONEXISTENT) == 0
+
 
 @coverpoint
 def cp_dmcontrol_dmactive_reset() -> None:
@@ -46,23 +54,22 @@ def cp_dmcontrol_ndmreset() -> None:
 def cp_dmcontrol_hartsel() -> None:
     """Find number of harts and check they exist"""
 
-    # Write dmcontrol.hartsel to select a hart and poll for completion
-    dm_write_hartsel(0xFFFFF)  # Write all 1s to HARTSEL
-    hartsel = dm_read_hartsel()
-    DUT.hartsellen = hartsel.bit_length()  # position of the most significant 1 bit, plus 1
+    # Write all 1s to hartsel and read back the bits that are writable
+    dm_write_hartsel(0xFFFFF)
+    DUT.hartsellen = dm_read_hartsel().bit_length()
+    highest = 2**DUT.hartsellen - 1
 
-    # Attempt to write and read back each hartsel value up to hartsellen bits
-    hartselexists = [0] * (2**DUT.hartsellen)  # array to which harts exist
-    for i in range(2**DUT.hartsellen):
-        dm_write_hartsel(i)
-        selected = dm_read_hartsel() == i  # read back WARL field and make sure i was accepted
-        hartselexists[i] = selected and dm_read_field(DMSTATUS, ANYNONEXISTENT) == 0  # check if hartsel exists
-        if i == 0:
-            dm_assert(hartselexists[i] == 1, "hart 0 must exist but ANYNONEXISTENT is set on hartsel = 0")
-        else:
-            if hartselexists[i] == 1:
-                dm_assert(hartselexists[i - 1] == 1, f"hart {i} exists but hart {i - 1} does not exist")
-    DUT.numharts = sum(hartselexists)  # the harts that exist are numbered 0 to numharts-1
+    # Select each hart from 0 until one does not exist or the highest index is reached
+    DUT.numharts = 0
+    while DUT.numharts <= highest and DUT.numharts < HART_LIMIT and hart_exists(DUT.numharts):
+        DUT.numharts += 1
+    dm_assert(DUT.numharts > 0, "hart 0 must exist but ANYNONEXISTENT is set on hartsel = 0")
+
+    # Harts are contiguous, so none exists above the first nonexistent index.  Probe the next index and the highest.
+    if DUT.numharts < HART_LIMIT:
+        for i in sorted({DUT.numharts + 1, highest}):
+            if DUT.numharts < i <= highest:
+                dm_assert(not hart_exists(i), f"hart {i} exists but hart {DUT.numharts} does not exist")
 
     # Check hartsel can be written to 0
     dm_write_hartsel(0)

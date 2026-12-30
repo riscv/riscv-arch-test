@@ -20,6 +20,7 @@ from testgen.priv.extensions.FCommon import gen_fcsr_tests
 from testgen.priv.extensions.HCommon import (
     H_HS_CSRS,
     H_M_CSRS,
+    H_SSTC_CSRS,
     H_VS_CSRS,
     REPLICA_ATP_GATE,
     REPLICAS,
@@ -2217,8 +2218,7 @@ def make_smh(test_data: TestData) -> list[TestChunk]:
 def make_smh_sstc(test_data: TestData) -> list[TestChunk]:
     """Generate Sm_H walks of the H CSRs that Sstc adds."""
     test_chunks: list[TestChunk] = []
-    sstc_csrs = [csr for csr in [*H_M_CSRS, *H_HS_CSRS, *H_VS_CSRS] if csr.extension == "Sstc"]
-    hcsr_walk_tests(test_data, test_chunks, sstc_csrs, _H_CSR_CG, "H_hcsr_walk_sstc")
+    hcsr_walk_tests(test_data, test_chunks, H_SSTC_CSRS, _H_CSR_CG, "H_hcsr_walk_sstc")
     test_chunks.append(test_data.end_test_chunk())
     return test_chunks
 

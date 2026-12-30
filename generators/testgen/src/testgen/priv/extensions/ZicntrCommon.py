@@ -345,7 +345,7 @@ def _instret_sret_case(test_data: TestData, covergroup: str, mode: Mode) -> list
         "",
     ]
     test_data.int_regs.return_registers([r_save, r_tmp, r_before, r_after, r_diff])
-    return gated(lines, _INSTRET_READABLE["U"])
+    return gated(lines, "defined(UDB_MCOUNTENABLE_EN_2) && defined(UDB_SCOUNTENABLE_EN_2)")
 
 
 def instret_exception_tests(test_data: TestData, covergroup: str, mode: Mode) -> list[str]:

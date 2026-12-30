@@ -610,7 +610,11 @@ normative_rule_definitions:
   # The counter-enable (scounteren) CSR is a 32-bit register that controls the
   # availability of the hardware performance monitoring counters to U-mode.
   - name: scounteren
-    coverpoint: ["S_scsr_cg/cp_scsr_access"]
+    coverpoint:
+      [
+        "S_scsr_cg/cp_scsr_access",
+        "S_Zicntr_cg/{cp_scounteren_access_s, cp_scounteren_access_u}",
+      ]
 
   # scounteren must be implemented. However, any of the bits may be read-only zero,
   # indicating reads to the corresponding counter will cause an exception when

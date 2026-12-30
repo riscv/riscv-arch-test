@@ -84,7 +84,7 @@ coverpoints:
     notes: sepc should be pointing two instructions ahead.
   - heading: SXL tested with EndianS
   - heading: "*** if other supervisor extensions are supported, ifdef them in to run in M-mode, such as sstc to test access to stimecmp."
-  - heading: "S_Zicntr tests: counter access from S-mode and U-mode and instret counting in S-mode, run when Zicntr is also supported. The counters are cycle, time, instret and each hpmcounter that HPM_COUNTER_EN implements. The counter-enable coverpoints sample the accessed counter's own bit. That bit may be read-only zero, so the bins with it = 1 need MCOUNTENABLE_EN for mcounteren, SCOUNTENABLE_EN for scounteren, and both for cp_mscounteren_access_u. cp_mcounter_inc_inaccessible and cp_instret_* need MCOUNTENABLE_EN[2], and cp_instret_sret also needs SCOUNTENABLE_EN[2]."
+  - heading: "S_Zicntr tests: counter access from S-mode and U-mode and instret counting in S-mode, run when Zicntr is also supported. The counters are cycle, time, instret and each hpmcounter that HPM_COUNTER_EN implements. The counter-enable coverpoints sample the accessed counter's own bit. That bit may be read-only zero, so the bins with it = 1 need MCOUNTENABLE_EN for mcounteren, SCOUNTENABLE_EN for scounteren, and both for cp_mscounteren_access_u. cp_mcounter_inc_inaccessible and cp_instret_* need MCOUNTENABLE_EN[2]."
   - name: cp_mcounteren_access_s
     goal: mcounteren gates counter reads in S-mode
     description: Write walking 1s and 0s to mcounteren.  Read from corresponding counter and counterh in S-mode and attempt to write it
@@ -103,8 +103,8 @@ coverpoints:
   - name: cp_mscounteren_access_u
     goal: mcounteren and scounteren together gate counter reads in U-mode
     description: Write walking 1s and 0s to both mcounteren and scounteren (the same value in each).  Read from corresponding counter and counterh in U-mode and attempt to write it
-    expectation: Reads raise illegal instruction when the counter's bit is 0 and succeed when it is 1; writes raise illegal instruction
-    bins: "{csrr, csrw} x counters x counter-enable bit {0, 1}"
+    expectation: Reads raise illegal instruction when the counter's bit is 0 in either register and succeed when it is 1 in both; writes raise illegal instruction
+    bins: "{csrr, csrw} x counters x counter-enable bit {0, 1}, sampled only when the counter's bit is the same in both registers"
   - name: cp_mcounter_inc_inaccessible
     goal: instret keeps counting while it is inaccessible
     description: In S-mode, set mcounteren to all 1s and read instret, clear mcounteren so instret is inaccessible in S-mode, set mcounteren to all 1s again, then read instret and record the difference
@@ -114,6 +114,11 @@ coverpoints:
     goal: instret counts a retired instruction
     description: In S-mode, read instret, execute add, read instret again and record the difference
     expectation: The add retires and is counted; the difference matches the reference model
+    bins: "1"
+  - name: cp_instret_sret
+    goal: sret retires and is counted
+    description: Only with MCOUNTENABLE_EN[2] and SCOUNTENABLE_EN[2].  With sstatus.SPP = 0 and mcounteren and scounteren = all 1s, read instret in S-mode, execute sret to U-mode, read instret there and record the difference
+    expectation: sret retires and is counted; the difference matches the reference model
     bins: "1"
   - name: |-
       cp_instret_ecall

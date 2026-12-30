@@ -658,11 +658,6 @@ covergroup S_Zicntr_cg with function sample(ins_t ins);
     insn_add: coverpoint ins.current.insn {
         wildcard bins add = {ADD};
     }
-    `ifdef UDB_SCOUNTENABLE_EN_2
-    insn_sret: coverpoint ins.current.insn {
-        wildcard bins sret = {SRET};
-    }
-    `endif
     `ifdef ZAWRS_SUPPORTED
         wrs_nto: coverpoint ins.current.insn {
             bins wrs_nto = {WRS_NTO};
@@ -699,8 +694,12 @@ covergroup S_Zicntr_cg with function sample(ins_t ins);
 
     // retiring instructions
     cp_instret_add:  cross priv_mode_s, insn_add, prev_instret_read;
+    // The test reads instret in U-mode after the sret
     `ifdef UDB_SCOUNTENABLE_EN_2
-    cp_instret_sret: cross priv_mode_s, insn_sret, prev_instret_read;
+        insn_sret: coverpoint ins.current.insn {
+            wildcard bins sret = {SRET};
+        }
+        cp_instret_sret: cross priv_mode_s, insn_sret, prev_instret_read;
     `endif
 
     // instructions that trap before retiring

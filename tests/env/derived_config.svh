@@ -216,7 +216,7 @@
 
 // ---- COUNTER_MASK, COUNTER_READABLE_MASK ----
 // Bit n stands for the counter that mcounteren[n] enables (cycle, time, instret, hpmcounter3-31):
-// COUNTER_MASK:          counters that exist
+// COUNTER_MASK:          cycle, time, instret and the implemented hpmcounters
 // COUNTER_READABLE_MASK: counters that the lowest privilege mode can read, once the counter-enable registers allow it
 `ifdef ZIHPM_SUPPORTED
   `define COUNTER_MASK (32'h7 | `UDB_HPM_COUNTER_EN_MASK)

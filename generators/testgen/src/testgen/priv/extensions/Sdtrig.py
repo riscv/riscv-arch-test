@@ -4053,11 +4053,14 @@ def _generate_etrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
         lines.extend([f"\n#ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_TRIGGERS_{trig_num}", f"#ifdef {_mode_writable(mode)}"])
         lines.extend(_select_trigger(temp_reg, trig_num, mode))
         for code, raisable in codes_to_test.items():
-            if code == 2 and mode != "Sm":
-                # Skipped for the same reason as in etrigger_cross_priv_delegate_test. Sdtrig_Sm covers
-                # illegal instructions from S and U that are not delegated.
-                continue
             name = ETRIGGER_EXCODE_NAMES[code]
+            # A DUT that emulates instructions in M takes a delegated illegal instruction in M and forwards it to S in
+            # software. With tcontrol, entering M clears MTE, so the trigger does not fire as it does in hardware.
+            illegal_gate = code == 2 and mode != "Sm"
+            if illegal_gate:
+                lines.append(
+                    "\n#if !defined(S_SUPPORTED) || defined(UDB_SDTRIG_BREAKPOINT_REENTRANCY_USE_INTERRUPT_ENABLES)"
+                )
             lines.append(f"\n#ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_{code} // {name}")
             raised_codes = (code, 2) if raisable and code != 2 else (2,)
             for priv_en in (0, 1):
@@ -4101,6 +4104,8 @@ def _generate_etrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                     if fault_macro:
                         lines.append(f"#endif // {fault_macro}")
             lines.append(f"#endif // UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_{code}")
+            if illegal_gate:
+                lines.append("#endif // illegal instruction")
         lines.extend(
             [f"#endif // {_mode_writable(mode)}", f"#endif // UDB_SDTRIG_ETRIGGER_SUPPORTED_TRIGGERS_{trig_num}"]
         )

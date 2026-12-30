@@ -506,8 +506,9 @@ coverpoints:
   - name: cp_etrigger_u
     goal: An etrigger is evaluated on a selected exception raised in U-mode
     description: |-
-      tdata2[x] = 1 for x in {1,5,7,8, and 12,13,15 with Sv}. Not 2: a DUT that emulates the time CSR forwards a
-      delegated illegal instruction to S in software. cp_etrigger_u in Sdtrig_Sm covers 2 without delegation
+      tdata2[x] = 1 for x in {1,2,5,7,8, and 12,13,15 with Sv}, except 2 on a hart with S-mode that does not use
+      interrupt enables for re-entrancy: a DUT that emulates instructions in M-mode takes the illegal instruction
+      there first, and with tcontrol the trigger then does not fire
       tdata1.u = {0/1}, medeleg as the suite boots
       raise exception x while executing in U-mode
       After each case, rvtest_trap_count is written to the signature.
@@ -516,7 +517,7 @@ coverpoints:
       The other exceptions are delegated and handled in S: with tdata1.u = 1 the breakpoint (medeleg[3] = 1) is
       then taken in the S-mode handler, where harts using sstatus.SIE re-entrancy suppress it and harts using
       tcontrol take it into M. cp_etrigger_s/u_deleg in Sdtrig_Sm check firing with medeleg[3] = 0
-    bins: NTRIG * 7 exceptions * 2 u bits
+    bins: NTRIG * 8 exceptions * 2 u bits
   - name: cp_etrigger_u_other
     goal: An etrigger does not fire on an exception tdata2 does not select
     description: |-

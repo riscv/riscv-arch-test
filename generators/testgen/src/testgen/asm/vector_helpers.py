@@ -8,6 +8,7 @@
 
 import math
 from collections import defaultdict
+from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Literal
 
@@ -592,24 +593,37 @@ def load_test_vtype(params: InstructionParams, random_vl_reg: str, *, force_vlma
         return f"vsetivli x{params.temp_reg}, {params.vl}, e{params.sew}, {flags}"
 
 
-def load_vec_regs(regs: list[VectorLoad], params: InstructionParams, test_data: TestData) -> tuple[list[str], str]:
+def load_vec_regs(
+    regs: list[VectorLoad],
+    params: InstructionParams,
+    test_data: TestData,
+    *,
+    vlmax_regs: Collection[str] = (),
+) -> tuple[list[str], str]:
     """
     Loads the vector registers in regs according to their configuration, given default values from
     params.
+
+    Operands in vlmax_regs are loaded at VLMAX. Another operand that shares a register with one of them takes its data:
+    loading both would overwrite it, so the other operand only gets its tail fill, which comes before the loads.
     """
+    vlmax_reg_nums = {unpack_register(reg.reg, params)[0] for reg in regs if reg.reg in vlmax_regs}
+
+    def takes_vlmax_data(reg: VectorLoad) -> bool:
+        return reg.reg not in vlmax_regs and unpack_register(reg.reg, params)[0] in vlmax_reg_nums
 
     vtype_code: defaultdict[tuple[Literal["vlmax", "random"] | int, int | float, int | float], list[str]] = defaultdict(
         list
     )
     max_egs = 1
 
-    for reg in regs:
+    for reg in sorted(regs, key=lambda reg: not takes_vlmax_data(reg)):
         # What needs to happen for a load: Either the tail needs to be deterministically loaded, then the register needs to be loaded at vl
         # or it needs to be loaded at vlmax
 
         reg_num, val_pointer = unpack_register(reg.reg, params)
 
-        vl = params.vl if reg.vl is None else reg.vl
+        vl = "vlmax" if reg.reg in vlmax_regs else params.vl if reg.vl is None else reg.vl
         assert vl is not None, "vl must be provided either through VectorLoad.vl or params.vl for load_vec_regs"
 
         sew = params.sew if reg.sew is None else reg.sew
@@ -627,7 +641,8 @@ def load_vec_regs(regs: list[VectorLoad], params: InstructionParams, test_data: 
         if reg.no_fractional_load:
             lmul = max(lmul, 1)
 
-        if not reg.only_setup_tail:
+        only_setup_tail = reg.only_setup_tail or takes_vlmax_data(reg)
+        if not only_setup_tail:
             # Load what is required at the right vl
             vtype_code[(vl, sew, lmul)].append(
                 f"LA (x{params.temp_reg}, {val_pointer})",
@@ -638,7 +653,7 @@ def load_vec_regs(regs: list[VectorLoad], params: InstructionParams, test_data: 
                     f"vle{sew}.v v{reg_to_load}, (x{params.temp_reg})",
                 )
 
-        if vl != "vlmax" or reg.only_setup_tail:
+        if vl != "vlmax" or only_setup_tail:
             # Create a deterministic tail at vlmax
             for i in range(reg.segments):
                 reg_to_load = reg_num + int(max(1, lmul)) * i

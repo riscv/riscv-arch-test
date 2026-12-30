@@ -42,7 +42,6 @@ def make_vindex_ge_vlmax(instr_name: str, instr_type: str, coverpoint: str, test
             sew,
             suite="length",
             vs1_val_pointer=label,
-            ignore_vector_safety=True,
         )
 
         desc = f"cp_custom_vindexedges_index_ge_vlmax (vs1 all-ones: index always >= VLMAX, sew={sew})"
@@ -85,7 +84,6 @@ def make_vindex_gt_vl_lt_vlmax(
             suite="length",
             vs1_val_pointer=label,
             vl=1,
-            ignore_vector_safety=True,
         )
 
         desc = f"cp_custom_vindexedges_index_gt_vl_lt_vlmax (vs1=2, lmul=2: index > VL < VLMAX, sew={sew})"

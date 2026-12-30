@@ -3,7 +3,7 @@
 
 .balign 8
 // Buffer that load/store tests access: 2*VLEN_MAX bytes before vector_ls_random_base for negative strides and
-// 8*VLEN_MAX bytes after it for all LMUL and segment combinations.
+// 8*VLEN_MAX bytes after it, more than any stride or index in the tests reaches.
 vector_ls_random_header:
 .dword 0x436c1fccf7cf49b7, 0xdcf4ee4195ce9a70, 0x1e613cebf5332a9e, 0xa9349c740e1452c9
 .dword 0x9f5295e650e2cde9, 0x831bc48126acde21, 0xf9f3e841134df474, 0xda95edb5f35c193f

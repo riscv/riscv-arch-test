@@ -273,7 +273,7 @@ class TestData:
 
     def register_shared_vector_data(self, label: str, offset: int) -> None:
         """Registers a label offset bytes into vector_operand_random_data, which all vector tests share."""
-        self._vector_labels[label] = (offset, 64)
+        self._vector_labels[label] = (offset, 64)  # the EEW is unused
 
 
 def return_testcase_registers(test_data: TestData, params: InstructionParams) -> None:

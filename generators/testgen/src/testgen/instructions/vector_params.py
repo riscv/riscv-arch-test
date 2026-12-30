@@ -494,7 +494,7 @@ def generate_random_vector_params(
     if instr_type_config.required_params is not None:
         registers &= instr_type_config.required_params
 
-    # Distinct offsets into the 2*VLEN_MAX bytes of vector_operand_random_data for the operands and mask of this testcase.
+    # Distinct offsets into the 2*VLEN_MAX bytes of vector_operand_random_data for this testcase's operands and mask.
     # Each leaves room for an EMUL=8 load, which reads VLEN_MAX bytes.
     shared_offsets = random.sample(range(0, VLEN_MAX + 1, 8), len(registers) + 1)
 
@@ -509,7 +509,8 @@ def generate_random_vector_params(
             label = f"{register}_random_{suite}_{test_count:03d}"
             setattr(params, f"{register}_val_pointer", label)  # params.register_val_pointer = label
 
-            # Register the label. One that holds a whole register group points into the shared operand data.
+            # Register the label. One that holds a whole register group points into the shared operand data, unless
+            # the instruction type generates its own elements.
             eew = int(sew * info.get_size_multiplier(register, sew, instr_type_config.vector_data))
             holds_group = suite == "length"
             element_count = math.ceil(VLEN_MAX * lmul / sew) if holds_group else 1

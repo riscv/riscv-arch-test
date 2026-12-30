@@ -765,6 +765,7 @@ endgroup
 
 `ifndef EXCLUDE_SM
 
+`ifdef S_SUPPORTED
 // Classify mideleg for mideleg_both: 1 when every delegatable S-level interrupt is delegated, 0 when
 // no S- or M-level interrupt is, and 2 otherwise. H hardwires the VS bits to 1, so they are not checked.
 function automatic logic [1:0] interrupts_mideleg_class(logic [15:0] mideleg);
@@ -772,6 +773,7 @@ function automatic logic [1:0] interrupts_mideleg_class(logic [15:0] mideleg);
     if ((mideleg & (`INTR_S_DELEG | 16'h0888)) == 16'h0) return 2'd0;
     return 2'd2;
 endfunction
+`endif // S_SUPPORTED
 
 covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     option.per_instance = 0;

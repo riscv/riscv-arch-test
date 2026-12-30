@@ -11,7 +11,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: Abit_unset_pmpW_unset_tor_exec_s
     goal: "Verify PMP applies to the hardware PTE.A update of an instruction fetch from S-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of Abit_unset_pmpW_unset_exec_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of Abit_unset_pmpW_unset_exec_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Instruction access fault (mcause = 1) from the implicit PTE write."
     bins: "PTE_Abit_unset_s_i x PageType_i x Svadu_enabled x PMP_pagetable x jalr x ins_acc_fault x mode {S-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: Abit_unset_pmpW_unset_exec_u
@@ -23,7 +23,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: Abit_unset_pmpW_unset_tor_exec_u
     goal: "Verify PMP applies to the hardware PTE.A update of an instruction fetch from U-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of Abit_unset_pmpW_unset_exec_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of Abit_unset_pmpW_unset_exec_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Instruction access fault (mcause = 1) from the implicit PTE write."
     bins: "PTE_Abit_unset_u_i x PageType_i x Svadu_enabled x PMP_pagetable x jalr x ins_acc_fault x mode {U-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: Abit_unset_pmpW_unset_read_s
@@ -35,7 +35,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: Abit_unset_pmpW_unset_tor_read_s
     goal: "Verify PMP applies to the hardware PTE.A update of a load from S-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of Abit_unset_pmpW_unset_read_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of Abit_unset_pmpW_unset_read_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Load access fault (mcause = 5) from the implicit PTE write."
     bins: "PTE_Abit_unset_s_d x PageType_d x Svadu_enabled x PMP_pagetable x lw x load_acc_fault x mode {S-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: Abit_unset_pmpW_unset_read_u
@@ -47,7 +47,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: Abit_unset_pmpW_unset_tor_read_u
     goal: "Verify PMP applies to the hardware PTE.A update of a load from U-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of Abit_unset_pmpW_unset_read_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of Abit_unset_pmpW_unset_read_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Load access fault (mcause = 5) from the implicit PTE write."
     bins: "PTE_Abit_unset_u_d x PageType_d x Svadu_enabled x PMP_pagetable x lw x load_acc_fault x mode {U-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: Abit_unset_pmpW_unset_write_s
@@ -59,7 +59,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: Abit_unset_pmpW_unset_tor_write_s
     goal: "Verify PMP applies to the hardware PTE.A update of a store from S-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of Abit_unset_pmpW_unset_write_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of Abit_unset_pmpW_unset_write_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Store/AMO access fault (mcause = 7) from the implicit PTE write."
     bins: "PTE_Abit_unset_s_d x PageType_d x Svadu_enabled x PMP_pagetable x sw x store_acc_fault x mode {S-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: Abit_unset_pmpW_unset_write_u
@@ -71,7 +71,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: Abit_unset_pmpW_unset_tor_write_u
     goal: "Verify PMP applies to the hardware PTE.A update of a store from U-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of Abit_unset_pmpW_unset_write_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of Abit_unset_pmpW_unset_write_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Store/AMO access fault (mcause = 7) from the implicit PTE write."
     bins: "PTE_Abit_unset_u_d x PageType_d x Svadu_enabled x PMP_pagetable x sw x store_acc_fault x mode {U-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: Dbit_unset_pmpW_unset_write_s
@@ -83,7 +83,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: Dbit_unset_pmpW_unset_tor_write_s
     goal: "Verify PMP applies to the hardware PTE.D update of a store from S-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of Dbit_unset_pmpW_unset_write_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of Dbit_unset_pmpW_unset_write_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Store/AMO access fault (mcause = 7) from the implicit PTE write."
     bins: "PTE_Dbit_unset_s_d x PageType_d x Svadu_enabled x PMP_pagetable x sw x store_acc_fault x mode {S-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: Dbit_unset_pmpW_unset_write_u
@@ -95,6 +95,6 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: Dbit_unset_pmpW_unset_tor_write_u
     goal: "Verify PMP applies to the hardware PTE.D update of a store from U-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of Dbit_unset_pmpW_unset_write_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of Dbit_unset_pmpW_unset_write_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Store/AMO access fault (mcause = 7) from the implicit PTE write."
     bins: "PTE_Dbit_unset_u_d x PageType_d x Svadu_enabled x PMP_pagetable x sw x store_acc_fault x mode {U-mode}\n= 7 bins on RV64, 2 on RV32"

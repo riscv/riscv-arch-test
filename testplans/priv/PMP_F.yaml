@@ -13,7 +13,7 @@ coverpoints:
     bins: 6 XWR × 3 loads = 18
   - name: cp_cfg_R_tor
     goal: "Verify that R controls floating-point loads when the entry is locked. (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of cp_cfg_R: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. The six cases stack on entries 5, 3 and 1 (bottoms in pmpaddr4, 2 and 0), three per file."
+    description: "PMP_TOR_SUPPORTED only. TOR version of cp_cfg_R: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. The six cases stack on entries 5, 3 and 1 (bottoms in pmpaddr4, 2 and 0), three per file."
     expectation: "Load access fault when R=0."
     bins: "6 XWR × 3 loads = 18"
   - name: cp_cfg_W
@@ -23,6 +23,6 @@ coverpoints:
     bins: 6 XWR × 3 stores = 18
   - name: cp_cfg_W_tor
     goal: "Verify that W controls floating-point stores when the entry is locked. (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of cp_cfg_W: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. The six cases stack on entries 5, 3 and 1 (bottoms in pmpaddr4, 2 and 0), three per file."
+    description: "PMP_TOR_SUPPORTED only. TOR version of cp_cfg_W: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. The six cases stack on entries 5, 3 and 1 (bottoms in pmpaddr4, 2 and 0), three per file."
     expectation: "Store/AMO access fault when W=0."
     bins: "6 XWR × 3 stores = 18"

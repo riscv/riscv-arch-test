@@ -11,7 +11,7 @@ coverpoints:
       = 14 bins on RV64, 4 on RV32
   - name: cp_PA_PMP_rw_unset_cbo_s_tor
     goal: "Verify PMP applies to CBOs on the translated physical address from S-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of cp_PA_PMP_rw_unset_cbo_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of cp_PA_PMP_rw_unset_cbo_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Store/AMO access fault (mcause = 7)."
     bins: "PTE_s x PageType_d x PMP_perm x cbo_ins x store_acc_fault x mode {S-mode}\n= 14 bins on RV64, 4 on RV32"
   - name: cp_PA_PMP_rw_unset_cbo_u
@@ -23,7 +23,7 @@ coverpoints:
       = 14 bins on RV64, 4 on RV32
   - name: cp_PA_PMP_rw_unset_cbo_u_tor
     goal: "Verify PMP applies to CBOs on the translated physical address from U-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of cp_PA_PMP_rw_unset_cbo_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of cp_PA_PMP_rw_unset_cbo_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Store/AMO access fault (mcause = 7)."
     bins: "PTE_u x PageType_d x PMP_perm x cbo_ins x store_acc_fault x mode {U-mode}\n= 14 bins on RV64, 4 on RV32"
   - name: cp_PTE_PMP_rw_unset_cbo_s
@@ -35,7 +35,7 @@ coverpoints:
       = 14 bins on RV64, 4 on RV32
   - name: cp_PTE_PMP_rw_unset_cbo_s_tor
     goal: "Verify PMP applies to the page-table read made by a CBO from S-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of cp_PTE_PMP_rw_unset_cbo_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of cp_PTE_PMP_rw_unset_cbo_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Store/AMO access fault (mcause = 7)."
     bins: "PTE_s x PageType_d x PMP_perm x cbo_ins x store_acc_fault x mode {S-mode}\n= 14 bins on RV64, 4 on RV32"
   - name: cp_PTE_PMP_rw_unset_cbo_u
@@ -47,6 +47,6 @@ coverpoints:
       = 14 bins on RV64, 4 on RV32
   - name: cp_PTE_PMP_rw_unset_cbo_u_tor
     goal: "Verify PMP applies to the page-table read made by a CBO from U-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of cp_PTE_PMP_rw_unset_cbo_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of cp_PTE_PMP_rw_unset_cbo_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Store/AMO access fault (mcause = 7)."
     bins: "PTE_u x PageType_d x PMP_perm x cbo_ins x store_acc_fault x mode {U-mode}\n= 14 bins on RV64, 4 on RV32"

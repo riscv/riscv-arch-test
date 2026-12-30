@@ -18,7 +18,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: pmp_tor_pte_noread_s
     goal: "Verify PMP applies to the implicit page-table read of a load from S-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of pmp0_pte_noread_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of pmp0_pte_noread_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Load access fault (mcause = 5); mtval = faulting virtual address."
     bins: "PageType_d x PMP0_PTE x load_acc_fault x lw x mode {S-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: pmp0_pte_noread_u
@@ -30,7 +30,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: pmp_tor_pte_noread_u
     goal: "Verify PMP applies to the implicit page-table read of a load from U-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of pmp0_pte_noread_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of pmp0_pte_noread_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Load access fault (mcause = 5); mtval = faulting virtual address."
     bins: "PageType_d x PMP0_PTE x load_acc_fault x lw x mode {U-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: pmp0_pte_nowrite_s
@@ -42,7 +42,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: pmp_tor_pte_nowrite_s
     goal: "Verify PMP applies to the implicit page-table read of a store from S-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of pmp0_pte_nowrite_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of pmp0_pte_nowrite_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Store/AMO access fault (mcause = 7); mtval = faulting virtual address."
     bins: "PageType_d x PMP0_PTE x store_acc_fault x sw x mode {S-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: pmp0_pte_nowrite_u
@@ -54,7 +54,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: pmp_tor_pte_nowrite_u
     goal: "Verify PMP applies to the implicit page-table read of a store from U-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of pmp0_pte_nowrite_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of pmp0_pte_nowrite_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Store/AMO access fault (mcause = 7); mtval = faulting virtual address."
     bins: "PageType_d x PMP0_PTE x store_acc_fault x sw x mode {U-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: pmp0_pte_noexec_s
@@ -66,7 +66,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: pmp_tor_pte_noexec_s
     goal: "Verify PMP applies to the implicit page-table read of an instruction fetch from S-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of pmp0_pte_noexec_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of pmp0_pte_noexec_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Instruction access fault (mcause = 1); mtval = faulting virtual address."
     bins: "PageType_i x PMP0_PTE x ins_acc_fault x jalr x mode {S-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: pmp0_pte_noexec_u
@@ -78,7 +78,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: pmp_tor_pte_noexec_u
     goal: "Verify PMP applies to the implicit page-table read of an instruction fetch from U-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of pmp0_pte_noexec_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of pmp0_pte_noexec_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Instruction access fault (mcause = 1); mtval = faulting virtual address."
     bins: "PageType_i x PMP0_PTE x ins_acc_fault x jalr x mode {U-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: pmp0_PA_noread_s
@@ -90,7 +90,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: pmp_tor_PA_noread_s
     goal: "Verify PMP applies to the translated physical address of a load from S-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of pmp0_PA_noread_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of pmp0_PA_noread_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Load access fault (mcause = 5); mtval = faulting virtual address."
     bins: "PTE_d x PageType_d x PMP0_PA x load_acc_fault x read_acc x mode {S-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: pmp0_PA_noread_u
@@ -102,7 +102,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: pmp_tor_PA_noread_u
     goal: "Verify PMP applies to the translated physical address of a load from U-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of pmp0_PA_noread_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of pmp0_PA_noread_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Load access fault (mcause = 5); mtval = faulting virtual address."
     bins: "PTE_d x PageType_d x PMP0_PA x load_acc_fault x read_acc x mode {U-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: pmp0_PA_nowrite_s
@@ -114,7 +114,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: pmp_tor_PA_nowrite_s
     goal: "Verify PMP applies to the translated physical address of a store from S-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of pmp0_PA_nowrite_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of pmp0_PA_nowrite_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Store/AMO access fault (mcause = 7); mtval = faulting virtual address."
     bins: "PTE_d x PageType_d x PMP0_PA x store_acc_fault x write_acc x mode {S-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: pmp0_PA_nowrite_u
@@ -126,7 +126,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: pmp_tor_PA_nowrite_u
     goal: "Verify PMP applies to the translated physical address of a store from U-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of pmp0_PA_nowrite_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of pmp0_PA_nowrite_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Store/AMO access fault (mcause = 7); mtval = faulting virtual address."
     bins: "PTE_d x PageType_d x PMP0_PA x store_acc_fault x write_acc x mode {U-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: pmp0_PA_noexec_s
@@ -138,7 +138,7 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: pmp_tor_PA_noexec_s
     goal: "Verify PMP applies to the translated physical address of an instruction fetch from S-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of pmp0_PA_noexec_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of pmp0_PA_noexec_s: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Instruction access fault (mcause = 1); mtval = faulting virtual address."
     bins: "PTE_i x PageType_i x PMP0_PA x ins_acc_fault x exec_acc x mode {S-mode}\n= 7 bins on RV64, 2 on RV32"
   - name: pmp0_PA_noexec_u
@@ -150,6 +150,6 @@ coverpoints:
       = 7 bins on RV64, 2 on RV32
   - name: pmp_tor_PA_noexec_u
     goal: "Verify PMP applies to the translated physical address of an instruction fetch from U-mode (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of pmp0_PA_noexec_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of pmp0_PA_noexec_u: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region (L=0); entry 0 is OFF and holds its base."
     expectation: "Instruction access fault (mcause = 1); mtval = faulting virtual address."
     bins: "PTE_i x PageType_i x PMP0_PA x ins_acc_fault x exec_acc x mode {U-mode}\n= 7 bins on RV64, 2 on RV32"

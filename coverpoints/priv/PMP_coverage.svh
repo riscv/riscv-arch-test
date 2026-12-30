@@ -15,17 +15,17 @@
 // The tests write pmpaddr while the entry is OFF and set A later, which logs no new pmpaddr value.
 `define PMP_PMPADDR_GRAINMASK (`PMP_PMPADDR_LOWMASK & `READ_ZERO_MASK)
 
-// TOR twins. Each test that checks a feature with a NAPOT region has a twin, run when TOR is supported,
-// that bounds the same bytes with a TOR entry i: pmpaddr[i-1] holds the region's base and pmpaddr[i]
+// Coverpoints ending in _tor. Each test that checks a feature with a NAPOT region also runs, when TOR is
+// supported, with a TOR entry i that bounds the same bytes: pmpaddr[i-1] holds the region's base and pmpaddr[i]
 // its top. pmp_tor_entry returns the lowest-numbered such entry, the one that decides an access to the
 // region, or 0 when there is none. pmpaddr values are compared on the PMP_PMPADDR_GRAINMASK bits (TOR
 // entries, like OFF ones, read bits G-1:0 of pmpaddr as zero).
-`define PMP_TOR_TWIN_BASE (`PMP_NAPOT_REGION_START >> 2)
-`define PMP_TOR_TWIN_TOP ((`PMP_NAPOT_REGION_START + `g_napot) >> 2)
+`define PMP_TOR_BASE (`PMP_NAPOT_REGION_START >> 2)
+`define PMP_TOR_TOP ((`PMP_NAPOT_REGION_START + `g_napot) >> 2)
 // Zaamo and Zalrsc place their region at PMP_SPECIAL_REGION_START
 `define PMP_TOR_SPECIAL_BASE (`PMP_SPECIAL_REGION_START >> 2)
 `define PMP_TOR_SPECIAL_TOP ((`PMP_SPECIAL_REGION_START + `g_napot) >> 2)
-// The highest entry a TOR twin uses: pmpaddr[background - 1] is the bottom of a TOR background entry.
+// The highest entry those tests use: pmpaddr[background - 1] is the bottom of a TOR background entry.
 // The Sm walks stop at entry 13, below the background entry of a 16-entry PMP.
 `define PMP_TOR_TOP_ENTRY (`UDB_NUM_USABLE_PMP_ENTRIES - 3)
 `define PMP_TOR_WALK_TOP ((`PMP_TOR_TOP_ENTRY < 13) ? `PMP_TOR_TOP_ENTRY : 13)
@@ -243,14 +243,9 @@ covergroup PMP_F_cg with function sample(ins_t ins,logic [7:0] pmpcfg [63:0],log
   `endif
 
   `ifdef UDB_PMP_TOR_SUPPORTED
-    // TOR twin: the deciding entry is a locked TOR region over the same bytes
+    // The deciding entry is a locked TOR region over the same bytes
     legal_lxwr_tor: coverpoint tor_cfg {
-      bins cfg_l000 = {8'b10001000};
-      bins cfg_l001 = {8'b10001001};
-      bins cfg_l011 = {8'b10001011};
-      bins cfg_l100 = {8'b10001100};
-      bins cfg_l101 = {8'b10001101};
-      bins cfg_l111 = {8'b10001111};
+      `include "general/RISCV_coverage_pmp_tor_locked_lxwr.svh"
     }
     cp_cfg_R_tor: cross priv_mode_m, fs_mstatus, legal_lxwr_tor, read_fp_instr, addr_in_napot_region;
     cp_cfg_W_tor: cross priv_mode_m, fs_mstatus, legal_lxwr_tor, write_fp_instr, addr_in_napot_region;
@@ -296,7 +291,7 @@ function void pmp_F_sample(int hart, int issue, ins_t ins);
     pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`STANDARD_REGION & `PMP_PMPADDR_GRAINMASK)) || ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`NON_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK));
   end
 
-  PMP_F_cg.sample(ins, pmpcfg, pmp_hit, pmp_tor_cfg(pmpcfg, pmpaddr, `PMP_TOR_TWIN_BASE, `PMP_TOR_TWIN_TOP));
+  PMP_F_cg.sample(ins, pmpcfg, pmp_hit, pmp_tor_cfg(pmpcfg, pmpaddr, `PMP_TOR_BASE, `PMP_TOR_TOP));
 endfunction
 `endif
 
@@ -556,14 +551,9 @@ covergroup PMP_S_cg with function sample(ins_t ins, logic [16*`UDB_MXLEN-1:0] pa
 //-------------------------------------------------------
 
   `ifdef UDB_PMP_TOR_SUPPORTED
-    // TOR twins: the deciding entry is a TOR region over the same bytes as the NAPOT tests' region
+    // The deciding entry is a TOR region over the same bytes as the NAPOT tests' region
     legal_lxwr_tor: coverpoint tor_cfg {
-      bins cfg_1000 = {8'b10001000};
-      bins cfg_1001 = {8'b10001001};
-      bins cfg_1011 = {8'b10001011};
-      bins cfg_1100 = {8'b10001100};
-      bins cfg_1101 = {8'b10001101};
-      bins cfg_1111 = {8'b10001111};
+      `include "general/RISCV_coverage_pmp_tor_locked_lxwr.svh"
       bins cfg_0000 = {8'b00001000};
       bins cfg_0001 = {8'b00001001};
       bins cfg_0011 = {8'b00001011};
@@ -739,7 +729,7 @@ function void pmp_S_sample(int hart, int issue, ins_t ins);
           };
   `endif
   PMP_S_cg.sample(ins, pack_pmpaddr, pmpcfg_a, pmpcfg, pmp_hit,
-                     pmp_tor_cfg(pmpcfg, pmpaddr, `PMP_TOR_TWIN_BASE, `PMP_TOR_TWIN_TOP));
+                     pmp_tor_cfg(pmpcfg, pmpaddr, `PMP_TOR_BASE, `PMP_TOR_TOP));
 endfunction
 
 `endif
@@ -756,7 +746,7 @@ covergroup PMP_Sm_cg with function sample(
                     logic [14:0] pmpcfg_l,            // first 15 regions L fields
                     logic [14:0] pmp_hit,             // for first 15 regions indicating hit of pmp_entry
                     int pmp64_entry,                  // lowest of entries 15-62 over STANDARD_REGION, or 0
-                    int tor_entry,                    // TOR twins: the entry deciding an access to the region (pmp_tor_entry)
+                    int tor_entry,                    // the TOR entry deciding an access to the region (pmp_tor_entry)
                     logic [7:0] tor_cfg               // and its configuration
                     );
   option.per_instance = 0;
@@ -1898,7 +1888,7 @@ covergroup PMP_Sm_cg with function sample(
 //-------------------------------------------------------
 
   `ifdef UDB_PMP_TOR_SUPPORTED
-    // TOR twins (see pmp_tor_entry): the deciding entry is a TOR region over the same bytes as the
+    // See pmp_tor_entry: the deciding entry is a TOR region over the same bytes as the
     // NAPOT tests' region, at most entry PMP_TOR_TOP_ENTRY (13 for the walks)
     tor_entry_walk: coverpoint tor_entry {
       bins entry[] = {[1:`PMP_TOR_WALK_TOP]};
@@ -1956,10 +1946,10 @@ covergroup PMP_Sm_cg with function sample(
       bins cfg_regions = {32'h8F808D80};
     }
     first_four_pmp_entries_tor: coverpoint (
-                    ((pmpaddr[0] & `PMP_PMPADDR_GRAINMASK) == (`PMP_TOR_TWIN_BASE & `PMP_PMPADDR_GRAINMASK)) &&
-                    ((pmpaddr[1] & `PMP_PMPADDR_GRAINMASK) == (`PMP_TOR_TWIN_TOP & `PMP_PMPADDR_GRAINMASK)) &&
-                    ((pmpaddr[2] & `PMP_PMPADDR_GRAINMASK) == (`PMP_TOR_TWIN_BASE & `PMP_PMPADDR_GRAINMASK)) &&
-                    ((pmpaddr[3] & `PMP_PMPADDR_GRAINMASK) == (`PMP_TOR_TWIN_TOP & `PMP_PMPADDR_GRAINMASK))
+                    ((pmpaddr[0] & `PMP_PMPADDR_GRAINMASK) == (`PMP_TOR_BASE & `PMP_PMPADDR_GRAINMASK)) &&
+                    ((pmpaddr[1] & `PMP_PMPADDR_GRAINMASK) == (`PMP_TOR_TOP & `PMP_PMPADDR_GRAINMASK)) &&
+                    ((pmpaddr[2] & `PMP_PMPADDR_GRAINMASK) == (`PMP_TOR_BASE & `PMP_PMPADDR_GRAINMASK)) &&
+                    ((pmpaddr[3] & `PMP_PMPADDR_GRAINMASK) == (`PMP_TOR_TOP & `PMP_PMPADDR_GRAINMASK))
                     ) {
       bins pmp_entries = {1};
     }
@@ -2223,7 +2213,7 @@ function void pmp_Sm_sample(int hart, int issue, ins_t ins);
   logic [29:0] pmpcfg_wr, pmpcfg_a;      // for first 15 Regions
   logic [14:0] pmpcfg_x, pmpcfg_l, pmp_hit;   // for first 15 Regions
   int pmp64_entry;
-  int tor_entry;                              // TOR twins: see pmp_tor_entry
+  int tor_entry;                              // see pmp_tor_entry
   logic [63:0] napot_ones;                    // pmpaddr[G-2:0], which read as one in NAPOT mode
 
   `ifdef UDB_MXLEN_32
@@ -2445,7 +2435,7 @@ function void pmp_Sm_sample(int hart, int issue, ins_t ins);
           get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG0, "pmp0cfg_l")[0]
           };
   `endif
-  tor_entry = pmp_tor_entry(pmpcfg, pmpaddr, `PMP_TOR_TWIN_BASE, `PMP_TOR_TWIN_TOP);
+  tor_entry = pmp_tor_entry(pmpcfg, pmpaddr, `PMP_TOR_BASE, `PMP_TOR_TOP);
   PMP_Sm_cg.sample(ins, pmpcfg, pmpaddr, pack_pmpaddr, pmpcfg_wr, pmpcfg_a, pmpcfg_x, pmpcfg_l, pmp_hit, pmp64_entry,
                    tor_entry, (tor_entry == 0) ? 8'h00 : pmpcfg[tor_entry]);
 endfunction
@@ -2705,14 +2695,9 @@ covergroup PMP_U_cg with function sample(ins_t ins, logic [16*`UDB_MXLEN-1:0] pa
 //-------------------------------------------------------
 
   `ifdef UDB_PMP_TOR_SUPPORTED
-    // TOR twins: the deciding entry is a TOR region over the same bytes as the NAPOT tests' region
+    // The deciding entry is a TOR region over the same bytes as the NAPOT tests' region
     legal_lxwr_tor: coverpoint tor_cfg {
-      bins cfg_1000 = {8'b10001000};
-      bins cfg_1001 = {8'b10001001};
-      bins cfg_1011 = {8'b10001011};
-      bins cfg_1100 = {8'b10001100};
-      bins cfg_1101 = {8'b10001101};
-      bins cfg_1111 = {8'b10001111};
+      `include "general/RISCV_coverage_pmp_tor_locked_lxwr.svh"
       bins cfg_0000 = {8'b00001000};
       bins cfg_0001 = {8'b00001001};
       bins cfg_0011 = {8'b00001011};
@@ -2889,7 +2874,7 @@ function void pmp_U_sample(int hart, int issue, ins_t ins);
           };
   `endif
   PMP_U_cg.sample(ins, pack_pmpaddr, pmpcfg_a, pmpcfg, pmp_hit,
-                     pmp_tor_cfg(pmpcfg, pmpaddr, `PMP_TOR_TWIN_BASE, `PMP_TOR_TWIN_TOP));
+                     pmp_tor_cfg(pmpcfg, pmpaddr, `PMP_TOR_BASE, `PMP_TOR_TOP));
 endfunction
 `endif
 
@@ -2941,14 +2926,9 @@ covergroup PMP_Zaamo_cg with function sample(ins_t ins,logic [7:0] pmpcfg [63:0]
   `endif
 
   `ifdef UDB_PMP_TOR_SUPPORTED
-    // TOR twin: the deciding entry is a locked TOR region over the same bytes
+    // The deciding entry is a locked TOR region over the same bytes
     legal_lxwr_tor: coverpoint tor_cfg {
-      bins cfg_l000 = {8'b10001000};
-      bins cfg_l001 = {8'b10001001};
-      bins cfg_l011 = {8'b10001011};
-      bins cfg_l100 = {8'b10001100};
-      bins cfg_l101 = {8'b10001101};
-      bins cfg_l111 = {8'b10001111};
+      `include "general/RISCV_coverage_pmp_tor_locked_lxwr.svh"
     }
     cp_cfg_RW_tor: cross priv_mode_m, legal_lxwr_tor, atomic_intrs, rs1_in_region;
   `endif
@@ -3034,14 +3014,9 @@ covergroup PMP_Zalrsc_cg with function sample(ins_t ins,logic [7:0] pmpcfg [63:0
   `endif
 
   `ifdef UDB_PMP_TOR_SUPPORTED
-    // TOR twin: the deciding entry is a locked TOR region over the same bytes
+    // The deciding entry is a locked TOR region over the same bytes
     legal_lxwr_tor: coverpoint tor_cfg {
-      bins cfg_l000 = {8'b10001000};
-      bins cfg_l001 = {8'b10001001};
-      bins cfg_l011 = {8'b10001011};
-      bins cfg_l100 = {8'b10001100};
-      bins cfg_l101 = {8'b10001101};
-      bins cfg_l111 = {8'b10001111};
+      `include "general/RISCV_coverage_pmp_tor_locked_lxwr.svh"
     }
     cp_cfg_RW_tor: cross priv_mode_m, legal_lxwr_tor, atomic_intrs, rs1_in_region;
   `endif
@@ -3314,14 +3289,9 @@ covergroup PMP_Zca_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0],
   `endif
 
   `ifdef UDB_PMP_TOR_SUPPORTED
-    // TOR twin: the deciding entry is a locked TOR region over the same bytes
+    // The deciding entry is a locked TOR region over the same bytes
     legal_lxwr_tor: coverpoint tor_cfg {
-      bins cfg_1000 = {8'b10001000};
-      bins cfg_1001 = {8'b10001001};
-      bins cfg_1011 = {8'b10001011};
-      bins cfg_1100 = {8'b10001100};
-      bins cfg_1101 = {8'b10001101};
-      bins cfg_1111 = {8'b10001111};
+      `include "general/RISCV_coverage_pmp_tor_locked_lxwr.svh"
     }
     // read_c_instr without c.lwsp and c.ldsp, which cp_cfg_R leaves out at the region
     read_c_instr_tor: coverpoint ins.current.insn {
@@ -3404,7 +3374,7 @@ function void pmp_Zca_sample(int hart, int issue, ins_t ins);
     pmp_hit[k] = ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`STANDARD_REGION & `PMP_PMPADDR_GRAINMASK)) || ((pmpaddr[k] & `PMP_PMPADDR_GRAINMASK) == (`NON_STANDARD_REGION & `PMP_PMPADDR_GRAINMASK));
   end
 
-  PMP_Zca_cg.sample(ins, pmpcfg, pmp_hit, pmpaddr, pmp_tor_cfg(pmpcfg, pmpaddr, `PMP_TOR_TWIN_BASE, `PMP_TOR_TWIN_TOP));
+  PMP_Zca_cg.sample(ins, pmpcfg, pmp_hit, pmpaddr, pmp_tor_cfg(pmpcfg, pmpaddr, `PMP_TOR_BASE, `PMP_TOR_TOP));
 endfunction
 `endif
 
@@ -3412,7 +3382,7 @@ endfunction
 `define PMPZICBO_REGION_SHIFT ((`UDB_PMP_GRANULARITY > 12) ? `UDB_PMP_GRANULARITY : 12)
 `define PMPZICBO_PMPADDR_MASK ((2 ** (`PMPZICBO_REGION_SHIFT - 3)) - 1)
 `define PMPZICBO_STANDARD_REGION ((`PMP_SPECIAL_REGION_START >> 2) | `PMPZICBO_PMPADDR_MASK)
-// TOR twins bound the same page: pmpaddr[i-1] = base, pmpaddr[i] = base + page
+// The TOR tests bound the same page: pmpaddr[i-1] = base, pmpaddr[i] = base + page
 `define PMPZICBO_TOR_TOP ((`PMP_SPECIAL_REGION_START + (2 ** `PMPZICBO_REGION_SHIFT)) >> 2)
 
 covergroup PMP_Zicbo_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0], logic [14:0] pmp_hit, logic [`UDB_MXLEN-1:0] pmpaddr [62:0],
@@ -3435,7 +3405,7 @@ covergroup PMP_Zicbo_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0
     `endif
 
     `ifdef UDB_PMP_TOR_SUPPORTED
-    // TOR twins: the deciding entry is a locked TOR region over the same page
+    // The deciding entry is a locked TOR region over the same page
     wr_combinations_tor: coverpoint tor_cfg {
         bins cfg_l000 = {8'b10001000};
         bins cfg_l001 = {8'b10001001};
@@ -3498,14 +3468,9 @@ covergroup PMP_Zicbo_cg with function sample(ins_t ins, logic [7:0] pmpcfg [63:0
     `endif
 
     `ifdef UDB_PMP_TOR_SUPPORTED
-    // TOR twins: the deciding entry is a locked TOR region over the same page
+    // The deciding entry is a locked TOR region over the same page
     legal_lxwr_tor: coverpoint tor_cfg {
-        bins cfg_l000 = {8'b10001000};
-        bins cfg_l001 = {8'b10001001};
-        bins cfg_l011 = {8'b10001011};
-        bins cfg_l100 = {8'b10001100};
-        bins cfg_l101 = {8'b10001101};
-        bins cfg_l111 = {8'b10001111};
+        `include "general/RISCV_coverage_pmp_tor_locked_lxwr.svh"
     }
 
     cp_prefetch_w_tor: cross priv_mode_m, legal_lxwr_tor, prefetch_w_instr, addr_in_region;
@@ -3748,7 +3713,7 @@ covergroup PMP_Sv_cg with function sample(ins_t ins);
     `endif
 
     `ifdef UDB_PMP_TOR_SUPPORTED
-        // TOR twins: entry 1 is a TOR region over the same bytes (the page table, or the translated data page),
+        // Entry 1 is a TOR region over the same bytes (the page table, or the translated data page),
         // L = 0; entry 0 is OFF and holds the base
         PTE_i_s: coverpoint ins.current.pte_i[7:0] {
             wildcard bins leaflvl_s = {8'b11?01111};
@@ -3858,7 +3823,7 @@ covergroup PMP_SvZicbo_cg with function sample(ins_t ins);
     `endif
 
     `ifdef UDB_PMP_TOR_SUPPORTED
-        // TOR twins: entry 1 is a TOR region (L = 0, XWR = 100) over the same bytes; entry 0 is OFF and holds the base
+        // Entry 1 is a TOR region (L = 0, XWR = 100) over the same bytes; entry 0 is OFF and holds the base
         PMP_perm_tor: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG0)[15:8] {
             bins rw_unset = {8'b00001100};
         }
@@ -3916,7 +3881,7 @@ covergroup PMP_HSvZicbo_cg with function sample(ins_t ins);
     `endif
 
     `ifdef UDB_PMP_TOR_SUPPORTED
-        // TOR twin: entry 1 is a TOR region over the test page; entry 0 is OFF and holds the base
+        // Entry 1 is a TOR region over the test page; entry 0 is OFF and holds the base
         pmp_xwr_tor: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG0)[15:0] {
             bins none = {16'b00001000_00000000};
             bins r    = {16'b00001001_00000000};
@@ -4040,7 +4005,7 @@ covergroup PMP_Svadu_cg with function sample(ins_t ins);
     `endif
 
     `ifdef UDB_PMP_TOR_SUPPORTED
-        // TOR twins: entry 1 is a TOR region (L = 0, XWR = 101) over the page table; entry 0 is OFF and holds the base
+        // Entry 1 is a TOR region (L = 0, XWR = 101) over the page table; entry 0 is OFF and holds the base
         PMP_pagetable_tor: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG0)[15:8] {
             bins w_unset = {8'b00001101};
         }

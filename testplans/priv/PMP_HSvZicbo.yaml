@@ -23,7 +23,7 @@ coverpoints:
   - name: cp_pmp_tor
     goal: PMP checks the final supervisor physical address of a CBO from VS-mode and VU-mode (TOR region)
     description: |-
-      PMP_TOR_SUPPORTED only. TOR twin of cp_pmp: the same cases, with PMP entry 1 a TOR region over the test page (pmpaddr0 = base, pmpaddr1 = top) and entry 0 OFF.
+      PMP_TOR_SUPPORTED only. TOR version of cp_pmp: the same cases, with PMP entry 1 a TOR region over the test page (pmpaddr0 = base, pmpaddr1 = top) and entry 0 OFF.
     expectation: |-
       As cp_pmp.
     bins: |-

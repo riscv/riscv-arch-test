@@ -15,7 +15,7 @@ coverpoints:
     bins: 2 L × 6 XWR = 12
   - name: cp_cfg_X_tor
     goal: "Verify that X controls S-mode instruction fetch whether or not the entry is locked. (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of cp_cfg_X: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. The six cases stack on entries 5, 3 and 1 (bottoms in pmpaddr4, 2 and 0), three per file. L = 1 and L = 0 walks."
+    description: "PMP_TOR_SUPPORTED only. TOR version of cp_cfg_X: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. The six cases stack on entries 5, 3 and 1 (bottoms in pmpaddr4, 2 and 0), three per file. L = 1 and L = 0 walks."
     expectation: "Instruction access fault when X=0, for both L=0 and L=1."
     bins: "2 L × 6 XWR = 12"
   - name: cp_cfg_R
@@ -25,7 +25,7 @@ coverpoints:
     bins: 2 L × 6 XWR × 5 loads = 60 (84 on RV64)
   - name: cp_cfg_R_tor
     goal: "Verify that R controls every S-mode load width whether or not the entry is locked. (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of cp_cfg_R: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. The six cases stack on entries 5, 3 and 1 (bottoms in pmpaddr4, 2 and 0), three per file. L = 1 and L = 0 walks."
+    description: "PMP_TOR_SUPPORTED only. TOR version of cp_cfg_R: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. The six cases stack on entries 5, 3 and 1 (bottoms in pmpaddr4, 2 and 0), three per file. L = 1 and L = 0 walks."
     expectation: "Load access fault when R=0, for both L=0 and L=1."
     bins: "2 L × 6 XWR × 5 loads = 60 (84 on RV64)"
   - name: cp_cfg_W
@@ -35,7 +35,7 @@ coverpoints:
     bins: 2 L × 6 XWR × 3 stores = 36 (48 on RV64)
   - name: cp_cfg_W_tor
     goal: "Verify that W controls every S-mode store width whether or not the entry is locked. (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of cp_cfg_W: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. The six cases stack on entries 5, 3 and 1 (bottoms in pmpaddr4, 2 and 0), three per file. L = 1 and L = 0 walks."
+    description: "PMP_TOR_SUPPORTED only. TOR version of cp_cfg_W: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. The six cases stack on entries 5, 3 and 1 (bottoms in pmpaddr4, 2 and 0), three per file. L = 1 and L = 0 walks."
     expectation: "Store/AMO access fault when W=0, for both L=0 and L=1."
     bins: "2 L × 6 XWR × 3 stores = 36 (48 on RV64)"
   - heading: Address-matching modes
@@ -85,7 +85,7 @@ coverpoints:
       cp_mprv_tor_lw
       cp_mprv_tor_sw
     goal: "Verify that M-mode loads and stores are checked as S-mode when mstatus.MPRV=1 and MPP=S, and that fetches are not. (TOR region)"
-    description: "PMP_TOR_SUPPORTED only. TOR twin of cp_mprv_jalr, cp_mprv_lw, cp_mprv_sw: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region; entry 0 is OFF and holds its base."
+    description: "PMP_TOR_SUPPORTED only. TOR version of cp_mprv_jalr, cp_mprv_lw, cp_mprv_sw: the same probes over the same bytes, bounded by a TOR entry i (pmpaddr[i-1] = base, pmpaddr[i] = top) instead of a NAPOT entry. Entry 1 is the TOR region; entry 0 is OFF and holds its base."
     expectation: "XWR=111: all succeed. XWR=000: lw and sw fault when MPRV=1 (even with L=0) or when L=1, and succeed when MPRV=0 and L=0. jalr ignores MPRV: it faults only when L=1."
     bins: "2 MPRV × 2 L × 2 XWR = 8 each. MPP=M is not binned: with MPRV=1 it behaves as MPRV=0."
   - heading: PMP CSR access

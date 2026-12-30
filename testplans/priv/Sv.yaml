@@ -31,19 +31,19 @@ coverpoints:
       cp_ins x Scause x tvm_mstatus x mode {S-mode}
       = 3 bins on RV64, 3 on RV32
   - name: cp_VA_i_mode
-    goal: Verify instruction fetch at the lowest and highest virtual addresses of the translation mode
-    description: "S-mode: map a 4 KiB execute-only page at VA 0 and at the highest aligned VA of the current mode (all ones); jump (jalr) to each and return."
+    goal: Verify instruction fetch at the highest virtual address of the translation mode
+    description: "S-mode: map a 4 KiB execute-only page at the highest aligned VA of the current mode (all ones); jump (jalr) to it and return. VA 0 is in Sv_Sm."
     expectation: No fault; execution runs at the extreme VA and returns.
     bins: |-
       mode_supported x VA_i
-      = 6 bins on RV64, 2 on RV32
+      = 3 bins on RV64, 1 on RV32
   - name: cp_VA_d_mode
-    goal: Verify loads and stores at the lowest and highest virtual addresses of the translation mode
-    description: "S-mode: map a 4 KiB read/write page at VA 0 and at the all-ones VA of the current mode; store and load a byte at each (a word at VA 0 for Sv32 and Sv39)."
+    goal: Verify loads and stores at the highest virtual address of the translation mode
+    description: "S-mode: map a 4 KiB read/write page at the all-ones VA of the current mode; store and load a byte there. VA 0 is in Sv_Sm."
     expectation: No fault; each load returns the value stored.
     bins: |-
       mode_supported x VA_d
-      = 6 bins on RV64, 2 on RV32
+      = 3 bins on RV64, 1 on RV32
   - name: cp_ins
     goal: Verify SFENCE.VMA executes in S-mode
     description: Every Sv test executes sfence.vma x0, x0 in S-mode after each page-table update; the global-PTE test also executes sfence.vma x0, rs2 with the current ASID.

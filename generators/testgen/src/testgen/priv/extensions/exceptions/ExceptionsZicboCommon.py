@@ -22,6 +22,7 @@ CBO_INSTRS = ["inval", "clean", "flush", "zero"]
 PREFETCH_INSTRS = ["i", "r", "w"]
 
 _ENVCFG_ALL_ENABLE = 0b11110000  # [7:4] = cbze,cbcfe,cbie: enable all cbo ops
+_MENVCFG_ALL_ENABLE = "MENVCFG_CBZE | MENVCFG_CBCFE | MENVCFG_CBIE_ENABLE"
 
 _CBCFE_BIT = 1 << 6
 _CBIE_ENABLED_BINS = ["01", "11"]  # 00 makes cbo.inval illegal and 10 is reserved
@@ -164,15 +165,13 @@ def cbo_config_helper(
     )
 
     for m_val in bins:
-        lines.extend(
-            [
-                "",
-                f"# menvcfg.{field} = {m_val}",
-                _csr_op("csrc", "menvcfg", mask_reg, mode),
-            ]
-        )
+        case_lines = [
+            "",
+            f"# menvcfg.{field} = {m_val}",
+            _csr_op("csrc", "menvcfg", mask_reg, mode),
+        ]
         if int(m_val, 2) or extra_set:
-            lines.extend(
+            case_lines.extend(
                 [
                     f"LI(x{cfg_reg}, 0b{int(m_val, 2) << shift | extra_set:0{mask_bits}b})",
                     _csr_op("csrs", "menvcfg", cfg_reg, mode),
@@ -180,23 +179,25 @@ def cbo_config_helper(
             )
 
         if not cross_senvcfg:
-            lines.extend(tests(f"{mode_tag}_menvcfg.{field}{m_val}", m_val, None))
+            case_lines.extend(tests(f"{mode_tag}_menvcfg.{field}{m_val}", m_val, None))
         else:
-            lines.append("#ifdef S1P12P0_OR_LATER_SUPPORTED")
+            case_lines.append("#ifdef S1P12P0_OR_LATER_SUPPORTED")
             for s_val in bins:
                 senvcfg_tag = f"_senvcfg.{field}{s_val}"
-                lines.append(_csr_op("csrc", "senvcfg", mask_reg, mode))
+                case_lines.append(_csr_op("csrc", "senvcfg", mask_reg, mode))
                 if int(s_val, 2) or extra_set:
-                    lines.extend(
+                    case_lines.extend(
                         [
                             f"LI(x{cfg_reg}, 0b{int(s_val, 2) << shift | extra_set:0{mask_bits}b})",
                             _csr_op("csrs", "senvcfg", cfg_reg, mode),
                         ]
                     )
-                lines.extend(tests(f"{mode_tag}_menvcfg.{field}{m_val}{senvcfg_tag}", m_val, s_val))
-            lines.append("#else")
-            lines.extend(tests(f"{mode_tag}_menvcfg.{field}{m_val}", m_val, None))
-            lines.append("#endif // S1P12P0_OR_LATER_SUPPORTED")
+                case_lines.extend(tests(f"{mode_tag}_menvcfg.{field}{m_val}{senvcfg_tag}", m_val, s_val))
+            case_lines.append("#else")
+            case_lines.extend(tests(f"{mode_tag}_menvcfg.{field}{m_val}", m_val, None))
+            case_lines.append("#endif // S1P12P0_OR_LATER_SUPPORTED")
+        inval = field == "cbie" and m_val == "11"
+        lines.extend(gated(case_lines, "!defined(UDB_FORCE_UPGRADE_CBO_INVAL_TO_FLUSH)" if inval else None))
 
     lines.append("#endif")
     if mode == "Sm":
@@ -233,7 +234,7 @@ def cbo_access_fault_helper(
         lines.append("#ifdef U_SUPPORTED")
     lines.extend(
         [
-            f"LI(x{cfg_reg}, 0b{_ENVCFG_ALL_ENABLE:08b})  # enable cbie/cbcfe/cbze",
+            f"LI(x{cfg_reg}, {_MENVCFG_ALL_ENABLE})  # enable cbie/cbcfe/cbze",
             _csr_op("csrs", "menvcfg", cfg_reg, mode),
         ]
     )
@@ -308,7 +309,7 @@ def cbo_misaligned_helper(
         lines.append("#ifdef U_SUPPORTED")
     lines.extend(
         [
-            f"LI(x{cfg_reg}, 0b{_ENVCFG_ALL_ENABLE:08b})  # enable cbie/cbcfe/cbze",
+            f"LI(x{cfg_reg}, {_MENVCFG_ALL_ENABLE})  # enable cbie/cbcfe/cbze",
             _csr_op("csrs", "menvcfg", cfg_reg, mode),
         ]
     )

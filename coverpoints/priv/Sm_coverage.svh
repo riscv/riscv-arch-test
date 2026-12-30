@@ -566,6 +566,11 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
         `ifdef SM1P12P0_OR_LATER_SUPPORTED
             ignore_bins menvcfg_not_walked = binsof(mcsrname_masked.menvcfg) &&
                 binsof(walking_ones) intersect {1, [8:31], [34:58]};
+            `ifdef UDB_FORCE_UPGRADE_CBO_INVAL_TO_FLUSH
+                // CBIE = 11 is illegal, so the tests do not write bit 5
+                ignore_bins menvcfg_cbie_not_walked = binsof(mcsrname_masked.menvcfg) &&
+                    binsof(walking_ones) intersect {5};
+            `endif
         `endif
         `ifdef MSECCFG_SUPPORTED
             ignore_bins mseccfg_not_walked = binsof(mcsrname_masked.mseccfg) &&

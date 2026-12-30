@@ -11,14 +11,14 @@ coverpoints:
     notes: mcause (WLRL), mstatus/h (WPRI), menvcfg/h (WPRI), mseccfg/h (WPRI) could be weird/hard to model
   - name: cp_mcsr_access_masked
     goal: Access to the M-mode CSRs that are written only with their checked fields
-    description: csr read, write the mask, write all 0s, set the mask, clear the mask, write back initial value of mstatus, menvcfg (Sm1p12 or later) and mseccfg (if implemented), and on RV32 of mstatush, menvcfgh (Sm1p12 or later) and mseccfgh.  The mask holds mstatus SIE, MIE, SPIE, MPIE, SPP, VS, MPP, FS, XS, MPRV, SUM, MXR, TVM, TW, TSR, SPELP, SDT, GVA, MPV, MPELP, MDT and SD; menvcfg FIOM, LPE, SSE, CBIE, CBCFE, CBZE, PMM, DTE, CDE, ADUE, PBMTE and STCE; and mseccfg USEED, SSEED, MLPE and PMM.
+    description: csr read, write the mask, write all 0s, set the mask, clear the mask, write back initial value of mstatus, menvcfg (Sm1p12 or later) and mseccfg (if implemented), and on RV32 of mstatush, menvcfgh (Sm1p12 or later) and mseccfgh.  The mask holds mstatus SIE, MIE, SPIE, MPIE, SPP, VS, MPP, FS, XS, MPRV, SUM, MXR, TVM, TW, TSR, SPELP, SDT, GVA, MPV, MPELP, MDT and SD; menvcfg FIOM, LPE, SSE, CBIE, CBCFE, CBZE, PMM, DTE, CDE, ADUE, PBMTE and STCE; and mseccfg USEED, SSEED, MLPE and PMM.  menvcfg bit 5 (the upper CBIE bit) is not written with FORCE_UPGRADE_CBO_INVAL_TO_FLUSH.
     expectation: Masked bits match reference model.
     bins: up to 3 regs (6 on RV32) * 5 ops
   - name: |-
       cp_mcsrwalk
       cp_mcsrwalk_masked
     goal: Walking 1s and 0s in each writeable M-mode CSR
-    description: "Set and clear each bit of each writable M-mode CSR to exercise bitfields: mstatus, medeleg, mideleg, mie, mtvec, mcounteren, mscratch, mepc, mcause, mtval, mip, menvcfg, mseccfg.  For RV32 also mstatush, medelegh, menvcfgh, mseccfgh, mcountinhibit, mhpmevent31:3..  misa is fussy to model and is tested in cp_misa* instead.  Iterations that write a reserved mstatus.MPP, menvcfg.CBIE, or menvcfg/mseccfg.PMM value check the other bits exactly and only check that the field reads back a legal value."
+    description: "Set and clear each bit of each writable M-mode CSR to exercise bitfields: mstatus, medeleg, mideleg, mie, mtvec, mcounteren, mscratch, mepc, mcause, mtval, mip, menvcfg, mseccfg.  For RV32 also mstatush, medelegh, menvcfgh, mseccfgh, mcountinhibit, mhpmevent31:3..  misa is fussy to model and is tested in cp_misa* instead.  Iterations that write a reserved mstatus.MPP, menvcfg.CBIE, or menvcfg/mseccfg.PMM value check the other bits exactly and only check that the field reads back a legal value.  menvcfg bit 5 (the upper CBIE bit) is not written with FORCE_UPGRADE_CBO_INVAL_TO_FLUSH."
     expectation: Writable bits match reference model.
     bins: 14 regs * (64 set + 64 clear)
   - name: cp_mstatus_sdt_dte

@@ -577,20 +577,21 @@ def _henvcfg_cases(test_data: TestData, field: str, mode: str) -> list[str]:
         f"LI(x{mask_reg}, {field_mask:#x})  # {field} field mask",
     ]
     for values in itertools.product(cfg.bins, repeat=len(csrs)):
+        case_lines = []
         for csr, value in zip(csrs, values, strict=True):
             clear, set_ = f"csrc {csr}, x{mask_reg}", f"csrs {csr}, x{cfg_reg}"
-            lines.append(tsbi_call(clear) if csr == "menvcfg" else clear)
+            case_lines.append(tsbi_call(clear) if csr == "menvcfg" else clear)
             if int(value, 2):
-                lines.extend(
+                case_lines.extend(
                     [f"LI(x{cfg_reg}, {int(value, 2) << cfg.shift:#x})", tsbi_call(set_) if csr == "menvcfg" else set_]
                 )
-        lines.append(f"RVTEST_TSBI_GOTO_{mode}MODE")
+        case_lines.append(f"RVTEST_TSBI_GOTO_{mode}MODE")
         tag = "_".join(f"{csr}.{field}{value}" for csr, value in zip(csrs, values, strict=True))
         flush = field == "cbie" and "00" not in values and "01" in values
         for instr in cfg.instrs:
             name = f"{instr}_{tag}"
             if flush:
-                lines.extend(
+                case_lines.extend(
                     [
                         f"LI(x{val_reg}, {random_int(32, signed=False):#x})",
                         f"sw x{val_reg}, 0(x{addr_reg})",
@@ -601,8 +602,10 @@ def _henvcfg_cases(test_data: TestData, field: str, mode: str) -> list[str]:
                     ]
                 )
             else:
-                lines.extend(cbo_test(instr, name, coverpoint, "Sv_HZicbo_cg", addr_reg, val_reg, test_data))
-        lines.append("RVTEST_TSBI_GOTO_SMODE")
+                case_lines.extend(cbo_test(instr, name, coverpoint, "Sv_HZicbo_cg", addr_reg, val_reg, test_data))
+        case_lines.append("RVTEST_TSBI_GOTO_SMODE")
+        inval = field == "cbie" and values[0] == "11"
+        lines.extend(gated(case_lines, "!defined(UDB_FORCE_UPGRADE_CBO_INVAL_TO_FLUSH)" if inval else None))
     lines.append(f"#endif // {cfg.guard}")
     test_data.int_regs.return_registers([addr_reg, cfg_reg, mask_reg, val_reg])
     return lines

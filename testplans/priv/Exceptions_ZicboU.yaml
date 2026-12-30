@@ -8,6 +8,7 @@ coverpoints:
     description: |-
       If ZICBOM_SUPPORTED & SM1P12P0_OR_LATER_SUPPORTED:
       Execute cbo.inval with menvcfg.cbie = {00/01/11}
+      menvcfg.cbie = 11 is left out with FORCE_UPGRADE_CBO_INVAL_TO_FLUSH.
     expectation: Trap when prohibited
     bins: 3 vals
   - name: cp_cbcfe

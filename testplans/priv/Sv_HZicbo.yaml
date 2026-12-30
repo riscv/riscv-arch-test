@@ -69,25 +69,25 @@ coverpoints:
   - name: cp_cbie_vs
     goal: menvcfg.CBIE and henvcfg.CBIE control cbo.inval in VS-mode
     description: |-
-      Environment: vsatp and hgatp Bare.  From HS-mode, write menvcfg.CBIE (through T-SBI) and henvcfg.CBIE with each of 00, 01 and 11.
+      Environment: vsatp and hgatp Bare.  From HS-mode, write menvcfg.CBIE (through T-SBI) and henvcfg.CBIE with each of 00, 01 and 11, except menvcfg.CBIE = 11 with FORCE_UPGRADE_CBO_INVAL_TO_FLUSH.
       Test Case: In VS-mode, store a random value to a scratch word, execute cbo.inval on it, and load it back.
     expectation: |-
       menvcfg.CBIE = 00: illegal-instruction exception.
       Otherwise henvcfg.CBIE = 00: virtual-instruction exception.
       Otherwise, if either field is 01, cbo.inval performs a flush, so the load returns the value stored before it.
       Both 11: cbo.inval executes without exception.
-    bins: priv_mode VS x cbo.inval x menvcfg.CBIE {00, 01, 11} x henvcfg.CBIE {00, 01, 11} x vsatp Bare = 9 bins
+    bins: priv_mode VS x cbo.inval x menvcfg.CBIE {00, 01, 11} x henvcfg.CBIE {00, 01, 11} x vsatp Bare = 9 bins (6 with FORCE_UPGRADE_CBO_INVAL_TO_FLUSH)
   - name: cp_cbie_vu
     goal: menvcfg.CBIE, henvcfg.CBIE and senvcfg.CBIE control cbo.inval in VU-mode
     description: |-
-      Environment: vsatp and hgatp Bare.  From HS-mode, write menvcfg.CBIE (through T-SBI), henvcfg.CBIE and senvcfg.CBIE with each of 00, 01 and 11.
+      Environment: vsatp and hgatp Bare.  From HS-mode, write menvcfg.CBIE (through T-SBI), henvcfg.CBIE and senvcfg.CBIE with each of 00, 01 and 11, except menvcfg.CBIE = 11 with FORCE_UPGRADE_CBO_INVAL_TO_FLUSH.
       Test Case: In VU-mode, store a random value to a scratch word, execute cbo.inval on it, and load it back.
     expectation: |-
       menvcfg.CBIE = 00: illegal-instruction exception.
       Otherwise henvcfg.CBIE = 00 or senvcfg.CBIE = 00: virtual-instruction exception.
       Otherwise, if any of the three fields is 01, cbo.inval performs a flush, so the load returns the value stored before it.
       All 11: cbo.inval executes without exception.
-    bins: priv_mode VU x cbo.inval x menvcfg.CBIE {00, 01, 11} x henvcfg.CBIE {00, 01, 11} x senvcfg.CBIE {00, 01, 11} x vsatp Bare = 27 bins
+    bins: priv_mode VU x cbo.inval x menvcfg.CBIE {00, 01, 11} x henvcfg.CBIE {00, 01, 11} x senvcfg.CBIE {00, 01, 11} x vsatp Bare = 27 bins (18 with FORCE_UPGRADE_CBO_INVAL_TO_FLUSH)
   - name: |-
       cp_cbcfe_vs
       cp_cbcfe_vu

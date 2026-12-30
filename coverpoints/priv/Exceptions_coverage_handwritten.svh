@@ -1032,14 +1032,20 @@ covergroup Exceptions_ZicboS_cg with function sample(ins_t ins);
         }
         `ifdef SM1P12P0_OR_LATER_SUPPORTED
             menvcfg_cbie: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFG, "cbie")[1:0] {
-                ignore_bins reserved = {2'b10};
+                bins off   = {2'b00};
+                bins flush = {2'b01};
+                `ifndef UDB_FORCE_UPGRADE_CBO_INVAL_TO_FLUSH
+                    bins inval = {2'b11};
+                `endif
             }
             menvcfg_cbcfe: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFG, "cbcfe")[0] {
             }
             // cbo.inval only executes with cbie enabled; 00 traps and 10 is reserved
             menvcfg_cbie_enabled: coverpoint ins.current.csr[CSR_MENVCFG][5:4] {
                 bins flush = {2'b01};
-                bins inval = {2'b11};
+                `ifndef UDB_FORCE_UPGRADE_CBO_INVAL_TO_FLUSH
+                    bins inval = {2'b11};
+                `endif
             }
         `endif
         `ifdef S1P12P0_OR_LATER_SUPPORTED
@@ -1072,7 +1078,7 @@ covergroup Exceptions_ZicboS_cg with function sample(ins_t ins);
     }
     `ifdef SM1P12P0_OR_LATER_SUPPORTED
         menvcfg_all_enable: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFG)[7:4] {
-            bins ones = {4'b1111};
+            bins ones = {4'b1101, 4'b1111};
         }
     `endif
     `ifdef S1P12P0_OR_LATER_SUPPORTED
@@ -1154,7 +1160,11 @@ covergroup Exceptions_ZicboSm_cg with function sample(ins_t ins);
         `ifdef SM1P12P0_OR_LATER_SUPPORTED
             `ifdef U_SUPPORTED
                 menvcfg_cbie: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFG, "cbie")[1:0] {
-                    ignore_bins reserved = {2'b10};
+                    bins off   = {2'b00};
+                    bins flush = {2'b01};
+                    `ifndef UDB_FORCE_UPGRADE_CBO_INVAL_TO_FLUSH
+                        bins inval = {2'b11};
+                    `endif
                 }
                 menvcfg_cbcfe: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFG, "cbcfe")[0] {
                 }
@@ -1181,7 +1191,7 @@ covergroup Exceptions_ZicboSm_cg with function sample(ins_t ins);
     `ifdef SM1P12P0_OR_LATER_SUPPORTED
         `ifdef U_SUPPORTED
             menvcfg_all_enable: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFG)[7:4] {
-                bins ones = {4'b1111};
+                bins ones = {4'b1101, 4'b1111};
             }
         `endif
     `endif
@@ -1260,14 +1270,20 @@ covergroup Exceptions_ZicboU_cg with function sample(ins_t ins);
         // menvcfg does not exist before Sm1.12.0
         `ifdef SM1P12P0_OR_LATER_SUPPORTED
             menvcfg_cbie: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFG, "cbie")[1:0] {
-                ignore_bins reserved = {2'b10};
+                bins off   = {2'b00};
+                bins flush = {2'b01};
+                `ifndef UDB_FORCE_UPGRADE_CBO_INVAL_TO_FLUSH
+                    bins inval = {2'b11};
+                `endif
             }
             menvcfg_cbcfe: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFG, "cbcfe")[0] {
             }
             // cbo.inval only executes with cbie enabled; 00 traps and 10 is reserved
             menvcfg_cbie_enabled: coverpoint ins.current.csr[CSR_MENVCFG][5:4] {
                 bins flush = {2'b01};
-                bins inval = {2'b11};
+                `ifndef UDB_FORCE_UPGRADE_CBO_INVAL_TO_FLUSH
+                    bins inval = {2'b11};
+                `endif
             }
         `endif
         `ifdef S1P12P0_OR_LATER_SUPPORTED
@@ -1291,7 +1307,7 @@ covergroup Exceptions_ZicboU_cg with function sample(ins_t ins);
     }
     `ifdef SM1P12P0_OR_LATER_SUPPORTED
         menvcfg_all_enable: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MENVCFG)[7:4] {
-            bins ones = {4'b1111};
+            bins ones = {4'b1101, 4'b1111};
         }
     `endif
     cbo_instrs: coverpoint ins.current.insn {

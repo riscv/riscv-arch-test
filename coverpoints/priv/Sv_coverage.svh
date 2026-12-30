@@ -197,6 +197,15 @@ covergroup Sv_vm_permissions_cg with function sample(ins_t ins);
         wildcard bins leaflvl_s = {8'b11?01111};
     }
 
+    PTE_canonical_i: coverpoint ins.current.pte_i[7:0] { //va.1
+        wildcard bins leaflvl_u = {8'b11?11111};
+        wildcard bins leaflvl_s = {8'b11?01111};
+    }
+    PTE_canonical_d: coverpoint ins.current.pte_d[7:0] { //va.1
+        wildcard bins leaflvl_u = {8'b11?11111};
+        wildcard bins leaflvl_s = {8'b11?01111};
+    }
+
     PTE_DAU_i: coverpoint ins.current.pte_i[7:0] {
         wildcard bins nonleaf_D_bit = {8'b10?00001};
         wildcard bins nonleaf_A_bit = {8'b01?00001};
@@ -622,44 +631,53 @@ covergroup Sv_vm_permissions_cg with function sample(ins_t ins);
     }
 
     `ifdef UDB_MXLEN_64
-        // A non-canonical virtual address page faults before the walk, so no PTE is read and the access has no page
-        // type.  The crosses therefore record only what an implementation can show: the translation mode whose
-        // sign-extension rule the address breaks, the privilege mode, and the page fault, which also tells a load
-        // from a store.  Each samples only the record that writes the cause.
-        canonical_va_d: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0]
-            iff (ins.current.csr_wb[CSR_SCAUSE]) {
-            type_option.weight = 0;
-            `ifdef SV39_SUPPORTED
-                bins sv39 = {4'b1000} iff (ins.va_noncanonical(ins.current.virt_adr_d, 39));
-            `endif
+        canonical_page_d: coverpoint ins.current.page_type_d {
             `ifdef SV48_SUPPORTED
-                bins sv48 = {4'b1001} iff (ins.va_noncanonical(ins.current.virt_adr_d, 48));
+                bins sv48_tera_canonical = {2'b11} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001) && (ins.current.virt_adr_d[63:48] != 0) && (ins.current.virt_adr_d[63:48] != '1));
+                bins sv48_giga_canonical = {2'b10} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001) && (ins.current.virt_adr_d[63:48] != 0) && (ins.current.virt_adr_d[63:48] != '1));
+                bins sv48_mega_canonical = {2'b01} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001) && (ins.current.virt_adr_d[63:48] != 0) && (ins.current.virt_adr_d[63:48] != '1));
+                bins sv48_kilo_canonical = {2'b00} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001) && (ins.current.virt_adr_d[63:48] != 0) && (ins.current.virt_adr_d[63:48] != '1));
             `endif
-            `ifdef SV57_SUPPORTED
-                bins sv57 = {4'b1010} iff (ins.va_noncanonical(ins.current.virt_adr_d, 57));
+            `ifdef SV39_SUPPORTED
+                bins sv39_giga_canonical = {2'b10} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1000) && (ins.current.virt_adr_d[63:39] != 0) && (ins.current.virt_adr_d[63:39] != '1));
+                bins sv39_mega_canonical = {2'b01} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1000) && (ins.current.virt_adr_d[63:39] != 0) && (ins.current.virt_adr_d[63:39] != '1));
+                bins sv39_kilo_canonical = {2'b00} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1000) && (ins.current.virt_adr_d[63:39] != 0) && (ins.current.virt_adr_d[63:39] != '1));
             `endif
         }
-        // The fetch from a jalr's non-canonical target, on whichever record carries the fault
-        canonical_va_i: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0]
-            iff (ins.current.csr_wb[CSR_SCAUSE] && ins.jalr_fetch_fault()) {
-            type_option.weight = 0;
-            `ifdef SV39_SUPPORTED
-                bins sv39 = {4'b1000} iff (ins.va_noncanonical(ins.jalr_fetch_target(), 39));
-            `endif
+        canonical_page_i: coverpoint ins.current.page_type_i {
             `ifdef SV48_SUPPORTED
-                bins sv48 = {4'b1001} iff (ins.va_noncanonical(ins.jalr_fetch_target(), 48));
+                bins sv48_tera_canonical = {2'b11} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001) && (ins.current.virt_adr_i[63:48] != 0) && (ins.current.virt_adr_i[63:48] != '1));
+                bins sv48_giga_canonical = {2'b10} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001) && (ins.current.virt_adr_i[63:48] != 0) && (ins.current.virt_adr_i[63:48] != '1));
+                bins sv48_mega_canonical = {2'b01} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001) && (ins.current.virt_adr_i[63:48] != 0) && (ins.current.virt_adr_i[63:48] != '1));
+                bins sv48_kilo_canonical = {2'b00} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1001) && (ins.current.virt_adr_i[63:48] != 0) && (ins.current.virt_adr_i[63:48] != '1));
             `endif
-            `ifdef SV57_SUPPORTED
-                bins sv57 = {4'b1010} iff (ins.va_noncanonical(ins.jalr_fetch_target(), 57));
+            `ifdef SV39_SUPPORTED
+                bins sv39_giga_canonical = {2'b10} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1000) && (ins.current.virt_adr_i[63:39] != 0) && (ins.current.virt_adr_i[63:39] != '1));
+                bins sv39_mega_canonical = {2'b01} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1000) && (ins.current.virt_adr_i[63:39] != 0) && (ins.current.virt_adr_i[63:39] != '1));
+                bins sv39_kilo_canonical = {2'b00} iff ((get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SATP, "mode")[3:0] == 4'b1000) && (ins.current.virt_adr_i[63:39] != 0) && (ins.current.virt_adr_i[63:39] != '1));
             `endif
         }
 
-        cp_canonical_read_s:  cross priv_mode_s, canonical_va_d, load_page_fault;  //va.1
-        cp_canonical_read_u:  cross priv_mode_u, canonical_va_d, load_page_fault;  //va.1
-        cp_canonical_write_s: cross priv_mode_s, canonical_va_d, store_page_fault; //va.1
-        cp_canonical_write_u: cross priv_mode_u, canonical_va_d, store_page_fault; //va.1
-        cp_canonical_exec_s:  cross priv_mode_s, canonical_va_i, ins_page_fault;   //va.1
-        cp_canonical_exec_u:  cross priv_mode_u, canonical_va_i, ins_page_fault;   //va.1
+        cp_canonical_read_s: cross PTE_canonical_d, canonical_page_d, load_page_fault, read_acc { //va.1
+            ignore_bins ig1 = binsof(PTE_canonical_d.leaflvl_u);
+        }
+        cp_canonical_read_u: cross PTE_canonical_d, canonical_page_d, load_page_fault, read_acc { //va.1
+            ignore_bins ig1 = binsof(PTE_canonical_d.leaflvl_s);
+        }
+
+        cp_canonical_write_s: cross PTE_canonical_d, canonical_page_d, store_page_fault, write_acc { //va.1
+            ignore_bins ig1 = binsof(PTE_canonical_d.leaflvl_u);
+        }
+        cp_canonical_write_u: cross PTE_canonical_d, canonical_page_d, store_page_fault, write_acc { //va.1
+            ignore_bins ig1 = binsof(PTE_canonical_d.leaflvl_s);
+        }
+
+        cp_canonical_exec_s: cross PTE_canonical_i, canonical_page_i, ins_page_fault, exec_acc { //va.1
+            ignore_bins ig1 = binsof(PTE_canonical_i.leaflvl_u);
+        }
+        cp_canonical_exec_u: cross PTE_canonical_i, canonical_page_i, ins_page_fault, exec_acc { //va.1
+            ignore_bins ig1 = binsof(PTE_canonical_i.leaflvl_s);
+        }
     `endif
 endgroup
 
@@ -1142,6 +1160,17 @@ covergroup Sv_Zicbop_cg with function sample(ins_t ins);
 endgroup
 `endif // ZICBOP_SUPPORTED
 
+// Whether a data access lands in the faulting region, which spans at least 128 bytes from region.  The tests map each such
+// access with a top-level superpage (an Sv32 megapage or an Sv39 gigapage).  A trace has no physical address for an access
+// whose walk faults, so take it from the PTE the walk ended on, which may be invalid.  Sample this only when pte_d is
+// nonzero, because an access that traps before its walk has no PTE.
+function automatic bit superpage_access_in(ins_t ins, bit [63:0] region);
+    bit [63:0] offset_mask = (`UDB_MXLEN == 32) ? 64'h3F_FFFF : 64'h3FFF_FFFF;
+    bit [63:0] ppn         = (64'(ins.current.pte_d) >> 10) & 64'hFFF_FFFF_FFFF; // without the Sv39 N, PBMT and reserved bits
+    bit [63:0] pa          = ((ppn << 12) & ~offset_mask) | (64'(ins.current.virt_adr_d) & offset_mask);
+    return (pa - region) < 128;
+endfunction
+
 covergroup Sv_Exceptions_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
@@ -1212,10 +1241,7 @@ covergroup Sv_Exceptions_cg with function sample(ins_t ins);
 
     // Access fault coverpoints
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LOAD
-        // Accesses land at an offset into the faulting region, which is at least 128 bytes.  The test maps each
-        // access with a top-level superpage, whose PTE gives the physical address even when it is invalid
-        d_phys_address_nonexistent_load: coverpoint ((ins.superpage_pa(ins.current.pte_d, ins.current.virt_adr_d) -
-                                                         64'(`RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)) < 64'd128) {
+        d_phys_address_nonexistent_load: coverpoint superpage_access_in(ins, `RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) iff (ins.current.pte_d != 0) {
             // auto fill 1/0 for the physical address being valid
         }
         cp_misaligned_priority_load_s:   cross priv_mode_s, lw, d_virt_adr_misaligned, d_page_table_entry_invalid, d_phys_address_nonexistent_load {
@@ -1236,10 +1262,7 @@ covergroup Sv_Exceptions_cg with function sample(ins_t ins);
         }
     `endif
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
-        // Accesses land at an offset into the faulting region, which is at least 128 bytes.  The test maps each
-        // access with a top-level superpage, whose PTE gives the physical address even when it is invalid
-        d_phys_address_nonexistent_store: coverpoint ((ins.superpage_pa(ins.current.pte_d, ins.current.virt_adr_d) -
-                                                         64'(`RVMODEL_ACCESS_FAULT_ADDRESS_STORE)) < 64'd128) {
+        d_phys_address_nonexistent_store: coverpoint superpage_access_in(ins, `RVMODEL_ACCESS_FAULT_ADDRESS_STORE) iff (ins.current.pte_d != 0) {
             // auto fill 1/0 for the physical address being valid
         }
         cp_misaligned_priority_store_s:  cross priv_mode_s, sw, d_virt_adr_misaligned, d_page_table_entry_invalid, d_phys_address_nonexistent_store {
@@ -1260,15 +1283,15 @@ covergroup Sv_Exceptions_cg with function sample(ins_t ins);
         }
     `endif
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_FETCH
-        // The fault of the fetch at a jalr's target, on whichever record carries it (see jalr_fetch_fault).  A trace
-        // need not report the PTE of a fetch that traps, so the cause stands in for the PTE and physical address:
-        // an invalid PTE page faults wherever it points, and a valid one to the faulting region access faults.
-        i_target_misaligned: coverpoint ins.jalr_fetch_target()[1:0] {
+        // sepc is the target of the fetch that faults.  A trace need not report the PTE of that fetch, so the cause stands
+        // in for the PTE and the physical address: an invalid PTE page faults wherever it points, and a valid one to the
+        // faulting region access faults.
+        i_target_misaligned: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SEPC)[1:0] {
             bins aligned    = {2'b00};
             bins misaligned = {2'b10};
         }
         i_fetch_fault: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code")
-            iff (ins.current.csr_wb[CSR_SCAUSE] && ins.jalr_fetch_fault()) {
+            iff (ins.current.csr_wb[CSR_SCAUSE]) {
             bins page_fault   = {INSTRUCTION_PAGE_FAULT};
             bins access_fault = {INSTRUCTION_ACCESS_FAULT};
         }
@@ -1374,10 +1397,7 @@ covergroup Sv_ExceptionsSm_cg with function sample(ins_t ins);
         lw: coverpoint ins.current.insn {
             wildcard bins lw = {LW};
         }
-        // Accesses land at an offset into the faulting region, which is at least 128 bytes.  The test maps each
-        // access with a top-level superpage, whose PTE gives the physical address even when it is invalid
-        d_phys_address_nonexistent_load: coverpoint ((ins.superpage_pa(ins.current.pte_d, ins.current.virt_adr_d) -
-                                                         64'(`RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)) < 64'd128) {
+        d_phys_address_nonexistent_load: coverpoint superpage_access_in(ins, `RVMODEL_ACCESS_FAULT_ADDRESS_LOAD) iff (ins.current.pte_d != 0) {
             // auto fill 1/0 for the physical address being valid
         }
         cp_misaligned_priority_load_m:   cross priv_mode_m, lw, d_virt_adr_misaligned, d_phys_address_nonexistent_load, d_page_table_entry_invalid {
@@ -1393,10 +1413,7 @@ covergroup Sv_ExceptionsSm_cg with function sample(ins_t ins);
         sw: coverpoint ins.current.insn {
             wildcard bins sw = {SW};
         }
-        // Accesses land at an offset into the faulting region, which is at least 128 bytes.  The test maps each
-        // access with a top-level superpage, whose PTE gives the physical address even when it is invalid
-        d_phys_address_nonexistent_store: coverpoint ((ins.superpage_pa(ins.current.pte_d, ins.current.virt_adr_d) -
-                                                         64'(`RVMODEL_ACCESS_FAULT_ADDRESS_STORE)) < 64'd128) {
+        d_phys_address_nonexistent_store: coverpoint superpage_access_in(ins, `RVMODEL_ACCESS_FAULT_ADDRESS_STORE) iff (ins.current.pte_d != 0) {
             // auto fill 1/0 for the physical address being valid
         }
         cp_misaligned_priority_store_m:  cross priv_mode_m, sw, d_virt_adr_misaligned, d_phys_address_nonexistent_store, d_page_table_entry_invalid {
@@ -1431,10 +1448,7 @@ covergroup Sv_ExceptionsZaamo_cg with function sample(ins_t ins);
     // main coverpoints
     // Access fault coverpoints
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_AMO
-        // Accesses land at an offset into the faulting region, which is at least 128 bytes.  The test maps each
-        // access with a top-level superpage, whose PTE gives the physical address even when it is invalid
-        d_phys_address_nonexistent: coverpoint ((ins.superpage_pa(ins.current.pte_d, ins.current.virt_adr_d) -
-                                                 64'(`RVMODEL_ACCESS_FAULT_ADDRESS_AMO)) < 64'd128) {
+        d_phys_address_nonexistent: coverpoint superpage_access_in(ins, `RVMODEL_ACCESS_FAULT_ADDRESS_AMO) iff (ins.current.pte_d != 0) {
             // auto fill 1/0 for the physical address being valid
         }
         cp_misaligned_priority_s:        cross priv_mode_s, amoops, d_virt_adr_misaligned, d_page_table_entry_invalid, d_phys_address_nonexistent {
@@ -1506,10 +1520,7 @@ covergroup Sv_ExceptionsZaamoSm_cg with function sample(ins_t ins);
 
     // Access fault coverpoints
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_AMO
-        // Accesses land at an offset into the faulting region, which is at least 128 bytes.  The test maps each
-        // access with a top-level superpage, whose PTE gives the physical address even when it is invalid
-        d_phys_address_nonexistent: coverpoint ((ins.superpage_pa(ins.current.pte_d, ins.current.virt_adr_d) -
-                                                 64'(`RVMODEL_ACCESS_FAULT_ADDRESS_AMO)) < 64'd128) {
+        d_phys_address_nonexistent: coverpoint superpage_access_in(ins, `RVMODEL_ACCESS_FAULT_ADDRESS_AMO) iff (ins.current.pte_d != 0) {
             // auto fill 1/0 for the physical address being valid
         }
         cp_misaligned_priority_m: cross priv_mode_m, amoops, d_virt_adr_misaligned, d_page_table_entry_invalid, d_phys_address_nonexistent {
@@ -1547,10 +1558,7 @@ covergroup Sv_ExceptionsZalrsc_cg with function sample(ins_t ins);
 
     // access fault coverpoints
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LRSC
-        // Accesses land at an offset into the faulting region, which is at least 128 bytes.  The test maps each
-        // access with a top-level superpage, whose PTE gives the physical address even when it is invalid
-        d_phys_address_nonexistent: coverpoint ((ins.superpage_pa(ins.current.pte_d, ins.current.virt_adr_d) -
-                                                 64'(`RVMODEL_ACCESS_FAULT_ADDRESS_LRSC)) < 64'd128) {
+        d_phys_address_nonexistent: coverpoint superpage_access_in(ins, `RVMODEL_ACCESS_FAULT_ADDRESS_LRSC) iff (ins.current.pte_d != 0) {
             // auto fill 1/0 for the physical address being valid
         }
         cp_misaligned_priority_s:        cross priv_mode_s, lrscops, d_virt_adr_misaligned, d_page_table_entry_invalid, d_phys_address_nonexistent {
@@ -1622,10 +1630,7 @@ covergroup Sv_ExceptionsZalrscSm_cg with function sample(ins_t ins);
 
     // access fault coverpoints
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LRSC
-        // Accesses land at an offset into the faulting region, which is at least 128 bytes.  The test maps each
-        // access with a top-level superpage, whose PTE gives the physical address even when it is invalid
-        d_phys_address_nonexistent: coverpoint ((ins.superpage_pa(ins.current.pte_d, ins.current.virt_adr_d) -
-                                                 64'(`RVMODEL_ACCESS_FAULT_ADDRESS_LRSC)) < 64'd128) {
+        d_phys_address_nonexistent: coverpoint superpage_access_in(ins, `RVMODEL_ACCESS_FAULT_ADDRESS_LRSC) iff (ins.current.pte_d != 0) {
             // auto fill 1/0 for the physical address being valid
         }
         cp_misaligned_priority_m: cross priv_mode_m, lrscops, d_virt_adr_misaligned, d_page_table_entry_invalid, d_phys_address_nonexistent {

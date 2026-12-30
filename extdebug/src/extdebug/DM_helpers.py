@@ -17,17 +17,33 @@ from typing import ParamSpec, TypeVar
 
 from extdebug.DM_regs import (
     ABSTRACTCS,
+    ACKHAVERESET,
+    ACKUNAVAIL,
     BUSY,
+    CLRKEEPALIVE,
+    CLRRESETHALTREQ,
     CMDERR,
     COMMAND,
     DATA0,
     DMCONTROL,
     HARTSEL,
+    RESUMEREQ,
+    SETKEEPALIVE,
+    SETRESETHALTREQ,
 )
 from extdebug.EDAL import dmi_read, dmi_write
 from extdebug.EDAL.base import poll_attempts
 
 Field = tuple[int, int]  # (msb, lsb)
+DMCONTROL_W1_FIELDS = (
+    RESUMEREQ,
+    ACKHAVERESET,
+    ACKUNAVAIL,
+    SETKEEPALIVE,
+    CLRKEEPALIVE,
+    SETRESETHALTREQ,
+    CLRRESETHALTREQ,
+)
 P = ParamSpec("P")
 R = TypeVar("R")
 
@@ -78,6 +94,10 @@ def replace_bits(rval: int, field: Field, value: int) -> int:
 def dm_write_field(reg: int, field: Field, value: int) -> None:
     """Write a Debug Module register field"""
     rval = dmi_read(reg)  # read the register to get the current value
+    if reg == DMCONTROL:
+        # W1 fields should read 0 but may read 1.  Clear them, so that this write does not repeat an earlier request.
+        for w1_field in DMCONTROL_W1_FIELDS:
+            rval = replace_bits(rval, w1_field, 0)
     dmi_write(reg, replace_bits(rval, field, value))
 
 
@@ -120,6 +140,17 @@ def dm_poll(reg: int, field: Field, expected_value: int, error_msg: str) -> int:
     return rval
 
 
+def dm_read_arg0(aarsize: int) -> int:
+    """Read arg0, the register's value in an Access Register command, from the data registers"""
+    return sum(dmi_read(DATA0 + i) << (32 * i) for i in range(2**aarsize // 4))
+
+
+def dm_write_arg0(aarsize: int, data: int) -> None:
+    """Write arg0 to the data registers"""
+    for i in range(2**aarsize // 4):
+        dmi_write(DATA0 + i, (data >> (32 * i)) & 0xFFFFFFFF)
+
+
 def dm_abstract_command(command: int) -> int:
     """Write an abstract command, whose arguments are already in the data registers, and poll for completion.
     Return cmderr, and clear it because the DM starts no command while it is nonzero."""
@@ -135,7 +166,7 @@ def dm_access_register(regno: int, write: int, aarsize: int, data: int = 0) -> i
     """Access a register using the Access Register abstract command.  Return cmderr.
     regno is the register number, write is 1 for write and 0 for read,
     aarsize is 2 for 32-bits, 3 for 64-bit, 4 for 128-bits, and data is the value to write.
-    A read leaves the register's value in DATA0 and up."""
+    A read leaves the register's value in arg0; see dm_read_arg0."""
     # Write the arguments to the abstract command registers
     if aarsize < 2 or aarsize > 4:
         dm_error(f"Invalid aarsize {aarsize} for Access Register command", stacklevel=2)
@@ -153,8 +184,7 @@ def dm_access_register(regno: int, write: int, aarsize: int, data: int = 0) -> i
         | regno
     )
     if write:
-        for i in range(2**aarsize // 4):
-            dmi_write(DATA0 + i, (data >> (32 * i)) & 0xFFFFFFFF)
+        dm_write_arg0(aarsize, data)
     return dm_abstract_command(command)
 
 

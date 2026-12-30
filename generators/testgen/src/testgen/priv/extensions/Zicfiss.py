@@ -180,6 +180,32 @@ def unused_mop_cases(test_data: TestData, suffix: str, cg: str) -> list[str]:
     return lines
 
 
+def ssrdp_cases(test_data: TestData, coverpoint: str, cg: str) -> list[str]:
+    """Record both rd and ssp for each active SSRDP, including after a push and a matching pop."""
+    addr_reg, rd_reg = test_data.int_regs.get_registers(2)
+    lines: list[str] = []
+    for name, setup in (
+        ("zero", ["csrw ssp, x0"]),
+        ("unmapped", [f"LI(x{addr_reg}, ZICFISS_VA_UNMAPPED)", f"csrw ssp, x{addr_reg}"]),
+        ("top", [f"LI(x{addr_reg}, ZICFISS_VA_SS + 0x800)", f"csrw ssp, x{addr_reg}"]),
+        ("after_push", ["LI(x1, 0x1234)", "sspush x1"]),
+        ("after_pop", ["sspopchk x1"]),
+    ):
+        lines.extend(
+            [
+                *setup,
+                f"LI(x{rd_reg}, 0xdead)",
+                test_data.add_testcase(f"ssrdp_{name}", coverpoint, cg),
+                f"ssrdp x{rd_reg}",
+                write_sigupd(rd_reg, test_data),
+                f"csrr x{rd_reg}, ssp",
+                write_sigupd(rd_reg, test_data),
+            ]
+        )
+    test_data.int_regs.return_registers([addr_reg, rd_reg])
+    return lines
+
+
 def misaligned_store_cases(test_data: TestData, coverpoint: str, cg: str) -> list[str]:
     """Ordinary stores to an SS page at every low-address-bit value.
 
@@ -1045,7 +1071,7 @@ def _generate_instr_inactive(test_data: TestData) -> list[str]:
             for form in MOP_FORMS:
                 label = test_data.add_testcase(f"{form.name}_{leg}_{state}", f"cp_ss_instr_inactive_{mode}", _CG_SM)
                 if form.link_reg is None:  # SSRDP writes 0 while inactive
-                    lines.extend([label, f"ssrdp x{rd_reg}", write_sigupd(rd_reg, test_data)])
+                    lines.extend([f"LI(x{rd_reg}, 0xdead)", label, f"ssrdp x{rd_reg}", write_sigupd(rd_reg, test_data)])
                     continue
                 value = "0xDEADBEEF" if state == "mismatch" else "0"
                 lines.extend(zcmop_only(form.compressed, [f"LI({form.link_reg}, {value})", label, *ss_instr(form)]))
@@ -1282,13 +1308,9 @@ def _generate_instr_s(test_data: TestData) -> list[str]:
         ]
         lines.extend(zcmop_only(pop.compressed, case))
 
+    lines.extend(ssrdp_cases(test_data, "cp_ssrdp_s", _CG_S))
     lines.extend(
         [
-            f"LI(x{addr_reg}, {ssp_top})",
-            f"csrw ssp, x{addr_reg}",
-            test_data.add_testcase("ssrdp_s", "cp_ssrdp_s", _CG_S),
-            f"ssrdp x{rd_reg}",
-            write_sigupd(rd_reg, test_data),
             f"LI(x{addr_reg}, ZICFISS_VA_SS)",
             f"LI(x{rs2_reg}, 0x11223344)",
         ]
@@ -1641,7 +1663,9 @@ def _umode_prologue(
 def _generate_ssp_access(test_data: TestData) -> list[str]:
     coverpoint = "cp_ssp_access"
     lines = _umode_prologue(test_data)
-    val_reg, rd_reg = test_data.int_regs.get_registers(2)
+    val_reg, rd_reg, saved_reg = test_data.int_regs.get_registers(3)
+
+    lines.extend([f"csrr x{saved_reg}, ssp", f"LI(x{val_reg}, 0x1230)", f"csrw ssp, x{val_reg}"])
 
     # Write all-ones and all-zeros through each register form.
     for op in ("csrrw", "csrrs", "csrrc"):
@@ -1651,6 +1675,7 @@ def _generate_ssp_access(test_data: TestData) -> list[str]:
                     f"LI(x{val_reg}, {pattern})",
                     test_data.add_testcase(f"ssp_{op}_{name}", coverpoint, _CG_U),
                     f"{op} x{rd_reg}, ssp, x{val_reg}",
+                    write_sigupd(rd_reg, test_data),
                     f"csrr x{rd_reg}, ssp   # read back",
                     write_sigupd(rd_reg, test_data),
                 ]
@@ -1662,6 +1687,7 @@ def _generate_ssp_access(test_data: TestData) -> list[str]:
             [
                 test_data.add_testcase(f"ssp_{op}", coverpoint, _CG_U),
                 f"{op} x{rd_reg}, ssp, 3   # bits [1:0] are read-only zero",
+                write_sigupd(rd_reg, test_data),
                 f"csrr x{rd_reg}, ssp",
                 write_sigupd(rd_reg, test_data),
             ]
@@ -1682,13 +1708,15 @@ def _generate_ssp_access(test_data: TestData) -> list[str]:
                     f"LI(x{val_reg}, ZICFISS_VA_SS | {low})",
                     test_data.add_testcase(f"ssp_low_bits_{op}_{low}", "cp_ssp_low_bits_ro_zero", _CG_U),
                     form,
+                    write_sigupd(rd_reg, test_data),
                     f"csrr x{rd_reg}, ssp   # ssp low bits must read as zero",
                     write_sigupd(rd_reg, test_data),
                 ]
             )
 
+    lines.append(f"csrw ssp, x{saved_reg}")
     lines.extend(_SATP_OFF)
-    test_data.int_regs.return_registers([val_reg, rd_reg])
+    test_data.int_regs.return_registers([val_reg, rd_reg, saved_reg])
     return vm_section(coverpoint, "ssp CSR access, width, and read-only-zero low bits", lines)
 
 
@@ -1841,23 +1869,8 @@ def _generate_call_return(test_data: TestData) -> list[str]:
 def _generate_ssrdp(test_data: TestData) -> list[str]:
     coverpoint = "cp_ssrdp"
     lines = _umode_prologue(test_data)
-    addr_reg, rd_reg = test_data.int_regs.get_registers(2)
-    lines.extend(
-        [
-            f"LI(x{addr_reg}, ZICFISS_VA_SS + 0x800)",
-            f"csrw ssp, x{addr_reg}",
-            test_data.add_testcase("ssrdp_reads_ssp", coverpoint, _CG_U),
-            f"ssrdp x{rd_reg}",
-            write_sigupd(rd_reg, test_data),
-            "LI(x1, 0xFEEDFACE)",
-            "sspush x1",
-            test_data.add_testcase("ssrdp_after_push", coverpoint, _CG_U),
-            f"ssrdp x{rd_reg}   # must equal ssp after the push",
-            write_sigupd(rd_reg, test_data),
-            *_SATP_OFF,
-        ]
-    )
-    test_data.int_regs.return_registers([addr_reg, rd_reg])
+    lines.extend(ssrdp_cases(test_data, coverpoint, _CG_U))
+    lines.extend(_SATP_OFF)
     return vm_section(coverpoint, "SSRDP moves ssp into rd", lines)
 
 
@@ -2434,6 +2447,7 @@ def _generate_instr_inactive_u(test_data: TestData) -> list[str]:
                 if form.link_reg is None:  # SSRDP writes 0 while inactive
                     lines.extend(
                         [
+                            f"LI(x{rd_reg}, 0xdead)",
                             test_data.add_testcase(name, "cp_ssrdp", _CG_U),
                             f"ssrdp x{rd_reg}",
                             write_sigupd(rd_reg, test_data),

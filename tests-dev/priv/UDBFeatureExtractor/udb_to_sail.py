@@ -557,19 +557,17 @@ class Converter:
         if not self.has("Smstateen", "Ssstateen"):
             return
         # What Sail requires for a bit to be writable, where UDB has the parameter under a weaker condition
-        scontext, hcontext = (bool(self.p.get(f"{c}CONTEXT_IMPLEMENTED")) for c in "SH")
-        guards = {
-            "mstateen0.CONTEXT": scontext or hcontext,
-            "hstateen0.CONTEXT": scontext,
-            "mstateen0.CSRIND": self.has("S"),
-            "mstateen0.P1P13": self.xlen == 32,
+        guards: dict[str, Callable[[], object]] = {
+            "mstateen0.CONTEXT": lambda: self.p.get("SCONTEXT_IMPLEMENTED") or self.p.get("HCONTEXT_IMPLEMENTED"),
+            "hstateen0.CONTEXT": lambda: self.p.get("SCONTEXT_IMPLEMENTED"),
+            "mstateen0.CSRIND": lambda: self.has("S"),
+            "mstateen0.P1P13": lambda: self.xlen == 32,
         }
-        self.reads.clear()
         for bit, param in STATEEN_UDB.items():
             # Sail checks mstateen*.SE* even without Smstateen, where UDB has no mstateen parameters
             absent = "rw" if ".SE" in bit and not self.has("Smstateen") else "read-only-0"
             value = self.p.get(param, absent)
-            if not guards.get(bit, True) and value != "read-only-0":
+            if value != "read-only-0" and bit in guards and not guards[bit]():
                 self.unmodelled.append(
                     f"extensions.Stateen.{bit}: {param} = {value}, Sail requires read-only zero here"
                 )

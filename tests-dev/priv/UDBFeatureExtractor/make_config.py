@@ -187,14 +187,15 @@ def detect_xlen(config_dir: Path, test_config: dict[str, Any], build: Path, time
 
 END_MARK = "# end of extractor output"
 MAX_SKIPS = 8
-# The last probe stops Sail when its configuration makes that reserved behavior fatal
-SAIL_FATAL = "Sail is configured to stop at a reserved behavior, which is the last thing probed"
+# The last probe uses a reserved rounding mode, which stops a Sail configured with Fcsr_RM_Fatal
+SAIL_FCSR_FATAL = "Fatal reserved behavior: Dynamic floating-point rounding mode"
+SAIL_FATAL = "Sail stopped at the last probe, as its Fcsr_RM_Fatal setting asks"
 
 
 def stopped_after(text: str, out_dir: Path) -> str:
     """Where a run that got past the extension probes stopped."""
     log = out_dir / "extractor_output.log"
-    if log.exists() and "Fatal reserved behavior" in log.read_text(errors="replace"):
+    if log.exists() and SAIL_FCSR_FATAL in log.read_text(errors="replace"):
         return SAIL_FATAL
     last = next((line.strip() for line in reversed(text.splitlines()) if re.match(r"^  [A-Z0-9_]+: ", line)), "")
     return (

@@ -264,7 +264,8 @@ configuration:
 - the keys where the configuration's own yaml and `sail.json` disagree.
 
 The differences can be errors in the checked-in files, so they don't fail the regression. It fails
-when a run or a conversion fails, when the extractor prints a warning or doesn't finish, when it uses
+when a run or a conversion fails, when the extractor prints a warning or doesn't finish
+(except at its last probe, where a Sail set to `Fcsr_RM_Fatal` stops), when it uses
 a name that UDB doesn't have, when UDB or Sail rejects a generated file, and when a configuration
 named in `--configs` is skipped. CI runs it on the Sail max configurations, so an update of UDB or
 Sail that breaks the tool is noticed.

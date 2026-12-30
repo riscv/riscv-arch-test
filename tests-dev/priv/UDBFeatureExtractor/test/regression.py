@@ -11,7 +11,8 @@
 #   2. the generated sail.json with the configuration's sail.json, and
 #   3. the configuration's own yaml with its own sail.json (through udb_to_sail.py).
 # Differences are only reported, since the checked-in files can be wrong.  The exit status is 1
-# when a run or conversion fails, the extractor prints a warning or does not finish, it uses a name
+# when a run or conversion fails, the extractor prints a warning or does not finish (except at
+# its last probe, where a Sail set to Fcsr_RM_Fatal stops), it uses a name
 # UDB does not have, UDB or Sail rejects a generated file, or a configuration named in --configs is
 # skipped.
 #

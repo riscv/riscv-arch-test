@@ -258,7 +258,7 @@ exclude_extensions:
   #  11. a faulting SSPUSH writes the untransformed SSPUSH to htinst instead of 0, as in Ssnpm_sv39_pmm00_sweep
   #     (Zicfiss_S, Zicfiss_H)
   #  12. an ssp access from VS-mode with menvcfg.SSE=0 raises a virtual instruction instead of an illegal
-  #     instruction (Zicfiss_H)
+  #     instruction (Zicfiss_H; qemu#4226 reports it from VU-mode)
   - Zicfiss_U
   - Zicfiss_S
   - Zicfiss_Sm

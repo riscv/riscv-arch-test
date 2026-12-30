@@ -242,6 +242,7 @@ _TEXTRA_DATA = 0x12345678  # the textra mcontrol6 cases' store data match (_xlen
 # Context and textra values are assembler expressions masked to the implemented mhvalue (MHVALUE_LEN) and svalue
 # (SVALUE_LEN) bits, so a case expected to match still matches when fewer bits are implemented.
 _MHVALUE_MASK = "((1 << UDB_SDTRIG_TEXTRA_MHVALUE_LEN) - 1)"
+_MCONTEXT_MASK = "((1 << UDB_DBG_HCONTEXT_WIDTH) - 1)"
 _SVALUE_MASK = "((1 << UDB_SDTRIG_TEXTRA_SVALUE_LEN) - 1)"
 _MCONTEXT_TEST_VALUE_RV32 = 0b010101
 _MCONTEXT_TEST_VALUE_RV64 = 0x1555
@@ -4772,7 +4773,7 @@ _REG_RANGE = list(range(8, 16))
 
 # mhselect = 1/5 compares {mhvalue, mhselect[2]} with the low bits of mcontext. The contexts are limited to the bits
 # that both mcontext (DBG_HCONTEXT_WIDTH) and {mhvalue, mhselect[2]} (MHVALUE_LEN + 1) implement.
-_MCTX_MASK = "(((1 << UDB_DBG_HCONTEXT_WIDTH) - 1) & ((2 << UDB_SDTRIG_TEXTRA_MHVALUE_LEN) - 1))"
+_MCTX_MASK = f"({_MCONTEXT_MASK} & ((2 << UDB_SDTRIG_TEXTRA_MHVALUE_LEN) - 1))"
 _MCTX_CONTEXTS = (("even", f"(0x2AAA & {_MCTX_MASK})"), ("odd", f"(0x2AAB & {_MCTX_MASK})"))
 # mhselect = 2/6 compares the low VMIDMAX bits of {mhvalue, mhselect[2]} with hgatp.VMID. An even and an odd VMID in
 # the bits that both hgatp.VMID and {mhvalue, mhselect[2]} implement.
@@ -5217,7 +5218,7 @@ def _hcontext_tests(test_data: TestData, group: str) -> list[TestChunk]:
     lines.extend(
         [
             "#if defined(UDB_HCONTEXT_IMPLEMENTED) && UDB_DBG_HCONTEXT_WIDTH > 0",
-            f"LI(x{mask}, ((1 << UDB_DBG_HCONTEXT_WIDTH) - 1))",
+            f"LI(x{mask}, {_MCONTEXT_MASK})",
         ]
     )
     if group == "H":

@@ -28,6 +28,7 @@ from extdebug.DM_regs import (
     ALLHALTED,
     ALLHAVERESET,
     ALLRESUMEACK,
+    ALLRUNNING,
     ANYNONEXISTENT,
     DMACTIVE,
     DMCONTROL,
@@ -37,7 +38,7 @@ from extdebug.DM_regs import (
     NDMRESETPENDING,
     RESUMEREQ,
 )
-from extdebug.EDAL import dmi_write
+from extdebug.EDAL import dmi_write, xlen
 from extdebug.EDAL.base import REGNO_GPR
 
 HART_LIMIT = 1024  # stop counting harts here, so that the search ends in a reasonable time on any DM
@@ -53,13 +54,17 @@ def hart_exists(index: int) -> bool:
 def cp_dmcontrol_dmactive_reset() -> None:
     """Test that dmactive can be cleared and set by writing dmcontrol"""
 
+    # dmactive resets to 0, so set it first to show that it can be cleared
+    dmi_write(DMCONTROL, 1)
+    dm_poll(DMCONTROL, DMACTIVE, 1, "Timeout waiting for dmactive to set after writing dmcontrol=1")
+
     # Write dmcontrol to clear dmactive and reset the DM.  Poll for completion
     dmi_write(DMCONTROL, 0)
     dm_poll(DMCONTROL, DMACTIVE, 0, "Timeout waiting for dmactive to clear after writing dmcontrol=0")
 
     # Write dmcontrol to set dmactive and clear everything else.  Poll for completion
     dmi_write(DMCONTROL, 1)
-    dm_poll(DMCONTROL, DMACTIVE, 1, "Timeout waiting for dmactive to set after writing dmcontrol=1")
+    dm_poll(DMCONTROL, DMACTIVE, 1, "Timeout waiting for dmactive to set again after writing dmcontrol=1")
 
 
 @coverpoint
@@ -112,9 +117,12 @@ def cp_dmcontrol_hartsel() -> None:
 
 
 def check_gpr_write(regno: int) -> None:
-    """Write a GPR of the halted hart, read it back, and restore it"""
-    # Access the full register.  A wider access must fail, and a DM need not support a narrower write.
-    aarsize = 3 if dm_access_register(regno, 0, 3) == 0 else 2
+    """Write a GPR of the halted hart, read it back, and restore it.  Check that an access wider than the GPR fails"""
+    aarsize = 3 if xlen() == 64 else 2  # the full register, because a DM need not support a narrower write
+    dm_assert(
+        dm_access_register(regno, 0, aarsize + 1) != 0,
+        f"Access Register read of regno {regno:#x} with aarsize={aarsize + 1} succeeded, but the register is narrower",
+    )
     cmderr = dm_access_register(regno, 0, aarsize)
     if cmderr:
         dm_error(f"Access Register read of regno {regno:#x} failed with cmderr={cmderr}")
@@ -151,7 +159,9 @@ def cp_access_register() -> None:
     check_gpr_write(REGNO_GPR + 5)
 
     dm_write_field(DMCONTROL, RESUMEREQ, 1)  # resume the hart
-    dm_poll(DMSTATUS, ALLRESUMEACK, 1, "Timeout waiting for hart to resume")
+    dm_poll(DMSTATUS, ALLRESUMEACK, 1, "Timeout waiting for hart to acknowledge resume")
+    # The resume ack may reset to 1, so also check that the hart runs.  It stays in the loop in idle.S.
+    dm_poll(DMSTATUS, ALLRUNNING, 1, "Timeout waiting for hart to run after resume")
 
 
 #######################################

@@ -39,6 +39,7 @@ __all__ = [
     "set_active",
     "step",
     "write_reg",
+    "xlen",
 ]
 
 # Simulator family (config/<family>/... or config/cores/<family>/...) -> "module:class" implementing its EDAL
@@ -71,6 +72,11 @@ def _require_active() -> EDAL:
     if _active is None:
         raise EDALError("no active EDAL; run the tests with run_dm_tests.py")
     return _active
+
+
+def xlen() -> int:
+    """Return the DUT's MXLEN"""
+    return _require_active().xlen
 
 
 # DMI level

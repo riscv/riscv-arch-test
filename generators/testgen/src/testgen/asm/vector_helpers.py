@@ -16,7 +16,6 @@ from testgen.constants import INDENT, VLEN_MAX
 from testgen.data.params import InstructionParams, PresetMask
 from testgen.data.random import random_int, random_range
 from testgen.data.state import TestData
-from testgen.data.vector_data import PooledVectorData
 
 
 def get_lmul_flag(lmul: float) -> str:
@@ -80,7 +79,6 @@ def write_sigupd_v(
     max_bytes = vdsew * egs // 8
     test_data.test_chunk.sigupd_count += vector_sigupd_bytes(max_bytes, test_data, vdsew)
 
-    # Set SEW=vdsew, LMUL=sig_lmul, VL=egs before the signature check
     sig_lmul = 1 if egs == 1 else int(max(params.lmul or 1, 1))
     lines = [f"vsetivli x0, {egs}, e{vdsew}, m{sig_lmul}, tu, mu"]
     if egs == 1:
@@ -89,9 +87,6 @@ def write_sigupd_v(
         vtmp = test_data.vec_regs.get_register(lmul=sig_lmul, exclude_regs=[0])
         mtmp = test_data.vec_regs.get_register(lmul=1, exclude_regs=[0])
 
-    # Check if vd (check_reg) contains the expected result. sig_reg is the signature ptr, link_reg is the link ptr,
-    # and temp_reg is a temp reg. mtmp holds the mask of the comparison result, vtmp holds the signature result,
-    # and vdsew is the SEW.
     if mask_producing:
         lines.append(
             f"RVTEST_SIGUPD_V(vmxor.mm, x{sig_reg}, x{link_reg}, x{temp_reg}, v{vtmp}, v{mtmp}, {vdsew}, v{check_reg}, {label})"
@@ -170,19 +165,11 @@ def write_sigupd_v_len(
     scalar_dst_flag = 1 if scalar_dest else 0
     force_ta_ma_flag = 1 if params.vd_different_eew_overlap else 0
 
-    # Check if vd (check_reg) contains the expected result. sig_reg is the signature ptr, link_reg is the link ptr,
-    # and temp_reg, temp_reg2, and temp_reg3 are temp regs. vtmp holds the signature result. mtmp3, mtmp2, and mtmp
-    # are temporary mask registers holding masks that aid error detection. vs1 was vs1 in the instruction under test
-    # and is used to compute the evl for vcompress. mask_reg holds the mask for the instruction under test. The
-    # flags are, in order: mask_producing, masked, and vcompress, then VDSEW, the signature LMUL, a flag for a
-    # destination used as a scalar vector register, and a flag that forces the check to treat the instruction as
-    # tail and mask agnostic.
     last_reg = check_reg + segments * int(max(lmul, 1)) - 1
     regs = f"v{check_reg}" if last_reg == check_reg else f"v{check_reg}-v{last_reg}"
     regions = "body, masked-off, and tail" if masked_flag else "body and tail"
     lines = [f"# Check {regs}: {regions} elements"]
 
-    # Check each segment of the result, advancing by max(lmul, 1) registers each time
     for i in range(segments):
         register_to_check = check_reg + i * int(max(lmul, 1))
         lines.append(
@@ -213,8 +200,6 @@ def write_sigupd_v_mask_prod(
     link_reg = test_data.int_regs.link_reg
     temp_reg = test_data.int_regs.temp_reg
 
-    # Stores a mask in SIGRUN mode and is a no-op in SELFCHECK mode. sig_reg is the signature pointer, link_reg is
-    # the link register, temp_reg is a temp register, and vd is the result of the operation.
     return [f"RVTEST_SIGUPD_VLMAX_MASK_PROD(x{sig_reg}, x{link_reg}, x{temp_reg}, v{params.vd})"]
 
 
@@ -267,7 +252,6 @@ def prep_base_v(
         randomVl = random_int(32, signed=False)
         lines.extend(
             [
-                # Load vl = random
                 f"LI(x{temp_reg}, {randomVl})",
                 f"vsetvli x{vlmax_reg}, x0, e{params.sew}, {flags}",
                 # VLMAX is a power of 2, so masking with VLMAX-1 takes the remainder
@@ -288,7 +272,6 @@ def prep_base_v(
     elif params.vl == "vlmax":
         lines.extend(
             [
-                # Load vl = VLMAX
                 f"vsetvli x{params.temp_reg}, x0, e{params.sew}, {flags}",
             ]
         )
@@ -298,7 +281,6 @@ def prep_base_v(
 
         lines.extend(
             [
-                # Set registers to deterministic values (0xd)
                 f"vsetvli x{params.temp_reg}, x0, e{params.sew}, m1, tu, mu",
             ]
         )
@@ -308,7 +290,6 @@ def prep_base_v(
 
         lines.extend(
             [
-                # Load the desired vl
                 f"LI (x{params.temp_reg}, {vl})",
                 f"vsetvli x0, x{params.temp_reg}, e{params.sew}, {flags}",
             ]
@@ -319,7 +300,6 @@ def prep_base_v(
     if params.vstart is not None:
         lines.extend(
             [
-                # Load the desired vstart
                 f"LI (x{params.temp_reg}, {params.vstart})",
                 f"csrw vstart, x{params.temp_reg}",
             ]
@@ -412,14 +392,12 @@ def prep_mask_v(
     lines: list[str] = []
     if mask_val == PresetMask.ZEROS:
         lines = [
-            # Set the mask to zero; temp_reg = VLMAX
             f"vsetvli x{params.temp_reg}, x0, e{params.sew}, m1, tu, mu",
             "vmv.v.i v0, 0",
         ]
     elif mask_val == PresetMask.ONES:
         # Note that an approach using temp_reg is flawed because vmsltu can be tail agnostic regardless of vtype
         lines = [
-            # Set the mask to ones; temp_reg = VLMAX
             f"vsetvli x{params.temp_reg}, x0, e{params.sew}, m1, tu, mu",
             # Sign extension makes the vector all ones
             "vmv.v.i v0, -1",
@@ -428,9 +406,7 @@ def prep_mask_v(
         assert params.temp_reg is not None
         lines = [
             "# v0 = ones in elements 0 to VLMAX-2",
-            # temp_reg = VLMAX
             f"vsetvli x{params.temp_reg}, x0, e{params.sew}, m{lmul_flag}, tu, mu",
-            # temp_reg = VLMAX - 1
             f"addi x{params.temp_reg}, x{params.temp_reg}, -1",
             *set_lower_xreg_bits(params.temp_reg, test_data),
         ]
@@ -438,20 +414,15 @@ def prep_mask_v(
         assert params.temp_reg is not None
         lines = [
             "# v0 = ones in elements 0 to VLMAX/2",
-            # temp_reg = VLMAX
             f"vsetvli x{params.temp_reg}, x0, e{params.sew}, m{lmul_flag}, tu, mu",
-            # temp_reg = VLMAX / 2
             f"srli x{params.temp_reg}, x{params.temp_reg}, 1",
-            # temp_reg = VLMAX / 2 + 1
             f"addi x{params.temp_reg}, x{params.temp_reg}, 1",
             *set_lower_xreg_bits(params.temp_reg, test_data),
         ]
     else:  # random mask
         lines = [
-            # temp_reg = VLEN
             f"vsetvli x{params.temp_reg}, x0, e8, m8, tu, mu",
             f"LA(x{params.temp_reg}, {mask_val})",
-            # Load the mask value into v0
             f"vlm.v v0, (x{params.temp_reg})",
         ]
 
@@ -586,35 +557,10 @@ def load_test_vtype(params: InstructionParams, random_vl_reg: str, *, force_vlma
         return f"vsetivli x{params.temp_reg}, {params.vl}, e{params.sew}, {flags}"
 
 
-def describe_vector_loads(regs: list[VectorLoad], params: InstructionParams) -> str:
-    """One-line comment summarizing what load_vec_regs puts in each register, e.g. "# Load vd (VLMAX elements)"."""
-    groups: dict[str, list[str]] = {}
-    for reg in regs:
-        vl = params.vl if reg.vl is None else reg.vl
-        if reg.only_setup_tail:
-            what = "filled with 0xd"
-        elif vl == "vlmax":
-            what = "VLMAX elements"
-        else:
-            what = f"{'vl' if vl == 'random' else vl} elements, tail 0xd"
-        groups.setdefault(what, []).append(reg.reg)
-    return "# Load " + "; ".join(f"{', '.join(names)} ({what})" for what, names in groups.items())
-
-
-def load_vec_regs(
-    regs: list[VectorLoad],
-    params: InstructionParams,
-    test_data: TestData,
-    *,
-    base_tail_fill: bool = False,
-) -> tuple[list[str], str]:
+def load_vec_regs(regs: list[VectorLoad], params: InstructionParams, test_data: TestData) -> tuple[list[str], str]:
     """
     Loads the vector registers in regs according to their configuration, given default values from
     params.
-
-    Base-suite checks compare only the elements below vl, so the deterministic tail is skipped there unless
-    base_tail_fill is set for an instruction that reads source elements at or beyond vl, or params.vector_tail_fill
-    is set for a test whose instruction may trap and leave vd unwritten.
     """
 
     vtype_code: defaultdict[tuple[Literal["vlmax", "random"] | int, int | float, int | float], list[str]] = defaultdict(
@@ -647,9 +593,6 @@ def load_vec_regs(
             lmul = max(lmul, 1)
 
         if not reg.only_setup_tail:
-            data, _ = test_data.vector_labels[val_pointer]
-            if isinstance(data, PooledVectorData):
-                data.record_load(lmul)
             # Load what is required at the right vl
             vtype_code[(vl, sew, lmul)].append(
                 f"LA (x{params.temp_reg}, {val_pointer})",
@@ -660,9 +603,7 @@ def load_vec_regs(
                     f"vle{sew}.v v{reg_to_load}, (x{params.temp_reg})",
                 )
 
-        if (vl != "vlmax" or reg.only_setup_tail) and (
-            params.vector_suite != "base" or base_tail_fill or params.vector_tail_fill
-        ):
+        if vl != "vlmax" or reg.only_setup_tail:
             # Create a deterministic tail at vlmax
             for i in range(reg.segments):
                 reg_to_load = reg_num + int(max(1, lmul)) * i
@@ -671,9 +612,6 @@ def load_vec_regs(
                 )
 
     code: list[str] = []
-    if params.vector_suite == "length":
-        code.append(describe_vector_loads(regs, params))
-
     # First handle everything at vlmax
     vlmax_vtypes = [vtype for vtype in vtype_code if vtype[0] == "vlmax"]
     for vl, sew, lmul in vlmax_vtypes:
@@ -774,7 +712,7 @@ def handle_vector_fp(setup: list[str], check: list[str], frm_val: int, test_data
     """Modifies Setup, Test, Check in place to ensure that vector-fp tests are run with the correct rounding mode"""
     setup.append(f"fsrmi {frm_val}")
     setup.append("fsflagsi 0b00000")  # clear all fflags
-    check.insert(0, write_sigupd(None, test_data, "fflags", comment=False))
+    check.insert(0, write_sigupd(None, test_data, "fflags"))
 
     # Insert a rounding mode reset inside the test body, (i.e before any #endifs)
     for i in range(len(check) - 1, -1, -1):
@@ -809,7 +747,6 @@ def prep_vstart(
     eew = eew_override if eew_override is not None else params.sew
     lmul = lmul_override if lmul_override is not None else params.lmul
 
-    # Load vstart = vstart_val
     vstart_reg, vlmax_reg = test_data.int_regs.get_registers(2, exclude_regs=[0])
     lines = [f"vsetvli x{vlmax_reg}, x0, e{eew}, m{get_lmul_flag(lmul)}, ta, ma"]
 

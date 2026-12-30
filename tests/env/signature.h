@@ -521,7 +521,7 @@
     nop
 
 // RVTEST_SIGUPD_V(cmp, sigptr, linkreg, tempreg,
-//                 vtmp, mtmp, sew, offset, vreg, instptr, strptr)
+//                 vtmp, mtmp, sew, vreg, instptr)
 //
 // This macro either compares a vector register against the reference
 // signature (SELFCHECK mode) or stores the vector register to the
@@ -546,7 +546,7 @@
 //      - The reference word at 0(sigptr) is loaded to tempreg.
 //      - Control jumps to a failure handler label constructed from
 //        linkreg and tempreg.
-//      - instptr and strptr are emitted so that the failing instruction
+//      - instptr and instptr##_str are emitted so that the failing instruction
 //        address and descriptive string can be recovered.
 //
 //   5. On success:
@@ -623,8 +623,7 @@
 #endif
 
 
-// RVTEST_SIGUPD_V_LEN(sigptr, linkreg, tempreg, maskreg, vtmp, vtmp2, mtmp, vr,
-//                     maskprod_flag, masked_flag, sew, lmul, offset, instptr, strptr)
+// RVTEST_SIGUPD_V_LEN
 //
 // Compares the vector register vreg against the reference signature stored at
 // memory location 0(sigptr). The comparison is performed element-wise using
@@ -646,7 +645,7 @@
 //     destination register, in other words the reference (as explained above).
 //
 // On mismatch, the macro jumps to a failure handler whose label is formed from
-// linkreg and tempreg. instptr and strptr are emitted as .word/.dword so that
+// linkreg and tempreg. instptr and instptr##_str are emitted as .word/.dword so that
 // the failing instruction address and descriptive string can be retrieved.
 //
 // On success, sigptr is incremented by a stride computed inside the macro
@@ -1119,7 +1118,7 @@
         .option pop
 #endif
 
-// RVTEST_SIGUPD_VXSAT(sigptr, linkreg, tempreg, instptr, strptr)
+// RVTEST_SIGUPD_VXSAT(sigptr, linkreg, tempreg, instptr)
 // Reads vxsat and compares/stores it to the signature at 0(sigptr).
 // In SELFCHECK mode, compares the value in vxsat with the value in memory
 // at 0(sigptr) and jumps to a failure handler if different.
@@ -1157,7 +1156,7 @@
     .option pop
 #endif
 
-// RVTEST_SIGUPD_VSTART(sigptr, linkreg, tempreg, instptr, strptr)
+// RVTEST_SIGUPD_VSTART(sigptr, linkreg, tempreg, instptr)
 // Reads vstart and compares/stores it to the signature at 0(sigptr).
 // In SELFCHECK mode, compares the value in vstart with the value in memory
 // at 0(sigptr) and jumps to a failure handler if different.

@@ -24,7 +24,7 @@ from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig
 from testgen.instructions.vector import VectorInstructionInfo, parse_vector_instruction_info
 
 # Base-suite loads and stores start up to this many elements past vector_ls_random_base
-LS_BASE_OFFSET_ELEMENTS = 512
+LS_BASE_OFFSET_ELEMENTS = VLEN_MAX // 2
 
 
 def get_register_emul(
@@ -590,16 +590,11 @@ def generate_random_vector_params(
     params.vector_suite = suite
 
     # Base-suite loads and stores start at a random element of the shared random data region, so each test reads
-    # different data. With this offset (at most 4 KiB), a base test stays inside the region (asm/sections.py, at least
-    # 8 KiB forward and 2 KiB back): it reaches at most 1 KiB forward (8 whole registers at VLEN_MAX) and 384 bytes
-    # back (3 strides of -128 bytes at vl=4).
-    if (
-        suite == "base"
-        and params.rs1val_pointer == "vector_ls_random_base"
-        and not params.rs1val_pointer_offset
-        and "indexed" not in instr_type_config.instruction_class
-        and info.load_store_eew is not None
-    ):
+    # different data. The region (asm/sections.py) extends at least 8*VLEN_MAX bytes forward and 2*VLEN_MAX back. The
+    # offset is below 4*VLEN_MAX bytes, and from there a base test reaches at most VLEN_MAX bytes forward (8 whole
+    # registers) and 384 bytes back (3 strides of -128 bytes at vl=4). Indexed accesses, which have no load_store_eew,
+    # start at the label.
+    if suite == "base" and params.rs1val_pointer == "vector_ls_random_base" and info.load_store_eew is not None:
         params.rs1val_pointer_offset = random_range(0, LS_BASE_OFFSET_ELEMENTS - 1) * (info.load_store_eew // 8)
     if params.vl is None:
         params.vl = instr_type_config.vector_data.egs

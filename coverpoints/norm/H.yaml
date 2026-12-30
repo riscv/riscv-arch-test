@@ -971,7 +971,11 @@ normative_rule_definitions:
   # memory accesses (from load, store, AMO, cache-block management, and cache-block zero
   # instructions).
   - name: H_trap_xtinst_std_trans_mem
-    coverpoint: ["Exceptions_H_cg/cp_xtinst_{load,store}_{misaligned,access}"]
+    coverpoint:
+      [
+        "Exceptions_H_cg/cp_xtinst_{load,store}_{misaligned,access}",
+        "{Exceptions_H_cg,Exceptions_HSm_cg}/cp_xtinst_fp_{load,store}_access",
+      ]
 
   # Exception|Zero|Transformed Standard Instruction|Custom Value|Pseudoinstruction Value ===
   # Instruction address misaligned|Yes|No|Yes|No¶ Instruction access fault Illegal instruction

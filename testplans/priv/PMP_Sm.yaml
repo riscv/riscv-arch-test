@@ -5,7 +5,7 @@ notes: |
   - Runs when Sm is implemented and NUM_PMP_ENTRIES > 0. Boots to M-mode; every access in this testplan is made from M-mode.
   - Test files are split by UDB parameter: base, RV64 only (MXLEN = 64), PMP_NA4_SUPPORTED, PMP_NAPOT_SUPPORTED and PMP_TOR_SUPPORTED. The NA4 and TOR coverpoints are compiled out when the mode is not supported; the NAPOT ones are not.
   - Background entry: the highest usable entry (15 of 16, 63 of 64) is L=1, XWR=111, NAPOT over all of memory (TOR up to all ones when NAPOT is not supported), so accesses that match no lower entry succeed. cp_none_* runs before it is set.
-  - Grain g = 2^(G+2) bytes from PMP_GRANULARITY. A standard region is a NAPOT region of max(g, 8) bytes in .data, g-aligned past the code and based at PMP_NAPOT_REGION_START, so 8-byte accesses are naturally aligned. A TOR region is one grain.
+  - Grain g = 2^(G+2) bytes from PMP_GRANULARITY. A standard region is a NAPOT region of max(g, 8) bytes in .data, past the code and aligned to its size, so 8-byte accesses are naturally aligned. It starts at PMP_NAPOT_REGION_START. A TOR region is one grain.
   - Fetch probe = jalr into the region, which holds a return instruction. Loads = lb, lbu, lh, lhu, lw (+ lwu, ld on RV64). Stores = sb, sh, sw (+ sd on RV64).
   - Legal XWR = {000, 001, 011, 100, 101, 111}. R=0 with W=1 is reserved and never written.
   - After every PMP CSR write the tests execute sfence.vma when S-mode is implemented.

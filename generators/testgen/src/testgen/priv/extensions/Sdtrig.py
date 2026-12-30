@@ -222,8 +222,8 @@ _TEXTRA_DATA = 0x12345678  # the textra mcontrol6 cases' store data match (_xlen
 # _scontext_svalue). Each textra value differs from the context in the listed bits that its textra field implements,
 # whatever the context width. mcontext and hcontext are the same register.
 _MHVALUE_MASK = "((1 << UDB_SDTRIG_TEXTRA_MHVALUE_LEN) - 1)"
-_SVALUE_MASK = "((1 << UDB_SDTRIG_TEXTRA_SVALUE_LEN) - 1)"
 _MCONTEXT_MASK = "((1 << UDB_DBG_HCONTEXT_WIDTH) - 1)"
+_SVALUE_MASK = "((1 << UDB_SDTRIG_TEXTRA_SVALUE_LEN) - 1)"
 _SCONTEXT_MASK = "((1 << UDB_DBG_SCONTEXT_WIDTH) - 1)"
 _MCONTEXT_TEST_VALUE_RV32 = 0b010101
 _MCONTEXT_TEST_VALUE_RV64 = 0x1555

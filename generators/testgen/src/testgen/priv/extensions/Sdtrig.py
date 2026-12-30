@@ -10,7 +10,7 @@
 
 from random import seed
 
-from testgen.asm.helpers import comment_banner, gated, reproducible_hash, unless_required, write_sigupd
+from testgen.asm.helpers import comment_banner, reproducible_hash, write_sigupd
 from testgen.asm.tsbi import tsbi_call, tsbi_call_or_direct
 from testgen.data.random import random_int
 from testgen.data.state import TestData
@@ -1842,7 +1842,7 @@ def _generate_address_matches_tests(test_data: TestData, mode: str) -> list[Test
         "#endif",
     ]
     blocks: list[tuple[str, list[str], list[str], list[tuple[str, list[str]]]]] = [
-        ("bare", [], gated(["csrw satp, x0 # Bare"], unless_required(test_data, "S_SUPPORTED")), [("max_pa", max_pa)])
+        ("bare", [], ["#ifdef S_SUPPORTED", "csrw satp, x0 # Bare", "#endif"], [("max_pa", max_pa)])
     ]
     for name, xlen, va_bits, satp_setup, _, _, _, _ in _XLATE_MODES:
         half = 1 << (va_bits - 1)
@@ -1901,21 +1901,23 @@ def _generate_translate_exec_tests(test_data: TestData, mode: str) -> list[TestC
             "tdata2 is the VA and not when tdata2 is the PA",
         )
     )
-    body = [
-        "#ifdef UDB_SDTRIG_S_WRITABLE",
-        "#ifdef UDB_SDTRIG_MCONTROL6_EXECUTE_WRITABLE",
-        ".pushsection .data",
-        ".p2align 2",
-        "sdtrig_xlate_target:",
-        "nop # the execute trigger watches this instruction",
-        "jr ra",
-        ".popsection",
-        # the breakpoint is taken into M in Sdtrig_Sm; into S in Sdtrig_S, where SIE=1 lets the trigger fire
-        *(_set_medeleg(temp_reg, 3, False) if mode == "Sm" else _global_ie(mode, True)),
-    ]
+    lines.extend(
+        [
+            "#ifdef UDB_SDTRIG_S_WRITABLE",
+            "#ifdef UDB_SDTRIG_MCONTROL6_EXECUTE_WRITABLE",
+            ".pushsection .data",
+            ".p2align 2",
+            "sdtrig_xlate_target:",
+            "nop # the execute trigger watches this instruction",
+            "jr ra",
+            ".popsection",
+            # the breakpoint is taken into M in Sdtrig_Sm; into S in Sdtrig_S, where SIE=1 lets the trigger fire
+            *(_set_medeleg(temp_reg, 3, False) if mode == "Sm" else _global_ie(mode, True)),
+        ]
+    )
     for name, xlen, _, satp_setup, pte_macro, level, alias, shift in _XLATE_MODES:
         slot = ((alias >> shift) & (0x1FF if xlen == 64 else 0x3FF)) << (3 if xlen == 64 else 2)
-        body.extend(
+        lines.extend(
             [
                 f"\n# {name}: sdtrig_xlate_target's superpage aliased at 0x{alias:x}",
                 *_xlate_guard(name, xlen),
@@ -1930,10 +1932,10 @@ def _generate_translate_exec_tests(test_data: TestData, mode: str) -> list[TestC
             ]
         )
         for trig_num in TRIGGERS:
-            body.append(f"#ifdef UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}")
-            body.extend(_select_trigger(cfg_reg, trig_num, mode))
+            lines.append(f"#ifdef UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}")
+            lines.extend(_select_trigger(cfg_reg, trig_num, mode))
             for case, reg in (("va", va_reg), ("pa", pa_reg)):
-                body.extend(
+                lines.extend(
                     [
                         _add_tc(test_data, f"trig_num_{trig_num}_satp_{name}_tdata2_{case}", coverpoint, covergroup),
                         *_config_mcontrol6(
@@ -1946,8 +1948,8 @@ def _generate_translate_exec_tests(test_data: TestData, mode: str) -> list[TestC
                         *_sign_trap_count(temp_reg, test_data),
                     ]
                 )
-            body.append(f"#endif // UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}")
-        body.extend(
+            lines.append(f"#endif // UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}")
+        lines.extend(
             [
                 "csrw satp, x0 # back to Bare",
                 "sfence.vma",
@@ -1961,9 +1963,8 @@ def _generate_translate_exec_tests(test_data: TestData, mode: str) -> list[TestC
             ]
         )
     if mode == "S":
-        body.extend(_global_ie(mode, False))
-    body.extend(["#endif // UDB_SDTRIG_MCONTROL6_EXECUTE_WRITABLE", "#endif // UDB_SDTRIG_S_WRITABLE"])
-    lines.extend(body)
+        lines.extend(_global_ie(mode, False))
+    lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_EXECUTE_WRITABLE", "#endif // UDB_SDTRIG_S_WRITABLE"])
 
     test_data.int_regs.return_registers([cfg_reg, va_reg, pa_reg, temp_reg])
     chunks.append(test_data.end_test_chunk())
@@ -3968,7 +3969,7 @@ def _generate_itrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     return chunks
 
 
-def _generate_textra_itrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
+def _generate_textra_itrigger_tests(test_data: TestData) -> list[TestChunk]:
     """Generate the Sdtrig_Sm itrigger textra test, which raises the interrupt in S-mode."""
     chunks: list[TestChunk] = []
     t1, t2 = test_data.int_regs.get_registers(2, exclude_regs=[2], reg_range=list(range(8, 16)))
@@ -3997,7 +3998,7 @@ def _generate_textra_itrigger_tests(test_data: TestData, mode: str) -> list[Test
         lines.extend([f"\n{gate}", *set_ctx])
         for trig_num in TRIGGERS:
             lines.append(f"#ifdef UDB_SDTRIG_ITRIGGER_SUPPORTED_TRIGGERS_{trig_num}")
-            lines.extend(_select_trigger(t1, trig_num, mode))
+            lines.extend(_select_trigger(t1, trig_num, "Sm"))
             for case, tdata3 in cases:
                 lines.extend(
                     [
@@ -4005,21 +4006,21 @@ def _generate_textra_itrigger_tests(test_data: TestData, mode: str) -> list[Test
                             test_data,
                             f"trig_num_{trig_num}_{ctx}_{case}",
                             f"{coverpoint}_{ctx}",
-                            f"Sdtrig_{mode}_textra_cg",
+                            "Sdtrig_Sm_textra_cg",
                         ),
-                        *_global_ie(mode, enable=False),
+                        *_global_ie("Sm", enable=False),
                         "csrci mstatus, 0x2 # SIE=0 while the source is prepared",
                         *_set_itrigger_delegation(1, 1, t1),
-                        *_config_itrigger(t1, trig_num, 1 << 1, mode, privbits=MODE_PRIVBIT["S"], tdata3=tdata3),
-                        *_cause_interrupt(1, mode, t1),
+                        *_config_itrigger(t1, trig_num, 1 << 1, "Sm", privbits=MODE_PRIVBIT["S"], tdata3=tdata3),
+                        *_cause_interrupt(1, "Sm", t1),
                         "RVTEST_TSBI_GOTO_SMODE",
                         *_global_ie("S", enable=True),
                         "nop # allow the pending interrupt to be taken",
                         *_global_ie("S", enable=False),
                         "RVTEST_TSBI_GOTO_MMODE",
-                        *_clear_interrupt(1, mode),
+                        *_clear_interrupt(1, "Sm"),
                         *_sign_trap_count(t2, test_data),
-                        *_disable_trigger(mode),
+                        *_disable_trigger("Sm"),
                         *_set_itrigger_delegation(1, 0, t1),
                     ]
                 )
@@ -4729,7 +4730,7 @@ def register_sdtrig_group(mode: str, required_extensions: list[str | list[str]],
         )
         def make_sdtrig_textra_itrigger(test_data: TestData) -> list[TestChunk]:
             """itrigger textra tests, with the interrupt raised in S."""
-            return _in_group(_generate_textra_itrigger_tests(test_data, mode))
+            return _in_group(_generate_textra_itrigger_tests(test_data))
 
     if mode != "Sm":
         # medeleg exists only with S-mode

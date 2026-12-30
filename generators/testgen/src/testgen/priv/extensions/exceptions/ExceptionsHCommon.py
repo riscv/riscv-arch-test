@@ -201,7 +201,7 @@ def hlv_priority_tests(test_data: TestData, covergroup: str, mode: str, home: st
 
 
 class XtinstCase(NamedTuple):
-    """One exception raised from VS-mode by xtinst_exception_tests."""
+    """One exception raised by xtinst_exception_tests."""
 
     coverpoint: str  # cp_xtinst_<coverpoint>
     bin_name: str
@@ -210,21 +210,30 @@ class XtinstCase(NamedTuple):
     instr: list[str]  # the trapping instruction
     check: Callable[[], list[str]]  # lines after the trap that record what the instruction left behind
     extensions: tuple[str, ...] = ()  # enabled with .option arch around the trapping instruction
+    mode: str = "vs"  # the mode that raises the exception
 
 
 def xtinst_exception_tests(test_data: TestData, covergroup: str, home: str) -> list[str]:
-    """cp_xtinst_*: exceptions from VS-mode with hedeleg = 0, taken in HS-mode (home "s") or M-mode (home "m").
+    """cp_xtinst_*: exceptions from VS-mode with hedeleg = 0, and for cp_xtinst_v0_* from the modes with V = 0 that
+    trap to the home mode, taken in HS-mode (home "s") or M-mode (home "m").
 
-    Before each one, the home mode writes a nonzero value to htval and htinst (mtval2 and mtinst) and enters VS-mode.
+    Before each one, the home mode writes a nonzero value to htval and htinst (mtval2 and mtinst) and enters the mode.
     The trap record holds the values the exception writes.  Explicit memory accesses by loads, stores, AMOs, LR/SC,
     CBOs and their compressed forms may write their transformed instruction; other exceptions write zero.
     """
-    # Compressed loads and stores name registers x8-x15: addr_reg is their base and data_reg their data
+    # Compressed loads and stores name registers x8-x15 and f8-f15: addr_reg is their base, data_reg and freg their data
     addr_reg, data_reg = test_data.int_regs.get_registers(2, reg_range=list(range(8, 16)))
+    freg = test_data.float_regs.get_register(reg_range=list(range(8, 16)))
     rd, rand_reg, temp_reg = test_data.int_regs.get_registers(3)
     tval2, tinst = ("mtval2", "mtinst") if home == "m" else ("htval", "htinst")
-    # M-mode enters VS-mode by mret; a T-SBI call would overwrite mtval2 and mtinst
-    enter_vs = [*setup_mret("VS", temp_reg, "1f"), "mret", "1:"] if home == "m" else ["RVTEST_TSBI_GOTO_VSMODE"]
+
+    def enter(mode: str) -> list[str]:
+        """Enter mode from the home mode.  M-mode uses mret, because a T-SBI call would overwrite mtval2 and mtinst."""
+        if mode == home:
+            return []
+        if home == "m":
+            return [*setup_mret(mode.upper(), temp_reg, "1f"), "mret", "1:"]
+        return [f"RVTEST_TSBI_GOTO_{mode.upper()}MODE"]
 
     def fault(kind: str) -> str:
         return f"LI_FIXED_LEN(x{addr_reg}, RVMODEL_ACCESS_FAULT_ADDRESS_{kind})"
@@ -389,6 +398,26 @@ def xtinst_exception_tests(test_data: TestData, covergroup: str, home: str) -> l
             )
             for instr, ext in (("c.sw", "ZCA"), ("c.sd", "ZCA"), ("c.sb", "ZCB"), ("c.sh", "ZCB"))
         ),
+        # Floating-point loads and stores (H_trans_load, H_trans_store) and their compressed forms
+        *(
+            XtinstCase(
+                f"fp_{kind.lower()}_access",
+                f"vs_{instr}",
+                fault_gate(kind, ext),
+                [fault(kind)],
+                [f"{instr} f{freg}, 0(x{addr_reg})"],
+                no_check,
+                extensions,
+            )
+            for load, store, ext, extensions in (
+                ("flw", "fsw", "F", ("f",)),
+                ("fld", "fsd", "D", ("d",)),
+                ("flh", "fsh", "ZFHMIN", ("f", "zfhmin")),
+                ("c.flw", "c.fsw", "ZCF", ("f", "zca", "zcf")),
+                ("c.fld", "c.fsd", "ZCD", ("d", "zca", "zcd")),
+            )
+            for instr, kind in ((load, "LOAD"), (store, "STORE"))
+        ),
         # Cache-block operations: H_trans_cache.  The boot enables them in VS-mode (menvcfg and henvcfg
         # CBIE = 11, CBCFE = 1 and CBZE = 1).
         *(
@@ -412,11 +441,37 @@ def xtinst_exception_tests(test_data: TestData, covergroup: str, home: str) -> l
             no_check,
             ("zicboz",),
         ),
+        # Traps from V = 0 write the second trap value and xtinst too
+        *(
+            case
+            for mode, name in (("m", "m"), ("s", "hs"), ("u", "u"))
+            if mode != "m" or home == "m"
+            for case in (
+                XtinstCase(
+                    "v0_illegalinstr",
+                    name,
+                    None,
+                    [".p2align 2"],
+                    [".word 0x00000000"],
+                    no_check,
+                    mode=mode,
+                ),
+                XtinstCase(
+                    "v0_load_access",
+                    name,
+                    fault_gate("LOAD"),
+                    [fault("LOAD"), f"LI(x{rd}, 42)"],
+                    [f"lw x{rd}, 0(x{addr_reg})"],
+                    lambda: check_reg(rd),
+                    mode=mode,
+                ),
+            )
+        ),
     ]
     lines = [
         comment_banner(
             "cp_xtinst_*",
-            f"From VS-mode with hedeleg = 0, raise each exception into {'M' if home == 'm' else 'HS'}-mode after "
+            f"With hedeleg = 0, raise each exception into {'M' if home == 'm' else 'HS'}-mode after "
             f"writing a nonzero value\nto {tval2} and {tinst}.  The trap record holds {tval2} (zero) and {tinst} "
             "(zero or a transformed load, store, AMO, LR/SC or CBO)",
         ),
@@ -427,13 +482,95 @@ def xtinst_exception_tests(test_data: TestData, covergroup: str, home: str) -> l
         body = [
             f"csrw {tval2}, x{rand_reg}",
             f"csrw {tinst}, x{rand_reg}",
-            *enter_vs,
+            *enter(case.mode),
             *case.setup,
             test_data.add_testcase(case.bin_name, f"cp_xtinst_{case.coverpoint}", covergroup),
             *arch_block(case.instr, *case.extensions),
             *case.check(),
-            f"RVTEST_TSBI_GOTO_{home.upper()}MODE",
+            *([f"RVTEST_TSBI_GOTO_{home.upper()}MODE"] if case.mode != home else []),
         ]
         lines.extend(gated(body, case.gate))
     test_data.int_regs.return_registers([addr_reg, data_reg, rd, rand_reg, temp_reg])
+    test_data.float_regs.return_register(freg)
+    return lines
+
+
+# (CSR, line that loads its preset value into x{r}, write instruction, mask of the fields a trap may write or None)
+TrapCsrPreset = tuple[str, str, str, str | None]
+
+# Presets for the HS-level CSRs a trap into VS-mode must leave alone (H_trap_vs_csrwrites).  mstatus holds the
+# HS-level sstatus.  The values are legal: an aligned code address, a supported exception code and a data address.
+HS_TRAP_CSRS: tuple[TrapCsrPreset, ...] = (
+    ("hstatus", "LI(x{r}, HSTATUS_SPV | HSTATUS_SPVP | HSTATUS_GVA)", "csrs", None),
+    ("mstatus", "LI(x{r}, SSTATUS_SPP | SSTATUS_SPIE)", "csrs", "SSTATUS_SPP | SSTATUS_SPIE | SSTATUS_SIE"),
+    ("sepc", "LA(x{r}, rvtest_code_begin)", "csrw", None),
+    ("scause", "LI(x{r}, CAUSE_BREAKPOINT)", "csrw", None),
+    ("stval", "LA(x{r}, scratch)", "csrw", None),
+    ("htval", "LI(x{r}, 0x5A5A5A5B)", "csrw", None),
+    ("htinst", "LI(x{r}, 0x5A5A5A5B)", "csrw", None),
+)
+
+# Presets for the VS CSRs a trap into HS-mode must leave alone (H_trap_hs_csrwrites)
+VS_TRAP_CSRS: tuple[TrapCsrPreset, ...] = (
+    ("vsstatus", "LI(x{r}, SSTATUS_SPP | SSTATUS_SPIE)", "csrs", None),
+    ("vsepc", "LA(x{r}, rvtest_code_begin)", "csrw", None),
+    ("vscause", "LI(x{r}, CAUSE_BREAKPOINT)", "csrw", None),
+    ("vstval", "LA(x{r}, scratch)", "csrw", None),
+)
+
+
+def trap_isolation_tests(
+    test_data: TestData, covergroup: str, coverpoint: str, home: str, presets: Sequence[TrapCsrPreset]
+) -> list[str]:
+    """Write presets to the CSRs of the privilege level that does not take the trap, then raise illegal instruction in
+    VS-mode and VU-mode, and record each CSR XORed with its value before the trap.
+
+    The trap must leave the CSRs alone, so every record is zero, whatever values the CSRs legalized the presets to.  The
+    readbacks are kept in scratch.  For a mask, only the fields in it are compared.  The caller sets the delegation
+    that takes the trap to the level that the presets do not belong to.
+    """
+    base, val, old = test_data.int_regs.get_registers(3)
+    lines = [
+        comment_banner(
+            coverpoint,
+            f"Write {', '.join(csr for csr, *_ in presets)}, raise illegal instruction in VS-mode and VU-mode,\n"
+            "and record each CSR XORed with its value before the trap: zero",
+        )
+    ]
+    for mode in ("vs", "vu"):
+        lines.append(f"LA(x{base}, scratch)")
+        for i, (csr, load, op, _) in enumerate(presets):
+            lines.extend(
+                [
+                    load.format(r=val),
+                    f"{op} {csr}, x{val}",
+                    f"csrr x{val}, {csr}",
+                    f"SREG x{val}, {i}*REGWIDTH(x{base})",
+                ]
+            )
+        lines.extend(
+            [
+                f"RVTEST_TSBI_GOTO_{mode.upper()}MODE",
+                ".p2align 2",
+                test_data.add_testcase(mode, coverpoint, covergroup),
+                ".word 0x00000000",
+                f"RVTEST_TSBI_GOTO_{home.upper()}MODE",
+                f"LA(x{base}, scratch)",
+            ]
+        )
+        for i, (csr, _, _, mask) in enumerate(presets):
+            lines.extend(
+                [
+                    f"csrr x{val}, {csr}",
+                    f"LREG x{old}, {i}*REGWIDTH(x{base})",
+                    f"xor x{val}, x{val}, x{old}",
+                    *([f"LI(x{old}, {mask})", f"and x{val}, x{val}, x{old}"] if mask else []),
+                    write_sigupd(val, test_data),
+                ]
+            )
+        # Clear the status bits that were set; the other presets are overwritten by the next trap
+        for csr, load, op, _ in presets:
+            if op == "csrs":
+                lines.extend([load.format(r=val), f"csrc {csr}, x{val}"])
+    test_data.int_regs.return_registers([base, val, old])
     return lines

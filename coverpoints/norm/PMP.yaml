@@ -173,6 +173,7 @@ normative_rule_definitions:
         "PMP_Zalrsc_cg/cp_cfg_RW",
         "PMP_Zca_cg/cp_cfg_R",
         "PMP_Zca_cg/cp_cfg_W",
+        "PMP_Zicbo_cg/{cp_cfg_L_access_cbo_clean, cp_cfg_L_access_cbo_flush, cp_cfg_L_access_cbo_inval, cp_cfg_L_access_cbo_zero}",
       ]
 
   # PMP checks are applied to all accesses whose effective privilege mode is S or U,
@@ -307,6 +308,7 @@ normative_rule_definitions:
         "PMP_Zaamo_cg/cp_cfg_RW",
         "PMP_Zca_cg/cp_cfg_R",
         "PMP_Zca_cg/cp_cfg_W",
+        "PMP_Zicbo_cg/{cp_cfg_L_access_cbo_clean, cp_cfg_L_access_cbo_flush, cp_cfg_L_access_cbo_inval, cp_cfg_L_access_cbo_zero}",
       ]
 
   # If a PMP entry matches all bytes of a memory operation, then the L, R, W, and X
@@ -408,6 +410,7 @@ normative_rule_definitions:
         "PMP_Sm_cg/cp_none_lw",
         "PMP_Sm_cg/cp_none_sw",
         "PMP_Sm_cg/cp_none_jalr",
+        "PMP_Zicbo_cg/{cp_none_cbo_clean, cp_none_cbo_flush, cp_none_cbo_inval, cp_none_cbo_zero}",
       ]
 
   # The A field encodes the address-matching mode: TOR, NA4, and NAPOT.
@@ -675,6 +678,7 @@ normative_rule_definitions:
       [
         "PMP_Sm_cg/{cp_none_lw, cp_none_sw, cp_none_jalr}",
         "TODO: S-mode and U-mode accesses that match no PMP entry",
+        "PMP_Zicbo_cg/{cp_none_cbo_clean, cp_none_cbo_flush, cp_none_cbo_inval, cp_none_cbo_zero}",
       ]
 
   # Although changing pmpcfg~i~.A[1] affects the value read from pmpaddr~i~, it does
@@ -807,14 +811,22 @@ normative_rule_definitions:
   # block whenever a load instruction or store instruction is permitted to access the
   # corresponding physical addresses.
   - name: cbm_access
-    coverpoint: ["PMP_Zicbo_cg/{cp_cbo_clean, cp_cbo_flush, cp_cbo_inval}"]
+    coverpoint:
+      [
+        "PMP_Zicbo_cg/{cp_cbo_clean, cp_cbo_flush, cp_cbo_inval}",
+        "PMP_Zicbo_cg/{cp_cfg_L_access_cbo_clean, cp_cfg_L_access_cbo_flush, cp_cfg_L_access_cbo_inval, cp_none_cbo_clean, cp_none_cbo_flush, cp_none_cbo_inval}",
+      ]
 
   # A cache-block zero instruction is permitted to access the specified cache block
   # whenever a store instruction is permitted to access the corresponding physical
   # addresses and when the PMAs indicate that cache-block zero instructions are a
   # supported access type.
   - name: cbz_access
-    coverpoint: ["PMP_Zicbo_cg/cp_cbo_zero"]
+    coverpoint:
+      [
+        "PMP_Zicbo_cg/cp_cbo_zero",
+        "PMP_Zicbo_cg/{cp_cfg_L_access_cbo_zero, cp_none_cbo_zero}",
+      ]
 
   # When a page-fault, guest-page-fault, or access-fault exception is taken, the
   # relevant *tval CSR is written with the faulting effective address (i.e. the value

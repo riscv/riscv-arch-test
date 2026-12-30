@@ -521,7 +521,7 @@ normative_rule_definitions:
         "H_vucsr_cg/cp_csr_insufficient_priv",
         "H_vucsr_cg/cp_hcsr_virtualinstructionfault",
         "H_vucsr_cg/cp_csr_write_denied",
-        "Sm_H_tvm_cg/{cp_tvm_vs_atp, cp_tvm_vu_atp} (TVM = 1 changes nothing)",
+        "Sm_H_tvm_cg/{cp_tvm_vs, cp_tvm_vu} (TVM = 1 changes nothing)",
       ]
   # in VU-mode, attempts to access an implemented non-high-half supervisor CSR when the
   # same access (read/write) would be allowed in HS-mode, assuming mstatus.TVM=0;
@@ -530,7 +530,7 @@ normative_rule_definitions:
       [
         "H_vucsr_cg/cp_csr_insufficient_priv",
         "H_vucsr_cg/cp_scsr_virtualinstructionfault",
-        "Sm_H_tvm_cg/cp_tvm_vu_atp (TVM = 1 changes nothing)",
+        "Sm_H_tvm_cg/cp_tvm_vu (TVM = 1 changes nothing)",
       ]
 
   # vsstatus.SD and XS summarize FS, VS and XS as VS-mode sees them

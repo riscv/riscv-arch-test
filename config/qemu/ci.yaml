@@ -137,9 +137,7 @@ exclude_extensions:
   - Exceptions_HSm
   - Zicfilp_H
   # The same mstatus.MPV bug breaks the mret and mstatus.TVM tests, and every vsstatus bit is
-  # writable (https://gitlab.com/qemu-project/qemu/-/work_items/4589).  Sm_H_hideleg, which runs in
-  # M-mode only, fails because hideleg bits 63:16 are writable while mideleg is 0 there
-  # (https://gitlab.com/qemu-project/qemu/-/issues/4814).
+  # writable (https://gitlab.com/qemu-project/qemu/-/work_items/4589).
   - Sm_H
   - Zicfilp_SmH
   # mstatus.MPV is read-only, so no VS/VU-mode (https://gitlab.com/qemu-project/qemu/-/work_items/4588);

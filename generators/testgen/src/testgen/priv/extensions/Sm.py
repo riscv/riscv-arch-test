@@ -510,11 +510,11 @@ def _satp_mode_unsupported_tests(test_data: TestData, coverpoint: str, covergrou
 
     lines = ["#ifdef S_SUPPORTED", "#if __riscv_xlen == 64", "#ifdef SV39_SUPPORTED"]
     # M-mode is not translated, so satp may point anywhere.
-    lines.extend([f"LI({start}, (SATP_MODE_SV39 << 60) | (1 << 44) | 1)", "#else", f"li {start}, 0", "#endif"])
+    lines.extend([f"LI({start}, (SATP_MODE_SV39 << 60) | (1 << 44) | 1)", "#else", f"LI({start}, 0)", "#endif"])
     for mode, supported in _SATP64_UNSUPPORTED_MODES:
         body = write(f"mode{mode}", f"({mode} << 60) | (2 << 44) | 2")
         lines.extend([f"#ifndef {supported}", *body, "#endif"] if supported else body)
-    lines.extend(["#else", "#ifndef SV32_SUPPORTED", f"li {start}, 0"])
+    lines.extend(["#else", "#ifndef SV32_SUPPORTED", f"LI({start}, 0)"])
     lines.extend(write("sv32", "(SATP_MODE_SV32 << 31) | (2 << 22) | 2"))
     lines.extend(["#endif", "#endif", "csrw satp, zero", "#endif // S_SUPPORTED"])
     test_data.int_regs.return_registers([start_reg, val_reg, check_reg])
@@ -2072,30 +2072,7 @@ def _h_tvm_tests(test_data: TestData) -> list[str]:
 
     lines.append(
         comment_banner(
-            "cp_tvm_vs",
-            "Read and write satp in VS-mode with mstatus.TVM = 0, 1 and hstatus.VTVM = 0, 1.\n"
-            "VTVM = 1 raises virtual instruction; TVM does not affect VS-mode",
-        )
-    )
-    for tvm in (0, 1):
-        for vtvm in (0, 1):
-            lines.extend(
-                [
-                    *tvm_bits(tvm, vtvm),
-                    "RVTEST_TSBI_GOTO_VSMODE",
-                    f"LI(x{rd}, 42)",
-                    test_data.add_testcase(f"satp_read_tvm{tvm}_vtvm{vtvm}", "cp_tvm_vs", _H_TVM_CG),
-                    f"csrr x{rd}, satp",
-                    write_sigupd(rd, test_data),
-                    test_data.add_testcase(f"satp_write_tvm{tvm}_vtvm{vtvm}", "cp_tvm_vs", _H_TVM_CG),
-                    "csrw satp, zero",
-                    "RVTEST_TSBI_GOTO_MMODE",
-                ]
-            )
-
-    lines.append(
-        comment_banner(
-            "cp_tvm_vs_atp, cp_tvm_vu_atp",
+            "cp_tvm_vs, cp_tvm_vu",
             "Access satp, vsatp and hgatp with csrr, csrrw, csrrs (nonzero rs1) and csrrwi in VS-mode with\n"
             "mstatus.TVM = 0, 1 and hstatus.VTVM = 0, 1, and in VU-mode with TVM = 0, 1.  Only VTVM traps VS-mode\n"
             "satp; vsatp and hgatp, and every VU-mode access, raise virtual instruction.  The writes are zero",
@@ -2115,7 +2092,7 @@ def _h_tvm_tests(test_data: TestData) -> list[str]:
                             [
                                 f"LI(x{rd}, 42)",
                                 test_data.add_testcase(
-                                    f"{mode.lower()}_{csr}_{form}_{suffix}", f"cp_tvm_{mode.lower()}_atp", _H_TVM_CG
+                                    f"{mode.lower()}_{csr}_{form}_{suffix}", f"cp_tvm_{mode.lower()}", _H_TVM_CG
                                 ),
                                 instr.format(rd=rd, csr=csr, zero=zero_reg),
                                 write_sigupd(rd, test_data),
@@ -2153,24 +2130,27 @@ def _h_tvm_tests(test_data: TestData) -> list[str]:
     return lines
 
 
-def _h_hideleg_high_tests(test_data: TestData) -> list[str]:
-    """Write hideleg with all ones while mideleg[XLEN-1:16] = 0, and read bits XLEN-1:16 back.
+def _hideleg_high_tests(test_data: TestData) -> list[str]:
+    """Write hideleg with all ones while mideleg[XLEN-1:16] is as clear as the hart allows.
 
-    With Smaia, a bit of hideleg for interrupts 13-63 is read-only zero when the same bit of mideleg and of mvien
-    is zero; boot leaves mvien at its reset value of zero.  Without Smaia no rule constrains hideleg[XLEN-1:16],
-    so the readback is checked only with Smaia.
+    A bit of hideleg is read-only zero when that bit of mideleg is zero.  A bit of mideleg may be read-only one, so
+    the check leaves out the bits still set.
+
+    TODO: Smaia also lets mvien make a hideleg bit writable.  When Sail has mvien, clear it here and drop
+    forbidden_extensions from make_smh_hideleg.
     """
-    save_mideleg, save_hideleg, ones_reg, mask_reg, check_reg = test_data.int_regs.get_registers(5)
+    ones_reg, mask_reg, check_reg = test_data.int_regs.get_registers(3)
     lines = [
         comment_banner(
             "cp_hideleg_high_roz",
-            "With mideleg[XLEN-1:16] = 0, write and set hideleg with all ones.  With Smaia, hideleg[XLEN-1:16]\n"
-            "reads zero",
+            "With mideleg[XLEN-1:16] = 0, write and set hideleg with all ones.  hideleg[XLEN-1:16] reads zero",
         ),
-        f"csrr x{save_mideleg}, mideleg",
-        f"csrr x{save_hideleg}, hideleg",
         f"LI(x{mask_reg}, -65536)    # bits XLEN-1:16",
         f"csrc mideleg, x{mask_reg}",
+        "# Check bits XLEN-1:16, except any that are read-only one in mideleg",
+        f"csrr x{check_reg}, mideleg",
+        f"not x{check_reg}, x{check_reg}",
+        f"and x{mask_reg}, x{mask_reg}, x{check_reg}",
         f"LI(x{ones_reg}, -1)",
     ]
     for form, instr in (("csrrw1", "csrw"), ("csrrs1", "csrs")):
@@ -2179,14 +2159,13 @@ def _h_hideleg_high_tests(test_data: TestData) -> list[str]:
                 "csrw hideleg, zero",
                 test_data.add_testcase(f"hideleg_high_{form}", "cp_hideleg_high_roz", _H_CSR_CG),
                 f"{instr} hideleg, x{ones_reg}",
-                *gated(
-                    [gen_csr_read_sigupd(check_reg, ("hideleg", -65536), test_data, mask_reg)],
-                    "defined(SMAIA_SUPPORTED)",
-                ),
+                f"csrr x{check_reg}, hideleg",
+                f"and x{check_reg}, x{check_reg}, x{mask_reg}",
+                write_sigupd(check_reg, test_data),
             ]
         )
-    lines.extend([f"csrw hideleg, x{save_hideleg}", f"csrw mideleg, x{save_mideleg}"])
-    test_data.int_regs.return_registers([save_mideleg, save_hideleg, ones_reg, mask_reg, check_reg])
+    lines.append("csrw hideleg, zero")
+    test_data.int_regs.return_registers([ones_reg, mask_reg, check_reg])
     return lines
 
 
@@ -2258,6 +2237,19 @@ def _h_mret_tests(test_data: TestData) -> list[str]:
 @add_priv_test_generator(
     "Sm",
     required_extensions=["Sm", "H"],
+    forbidden_extensions=["Smaia"],
+    extra_defines=["#define BOOT_TO_MMODE"],
+)
+def make_smh_hideleg(test_data: TestData) -> list[TestChunk]:
+    """Generate Sm_H_hideleg, separate from make_smh because it does not run with Smaia."""
+    tc = test_data.begin_test_chunk("H_hideleg")
+    tc.code.extend(_hideleg_high_tests(test_data))
+    return [test_data.end_test_chunk()]
+
+
+@add_priv_test_generator(
+    "Sm",
+    required_extensions=["Sm", "H"],
     extra_defines=["#define BOOT_TO_MMODE"],
 )
 def make_smh(test_data: TestData) -> list[TestChunk]:
@@ -2275,9 +2267,6 @@ def make_smh(test_data: TestData) -> list[TestChunk]:
 
     tc = test_data.new_test_chunk(test_chunks, "H_replica")
     tc.code.extend([*_h_replica_tests(test_data), *_h_replica_vs_tests(test_data), *_h_mtvala_tests(test_data)])
-
-    tc = test_data.new_test_chunk(test_chunks, "H_hideleg")
-    tc.code.extend(_h_hideleg_high_tests(test_data))
 
     tc = test_data.new_test_chunk(test_chunks, "H_tvm")
     tc.code.extend(_h_tvm_tests(test_data))

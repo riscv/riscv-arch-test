@@ -2219,15 +2219,19 @@ covergroup Sm_H_mcsr_cg with function sample(ins_t ins);
         `endif
     `endif
 
-    // hideleg written with all ones while mideleg[XLEN-1:16] = 0: Smaia makes those hideleg bits read-only zero
-    hideleg_set_all : coverpoint ins.current.insn {
-        wildcard bins csrrw1 = {CSRRW} iff (ins.current.insn[31:20] == CSR_HIDELEG && ins.current.rs1_val == '1);
-        wildcard bins csrrs1 = {CSRRS} iff (ins.current.insn[31:20] == CSR_HIDELEG && ins.current.rs1_val == '1);
-    }
-    mideleg_high_clear : coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIDELEG) >> 16) {
-        bins zero = {0};
-    }
-    cp_hideleg_high_roz :   cross priv_mode_m, hideleg_set_all, mideleg_high_clear;
+    // Not with Smaia: Sm_H_hideleg does not run there, and cp_hcsr_access would hit these bins without checking the bits
+    `ifndef SMAIA_SUPPORTED
+        // hideleg written with all ones while mideleg[XLEN-1:16] = 0, which makes hideleg[XLEN-1:16] read-only zero.
+        // A hart with a read-only-one bit in mideleg[XLEN-1:16] cannot hit this.
+        hideleg_set_all : coverpoint ins.current.insn {
+            wildcard bins csrrw1 = {CSRRW} iff (ins.current.insn[31:20] == CSR_HIDELEG && ins.current.rs1_val == '1);
+            wildcard bins csrrs1 = {CSRRS} iff (ins.current.insn[31:20] == CSR_HIDELEG && ins.current.rs1_val == '1);
+        }
+        mideleg_high_clear : coverpoint (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MIDELEG) >> 16) {
+            bins zero = {0};
+        }
+        cp_hideleg_high_roz :   cross priv_mode_m, hideleg_set_all, mideleg_high_clear;
+    `endif
 endgroup
 
 covergroup Sm_H_tvm_cg with function sample(ins_t ins);
@@ -2241,13 +2245,10 @@ covergroup Sm_H_tvm_cg with function sample(ins_t ins);
         wildcard bins csrw = {CSRW};
     }
     // mstatus.TVM = 1 traps satp and hgatp accesses in HS-mode, but not vsatp accesses; hstatus.VTVM does not affect HS-mode
-    atp_hs : coverpoint ins.current.insn[31:20] {
+    atp : coverpoint ins.current.insn[31:20] {
         bins satp  = {CSR_SATP};
         bins hgatp = {CSR_HGATP};
         bins vsatp = {CSR_VSATP};
-    }
-    satp : coverpoint ins.current.insn[31:20] {
-        bins satp = {CSR_SATP};
     }
     hfence : coverpoint ins.current.insn {
         wildcard bins hfence_vvma = {HFENCE_VVMA};
@@ -2257,22 +2258,16 @@ covergroup Sm_H_tvm_cg with function sample(ins_t ins);
         wildcard bins sfence_vma = {SFENCE_VMA};
     }
 
-    cp_tvm_hs:  cross priv_mode_hs, atp_hs, csr_rw, mstatus_tvm, hstatus_vtvm;
-    cp_tvm_vs:  cross priv_mode_vs, satp, csr_rw, mstatus_tvm, hstatus_vtvm;
-    // mstatus.TVM never changes how VS-mode and VU-mode accesses to satp, vsatp and hgatp trap
-    atp_virt : coverpoint ins.current.insn[31:20] {
-        bins satp  = {CSR_SATP};
-        bins vsatp = {CSR_VSATP};
-        bins hgatp = {CSR_HGATP};
-    }
+    cp_tvm_hs:  cross priv_mode_hs, atp, csr_rw, mstatus_tvm, hstatus_vtvm;
+    // hstatus.VTVM traps satp accesses in VS-mode. mstatus.TVM never changes how VS-mode and VU-mode accesses to satp, vsatp and hgatp trap
     atp_forms : coverpoint ins.current.insn {
         wildcard bins csrr   = {CSRR};
         wildcard bins csrrw  = {CSRRW};
         wildcard bins csrrs  = {CSRRS} iff (ins.current.insn[19:15] != 0);
         wildcard bins csrrwi = {CSRRWI};
     }
-    cp_tvm_vs_atp: cross priv_mode_vs, atp_virt, atp_forms, mstatus_tvm, hstatus_vtvm;
-    cp_tvm_vu_atp: cross priv_mode_vu, atp_virt, atp_forms, mstatus_tvm;
+    cp_tvm_vs:  cross priv_mode_vs, atp, atp_forms, mstatus_tvm, hstatus_vtvm;
+    cp_tvm_vu:  cross priv_mode_vu, atp, atp_forms, mstatus_tvm;
     cp_hfence:  cross priv_mode_m_hs_vs_u_vu, hfence, mstatus_tvm, hstatus_vtvm;
     cp_sfence:  cross priv_mode_m_hs_vs_u_vu, sfence, mstatus_tvm, hstatus_vtvm;
 endgroup

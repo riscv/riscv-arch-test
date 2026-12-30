@@ -10,7 +10,8 @@
 
 ##### START_TEST_CONFIG #####
 # REQUIRED_EXTENSIONS: ['I', 'Sv39']
-# # # no param constraints
+# params:
+#   ASID_WIDTH: '<16'
 # MARCH: rv${XLEN}i_zicsr_zifencei
 ##### END_TEST_CONFIG #####
 
@@ -57,18 +58,17 @@ RVTEST_BEGIN
   SATP_SETUP_RV64(sv39) // Enable address translation.
   sfence.vma
 
-  LI(x8, 0x800) // Test signature initialization
+  LI(x13, 0x800) // Test signature initialization
 
-#if UDB_ASID_WIDTH < 16
 // Load through a non-global leaf for page A
   PTE_SETUP_SV39(rvtest_slvl1_pg_tbl, (PTE_V), va_data, LEVEL2)
   PTE_SETUP_SV39(rvtest_slvl0_pg_tbl, (PTE_V), va_data, LEVEL1)
   PTE_SETUP_SV39(sfence_asid_page_a, (PTE_D | PTE_A | PTE_X | PTE_W | PTE_R | PTE_V), va_data, LEVEL0)
   sfence.vma
-  LI(x15, va_data)
-  lw x13, 0(x15)
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_sfence_cg_cp_sfence_asid_len_asid_high_bits, Sv_sfence_cg_cp_sfence_asid_len_asid_high_bits_str)
+  LI(x9, va_data)
+  lw x15, 0(x9)
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_sfence_cg_cp_sfence_asid_len_asid_high_bits, Sv_sfence_cg_cp_sfence_asid_len_asid_high_bits_str)
 
 // Point the leaf at page B
   PTE_SETUP_SV39(rvtest_slvl1_pg_tbl, (PTE_V), va_data, LEVEL2)
@@ -79,17 +79,16 @@ RVTEST_BEGIN
   csrr x6, satp
   slli x6, x6, 4
   srli x6, x6, 48
-  LI(x9, (((1 << 16) - 1) >> UDB_ASID_WIDTH) << UDB_ASID_WIDTH)
-  or x6, x6, x9
+  LI(x14, (((1 << 16) - 1) >> UDB_ASID_WIDTH) << UDB_ASID_WIDTH)
+  or x6, x6, x14
 Sv_sfence_cg_cp_sfence_asid_len_asid_high_bits:
   sfence.vma x0, x6
 
 // The fence removes the translation for page A, so the load reads page B
-  LI(x15, va_data)
-  lw x13, 0(x15)
-  # Check if x13 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x13, Sv_sfence_cg_cp_sfence_asid_len_asid_high_bits, Sv_sfence_cg_cp_sfence_asid_len_asid_high_bits_str)
-#endif
+  LI(x9, va_data)
+  lw x15, 0(x9)
+  # Check if x15 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x2, x5, x4, x15, Sv_sfence_cg_cp_sfence_asid_len_asid_high_bits, Sv_sfence_cg_cp_sfence_asid_len_asid_high_bits_str)
 
 // Instantiate trap handlers and other epilog code, call RVMODEL_HALT at end of test
 RVTEST_CODE_END
@@ -104,7 +103,7 @@ RVTEST_DATA_BEGIN
   .p2align 12
 rvtest_data_1:
   nop
-  addi x9, x8, 4
+  addi x14, x13, 4
   jr ra
   nop
   .word 0xbeefcaf1
@@ -128,7 +127,7 @@ sfence_asid_page_b:
   .skip 4092
 
 // Testcase strings
-Sv_sfence_cg_cp_sfence_asid_len_asid_high_bits_str: .string "\"test: 73; cg: Sv_sfence_cg; cp: cp_sfence_asid_len; bin: asid_high_bits\""
+Sv_sfence_cg_cp_sfence_asid_len_asid_high_bits_str: .string "\"test: 1; cg: Sv_sfence_cg; cp: cp_sfence_asid_len; bin: asid_high_bits\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

@@ -73,6 +73,16 @@
 `endif
 
 
+`ifndef UDB_PMP_NA4_SUPPORTED
+  `define PMP_A_MODE_UNSUPPORTED
+`elsif UDB_PMP_TOR_SUPPORTED
+  `ifndef UDB_PMP_NAPOT_SUPPORTED
+    `define PMP_A_MODE_UNSUPPORTED
+  `endif
+`else
+  `define PMP_A_MODE_UNSUPPORTED
+`endif
+
 `ifdef ZILX_SUPPORTED
 covergroup PMP_Zilx_cg with function sample(ins_t ins,logic [7:0] pmpcfg [63:0],logic [14:0] pmp_hit);
   option.per_instance = 0;
@@ -512,40 +522,13 @@ covergroup PMP_S_cg with function sample(ins_t ins, logic [16*`UDB_MXLEN-1:0] pa
   cp_pmpaddr_access_s: cross priv_mode_s, csrrw, pmpaddr_entries ;
   cp_pmpcfg_access_s: cross priv_mode_s, csrrw, pmpcfg_entries ;
 
-  // cp_na4_boundary and cp_tor_boundary: an aligned ld or sd whose lower or upper word is the whole region of
-  // an L = {0, 1}, XWR = 111 entry. The entry matches only part of the access, so the access faults.
+  `include "general/RISCV_coverage_pmp_partial_match_coverpoints.svh"
   `ifdef UDB_MXLEN_64
-    ld_sd_instr: coverpoint ins.current.insn {
-      wildcard bins ld = {LD};
-      wildcard bins sd = {SD};
-    }
     `ifdef UDB_PMP_NA4_SUPPORTED
-      pmp0cfg_na4_xwr111: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPCFG0)[7:0] {
-        bins L0 = {8'h17};
-        bins L1 = {8'h97};
-      }
-      // Access address minus the NA4 region base: 0 when the region is the lower word, -4 when the upper word
-      na4_dword_half: coverpoint (64'(ins.current.eff_addr) - (64'(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPADDR0)) << 2)) {
-        bins lower = {64'h0};
-        bins upper = {64'hFFFF_FFFF_FFFF_FFFC};
-      }
       cp_na4_boundary: cross priv_mode_s, pmp0cfg_na4_xwr111, na4_dword_half, ld_sd_instr;
     `endif
     `ifdef UDB_PMP_TOR_SUPPORTED
       `ifdef UDB_PMP_GRANULARITY_2
-        // Entry 1: TOR, XWR = 111; entry 0: OFF, no permissions, only the bottom of the region
-        pmp1cfg_tor_xwr111: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPCFG0)[15:0] {
-          bins L0 = {16'h0F00};
-          bins L1 = {16'h8F00};
-        }
-        tor_4byte_region: coverpoint (64'(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPADDR1)) -
-                                      64'(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPADDR0))) {
-          bins one_word = {64'h1};
-        }
-        tor_dword_half: coverpoint (64'(ins.current.eff_addr) - (64'(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPADDR0)) << 2)) {
-          bins lower = {64'h0};
-          bins upper = {64'hFFFF_FFFF_FFFF_FFFC};
-        }
         cp_tor_boundary: cross priv_mode_s, pmp1cfg_tor_xwr111, tor_4byte_region, tor_dword_half, ld_sd_instr;
       `endif
     `endif
@@ -1643,40 +1626,20 @@ covergroup PMP_Sm_cg with function sample(
     cp_cfg_A_all_odd: cross priv_mode_m, rs1_val_for_pmpcfg_A, csrrw, legal_pmpcfg_entries_odd ;
   `endif
 
-  // cp_cfg_A_na4_unsupported, cp_cfg_A_tor_unsupported and cp_cfg_A_napot_unsupported: csrrw of each pmpcfg CSR with L = 0, XWR = 111
-  // and an unsupported A in every byte
-  `ifndef UDB_PMP_NA4_SUPPORTED
-    rs1_val_pmpcfg_na4_xwr: coverpoint ins.current.rs1_val {
-      `ifdef UDB_MXLEN_32
-        bins na4_xwr = {32'h17171717};
+  // csrrw of each pmpcfg CSR with L = 0, XWR = 111 and an unsupported A in every byte
+  `ifdef PMP_A_MODE_UNSUPPORTED
+    rs1_val_pmpcfg_unsupported_A: coverpoint ins.current.rs1_val {
+      `ifndef UDB_PMP_NA4_SUPPORTED
+        bins na4 = {{(`UDB_MXLEN/8){8'h17}}};
       `endif
-      `ifdef UDB_MXLEN_64
-        bins na4_xwr = {64'h1717171717171717};
+      `ifndef UDB_PMP_TOR_SUPPORTED
+        bins tor = {{(`UDB_MXLEN/8){8'h0f}}};
       `endif
-    }
-    cp_cfg_A_na4_unsupported: cross priv_mode_m, rs1_val_pmpcfg_na4_xwr, csrrw, legal_pmpcfg_csrs ;
-  `endif
-  `ifndef UDB_PMP_TOR_SUPPORTED
-    rs1_val_pmpcfg_tor_xwr: coverpoint ins.current.rs1_val {
-      `ifdef UDB_MXLEN_32
-        bins tor_xwr = {32'h0f0f0f0f};
-      `endif
-      `ifdef UDB_MXLEN_64
-        bins tor_xwr = {64'h0f0f0f0f0f0f0f0f};
+      `ifndef UDB_PMP_NAPOT_SUPPORTED
+        bins napot = {{(`UDB_MXLEN/8){8'h1f}}};
       `endif
     }
-    cp_cfg_A_tor_unsupported: cross priv_mode_m, rs1_val_pmpcfg_tor_xwr, csrrw, legal_pmpcfg_csrs ;
-  `endif
-  `ifndef UDB_PMP_NAPOT_SUPPORTED
-    rs1_val_pmpcfg_napot_xwr: coverpoint ins.current.rs1_val {
-      `ifdef UDB_MXLEN_32
-        bins napot_xwr = {32'h1f1f1f1f};
-      `endif
-      `ifdef UDB_MXLEN_64
-        bins napot_xwr = {64'h1f1f1f1f1f1f1f1f};
-      `endif
-    }
-    cp_cfg_A_napot_unsupported: cross priv_mode_m, rs1_val_pmpcfg_napot_xwr, csrrw, legal_pmpcfg_csrs ;
+    cp_cfg_A_unsupported: cross priv_mode_m, rs1_val_pmpcfg_unsupported_A, csrrw, legal_pmpcfg_csrs ;
   `endif
 
   cp_cfg_A_OFF_all_read : cross priv_mode_m, pmpcfgA_OFF, read_instr_lw, addr_in_region;
@@ -1820,40 +1783,13 @@ covergroup PMP_Sm_cg with function sample(
   cp_pmpcfg_xwr_all: cross priv_mode_m, pmpcfg0_csrrw, pmp0cfg_xwr, pmp0cfg_a_off_napot;
   cp_pmpcfg_rw01_rsv: cross priv_mode_m, pmpcfg0_csrrw, pmp0cfg_rw01;
 
-  // cp_na4_boundary and cp_tor_boundary: an aligned ld or sd whose lower or upper word is the whole region of
-  // an L = {0, 1}, XWR = 111 entry. The entry matches only part of the access, so the access faults.
+  `include "general/RISCV_coverage_pmp_partial_match_coverpoints.svh"
   `ifdef UDB_MXLEN_64
-    ld_sd_instr: coverpoint ins.current.insn {
-      wildcard bins ld = {LD};
-      wildcard bins sd = {SD};
-    }
     `ifdef UDB_PMP_NA4_SUPPORTED
-      pmp0cfg_na4_xwr111: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPCFG0)[7:0] {
-        bins L0 = {8'h17};
-        bins L1 = {8'h97};
-      }
-      // Access address minus the NA4 region base: 0 when the region is the lower word, -4 when the upper word
-      na4_dword_half: coverpoint (64'(ins.current.eff_addr) - (64'(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPADDR0)) << 2)) {
-        bins lower = {64'h0};
-        bins upper = {64'hFFFF_FFFF_FFFF_FFFC};
-      }
       cp_na4_boundary: cross priv_mode_m, pmp0cfg_na4_xwr111, na4_dword_half, ld_sd_instr;
     `endif
     `ifdef UDB_PMP_TOR_SUPPORTED
       `ifdef UDB_PMP_GRANULARITY_2
-        // Entry 1: TOR, XWR = 111; entry 0: OFF, no permissions, only the bottom of the region
-        pmp1cfg_tor_xwr111: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPCFG0)[15:0] {
-          bins L0 = {16'h0F00};
-          bins L1 = {16'h8F00};
-        }
-        tor_4byte_region: coverpoint (64'(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPADDR1)) -
-                                      64'(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPADDR0))) {
-          bins one_word = {64'h1};
-        }
-        tor_dword_half: coverpoint (64'(ins.current.eff_addr) - (64'(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPADDR0)) << 2)) {
-          bins lower = {64'h0};
-          bins upper = {64'hFFFF_FFFF_FFFF_FFFC};
-        }
         cp_tor_boundary: cross priv_mode_m, pmp1cfg_tor_xwr111, tor_4byte_region, tor_dword_half, ld_sd_instr;
       `endif
     `endif
@@ -2783,40 +2719,13 @@ covergroup PMP_U_cg with function sample(ins_t ins, logic [16*`UDB_MXLEN-1:0] pa
   cp_pmpaddr_access_u: cross priv_mode_u, csrrw, pmpaddr_entries ;
   cp_pmpcfg_access_u: cross priv_mode_u, csrrw, pmpcfg_entries ;
 
-  // cp_na4_boundary and cp_tor_boundary: an aligned ld or sd whose lower or upper word is the whole region of
-  // an L = {0, 1}, XWR = 111 entry. The entry matches only part of the access, so the access faults.
+  `include "general/RISCV_coverage_pmp_partial_match_coverpoints.svh"
   `ifdef UDB_MXLEN_64
-    ld_sd_instr: coverpoint ins.current.insn {
-      wildcard bins ld = {LD};
-      wildcard bins sd = {SD};
-    }
     `ifdef UDB_PMP_NA4_SUPPORTED
-      pmp0cfg_na4_xwr111: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPCFG0)[7:0] {
-        bins L0 = {8'h17};
-        bins L1 = {8'h97};
-      }
-      // Access address minus the NA4 region base: 0 when the region is the lower word, -4 when the upper word
-      na4_dword_half: coverpoint (64'(ins.current.eff_addr) - (64'(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPADDR0)) << 2)) {
-        bins lower = {64'h0};
-        bins upper = {64'hFFFF_FFFF_FFFF_FFFC};
-      }
       cp_na4_boundary: cross priv_mode_u, pmp0cfg_na4_xwr111, na4_dword_half, ld_sd_instr;
     `endif
     `ifdef UDB_PMP_TOR_SUPPORTED
       `ifdef UDB_PMP_GRANULARITY_2
-        // Entry 1: TOR, XWR = 111; entry 0: OFF, no permissions, only the bottom of the region
-        pmp1cfg_tor_xwr111: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPCFG0)[15:0] {
-          bins L0 = {16'h0F00};
-          bins L1 = {16'h8F00};
-        }
-        tor_4byte_region: coverpoint (64'(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPADDR1)) -
-                                      64'(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPADDR0))) {
-          bins one_word = {64'h1};
-        }
-        tor_dword_half: coverpoint (64'(ins.current.eff_addr) - (64'(get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_PMPADDR0)) << 2)) {
-          bins lower = {64'h0};
-          bins upper = {64'hFFFF_FFFF_FFFF_FFFC};
-        }
         cp_tor_boundary: cross priv_mode_u, pmp1cfg_tor_xwr111, tor_4byte_region, tor_dword_half, ld_sd_instr;
       `endif
     `endif

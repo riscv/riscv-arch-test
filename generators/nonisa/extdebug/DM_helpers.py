@@ -154,17 +154,21 @@ def dm_poll(reg: int, field: Field, expected_value: int, error_msg: str) -> int:
 
 
 def dm_abstract_command(command: int) -> int:
-    """Write the abstract command and its arguments to the Debug Module, poll for completion, return cmderr"""
+    """Write an abstract command, whose arguments are already in the data registers, and poll for completion.
+    Return cmderr, and clear it because the DM starts no command while it is nonzero."""
     dm_write(COMMAND, command)
     dm_poll(ABSTRACTCS, BUSY, 0, "Timeout waiting for abstract command to complete")
-    return dm_read_field(ABSTRACTCS, CMDERR)
+    cmderr = dm_read_field(ABSTRACTCS, CMDERR)
+    if cmderr:
+        dm_write_field(ABSTRACTCS, CMDERR, 7)  # write 1 to clear
+    return cmderr
 
 
 def dm_access_register(regno: int, write: int, aarsize: int, data: int = 0) -> int:
-    """Access a register using the Access Register abstract command.  Return cmderr
+    """Access a register using the Access Register abstract command.  Return cmderr.
     regno is the register number, write is 1 for write and 0 for read,
     aarsize is 2 for 32-bits, 3 for 64-bit, 4 for 128-bits, and data is the value to write.
-    Returns the value read from the register (for read accesses)."""
+    A read leaves the register's value in DATA0 and up."""
     # Write the arguments to the abstract command registers
     if aarsize < 2 or aarsize > 4:
         dm_error(f"Invalid aarsize {aarsize} for Access Register command", stacklevel=2)

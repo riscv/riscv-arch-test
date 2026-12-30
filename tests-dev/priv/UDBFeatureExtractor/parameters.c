@@ -18,74 +18,41 @@
 #include "console.h"
 #include "extensions.h"
 #include "probe.h"
-#include "udb_parameters.h"
 
 bool have(const char *name);            // feature_extractor.c
 extern volatile unsigned long unimplemented_seen;
 extern unsigned long reset_mseccfg;     // mseccfg as found at boot, PROBE_TRAPPED if absent
-extern bool has_zdinx;
+extern bool has_zfinx, has_zdinx;
 
 #define BIT(n) (1ul << (n))
 
 // ---------------------------------------------------------------------------------------------
-// Output helpers.  Every parameter printed is remembered, so that at the end the parameters that
-// apply to the hart but were not determined can be listed.
-
-#define MAX_PRINTED 400
-static char printed[MAX_PRINTED][64];
-static unsigned num_printed;
-
-static void note_printed(const char *name)
-{
-    if (num_printed < MAX_PRINTED) {
-        unsigned i = 0;
-        for (; name[i] && i < 63; i++)
-            printed[num_printed][i] = name[i];
-        printed[num_printed][i] = '\0';
-        num_printed++;
-    }
-}
-
-static bool was_printed(const char *name)
-{
-    for (unsigned i = 0; i < num_printed; i++) {
-        const char *a = printed[i], *b = name;
-        while (*a && *a == *b) { a++; b++; }
-        if (*a == '\0' && *b == '\0')
-            return true;
-    }
-    return false;
-}
+// Output helpers
 
 static void param_bool(const char *name, bool v)
 {
-    note_printed(name);
     printf("  %s: %s\n", name, v ? "true" : "false");
 }
 
 static void param_int(const char *name, unsigned long v)
 {
-    note_printed(name);
     printf("  %s: %u\n", name, v);
 }
 
 static void param_str(const char *name, const char *v)
 {
-    note_printed(name);
     printf("  %s: %s\n", name, v);
 }
 
 // A string value that YAML would otherwise read as a number
 static void param_quoted(const char *name, const char *v)
 {
-    note_printed(name);
     printf("  %s: \"%s\"\n", name, v);
 }
 
 // A list of booleans from a bit mask, lowest bit first
 static void param_bools(const char *name, unsigned long mask, unsigned count)
 {
-    note_printed(name);
     printf("  %s: [", name);
     for (unsigned i = 0; i < count; i++)
         printf("%s%s", i ? ", " : "", (mask >> i) & 1 ? "true" : "false");
@@ -94,7 +61,6 @@ static void param_bools(const char *name, unsigned long mask, unsigned count)
 
 static void param_ints(const char *name, const unsigned long *v, unsigned count)
 {
-    note_printed(name);
     printf("  %s: [", name);
     for (unsigned i = 0; i < count; i++)
         printf("%s%u", i ? ", " : "", v[i]);
@@ -104,7 +70,6 @@ static void param_ints(const char *name, const unsigned long *v, unsigned count)
 // The same lists from a 64-bit mask held in two words (RV32 has no 64-bit unsigned long)
 static void param_bools64(const char *name, unsigned long lo, unsigned long hi)
 {
-    note_printed(name);
     printf("  %s: [", name);
     for (unsigned i = 0; i < 64; i++) {
         unsigned long w = i < __riscv_xlen ? lo : hi;
@@ -150,14 +115,6 @@ static void sail_misaligned(const char *key, bool ok, unsigned long cause, unsig
 static void sail_unmodelled(const char *key, const char *what, unsigned long v)
 {
     printf("# sail-unmodelled: %s: %s 0x%x\n", key, what, v);
-}
-
-// "CSRBit_Writable", "CSRBit_ReadOnlyZero" or "CSRBit_ReadOnlyOne" for a stateen enable bit
-static void sail_bit_type(const char *key, unsigned long set, unsigned long clear)
-{
-    if (set == PROBE_TRAPPED || clear == PROBE_TRAPPED)
-        return;
-    sail_str(key, set && !clear ? "CSRBit_Writable" : set ? "CSRBit_ReadOnlyOne" : "CSRBit_ReadOnlyZero");
 }
 
 static unsigned popcount(unsigned long v)
@@ -268,10 +225,6 @@ DEFINE_CSR_READ(tdata3_rd, 0x7A3)
 DEFINE_CSR_SET(tdata3_set, 0x7A3)
 DEFINE_CSR_READ(tinfo_rd, 0x7A4)
 DEFINE_CSR_READ(tcontrol_rd, 0x7A5)
-
-// Parameter values the applicability conditions in udb_parameters.h refer to
-static bool marchid_impl, mimpid_impl, mcontext_impl, scontext_impl, tdata3_impl;
-static bool trig_mcontrol6, trig_icount, trig_itrigger, trig_etrigger;
 
 // Set a bit, read it back and restore; and the same clearing the bit.  Both return the bit.
 // STR expands its argument, so csr may be an encoding.h CSR_* name.
@@ -1028,6 +981,8 @@ static void tdata2_mask_list(const char *name, unsigned type)
         param_ints(name, list, n);
 }
 
+static bool mcontext_impl, scontext_impl;
+
 static void sdtrig_params(bool has_s, bool has_u, bool has_h)
 {
     unsigned long tselect0 = tselect_rd();
@@ -1067,10 +1022,10 @@ static void sdtrig_params(bool has_s, bool has_u, bool has_h)
         for (unsigned t = TRIG_ICOUNT; t <= TRIG_MCONTROL6; t++)
             if ((types[i] >> t) & 1)
                 mask[t] |= BIT(i);
-    trig_mcontrol6 = mask[TRIG_MCONTROL6] != 0;
-    trig_icount = mask[TRIG_ICOUNT] != 0;
-    trig_itrigger = mask[TRIG_ITRIGGER] != 0;
-    trig_etrigger = mask[TRIG_ETRIGGER] != 0;
+    bool trig_mcontrol6 = mask[TRIG_MCONTROL6] != 0;
+    bool trig_icount = mask[TRIG_ICOUNT] != 0;
+    bool trig_itrigger = mask[TRIG_ITRIGGER] != 0;
+    bool trig_etrigger = mask[TRIG_ETRIGGER] != 0;
     param_bools("SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS", mask[TRIG_MCONTROL6], n);
     param_bools("SDTRIG_ICOUNT_SUPPORTED_TRIGGERS", mask[TRIG_ICOUNT], n);
     param_bools("SDTRIG_ITRIGGER_SUPPORTED_TRIGGERS", mask[TRIG_ITRIGGER], n);
@@ -1079,7 +1034,7 @@ static void sdtrig_params(bool has_s, bool has_u, bool has_h)
     tdata2_rd();
     param_bool("TDATA2_IMPLEMENTED", PROBE_OK());
     tdata3_rd();
-    tdata3_impl = PROBE_OK();
+    bool tdata3_impl = PROBE_OK();
     param_bool("TDATA3_IMPLEMENTED", tdata3_impl);
     tcontrol_rd();
     param_bool("TCONTROL_IMPLEMENTED", PROBE_OK());
@@ -1350,7 +1305,6 @@ static void sail_reserved_behavior(bool has_s, unsigned long vlen)
 void print_parameters(unsigned long vlen, unsigned long reset_vtype, unsigned long reset_vl)
 {
     bool has_s = have("S"), has_u = have("U"), has_h = have("H");
-    bool any_atp = false;               // satp accepts some translation mode (set below)
     unsigned long v;
 
     printf("params:\n");
@@ -1364,16 +1318,14 @@ void print_parameters(unsigned long vlen, unsigned long reset_vtype, unsigned lo
     }
     v = marchid_rd();
     if (v != PROBE_TRAPPED) {
-        marchid_impl = v != 0;
-        param_bool("MARCHID_IMPLEMENTED", marchid_impl);
-        if (marchid_impl)
+        param_bool("MARCHID_IMPLEMENTED", v != 0);
+        if (v)
             param_int("ARCH_ID_VALUE", v);
     }
     v = mimpid_rd();
     if (v != PROBE_TRAPPED) {
-        mimpid_impl = v != 0;
-        param_bool("MIMPID_IMPLEMENTED", mimpid_impl);
-        if (mimpid_impl)
+        param_bool("MIMPID_IMPLEMENTED", v != 0);
+        if (v)
             param_int("IMP_ID_VALUE", v);
     }
     v = mhartid_rd();
@@ -1547,6 +1499,11 @@ void print_parameters(unsigned long vlen, unsigned long reset_vtype, unsigned lo
             param_bools64("MEDELEG_DELEGATABLE", e, eh);
         if (i_ok)
             param_bools64("MIDELEG_DELEGATABLE", i, ih);
+    }
+    if (has_h && have("Zca")) {
+        v = PROBE_VALUE("zicsr", CSR_BIT(hedeleg, 0));
+        if (PROBE_OK())
+            param_bool("HEDELEG_IAM_WRITABLE", v != 0);
     }
 
     // Zcmt: the jvt CSR
@@ -1916,7 +1873,6 @@ void print_parameters(unsigned long vlen, unsigned long reset_vtype, unsigned lo
             // Page faults, with a page table in the scratch area and satp pointing at it
             unsigned long atp, fva;
             bool have_table = build_page_table(satp_wr, false, &atp, &fva, 0);
-            any_atp = have_table;
             if (have_table) {
                 fault_va = fva;
                 satp_set(atp);
@@ -2288,7 +2244,7 @@ void print_parameters(unsigned long vlen, unsigned long reset_vtype, unsigned lo
         }
     }
 
-    // Smstateen: how each mstateen0 enable bit behaves
+    // Smstateen and Ssstateen: how each enable bit behaves
     if (have("Smstateen") || have("Ssstateen")) {
 #if __riscv_xlen == 64
 #define STATEEN_BIT(csr, n) PROBE_VALUE("zicsr", BIT_SET_READ(csr, 1 << (n))), PROBE_VALUE("zicsr", BIT_CLEAR_READ(csr, 1 << (n)))
@@ -2301,6 +2257,10 @@ void print_parameters(unsigned long vlen, unsigned long reset_vtype, unsigned lo
                         PROBE_VALUE("zicsr", GATED_CLEAR_READ(CSR_MSTATEEN0H, CSR_HSTATEEN0H, 1 << ((n) - 32)))
 #define MSTATEEN(n) CSR_MSTATEEN##n##H
 #endif
+#define MSTATEEN0_LOW_BIT(n) PROBE_VALUE("zicsr", BIT_SET_READ(CSR_MSTATEEN0, 1 << (n))), \
+                             PROBE_VALUE("zicsr", BIT_CLEAR_READ(CSR_MSTATEEN0, 1 << (n)))
+#define GATED_LOW_BIT(csr, n) PROBE_VALUE("zicsr", GATED_SET_READ(CSR_MSTATEEN0, csr, 1 << (n))), \
+                              PROBE_VALUE("zicsr", GATED_CLEAR_READ(CSR_MSTATEEN0, csr, 1 << (n)))
         if (has_s)
             bit_type("MSTATEEN_ENVCFG_TYPE", STATEEN_BIT(MSTATEEN(0), 62));
         if (have("Sscsrind"))
@@ -2312,14 +2272,36 @@ void print_parameters(unsigned long vlen, unsigned long reset_vtype, unsigned lo
         if (have("Sdtrig"))
             bit_type("MSTATEEN_CONTEXT_TYPE", STATEEN_BIT(MSTATEEN(0), 57));
         if (have("Zcmt")) {
-            bit_type("MSTATEEN_JVT_TYPE", PROBE_VALUE("zicsr", BIT_SET_READ(CSR_MSTATEEN0, 4)),
-                     PROBE_VALUE("zicsr", BIT_CLEAR_READ(CSR_MSTATEEN0, 4)));
+            bit_type("MSTATEEN_JVT_TYPE", MSTATEEN0_LOW_BIT(4));
             if (has_s)
-                bit_type("SSTATEEN_JVT_TYPE", PROBE_VALUE("zicsr", GATED_SET_READ(CSR_MSTATEEN0, CSR_SSTATEEN0, 4)),
-                         PROBE_VALUE("zicsr", GATED_CLEAR_READ(CSR_MSTATEEN0, CSR_SSTATEEN0, 4)));
+                bit_type("SSTATEEN_JVT_TYPE", GATED_LOW_BIT(CSR_SSTATEEN0, 4));
             if (has_h)
-                bit_type("HSTATEEN_JVT_TYPE", PROBE_VALUE("zicsr", GATED_SET_READ(CSR_MSTATEEN0, CSR_HSTATEEN0, 4)),
-                         PROBE_VALUE("zicsr", GATED_CLEAR_READ(CSR_MSTATEEN0, CSR_HSTATEEN0, 4)));
+                bit_type("HSTATEEN_JVT_TYPE", GATED_LOW_BIT(CSR_HSTATEEN0, 4));
+        }
+        if (have("Smstateen")) {
+            bit_type("MSTATEEN0_SE0_TYPE", STATEEN_BIT(MSTATEEN(0), 63));
+            bit_type("MSTATEEN1_SE1_TYPE", STATEEN_BIT(MSTATEEN(1), 63));
+            bit_type("MSTATEEN2_SE2_TYPE", STATEEN_BIT(MSTATEEN(2), 63));
+            bit_type("MSTATEEN3_SE3_TYPE", STATEEN_BIT(MSTATEEN(3), 63));
+#if __riscv_xlen == 32
+            if (has_h && PROBE("zicsr", CSR_EXISTS(0x612)))          // hedelegh
+                bit_type("MSTATEEN0_P1P13_TYPE", STATEEN_BIT(MSTATEEN(0), 56));
+#endif
+            if (have("Ssqosid"))
+                bit_type("MSTATEEN0_SRMCFG_TYPE", STATEEN_BIT(MSTATEEN(0), 55));
+            bit_type("MSTATEEN0_C_TYPE", MSTATEEN0_LOW_BIT(1));
+            if (has_zfinx)
+                bit_type("MSTATEEN0_FCSR_TYPE", MSTATEEN0_LOW_BIT(2));
+        }
+        if (has_h) {
+            bit_type("HSTATEEN0_C_TYPE", GATED_LOW_BIT(CSR_HSTATEEN0, 1));
+            if (has_zfinx)
+                bit_type("HSTATEEN0_FCSR_TYPE", GATED_LOW_BIT(CSR_HSTATEEN0, 2));
+        }
+        if (has_s) {
+            bit_type("SSTATEEN0_C_TYPE", GATED_LOW_BIT(CSR_SSTATEEN0, 1));
+            if (has_zfinx)
+                bit_type("SSTATEEN0_FCSR_TYPE", GATED_LOW_BIT(CSR_SSTATEEN0, 2));
         }
         if (has_h && have("Ssstateen")) {
             bit_type("HSTATEEN_ENVCFG_TYPE", HSTATEEN_BIT(62));
@@ -2331,31 +2313,6 @@ void print_parameters(unsigned long vlen, unsigned long reset_vtype, unsigned lo
             }
             if (have("Sdtrig"))
                 bit_type("HSTATEEN_CONTEXT_TYPE", HSTATEEN_BIT(57));
-        }
-        // Enable bits Sail configures that have no UDB parameter
-        if (have("Smstateen")) {
-            sail_bit_type("extensions.Stateen.mstateen0.SE0", STATEEN_BIT(MSTATEEN(0), 63));
-            sail_bit_type("extensions.Stateen.mstateen0.P1P13", STATEEN_BIT(MSTATEEN(0), 56));
-            sail_bit_type("extensions.Stateen.mstateen0.SRMCFG", STATEEN_BIT(MSTATEEN(0), 55));
-            sail_bit_type("extensions.Stateen.mstateen0.C", PROBE_VALUE("zicsr", BIT_SET_READ(CSR_MSTATEEN0, 1)),
-                          PROBE_VALUE("zicsr", BIT_CLEAR_READ(CSR_MSTATEEN0, 1)));
-            sail_bit_type("extensions.Stateen.mstateen0.FCSR", PROBE_VALUE("zicsr", BIT_SET_READ(CSR_MSTATEEN0, 2)),
-                          PROBE_VALUE("zicsr", BIT_CLEAR_READ(CSR_MSTATEEN0, 2)));
-            sail_bit_type("extensions.Stateen.mstateen1.SE1", STATEEN_BIT(MSTATEEN(1), 63));
-            sail_bit_type("extensions.Stateen.mstateen2.SE2", STATEEN_BIT(MSTATEEN(2), 63));
-            sail_bit_type("extensions.Stateen.mstateen3.SE3", STATEEN_BIT(MSTATEEN(3), 63));
-            if (has_h && have("Ssstateen")) {
-                sail_bit_type("extensions.Stateen.hstateen0.C", PROBE_VALUE("zicsr", GATED_SET_READ(CSR_MSTATEEN0, CSR_HSTATEEN0, 1)),
-                              PROBE_VALUE("zicsr", GATED_CLEAR_READ(CSR_MSTATEEN0, CSR_HSTATEEN0, 1)));
-                sail_bit_type("extensions.Stateen.hstateen0.FCSR", PROBE_VALUE("zicsr", GATED_SET_READ(CSR_MSTATEEN0, CSR_HSTATEEN0, 2)),
-                              PROBE_VALUE("zicsr", GATED_CLEAR_READ(CSR_MSTATEEN0, CSR_HSTATEEN0, 2)));
-            }
-            if (has_s && have("Ssstateen")) {
-                sail_bit_type("extensions.Stateen.sstateen0.C", PROBE_VALUE("zicsr", GATED_SET_READ(CSR_MSTATEEN0, CSR_SSTATEEN0, 1)),
-                              PROBE_VALUE("zicsr", GATED_CLEAR_READ(CSR_MSTATEEN0, CSR_SSTATEEN0, 1)));
-                sail_bit_type("extensions.Stateen.sstateen0.FCSR", PROBE_VALUE("zicsr", GATED_SET_READ(CSR_MSTATEEN0, CSR_SSTATEEN0, 2)),
-                              PROBE_VALUE("zicsr", GATED_CLEAR_READ(CSR_MSTATEEN0, CSR_SSTATEEN0, 2)));
-            }
         }
     }
 
@@ -2465,15 +2422,4 @@ void print_parameters(unsigned long vlen, unsigned long reset_vtype, unsigned lo
         sail_bool("extensions.Zkr.useed_reset_value", (reset_mseccfg >> 8) & 1);
     }
     sail_reserved_behavior(has_s, vlen);
-
-    // Every UDB parameter that applies to this hart and was not determined above
-    bool first = true;
-#define UNDETERMINED(name, applies)                                                             \
-    if ((applies) && !was_printed(#name)) {                                                     \
-        if (first)                                                                              \
-            printf("  # The UDB feature extractor is unable to determine these parameter values:\n"); \
-        first = false;                                                                          \
-        printf("  # " #name ":\n");                                                              \
-    }
-    UDB_PARAMETERS(UNDETERMINED)
 }

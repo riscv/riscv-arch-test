@@ -50,7 +50,7 @@ CFLAGS := -march=$(ARCH) -mabi=$(ABI) -mcmodel=medany \
 EXTRA_CFLAGS ?=
 
 SRCS := start.S feature_extractor.c parameters.c console.c
-DEPS := extensions.h probe.h udb_parameters.h console.h
+DEPS := extensions.h probe.h console.h
 ELF  := $(BUILD_DIR)/feature_extractor$(XLEN).elf
 
 .PHONY: all elf xlen-elf run dump test regression config config-regression clean help

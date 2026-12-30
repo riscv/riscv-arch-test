@@ -28,7 +28,7 @@
 // To add an extension, add a row.  The probe function, the YAML output and the self-test pick it
 // up automatically.  Extensions whose presence changes no instruction's legality (hints, memory
 // model and behavioral extensions) cannot be detected this way; they are listed in
-// NOT_DETECTABLE_EXTENSIONS so the output names them.
+// UNTESTED_EXTENSIONS so the output names them.
 
 #ifndef EXTENSIONS_H
 #define EXTENSIONS_H
@@ -212,9 +212,7 @@
     P(Sstc,       "1.0.0", "zicsr", CSR_EXISTS(0x14D))              /* stimecmp           */ \
     P(Ssqosid,    "1.0.0", "zicsr", CSR_EXISTS(0x181))              /* srmcfg             */ \
     P(Ssctr,      "1.0.0", "zicsr", CSR_EXISTS(0x14E))              /* sctrctl            */ \
-    P(Ssube,      "1.0.0", "zicsr", CSR_BIT(sstatus, 6))            /* UBE                */ \
     P(Sstvecd,    "1.0.0", "zicsr", CSR_FIELD(stvec, 3, 0))         /* direct mode        */ \
-    P(Sstvecv,    "1.0.0", "zicsr", CSR_FIELD(stvec, 3, 1))         /* vectored mode      */ \
     P(Svinval,    "1.0.0", "svinval", "sinval.vma zero, zero\n\tli a3, 1")                    \
     /* hypervisor-level extensions */                                                         \
     P(Shvstvecd,  "1.0.0", "zicsr", CSR_FIELD(vstvec, 3, 0))                                  \
@@ -231,8 +229,7 @@
     P(Smmpm,      "1.0.0", "zicsr", CSR_FIELD(0x747, 3 << 32, 2 << 32))   /* mseccfg.PMM  */ \
     P(Smnpm,      "1.0.0", "zicsr", CSR_FIELD(menvcfg, 3 << 32, 2 << 32)) /* menvcfg.PMM  */ \
     P(Ssnpm,      "1.0.0", "zicsr", CSR_FIELD(senvcfg, 3 << 32, 2 << 32)) /* senvcfg.PMM  */ \
-    P(Ssu64xl,    "1.0.0", "zicsr", CSR_FIELD(sstatus, 3 << 32, 2 << 32)) /* UXL = 64     */ \
-    P(Ssu32xl,    "1.0.0", "zicsr", CSR_FIELD(sstatus, 3 << 32, 1 << 32)) /* UXL = 32     */
+    P(Ssu64xl,    "1.0.0", "zicsr", CSR_FIELD(sstatus, 3 << 32, 2 << 32)) /* UXL = 64     */
 #else
 #define PRIV_EXTENSIONS_XLEN(P)                                                               \
     P(Smdbltrp,   "1.0.0", "zicsr", CSR_BIT(mstatush, 10))                                    \
@@ -252,7 +249,6 @@
 //   Sscounterenw, Shcounterenw = every writable mcounteren bit is writable in scounteren / hcounteren
 //   Sspm = Smnpm with S       Supm = Ssnpm with S, Smnpm without
 //   Ssccfg = scountinhibit is accessible once menvcfg.CDE (Smcdeleg) is set
-//   Ssu32xl on RV64 = sstatus.UXL accepts 1; on RV32 UXLEN can only be 32, so it is not reported
 //   Svade = Svadu (menvcfg.ADUE = 0 is defined as Svade behavior); untested otherwise
 //   Sha = H + Shcounterenw + Shgatpa + Shvsatpa + Shvstvecd (Shtvala and Shvstvala are untested)
 // Zicclsm is computed there too: a misaligned lw and sw to main memory complete without a trap.

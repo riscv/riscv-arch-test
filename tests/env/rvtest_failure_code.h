@@ -504,6 +504,12 @@
         srli x6, x6, 39
         LI_FIXED_LEN(x7, RVMODEL_VA_OFFSET >> 39)
         beq x6, x7, 1f
+        # The return address is moved out of a code alias only if it is in the code region: extend that over this code
+        la x6, _end
+        la x7, rvtest_code_begin
+        sub x6, x6, x7
+        la x7, Mtramptbl_sv
+        SREG x6, code_seg_siz(x7)
         RVTEST_TSBI_GOTO_MMODE
         la DEFAULT_TEMP_REG, begin_failure_scratch
         LREG x6, 16(DEFAULT_TEMP_REG)

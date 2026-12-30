@@ -8,27 +8,12 @@
 
 """Ssdbltrp Sm, H and HSm group test generators.
 
-The Sm group boots to M-mode, sets menvcfg.DTE = 1 and enters S-mode (HS-mode with H) by MRET.  A trap into
-S-mode with sstatus.SDT = 1 is a double trap, taken in M-mode with mcause = 16 and the cause in mtval2.  A trap
-not delegated to S-mode, a trap with sstatus.SDT = 0 (which sets it), and a trap with menvcfg.DTE = 0 are not.
-
-The H and HSm groups set menvcfg.DTE = henvcfg.DTE = 1, so sstatus.SDT and vsstatus.SDT are writable.
-
-The H group boots to HS-mode.  An SRET in HS-mode clears sstatus.SDT, and also vsstatus.SDT when it returns to
-VU-mode; an SRET in VS-mode clears vsstatus.SDT.  An SRET from HS-mode to VS-mode or HS-mode leaves vsstatus.SDT
-alone.  After each SRET the test returns to HS-mode and records vsstatus.SDT and sstatus.SDT.  A trap into VS-mode
-sets vsstatus.SDT, a trap into HS-mode ignores it, an explicit write that sets vsstatus.SDT clears vsstatus.SIE, and
-henvcfg.DTE = 0 makes vsstatus.SDT read-only zero.
-
-The HSm group boots to M-mode.  A trap into VS-mode with vsstatus.SDT = 1 is a double trap, taken in M-mode with
-mcause = 16 and the unexpected trap's cause in mtval2.  With Smdbltrp, MRET and SRET in M-mode clear vsstatus.SDT
-only when they return to VU-mode.
-
-Every return into VU-mode clears vsstatus.SDT (SRET from HS-mode or VS-mode, and with Smdbltrp MRET and SRET in
-M-mode), so vsstatus.SDT = 1 is reachable only in VS-mode, and only VS-mode can raise a double trap.
+Sm: boots to M-mode.  Traps from S-mode (HS-mode with H) with sstatus.SDT = 0 and 1, and menvcfg.DTE = 0.
+H: boots to HS-mode.  vsstatus.SDT across SRET, traps and CSR writes, and henvcfg.DTE = 0.
+HSm: boots to M-mode.  Double traps from VS-mode and, with Smdbltrp, MRET and SRET in M-mode.
 """
 
-from testgen.asm.helpers import comment_banner, gated, tvec_alignment, write_sigupd
+from testgen.asm.helpers import comment_banner, gated, point_tvec, tvec_alignment, write_sigupd
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.registry import add_priv_test_generator
@@ -148,34 +133,41 @@ _SDT_SIE = "SSTATUS_SDT | SSTATUS_SIE"
 _LOAD_FAULT_GATE = "defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)"
 
 
-def _vs_trap(test_data: TestData, mode: str, name: str, coverpoint: str, regs: list[int]) -> list[str]:
-    """From HS-mode, enter ``mode`` (VS or VU) and execute an ebreak that hedeleg[3] sends to VS-mode.
+def _delegated_ebreak(
+    test_data: TestData,
+    mode: str,
+    name: str,
+    coverpoint: str,
+    covergroup: str,
+    regs: list[int],
+    code: tuple[str, ...] = (),
+) -> list[str]:
+    """Enter ``mode``, run ``code`` and execute an ebreak that is delegated to S-mode (``mode`` S, from M-mode) or
+    VS-mode (``mode`` VS or VU, from HS-mode).
 
-    vstvec points just past the ebreak, so the trap resumes there in VS-mode instead of in the framework's VS-mode
-    handler, whose SRET would clear vsstatus.SDT.  The test returns to HS-mode, puts vstvec back, and records
-    vsstatus.SDT and vscause.
+    xtvec points just past the ebreak, so the trap resumes there instead of in the framework's handler, whose SRET
+    would clear xstatus.SDT.  The test returns to the mode it came from, puts xtvec back, and records xstatus.SDT and
+    xcause.
     """
-    save_vstvec, temp_reg, rd = regs
-    testcase = test_data.add_testcase(name, coverpoint, _CG)
-    handler = f"{test_data.current_testcase_label}_vstvec"
+    x, home = ("s", "M") if mode == "S" else ("vs", "S")
+    save_tvec, temp_reg, rd = regs
+    testcase = test_data.add_testcase(name, coverpoint, covergroup)
+    handler = f"{test_data.current_testcase_label}_{x}tvec"
     return [
-        f"csrr x{save_vstvec}, vstvec",
-        f"andi x{temp_reg}, x{save_vstvec}, 3   # keep the MODE the DUT uses",
-        f"LA(x{rd}, {handler})",
-        f"or x{rd}, x{rd}, x{temp_reg}",
-        f"csrw vstvec, x{rd}",
+        *point_tvec(f"{x}tvec", handler, save_tvec, rd, temp_reg),
         f"RVTEST_TSBI_GOTO_{mode}MODE",
+        *code,
         testcase,
         "ebreak",
         *tvec_alignment("stvec"),
         f"{handler}:",
-        "RVTEST_TSBI_GOTO_SMODE",
-        f"csrw vstvec, x{save_vstvec}",
-        f"csrr x{rd}, vsstatus",
+        f"RVTEST_TSBI_GOTO_{home}MODE",
+        f"csrw {x}tvec, x{save_tvec}",
+        f"csrr x{rd}, {x}status",
         f"LI(x{temp_reg}, SSTATUS_SDT)",
         f"and x{rd}, x{rd}, x{temp_reg}",
         write_sigupd(rd, test_data),
-        f"csrr x{rd}, vscause",
+        f"csrr x{rd}, {x}cause",
         write_sigupd(rd, test_data),
     ]
 
@@ -199,7 +191,7 @@ def _vs_trap_sdt_tests(test_data: TestData) -> list[str]:
                 "",
                 f"LI(x{temp_reg}, SSTATUS_SDT)",
                 f"csrc vsstatus, x{temp_reg}",
-                *_vs_trap(test_data, mode, mode.lower(), "cp_vs_trap_sdt", regs),
+                *_delegated_ebreak(test_data, mode, mode.lower(), "cp_vs_trap_sdt", _CG, regs),
             ]
         )
     lines.extend(
@@ -289,7 +281,7 @@ def _henvcfg_dte0_tests(test_data: TestData) -> list[str]:
         "",
         f"LI(x{temp_reg}, 1 << CAUSE_BREAKPOINT)",
         f"csrs hedeleg, x{temp_reg}",
-        *_vs_trap(test_data, "VS", "vs_ebreak", "cp_henvcfg_dte0", regs),
+        *_delegated_ebreak(test_data, "VS", "vs_ebreak", "cp_henvcfg_dte0", _CG, regs),
         f"LI(x{temp_reg}, 1 << CAUSE_BREAKPOINT)",
         f"csrc hedeleg, x{temp_reg}",
         "",
@@ -474,11 +466,7 @@ def _sdt_traps_to_m(test_data: TestData, mode: str, coverpoint: str, covergroup:
             f"csrw {x}tval, x{temp_reg}",
             f"LI(x{temp_reg}, CAUSE_ILLEGAL_INSTRUCTION)",
             f"csrw {x}cause, x{temp_reg}",
-            f"csrr x{save_mtvec}, mtvec",
-            f"andi x{temp_reg}, x{save_mtvec}, 3   # keep the MODE the DUT uses",
-            f"LA(x{rd}, {handler})",
-            f"or x{rd}, x{rd}, x{temp_reg}",
-            f"csrw mtvec, x{rd}",
+            *point_tvec("mtvec", handler, save_mtvec, rd, temp_reg),
             *([f"LI_FIXED_LEN(x{addr_reg}, RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)"] if gate else []),
             *_m_xret_to("mret", mode, temp_reg, label),
             "mret",
@@ -607,42 +595,6 @@ def make_ssdbltrphsm(test_data: TestData) -> list[TestChunk]:
 _SM_CG = "Ssdbltrp_Sm_cg"
 
 
-def _s_ebreak(test_data: TestData, name: str, coverpoint: str, regs: list[int], s_code: list[str]) -> list[str]:
-    """From M-mode, enter S-mode by MRET, run ``s_code``, and execute an ebreak that medeleg[3] sends to S-mode.
-
-    stvec points just past the ebreak, so the trap resumes there in S-mode instead of in the framework's S-mode
-    handler, whose SRET would clear sstatus.SDT.  The test returns to M-mode, puts stvec back, and records
-    sstatus.SDT and scause.
-    """
-    save_stvec, temp_reg, rd = regs
-    testcase = test_data.add_testcase(name, coverpoint, _SM_CG)
-    label = test_data.current_testcase_label
-    handler = f"{label}_stvec"
-    return [
-        f"csrr x{save_stvec}, stvec",
-        f"andi x{temp_reg}, x{save_stvec}, 3   # keep the MODE the DUT uses",
-        f"LA(x{rd}, {handler})",
-        f"or x{rd}, x{rd}, x{temp_reg}",
-        f"csrw stvec, x{rd}",
-        *_m_xret_to("mret", "S", temp_reg, f"{label}_smode"),
-        "mret",
-        f"{label}_smode:",
-        *s_code,
-        testcase,
-        "ebreak",
-        *tvec_alignment("stvec"),
-        f"{handler}:",
-        "RVTEST_TSBI_GOTO_MMODE",
-        f"csrw stvec, x{save_stvec}",
-        f"csrr x{rd}, sstatus",
-        f"LI(x{temp_reg}, SSTATUS_SDT)",
-        f"and x{rd}, x{rd}, x{temp_reg}",
-        write_sigupd(rd, test_data),
-        f"csrr x{rd}, scause",
-        write_sigupd(rd, test_data),
-    ]
-
-
 def _s_trap_sdt_tests(test_data: TestData) -> list[str]:
     """cp_s_trap_sdt: a breakpoint from S-mode delegated to S-mode with sstatus.SDT = 0 sets sstatus.SDT."""
     regs = test_data.int_regs.get_registers(3)
@@ -657,7 +609,7 @@ def _s_trap_sdt_tests(test_data: TestData) -> list[str]:
         f"csrc sstatus, x{temp_reg}",
         f"LI(x{temp_reg}, 1 << CAUSE_BREAKPOINT)",
         f"csrw medeleg, x{temp_reg}",
-        *_s_ebreak(test_data, "ebreak", "cp_s_trap_sdt", regs, []),
+        *_delegated_ebreak(test_data, "S", "ebreak", "cp_s_trap_sdt", _SM_CG, regs),
         "csrw medeleg, zero",
         f"LI(x{temp_reg}, SSTATUS_SDT)",
         f"csrc sstatus, x{temp_reg}",
@@ -674,7 +626,8 @@ def _menvcfg_dte0_tests(test_data: TestData) -> list[str]:
     regs = test_data.int_regs.get_registers(3)
     _, temp_reg, rd = regs
     sdt = f"LI(x{temp_reg}, SSTATUS_SDT)"
-    s_code = [
+    s_code = (
+        sdt,
         test_data.add_testcase("s_read", "cp_menvcfg_dte0", _SM_CG),
         f"csrr x{rd}, sstatus",
         f"and x{rd}, x{rd}, x{temp_reg}",
@@ -684,7 +637,7 @@ def _menvcfg_dte0_tests(test_data: TestData) -> list[str]:
         f"csrr x{rd}, sstatus",
         f"and x{rd}, x{rd}, x{temp_reg}",
         write_sigupd(rd, test_data),
-    ]
+    )
     lines = [
         comment_banner(
             "cp_menvcfg_dte0",
@@ -696,7 +649,7 @@ def _menvcfg_dte0_tests(test_data: TestData) -> list[str]:
         *_menvcfg_dte("csrc", temp_reg),
         f"LI(x{temp_reg}, 1 << CAUSE_BREAKPOINT)",
         f"csrw medeleg, x{temp_reg}",
-        *_s_ebreak(test_data, "s_ebreak", "cp_menvcfg_dte0", regs, [sdt, *s_code]),
+        *_delegated_ebreak(test_data, "S", "s_ebreak", "cp_menvcfg_dte0", _SM_CG, regs, s_code),
         "csrw medeleg, zero",
         "",
         "# Turn menvcfg.DTE back on and clear sstatus.SDT, whose value while it was read-only zero is not specified",

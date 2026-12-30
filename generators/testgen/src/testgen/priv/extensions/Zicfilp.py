@@ -12,7 +12,7 @@
 from itertools import product
 from typing import Literal
 
-from testgen.asm.helpers import arch_block, comment_banner, tvec_alignment, write_sigupd
+from testgen.asm.helpers import arch_block, comment_banner, point_tvec, tvec_alignment, write_sigupd
 from testgen.asm.tsbi import tsbi_call_or_direct
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
@@ -580,11 +580,7 @@ def pelp_lpe_off_trap_tests(test_data: TestData, priv: Priv, covergroup: str) ->
             *set_lpe(priv, priv, temp_reg, False),
             f"csrr x{save_status}, {status}",
             *(["#if __riscv_xlen == 32", f"csrr x{save_statush}, mstatush", "#endif"] if priv == "M" else []),
-            f"csrr x{save_tvec}, {tvec}",
-            f"andi x{mode_reg}, x{save_tvec}, 3 # keep the MODE the DUT uses",
-            f"LA(x{temp_reg}, {handler})",
-            f"or x{temp_reg}, x{temp_reg}, x{mode_reg}",
-            f"csrw {tvec}, x{temp_reg}",
+            *point_tvec(tvec, handler, save_tvec, temp_reg, mode_reg),
             *(line.format(r=temp_reg, op="csrs") for line in pelp),
             testcase,
             ".option push",
@@ -1133,11 +1129,7 @@ def _h_lpe_off_trap_tests(test_data: TestData) -> TestChunk:
                 f"{'csrs' if handler == 'vs' else 'csrc'} hedeleg, x{temp_reg}",
                 f"csrr x{save_status}, {status}",
                 f"csrr x{save_hstatus}, hstatus",
-                f"csrr x{save_tvec}, {tvec}",
-                f"andi x{mask_reg}, x{save_tvec}, 3 # keep the MODE the DUT uses",
-                f"LA(x{temp_reg}, {label})",
-                f"or x{temp_reg}, x{temp_reg}, x{mask_reg}",
-                f"csrw {tvec}, x{temp_reg}",
+                *point_tvec(tvec, label, save_tvec, temp_reg, mask_reg),
                 *_set_spelp(status, 1, temp_reg),
                 f"RVTEST_TSBI_GOTO_{mode}MODE",
                 testcase,

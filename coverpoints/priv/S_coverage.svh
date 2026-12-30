@@ -66,13 +66,6 @@ covergroup S_scause_cg with function sample(ins_t ins);
             `ifdef SOFTWARE_CHECK_SUPPORTED
                 bins b_18_software_check = {18};
             `endif
-            `ifdef H_SUPPORTED
-                bins b_10_ecall_vs = {10};
-                bins b_20_instr_guest_page_fault = {20};
-                bins b_21_load_guest_page_fault = {21};
-                bins b_22_virtual_instruction = {22};
-                bins b_23_store_guest_page_fault = {23};
-            `endif
         `endif
     }
     scause_interrupt_values: coverpoint ins.current.rs1_val[`UDB_MXLEN-2:0] {
@@ -90,14 +83,6 @@ covergroup S_scause_cg with function sample(ins_t ins);
             `endif
             `ifdef SSCOFPMF_SUPPORTED
                 bins b_13_counter_overflow = {13};
-            `endif
-            `ifdef H_SUPPORTED
-                bins b_2_vs_software = {2};
-                bins b_6_vs_timer = {6};
-                bins b_10_vs_external = {10};
-                `ifndef UDB_NUM_EXTERNAL_GUEST_INTERRUPTS_0
-                    bins b_12_supervisor_guest_external = {12};
-                `endif
             `endif
         `endif
     }

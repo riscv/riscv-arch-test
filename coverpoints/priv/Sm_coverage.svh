@@ -89,41 +89,29 @@ covergroup Sm_mcause_cg with function sample(ins_t ins);
     mcause_interrupt_values: coverpoint ins.current.rs1_val[`UDB_MXLEN-2:0] {
         // exclude reserved and custom fields
         //bins b_0_reserved = {0};
-        `ifdef S_SUPPORTED
-            `ifdef UDB_SSI_INTR_IMPL
-                bins b_1_supervisor_software = {1};
-            `endif
+        `ifdef UDB_SSI_INTR_IMPL
+            bins b_1_supervisor_software = {1};
         `endif
         `ifdef H_SUPPORTED
             bins b_2_vs_software = {2};
         `endif
-        `ifdef UDB_MSI_INTR_IMPL
-            bins b_3_machine_software = {3};
-        `endif
+        bins b_3_machine_software = {3};
         //bins b_4_reserved = {4};
-        `ifdef S_SUPPORTED
-            `ifdef UDB_STI_INTR_IMPL
-                bins b_5_supervisor_timer = {5};
-            `endif
+        `ifdef UDB_STI_INTR_IMPL
+            bins b_5_supervisor_timer = {5};
         `endif
         `ifdef H_SUPPORTED
             bins b_6_vs_timer = {6};
         `endif
-        `ifdef UDB_MTI_INTR_IMPL
-            bins b_7_machine_timer = {7};
-        `endif
+        bins b_7_machine_timer = {7};
         //bins b_8_reserved = {8};
-        `ifdef S_SUPPORTED
-            `ifdef UDB_SEI_INTR_IMPL
-                bins b_9_supervisor_external = {9};
-            `endif
+        `ifdef UDB_SEI_INTR_IMPL
+            bins b_9_supervisor_external = {9};
         `endif
         `ifdef H_SUPPORTED
             bins b_10_vs_external = {10};
         `endif
-        `ifdef UDB_MEI_INTR_IMPL
-            bins b_11_machine_external = {11};
-        `endif
+        bins b_11_machine_external = {11};
         `ifdef H_SUPPORTED
             `ifndef UDB_NUM_EXTERNAL_GUEST_INTERRUPTS_0
                 bins b_12_supervisor_guest_external = {12};
@@ -784,9 +772,6 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
               `endif
               `ifdef SOFTWARE_CHECK_SUPPORTED
                 bins code_18_software_check = {18};
-              `endif
-              `ifdef H_SUPPORTED
-                bins code_h[] = {10, [20:23]};
               `endif
             `endif
         }

@@ -392,7 +392,8 @@ S1P12_GATE = "defined(S1P12P0_OR_LATER_SUPPORTED)"
 
 # Codes written to each cause CSR, as {kind: {code: #if condition, or None if always written}}.
 # mcause need only hold the codes of supported causes (mcause_exccode_wlrl); exception codes 14 and 17 are reserved,
-# and 19 (hardware error) is not written because a hart need not raise it.
+# and 19 (hardware error) is not written because a hart need not raise it.  Interrupt codes 3, 7 and 11 have no gate:
+# UDB_{MSI,MTI,MEI}_INTR_IMPL are also false where only the platform cannot raise the interrupt.
 MCAUSE_CODES: dict[str, dict[int, str | None]] = {
     "exception": {
         **dict.fromkeys((1, 2, 3, 4, 5, 6, 7, 11)),
@@ -406,23 +407,22 @@ MCAUSE_CODES: dict[str, dict[int, str | None]] = {
         **dict.fromkeys((20, 21, 22, 23), H_GATE),  # guest-page faults and virtual instruction
     },
     "interrupt": {
-        1: "defined(S_SUPPORTED) && defined(UDB_SSI_INTR_IMPL)",
-        3: "defined(UDB_MSI_INTR_IMPL)",
-        5: "defined(S_SUPPORTED) && defined(UDB_STI_INTR_IMPL)",
-        7: "defined(UDB_MTI_INTR_IMPL)",
-        9: "defined(S_SUPPORTED) && defined(UDB_SEI_INTR_IMPL)",
-        11: "defined(UDB_MEI_INTR_IMPL)",
+        **dict.fromkeys((3, 7, 11)),
+        1: "defined(UDB_SSI_INTR_IMPL)",
+        5: "defined(UDB_STI_INTR_IMPL)",
+        9: "defined(UDB_SEI_INTR_IMPL)",
         **dict.fromkeys((2, 6, 10), H_GATE),  # VS-level interrupts
         12: f"{H_GATE} && UDB_NUM_EXTERNAL_GUEST_INTERRUPTS > 0",  # supervisor guest external interrupt
         13: "defined(SSCOFPMF_SUPPORTED)",  # local counter overflow
     },
 }
 # scause, and vscause, which must hold the same values (vscause_wlrl), must hold every code 0-31 from Ss1p12
-# (scause_exception_code_sz). Before that, use the same support gates as mcause, excluding causes
-# that cannot be delegated to S-mode: M-mode ecall, double trap, and machine-level interrupts.
+# (scause_exception_code_sz).  Before that, only these codes are written, with the same gates as mcause.  M-mode ecall,
+# double trap and machine-level interrupts are left out because a hart need not take them in S-mode, and the H causes
+# because H requires Ss1p12.
 _SCAUSE_CODES = {
-    "exception": (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 18, 20, 21, 22, 23),
-    "interrupt": (1, 2, 5, 6, 9, 10, 12, 13),
+    "exception": (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 15, 18),
+    "interrupt": (1, 5, 9, 13),
 }
 
 

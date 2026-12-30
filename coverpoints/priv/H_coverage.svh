@@ -309,7 +309,8 @@ covergroup H_hscsr_cg with function sample(ins_t ins);
 
 endgroup
 
-// HS-mode writes each exception and interrupt code to vscause, which must hold the codes that scause holds
+// HS-mode writes each exception and interrupt code to vscause, which must hold the codes that scause holds: 0-31,
+// because H requires Ss1p12
 covergroup H_vscause_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
@@ -327,62 +328,11 @@ covergroup H_vscause_cg with function sample(ins_t ins);
         bins exception = {0};
     }
     vscause_exception_values : coverpoint ins.current.rs1_val[`UDB_MXLEN-2:0] {
-        `ifdef S1P12P0_OR_LATER_SUPPORTED
-            bins b[] = {[0:31]}; // vscause must hold every exception code 0-31
-        `else
-            // vscause holds the same codes as scause (vscause_wlrl), which with H include the H causes
-            `ifndef ZCA_SUPPORTED
-                bins b_0_instruction_address_misaligned = {0}; // only IALIGN=32 can raise it
-            `endif
-            bins b_1_instruction_address_fault = {1};
-            bins b_2_illegal_instruction = {2};
-            bins b_3_breakpoint = {3};
-            bins b_4_load_address_misaligned = {4};
-            bins b_5_load_access_fault = {5};
-            bins b_6_store_address_misaligned = {6};
-            bins b_7_store_access_fault = {7};
-            bins b_8_ecall_u = {8};
-            bins b_9_ecall_s = {9};
-            bins b_10_ecall_vs = {10};
-            bins b_12_instruction_page_fault = {12};
-            bins b_13_load_page_fault = {13};
-            bins b_15_store_page_fault = {15};
-            `ifdef ZICFILP_SUPPORTED
-                bins b_18_software_check = {18};
-            `elsif ZICFISS_SUPPORTED
-                bins b_18_software_check = {18};
-            `endif
-            bins b_20_instr_guest_page_fault = {20};
-            bins b_21_load_guest_page_fault = {21};
-            bins b_22_virtual_instruction = {22};
-            bins b_23_store_guest_page_fault = {23};
-        `endif
+        bins b[] = {[0:31]};
     }
     vscause_interrupt_values : coverpoint ins.current.rs1_val[`UDB_MXLEN-2:0] {
-        `ifdef S1P12P0_OR_LATER_SUPPORTED
-            bins b[] = {[0:31]}; // vscause must hold every interrupt code 0-31
-        `else
-            `ifdef UDB_SSI_INTR_IMPL
-                bins b_1_supervisor_software = {1};
-            `endif
-            bins b_2_vs_software = {2};
-            `ifdef UDB_STI_INTR_IMPL
-                bins b_5_supervisor_timer = {5};
-            `endif
-            bins b_6_vs_timer = {6};
-            `ifdef UDB_SEI_INTR_IMPL
-                bins b_9_supervisor_external = {9};
-            `endif
-            bins b_10_vs_external = {10};
-            `ifndef UDB_NUM_EXTERNAL_GUEST_INTERRUPTS_0
-                bins b_12_supervisor_guest_external = {12};
-            `endif
-            `ifdef SSCOFPMF_SUPPORTED
-                bins b_13_counter_overflow = {13};
-            `endif
-        `endif
+        bins b[] = {[0:31]};
     }
-
     cp_vscause_write_exception: cross priv_mode_hs, csrrw, vscause, vscause_exception_values, vscause_exception;
     cp_vscause_write_interrupt: cross priv_mode_hs, csrrw, vscause, vscause_interrupt_values, vscause_interrupt;
 endgroup

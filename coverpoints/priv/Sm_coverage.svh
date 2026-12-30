@@ -294,8 +294,16 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
         `ifdef UDB_MCOUNTINHIBIT_IMPLEMENTED
             bins mcountinhibit = {CSR_MCOUNTINHIBIT};
         `endif
-        // mhpmevent3-31 are accessed only for absent counters, where they are read-only zero.  Sail has
-        // no parameter for implemented counters' legal event values, so their bins report missing.
+        `ifdef UDB_MXLEN_32
+            `ifdef SM1P13P0_OR_LATER_SUPPORTED
+                bins medelegh = {CSR_MEDELEGH};
+            `endif
+        `endif
+    }
+
+    // mhpmevent3-31 are accessed only for absent counters, where they are read-only zero.  Sail has
+    // no parameter for implemented counters' legal event values, so their bins report missing.
+    mhpmevents : coverpoint ins.current.insn[31:20] {
         bins mhpmevent3 = {CSR_MHPMEVENT3};
         bins mhpmevent4 = {CSR_MHPMEVENT4};
         bins mhpmevent5 = {CSR_MHPMEVENT5};
@@ -325,11 +333,6 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
         bins mhpmevent29= {CSR_MHPMEVENT29};
         bins mhpmevent30= {CSR_MHPMEVENT30};
         bins mhpmevent31= {CSR_MHPMEVENT31};
-        `ifdef UDB_MXLEN_32
-            `ifdef SM1P13P0_OR_LATER_SUPPORTED
-                bins medelegh = {CSR_MEDELEGH};
-            `endif
-        `endif
     }
     mcounters : coverpoint ins.current.insn[31:20] {
         bins mcycle      = {CSR_MCYCLE};
@@ -553,6 +556,7 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
     `endif
 
     cp_mcsr_access:             cross priv_mode_m, mcsrname, csraccesses;
+    cp_mhpmevent_access:        cross priv_mode_m, mhpmevents, csraccesses;
     cp_mcsr_access_masked:      cross priv_mode_m, mcsrname_masked, csraccesses_masked;
     cp_mcsr_access_ro:          cross priv_mode_m, mcsrname_ro, csraccesses;
     cp_mcsrwalk :               cross priv_mode_m, mcsrname, csrop, walking_ones {
@@ -562,11 +566,12 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
     }
     // Avoid testing WPRI bits and those that don't like being poked.
     // Keep the lists below in sync with the masks in Sm.py.
-    // mstatus UBE/SBE/MBE are walked only where read-only (Sail cannot model them when writable), and
-    // UXL/SXL are not walked, so they stay out of these lists and report missing.
+    // mstatus UBE/SBE/MBE are walked only where read-only (Sail cannot model them when writable), so
+    // they stay out of these lists and report missing elsewhere.
+    // mstatus UXL/SXL (32-35) are encoded XLENs, not independent bits, so they are not walked.
     cp_mcsrwalk_masked :        cross priv_mode_m, mcsrname_masked, csrop, walking_ones {
         ignore_bins mstatus_not_walked = binsof(mcsrname_masked.mstatus) &&
-            binsof(walking_ones) intersect {0, 2, 4, [25:30], 40, [43:62]};
+            binsof(walking_ones) intersect {0, 2, 4, [25:30], [32:35], 40, [43:62]};
         `ifdef SM1P12P0_OR_LATER_SUPPORTED
             ignore_bins menvcfg_not_walked = binsof(mcsrname_masked.menvcfg) &&
                 binsof(walking_ones) intersect {1, [8:31], [34:58]};

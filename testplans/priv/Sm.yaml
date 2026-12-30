@@ -9,6 +9,11 @@ coverpoints:
     expectation: Traps on writes to read-only registers.  Otherwise writable bits match reference model.
     bins: (14+5) regs * 6 ops
     notes: mcause (WLRL), mstatus/h (WPRI), menvcfg/h (WPRI), mseccfg/h (WPRI) could be weird/hard to model
+  - name: cp_mhpmevent_access
+    goal: mhpmevent is read-only zero for absent counters
+    description: For each of mhpmevent3-31 whose counter is not implemented, csr read, write all 1s, write all 0s, set all 1s, clear all 1s, write back initial value.  The mhpmevent registers of implemented counters are not accessed, because their legal values are implementation-defined.
+    expectation: Reads 0 after each write.
+    bins: 29 regs * 5 ops
   - name: cp_mcsr_access_masked
     goal: Access to the M-mode CSRs that are written only with their checked fields
     description: csr read, write the mask, write all 0s, set the mask, clear the mask, write back initial value of mstatus, menvcfg (Sm1p12 or later) and mseccfg (if implemented), and on RV32 of mstatush, menvcfgh (Sm1p12 or later) and mseccfgh.  The mask holds mstatus SIE, MIE, SPIE, MPIE, SPP, VS, MPP, FS, XS, MPRV, SUM, MXR, TVM, TW, TSR, SPELP, SDT, GVA, MPV, MPELP, MDT and SD; menvcfg FIOM, LPE, SSE, CBIE, CBCFE, CBZE, PMM, DTE, CDE, ADUE, PBMTE and STCE; and mseccfg USEED, SSEED, MLPE and PMM.
@@ -18,7 +23,7 @@ coverpoints:
       cp_mcsrwalk
       cp_mcsrwalk_masked
     goal: Walking 1s and 0s in each writeable M-mode CSR
-    description: "Set and clear each bit of each writable M-mode CSR to exercise bitfields: mstatus, medeleg, mideleg, mie, mtvec, mcounteren, mscratch, mepc, mcause, mtval, mip, menvcfg, mseccfg.  For RV32 also mstatush, medelegh, menvcfgh, mseccfgh, mcountinhibit, mhpmevent31:3..  misa is fussy to model and is tested in cp_misa* instead.  Iterations that write a reserved mstatus.MPP, menvcfg.CBIE, or menvcfg/mseccfg.PMM value check the other bits exactly and only check that the field reads back a legal value."
+    description: "Set and clear each bit of each writable M-mode CSR to exercise bitfields: mstatus, medeleg, mideleg, mie, mtvec, mcounteren, mscratch, mepc, mcause, mtval, mip, menvcfg, mseccfg.  For RV32 also mstatush, medelegh, menvcfgh, mseccfgh, mcountinhibit.  misa is fussy to model and is tested in cp_misa* instead.  Iterations that write a reserved mstatus.MPP, menvcfg.CBIE, or menvcfg/mseccfg.PMM value check the other bits exactly and only check that the field reads back a legal value.  mstatus.UBE and SBE (mstatush.SBE on RV32) are walked only where they are read-only zero: their mode is absent or always little-endian.  mstatus.MBE (mstatush.MBE on RV32) is set and cleared only when M-mode is always little-endian, without a memory access while it may be set."
     expectation: Writable bits match reference model.
     bins: 14 regs * (64 set + 64 clear)
   - name: cp_mstatus_sdt_dte

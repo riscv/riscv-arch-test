@@ -11,7 +11,7 @@
 
 """Sm privileged extension test generator."""
 
-from testgen.asm.csr import cntr_access_test, csr_access_test, csr_walk_test, gen_csr_read_sigupd
+from testgen.asm.csr import cntr_access_test, csr_access_test, csr_walk_test, gen_csr_read_sigupd, upper_half
 from testgen.asm.helpers import comment_banner, gated, write_sigupd
 from testgen.constants import INDENT, STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
@@ -559,9 +559,8 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     # TODO: walk them everywhere when Sail models writable UBE/SBE/MBE.
     mstatus_unwalked = [
         (1 << 6, "defined(U_SUPPORTED) && !defined(UDB_U_MODE_ENDIANNESS_LITTLE)"),  # UBE
-        (1 << 36, "__riscv_xlen == 32 || (defined(S_SUPPORTED) && !defined(UDB_S_MODE_ENDIANNESS_LITTLE))"),  # SBE
+        (1 << 36, "defined(S_SUPPORTED) && !defined(UDB_S_MODE_ENDIANNESS_LITTLE)"),  # SBE
     ]
-    mstatush_unwalked = [(1 << 4, "defined(S_SUPPORTED) && !defined(UDB_S_MODE_ENDIANNESS_LITTLE)")]  # SBE
     mseccfg_mask = (
         (0 << 0)  # Smepmp MML not supported TODO: change these to 1 when Sail implements & boot code sets it up
         | (0 << 1)  # Smepmp MMWP not supported
@@ -601,11 +600,6 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
         ("mtval", None),  # only accessed here; walked in cp_mtval_* instead
         ("mip", STANDARD_INTERRUPT_BITS),  # limit to standard interrupt bits
     ]
-    # mhpmevent3-31 are accessed only where the counter is absent and they are read-only zero.
-    # Elsewhere their legal values are implementation-defined and Sail has no parameter for them,
-    # so leave them untouched and let their coverage report missing.
-    # TODO: access and walk them everywhere when Sail gets an mhpmevent writable-bits parameter.
-    mhpmevents = [(f"UDB_HPM_COUNTER_EN_{n}", (f"mhpmevent{n}", None)) for n in range(3, 32)]
     # mcountinhibit is optional, so it is accessed under UDB_MCOUNTINHIBIT_IMPLEMENTED
     # TODO: remove mcountinhibit mask when Sail gets parameters for writable bits
     csr_mcountinhibit = ("mcountinhibit", 0b111)
@@ -642,11 +636,14 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
         tc = test_data.new_test_chunk(test_chunks)
         tc.code.extend(csr_access_test(test_data, csr, covergroup, coverpoint))
 
-    for guard, csr in mhpmevents:
+    # mhpmevent3-31 are accessed only where the counter is absent and they are read-only zero.
+    # Elsewhere their legal values are implementation-defined and Sail has no parameter for them,
+    # so leave them untouched and let their coverage report missing.
+    # TODO: access and walk them everywhere when Sail gets an mhpmevent writable-bits parameter.
+    for n in range(3, 32):
         tc = test_data.new_test_chunk(test_chunks)
-        tc.code.append(f"\n#ifndef {guard} // counter absent: {csr[0]} is read-only zero")
-        tc.code.extend(csr_access_test(test_data, csr, covergroup, coverpoint))
-        tc.code.append(f"#endif // {guard}")
+        access = csr_access_test(test_data, (f"mhpmevent{n}", None), covergroup, "cp_mhpmevent_access")
+        tc.code.extend(gated(access, f"!defined(UDB_HPM_COUNTER_EN_{n})"))
 
     tc = test_data.new_test_chunk(test_chunks)
     tc.code.append("\n#ifdef UDB_MCOUNTINHIBIT_IMPLEMENTED")
@@ -766,12 +763,6 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
         tc = test_data.new_test_chunk(test_chunks)
         tc.code.extend(csr_walk_test(test_data, csr, covergroup, coverpoint))
 
-    for guard, csr in mhpmevents:
-        tc = test_data.new_test_chunk(test_chunks)
-        tc.code.append(f"\n#ifndef {guard} // counter absent: {csr[0]} is read-only zero")
-        tc.code.extend(csr_walk_test(test_data, csr, covergroup, coverpoint))
-        tc.code.append(f"#endif // {guard}")
-
     tc = test_data.new_test_chunk(test_chunks)
     tc.code.append("\n#ifdef UDB_MCOUNTINHIBIT_IMPLEMENTED")
     tc.code.extend(csr_walk_test(test_data, csr_mcountinhibit, covergroup, coverpoint))
@@ -809,7 +800,12 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     tc.code.append("\n#ifdef SM1P12P0_OR_LATER_SUPPORTED")
     tc.code.extend(
         csr_walk_test(
-            test_data, csr_mstatush, covergroup, coverpoint_masked, maskedwrites=True, unchecked_bits=mstatush_unwalked
+            test_data,
+            csr_mstatush,
+            covergroup,
+            coverpoint_masked,
+            maskedwrites=True,
+            unchecked_bits=upper_half(mstatus_unwalked),
         )
     )
     tc.code.extend(

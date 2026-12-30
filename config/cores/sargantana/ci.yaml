@@ -32,6 +32,11 @@ exclude_extensions:
   # (https://github.com/bsc-loca/csr/issues/18)
   - Sm_mcsr_access-
   - Sm_mcsr_walk-
+  # misa.V is set (RVV = 1 in includes/def_pkg.sv) although the vector unit is nonconforming: it does not support
+  # LMUL > 1, because
+  # https://github.com/bsc-loca/sargantana/blob/47291ebf/rtl/datapath/rtl/id_stage/rtl/vset_module.sv#L91-L92 sets vill
+  # for LMUL 2/4/8. So the configuration cannot declare V.
+  - Sm_reset
   # sstatus.MXR makes an execute-only G-stage leaf readable for an implicit VS-stage page-table read, where MXR applies
   # only to explicit loads (norm:vsstatus_mxr_vm): mmu:ptw/ptw.sv#L611-L614
   # (https://github.com/bsc-loca/sargantana/issues/184)

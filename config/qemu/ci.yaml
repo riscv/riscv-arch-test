@@ -20,6 +20,9 @@ exclude_extensions:
   - Sm_mcsr_walk
   - Sm_shadow
   - Sm_xret
+  # -cpu max sets the reserved misa.G bit, so cp_misa_reset fails (qemu#4811, master). On RV32, mstatush.MDT resets
+  # to 0 with Smdbltrp, but it must reset to 1 (qemu#4810).
+  - Sm_reset
   # QEMU accepts UXL=1, which Sail cannot model yet (https://github.com/riscv/sail-riscv/issues/1150)
   - S-
   # senvcfg.CBIE can be written with reserved 0b10 (same as menvcfg, qemu#4216, master). On RV32, a write to

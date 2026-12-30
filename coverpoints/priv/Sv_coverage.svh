@@ -1164,11 +1164,18 @@ endgroup
 // access with a top-level superpage (an Sv32 megapage or an Sv39 gigapage).  A trace has no physical address for an access
 // whose walk faults, so take it from the PTE the walk ended on, which may be invalid.  Sample this only when pte_d is
 // nonzero, because an access that traps before its walk has no PTE.
+localparam bit [63:0] SUPERPAGE_OFFSET_MASK = (`UDB_MXLEN == 32) ? 64'h3F_FFFF : 64'h3FFF_FFFF;
 function automatic bit superpage_access_in(ins_t ins, bit [63:0] region);
-    bit [63:0] offset_mask = (`UDB_MXLEN == 32) ? 64'h3F_FFFF : 64'h3FFF_FFFF;
     bit [63:0] ppn         = (64'(ins.current.pte_d) >> 10) & 64'hFFF_FFFF_FFFF; // without the Sv39 N, PBMT and reserved bits
-    bit [63:0] pa          = ((ppn << 12) & ~offset_mask) | (64'(ins.current.virt_adr_d) & offset_mask);
+    bit [63:0] pa          = ((ppn << 12) & ~SUPERPAGE_OFFSET_MASK) | (64'(ins.current.virt_adr_d) & SUPERPAGE_OFFSET_MASK);
     return (pa - region) < 128;
+endfunction
+
+// Whether the PTE for a faulting fetch points to the faulting region.  A trace need not report that PTE, but the tests give
+// each target VA the superpage offset of its physical address, and only a target in the region has an offset in the region.
+function automatic bit superpage_fetch_in(ins_t ins, bit [63:0] region);
+    bit [63:0] sepc = 64'(get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SEPC));
+    return ((sepc & SUPERPAGE_OFFSET_MASK) - (region & SUPERPAGE_OFFSET_MASK)) < 128;
 endfunction
 
 covergroup Sv_Exceptions_cg with function sample(ins_t ins);
@@ -1283,25 +1290,33 @@ covergroup Sv_Exceptions_cg with function sample(ins_t ins);
         }
     `endif
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_FETCH
-        // sepc is the target of the fetch that faults.  A trace need not report the PTE of that fetch, so the cause stands
-        // in for the PTE and the physical address: an invalid PTE page faults wherever it points, and a valid one to the
-        // faulting region access faults.
+        // sepc is the target of the fetch that faults.  The cause stands in for the valid bit of its PTE: an invalid PTE
+        // page faults wherever it points, and a valid one to the faulting region access faults.
         i_target_misaligned: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SEPC)[1:0] {
             bins aligned    = {2'b00};
             bins misaligned = {2'b10};
         }
-        i_fetch_fault: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE, "code")
-            iff (ins.current.csr_wb[CSR_SCAUSE]) {
+        i_phys_address_nonexistent: coverpoint superpage_fetch_in(ins, `RVMODEL_ACCESS_FAULT_ADDRESS_FETCH) {
+            // auto fill 1/0 for the PTE pointing to the faulting region
+        }
+        i_fetch_fault: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE)
+            iff (ins.current.csr_wb[CSR_SCAUSE] && ins.current.csr_wb[CSR_SEPC]) { // a trap writes both
             bins page_fault   = {INSTRUCTION_PAGE_FAULT};
             bins access_fault = {INSTRUCTION_ACCESS_FAULT};
         }
-        cp_misaligned_priority_fetch_s:  cross priv_mode_s, i_target_misaligned, i_fetch_fault {
+        cp_misaligned_priority_fetch_s:  cross priv_mode_s, i_target_misaligned, i_phys_address_nonexistent, i_fetch_fault {
+            // A fetch through a valid PTE to normal memory does not fault
+            ignore_bins access_fault_in_memory =
+                binsof(i_fetch_fault.access_fault) && binsof(i_phys_address_nonexistent) intersect {0};
             `ifndef ZCA_SUPPORTED
                 // Without Zca, a jalr to a misaligned target raises instruction-address-misaligned on the jalr
                 ignore_bins misaligned_target = binsof(i_target_misaligned.misaligned);
             `endif
         }
-        cp_misaligned_priority_fetch_u:  cross priv_mode_u, i_target_misaligned, i_fetch_fault {
+        cp_misaligned_priority_fetch_u:  cross priv_mode_u, i_target_misaligned, i_phys_address_nonexistent, i_fetch_fault {
+            // A fetch through a valid PTE to normal memory does not fault
+            ignore_bins access_fault_in_memory =
+                binsof(i_fetch_fault.access_fault) && binsof(i_phys_address_nonexistent) intersect {0};
             `ifndef ZCA_SUPPORTED
                 // Without Zca, a jalr to a misaligned target raises instruction-address-misaligned on the jalr
                 ignore_bins misaligned_target = binsof(i_target_misaligned.misaligned);

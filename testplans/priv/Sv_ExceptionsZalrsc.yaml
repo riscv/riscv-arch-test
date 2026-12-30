@@ -2,7 +2,8 @@
 suite: Sv_ExceptionsZalrsc
 description: |
   This testplan is for systems supporting supervisor mode and virtual memory.
-  Also requires Zalrsc
+  Also requires Zalrsc.
+  Each coverpoint also runs lr.w and sc.w with no fault. An sc.w that should succeed is retried in a constrained LR/SC loop.
   The following coverpoints should be exercised in supervisor mode
 coverpoints:
   - name: cp_misaligned_priority_s

@@ -10,7 +10,7 @@ coverpoints:
     goal: Misaligned accesses within a 16-byte granule are atomic
     description: |-
       One coverpoint per access size (1, 2, 4, 8 and 16 bytes) crosses the loads, stores and AMOs of that size with every offset in [0, 16-size] from a base address that is a multiple of 16:
-      Loads: {lw, lh, lhu, lb, lbu} + {ld, lwu for RV64} + {flw for F, fld for D on RV64, flh for Zfh}
+      Loads: {lw, lh, lhu, lb, lbu} + {ld, lwu for RV64} + {flw for F, fld for D on RV64, flh for Zfh} + {lxsb, lxsbu, lxh, lxhu, lxsh, lxshu, lxw, lxsw for Zilx} + {lxwu, lxswu, lxd, lxsd, lxsuwb, lxsuwbu, lxsuwh, lxsuwhu, lxsuww, lxsuwwu, lxsuwd for Zilx on RV64}
       Stores: {sw, sh, sb} + {sd for RV64} + {fsw for F, fsd for D on RV64, fsh for Zfh}
       AMOs: {amoswap.w, amoadd.w, amoand.w, amoor.w, amoxor.w, amomax.w, amomaxu.w, amomin.w, amominu.w} + {.d flavors for RV64} + {b and h flavors for Zabha} + {amocas.w, d, q if supported}
     expectation: No misaligned load, store or store/AMO fault

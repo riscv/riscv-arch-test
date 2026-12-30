@@ -30,6 +30,7 @@ exclude_extensions:
   # sctrclr illegal-instruction traps leave stval = 0 (qemu#4200), and Zalasr does not check rs2 and rd
   # during decode (qemu#4201).
   - Ssstrict_S_IllegalInstr
+  # The same failures. On the mu configs, U-mode CBOs also raise illegal instruction (qemu#4596, master).
   - Ssstrict_U_IllegalInstr
   # TODO: Remove SsstrictV when sail SsstrictV is implemented
   - SsstrictV

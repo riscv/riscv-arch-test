@@ -184,7 +184,7 @@ covergroup H_hscsr_cg with function sample(ins_t ins);
         `endif
     }
 
-    // hgatp and vsatp: walk a 1 and a 0 through the non-MODE bits with a legal MODE
+    // hgatp and vsatp: walk a 1 and a 0 through the non-MODE bits that a legal value can set, with a legal MODE
     atpname : coverpoint ins.current.insn[31:20] {
         `ifdef UDB_MXLEN_64
             `ifdef UDB_SV39X4_TRANSLATION
@@ -205,20 +205,20 @@ covergroup H_hscsr_cg with function sample(ins_t ins);
     `ifdef UDB_MXLEN_64
         atp_walk1 : coverpoint $clog2(ins.current.rs1_val[59:0])
             iff (ins.current.rs1_val[63:60] == 8 && $onehot(ins.current.rs1_val[59:0])) {
-            bins b[] = {[0:59]};
+            bins b[] = {[0:`UDB_PHYS_ADDR_WIDTH-13], [44:59]};
         }
-        atp_walk0 : coverpoint $clog2(~ins.current.rs1_val[59:0])
-            iff (ins.current.rs1_val[63:60] == 8 && $onehot(~ins.current.rs1_val[59:0])) {
-            bins b[] = {[0:59]};
+        atp_walk0 : coverpoint $clog2(~ins.current.rs1_val[59:0] & `H_ATP_WALK_BITS)
+            iff (ins.current.rs1_val[63:60] == 8 && $onehot(~ins.current.rs1_val[59:0] & `H_ATP_WALK_BITS)) {
+            bins b[] = {[0:`UDB_PHYS_ADDR_WIDTH-13], [44:59]};
         }
     `else
         atp_walk1 : coverpoint $clog2(ins.current.rs1_val[30:0])
             iff (ins.current.rs1_val[31] && $onehot(ins.current.rs1_val[30:0])) {
-            bins b[] = {[0:30]};
+            bins b[] = {[0:`UDB_PHYS_ADDR_WIDTH-13], [22:30]};
         }
-        atp_walk0 : coverpoint $clog2(~ins.current.rs1_val[30:0])
-            iff (ins.current.rs1_val[31] && $onehot(~ins.current.rs1_val[30:0])) {
-            bins b[] = {[0:30]};
+        atp_walk0 : coverpoint $clog2(~ins.current.rs1_val[30:0] & `H_ATP_WALK_BITS)
+            iff (ins.current.rs1_val[31] && $onehot(~ins.current.rs1_val[30:0] & `H_ATP_WALK_BITS)) {
+            bins b[] = {[0:`UDB_PHYS_ADDR_WIDTH-13], [22:30]};
         }
     `endif
     cp_atpwalk1:            cross priv_mode_hs, csrrw, atpname, atp_walk1;

@@ -14,6 +14,7 @@ Modes are named as the T-SBI GOTO macros name them: m, s (HS), vs, u and vu.
 from collections.abc import Callable, Sequence
 from typing import NamedTuple
 
+from testgen.asm.csr import setup_mret
 from testgen.asm.helpers import arch_block, comment_banner, gated, write_sigupd
 from testgen.data.state import TestData
 from testgen.priv.extensions.exceptions.ExceptionsCommon import (
@@ -223,27 +224,7 @@ def xtinst_exception_tests(test_data: TestData, covergroup: str, home: str) -> l
     rd, rand_reg, temp_reg = test_data.int_regs.get_registers(3)
     tval2, tinst = ("mtval2", "mtinst") if home == "m" else ("htval", "htinst")
     # M-mode enters VS-mode by mret; a T-SBI call would overwrite mtval2 and mtinst
-    enter_vs = (
-        [
-            f"LI(x{temp_reg}, MSTATUS_MPP)",
-            f"csrc mstatus, x{temp_reg}",
-            f"LI(x{temp_reg}, MPP_SMODE)",
-            f"csrs mstatus, x{temp_reg}",
-            "#if __riscv_xlen == 64",
-            f"LI(x{temp_reg}, MSTATUS_MPV)",
-            f"csrs mstatus, x{temp_reg}",
-            "#else",
-            f"LI(x{temp_reg}, MSTATUSH_MPV)",
-            f"csrs mstatush, x{temp_reg}",
-            "#endif",
-            f"LA(x{temp_reg}, 1f)",
-            f"csrw mepc, x{temp_reg}",
-            "mret",
-            "1:",
-        ]
-        if home == "m"
-        else ["RVTEST_TSBI_GOTO_VSMODE"]
-    )
+    enter_vs = [*setup_mret("VS", temp_reg, "1f"), "mret", "1:"] if home == "m" else ["RVTEST_TSBI_GOTO_VSMODE"]
 
     def fault(kind: str) -> str:
         return f"LI_FIXED_LEN(x{addr_reg}, RVMODEL_ACCESS_FAULT_ADDRESS_{kind})"

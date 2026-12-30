@@ -22,6 +22,7 @@ the shadow stack (SS), read/write (RW) and read-only (RO) pages, which share one
 from collections.abc import Callable
 from typing import Literal, NamedTuple
 
+from testgen.asm.csr import write_mpv
 from testgen.asm.helpers import arch_block, comment_banner, gated, write_sigupd
 from testgen.asm.tsbi import tsbi_call, tsbi_call_or_direct
 from testgen.data.state import TestData
@@ -680,19 +681,6 @@ def _generate_mprv_non_idempotent(test_data: TestData) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def _mpv(op: str, reg: int) -> list[str]:
-    """Set or clear mstatus.MPV, which is in mstatush on RV32."""
-    return [
-        "#if __riscv_xlen == 64",
-        f"LI(x{reg}, MSTATUS_MPV)",
-        f"{op} mstatus, x{reg}",
-        "#else",
-        f"LI(x{reg}, MSTATUSH_MPV)",
-        f"{op} mstatush, x{reg}",
-        "#endif",
-    ]
-
-
 def _generate_ssamoswap_mprv_virt(test_data: TestData) -> list[str]:
     """SSAMOSWAP at M with MPRV=1 and MPV=1 accesses memory as VS-mode (MPP=S) or VU-mode (MPP=U).
 
@@ -740,11 +728,11 @@ def _generate_ssamoswap_mprv_virt(test_data: TestData) -> list[str]:
                 f"LI(x{rs2_reg}, 0x11223344)",
                 f"LI(x{rd_reg}, 0x0DDBA11)   # kept if the swap faults",
                 *_mprv_on(mask_reg, mpp),
-                *_mpv("csrs", mask_reg),
+                *write_mpv("csrs", mask_reg),
                 test_data.add_testcase(f"ssamoswap_{width}_mprv_mpv_{case}", coverpoint, _CG_SM),
                 f"ssamoswap.{width} x{rd_reg}, x{rs2_reg}, (x{addr_reg})",
                 *_mprv_off(mask_reg),
-                *_mpv("csrc", mask_reg),
+                *write_mpv("csrc", mask_reg),
                 write_sigupd(rd_reg, test_data),
             ]
             lines.extend(ssamoswap_only(width, body))

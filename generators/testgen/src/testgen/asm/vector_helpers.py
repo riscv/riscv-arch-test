@@ -620,8 +620,8 @@ def store_target_checks(
     The base suite checks only element 0, and the target otherwise holds whatever an earlier test stored there, which
     can match (index data in vs3/vs2 overlaps, or the one mask bit vsm.v checks at vl = 1). Element 0 of each field
     of vd becomes the complement of vs3's, and the same store, unmasked, writes vd to the target, so a store that
-    doesn't happen changes every checked bit. The access-fault tests skip this, because only the store under test
-    should trap.
+    doesn't happen changes every checked bit. The misaligned tests move rs1 after this fill, so it can miss
+    part or all of their target. The access-fault tests skip it, because only the store under test should trap.
 
     Returns the lines to run before and after the test's vtype is set, the read back, and the params for the check.
     """

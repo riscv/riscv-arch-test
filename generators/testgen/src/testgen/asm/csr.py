@@ -550,3 +550,40 @@ def write_stce(test_data: TestData, enable: bool, priv: str, henvcfg: bool = Fal
     ]
     test_data.int_regs.return_register(reg)
     return lines
+
+
+def write_mpv(op: str, reg: int) -> list[str]:
+    """Set (op "csrs") or clear ("csrc") mstatus.MPV, which is in mstatush on RV32, using temporary register reg."""
+    return [
+        "#if __riscv_xlen == 64",
+        f"LI(x{reg}, MSTATUS_MPV)",
+        f"{op} mstatus, x{reg}",
+        "#else",
+        f"LI(x{reg}, MSTATUSH_MPV)",
+        f"{op} mstatush, x{reg}",
+        "#endif",
+    ]
+
+
+def setup_mret(mode: str, reg: int, target: str) -> list[str]:
+    """
+    Set up mstatus.MPP, MPV and mepc in M-mode so that the next mret enters mode at target.
+
+    RVTEST_TSBI_GOTO_* also enters the mode, but it traps, which overwrites the M-mode trap CSRs.
+
+    Args:
+        mode: Privilege mode to enter: "S" (HS when H is implemented), "U", "VS" or "VU"
+        reg: Temporary register
+        target: Label where mode starts
+
+    Returns:
+        List of assembly lines
+    """
+    return [
+        f"LI(x{reg}, MSTATUS_MPP)",
+        f"csrc mstatus, x{reg}",
+        *([f"LI(x{reg}, MPP_SMODE)", f"csrs mstatus, x{reg}"] if mode in ("S", "VS") else []),
+        *(write_mpv("csrs", reg) if mode in ("VS", "VU") else gated(write_mpv("csrc", reg), "defined(H_SUPPORTED)")),
+        f"LA(x{reg}, {target})",
+        f"csrw mepc, x{reg}",
+    ]

@@ -25045,8 +25045,6 @@ covergroup Zve32x_vloxseg2ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -25213,8 +25211,6 @@ covergroup Zve32x_vloxseg2ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -25380,8 +25376,6 @@ covergroup Zve32x_vloxseg2ei16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -25523,8 +25517,6 @@ covergroup Zve32x_vloxseg2ei32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -25692,8 +25684,6 @@ covergroup Zve32x_vloxseg2ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -25858,8 +25848,6 @@ covergroup Zve32x_vloxseg2ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -26030,8 +26018,6 @@ covergroup Zve32x_vloxseg2ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -26198,8 +26184,6 @@ covergroup Zve32x_vloxseg2ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -26365,8 +26349,6 @@ covergroup Zve32x_vloxseg2ei8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -26510,8 +26492,6 @@ covergroup Zve32x_vloxseg3ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -26654,8 +26634,6 @@ covergroup Zve32x_vloxseg3ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -26794,8 +26772,6 @@ covergroup Zve32x_vloxseg3ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -26940,8 +26916,6 @@ covergroup Zve32x_vloxseg3ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -27084,8 +27058,6 @@ covergroup Zve32x_vloxseg3ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -27224,8 +27196,6 @@ covergroup Zve32x_vloxseg3ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -27370,8 +27340,6 @@ covergroup Zve32x_vloxseg3ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -27514,8 +27482,6 @@ covergroup Zve32x_vloxseg3ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -27654,8 +27620,6 @@ covergroup Zve32x_vloxseg3ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -27825,8 +27789,6 @@ covergroup Zve32x_vloxseg4ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -27994,8 +27956,6 @@ covergroup Zve32x_vloxseg4ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -28159,8 +28119,6 @@ covergroup Zve32x_vloxseg4ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -28330,8 +28288,6 @@ covergroup Zve32x_vloxseg4ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -28499,8 +28455,6 @@ covergroup Zve32x_vloxseg4ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -28664,8 +28618,6 @@ covergroup Zve32x_vloxseg4ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -28835,8 +28787,6 @@ covergroup Zve32x_vloxseg4ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -29004,8 +28954,6 @@ covergroup Zve32x_vloxseg4ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -29170,8 +29118,6 @@ covergroup Zve32x_vloxseg4ei8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -29316,8 +29262,6 @@ covergroup Zve32x_vloxseg5ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -29459,8 +29403,6 @@ covergroup Zve32x_vloxseg5ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -29600,8 +29542,6 @@ covergroup Zve32x_vloxseg5ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -29747,8 +29687,6 @@ covergroup Zve32x_vloxseg5ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -29890,8 +29828,6 @@ covergroup Zve32x_vloxseg5ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -30031,8 +29967,6 @@ covergroup Zve32x_vloxseg5ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -30178,8 +30112,6 @@ covergroup Zve32x_vloxseg5ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -30321,8 +30253,6 @@ covergroup Zve32x_vloxseg5ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -30462,8 +30392,6 @@ covergroup Zve32x_vloxseg5ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -30610,8 +30538,6 @@ covergroup Zve32x_vloxseg6ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -30754,8 +30680,6 @@ covergroup Zve32x_vloxseg6ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -30896,8 +30820,6 @@ covergroup Zve32x_vloxseg6ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -31044,8 +30966,6 @@ covergroup Zve32x_vloxseg6ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -31188,8 +31108,6 @@ covergroup Zve32x_vloxseg6ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -31330,8 +31248,6 @@ covergroup Zve32x_vloxseg6ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -31478,8 +31394,6 @@ covergroup Zve32x_vloxseg6ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -31622,8 +31536,6 @@ covergroup Zve32x_vloxseg6ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -31764,8 +31676,6 @@ covergroup Zve32x_vloxseg6ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -31913,8 +31823,6 @@ covergroup Zve32x_vloxseg7ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -32058,8 +31966,6 @@ covergroup Zve32x_vloxseg7ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -32201,8 +32107,6 @@ covergroup Zve32x_vloxseg7ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -32350,8 +32254,6 @@ covergroup Zve32x_vloxseg7ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -32495,8 +32397,6 @@ covergroup Zve32x_vloxseg7ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -32638,8 +32538,6 @@ covergroup Zve32x_vloxseg7ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -32787,8 +32685,6 @@ covergroup Zve32x_vloxseg7ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -32932,8 +32828,6 @@ covergroup Zve32x_vloxseg7ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -33075,8 +32969,6 @@ covergroup Zve32x_vloxseg7ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -33249,8 +33141,6 @@ covergroup Zve32x_vloxseg8ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -33419,8 +33309,6 @@ covergroup Zve32x_vloxseg8ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -33587,8 +33475,6 @@ covergroup Zve32x_vloxseg8ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -33761,8 +33647,6 @@ covergroup Zve32x_vloxseg8ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -33931,8 +33815,6 @@ covergroup Zve32x_vloxseg8ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -34099,8 +33981,6 @@ covergroup Zve32x_vloxseg8ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -34273,8 +34153,6 @@ covergroup Zve32x_vloxseg8ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -34443,8 +34321,6 @@ covergroup Zve32x_vloxseg8ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -34611,8 +34487,6 @@ covergroup Zve32x_vloxseg8ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -35847,8 +35721,6 @@ covergroup Zve32x_vlseg2e16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -35960,8 +35832,6 @@ covergroup Zve32x_vlseg2e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -36072,8 +35942,6 @@ covergroup Zve32x_vlseg2e16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -36263,8 +36131,6 @@ covergroup Zve32x_vlseg2e16ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -36452,8 +36318,6 @@ covergroup Zve32x_vlseg2e16ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -36643,8 +36507,6 @@ covergroup Zve32x_vlseg2e16ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -36754,8 +36616,6 @@ covergroup Zve32x_vlseg2e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -36867,8 +36727,6 @@ covergroup Zve32x_vlseg2e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -36978,8 +36836,6 @@ covergroup Zve32x_vlseg2e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -37137,8 +36993,6 @@ covergroup Zve32x_vlseg2e32ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -37327,8 +37181,6 @@ covergroup Zve32x_vlseg2e32ff_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -37516,8 +37368,6 @@ covergroup Zve32x_vlseg2e32ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -37631,8 +37481,6 @@ covergroup Zve32x_vlseg2e8_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -37748,8 +37596,6 @@ covergroup Zve32x_vlseg2e8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -37860,8 +37706,6 @@ covergroup Zve32x_vlseg2e8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -38054,8 +37898,6 @@ covergroup Zve32x_vlseg2e8ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -38247,8 +38089,6 @@ covergroup Zve32x_vlseg2e8ff_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -38437,8 +38277,6 @@ covergroup Zve32x_vlseg2e8ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -38549,8 +38387,6 @@ covergroup Zve32x_vlseg3e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -38663,8 +38499,6 @@ covergroup Zve32x_vlseg3e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -38775,8 +38609,6 @@ covergroup Zve32x_vlseg3e16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -38931,8 +38763,6 @@ covergroup Zve32x_vlseg3e16ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -39122,8 +38952,6 @@ covergroup Zve32x_vlseg3e16ff_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -39312,8 +39140,6 @@ covergroup Zve32x_vlseg3e16ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -39412,8 +39238,6 @@ covergroup Zve32x_vlseg3e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -39514,8 +39338,6 @@ covergroup Zve32x_vlseg3e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -39614,8 +39436,6 @@ covergroup Zve32x_vlseg3e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -39772,8 +39592,6 @@ covergroup Zve32x_vlseg3e32ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -39928,8 +39746,6 @@ covergroup Zve32x_vlseg3e32ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -40116,8 +39932,6 @@ covergroup Zve32x_vlseg3e32ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -40229,8 +40043,6 @@ covergroup Zve32x_vlseg3e8_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -40344,8 +40156,6 @@ covergroup Zve32x_vlseg3e8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -40457,8 +40267,6 @@ covergroup Zve32x_vlseg3e8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -40649,8 +40457,6 @@ covergroup Zve32x_vlseg3e8ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -40839,8 +40645,6 @@ covergroup Zve32x_vlseg3e8ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -41031,8 +40835,6 @@ covergroup Zve32x_vlseg3e8ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -41144,8 +40946,6 @@ covergroup Zve32x_vlseg4e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -41259,8 +41059,6 @@ covergroup Zve32x_vlseg4e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -41372,8 +41170,6 @@ covergroup Zve32x_vlseg4e16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -41529,8 +41325,6 @@ covergroup Zve32x_vlseg4e16ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -41721,8 +41515,6 @@ covergroup Zve32x_vlseg4e16ff_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -41912,8 +41704,6 @@ covergroup Zve32x_vlseg4e16ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -42013,8 +41803,6 @@ covergroup Zve32x_vlseg4e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -42116,8 +41904,6 @@ covergroup Zve32x_vlseg4e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -42217,8 +42003,6 @@ covergroup Zve32x_vlseg4e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -42376,8 +42160,6 @@ covergroup Zve32x_vlseg4e32ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -42533,8 +42315,6 @@ covergroup Zve32x_vlseg4e32ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -42722,8 +42502,6 @@ covergroup Zve32x_vlseg4e32ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -42836,8 +42614,6 @@ covergroup Zve32x_vlseg4e8_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -42952,8 +42728,6 @@ covergroup Zve32x_vlseg4e8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -43066,8 +42840,6 @@ covergroup Zve32x_vlseg4e8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -43259,8 +43031,6 @@ covergroup Zve32x_vlseg4e8ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -43450,8 +43220,6 @@ covergroup Zve32x_vlseg4e8ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -43643,8 +43411,6 @@ covergroup Zve32x_vlseg4e8ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -43754,8 +43520,6 @@ covergroup Zve32x_vlseg5e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -43867,8 +43631,6 @@ covergroup Zve32x_vlseg5e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -43978,8 +43740,6 @@ covergroup Zve32x_vlseg5e16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -44134,8 +43894,6 @@ covergroup Zve32x_vlseg5e16ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -44288,8 +44046,6 @@ covergroup Zve32x_vlseg5e16ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -44478,8 +44234,6 @@ covergroup Zve32x_vlseg5e16ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -44588,8 +44342,6 @@ covergroup Zve32x_vlseg5e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -44700,8 +44452,6 @@ covergroup Zve32x_vlseg5e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -44810,8 +44560,6 @@ covergroup Zve32x_vlseg5e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -44969,8 +44717,6 @@ covergroup Zve32x_vlseg5e32ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -45126,8 +44872,6 @@ covergroup Zve32x_vlseg5e32ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -45285,8 +45029,6 @@ covergroup Zve32x_vlseg5e32ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -45399,8 +45141,6 @@ covergroup Zve32x_vlseg5e8_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -45515,8 +45255,6 @@ covergroup Zve32x_vlseg5e8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -45629,8 +45367,6 @@ covergroup Zve32x_vlseg5e8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -45787,8 +45523,6 @@ covergroup Zve32x_vlseg5e8ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -45980,8 +45714,6 @@ covergroup Zve32x_vlseg5e8ff_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -46172,8 +45904,6 @@ covergroup Zve32x_vlseg5e8ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -46284,8 +46014,6 @@ covergroup Zve32x_vlseg6e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -46398,8 +46126,6 @@ covergroup Zve32x_vlseg6e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -46510,8 +46236,6 @@ covergroup Zve32x_vlseg6e16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -46667,8 +46391,6 @@ covergroup Zve32x_vlseg6e16ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -46822,8 +46544,6 @@ covergroup Zve32x_vlseg6e16ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -47013,8 +46733,6 @@ covergroup Zve32x_vlseg6e16ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -47124,8 +46842,6 @@ covergroup Zve32x_vlseg6e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -47237,8 +46953,6 @@ covergroup Zve32x_vlseg6e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -47348,8 +47062,6 @@ covergroup Zve32x_vlseg6e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -47508,8 +47220,6 @@ covergroup Zve32x_vlseg6e32ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -47666,8 +47376,6 @@ covergroup Zve32x_vlseg6e32ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -47826,8 +47534,6 @@ covergroup Zve32x_vlseg6e32ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -47941,8 +47647,6 @@ covergroup Zve32x_vlseg6e8_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -48058,8 +47762,6 @@ covergroup Zve32x_vlseg6e8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -48173,8 +47875,6 @@ covergroup Zve32x_vlseg6e8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -48332,8 +48032,6 @@ covergroup Zve32x_vlseg6e8ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -48526,8 +48224,6 @@ covergroup Zve32x_vlseg6e8ff_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -48719,8 +48415,6 @@ covergroup Zve32x_vlseg6e8ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -48832,8 +48526,6 @@ covergroup Zve32x_vlseg7e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -48947,8 +48639,6 @@ covergroup Zve32x_vlseg7e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -49060,8 +48750,6 @@ covergroup Zve32x_vlseg7e16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -49218,8 +48906,6 @@ covergroup Zve32x_vlseg7e16ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -49374,8 +49060,6 @@ covergroup Zve32x_vlseg7e16ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -49566,8 +49250,6 @@ covergroup Zve32x_vlseg7e16ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -49678,8 +49360,6 @@ covergroup Zve32x_vlseg7e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -49792,8 +49472,6 @@ covergroup Zve32x_vlseg7e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -49904,8 +49582,6 @@ covergroup Zve32x_vlseg7e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -50065,8 +49741,6 @@ covergroup Zve32x_vlseg7e32ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -50224,8 +49898,6 @@ covergroup Zve32x_vlseg7e32ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -50385,8 +50057,6 @@ covergroup Zve32x_vlseg7e32ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -50501,8 +50171,6 @@ covergroup Zve32x_vlseg7e8_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -50619,8 +50287,6 @@ covergroup Zve32x_vlseg7e8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -50735,8 +50401,6 @@ covergroup Zve32x_vlseg7e8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -50895,8 +50559,6 @@ covergroup Zve32x_vlseg7e8ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -51090,8 +50752,6 @@ covergroup Zve32x_vlseg7e8ff_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -51284,8 +50944,6 @@ covergroup Zve32x_vlseg7e8ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -51398,8 +51056,6 @@ covergroup Zve32x_vlseg8e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -51514,8 +51170,6 @@ covergroup Zve32x_vlseg8e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -51628,8 +51282,6 @@ covergroup Zve32x_vlseg8e16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -51787,8 +51439,6 @@ covergroup Zve32x_vlseg8e16ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -51944,8 +51594,6 @@ covergroup Zve32x_vlseg8e16ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -52137,8 +51785,6 @@ covergroup Zve32x_vlseg8e16ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -52250,8 +51896,6 @@ covergroup Zve32x_vlseg8e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -52365,8 +52009,6 @@ covergroup Zve32x_vlseg8e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -52478,8 +52120,6 @@ covergroup Zve32x_vlseg8e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -52640,8 +52280,6 @@ covergroup Zve32x_vlseg8e32ff_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -52800,8 +52438,6 @@ covergroup Zve32x_vlseg8e32ff_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -52962,8 +52598,6 @@ covergroup Zve32x_vlseg8e32ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -53079,8 +52713,6 @@ covergroup Zve32x_vlseg8e8_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -53198,8 +52830,6 @@ covergroup Zve32x_vlseg8e8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -53315,8 +52945,6 @@ covergroup Zve32x_vlseg8e8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -53476,8 +53104,6 @@ covergroup Zve32x_vlseg8e8ff_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -53672,8 +53298,6 @@ covergroup Zve32x_vlseg8e8ff_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -53867,8 +53491,6 @@ covergroup Zve32x_vlseg8e8ff_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -53992,8 +53614,6 @@ covergroup Zve32x_vlsseg2e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -54119,8 +53739,6 @@ covergroup Zve32x_vlsseg2e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -54245,8 +53863,6 @@ covergroup Zve32x_vlsseg2e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -54369,8 +53985,6 @@ covergroup Zve32x_vlsseg2e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -54495,8 +54109,6 @@ covergroup Zve32x_vlsseg2e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -54619,8 +54231,6 @@ covergroup Zve32x_vlsseg2e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -54749,8 +54359,6 @@ covergroup Zve32x_vlsseg2e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -54878,8 +54486,6 @@ covergroup Zve32x_vlsseg2e8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -55003,8 +54609,6 @@ covergroup Zve32x_vlsseg2e8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -55130,8 +54734,6 @@ covergroup Zve32x_vlsseg3e16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -55255,8 +54857,6 @@ covergroup Zve32x_vlsseg3e16_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -55382,8 +54982,6 @@ covergroup Zve32x_vlsseg3e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -55504,8 +55102,6 @@ covergroup Zve32x_vlsseg3e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -55628,8 +55224,6 @@ covergroup Zve32x_vlsseg3e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -55750,8 +55344,6 @@ covergroup Zve32x_vlsseg3e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -55878,8 +55470,6 @@ covergroup Zve32x_vlsseg3e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -56004,8 +55594,6 @@ covergroup Zve32x_vlsseg3e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -56132,8 +55720,6 @@ covergroup Zve32x_vlsseg3e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -56258,8 +55844,6 @@ covergroup Zve32x_vlsseg4e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -56386,8 +55970,6 @@ covergroup Zve32x_vlsseg4e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -56513,8 +56095,6 @@ covergroup Zve32x_vlsseg4e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -56636,8 +56216,6 @@ covergroup Zve32x_vlsseg4e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -56761,8 +56339,6 @@ covergroup Zve32x_vlsseg4e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -56884,8 +56460,6 @@ covergroup Zve32x_vlsseg4e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -57013,8 +56587,6 @@ covergroup Zve32x_vlsseg4e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -57140,8 +56712,6 @@ covergroup Zve32x_vlsseg4e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -57269,8 +56839,6 @@ covergroup Zve32x_vlsseg4e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -57393,8 +56961,6 @@ covergroup Zve32x_vlsseg5e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -57519,8 +57085,6 @@ covergroup Zve32x_vlsseg5e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -57644,8 +57208,6 @@ covergroup Zve32x_vlsseg5e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -57767,8 +57329,6 @@ covergroup Zve32x_vlsseg5e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -57892,8 +57452,6 @@ covergroup Zve32x_vlsseg5e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -58015,8 +57573,6 @@ covergroup Zve32x_vlsseg5e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -58144,8 +57700,6 @@ covergroup Zve32x_vlsseg5e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -58271,8 +57825,6 @@ covergroup Zve32x_vlsseg5e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -58400,8 +57952,6 @@ covergroup Zve32x_vlsseg5e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -58525,8 +58075,6 @@ covergroup Zve32x_vlsseg6e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -58652,8 +58200,6 @@ covergroup Zve32x_vlsseg6e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -58778,8 +58324,6 @@ covergroup Zve32x_vlsseg6e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -58902,8 +58446,6 @@ covergroup Zve32x_vlsseg6e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -59028,8 +58570,6 @@ covergroup Zve32x_vlsseg6e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -59152,8 +58692,6 @@ covergroup Zve32x_vlsseg6e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -59282,8 +58820,6 @@ covergroup Zve32x_vlsseg6e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -59410,8 +58946,6 @@ covergroup Zve32x_vlsseg6e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -59540,8 +59074,6 @@ covergroup Zve32x_vlsseg6e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -59666,8 +59198,6 @@ covergroup Zve32x_vlsseg7e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -59794,8 +59324,6 @@ covergroup Zve32x_vlsseg7e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -59921,8 +59449,6 @@ covergroup Zve32x_vlsseg7e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -60046,8 +59572,6 @@ covergroup Zve32x_vlsseg7e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -60173,8 +59697,6 @@ covergroup Zve32x_vlsseg7e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -60298,8 +59820,6 @@ covergroup Zve32x_vlsseg7e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -60429,8 +59949,6 @@ covergroup Zve32x_vlsseg7e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -60558,8 +60076,6 @@ covergroup Zve32x_vlsseg7e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -60689,8 +60205,6 @@ covergroup Zve32x_vlsseg7e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -60816,8 +60330,6 @@ covergroup Zve32x_vlsseg8e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -60945,8 +60457,6 @@ covergroup Zve32x_vlsseg8e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -61073,8 +60583,6 @@ covergroup Zve32x_vlsseg8e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -61199,8 +60707,6 @@ covergroup Zve32x_vlsseg8e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -61327,8 +60833,6 @@ covergroup Zve32x_vlsseg8e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -61453,8 +60957,6 @@ covergroup Zve32x_vlsseg8e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -61585,8 +61087,6 @@ covergroup Zve32x_vlsseg8e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -61716,8 +61216,6 @@ covergroup Zve32x_vlsseg8e8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -61846,8 +61344,6 @@ covergroup Zve32x_vlsseg8e8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -63498,8 +62994,6 @@ covergroup Zve32x_vluxseg2ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -63656,8 +63150,6 @@ covergroup Zve32x_vluxseg2ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -63813,8 +63305,6 @@ covergroup Zve32x_vluxseg2ei16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -63946,8 +63436,6 @@ covergroup Zve32x_vluxseg2ei32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -64105,8 +63593,6 @@ covergroup Zve32x_vluxseg2ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -64261,8 +63747,6 @@ covergroup Zve32x_vluxseg2ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -64423,8 +63907,6 @@ covergroup Zve32x_vluxseg2ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -64581,8 +64063,6 @@ covergroup Zve32x_vluxseg2ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -64738,8 +64218,6 @@ covergroup Zve32x_vluxseg2ei8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -64873,8 +64351,6 @@ covergroup Zve32x_vluxseg3ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -65007,8 +64483,6 @@ covergroup Zve32x_vluxseg3ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -65137,8 +64611,6 @@ covergroup Zve32x_vluxseg3ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -65273,8 +64745,6 @@ covergroup Zve32x_vluxseg3ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -65407,8 +64877,6 @@ covergroup Zve32x_vluxseg3ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -65537,8 +65005,6 @@ covergroup Zve32x_vluxseg3ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -65673,8 +65139,6 @@ covergroup Zve32x_vluxseg3ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -65807,8 +65271,6 @@ covergroup Zve32x_vluxseg3ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -65937,8 +65399,6 @@ covergroup Zve32x_vluxseg3ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -66098,8 +65558,6 @@ covergroup Zve32x_vluxseg4ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -66257,8 +65715,6 @@ covergroup Zve32x_vluxseg4ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -66412,8 +65868,6 @@ covergroup Zve32x_vluxseg4ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -66573,8 +66027,6 @@ covergroup Zve32x_vluxseg4ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -66732,8 +66184,6 @@ covergroup Zve32x_vluxseg4ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -66887,8 +66337,6 @@ covergroup Zve32x_vluxseg4ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -67048,8 +66496,6 @@ covergroup Zve32x_vluxseg4ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -67207,8 +66653,6 @@ covergroup Zve32x_vluxseg4ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -67363,8 +66807,6 @@ covergroup Zve32x_vluxseg4ei8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -67499,8 +66941,6 @@ covergroup Zve32x_vluxseg5ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -67632,8 +67072,6 @@ covergroup Zve32x_vluxseg5ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -67763,8 +67201,6 @@ covergroup Zve32x_vluxseg5ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -67900,8 +67336,6 @@ covergroup Zve32x_vluxseg5ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -68033,8 +67467,6 @@ covergroup Zve32x_vluxseg5ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -68164,8 +67596,6 @@ covergroup Zve32x_vluxseg5ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -68301,8 +67731,6 @@ covergroup Zve32x_vluxseg5ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -68434,8 +67862,6 @@ covergroup Zve32x_vluxseg5ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -68565,8 +67991,6 @@ covergroup Zve32x_vluxseg5ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -68703,8 +68127,6 @@ covergroup Zve32x_vluxseg6ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -68837,8 +68259,6 @@ covergroup Zve32x_vluxseg6ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -68969,8 +68389,6 @@ covergroup Zve32x_vluxseg6ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -69107,8 +68525,6 @@ covergroup Zve32x_vluxseg6ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -69241,8 +68657,6 @@ covergroup Zve32x_vluxseg6ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -69373,8 +68787,6 @@ covergroup Zve32x_vluxseg6ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -69511,8 +68923,6 @@ covergroup Zve32x_vluxseg6ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -69645,8 +69055,6 @@ covergroup Zve32x_vluxseg6ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -69777,8 +69185,6 @@ covergroup Zve32x_vluxseg6ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -69916,8 +69322,6 @@ covergroup Zve32x_vluxseg7ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -70051,8 +69455,6 @@ covergroup Zve32x_vluxseg7ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -70184,8 +69586,6 @@ covergroup Zve32x_vluxseg7ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -70323,8 +69723,6 @@ covergroup Zve32x_vluxseg7ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -70458,8 +69856,6 @@ covergroup Zve32x_vluxseg7ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -70591,8 +69987,6 @@ covergroup Zve32x_vluxseg7ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -70730,8 +70124,6 @@ covergroup Zve32x_vluxseg7ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -70865,8 +70257,6 @@ covergroup Zve32x_vluxseg7ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -70998,8 +70388,6 @@ covergroup Zve32x_vluxseg7ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -71162,8 +70550,6 @@ covergroup Zve32x_vluxseg8ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -71322,8 +70708,6 @@ covergroup Zve32x_vluxseg8ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -71480,8 +70864,6 @@ covergroup Zve32x_vluxseg8ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -71644,8 +71026,6 @@ covergroup Zve32x_vluxseg8ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -71804,8 +71184,6 @@ covergroup Zve32x_vluxseg8ei32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -71962,8 +71340,6 @@ covergroup Zve32x_vluxseg8ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -72126,8 +71502,6 @@ covergroup Zve32x_vluxseg8ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -72286,8 +71660,6 @@ covergroup Zve32x_vluxseg8ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -72444,8 +71816,6 @@ covergroup Zve32x_vluxseg8ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -158872,8 +158242,6 @@ covergroup Zve32x_vsoxseg2ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -159050,8 +158418,6 @@ covergroup Zve32x_vsoxseg2ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -159217,8 +158583,6 @@ covergroup Zve32x_vsoxseg2ei16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -159360,8 +158724,6 @@ covergroup Zve32x_vsoxseg2ei32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -159528,8 +158890,6 @@ covergroup Zve32x_vsoxseg2ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -159705,8 +159065,6 @@ covergroup Zve32x_vsoxseg2ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -159887,8 +159245,6 @@ covergroup Zve32x_vsoxseg2ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -160055,8 +159411,6 @@ covergroup Zve32x_vsoxseg2ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -160222,8 +159576,6 @@ covergroup Zve32x_vsoxseg2ei8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -160366,8 +159718,6 @@ covergroup Zve32x_vsoxseg3ei16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -160522,8 +159872,6 @@ covergroup Zve32x_vsoxseg3ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -160662,8 +160010,6 @@ covergroup Zve32x_vsoxseg3ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -160808,8 +160154,6 @@ covergroup Zve32x_vsoxseg3ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -160951,8 +160295,6 @@ covergroup Zve32x_vsoxseg3ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -161103,8 +160445,6 @@ covergroup Zve32x_vsoxseg3ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -161260,8 +160600,6 @@ covergroup Zve32x_vsoxseg3ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -161404,8 +160742,6 @@ covergroup Zve32x_vsoxseg3ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -161544,8 +160880,6 @@ covergroup Zve32x_vsoxseg3ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -161714,8 +161048,6 @@ covergroup Zve32x_vsoxseg4ei16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -161896,8 +161228,6 @@ covergroup Zve32x_vsoxseg4ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -162061,8 +161391,6 @@ covergroup Zve32x_vsoxseg4ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -162232,8 +161560,6 @@ covergroup Zve32x_vsoxseg4ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -162400,8 +161726,6 @@ covergroup Zve32x_vsoxseg4ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -162578,8 +161902,6 @@ covergroup Zve32x_vsoxseg4ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -162761,8 +162083,6 @@ covergroup Zve32x_vsoxseg4ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -162930,8 +162250,6 @@ covergroup Zve32x_vsoxseg4ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -163096,8 +162414,6 @@ covergroup Zve32x_vsoxseg4ei8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -163241,8 +162557,6 @@ covergroup Zve32x_vsoxseg5ei16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -163398,8 +162712,6 @@ covergroup Zve32x_vsoxseg5ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -163539,8 +162851,6 @@ covergroup Zve32x_vsoxseg5ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -163686,8 +162996,6 @@ covergroup Zve32x_vsoxseg5ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -163828,8 +163136,6 @@ covergroup Zve32x_vsoxseg5ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -163983,8 +163289,6 @@ covergroup Zve32x_vsoxseg5ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -164143,8 +163447,6 @@ covergroup Zve32x_vsoxseg5ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -164286,8 +163588,6 @@ covergroup Zve32x_vsoxseg5ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -164427,8 +163727,6 @@ covergroup Zve32x_vsoxseg5ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -164574,8 +163872,6 @@ covergroup Zve32x_vsoxseg6ei16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -164733,8 +164029,6 @@ covergroup Zve32x_vsoxseg6ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -164875,8 +164169,6 @@ covergroup Zve32x_vsoxseg6ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -165023,8 +164315,6 @@ covergroup Zve32x_vsoxseg6ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -165166,8 +164456,6 @@ covergroup Zve32x_vsoxseg6ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -165323,8 +164611,6 @@ covergroup Zve32x_vsoxseg6ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -165485,8 +164771,6 @@ covergroup Zve32x_vsoxseg6ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -165629,8 +164913,6 @@ covergroup Zve32x_vsoxseg6ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -165771,8 +165053,6 @@ covergroup Zve32x_vsoxseg6ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -165919,8 +165199,6 @@ covergroup Zve32x_vsoxseg7ei16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -166080,8 +165358,6 @@ covergroup Zve32x_vsoxseg7ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -166223,8 +165499,6 @@ covergroup Zve32x_vsoxseg7ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -166372,8 +165646,6 @@ covergroup Zve32x_vsoxseg7ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -166516,8 +165788,6 @@ covergroup Zve32x_vsoxseg7ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -166675,8 +165945,6 @@ covergroup Zve32x_vsoxseg7ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -166839,8 +166107,6 @@ covergroup Zve32x_vsoxseg7ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -166984,8 +166250,6 @@ covergroup Zve32x_vsoxseg7ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -167127,8 +166391,6 @@ covergroup Zve32x_vsoxseg7ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -167300,8 +166562,6 @@ covergroup Zve32x_vsoxseg8ei16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -167487,8 +166747,6 @@ covergroup Zve32x_vsoxseg8ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -167655,8 +166913,6 @@ covergroup Zve32x_vsoxseg8ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -167829,8 +167085,6 @@ covergroup Zve32x_vsoxseg8ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -167998,8 +167252,6 @@ covergroup Zve32x_vsoxseg8ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -168183,8 +167435,6 @@ covergroup Zve32x_vsoxseg8ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -168373,8 +167623,6 @@ covergroup Zve32x_vsoxseg8ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -168543,8 +167791,6 @@ covergroup Zve32x_vsoxseg8ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -168711,8 +167957,6 @@ covergroup Zve32x_vsoxseg8ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -173703,8 +172947,6 @@ covergroup Zve32x_vsseg2e16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -173815,8 +173057,6 @@ covergroup Zve32x_vsseg2e16_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -173929,8 +173169,6 @@ covergroup Zve32x_vsseg2e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -174040,8 +173278,6 @@ covergroup Zve32x_vsseg2e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -174153,8 +173389,6 @@ covergroup Zve32x_vsseg2e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -174264,8 +173498,6 @@ covergroup Zve32x_vsseg2e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -174381,8 +173613,6 @@ covergroup Zve32x_vsseg2e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -174497,8 +173727,6 @@ covergroup Zve32x_vsseg2e8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -174609,8 +173837,6 @@ covergroup Zve32x_vsseg2e8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -174723,8 +173949,6 @@ covergroup Zve32x_vsseg3e16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -174835,8 +174059,6 @@ covergroup Zve32x_vsseg3e16_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -174949,8 +174171,6 @@ covergroup Zve32x_vsseg3e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -175049,8 +174269,6 @@ covergroup Zve32x_vsseg3e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -175151,8 +174369,6 @@ covergroup Zve32x_vsseg3e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -175251,8 +174467,6 @@ covergroup Zve32x_vsseg3e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -175366,8 +174580,6 @@ covergroup Zve32x_vsseg3e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -175479,8 +174691,6 @@ covergroup Zve32x_vsseg3e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -175594,8 +174804,6 @@ covergroup Zve32x_vsseg3e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -175707,8 +174915,6 @@ covergroup Zve32x_vsseg4e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -175822,8 +175028,6 @@ covergroup Zve32x_vsseg4e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -175936,8 +175140,6 @@ covergroup Zve32x_vsseg4e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -176046,8 +175248,6 @@ covergroup Zve32x_vsseg4e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -176158,8 +175358,6 @@ covergroup Zve32x_vsseg4e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -176268,8 +175466,6 @@ covergroup Zve32x_vsseg4e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -176384,8 +175580,6 @@ covergroup Zve32x_vsseg4e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -176498,8 +175692,6 @@ covergroup Zve32x_vsseg4e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -176614,8 +175806,6 @@ covergroup Zve32x_vsseg4e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -176725,8 +175915,6 @@ covergroup Zve32x_vsseg5e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -176838,8 +176026,6 @@ covergroup Zve32x_vsseg5e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -176950,8 +176136,6 @@ covergroup Zve32x_vsseg5e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -177060,8 +176244,6 @@ covergroup Zve32x_vsseg5e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -177172,8 +176354,6 @@ covergroup Zve32x_vsseg5e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -177282,8 +176462,6 @@ covergroup Zve32x_vsseg5e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -177398,8 +176576,6 @@ covergroup Zve32x_vsseg5e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -177512,8 +176688,6 @@ covergroup Zve32x_vsseg5e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -177628,8 +176802,6 @@ covergroup Zve32x_vsseg5e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -177740,8 +176912,6 @@ covergroup Zve32x_vsseg6e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -177854,8 +177024,6 @@ covergroup Zve32x_vsseg6e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -177967,8 +177135,6 @@ covergroup Zve32x_vsseg6e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -178078,8 +177244,6 @@ covergroup Zve32x_vsseg6e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -178191,8 +177355,6 @@ covergroup Zve32x_vsseg6e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -178302,8 +177464,6 @@ covergroup Zve32x_vsseg6e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -178419,8 +177579,6 @@ covergroup Zve32x_vsseg6e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -178534,8 +177692,6 @@ covergroup Zve32x_vsseg6e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -178651,8 +177807,6 @@ covergroup Zve32x_vsseg6e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -178764,8 +177918,6 @@ covergroup Zve32x_vsseg7e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -178879,8 +178031,6 @@ covergroup Zve32x_vsseg7e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -178993,8 +178143,6 @@ covergroup Zve32x_vsseg7e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -179105,8 +178253,6 @@ covergroup Zve32x_vsseg7e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -179219,8 +178365,6 @@ covergroup Zve32x_vsseg7e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -179331,8 +178475,6 @@ covergroup Zve32x_vsseg7e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -179449,8 +178591,6 @@ covergroup Zve32x_vsseg7e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -179565,8 +178705,6 @@ covergroup Zve32x_vsseg7e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -179683,8 +178821,6 @@ covergroup Zve32x_vsseg7e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -179797,8 +178933,6 @@ covergroup Zve32x_vsseg8e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -179913,8 +179047,6 @@ covergroup Zve32x_vsseg8e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -180028,8 +179160,6 @@ covergroup Zve32x_vsseg8e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -180141,8 +179271,6 @@ covergroup Zve32x_vsseg8e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -180256,8 +179384,6 @@ covergroup Zve32x_vsseg8e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -180369,8 +179495,6 @@ covergroup Zve32x_vsseg8e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -180488,8 +179612,6 @@ covergroup Zve32x_vsseg8e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -180606,8 +179728,6 @@ covergroup Zve32x_vsseg8e8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -180723,8 +179843,6 @@ covergroup Zve32x_vsseg8e8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -184930,8 +184048,6 @@ covergroup Zve32x_vssseg2e16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -185055,8 +184171,6 @@ covergroup Zve32x_vssseg2e16_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -185182,8 +184296,6 @@ covergroup Zve32x_vssseg2e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -185306,8 +184418,6 @@ covergroup Zve32x_vssseg2e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -185432,8 +184542,6 @@ covergroup Zve32x_vssseg2e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -185556,8 +184664,6 @@ covergroup Zve32x_vssseg2e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -185686,8 +184792,6 @@ covergroup Zve32x_vssseg2e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -185815,8 +184919,6 @@ covergroup Zve32x_vssseg2e8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -185940,8 +185042,6 @@ covergroup Zve32x_vssseg2e8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -186067,8 +185167,6 @@ covergroup Zve32x_vssseg3e16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -186192,8 +185290,6 @@ covergroup Zve32x_vssseg3e16_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -186319,8 +185415,6 @@ covergroup Zve32x_vssseg3e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -186441,8 +185535,6 @@ covergroup Zve32x_vssseg3e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -186565,8 +185657,6 @@ covergroup Zve32x_vssseg3e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -186687,8 +185777,6 @@ covergroup Zve32x_vssseg3e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -186815,8 +185903,6 @@ covergroup Zve32x_vssseg3e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -186941,8 +186027,6 @@ covergroup Zve32x_vssseg3e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -187069,8 +186153,6 @@ covergroup Zve32x_vssseg3e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -187195,8 +186277,6 @@ covergroup Zve32x_vssseg4e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -187323,8 +186403,6 @@ covergroup Zve32x_vssseg4e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -187450,8 +186528,6 @@ covergroup Zve32x_vssseg4e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -187573,8 +186649,6 @@ covergroup Zve32x_vssseg4e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -187698,8 +186772,6 @@ covergroup Zve32x_vssseg4e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -187821,8 +186893,6 @@ covergroup Zve32x_vssseg4e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -187950,8 +187020,6 @@ covergroup Zve32x_vssseg4e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -188077,8 +187145,6 @@ covergroup Zve32x_vssseg4e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -188206,8 +187272,6 @@ covergroup Zve32x_vssseg4e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -188330,8 +187394,6 @@ covergroup Zve32x_vssseg5e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -188456,8 +187518,6 @@ covergroup Zve32x_vssseg5e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -188581,8 +187641,6 @@ covergroup Zve32x_vssseg5e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -188704,8 +187762,6 @@ covergroup Zve32x_vssseg5e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -188829,8 +187885,6 @@ covergroup Zve32x_vssseg5e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -188952,8 +188006,6 @@ covergroup Zve32x_vssseg5e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -189081,8 +188133,6 @@ covergroup Zve32x_vssseg5e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -189208,8 +188258,6 @@ covergroup Zve32x_vssseg5e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -189337,8 +188385,6 @@ covergroup Zve32x_vssseg5e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -189462,8 +188508,6 @@ covergroup Zve32x_vssseg6e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -189589,8 +188633,6 @@ covergroup Zve32x_vssseg6e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -189715,8 +188757,6 @@ covergroup Zve32x_vssseg6e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -189839,8 +188879,6 @@ covergroup Zve32x_vssseg6e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -189965,8 +189003,6 @@ covergroup Zve32x_vssseg6e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -190089,8 +189125,6 @@ covergroup Zve32x_vssseg6e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -190219,8 +189253,6 @@ covergroup Zve32x_vssseg6e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -190347,8 +189379,6 @@ covergroup Zve32x_vssseg6e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -190477,8 +189507,6 @@ covergroup Zve32x_vssseg6e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -190603,8 +189631,6 @@ covergroup Zve32x_vssseg7e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -190731,8 +189757,6 @@ covergroup Zve32x_vssseg7e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -190858,8 +189882,6 @@ covergroup Zve32x_vssseg7e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -190983,8 +190005,6 @@ covergroup Zve32x_vssseg7e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -191110,8 +190130,6 @@ covergroup Zve32x_vssseg7e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -191235,8 +190253,6 @@ covergroup Zve32x_vssseg7e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -191366,8 +190382,6 @@ covergroup Zve32x_vssseg7e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -191495,8 +190509,6 @@ covergroup Zve32x_vssseg7e8_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -191626,8 +190638,6 @@ covergroup Zve32x_vssseg7e8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -191753,8 +190763,6 @@ covergroup Zve32x_vssseg8e16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -191882,8 +190890,6 @@ covergroup Zve32x_vssseg8e16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -192010,8 +191016,6 @@ covergroup Zve32x_vssseg8e16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -192136,8 +191140,6 @@ covergroup Zve32x_vssseg8e32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -192264,8 +191266,6 @@ covergroup Zve32x_vssseg8e32_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -192390,8 +191390,6 @@ covergroup Zve32x_vssseg8e32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -192522,8 +191520,6 @@ covergroup Zve32x_vssseg8e8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -192653,8 +191649,6 @@ covergroup Zve32x_vssseg8e8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -192783,8 +191777,6 @@ covergroup Zve32x_vssseg8e8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -197925,8 +196917,6 @@ covergroup Zve32x_vsuxseg2ei16_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -198093,8 +197083,6 @@ covergroup Zve32x_vsuxseg2ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -198250,8 +197238,6 @@ covergroup Zve32x_vsuxseg2ei16_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -198383,8 +197369,6 @@ covergroup Zve32x_vsuxseg2ei32_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -198541,8 +197525,6 @@ covergroup Zve32x_vsuxseg2ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -198708,8 +197690,6 @@ covergroup Zve32x_vsuxseg2ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul4max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -198880,8 +197860,6 @@ covergroup Zve32x_vsuxseg2ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -199038,8 +198016,6 @@ covergroup Zve32x_vsuxseg2ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -199195,8 +198171,6 @@ covergroup Zve32x_vsuxseg2ei8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul4max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -199329,8 +198303,6 @@ covergroup Zve32x_vsuxseg3ei16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -199475,8 +198447,6 @@ covergroup Zve32x_vsuxseg3ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -199605,8 +198575,6 @@ covergroup Zve32x_vsuxseg3ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -199741,8 +198709,6 @@ covergroup Zve32x_vsuxseg3ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -199874,8 +198840,6 @@ covergroup Zve32x_vsuxseg3ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -200016,8 +198980,6 @@ covergroup Zve32x_vsuxseg3ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -200163,8 +199125,6 @@ covergroup Zve32x_vsuxseg3ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -200297,8 +199257,6 @@ covergroup Zve32x_vsuxseg3ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -200427,8 +199385,6 @@ covergroup Zve32x_vsuxseg3ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -200587,8 +199543,6 @@ covergroup Zve32x_vsuxseg4ei16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -200759,8 +199713,6 @@ covergroup Zve32x_vsuxseg4ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -200914,8 +199866,6 @@ covergroup Zve32x_vsuxseg4ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -201075,8 +200025,6 @@ covergroup Zve32x_vsuxseg4ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -201233,8 +200181,6 @@ covergroup Zve32x_vsuxseg4ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -201401,8 +200347,6 @@ covergroup Zve32x_vsuxseg4ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul2max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -201574,8 +200518,6 @@ covergroup Zve32x_vsuxseg4ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -201733,8 +200675,6 @@ covergroup Zve32x_vsuxseg4ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -201889,8 +200829,6 @@ covergroup Zve32x_vsuxseg4ei8_v_sew32_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul2max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -202024,8 +200962,6 @@ covergroup Zve32x_vsuxseg5ei16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -202171,8 +201107,6 @@ covergroup Zve32x_vsuxseg5ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -202302,8 +201236,6 @@ covergroup Zve32x_vsuxseg5ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -202439,8 +201371,6 @@ covergroup Zve32x_vsuxseg5ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -202571,8 +201501,6 @@ covergroup Zve32x_vsuxseg5ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -202716,8 +201644,6 @@ covergroup Zve32x_vsuxseg5ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -202866,8 +201792,6 @@ covergroup Zve32x_vsuxseg5ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -202999,8 +201923,6 @@ covergroup Zve32x_vsuxseg5ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -203130,8 +202052,6 @@ covergroup Zve32x_vsuxseg5ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -203267,8 +202187,6 @@ covergroup Zve32x_vsuxseg6ei16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -203416,8 +202334,6 @@ covergroup Zve32x_vsuxseg6ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -203548,8 +202464,6 @@ covergroup Zve32x_vsuxseg6ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -203686,8 +202600,6 @@ covergroup Zve32x_vsuxseg6ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -203819,8 +202731,6 @@ covergroup Zve32x_vsuxseg6ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -203966,8 +202876,6 @@ covergroup Zve32x_vsuxseg6ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -204118,8 +203026,6 @@ covergroup Zve32x_vsuxseg6ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -204252,8 +203158,6 @@ covergroup Zve32x_vsuxseg6ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -204384,8 +203288,6 @@ covergroup Zve32x_vsuxseg6ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -204522,8 +203424,6 @@ covergroup Zve32x_vsuxseg7ei16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -204673,8 +203573,6 @@ covergroup Zve32x_vsuxseg7ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -204806,8 +203704,6 @@ covergroup Zve32x_vsuxseg7ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -204945,8 +203841,6 @@ covergroup Zve32x_vsuxseg7ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -205079,8 +203973,6 @@ covergroup Zve32x_vsuxseg7ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -205228,8 +204120,6 @@ covergroup Zve32x_vsuxseg7ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -205382,8 +204272,6 @@ covergroup Zve32x_vsuxseg7ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -205517,8 +204405,6 @@ covergroup Zve32x_vsuxseg7ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -205650,8 +204536,6 @@ covergroup Zve32x_vsuxseg7ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -205813,8 +204697,6 @@ covergroup Zve32x_vsuxseg8ei16_v_sew8_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -205990,8 +204872,6 @@ covergroup Zve32x_vsuxseg8ei16_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -206148,8 +205028,6 @@ covergroup Zve32x_vsuxseg8ei16_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e16_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -206312,8 +205190,6 @@ covergroup Zve32x_vsuxseg8ei32_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -206471,8 +205347,6 @@ covergroup Zve32x_vsuxseg8ei32_v_sew16_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -206646,8 +205520,6 @@ covergroup Zve32x_vsuxseg8ei32_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e32_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
@@ -206826,8 +205698,6 @@ covergroup Zve32x_vsuxseg8ei8_v_sew8_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -206986,8 +205856,6 @@ covergroup Zve32x_vsuxseg8ei8_v_sew16_cg with function sample(ins_t ins);
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }
@@ -207144,8 +206012,6 @@ covergroup Zve32x_vsuxseg8ei8_v_sew32_cg with function sample(ins_t ins);
     //////////////////////////////////////////////////////////////////////////////////
     // cr_vtype_agnostic_e8_emul1max
     //////////////////////////////////////////////////////////////////////////////////
-
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
 
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)

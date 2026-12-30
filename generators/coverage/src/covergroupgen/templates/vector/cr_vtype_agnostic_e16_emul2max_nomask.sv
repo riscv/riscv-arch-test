@@ -2,8 +2,6 @@
     // cr_vtype_agnostic_e16_emul2max_nomask
     //////////////////////////////////////////////////////////////////////////////////
 
-    // _emul*max is an artifact of test generation necessary to specify to ensure instructs that trap aren't generated
-
     cp_csr_vtype_vta : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vta")[0]  iff (ins.trap == 0)  {
         // Value of VTYPE.vta (vector tail agnostic)
     }

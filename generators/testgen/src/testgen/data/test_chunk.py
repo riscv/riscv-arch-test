@@ -9,8 +9,6 @@
 
 from dataclasses import dataclass, field
 
-from testgen.data.vector_data import VectorData
-
 
 def trap_sigupd_count(expected_traps: int = 0) -> int:
     """Return the TRAP_SIGUPD_COUNT allocation for the expected trap count, with two extra for safety."""
@@ -32,7 +30,8 @@ class TestChunk:
         data_values: Values for the generated test data section
         raw_data: Lines to add directly to the test data section
         data_strings: Debug strings for the test data section
-        vector_labels: Values for vector registers given in (label, data, sew) triples
+        vector_labels: Values for vector registers given in (label, data, sew) triples, where data is a list of
+            elements or a byte offset into vector_operand_random_data
         sigupd_count: Number of signature updates
         trap_sigupd_count: Number of traps this chunk adds to its file's TRAP_SIGUPD_COUNT
         num_testcases: Number of individual testcases (for split counting)
@@ -50,7 +49,7 @@ class TestChunk:
     data_values: list[int] = field(default_factory=list)
     raw_data: list[str] = field(default_factory=list)
     data_strings: list[str] = field(default_factory=list)
-    vector_labels: list[tuple[str, VectorData, int]] = field(default_factory=list)
+    vector_labels: list[tuple[str, list[int] | int, int]] = field(default_factory=list)
     sigupd_count: int = 0
     trap_sigupd_count: int = 0
     num_testcases: int = 0

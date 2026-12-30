@@ -850,4 +850,5 @@ normative_rule_definitions:
     coverpoint:
       [
         "Interrupts_SmShlcofideleg_cg/cp_trigger_lcofi_m (hideleg bit 13 reads zero while mideleg bit 13 is zero)",
+        "Sm_H_mcsr_cg/cp_hideleg_high_roz (hideleg bits XLEN-1:16, only without Smaia)",
       ]

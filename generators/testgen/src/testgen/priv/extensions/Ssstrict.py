@@ -79,8 +79,43 @@ PRIVILEGED_000_EXCLUSIONS: tuple[str, ...] = (
     "00X10000001000000000000001110011",  # mret/sret
     "00000000000000000000000001110011",  # ecall
     "00010000010100000000000001110011",  # wfi
-    "01110000001000000000000001110011",  # MNRET (Smrnmi)
 )
+
+# Encodings of extensions that Sail does not model yet.  Sail treats them as reserved, so a sweep from a mode that can
+# execute one assembles it only where the hart lacks the extension, and its coverage reports missing elsewhere.  From
+# any other mode the encoding traps on the hart as in Sail (the fast trap handler accepts illegal or virtual
+# instruction from VS-mode and VU-mode), so it is swept everywhere.  MNRET is M-mode-only (norm:mnret_mode), so every
+# Ssstrict mode sweeps it.  Each entry is (encoding pattern, the modes that can execute it, the condition under which
+# the hart has it).
+# TODO: remove each entry once Sail models its extension.
+_ANY_MODE = frozenset({"S", "U", "VS", "VU"})
+_ZALASR = "defined(ZALASR_SUPPORTED)"
+_ZALASR_RV64 = "defined(ZALASR_SUPPORTED) && __riscv_xlen == 64"
+SAIL_GAP_ENCODINGS: tuple[tuple[str, frozenset[str], str], ...] = (
+    # Zalasr: l{b,h,w}.aq[rl] (funct5 00110, aq = 1, rs2 = 0) and s{b,h,w}.[aq]rl (funct5 00111, rl = 1, rd = 0);
+    # l{d}.aq[rl] and s{d}.[aq]rl only on RV64.  Other encodings in these funct5 values stay reserved.
+    ("001101X00000XXXXX00XXXXXX0101111", _ANY_MODE, _ZALASR),
+    ("001101X00000XXXXX010XXXXX0101111", _ANY_MODE, _ZALASR),
+    ("001101X00000XXXXX011XXXXX0101111", _ANY_MODE, _ZALASR_RV64),
+    ("00111X1XXXXXXXXXX00X000000101111", _ANY_MODE, _ZALASR),
+    ("00111X1XXXXXXXXXX010000000101111", _ANY_MODE, _ZALASR),
+    ("00111X1XXXXXXXXXX011000000101111", _ANY_MODE, _ZALASR_RV64),
+    # Smctr/Ssctr: sctrclr raises illegal instruction in U-mode and virtual instruction in VU-mode
+    # (norm:sctrclr_exceptions)
+    (
+        "00010000010000000000000001110011",
+        frozenset({"S", "VS"}),
+        "defined(SMCTR_SUPPORTED) || defined(SSCTR_SUPPORTED)",
+    ),
+)
+
+
+def _sail_gap_condition(encoding: str, mode: str) -> str | None:
+    """Condition under which the hart can execute encoding from mode but Sail cannot model it, or None."""
+    for pattern, modes, cond in SAIL_GAP_ENCODINGS:
+        if mode in modes and len(pattern) == len(encoding) and _excluded(encoding, (pattern,)):
+            return cond
+    return None
 
 
 # ── Encoding helpers ──────────────────────────────────────────────────────
@@ -178,6 +213,7 @@ def _finalize_chunk(test_data: TestData, lines: list[str], test_chunks: list[Tes
 def _emit_raw_words(
     test_data: TestData,
     test_chunks: list[TestChunk],
+    mode: str,
     comment: str,
     template: str,
     length: int = 32,
@@ -194,7 +230,7 @@ def _emit_raw_words(
     it. `label` and `section_header` are attached to the first chunk only.
     Templates over MAX_WORDS_PER_CHUNK encodings are split across chunks so no
     single block produces an oversized file. If `xlen` is set, the encodings are
-    assembled only when __riscv_xlen equals it.
+    assembled only when __riscv_xlen equals it. `mode` is the privilege mode the sweep runs in (SAIL_GAP_ENCODINGS).
     """
     seed(reproducible_hash(template))  # reproducible register/immediate choices per template
     directive = ".word" if length == 32 else ".hword"
@@ -230,7 +266,8 @@ def _emit_raw_words(
         part = f" part {grp_start // MAX_WORDS_PER_CHUNK}" if total > MAX_WORDS_PER_CHUNK else ""
         lines.append(f"# {comment}{part}  ({len(group)} of {total} encodings) template {template}")
         for enc in group:
-            lines.append(f"\t{directive} 0b{enc}")
+            cond = _sail_gap_condition(enc, mode)
+            lines += gated([f"\t{directive} 0b{enc}"], None if cond is None else f"!({cond})")
         if length == 16:
             # Without Zca (IALIGN=32) the hart can reach only 4-byte-aligned code after an odd count of halfwords
             lines.append("\t.balign 4")
@@ -246,6 +283,7 @@ def _emit_raw_sweeps(
     test_chunks: list[TestChunk],
     sweeps: Sequence[RawSweep],
     *,
+    mode: str,
     setup: SetupFn | None = None,
     label: tuple[str, str, str] | None = None,
     section_header: str | None = None,
@@ -258,6 +296,7 @@ def _emit_raw_sweeps(
         _emit_raw_words(
             test_data,
             test_chunks,
+            mode,
             sweep.comment,
             sweep.template,
             length=sweep.length,
@@ -336,6 +375,7 @@ def _generate_csr_sweep_body(
 def _generate_illegal_instr(
     test_data: TestData,
     covergroup: str,
+    mode: str,
     bin_prefix: str = "",
 ) -> list[TestChunk]:
     """Reserved/illegal 32-bit encoding sweep (testplan cp_illegal_instruction).
@@ -487,6 +527,7 @@ def _generate_illegal_instr(
             label=label,
             section_header=section_header,
             split_name=split_name,
+            mode=mode,
         )
         label = None
         section_header = None
@@ -519,6 +560,7 @@ def _generate_illegal_instr(
         ],
         setup=_scratch_setup,
         section_header=upperreg_header,
+        mode=mode,
     )
 
     return test_chunks
@@ -546,6 +588,7 @@ def _vector_setup(sew: str = "8", avl: int = 0, lmul: int = 1) -> SetupFn:
 def _generate_vector_illegal_instr(
     test_data: TestData,
     covergroup: str,
+    mode: str,
     bin_prefix: str = "",
 ) -> list[TestChunk]:
     """Reserved/illegal vector encoding sweep (testplan cp_illegal_vector_instruction).
@@ -577,6 +620,7 @@ def _generate_vector_illegal_instr(
         label=label,
         section_header=vset_header,
         split_name="VectorInstr",
+        mode=mode,
     )
 
     # ── Reserved vector loads ── rs1 is the scratch base (B field) ──
@@ -594,6 +638,7 @@ def _generate_vector_illegal_instr(
         ],
         setup=_vector_setup(),
         section_header=comment_banner("Vector load reserved encodings", "Reserved mew/width/lumop for vector loads"),
+        mode=mode,
     )
 
     # ── Reserved vector stores ────────────────────────────────────────
@@ -609,6 +654,7 @@ def _generate_vector_illegal_instr(
         ],
         setup=_vector_setup(),
         section_header=comment_banner("Vector store reserved encodings", "Reserved mew/width/lumop for vector stores"),
+        mode=mode,
     )
 
     # ── Vector arithmetic per-SEW sweeps ──────────────────────────────
@@ -638,6 +684,7 @@ def _generate_vector_illegal_instr(
             ],
             setup=_vector_setup(sew, avl=1),
             section_header=sew_header,
+            mode=mode,
         )
 
     # ── Vector arithmetic per-SEW sweeps ──────────────────────────────
@@ -655,6 +702,7 @@ def _generate_vector_illegal_instr(
                 ],
                 setup=_vector_setup(sew, avl=vl, lmul=4),
                 section_header=sew_header,
+                mode=mode,
             )
 
     return test_chunks
@@ -666,6 +714,7 @@ def _generate_vector_illegal_instr(
 def _generate_compressed_instr(
     test_data: TestData,
     covergroup: str,
+    mode: str,
     bin_prefix: str = "",
 ) -> list[TestChunk]:
     """Exhaustive 16-bit quadrant sweeps (testplan cp_illegal_compressed_instruction).
@@ -745,6 +794,7 @@ def _generate_compressed_instr(
         label=(f"{bin_prefix}compressed_sweep", "cp_compressed00", covergroup),
         section_header=comment_banner("cp_compressed00/01/10", "Exhaustive 16-bit quadrant sweep."),
         split_name="CompressedInstr",
+        mode=mode,
     )
 
     return test_chunks
@@ -791,9 +841,9 @@ def generate_ssstrict_suite(
     compressed_covergroup = f"{suite}_comp_instr_cg"
     test_chunks: list[TestChunk] = []
     test_chunks.extend(_generate_csr_sweep(test_data, suite, priv_mode, csr_skip))
-    test_chunks.extend(_generate_illegal_instr(test_data, instr_covergroup, bin_prefix))
-    test_chunks.extend(_generate_compressed_instr(test_data, compressed_covergroup, bin_prefix))
-    test_chunks.extend(_generate_vector_illegal_instr(test_data, instr_covergroup, bin_prefix))
+    test_chunks.extend(_generate_illegal_instr(test_data, instr_covergroup, priv_mode, bin_prefix))
+    test_chunks.extend(_generate_compressed_instr(test_data, compressed_covergroup, priv_mode, bin_prefix))
+    test_chunks.extend(_generate_vector_illegal_instr(test_data, instr_covergroup, priv_mode, bin_prefix))
     return test_chunks
 
 

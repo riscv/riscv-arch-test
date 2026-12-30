@@ -12,6 +12,9 @@
     PMP_Zilx_cg = new(); PMP_Zilx_cg.set_inst_name("obj_PMP_Zilx");
 `endif
     PMP_Sm_cg = new();    PMP_Sm_cg.set_inst_name("obj_PMP_Sm");
+`ifdef PMP_COVER_V
+    PMP_V_cg = new();    PMP_V_cg.set_inst_name("obj_PMP_V");
+`endif
 `ifdef F_SUPPORTED
     PMP_F_cg = new();    PMP_F_cg.set_inst_name("obj_PMP_F");
 `endif

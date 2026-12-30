@@ -3130,7 +3130,12 @@ normative_rule_definitions:
   # trapping vector instruction, while the csr:vstart[] CSR contains the element index on
   # which the trap was taken.
   - name: epc_vstart_op_V_trap
-    coverpoint: ["ExceptionsZve32x_vsaddu_vv_sew8_cg/cp_vstart"]
+    coverpoint:
+      [
+        "ExceptionsZve32x_vsaddu_vv_sew8_cg/cp_vstart",
+        "PMP_V_cg/cp_vstore_multi_fault",
+        "Sv_ExceptionsV_cg/cp_vstore_multi_fault",
+      ]
 
   # Any of these extensions can be added to base ISAs with XLEN=32 or XLEN=64.
   - name: Zve_xlen

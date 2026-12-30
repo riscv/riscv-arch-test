@@ -2624,6 +2624,28 @@ endgroup
 
 `endif // H_SUPPORTED
 
+`ifdef ZVE32X_SUPPORTED
+covergroup Sv_ExceptionsV_cg with function sample(ins_t ins);
+    option.per_instance = 0;
+    `include "general/RISCV_coverage_standard_coverpoints.svh"
+
+    store_fault: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE) {
+        type_option.weight = 0;
+        bins page_fault = {STORE_AMO_PAGE_FAULT} iff (
+            ins.current.trap && ins.current.mode == 2'b01 &&
+            `ifdef UDB_REPORT_VA_IN_STVAL_ON_STORE_AMO_PAGE_FAULT
+                get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_STVAL) ==
+                    ins.prev.x_wdata[ins.current.insn[19:15]] + 2 * get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_VSTART)
+            `else
+                get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_STVAL) == 0
+            `endif
+        );
+    }
+
+    `include "general/RISCV_coverage_vstore_multi_fault.svh"
+endgroup
+`endif
+
 function void sv_sample(int hart, int issue, ins_t ins);
     Sv_satp_cg.sample(ins);
     Sv_VA_cg.sample(ins);
@@ -2645,6 +2667,9 @@ function void sv_sample(int hart, int issue, ins_t ins);
     Sv_Zicbop_cg.sample(ins);
 `endif
     Sv_Exceptions_cg.sample(ins);
+`ifdef ZVE32X_SUPPORTED
+    Sv_ExceptionsV_cg.sample(ins);
+`endif
 `ifndef EXCLUDE_SM
     Sv_ExceptionsSm_cg.sample(ins);
 `endif // EXCLUDE_SM

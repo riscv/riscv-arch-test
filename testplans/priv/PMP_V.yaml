@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=testplan.schema.json
+suite: PMP_V
+coverpoints:
+  - heading: |-
+      General Test Environment (PMP_V):
+      - Runs when S, Sm and Zve32x are implemented, NUM_PMP_ENTRIES > 1, and PMP_NAPOT_SUPPORTED is true. The vl=25 test also requires VLEN >= 128.
+      - Boots to M-mode, programs PMP entry 0 as a read-only NAPOT region covering the `readonly` label, and sets the background PMP region to allow all other accesses. Then switches to S-mode.
+      - Issues vsse16.v with SEW=16, LMUL=4 (e16, m4, tu, mu), stride 2, and vl=4 or 25. The base is the start of the read-only region (first faulting element 0) or 4 bytes before it (elements 0 and 1 succeed, element 2 faults).
+      - The trap signature records mcause, mepc, and mtval. vstart, vl, and the words on both sides of the boundary are checked.
+  - name: cp_vstore_multi_fault
+    goal: Verify precise trap reporting for an S-mode vector store with multiple faulting elements under PMP.
+    description: S-mode vsse16.v writes into a read-only NAPOT region. vstart must report the lowest-numbered faulting element, mtval must be the faulting virtual address (or zero when the configuration does not report addresses), and elements at or after the faulting element must not be written.
+    expectation: Store/AMO access fault (mcause = 7); vstart = faulting element index; mtval = base + 2 * vstart (or 0 if not reported).
+    bins: |-
+      S-mode x vsse16 x access_fault x {element0, element2} x {vl4, vl25}
+      = 4 bins with VLEN >= 128, 2 bins with VLEN < 128

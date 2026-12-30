@@ -53,6 +53,10 @@ include::{testplansdir}/priv/PMP_Zaamo.adoc[]
 
 include::{testplansdir}/priv/PMP_Zalrsc.adoc[]
 
+===== PMP_V Vector
+
+include::{testplansdir}/priv/PMP_V.adoc[]
+
 ===== PMP_Sv Virtual Memory
 
 include::{testplansdir}/priv/PMP_Sv.adoc[]

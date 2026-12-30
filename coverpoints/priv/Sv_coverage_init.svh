@@ -28,6 +28,9 @@
     Sv_Zicbop_cg = new(); Sv_Zicbop_cg.set_inst_name("obj_Sv_Zicbop");
 `endif
     Sv_Exceptions_cg = new(); Sv_Exceptions_cg.set_inst_name("obj_Sv_Exceptions");
+`ifdef ZVE32X_SUPPORTED
+    Sv_ExceptionsV_cg = new(); Sv_ExceptionsV_cg.set_inst_name("obj_Sv_ExceptionsV");
+`endif
 `ifndef EXCLUDE_SM
     Sv_ExceptionsSm_cg = new(); Sv_ExceptionsSm_cg.set_inst_name("obj_Sv_ExceptionsSm");
 `endif // EXCLUDE_SM

@@ -32,7 +32,7 @@ RVTEST_BEGIN
 
 
 /////////////////////////////////
-// cp_cfg_A_napot_unsupported
+// cp_cfg_A_unsupported
 //   NAPOT is not supported. Write every byte of every pmpcfg CSR with L = 0, XWR = 111 and A = OFF,
 //   then with the same bytes and A = NAPOT, and read the CSR back. A is WARL, so it may read back
 //   any supported mode: the test records only whether some byte reads A = NAPOT. The other bits
@@ -68,12 +68,12 @@ RVTEST_BEGIN
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg0:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg0:
   csrrw x0, pmpcfg0, x13
   csrr x12, pmpcfg0
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg0, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg0_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg0, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg0_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -91,7 +91,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg0:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg0, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg0_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg0, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg0_str)
   csrw pmpcfg0, x0
 
 // pmpcfg2: XWR = 111 with A = OFF, then with A = NAPOT
@@ -111,12 +111,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg0:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg2:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg2:
   csrrw x0, pmpcfg2, x13
   csrr x12, pmpcfg2
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg2, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg2_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg2, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg2_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -134,7 +134,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg2:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg2, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg2_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg2, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg2_str)
   csrw pmpcfg2, x0
 #if __riscv_xlen == 32
 
@@ -155,12 +155,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg2:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg1:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg1:
   csrrw x0, pmpcfg1, x13
   csrr x12, pmpcfg1
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg1, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg1_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg1, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg1_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -178,7 +178,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg1:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg1, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg1_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg1, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg1_str)
   csrw pmpcfg1, x0
 
 // pmpcfg3: XWR = 111 with A = OFF, then with A = NAPOT
@@ -198,12 +198,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg1:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg3:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg3:
   csrrw x0, pmpcfg3, x13
   csrr x12, pmpcfg3
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg3, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg3_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg3, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg3_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -221,7 +221,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg3:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg3, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg3_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg3, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg3_str)
   csrw pmpcfg3, x0
 #endif
 #if UDB_NUM_PMP_ENTRIES == 64
@@ -243,12 +243,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg3:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg4:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg4:
   csrrw x0, pmpcfg4, x13
   csrr x12, pmpcfg4
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg4, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg4_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg4, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg4_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -266,7 +266,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg4:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg4, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg4_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg4, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg4_str)
   csrw pmpcfg4, x0
 
 // pmpcfg6: XWR = 111 with A = OFF, then with A = NAPOT
@@ -286,12 +286,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg4:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg6:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg6:
   csrrw x0, pmpcfg6, x13
   csrr x12, pmpcfg6
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg6, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg6_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg6, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg6_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -309,7 +309,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg6:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg6, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg6_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg6, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg6_str)
   csrw pmpcfg6, x0
 
 // pmpcfg8: XWR = 111 with A = OFF, then with A = NAPOT
@@ -329,12 +329,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg6:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg8:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg8:
   csrrw x0, pmpcfg8, x13
   csrr x12, pmpcfg8
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg8, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg8_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg8, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg8_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -352,7 +352,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg8:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg8, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg8_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg8, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg8_str)
   csrw pmpcfg8, x0
 
 // pmpcfg10: XWR = 111 with A = OFF, then with A = NAPOT
@@ -372,12 +372,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg8:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg10:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg10:
   csrrw x0, pmpcfg10, x13
   csrr x12, pmpcfg10
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg10, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg10_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg10, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg10_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -395,7 +395,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg10:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg10, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg10_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg10, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg10_str)
   csrw pmpcfg10, x0
 
 // pmpcfg12: XWR = 111 with A = OFF, then with A = NAPOT
@@ -415,12 +415,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg10:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg12:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg12:
   csrrw x0, pmpcfg12, x13
   csrr x12, pmpcfg12
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg12_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg12_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -438,7 +438,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg12:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg12_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg12_str)
   csrw pmpcfg12, x0
 
 // pmpcfg14: XWR = 111 with A = OFF, then with A = NAPOT
@@ -458,12 +458,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg12:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg14:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg14:
   csrrw x0, pmpcfg14, x13
   csrr x12, pmpcfg14
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg14_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg14_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -481,7 +481,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg14:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg14_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg14_str)
   csrw pmpcfg14, x0
 #endif
 #if UDB_NUM_PMP_ENTRIES == 64 && __riscv_xlen == 32
@@ -503,12 +503,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg14:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg5:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg5:
   csrrw x0, pmpcfg5, x13
   csrr x12, pmpcfg5
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg5, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg5_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg5, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg5_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -526,7 +526,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg5:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg5, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg5_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg5, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg5_str)
   csrw pmpcfg5, x0
 
 // pmpcfg7: XWR = 111 with A = OFF, then with A = NAPOT
@@ -546,12 +546,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg5:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg7:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg7:
   csrrw x0, pmpcfg7, x13
   csrr x12, pmpcfg7
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg7, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg7_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg7, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg7_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -569,7 +569,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg7:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg7, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg7_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg7, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg7_str)
   csrw pmpcfg7, x0
 
 // pmpcfg9: XWR = 111 with A = OFF, then with A = NAPOT
@@ -589,12 +589,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg7:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg9:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg9:
   csrrw x0, pmpcfg9, x13
   csrr x12, pmpcfg9
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg9, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg9_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg9, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg9_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -612,7 +612,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg9:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg9, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg9_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg9, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg9_str)
   csrw pmpcfg9, x0
 
 // pmpcfg11: XWR = 111 with A = OFF, then with A = NAPOT
@@ -632,12 +632,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg9:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg11:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg11:
   csrrw x0, pmpcfg11, x13
   csrr x12, pmpcfg11
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg11, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg11_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg11, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg11_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -655,7 +655,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg11:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg11, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg11_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg11, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg11_str)
   csrw pmpcfg11, x0
 
 // pmpcfg13: XWR = 111 with A = OFF, then with A = NAPOT
@@ -675,12 +675,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg11:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg13:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg13:
   csrrw x0, pmpcfg13, x13
   csrr x12, pmpcfg13
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg13, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg13_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg13, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg13_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -698,7 +698,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg13:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg13, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg13_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg13, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg13_str)
   csrw pmpcfg13, x0
 
 // pmpcfg15: XWR = 111 with A = OFF, then with A = NAPOT
@@ -718,12 +718,12 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg13:
 #else
   LI(x14, 0xe7e7e7e7)
 #endif
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg15:
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg15:
   csrrw x0, pmpcfg15, x13
   csrr x12, pmpcfg15
   and x14, x12, x14  // every bit but A, checked exactly
   # Check if x14 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg15, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg15_str)
+  RVTEST_SIGUPD(x2, x5, x4, x14, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg15, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg15_str)
   xor x12, x12, x13  // the A bits of a byte become 00 where it reads A = NAPOT
 #if __riscv_xlen == 64
   LI(x15, 0x1818181818181818)
@@ -741,7 +741,7 @@ PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg15:
   and x12, x12, x15
   xor x12, x12, x15  // 0 unless some byte reads A = NAPOT
   # Check if x12 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg15, PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg15_str)
+  RVTEST_SIGUPD(x2, x5, x4, x12, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg15, PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg15_str)
   csrw pmpcfg15, x0
 #endif
 
@@ -755,22 +755,22 @@ RVTEST_DATA_BEGIN
 
 
 // Testcase strings
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg0_str: .string "\"test: 1; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg0\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg2_str: .string "\"test: 2; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg2\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg1_str: .string "\"test: 3; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg1\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg3_str: .string "\"test: 4; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg3\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg4_str: .string "\"test: 5; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg4\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg6_str: .string "\"test: 6; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg6\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg8_str: .string "\"test: 7; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg8\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg10_str: .string "\"test: 8; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg10\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg12_str: .string "\"test: 9; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg12\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg14_str: .string "\"test: 10; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg14\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg5_str: .string "\"test: 11; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg5\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg7_str: .string "\"test: 12; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg7\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg9_str: .string "\"test: 13; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg9\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg11_str: .string "\"test: 14; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg11\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg13_str: .string "\"test: 15; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg13\""
-PMP_Sm_cg_cp_cfg_A_napot_unsupported_pmpcfg15_str: .string "\"test: 16; cg: PMP_Sm_cg; cp: cp_cfg_A_napot_unsupported; bin: pmpcfg15\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg0_str: .string "\"test: 1; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg0\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg2_str: .string "\"test: 2; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg2\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg1_str: .string "\"test: 3; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg1\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg3_str: .string "\"test: 4; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg3\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg4_str: .string "\"test: 5; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg4\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg6_str: .string "\"test: 6; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg6\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg8_str: .string "\"test: 7; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg8\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg10_str: .string "\"test: 8; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg10\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg12_str: .string "\"test: 9; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg12\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg14_str: .string "\"test: 10; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg14\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg5_str: .string "\"test: 11; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg5\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg7_str: .string "\"test: 12; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg7\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg9_str: .string "\"test: 13; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg9\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg11_str: .string "\"test: 14; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg11\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg13_str: .string "\"test: 15; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg13\""
+PMP_Sm_cg_cp_cfg_A_unsupported_napot_pmpcfg15_str: .string "\"test: 16; cg: PMP_Sm_cg; cp: cp_cfg_A_unsupported; bin: napot_pmpcfg15\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

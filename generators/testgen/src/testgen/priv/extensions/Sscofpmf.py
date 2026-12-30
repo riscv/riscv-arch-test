@@ -160,14 +160,24 @@ def write_event_pattern(r_val: int, r_hval: int, inhibit_pattern: int, priv_mode
     ]
 
 
+def clear_counter(priv_mode: str) -> list[str]:
+    """Clear the counter (both halves on RV32)."""
+    return [
+        tsbi_call_or_direct("csrw RVTEST_CSR_MHPMCOUNTER, zero", priv_mode),
+        "#if __riscv_xlen == 32",
+        tsbi_call_or_direct("csrw RVTEST_CSR_MHPMCOUNTERH, zero", priv_mode),
+        "#endif",
+    ]
+
+
 def clear_event_counter(priv_mode: str) -> list[str]:
-    """Clear mhpmevent (both halves on RV32) and the counter."""
+    """Clear mhpmevent and the counter (both halves on RV32)."""
     return [
         tsbi_call_or_direct("csrw RVTEST_CSR_MHPMEVENT, zero", priv_mode),
         "#if __riscv_xlen == 32",
         tsbi_call_or_direct("csrw RVTEST_CSR_MHPMEVENTH, zero", priv_mode),
         "#endif",
-        tsbi_call_or_direct("csrw RVTEST_CSR_MHPMCOUNTER, zero", priv_mode),
+        *clear_counter(priv_mode),
     ]
 
 
@@ -337,10 +347,7 @@ def _freeze_case(
     return [
         # Clear the counter while every mode is inhibited, then let the mode under test count.
         *write_event_pattern(r_val, r_hval, INHIBIT_ALL_PATTERN, priv_mode),
-        tsbi_call_or_direct("csrw RVTEST_CSR_MHPMCOUNTER, zero", priv_mode),
-        "#if __riscv_xlen == 32",
-        tsbi_call_or_direct("csrw RVTEST_CSR_MHPMCOUNTERH, zero", priv_mode),
-        "#endif",
+        *clear_counter(priv_mode),
         *write_event_pattern(r_val, r_hval, HIGHER_MODE_PATTERN[priv_mode], priv_mode),
         f"LA(x{r_temp}, scratch)",
         f"RVMODEL_MHPMEVENT_CODE(x{r_temp}, x{r_val})",
@@ -1282,10 +1289,7 @@ def _xinh_mode_cases(
         for mode in modes:
             lines.extend(
                 [
-                    tsbi_call_or_direct("csrw RVTEST_CSR_MHPMCOUNTER, zero", "S"),
-                    "#if __riscv_xlen == 32",
-                    tsbi_call_or_direct("csrw RVTEST_CSR_MHPMCOUNTERH, zero", "S"),
-                    "#endif",
+                    *clear_counter("S"),
                     *([] if mode == "HS" else [f"RVTEST_TSBI_GOTO_{mode}MODE"]),
                     test_data.add_testcase(f"{name}_{mode.lower()}", coverpoint, "Sscofpmf_H_cg"),
                     f"LA(x{r_addr}, scratch)",

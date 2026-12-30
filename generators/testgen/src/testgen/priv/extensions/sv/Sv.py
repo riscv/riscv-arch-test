@@ -279,10 +279,10 @@ _SFENCE_ASID_PAGES = (
 )
 
 
-def _t_sfence_asid_len(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode) -> None:
+def _sfence_asid_len_test(test_data: TestData, sv: SvMode) -> list[TestChunk]:
     """sfence.vma x0, rs2 with rs2 = the current ASID and bits ASIDMAX-1:ASIDLEN set must ignore those bits.
 
-    Only when ASIDLEN < ASIDMAX. S-mode loads through a non-global leaf for page A, which may cache the
+    For harts with ASIDLEN < ASIDMAX. S-mode loads through a non-global leaf for page A, which may cache the
     translation, then points the leaf at page B and runs the fence. The next load must read page B. A hart
     that caches nothing passes.
     """
@@ -297,7 +297,6 @@ def _t_sfence_asid_len(test_data: TestData, test_chunks: list[TestChunk], sv: Sv
     addr, load, asid, high = (f"x{reg}" for reg in (regs.addr, regs.load, regs.scratch, regs.result))
     chunk.code.extend(
         [
-            f"#if UDB_ASID_WIDTH < {asid_max}",
             "// Load through a non-global leaf for page A",
             *create_page_mapping(sv, leaf_level=0, leaf_flags=PteFlags(), physical_address="sfence_asid_page_a"),
             "sfence.vma",
@@ -321,12 +320,11 @@ def _t_sfence_asid_len(test_data: TestData, test_chunks: list[TestChunk], sv: Sv
             load_constant(addr, "va_data"),
             f"lw {load}, 0({addr})",
             write_sigupd(regs.load, test_data, label=sig_label),
-            "#endif",
         ]
     )
     chunk.raw_data.extend([*sv_data(sv, regs), *_SFENCE_ASID_PAGES])
     chunk.trap_sigupd_count = trap_sigupd_count()
-    test_chunks.append(end_sv_test(test_data, regs))
+    return [end_sv_test(test_data, regs)]
 
 
 def _t_global_pte(test_data: TestData, test_chunks: list[TestChunk], sv: SvMode) -> None:
@@ -1248,7 +1246,6 @@ def _make_sv(test_data: TestData, sv: SvMode) -> list[TestChunk]:
     _t_invalid_pte(test_data, test_chunks, sv)
     _t_canonical(test_data, test_chunks, sv)
     _t_global_pte(test_data, test_chunks, sv)
-    _t_sfence_asid_len(test_data, test_chunks, sv)
     _t_misaligned_page(test_data, test_chunks, sv)
     _t_mstatus_mxr(test_data, test_chunks, sv)
     _t_nleaf_pte_dau(test_data, test_chunks, sv)
@@ -1303,3 +1300,26 @@ def make_sv48(test_data: TestData) -> list[TestChunk]:
 )
 def make_sv57(test_data: TestData) -> list[TestChunk]:
     return _make_sv(test_data, SV57)
+
+
+# The ASID operand of SFENCE.VMA does not depend on the paging mode, so one mode per XLEN is enough.
+@add_priv_test_generator(
+    "Sv",
+    required_extensions=["Sv32"],
+    march_extensions=[],
+    extra_defines=["#define BOOT_TO_SMODE"],
+    params=["ASID_WIDTH: '<9'"],
+)
+def make_sv32_asid_len(test_data: TestData) -> list[TestChunk]:
+    return _sfence_asid_len_test(test_data, SV32)
+
+
+@add_priv_test_generator(
+    "Sv",
+    required_extensions=["Sv39"],
+    march_extensions=[],
+    extra_defines=["#define BOOT_TO_SMODE"],
+    params=["ASID_WIDTH: '<16'"],
+)
+def make_sv39_asid_len(test_data: TestData) -> list[TestChunk]:
+    return _sfence_asid_len_test(test_data, SV39)

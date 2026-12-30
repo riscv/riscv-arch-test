@@ -236,7 +236,7 @@ def _make_a_all_chunk(test_data: TestData, chunk_name: str, amodes: tuple[str, .
     for name in amodes:
         const = None if name == "OFF" else f"PMP_{name}"
         if name == "NAPOT":
-            # Without NAPOT, cp_cfg_A_napot_unsupported checks only that A does not read back NAPOT.
+            # Without NAPOT, cp_cfg_A_unsupported checks only that A does not read back NAPOT.
             chunk.code.extend(["", "#ifdef UDB_PMP_NAPOT_SUPPORTED"])
         chunk.code.extend(["", f"// PMP configuration: write A = {name} to every byte of every pmpcfg CSR"])
         if const:
@@ -272,7 +272,7 @@ def _make_a_unsupported_chunk(test_data: TestData, name: str, amode: int) -> Tes
     """Write the unsupported address-matching mode ``name`` (A = ``amode``) into every pmpcfg byte."""
     chunk = test_data.begin_test_chunk(f"Sm_cfg_A_{name.lower()}_unsupported")
     chunk.section_header = comment_banner(
-        f"cp_cfg_A_{name.lower()}_unsupported",
+        "cp_cfg_A_unsupported",
         f"{name} is not supported. Write every byte of every pmpcfg CSR with L = 0, XWR = 111 and A = OFF,\n"
         f"then with the same bytes and A = {name}, and read the CSR back. A is WARL, so it may read back\n"
         f"any supported mode: the test records only whether some byte reads A = {name}. The other bits\n"
@@ -292,7 +292,7 @@ def _make_a_unsupported_chunk(test_data: TestData, name: str, amode: int) -> Tes
                     f"csrw pmpcfg{csr}, x13",
                     *_li_xlen(13, xwr | amode),
                     *_li_xlen(14, 0xFF & ~0x18),
-                    test_data.add_testcase(f"pmpcfg{csr}", f"cp_cfg_A_{name.lower()}_unsupported", "PMP_Sm_cg"),
+                    test_data.add_testcase(f"{name.lower()}_pmpcfg{csr}", "cp_cfg_A_unsupported", "PMP_Sm_cg"),
                     f"csrrw x0, pmpcfg{csr}, x13",
                     f"csrr x{rd}, pmpcfg{csr}",
                     f"and x14, x{rd}, x14  // every bit but A, checked exactly",

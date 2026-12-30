@@ -245,13 +245,14 @@
     "archid": 5,
     "impid": 0,
     "hartid": 0,
+      // C-class compares only address bits 2:0, which Sail cannot model (LRSC_RESERVATION_STRATEGY in
+      // shakti-cclass-rv64gc.yaml), so ci.yaml excludes Zalrsc-sc.w and Zalrsc-sc.d.
     "cache_block_size_exp": 6,
     "reservation": {
       "reservation_set_size_exp": 3,
       "require_exact_reservation_addr": true,
-      "invalidate_on_same_hart_store": true,
-      // mret and sret leave the reservation: the data cache sets it on LR and clears it on SC
-      // (caches_mmu src/dcache/dcache1rw.bsv#L858-L866).
+      // Only an SC clears the reservation.
+      "invalidate_on_same_hart_store": false,
       "invalidate_on_xret": false
     },
     "interrupts": {

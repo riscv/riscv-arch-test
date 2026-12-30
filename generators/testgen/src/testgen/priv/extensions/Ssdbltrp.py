@@ -18,6 +18,7 @@ from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.registry import add_priv_test_generator
 
+_SM_CG = "Ssdbltrp_Sm_cg"
 _CG = "Ssdbltrp_H_cg"
 _HSM_CG = "Ssdbltrp_HSm_cg"
 
@@ -31,14 +32,15 @@ _DTE_ON = [
 _DTE_OFF = [line.replace("_SET(", "_CLEAR(") for line in _DTE_ON]
 
 
-def _henvcfg_dte(op: str, reg: int) -> list[str]:
+def _dte(x: str, op: str, reg: int) -> list[str]:
+    """menvcfg.DTE (``x`` = m) or henvcfg.DTE (``x`` = h) by a direct CSR access."""
     return [
         "#if __riscv_xlen == 64",
-        f"LI(x{reg}, HENVCFG_DTE)",
-        f"{op} henvcfg, x{reg}",
+        f"LI(x{reg}, {x.upper()}ENVCFG_DTE)",
+        f"{op} {x}envcfg, x{reg}",
         "#else",
-        f"LI(x{reg}, HENVCFGH_DTE)",
-        f"{op} henvcfgh, x{reg}",
+        f"LI(x{reg}, {x.upper()}ENVCFGH_DTE)",
+        f"{op} {x}envcfgh, x{reg}",
         "#endif",
     ]
 
@@ -70,7 +72,7 @@ def _sret_sdt_tests(test_data: TestData) -> list[str]:
             "Only SRET to VU-mode from HS-mode and SRET in VS-mode clear vsstatus.SDT",
         ),
         *_DTE_ON,
-        *_henvcfg_dte("csrs", temp_reg),
+        *_dte("h", "csrs", temp_reg),
         f"LI(x{mask_reg}, SSTATUS_SDT)",
     ]
     # SRET from HS-mode: (target, hstatus.SPV, sstatus.SPP)
@@ -120,7 +122,7 @@ def _sret_sdt_tests(test_data: TestData) -> list[str]:
         [
             f"csrc vsstatus, x{mask_reg}",
             f"csrc sstatus, x{mask_reg}",
-            *_henvcfg_dte("csrc", temp_reg),
+            *_dte("h", "csrc", temp_reg),
             *_DTE_OFF,
         ]
     )
@@ -131,6 +133,11 @@ def _sret_sdt_tests(test_data: TestData) -> list[str]:
 _SDT_SIE = "SSTATUS_SDT | SSTATUS_SIE"
 # A load from the access-fault address, on configurations that have one
 _LOAD_FAULT_GATE = "defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)"
+# (bin, exception cause, trapping instruction, gate)
+_TRAPS = (
+    ("ebreak", "CAUSE_BREAKPOINT", "ebreak", None),
+    ("load_access_fault", "CAUSE_LOAD_ACCESS", "lw x{rd}, 0(x{addr})", _LOAD_FAULT_GATE),
+)
 
 
 def _delegated_ebreak(
@@ -138,7 +145,6 @@ def _delegated_ebreak(
     mode: str,
     name: str,
     coverpoint: str,
-    covergroup: str,
     regs: list[int],
     code: tuple[str, ...] = (),
 ) -> list[str]:
@@ -149,7 +155,7 @@ def _delegated_ebreak(
     would clear xstatus.SDT.  The test returns to the mode it came from, puts xtvec back, and records xstatus.SDT and
     xcause.
     """
-    x, home = ("s", "M") if mode == "S" else ("vs", "S")
+    x, home, covergroup = ("s", "M", _SM_CG) if mode == "S" else ("vs", "S", _CG)
     save_tvec, temp_reg, rd = regs
     testcase = test_data.add_testcase(name, coverpoint, covergroup)
     handler = f"{test_data.current_testcase_label}_{x}tvec"
@@ -191,7 +197,7 @@ def _vs_trap_sdt_tests(test_data: TestData) -> list[str]:
                 "",
                 f"LI(x{temp_reg}, SSTATUS_SDT)",
                 f"csrc vsstatus, x{temp_reg}",
-                *_delegated_ebreak(test_data, mode, mode.lower(), "cp_vs_trap_sdt", _CG, regs),
+                *_delegated_ebreak(test_data, mode, mode.lower(), "cp_vs_trap_sdt", regs),
             ]
         )
     lines.extend(
@@ -217,10 +223,7 @@ def _vs_sdt_target_tests(test_data: TestData) -> list[str]:
             "VS-mode are ordinary traps into HS-mode, not double traps.  Back in HS-mode, vsstatus.SDT is still 1",
         ),
     ]
-    for name, trap, gate in (
-        ("ebreak", ["ebreak"], None),
-        ("load_access_fault", [f"lw x{rd}, 0(x{addr_reg})"], _LOAD_FAULT_GATE),
-    ):
+    for name, _, trap, gate in _TRAPS:
         body = [
             "",
             f"LI(x{temp_reg}, SSTATUS_SDT)",
@@ -228,7 +231,7 @@ def _vs_sdt_target_tests(test_data: TestData) -> list[str]:
             *([f"LI_FIXED_LEN(x{addr_reg}, RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)"] if gate else []),
             "RVTEST_TSBI_GOTO_VSMODE",
             test_data.add_testcase(name, "cp_vs_sdt_target", _CG),
-            *trap,
+            trap.format(rd=rd, addr=addr_reg),
             "RVTEST_TSBI_GOTO_SMODE",
             f"csrr x{rd}, vsstatus",
             f"and x{rd}, x{rd}, x{temp_reg}",
@@ -257,7 +260,7 @@ def _henvcfg_dte0_tests(test_data: TestData) -> list[str]:
         ),
         *sdt,
         f"csrs vsstatus, x{temp_reg}",
-        *_henvcfg_dte("csrc", temp_reg),
+        *_dte("h", "csrc", temp_reg),
         "",
         test_data.add_testcase("hs_read", "cp_henvcfg_dte0", _CG),
         f"csrr x{rd}, vsstatus",
@@ -281,12 +284,12 @@ def _henvcfg_dte0_tests(test_data: TestData) -> list[str]:
         "",
         f"LI(x{temp_reg}, 1 << CAUSE_BREAKPOINT)",
         f"csrs hedeleg, x{temp_reg}",
-        *_delegated_ebreak(test_data, "VS", "vs_ebreak", "cp_henvcfg_dte0", _CG, regs),
+        *_delegated_ebreak(test_data, "VS", "vs_ebreak", "cp_henvcfg_dte0", regs),
         f"LI(x{temp_reg}, 1 << CAUSE_BREAKPOINT)",
         f"csrc hedeleg, x{temp_reg}",
         "",
         "# Turn henvcfg.DTE back on and clear vsstatus.SDT, whose value while it was read-only zero is not specified",
-        *_henvcfg_dte("csrs", temp_reg),
+        *_dte("h", "csrs", temp_reg),
         *sdt,
         f"csrc vsstatus, x{temp_reg}",
     ]
@@ -319,9 +322,6 @@ def _vs_sdt_sie_tests(test_data: TestData) -> list[str]:
     for mode, csr in (("HS", "vsstatus"), ("VS", "sstatus")):
         lines.append("")
         for name, before, write, value in _SDT_SIE_WRITES:
-            setup = [f"csrc vsstatus, x{mask_reg}"]
-            if before != "0":
-                setup.extend([f"LI(x{val_reg}, {before})", f"csrs vsstatus, x{val_reg}"])
             if value is None:
                 # vsstatus with SDT = 0 and SIE = 1, the other fields unchanged
                 operand = [
@@ -335,7 +335,9 @@ def _vs_sdt_sie_tests(test_data: TestData) -> list[str]:
                 operand = [f"LI(x{val_reg}, {value})"]
             lines.extend(
                 [
-                    *setup,
+                    f"csrc vsstatus, x{mask_reg}",
+                    f"LI(x{val_reg}, {before})",
+                    f"csrs vsstatus, x{val_reg}",
                     *(["RVTEST_TSBI_GOTO_VSMODE"] if mode == "VS" else []),
                     *operand,
                     test_data.add_testcase(f"{mode.lower()}_{name}", "cp_vs_sdt_sie", _CG),
@@ -366,12 +368,12 @@ def make_ssdbltrph(test_data: TestData) -> list[TestChunk]:
     tc.code.extend(
         [
             *_DTE_ON,
-            *_henvcfg_dte("csrs", temp_reg),
+            *_dte("h", "csrs", temp_reg),
             *_vs_trap_sdt_tests(test_data),
             *_vs_sdt_target_tests(test_data),
             *_henvcfg_dte0_tests(test_data),
             *_vs_sdt_sie_tests(test_data),
-            *_henvcfg_dte("csrc", temp_reg),
+            *_dte("h", "csrc", temp_reg),
             *_DTE_OFF,
         ]
     )
@@ -380,42 +382,29 @@ def make_ssdbltrph(test_data: TestData) -> list[TestChunk]:
     return test_chunks
 
 
-def _menvcfg_dte(op: str, reg: int) -> list[str]:
-    """menvcfg.DTE from M-mode."""
-    return [
-        "#if __riscv_xlen == 64",
-        f"LI(x{reg}, MENVCFG_DTE)",
-        f"{op} menvcfg, x{reg}",
-        "#else",
-        f"LI(x{reg}, MENVCFGH_DTE)",
-        f"{op} menvcfgh, x{reg}",
-        "#endif",
-    ]
-
-
 def _m_dte(op: str, reg: int) -> list[str]:
     """menvcfg.DTE and henvcfg.DTE from M-mode."""
-    return [*_menvcfg_dte(op, reg), *_henvcfg_dte(op, reg)]
+    return [*_dte("m", op, reg), *_dte("h", op, reg)]
 
 
 def _m_xret_to(instr: str, mode: str, reg: int, target: str) -> list[str]:
     """From M-mode, set up ``instr`` (mret or sret) to return to ``mode`` (VS, VU, or for mret S) at ``target``."""
     if instr == "mret":
-        mpv_op = "csrc" if mode == "S" else "csrs"
+        # MPV is already 0 for S: boot clears it, and so do MRET and a trap from S-mode
         mpv = [
             "#if __riscv_xlen == 64",
             f"LI(x{reg}, MSTATUS_MPV)",
-            f"{mpv_op} mstatus, x{reg}",
+            f"csrs mstatus, x{reg}",
             "#else",
             f"LI(x{reg}, MSTATUSH_MPV)",
-            f"{mpv_op} mstatush, x{reg}",
+            f"csrs mstatush, x{reg}",
             "#endif",
         ]
         return [
             f"LI(x{reg}, MSTATUS_MPP)",
             f"csrc mstatus, x{reg}",
             *([f"LI(x{reg}, MPP_SMODE)", f"csrs mstatus, x{reg}"] if mode in ("VS", "S") else []),
-            *(gated(mpv, "defined(H_SUPPORTED)") if mode == "S" else mpv),
+            *([] if mode == "S" else mpv),
             f"LA(x{reg}, {target})",
             f"csrw mepc, x{reg}",
         ]
@@ -429,15 +418,8 @@ def _m_xret_to(instr: str, mode: str, reg: int, target: str) -> list[str]:
     ]
 
 
-# (bin, exception cause, trapping instruction, gate)
-_DOUBLE_TRAPS = (
-    ("ebreak", "CAUSE_BREAKPOINT", "ebreak", None),
-    ("load_access_fault", "CAUSE_LOAD_ACCESS", "lw x{rd}, 0(x{addr})", _LOAD_FAULT_GATE),
-)
-
-
 def _sdt_traps_to_m(test_data: TestData, mode: str, coverpoint: str, covergroup: str, delegate: bool) -> list[str]:
-    """From M-mode, enter ``mode`` (VS or S) by MRET with xstatus.SDT = 1 and raise each trap in _DOUBLE_TRAPS.
+    """From M-mode, enter ``mode`` (VS or S) by MRET with xstatus.SDT = 1 and raise each trap in _TRAPS.
 
     With ``delegate``, medeleg (and for VS-mode hedeleg) send the trap to ``mode``, so it is a double trap; otherwise
     medeleg = 0 sends it to M-mode.  M-mode presets xstatus, xepc, xcause and xtval and points mtvec just past the
@@ -449,7 +431,7 @@ def _sdt_traps_to_m(test_data: TestData, mode: str, coverpoint: str, covergroup:
     deleg = ["medeleg", "hedeleg"] if mode == "VS" else ["medeleg"]
     save_mtvec, addr_reg, temp_reg, rd, rd2 = test_data.int_regs.get_registers(5)
     lines = []
-    for name, cause, trap, gate in _DOUBLE_TRAPS:
+    for name, cause, trap, gate in _TRAPS:
         testcase = test_data.add_testcase(name, coverpoint, covergroup)
         label = test_data.current_testcase_label
         handler = f"{label}_mtvec"
@@ -592,9 +574,6 @@ def make_ssdbltrphsm(test_data: TestData) -> list[TestChunk]:
     return [test_data.end_test_chunk()]
 
 
-_SM_CG = "Ssdbltrp_Sm_cg"
-
-
 def _s_trap_sdt_tests(test_data: TestData) -> list[str]:
     """cp_s_trap_sdt: a breakpoint from S-mode delegated to S-mode with sstatus.SDT = 0 sets sstatus.SDT."""
     regs = test_data.int_regs.get_registers(3)
@@ -609,7 +588,7 @@ def _s_trap_sdt_tests(test_data: TestData) -> list[str]:
         f"csrc sstatus, x{temp_reg}",
         f"LI(x{temp_reg}, 1 << CAUSE_BREAKPOINT)",
         f"csrw medeleg, x{temp_reg}",
-        *_delegated_ebreak(test_data, "S", "ebreak", "cp_s_trap_sdt", _SM_CG, regs),
+        *_delegated_ebreak(test_data, "S", "ebreak", "cp_s_trap_sdt", regs),
         "csrw medeleg, zero",
         f"LI(x{temp_reg}, SSTATUS_SDT)",
         f"csrc sstatus, x{temp_reg}",
@@ -646,14 +625,14 @@ def _menvcfg_dte0_tests(test_data: TestData) -> list[str]:
         ),
         sdt,
         f"csrs sstatus, x{temp_reg}",
-        *_menvcfg_dte("csrc", temp_reg),
+        *_dte("m", "csrc", temp_reg),
         f"LI(x{temp_reg}, 1 << CAUSE_BREAKPOINT)",
         f"csrw medeleg, x{temp_reg}",
-        *_delegated_ebreak(test_data, "S", "s_ebreak", "cp_menvcfg_dte0", _SM_CG, regs, s_code),
+        *_delegated_ebreak(test_data, "S", "s_ebreak", "cp_menvcfg_dte0", regs, s_code),
         "csrw medeleg, zero",
         "",
         "# Turn menvcfg.DTE back on and clear sstatus.SDT, whose value while it was read-only zero is not specified",
-        *_menvcfg_dte("csrs", temp_reg),
+        *_dte("m", "csrs", temp_reg),
         sdt,
         f"csrc sstatus, x{temp_reg}",
     ]
@@ -670,7 +649,7 @@ def make_ssdbltrpsm(test_data: TestData) -> list[TestChunk]:
     """Generate the Ssdbltrp_Sm tests: traps from S-mode with sstatus.SDT = 0 and 1, and menvcfg.DTE = 0."""
     tc = test_data.begin_test_chunk("Sm")
     temp_reg = test_data.int_regs.get_register()
-    tc.code.extend(_menvcfg_dte("csrs", temp_reg))
+    tc.code.extend(_dte("m", "csrs", temp_reg))
     test_data.int_regs.return_registers([temp_reg])
     tc.code.extend(
         [
@@ -692,6 +671,6 @@ def make_ssdbltrpsm(test_data: TestData) -> list[TestChunk]:
         ]
     )
     temp_reg = test_data.int_regs.get_register()
-    tc.code.extend(_menvcfg_dte("csrc", temp_reg))
+    tc.code.extend(_dte("m", "csrc", temp_reg))
     test_data.int_regs.return_registers([temp_reg])
     return [test_data.end_test_chunk()]

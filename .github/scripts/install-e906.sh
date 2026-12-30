@@ -39,7 +39,8 @@ git init "$INSTALL_DIR/opene906"
 # 3. Patch the SoC testbench under smart_run/logical; the core RTL is not changed.
 #    tb/tb.v:
 #      - Load one image, mem.pat, into the instruction-bus SRAM. The vendor loader fills
-#        only 256 KB, from case.pat, which truncates an ACT ELF.
+#        only 256 KB, from case.pat, which truncates an ACT ELF, and then zeroes the data-bus
+#        SRAM, which ACT does not use.
 #      - Stop a runaway test after 20 M cycles (10 ns each) instead of 70 M.
 #      - Declare the uart0_sout net, which Verilator rejects as an implicit net.
 #      - Skip the no-retire watchdog on cycle 0. Verilator starts cycle_count at 0 instead
@@ -172,4 +173,4 @@ mkdir -p "$INSTALL_DIR/opene906/smart_run/work"
 
 # 5. Install the testbench and the per-test runner
 install -m 0755 "$INSTALL_DIR/opene906/smart_run/work/obj_dir/Vtb" "$INSTALL_DIR/bin/Vtb"
-install -m 0755 "$(dirname "$0")/run-e90x.sh" "$INSTALL_DIR/bin/run-e90x.sh"
+install -m 0755 "$(dirname "$0")/run-e906.sh" "$INSTALL_DIR/bin/run-e906.sh"

@@ -1,1 +1,1 @@
-run-e90x.sh --elf
+run-e906.sh --elf

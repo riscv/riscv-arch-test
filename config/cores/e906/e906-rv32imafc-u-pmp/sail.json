@@ -9,7 +9,7 @@
       "implemented": true,
       "has_non_standard_extensions": true
     },
-    // menvcfg does not exist (privileged 1.11, no S-mode).
+    // menvcfg does not exist (privileged 1.10, no S-mode).
     "writable_fiom": false,
     "writable_hpm_counters": {
       "len": 32,

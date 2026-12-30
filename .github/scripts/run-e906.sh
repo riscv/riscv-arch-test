@@ -4,18 +4,17 @@
 # Run one ACT self-checking ELF on the verilated XuanTie OpenE906 smart_run SoC testbench. The
 # testbench always exits 0 and writes its verdict to run_case.report, so this runner turns that
 # file into the exit status.
-# Usage: run-e90x.sh --elf <path>
-# Env:   E90X_SIM  testbench executable (default: Vtb next to this script)
-#        CROSS     toolchain prefix (default: riscv64-unknown-elf)
+# Usage: run-e906.sh --elf <path>
+# Env:   CROSS  toolchain prefix (default: riscv64-unknown-elf)
 set -euo pipefail
 
-SIM="$(readlink -f "${E90X_SIM:-$(dirname "${BASH_SOURCE[0]}")/Vtb}")"
+SIM="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/Vtb"
 CROSS="${CROSS:-riscv64-unknown-elf}"
 [ "${1:-}" != --elf ] || shift
-ELF="${1:?Usage: run-e90x.sh --elf <path-to-elf>}"
+ELF="${1:?Usage: run-e906.sh --elf <path-to-elf>}"
 
 if [ ! -x "$SIM" ]; then
-  echo "run-e90x.sh: no simulator at $SIM (build it with .github/scripts/install-e906.sh)" >&2
+  echo "run-e906.sh: no simulator at $SIM (build it with .github/scripts/install-e906.sh)" >&2
   exit 2
 fi
 

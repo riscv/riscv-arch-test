@@ -173,7 +173,7 @@ params:
   MTVEC_BASE_ALIGNMENT_DIRECT: 64
 
   # Store and LR bus errors are imprecise even with mhint.AEE = 1, which RVMODEL_BOOT sets
-  # to make load and fetch bus errors precise (user manual 17.6.3).
+  # to make load bus errors precise (user manual 17.6.3).
   #   https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/cp0/rtl/pa_cp0_ext_csr.v#L839
   #   https://github.com/T-head-Semi/opene906/blob/c5b878958e73e0b8f324a8132943f184a7831c07/E906_RTL_FACTORY/gen_rtl/rtu/rtl/pa_rtu_retire.v#L476
   PRECISE_SYNCHRONOUS_EXCEPTIONS: false

@@ -19,7 +19,8 @@ exclude_extensions:
   - F-fnmsub.s
   - ZicsrF
   # mtvec.MODE is hardwired to 3, CLIC mode (cp0/rtl/pa_cp0_trap_csr.v#L624), in which mcause bits 29:27 alias
-  # mstatus.MPP and MPIE, so an M-mode trap writes mcause = 0x3000_000x (cp0/rtl/pa_cp0_trap_csr.v#L879-L882).
+  # mstatus.MPP and MPIE (cp0/rtl/pa_cp0_trap_csr.v#L879-L882). mcause reads 0x3000_000x or 0x3800_000x after a trap
+  # from M-mode, and 0x0800_000x after one from U-mode with MIE = 1.
   - Exceptions_Sm-
   - Exceptions_U
   - Interrupts_Sm_wfi_timeout_U
@@ -50,7 +51,8 @@ exclude_extensions:
   # mstatus.MPP takes the unsupported value 1 (https://github.com/XUANTIE-RV/opene906/issues/13), and mtvec.MODE
   # reads 3 (above).
   - Sm_mcsr_walk
-  # mstatus.TW is read-only 0 although U-mode exists (cp0/rtl/pa_cp0_trap_csr.v#L556-L557).
+  # mstatus.TW is read-only 0, as privileged 1.10 requires without S-mode. From 1.11 it must be writable when U-mode
+  # exists (cp0/rtl/pa_cp0_trap_csr.v#L556-L557).
   - Sm_mcsr_access
   # mhpmcounterN takes a write only while mhpmeventN selects that counter's one event (pmu/rtl/pa_hpcp_top.v#L453-L473),
   # which Sail cannot model, and a csrw to minstret also counts itself.

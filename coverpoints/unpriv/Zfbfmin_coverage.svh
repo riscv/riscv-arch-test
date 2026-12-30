@@ -84,8 +84,7 @@ covergroup Zfbfmin_fcvt_bf16_s_cg with function sample(ins_t ins);
     }
 
     cr_fs1_cvt_edges_frm_S_BF16 : cross cp_fs1_cvt_edges_S_BF16,cp_frm_2  iff (ins.trap == 0 )  {
-        // Cross coverage FS1 conversion edges, static rounding modes
-        ignore_bins dyn = binsof(cp_frm_2) intersect {dyn};
+        // Cross coverage FS1 conversion edges, FRM
     }
 
     cp_fs1_edges : coverpoint unsigned'(ins.current.fs1_val[31:0])  iff (ins.trap == 0 )  {

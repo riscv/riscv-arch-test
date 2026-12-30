@@ -16,7 +16,7 @@
 ##### END_TEST_CONFIG #####
 
 // Define the size of the signature region
-#define SIGUPD_COUNT 566
+#define SIGUPD_COUNT 576
 
 // Extra defines (if needed) to enable trap handlers, fpu, vector, etc.
 
@@ -2430,73 +2430,97 @@ D_fcvt_lu_d_cg_cp_fs1_edges_frm_D_b0xa6e895993737426c_rup:
 // cp_fs1_cvt_edges_frm_D_I
 /////////////////////////////////
 
+# Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x3ffc000000000000, frm = dyn)
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f19) # load fs1: f19 = 0x3ffc000000000000
+  fsflagsi 0b00000 # clear all fflags
+  fsrmi 4
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_dyn:
+  fcvt.lu.d x23, f19, dyn # perform operation
+  # Check if x23 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x23, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_dyn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_dyn_str)
+  # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_dyn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_dyn_str)
+  fsrmi 0x0
+
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x3ffc000000000000, frm = rdn)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f20) # load fs1: f20 = 0x3ffc000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f19) # load fs1: f19 = 0x3ffc000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rdn:
-  fcvt.lu.d x24, f20, rdn # perform operation
-  # Check if x24 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x24, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rdn_str)
+  fcvt.lu.d x11, f19, rdn # perform operation
+  # Check if x11 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x11, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rdn_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rdn_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x3ffc000000000000, frm = rmm)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f10) # load fs1: f10 = 0x3ffc000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f13) # load fs1: f13 = 0x3ffc000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rmm:
-  fcvt.lu.d x22, f10, rmm # perform operation
-  # Check if x22 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x22, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rmm_str)
+  fcvt.lu.d x21, f13, rmm # perform operation
+  # Check if x21 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x21, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rmm_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rmm_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x3ffc000000000000, frm = rne)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f18) # load fs1: f18 = 0x3ffc000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f26) # load fs1: f26 = 0x3ffc000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rne:
-  fcvt.lu.d x22, f18, rne # perform operation
-  # Check if x22 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x22, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rne_str)
+  fcvt.lu.d x9, f26, rne # perform operation
+  # Check if x9 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x9, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rne_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rne_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x3ffc000000000000, frm = rtz)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f8) # load fs1: f8 = 0x3ffc000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f9) # load fs1: f9 = 0x3ffc000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rtz:
-  fcvt.lu.d x14, f8, rtz # perform operation
-  # Check if x14 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x14, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rtz_str)
+  fcvt.lu.d x15, f9, rtz # perform operation
+  # Check if x15 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x15, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rtz_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rtz_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x3ffc000000000000, frm = rup)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f14) # load fs1: f14 = 0x3ffc000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f5) # load fs1: f5 = 0x3ffc000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rup:
-  fcvt.lu.d x29, f14, rup # perform operation
-  # Check if x29 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x29, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rup_str)
+  fcvt.lu.d x26, f5, rup # perform operation
+  # Check if x26 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x26, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rup_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rup_str)
 
+# Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xbfe0000000000000, frm = dyn)
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f4) # load fs1: f4 = 0xbfe0000000000000
+  fsflagsi 0b00000 # clear all fflags
+  fsrmi 3
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_dyn:
+  fcvt.lu.d x3, f4, dyn # perform operation
+  # Check if x3 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x3, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_dyn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_dyn_str)
+  # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_dyn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_dyn_str)
+  fsrmi 0x0
+
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xbfe0000000000000, frm = rdn)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f31) # load fs1: f31 = 0xbfe0000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f23) # load fs1: f23 = 0xbfe0000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rdn:
-  fcvt.lu.d x10, f31, rdn # perform operation
-  # Check if x10 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x10, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rdn_str)
+  fcvt.lu.d x23, f23, rdn # perform operation
+  # Check if x23 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x23, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rdn_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rdn_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xbfe0000000000000, frm = rmm)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f5) # load fs1: f5 = 0xbfe0000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f26) # load fs1: f26 = 0xbfe0000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rmm:
-  fcvt.lu.d x26, f5, rmm # perform operation
-  # Check if x26 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x26, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rmm_str)
+  fcvt.lu.d x3, f26, rmm # perform operation
+  # Check if x3 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x3, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rmm_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rmm_str)
 
@@ -2504,269 +2528,305 @@ D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rmm:
   RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f3) # load fs1: f3 = 0xbfe0000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rne:
-  fcvt.lu.d x16, f3, rne # perform operation
-  # Check if x16 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x16, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rne_str)
+  fcvt.lu.d x29, f3, rne # perform operation
+  # Check if x29 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x29, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rne_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rne_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xbfe0000000000000, frm = rtz)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f31) # load fs1: f31 = 0xbfe0000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f9) # load fs1: f9 = 0xbfe0000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rtz:
-  fcvt.lu.d x6, f31, rtz # perform operation
-  # Check if x6 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x6, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rtz_str)
+  fcvt.lu.d x22, f9, rtz # perform operation
+  # Check if x22 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x22, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rtz_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rtz_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xbfe0000000000000, frm = rup)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f23) # load fs1: f23 = 0xbfe0000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f14) # load fs1: f14 = 0xbfe0000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rup:
-  fcvt.lu.d x23, f23, rup # perform operation
-  # Check if x23 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x23, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rup_str)
+  fcvt.lu.d x10, f14, rup # perform operation
+  # Check if x10 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x10, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rup_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rup_str)
 
+# Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41dfffffffe00000, frm = dyn)
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f15) # load fs1: f15 = 0x41dfffffffe00000
+  fsflagsi 0b00000 # clear all fflags
+  fsrmi 4
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_dyn:
+  fcvt.lu.d x10, f15, dyn # perform operation
+  # Check if x10 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x10, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_dyn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_dyn_str)
+  # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_dyn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_dyn_str)
+  fsrmi 0x0
+
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41dfffffffe00000, frm = rdn)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f26) # load fs1: f26 = 0x41dfffffffe00000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f3) # load fs1: f3 = 0x41dfffffffe00000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rdn:
-  fcvt.lu.d x3, f26, rdn # perform operation
-  # Check if x3 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x3, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rdn_str)
+  fcvt.lu.d x19, f3, rdn # perform operation
+  # Check if x19 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x19, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rdn_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rdn_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41dfffffffe00000, frm = rmm)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f3) # load fs1: f3 = 0x41dfffffffe00000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f30) # load fs1: f30 = 0x41dfffffffe00000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rmm:
-  fcvt.lu.d x29, f3, rmm # perform operation
+  fcvt.lu.d x29, f30, rmm # perform operation
   # Check if x29 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x17, x5, x4, x29, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rmm_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rmm_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41dfffffffe00000, frm = rne)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f9) # load fs1: f9 = 0x41dfffffffe00000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f13) # load fs1: f13 = 0x41dfffffffe00000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rne:
-  fcvt.lu.d x22, f9, rne # perform operation
-  # Check if x22 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x22, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rne_str)
+  fcvt.lu.d x28, f13, rne # perform operation
+  # Check if x28 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x28, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rne_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rne_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41dfffffffe00000, frm = rtz)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f14) # load fs1: f14 = 0x41dfffffffe00000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f30) # load fs1: f30 = 0x41dfffffffe00000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rtz:
-  fcvt.lu.d x10, f14, rtz # perform operation
-  # Check if x10 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x10, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rtz_str)
+  fcvt.lu.d x16, f30, rtz # perform operation
+  # Check if x16 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x16, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rtz_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rtz_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41dfffffffe00000, frm = rup)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f18) # load fs1: f18 = 0x41dfffffffe00000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f8) # load fs1: f8 = 0x41dfffffffe00000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rup:
-  fcvt.lu.d x26, f18, rup # perform operation
-  # Check if x26 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x26, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rup_str)
+  fcvt.lu.d x3, f8, rup # perform operation
+  # Check if x3 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x3, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rup_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rup_str)
 
+# Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xc1e0000000100000, frm = dyn)
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f10) # load fs1: f10 = 0xc1e0000000100000
+  fsflagsi 0b00000 # clear all fflags
+  fsrmi 4
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_dyn:
+  fcvt.lu.d x6, f10, dyn # perform operation
+  # Check if x6 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x6, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_dyn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_dyn_str)
+  # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_dyn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_dyn_str)
+  fsrmi 0x0
+
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xc1e0000000100000, frm = rdn)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f15) # load fs1: f15 = 0xc1e0000000100000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f2) # load fs1: f2 = 0xc1e0000000100000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rdn:
-  fcvt.lu.d x10, f15, rdn # perform operation
-  # Check if x10 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x10, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rdn_str)
+  fcvt.lu.d x14, f2, rdn # perform operation
+  # Check if x14 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x14, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rdn_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rdn_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xc1e0000000100000, frm = rmm)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f3) # load fs1: f3 = 0xc1e0000000100000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f24) # load fs1: f24 = 0xc1e0000000100000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rmm:
-  fcvt.lu.d x19, f3, rmm # perform operation
-  # Check if x19 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x19, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rmm_str)
+  fcvt.lu.d x14, f24, rmm # perform operation
+  # Check if x14 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x14, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rmm_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rmm_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xc1e0000000100000, frm = rne)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f30) # load fs1: f30 = 0xc1e0000000100000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f17) # load fs1: f17 = 0xc1e0000000100000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rne:
-  fcvt.lu.d x29, f30, rne # perform operation
-  # Check if x29 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x29, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rne_str)
+  fcvt.lu.d x3, f17, rne # perform operation
+  # Check if x3 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x3, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rne_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rne_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xc1e0000000100000, frm = rtz)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f13) # load fs1: f13 = 0xc1e0000000100000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f1) # load fs1: f1 = 0xc1e0000000100000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rtz:
-  fcvt.lu.d x28, f13, rtz # perform operation
-  # Check if x28 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x28, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rtz_str)
+  fcvt.lu.d x23, f1, rtz # perform operation
+  # Check if x23 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x23, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rtz_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rtz_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xc1e0000000100000, frm = rup)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f30) # load fs1: f30 = 0xc1e0000000100000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f31) # load fs1: f31 = 0xc1e0000000100000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rup:
-  fcvt.lu.d x16, f30, rup # perform operation
-  # Check if x16 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x16, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rup_str)
+  fcvt.lu.d x26, f31, rup # perform operation
+  # Check if x26 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x26, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rup_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rup_str)
 
+# Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41effffffff00000, frm = dyn)
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f6) # load fs1: f6 = 0x41effffffff00000
+  fsflagsi 0b00000 # clear all fflags
+  fsrmi 2
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_dyn:
+  fcvt.lu.d x7, f6, dyn # perform operation
+  # Check if x7 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x7, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_dyn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_dyn_str)
+  # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_dyn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_dyn_str)
+  fsrmi 0x0
+
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41effffffff00000, frm = rdn)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f8) # load fs1: f8 = 0x41effffffff00000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f21) # load fs1: f21 = 0x41effffffff00000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rdn:
-  fcvt.lu.d x3, f8, rdn # perform operation
-  # Check if x3 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x3, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rdn_str)
+  fcvt.lu.d x19, f21, rdn # perform operation
+  # Check if x19 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x19, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rdn_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rdn, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rdn_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41effffffff00000, frm = rmm)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f4) # load fs1: f4 = 0x41effffffff00000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f31) # load fs1: f31 = 0x41effffffff00000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rmm:
-  fcvt.lu.d x22, f4, rmm # perform operation
-  # Check if x22 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x22, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rmm_str)
+  fcvt.lu.d x30, f31, rmm # perform operation
+  # Check if x30 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x30, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rmm_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rmm, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rmm_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41effffffff00000, frm = rne)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f13) # load fs1: f13 = 0x41effffffff00000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f29) # load fs1: f29 = 0x41effffffff00000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rne:
-  fcvt.lu.d x11, f13, rne # perform operation
-  # Check if x11 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x11, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rne_str)
+  fcvt.lu.d x24, f29, rne # perform operation
+  # Check if x24 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x24, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rne_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rne, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rne_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41effffffff00000, frm = rtz)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f13) # load fs1: f13 = 0x41effffffff00000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f5) # load fs1: f5 = 0x41effffffff00000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rtz:
-  fcvt.lu.d x2, f13, rtz # perform operation
-  # Check if x2 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x2, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rtz_str)
+  fcvt.lu.d x27, f5, rtz # perform operation
+  # Check if x27 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x27, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rtz_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rtz, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rtz_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41effffffff00000, frm = rup)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f3) # load fs1: f3 = 0x41effffffff00000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f18) # load fs1: f18 = 0x41effffffff00000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rup:
-  fcvt.lu.d x27, f3, rup # perform operation
-  # Check if x27 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x27, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rup_str)
+  fcvt.lu.d x12, f18, rup # perform operation
+  # Check if x12 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x12, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rup_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rup, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rup_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41e0000000000000)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f20) # load fs1: f20 = 0x41e0000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f28) # load fs1: f28 = 0x41e0000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41e0000000000000:
-  fcvt.lu.d x20, f20 # perform operation
-  # Check if x20 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x20, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41e0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41e0000000000000_str)
+  fcvt.lu.d x14, f28 # perform operation
+  # Check if x14 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x14, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41e0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41e0000000000000_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41e0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41e0000000000000_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xc1e0000000000000)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f23) # load fs1: f23 = 0xc1e0000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f5) # load fs1: f5 = 0xc1e0000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000000000:
-  fcvt.lu.d x1, f23 # perform operation
-  # Check if x1 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x1, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000000000_str)
+  fcvt.lu.d x23, f5 # perform operation
+  # Check if x23 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x23, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000000000_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000000000_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x41f0000000000000)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f31) # load fs1: f31 = 0x41f0000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f17) # load fs1: f17 = 0x41f0000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41f0000000000000:
-  fcvt.lu.d x12, f31 # perform operation
-  # Check if x12 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x12, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41f0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41f0000000000000_str)
+  fcvt.lu.d x3, f17 # perform operation
+  # Check if x3 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x3, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41f0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41f0000000000000_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41f0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41f0000000000000_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x43dfffffffffffff)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f6) # load fs1: f6 = 0x43dfffffffffffff
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f24) # load fs1: f24 = 0x43dfffffffffffff
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43dfffffffffffff:
-  fcvt.lu.d x7, f6 # perform operation
-  # Check if x7 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x7, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43dfffffffffffff, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43dfffffffffffff_str)
+  fcvt.lu.d x19, f24 # perform operation
+  # Check if x19 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x19, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43dfffffffffffff, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43dfffffffffffff_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43dfffffffffffff, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43dfffffffffffff_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x43e0000000000000)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f21) # load fs1: f21 = 0x43e0000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f15) # load fs1: f15 = 0x43e0000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43e0000000000000:
-  fcvt.lu.d x19, f21 # perform operation
-  # Check if x19 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x19, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43e0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43e0000000000000_str)
+  fcvt.lu.d x16, f15 # perform operation
+  # Check if x16 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x16, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43e0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43e0000000000000_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43e0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43e0000000000000_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xc3e0000000000000)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f31) # load fs1: f31 = 0xc3e0000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f15) # load fs1: f15 = 0xc3e0000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000000:
-  fcvt.lu.d x30, f31 # perform operation
-  # Check if x30 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x30, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000000_str)
+  fcvt.lu.d x31, f15 # perform operation
+  # Check if x31 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x31, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000000_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000000_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0xc3e0000000000001)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f29) # load fs1: f29 = 0xc3e0000000000001
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f5) # load fs1: f5 = 0xc3e0000000000001
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000001:
-  fcvt.lu.d x24, f29 # perform operation
-  # Check if x24 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x24, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000001, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000001_str)
+  fcvt.lu.d x13, f5 # perform operation
+  # Check if x13 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x13, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000001, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000001_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000001, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000001_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x43efffffffffffff)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f5) # load fs1: f5 = 0x43efffffffffffff
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f15) # load fs1: f15 = 0x43efffffffffffff
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43efffffffffffff:
-  fcvt.lu.d x27, f5 # perform operation
-  # Check if x27 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x27, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43efffffffffffff, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43efffffffffffff_str)
+  fcvt.lu.d x23, f15 # perform operation
+  # Check if x23 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x23, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43efffffffffffff, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43efffffffffffff_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43efffffffffffff, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43efffffffffffff_str)
 
 # Testcase cp_fs1_cvt_edges_frm_D_I (Test source fs1 value = 0x43f0000000000000)
-  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f18) # load fs1: f18 = 0x43f0000000000000
+  RVTEST_TESTDATA_LOAD_FLOAT_DOUBLE(x18, f28) # load fs1: f28 = 0x43f0000000000000
   fsflagsi 0b00000 # clear all fflags
 D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43f0000000000000:
-  fcvt.lu.d x12, f18 # perform operation
-  # Check if x12 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
-  RVTEST_SIGUPD(x17, x5, x4, x12, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43f0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43f0000000000000_str)
+  fcvt.lu.d x7, f28 # perform operation
+  # Check if x7 contains the expected result. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
+  RVTEST_SIGUPD(x17, x5, x4, x7, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43f0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43f0000000000000_str)
   # Check fflags. x17 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD_FFLAGS(x17, x5, x4, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43f0000000000000, D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43f0000000000000_str)
 
@@ -3161,6 +3221,8 @@ RVTEST_DATA_BEGIN
 .dword 0x3ffc000000000000
 .dword 0x3ffc000000000000
 .dword 0x3ffc000000000000
+.dword 0x3ffc000000000000
+.dword 0xbfe0000000000000
 .dword 0xbfe0000000000000
 .dword 0xbfe0000000000000
 .dword 0xbfe0000000000000
@@ -3171,11 +3233,14 @@ RVTEST_DATA_BEGIN
 .dword 0x41dfffffffe00000
 .dword 0x41dfffffffe00000
 .dword 0x41dfffffffe00000
+.dword 0x41dfffffffe00000
 .dword 0xc1e0000000100000
 .dword 0xc1e0000000100000
 .dword 0xc1e0000000100000
 .dword 0xc1e0000000100000
 .dword 0xc1e0000000100000
+.dword 0xc1e0000000100000
+.dword 0x41effffffff00000
 .dword 0x41effffffff00000
 .dword 0x41effffffff00000
 .dword 0x41effffffff00000
@@ -3436,52 +3501,57 @@ D_fcvt_lu_d_cg_cp_fs1_edges_frm_D_b0xa6e895993737426c_rmm_str: .string "\"test: 
 D_fcvt_lu_d_cg_cp_fs1_edges_frm_D_b0xa6e895993737426c_rne_str: .string "\"test: 230; cg: D_fcvt.lu.d_cg; cp: cp_fs1_edges_frm_D; bin: b0xa6e895993737426c_rne\""
 D_fcvt_lu_d_cg_cp_fs1_edges_frm_D_b0xa6e895993737426c_rtz_str: .string "\"test: 231; cg: D_fcvt.lu.d_cg; cp: cp_fs1_edges_frm_D; bin: b0xa6e895993737426c_rtz\""
 D_fcvt_lu_d_cg_cp_fs1_edges_frm_D_b0xa6e895993737426c_rup_str: .string "\"test: 232; cg: D_fcvt.lu.d_cg; cp: cp_fs1_edges_frm_D; bin: b0xa6e895993737426c_rup\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rdn_str: .string "\"test: 233; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x3ffc000000000000_rdn\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rmm_str: .string "\"test: 234; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x3ffc000000000000_rmm\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rne_str: .string "\"test: 235; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x3ffc000000000000_rne\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rtz_str: .string "\"test: 236; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x3ffc000000000000_rtz\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rup_str: .string "\"test: 237; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x3ffc000000000000_rup\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rdn_str: .string "\"test: 238; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xbfe0000000000000_rdn\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rmm_str: .string "\"test: 239; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xbfe0000000000000_rmm\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rne_str: .string "\"test: 240; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xbfe0000000000000_rne\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rtz_str: .string "\"test: 241; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xbfe0000000000000_rtz\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rup_str: .string "\"test: 242; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xbfe0000000000000_rup\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rdn_str: .string "\"test: 243; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41dfffffffe00000_rdn\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rmm_str: .string "\"test: 244; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41dfffffffe00000_rmm\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rne_str: .string "\"test: 245; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41dfffffffe00000_rne\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rtz_str: .string "\"test: 246; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41dfffffffe00000_rtz\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rup_str: .string "\"test: 247; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41dfffffffe00000_rup\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rdn_str: .string "\"test: 248; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc1e0000000100000_rdn\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rmm_str: .string "\"test: 249; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc1e0000000100000_rmm\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rne_str: .string "\"test: 250; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc1e0000000100000_rne\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rtz_str: .string "\"test: 251; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc1e0000000100000_rtz\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rup_str: .string "\"test: 252; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc1e0000000100000_rup\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rdn_str: .string "\"test: 253; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41effffffff00000_rdn\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rmm_str: .string "\"test: 254; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41effffffff00000_rmm\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rne_str: .string "\"test: 255; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41effffffff00000_rne\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rtz_str: .string "\"test: 256; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41effffffff00000_rtz\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rup_str: .string "\"test: 257; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41effffffff00000_rup\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41e0000000000000_str: .string "\"test: 258; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41e0000000000000\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000000000_str: .string "\"test: 259; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc1e0000000000000\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41f0000000000000_str: .string "\"test: 260; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41f0000000000000\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43dfffffffffffff_str: .string "\"test: 261; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x43dfffffffffffff\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43e0000000000000_str: .string "\"test: 262; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x43e0000000000000\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000000_str: .string "\"test: 263; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc3e0000000000000\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000001_str: .string "\"test: 264; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc3e0000000000001\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43efffffffffffff_str: .string "\"test: 265; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x43efffffffffffff\""
-D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43f0000000000000_str: .string "\"test: 266; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x43f0000000000000\""
-D_fcvt_lu_d_cg_cp_frm_2_bdyn_str: .string "\"test: 267; cg: D_fcvt.lu.d_cg; cp: cp_frm_2; bin: bdyn\""
-D_fcvt_lu_d_cg_cp_frm_2_brdn_str: .string "\"test: 268; cg: D_fcvt.lu.d_cg; cp: cp_frm_2; bin: brdn\""
-D_fcvt_lu_d_cg_cp_frm_2_brmm_str: .string "\"test: 269; cg: D_fcvt.lu.d_cg; cp: cp_frm_2; bin: brmm\""
-D_fcvt_lu_d_cg_cp_frm_2_brne_str: .string "\"test: 270; cg: D_fcvt.lu.d_cg; cp: cp_frm_2; bin: brne\""
-D_fcvt_lu_d_cg_cp_frm_2_brtz_str: .string "\"test: 271; cg: D_fcvt.lu.d_cg; cp: cp_frm_2; bin: brtz\""
-D_fcvt_lu_d_cg_cp_frm_2_brup_str: .string "\"test: 272; cg: D_fcvt.lu.d_cg; cp: cp_frm_2; bin: brup\""
-D_fcvt_lu_d_cg_cp_csr_fflags_vn_b10001_str: .string "\"test: 273; cg: D_fcvt.lu.d_cg; cp: cp_csr_fflags_vn; bin: b10001\""
-D_fcvt_lu_d_cg_cp_csr_frm_rne_str: .string "\"test: 274; cg: D_fcvt.lu.d_cg; cp: cp_csr_frm; bin: rne\""
-D_fcvt_lu_d_cg_cp_csr_frm_rtz_str: .string "\"test: 275; cg: D_fcvt.lu.d_cg; cp: cp_csr_frm; bin: rtz\""
-D_fcvt_lu_d_cg_cp_csr_frm_rdn_str: .string "\"test: 276; cg: D_fcvt.lu.d_cg; cp: cp_csr_frm; bin: rdn\""
-D_fcvt_lu_d_cg_cp_csr_frm_rup_str: .string "\"test: 277; cg: D_fcvt.lu.d_cg; cp: cp_csr_frm; bin: rup\""
-D_fcvt_lu_d_cg_cp_csr_frm_rmm_str: .string "\"test: 278; cg: D_fcvt.lu.d_cg; cp: cp_csr_frm; bin: rmm\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_dyn_str: .string "\"test: 233; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x3ffc000000000000_dyn\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rdn_str: .string "\"test: 234; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x3ffc000000000000_rdn\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rmm_str: .string "\"test: 235; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x3ffc000000000000_rmm\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rne_str: .string "\"test: 236; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x3ffc000000000000_rne\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rtz_str: .string "\"test: 237; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x3ffc000000000000_rtz\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x3ffc000000000000_rup_str: .string "\"test: 238; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x3ffc000000000000_rup\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_dyn_str: .string "\"test: 239; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xbfe0000000000000_dyn\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rdn_str: .string "\"test: 240; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xbfe0000000000000_rdn\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rmm_str: .string "\"test: 241; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xbfe0000000000000_rmm\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rne_str: .string "\"test: 242; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xbfe0000000000000_rne\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rtz_str: .string "\"test: 243; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xbfe0000000000000_rtz\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xbfe0000000000000_rup_str: .string "\"test: 244; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xbfe0000000000000_rup\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_dyn_str: .string "\"test: 245; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41dfffffffe00000_dyn\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rdn_str: .string "\"test: 246; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41dfffffffe00000_rdn\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rmm_str: .string "\"test: 247; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41dfffffffe00000_rmm\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rne_str: .string "\"test: 248; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41dfffffffe00000_rne\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rtz_str: .string "\"test: 249; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41dfffffffe00000_rtz\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41dfffffffe00000_rup_str: .string "\"test: 250; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41dfffffffe00000_rup\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_dyn_str: .string "\"test: 251; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc1e0000000100000_dyn\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rdn_str: .string "\"test: 252; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc1e0000000100000_rdn\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rmm_str: .string "\"test: 253; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc1e0000000100000_rmm\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rne_str: .string "\"test: 254; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc1e0000000100000_rne\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rtz_str: .string "\"test: 255; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc1e0000000100000_rtz\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000100000_rup_str: .string "\"test: 256; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc1e0000000100000_rup\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_dyn_str: .string "\"test: 257; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41effffffff00000_dyn\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rdn_str: .string "\"test: 258; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41effffffff00000_rdn\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rmm_str: .string "\"test: 259; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41effffffff00000_rmm\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rne_str: .string "\"test: 260; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41effffffff00000_rne\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rtz_str: .string "\"test: 261; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41effffffff00000_rtz\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41effffffff00000_rup_str: .string "\"test: 262; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41effffffff00000_rup\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41e0000000000000_str: .string "\"test: 263; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41e0000000000000\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc1e0000000000000_str: .string "\"test: 264; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc1e0000000000000\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x41f0000000000000_str: .string "\"test: 265; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x41f0000000000000\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43dfffffffffffff_str: .string "\"test: 266; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x43dfffffffffffff\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43e0000000000000_str: .string "\"test: 267; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x43e0000000000000\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000000_str: .string "\"test: 268; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc3e0000000000000\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0xc3e0000000000001_str: .string "\"test: 269; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0xc3e0000000000001\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43efffffffffffff_str: .string "\"test: 270; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x43efffffffffffff\""
+D_fcvt_lu_d_cg_cp_fs1_cvt_edges_frm_D_I_b0x43f0000000000000_str: .string "\"test: 271; cg: D_fcvt.lu.d_cg; cp: cp_fs1_cvt_edges_frm_D_I; bin: b0x43f0000000000000\""
+D_fcvt_lu_d_cg_cp_frm_2_bdyn_str: .string "\"test: 272; cg: D_fcvt.lu.d_cg; cp: cp_frm_2; bin: bdyn\""
+D_fcvt_lu_d_cg_cp_frm_2_brdn_str: .string "\"test: 273; cg: D_fcvt.lu.d_cg; cp: cp_frm_2; bin: brdn\""
+D_fcvt_lu_d_cg_cp_frm_2_brmm_str: .string "\"test: 274; cg: D_fcvt.lu.d_cg; cp: cp_frm_2; bin: brmm\""
+D_fcvt_lu_d_cg_cp_frm_2_brne_str: .string "\"test: 275; cg: D_fcvt.lu.d_cg; cp: cp_frm_2; bin: brne\""
+D_fcvt_lu_d_cg_cp_frm_2_brtz_str: .string "\"test: 276; cg: D_fcvt.lu.d_cg; cp: cp_frm_2; bin: brtz\""
+D_fcvt_lu_d_cg_cp_frm_2_brup_str: .string "\"test: 277; cg: D_fcvt.lu.d_cg; cp: cp_frm_2; bin: brup\""
+D_fcvt_lu_d_cg_cp_csr_fflags_vn_b10001_str: .string "\"test: 278; cg: D_fcvt.lu.d_cg; cp: cp_csr_fflags_vn; bin: b10001\""
+D_fcvt_lu_d_cg_cp_csr_frm_rne_str: .string "\"test: 279; cg: D_fcvt.lu.d_cg; cp: cp_csr_frm; bin: rne\""
+D_fcvt_lu_d_cg_cp_csr_frm_rtz_str: .string "\"test: 280; cg: D_fcvt.lu.d_cg; cp: cp_csr_frm; bin: rtz\""
+D_fcvt_lu_d_cg_cp_csr_frm_rdn_str: .string "\"test: 281; cg: D_fcvt.lu.d_cg; cp: cp_csr_frm; bin: rdn\""
+D_fcvt_lu_d_cg_cp_csr_frm_rup_str: .string "\"test: 282; cg: D_fcvt.lu.d_cg; cp: cp_csr_frm; bin: rup\""
+D_fcvt_lu_d_cg_cp_csr_frm_rmm_str: .string "\"test: 283; cg: D_fcvt.lu.d_cg; cp: cp_csr_frm; bin: rmm\""
 
 // End of test data section and model specific data
 RVTEST_DATA_END

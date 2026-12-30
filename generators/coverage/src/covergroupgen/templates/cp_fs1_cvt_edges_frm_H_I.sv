@@ -5,6 +5,5 @@
     }
 
     cr_fs1_cvt_edges_frm_H_I : cross cp_fs1_cvt_edges_H_I,cp_frm_2  iff (ins.trap == 0 )  {
-        // Cross coverage FS1 conversion edges, static rounding modes
-        ignore_bins dyn = binsof(cp_frm_2) intersect {dyn};
+        // Cross coverage FS1 conversion edges, FRM
     }

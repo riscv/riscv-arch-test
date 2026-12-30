@@ -243,8 +243,7 @@ covergroup F_fcvt_s_w_cg with function sample(ins_t ins);
     }
 
     cr_rs1_cvt_edges_frm_W_S : cross cp_rs1_cvt_edges_W_S,cp_frm_2  iff (ins.trap == 0 )  {
-        // Cross coverage RS1 conversion edges, static rounding modes
-        ignore_bins dyn = binsof(cp_frm_2) intersect {dyn};
+        // Cross coverage RS1 conversion edges, FRM
     }
 
     cp_rs1_edges : coverpoint unsigned'(ins.current.rs1_val)  iff (ins.trap == 0 )  {
@@ -336,8 +335,7 @@ covergroup F_fcvt_s_wu_cg with function sample(ins_t ins);
     }
 
     cr_rs1_cvt_edges_frm_W_S : cross cp_rs1_cvt_edges_W_S,cp_frm_2  iff (ins.trap == 0 )  {
-        // Cross coverage RS1 conversion edges, static rounding modes
-        ignore_bins dyn = binsof(cp_frm_2) intersect {dyn};
+        // Cross coverage RS1 conversion edges, FRM
     }
 
     cp_rs1_edges : coverpoint unsigned'(ins.current.rs1_val)  iff (ins.trap == 0 )  {
@@ -436,8 +434,7 @@ covergroup F_fcvt_w_s_cg with function sample(ins_t ins);
     }
 
     cr_fs1_cvt_edges_frm_S_I : cross cp_fs1_cvt_edges_S_I,cp_frm_2  iff (ins.trap == 0 )  {
-        // Cross coverage FS1 conversion edges, static rounding modes
-        ignore_bins dyn = binsof(cp_frm_2) intersect {dyn};
+        // Cross coverage FS1 conversion edges, FRM
     }
 
     cp_fs1_edges : coverpoint unsigned'(ins.current.fs1_val[31:0])  iff (ins.trap == 0 )  {
@@ -538,8 +535,7 @@ covergroup F_fcvt_wu_s_cg with function sample(ins_t ins);
     }
 
     cr_fs1_cvt_edges_frm_S_I : cross cp_fs1_cvt_edges_S_I,cp_frm_2  iff (ins.trap == 0 )  {
-        // Cross coverage FS1 conversion edges, static rounding modes
-        ignore_bins dyn = binsof(cp_frm_2) intersect {dyn};
+        // Cross coverage FS1 conversion edges, FRM
     }
 
     cp_fs1_edges : coverpoint unsigned'(ins.current.fs1_val[31:0])  iff (ins.trap == 0 )  {
@@ -2778,8 +2774,7 @@ covergroup F_fcvt_l_s_cg with function sample(ins_t ins);
     }
 
     cr_fs1_cvt_edges_frm_S_I : cross cp_fs1_cvt_edges_S_I,cp_frm_2  iff (ins.trap == 0 )  {
-        // Cross coverage FS1 conversion edges, static rounding modes
-        ignore_bins dyn = binsof(cp_frm_2) intersect {dyn};
+        // Cross coverage FS1 conversion edges, FRM
     }
 
     cp_fs1_edges : coverpoint unsigned'(ins.current.fs1_val[31:0])  iff (ins.trap == 0 )  {
@@ -2880,8 +2875,7 @@ covergroup F_fcvt_lu_s_cg with function sample(ins_t ins);
     }
 
     cr_fs1_cvt_edges_frm_S_I : cross cp_fs1_cvt_edges_S_I,cp_frm_2  iff (ins.trap == 0 )  {
-        // Cross coverage FS1 conversion edges, static rounding modes
-        ignore_bins dyn = binsof(cp_frm_2) intersect {dyn};
+        // Cross coverage FS1 conversion edges, FRM
     }
 
     cp_fs1_edges : coverpoint unsigned'(ins.current.fs1_val[31:0])  iff (ins.trap == 0 )  {
@@ -2975,8 +2969,7 @@ covergroup F_fcvt_s_l_cg with function sample(ins_t ins);
     }
 
     cr_rs1_cvt_edges_frm_L_S : cross cp_rs1_cvt_edges_L_S,cp_frm_2  iff (ins.trap == 0 )  {
-        // Cross coverage RS1 conversion edges, static rounding modes
-        ignore_bins dyn = binsof(cp_frm_2) intersect {dyn};
+        // Cross coverage RS1 conversion edges, FRM
     }
 
     cp_rs1_edges : coverpoint unsigned'(ins.current.rs1_val)  iff (ins.trap == 0 )  {
@@ -3068,8 +3061,7 @@ covergroup F_fcvt_s_lu_cg with function sample(ins_t ins);
     }
 
     cr_rs1_cvt_edges_frm_L_S : cross cp_rs1_cvt_edges_L_S,cp_frm_2  iff (ins.trap == 0 )  {
-        // Cross coverage RS1 conversion edges, static rounding modes
-        ignore_bins dyn = binsof(cp_frm_2) intersect {dyn};
+        // Cross coverage RS1 conversion edges, FRM
     }
 
     cp_rs1_edges : coverpoint unsigned'(ins.current.rs1_val)  iff (ins.trap == 0 )  {

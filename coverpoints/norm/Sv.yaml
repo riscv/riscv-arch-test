@@ -963,6 +963,7 @@ normative_rule_definitions:
   # VS-stage and G-stage leaves with A=D=0 while the hardware updates A and D, and read
   # the leaves back to check that A and D stay 0.
   - name: cbp_unperm_translate
+    # PMP.yaml cites the TOR versions of the PMP_SvZicbo_cg coverpoints (_tor in the name)
     coverpoint:
       [
         "Sv_HZicbo_cg/{cp_vs_prefetch,cp_g_prefetch}",

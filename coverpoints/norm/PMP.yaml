@@ -1,5 +1,8 @@
 # Normative rule to coverpoint mappings
 # Generated from riscv-isa-manual normative rule definitions
+#
+# NAPOT coverpoints have TOR versions with _tor in the name. Each TOR version is cited once, under the rule
+# it tests best.
 
 normative_rule_definitions:
   # Attempting to execute a load instruction that accesses a physical address within a
@@ -72,7 +75,7 @@ normative_rule_definitions:
         "PMP_Zalrsc_cg/cp_cfg_RW",
         "PMP_Zca_cg/cp_cfg_R",
         "PMP_Zca_cg/cp_cfg_W",
-        "PMP_Sm_cg/{cp_cfg_L_access_exec_tor, cp_cfg_L_access_read_tor, cp_cfg_L_access_write_tor}",
+        "PMP_Sm_cg/{cp_cfg_L_access_exec_tor, cp_cfg_L_access_write_tor}",
         "{PMP_F_cg, PMP_Zca_cg}/{cp_cfg_R_tor, cp_cfg_W_tor}",
       ]
 
@@ -145,13 +148,14 @@ normative_rule_definitions:
   # operation succeeds only if the R, W, or X bit corresponding to the access type
   # is set.
   - name: pmp_rwx_check
-    # Representative coverpoints: S-mode and U-mode with L = 0 and L = 1, and M-mode with L = 1; also the
-    # other cp_cfg_{X,R,W}, cp_mprv_* and cp_priority_*
+    # Representative coverpoints: S-mode, U-mode and M-mode with L = 0 and L = 1; also the other
+    # cp_cfg_{X,R,W}, cp_mprv_* and cp_priority_*
     coverpoint:
       [
         "PMP_S_cg/cp_cfg_R",
         "PMP_U_cg/cp_cfg_W",
-        "PMP_Sm_cg/{cp_cfg_X, cp_cfg_A_tor_r, cp_cfg_A_tor_w}",
+        "PMP_Sm_cg/{cp_cfg_X, cp_cfg_A_tor_w}",
+        "PMP_Sm_cg/{cp_cfg_L_access_read, cp_cfg_L_access_read_tor}",
       ]
 
   # If a PMP entry matches all bytes of a memory operation, then the L, R, W, and X
@@ -247,16 +251,11 @@ normative_rule_definitions:
 
   # When A=0, this PMP entry is disabled and matches no addresses.
   - name: pmp_a_field_off
-    # Representative coverpoints; also PMP_Zca_cg/cp_misaligned_off
+    # Representative coverpoints; also cp_cfg_A_off_* in PMP_S_cg and PMP_U_cg, cp_none_* and
+    # PMP_Zca_cg/cp_misaligned_off
     coverpoint:
       [
-        "PMP_S_cg/{cp_cfg_A_off_jalr, cp_cfg_A_off_lw, cp_cfg_A_off_sw}",
         "PMP_Sm_cg/{cp_cfg_A_OFF_all_read, cp_cfg_A_OFF_all_write, cp_cfg_A_OFF_all_exec}",
-        "PMP_U_cg/{cp_cfg_A_off_jalr, cp_cfg_A_off_lw, cp_cfg_A_off_sw}",
-        "PMP_Zca_cg/cp_misaligned_off",
-        "PMP_Sm_cg/cp_none_lw",
-        "PMP_Sm_cg/cp_none_sw",
-        "PMP_Sm_cg/cp_none_jalr",
         "PMP_Sm_cg/{cp_priority_off_lw, cp_priority_off_sw, cp_priority_off_jalr}",
         "PMP_Sm_cg/cp_priority_off_tor_{lw,sw,jalr}",
       ]
@@ -505,7 +504,7 @@ normative_rule_definitions:
     # PMPZaamo checks rd after every AMO, and a later AMO's return value shows any write by a
     # faulting one. The PMPSm, PMPS, PMPU, and PMPF store probes do not read memory back.
     # rd is checked after every AMO, and a later AMO's return value shows any write by a faulting one
-    coverpoint: ["PMP_Zaamo_cg/cp_cfg_RW", "PMP_Zaamo_cg/cp_cfg_RW"]
+    coverpoint: ["PMP_Zaamo_cg/cp_cfg_RW"]
 
   # Up to 64 PMP entries are supported. Implementations may implement zero, 16, or
   # 64 PMP entries; the lowest-numbered PMP entries must be implemented first.

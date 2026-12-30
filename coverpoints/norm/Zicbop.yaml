@@ -44,7 +44,7 @@ normative_rule_definitions:
   # instruction does not raise any exceptions and shall not access any caches or
   # memory.
   - name: cbp_unperm_noexcep
-    # PMPZicbo prefetches blocks that PMP denies
+    # PMPZicbo prefetches blocks that PMP denies. PMP.yaml cites the TOR versions (cp_prefetch_*_tor).
     coverpoint: ["PMP_Zicbo_cg/{cp_prefetch_i, cp_prefetch_r, cp_prefetch_w}"]
 
   # RV32|RV64|Mnemonic|Instruction === ✓|✓|insn:prefetch.i[offset(base)]|<<insns-prefetch_i>>¶

@@ -33,9 +33,6 @@ class HCsr:
     vaddr: the CSR holds a virtual address, which it may legalize when invalid, so the walk test writes only valid
         addresses (addr_csr_tests)
     gate: preprocessor condition under which the CSR exists
-    extension: an extension the CSR needs that the suite does not require.  hcsr_tests leaves the CSR out of its
-        walk, and a generator that requires the extension walks it with hcsr_walk_tests, so that no file walks only
-        CSRs the target lacks
     warl_fields: WARL fields with reserved encodings, as for csr_walk_test
     setup, restore: lines before and after the test that make the CSR accessible or its value visible
     nonzero: semantics-test initialization is guaranteed to read back a nonzero value
@@ -48,7 +45,6 @@ class HCsr:
     zero: bool = False
     vaddr: bool = False
     gate: str | None = None
-    extension: str | None = None
     warl_fields: tuple[tuple, ...] = ()
     setup: tuple[str, ...] = ()
     restore: tuple[str, ...] = ()
@@ -163,6 +159,19 @@ H_HS_CSRS = [
     HCsr("henvcfgh", HENVCFG_MASK >> 32, masked=True, gate="__riscv_xlen == 32"),
 ]
 
+# hcsr_tests leaves these out of its walk.  A generator that requires Sstc walks them with hcsr_walk_tests, so that no
+# file walks only CSRs the target lacks.
+H_SSTC_CSRS = [
+    HCsr("vstimecmp", gate="defined(SSTC_SUPPORTED)", setup=STCE_ON, restore=STCE_OFF, nonzero=True),
+    HCsr(
+        "vstimecmph",
+        gate="__riscv_xlen == 32 && defined(SSTC_SUPPORTED)",
+        setup=STCE_ON,
+        restore=STCE_OFF,
+        nonzero=True,
+    ),
+]
+
 # vscause is WLRL, so it is written only with legal values (cp_vscause_write_*)
 H_VS_CSRS = [
     HCsr("vsstatus", S_SSTATUS_MASK, nonzero=True),
@@ -173,15 +182,7 @@ H_VS_CSRS = [
     HCsr("vsscratch", nonzero=True),
     HCsr("vsepc", vaddr=True, nonzero=True),
     HCsr("vsatp", zero=True),
-    HCsr("vstimecmp", gate="defined(SSTC_SUPPORTED)", extension="Sstc", setup=STCE_ON, restore=STCE_OFF, nonzero=True),
-    HCsr(
-        "vstimecmph",
-        gate="__riscv_xlen == 32 && defined(SSTC_SUPPORTED)",
-        extension="Sstc",
-        setup=STCE_ON,
-        restore=STCE_OFF,
-        nonzero=True,
-    ),
+    *H_SSTC_CSRS,
 ]
 
 # Configs where Sv39/Sv39x4 (RV64) or Sv32/Sv32x4 (RV32) can be selected
@@ -256,7 +257,7 @@ def hcsr_tests(
             tc.code.extend(gated(lines, gate))
 
     hcsr_walk_tests(
-        test_data, test_chunks, [csr for csr in csrs if csr.extension is None], covergroup, f"{prefix}hcsr_walk"
+        test_data, test_chunks, [csr for csr in csrs if csr not in H_SSTC_CSRS], covergroup, f"{prefix}hcsr_walk"
     )
     addr_csr_tests(
         test_data, test_chunks, {csr.name: (0, {}) for csr in csrs if csr.vaddr}, covergroup, f"{prefix}hcsr_addr"

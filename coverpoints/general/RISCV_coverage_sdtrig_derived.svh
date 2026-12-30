@@ -503,6 +503,34 @@
         `define SDTRIG_TEXTRA_SCONTEXT
     `endif
 `endif
+// Sdtrig_H_cg textra selects (the generator's _VMID_GATE, _ASID_GATE)
+`ifdef UDB_SDTRIG_TEXTRA_MHSELECT_VMID_MATCH
+`ifndef UDB_SDTRIG_TEXTRA_MHVALUE_LEN_0
+`ifndef UDB_VMID_WIDTH_0
+`ifndef UDB_VMID_WIDTH_1
+    `ifdef UDB_SV39X4_TRANSLATION
+        `define SDTRIG_H_TEXTRA_VMID
+    `elsif UDB_SV32X4_TRANSLATION
+        `define SDTRIG_H_TEXTRA_VMID
+    `endif
+`endif
+`endif
+`endif
+`endif
+// the tests also need SVALUE_LEN >= ASID_WIDTH, which ifdef cannot compare
+`ifdef UDB_SDTRIG_TEXTRA_SSELECT_ASID_MATCH
+`ifndef UDB_SDTRIG_TEXTRA_SVALUE_LEN_0
+`ifndef UDB_ASID_WIDTH_0
+`ifndef UDB_ASID_WIDTH_1
+    `ifdef UDB_SV39_VSMODE_TRANSLATION
+        `define SDTRIG_H_TEXTRA_ASID
+    `elsif UDB_SV32_VSMODE_TRANSLATION
+        `define SDTRIG_H_TEXTRA_ASID
+    `endif
+`endif
+`endif
+`endif
+`endif
 // a trigger can be enabled in VS-mode or VU-mode (UDB_SDTRIG_VS_WRITABLE or UDB_SDTRIG_VU_WRITABLE)
 `ifdef UDB_SDTRIG_VS_WRITABLE
     `define SDTRIG_GUEST_WRITABLE

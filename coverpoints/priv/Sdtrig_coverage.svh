@@ -1537,19 +1537,23 @@ covergroup Sdtrig_H_cg with function sample(ins_t ins);
     `endif
     `ifdef SDTRIG_ICOUNT_ANY
     `ifdef SDTRIG_GUEST_WRITABLE  // with neither guest mode bit writable, guest_mode would get automatic bins
-        `ifdef UDB_SDTRIG_TEXTRA_MHSELECT_MCONTEXT_MATCH
+        `ifdef SDTRIG_TEXTRA_MCONTEXT
+        `ifndef UDB_DBG_HCONTEXT_WIDTH_0
             cp_textra_mctx_sel:   cross guest_mode, triggernum_icount, icount_point, mhselect_mctx, mctx_outcome;  // 2 modes * icount triggers * 2 selects * 2
         `endif
-        `ifdef UDB_SDTRIG_TEXTRA_MHSELECT_VMID_MATCH
+        `endif
+        `ifdef SDTRIG_H_TEXTRA_VMID
             cp_textra_vmid_sel:   cross guest_mode, triggernum_icount, icount_point, mhselect_vmid, vmid_outcome;  // 2 modes * icount triggers * 2 selects * 2
         `endif
-        `ifdef UDB_SDTRIG_TEXTRA_SSELECT_ASID_MATCH
+        `ifdef SDTRIG_H_TEXTRA_ASID
             cp_textra_vsatp_asid: cross guest_mode, triggernum_icount, icount_point, sselect_asid, asid_outcome;   // 2 modes * icount triggers * 2
         `endif
     `endif
     `endif
     `ifdef UDB_HCONTEXT_IMPLEMENTED
+    `ifndef UDB_DBG_HCONTEXT_WIDTH_0
         cp_hcontext_hs: cross priv_mode_hs, csr_read_write, csr_hcontext;  // 2
+    `endif
     `endif
 endgroup
 
@@ -1642,7 +1646,7 @@ covergroup Sdtrig_HSm_cg with function sample(ins_t ins);
     `endif
     `ifdef SDTRIG_ITRIGGER_ANY
     `ifdef UDB_SDTRIG_ITRIGGER_SUPPORTED_INTERRUPTS_1
-    `ifdef UDB_SSI_INTR_IMPL
+    `ifdef UDB_MIDELEG_DELEGATABLE_1
         cp_itrigger_vs: cross trap_from_vs, triggernum_itrigger, itrigger_ssi, trap_outcome_vs;  // itrigger triggers * 2 outcomes
         cp_itrigger_vu: cross trap_from_vu, triggernum_itrigger, itrigger_ssi, trap_outcome_vu;  // itrigger triggers * 2 outcomes
     `endif
@@ -1650,12 +1654,16 @@ covergroup Sdtrig_HSm_cg with function sample(ins_t ins);
     `endif
     `ifdef SDTRIG_ETRIGGER_ANY
     `ifdef UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_22
+    `ifdef UDB_MEDELEG_DELEGATABLE_22
         cp_etrigger_vs: cross trap_from_vs, triggernum_etrigger, etrigger_virtual, trap_outcome_vs;  // etrigger triggers * 2 outcomes
         cp_etrigger_vu: cross trap_from_vu, triggernum_etrigger, etrigger_virtual, trap_outcome_vu;  // etrigger triggers * 2 outcomes
     `endif
     `endif
+    `endif
     `ifdef UDB_HCONTEXT_IMPLEMENTED
+    `ifndef UDB_DBG_HCONTEXT_WIDTH_0
         cp_hcontext_m: cross priv_mode_m, csr_read_write, csr_hcontext;  // 2
+    `endif
     `endif
 endgroup
 `endif
@@ -1664,8 +1672,8 @@ endgroup
 `endif
 
 function void sdtrig_sample(int hart, int issue, ins_t ins);
-    // The S and U covergroups are sampled only on the records their crosses can hit (CSR accesses, traps, and the
-    // instructions that triggers act on), which keeps coverage of the long S-mode and U-mode runs fast.
+    // The S, U, H and HSm covergroups are sampled only on the records their crosses can hit (CSR accesses, traps, and
+    // the instructions that triggers act on), which keeps coverage of the long S-mode and U-mode runs fast.
     logic [6:0] op;
     logic       csr, trap, ldst;
     op   = ins.current.insn[6:0];
@@ -1835,9 +1843,9 @@ function void sdtrig_sample(int hart, int issue, ins_t ins);
         `endif
     `endif
     `ifdef H_SUPPORTED
-        Sdtrig_H_cg.sample(ins);
+        if (csr || trap || ins.prev.mode_virt) Sdtrig_H_cg.sample(ins);
         `ifndef EXCLUDE_SM
-            Sdtrig_HSm_cg.sample(ins);
+            if (csr || trap || ins.prev.mode_virt) Sdtrig_HSm_cg.sample(ins);
         `endif
     `endif
 endfunction

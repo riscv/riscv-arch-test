@@ -18,7 +18,6 @@ coverpoints:
       fire an mcontrol6 store address trigger (sw to scratch) and an icount trigger (count = 1) in VS-mode (VU-mode)
     expectation: Breakpoint taken into M-mode with MPV = 1, mtval2 = mtinst = 0, and GVA = 1 when mtval is the guest virtual address, which mcontrol6 may write, and 0 when mtval = 0, which icount always writes
     bins: mcontrol6 (icount) triggers per mode
-    notes: The icount cases need a reference model that clears GVA when a trigger breakpoint writes tval = 0 (Sail after 0.16, riscv/sail-riscv#2111).
   - heading: itrigger and etrigger
   - name: |-
       cp_itrigger_vs

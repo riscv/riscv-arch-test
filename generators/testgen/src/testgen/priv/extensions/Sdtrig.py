@@ -14,7 +14,7 @@ Groups Sm, S and U run every section in M-mode, S-mode and U-mode (register_sdtr
 Group H boots to HS-mode and enters VS-mode and VU-mode from HS-mode, arming triggers through T-SBI as groups S and
 U do.  Unless a case says otherwise, guest breakpoints are taken into VS-mode (medeleg[3] = hedeleg[3] = 1) with
 vsstatus.SIE = 1: with that delegation the Sdtrig re-entrancy rule suppresses VS-mode triggers while vsstatus.SIE is 0,
-and never suppresses VU-mode triggers.  The delegation cases also take guest breakpoints into HS-mode.
+and never suppresses VU-mode triggers.  The delegation cases take guest breakpoints into HS-mode.
 
 Group HSm needs M-mode: it boots to M-mode, where medeleg = mideleg = 0, and enters the guest from M-mode.  Its
 delegation cases take guest breakpoints into M-mode.  itrigger and etrigger fire before the first instruction of the
@@ -4840,20 +4840,21 @@ def _own_and_others(mode: str) -> tuple[tuple[str, int], tuple[str, int]]:
 ### Generators
 
 
-def _mcontrol6_mode_tests(test_data: TestData) -> list[TestChunk]:
-    """cp_mcontrol6_vs/vu: an mcontrol6 store trigger in VS-mode and VU-mode with only its vs/vu bit set, then with
-    every other mode bit set."""
+def _mode_tests(test_data: TestData, trig_type: str) -> list[TestChunk]:
+    """cp_mcontrol6_vs/vu or cp_icount_vs/vu: an mcontrol6 store trigger or an icount trigger (count = 1) in VS-mode and
+    VU-mode with only its vs/vu bit set, then with every other mode bit set."""
     chunks: list[TestChunk] = []
-    cfg_reg, addr_reg, data_reg, temp_reg = test_data.int_regs.get_registers(4, reg_range=_REG_RANGE)
-    lines = test_data.new_test_chunk(chunks, "H_mcontrol6").code
+    regs = test_data.int_regs.get_registers(4 if trig_type == "mcontrol6" else 2, reg_range=_REG_RANGE)
+    cfg_reg, *store_regs, temp_reg = regs
+    lines = test_data.new_test_chunk(chunks, f"H_{trig_type}").code
+    trigger = "store address trigger on scratch" if trig_type == "mcontrol6" else "trigger (count = 1)"
     for mode in GUESTS:
         m = mode.lower()
-        own, others = _own_and_others(mode)
         lines.extend(
             [
                 comment_banner(
-                    f"cp_mcontrol6_{m}",
-                    f"mcontrol6 store address trigger on scratch in {mode.upper()}-mode with tdata1.{m} = 1 and the\n"
+                    f"cp_{trig_type}_{m}",
+                    f"{trig_type} {trigger} in {mode.upper()}-mode with tdata1.{m} = 1 and the\n"
                     f"other mode bits 0, then with tdata1.{m} = 0 and the other mode bits 1. The breakpoint is taken\n"
                     "into VS-mode only in the first case",
                 ),
@@ -4861,90 +4862,54 @@ def _mcontrol6_mode_tests(test_data: TestData) -> list[TestChunk]:
             ]
         )
         for trig_num in TRIGGERS:
-            gates = [f"\n#ifdef UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS_{trig_num}", *_xsl_ifdefs(0b010)]
-            lines.extend([*gates, *_select_trigger(cfg_reg, trig_num, mode)])
-            for name, priv in (own, others):
+            gates = [f"#ifdef UDB_SDTRIG_{trig_type.upper()}_SUPPORTED_TRIGGERS_{trig_num}"]
+            if trig_type == "mcontrol6":
+                gates.extend(_xsl_ifdefs(0b010))
+            lines.extend(["", *gates, *_select_trigger(cfg_reg, trig_num, mode)])
+            for name, priv in _own_and_others(mode):
+                if trig_type == "mcontrol6":
+                    addr_reg, data_reg = store_regs
+                    fire = [
+                        *_config_mcontrol6(cfg_reg, trig_num, "scratch", mode, privbits=priv, xsl=0b010),
+                        f"LA(x{addr_reg}, scratch)",
+                        f"LI(x{data_reg}, 0x{random_int(32, signed=False):x})",
+                        f"sw x{data_reg}, 0(x{addr_reg}) # breakpoint iff tdata1.{m} = 1",
+                        "nop # spacer (an address match may fire after the store)",
+                    ]
+                else:
+                    fire = [
+                        *_config_icount(cfg_reg, trig_num, 1, mode, privbits=priv),
+                        f"nop # counted when tdata1.{m} = 1",
+                        *_MARKER,
+                    ]
                 case = [
-                    _add_tc(test_data, f"trig_num_{trig_num}_{name}", f"cp_mcontrol6_{m}", CG_H),
-                    *_config_mcontrol6(cfg_reg, trig_num, "scratch", mode, privbits=priv, xsl=0b010),
-                    f"LA(x{addr_reg}, scratch)",
-                    f"LI(x{data_reg}, 0x{random_int(32, signed=False):x})",
-                    f"sw x{data_reg}, 0(x{addr_reg}) # breakpoint iff tdata1.{m} = 1",
-                    "nop # spacer (an address match may fire after the store)",
+                    _add_tc(test_data, f"trig_num_{trig_num}_{name}", f"cp_{trig_type}_{m}", CG_H),
+                    *fire,
                     *_disable_trigger(mode),
                     *_sign_trap_count(temp_reg, test_data),
                 ]
                 if name == "own":
                     case = [f"#ifdef {_mode_writable(mode)}", *case, f"#endif // {_mode_writable(mode)}"]
                 lines.extend(case)
-            lines.extend(_close_gates([g.strip() for g in gates]))
+            lines.extend(_close_gates(gates))
         lines.extend(_leave_guest(temp_reg))
-    test_data.int_regs.return_registers([cfg_reg, addr_reg, data_reg, temp_reg])
-    chunks.append(test_data.end_test_chunk())
-    return chunks
-
-
-def _icount_mode_tests(test_data: TestData) -> list[TestChunk]:
-    """cp_icount_vs/vu: an icount trigger (count = 1) in VS-mode and VU-mode with only its vs/vu bit set, then with
-    every other mode bit set."""
-    chunks: list[TestChunk] = []
-    cfg_reg, temp_reg = test_data.int_regs.get_registers(2, reg_range=_REG_RANGE)
-    lines = test_data.new_test_chunk(chunks, "H_icount").code
-    for mode in GUESTS:
-        m = mode.lower()
-        own, others = _own_and_others(mode)
-        lines.extend(
-            [
-                comment_banner(
-                    f"cp_icount_{m}",
-                    f"icount trigger (count = 1) in {mode.upper()}-mode with tdata1.{m} = 1 and the other mode bits 0,\n"
-                    f"then with tdata1.{m} = 0 and the other mode bits 1. The breakpoint is taken into VS-mode on the\n"
-                    "marker only in the first case",
-                ),
-                *_enter_guest(mode, temp_reg),
-            ]
-        )
-        for trig_num in TRIGGERS:
-            lines.extend(
-                [
-                    f"\n#ifdef UDB_SDTRIG_ICOUNT_SUPPORTED_TRIGGERS_{trig_num}",
-                    *_select_trigger(cfg_reg, trig_num, mode),
-                ]
-            )
-            for name, priv in (own, others):
-                case = [
-                    _add_tc(test_data, f"trig_num_{trig_num}_{name}", f"cp_icount_{m}", CG_H),
-                    *_config_icount(cfg_reg, trig_num, 1, mode, privbits=priv),
-                    f"nop # counted when tdata1.{m} = 1",
-                    *_MARKER,
-                    *_disable_trigger(mode),
-                    *_sign_trap_count(temp_reg, test_data),
-                ]
-                if name == "own":
-                    case = [f"#ifdef {_mode_writable(mode)}", *case, f"#endif // {_mode_writable(mode)}"]
-                lines.extend(case)
-            lines.append(f"#endif // UDB_SDTRIG_ICOUNT_SUPPORTED_TRIGGERS_{trig_num}")
-        lines.extend(_leave_guest(temp_reg))
-    test_data.int_regs.return_registers([cfg_reg, temp_reg])
+    test_data.int_regs.return_registers(regs)
     chunks.append(test_data.end_test_chunk())
     return chunks
 
 
 def _delegate_tests(test_data: TestData, group: str) -> list[TestChunk]:
     """cp_mcontrol6_delegate_vs/vu and cp_icount_delegate_vs/vu: mcontrol6 and icount breakpoints from VS-mode and
-    VU-mode. Group H takes them into HS-mode (hedeleg[3] = 0) and VS-mode (hedeleg[3] = 1) with medeleg[3] = 1 as
-    booted; group HSm boots to M-mode with medeleg = 0 and takes them into M-mode."""
+    VU-mode. Group H takes them into HS-mode, with hedeleg[3] = 0 and medeleg[3] = 1 as booted; the "own" cases of
+    _mode_tests take them into VS-mode. Group HSm boots to M-mode with medeleg = 0 and takes them into M-mode."""
     chunks: list[TestChunk] = []
     cfg_reg, addr_reg, data_reg, temp_reg = test_data.int_regs.get_registers(4, reg_range=_REG_RANGE)
     lines = test_data.new_test_chunk(chunks, f"{group}_delegate").code
     if group == "H":
-        covergroup, base, routes = CG_H, "S", ((0, "HS"), (1, "VS"))
-        note = (
-            "into HS-mode with hedeleg[3] = 0 and into VS-mode with hedeleg[3] = 1 (into M-mode on a hart that\n"
-            "hard-wires medeleg[3] to 0). In HS-mode"
-        )
+        covergroup, base, target = CG_H, "S", "HS"
+        note = "into HS-mode with hedeleg[3] = 0 (into M-mode on a hart that hard-wires medeleg[3] to 0).\nIn HS-mode"
     else:
-        covergroup, base, routes = CG_HSM, "M", ((0, "M"),)
+        covergroup, base, target = CG_HSM, "M", "M"
         note = "into M-mode with medeleg[3] = 0. In M-mode"
     for mode in GUESTS:
         m = mode.lower()
@@ -4956,29 +4921,26 @@ def _delegate_tests(test_data: TestData, group: str) -> list[TestChunk]:
                 "mcontrol6 may do (or write 0), and clears it when tval = 0, which icount always writes",
             )
         )
-        for hedeleg, target in routes:
-            lines.extend(
-                [f"\n# breakpoints from {mode.upper()}-mode into {target}-mode", *_enter_guest(mode, temp_reg, hedeleg)]
-            )
-            for trig_num in TRIGGERS:
-                for trig_type in ("mcontrol6", "icount"):
-                    guards = _fire_guards(trig_type, trig_num, mode)
-                    lines.extend(
-                        [
-                            *guards,
-                            *_select_trigger(cfg_reg, trig_num, mode),
-                            _add_tc(
-                                test_data,
-                                f"trig_num_{trig_num}_{trig_type}_{target.lower()}",
-                                f"cp_{trig_type}_delegate_{m}",
-                                covergroup,
-                            ),
-                            *_fire_supported_trigger(trig_type, trig_num, mode, cfg_reg, addr_reg, data_reg),
-                            *_sign_trap_count(data_reg, test_data),
-                            *_close_gates(guards),
-                        ]
-                    )
-            lines.extend(_leave_guest(temp_reg, base))
+        lines.extend(_enter_guest(mode, temp_reg, hedeleg=0))
+        for trig_num in TRIGGERS:
+            for trig_type in ("mcontrol6", "icount"):
+                guards = _fire_guards(trig_type, trig_num, mode)
+                lines.extend(
+                    [
+                        *guards,
+                        *_select_trigger(cfg_reg, trig_num, mode),
+                        _add_tc(
+                            test_data,
+                            f"trig_num_{trig_num}_{trig_type}_{target.lower()}",
+                            f"cp_{trig_type}_delegate_{m}",
+                            covergroup,
+                        ),
+                        *_fire_supported_trigger(trig_type, trig_num, mode, cfg_reg, addr_reg, data_reg),
+                        *_sign_trap_count(data_reg, test_data),
+                        *_close_gates(guards),
+                    ]
+                )
+        lines.extend(_leave_guest(temp_reg, base))
     test_data.int_regs.return_registers([cfg_reg, addr_reg, data_reg, temp_reg])
     chunks.append(test_data.end_test_chunk())
     return chunks
@@ -4992,7 +4954,6 @@ def _trap_trigger_tests(test_data: TestData) -> list[TestChunk]:
     chunks: list[TestChunk] = []
     cfg_reg, data_reg, temp_reg = test_data.int_regs.get_registers(3, reg_range=_REG_RANGE)
     lines = test_data.new_test_chunk(chunks, "HSm_trap_triggers").code
-    ssi_guard = guard_symbol("SSI")
     lines.extend(
         [
             comment_banner(
@@ -5013,7 +4974,6 @@ def _trap_trigger_tests(test_data: TestData) -> list[TestChunk]:
                 [
                     f"\n#ifdef UDB_SDTRIG_ITRIGGER_SUPPORTED_TRIGGERS_{trig_num}",
                     f"#ifdef UDB_SDTRIG_ITRIGGER_SUPPORTED_INTERRUPTS_{_SSI_CODE}",
-                    f"#ifdef {ssi_guard}",
                     f"#ifdef UDB_MIDELEG_DELEGATABLE_{_SSI_CODE}",
                     *_set_itrigger_delegation(_SSI_CODE, 1, temp_reg),
                     *_select_trigger(cfg_reg, trig_num, "Sm"),
@@ -5040,7 +5000,6 @@ def _trap_trigger_tests(test_data: TestData) -> list[TestChunk]:
                 [
                     *_set_itrigger_delegation(_SSI_CODE, 0, temp_reg),
                     f"#endif // UDB_MIDELEG_DELEGATABLE_{_SSI_CODE}",
-                    f"#endif // {ssi_guard}",
                     f"#endif // UDB_SDTRIG_ITRIGGER_SUPPORTED_INTERRUPTS_{_SSI_CODE}",
                     f"#endif // UDB_SDTRIG_ITRIGGER_SUPPORTED_TRIGGERS_{trig_num}",
                 ]
@@ -5322,7 +5281,7 @@ def _hcontext_tests(test_data: TestData, group: str) -> list[TestChunk]:
 # Groups H and HSm: each section is its own generator, as in register_sdtrig_group. The sections that fire mcontrol6 triggers skip xEPC on
 # breakpoints (SDTRIG_IMPRECISE_XEPC), because where an address match fires is the implementation's choice.
 
-_H_REQUIRED: list[str | list[str]] = ["S", "H", "Sdtrig"]
+_H_REQUIRED: list[str | list[str]] = ["H", "Sdtrig"]
 _H_DEFINES = [*SDTRIG_DEFINES, "#define BOOT_TO_SMODE"]
 # Sm tests are not part of a certificate without Sm (EXCLUDE_SM)
 _HSM_REQUIRED: list[str | list[str]] = ["Sm", "H", "Sdtrig"]
@@ -5338,13 +5297,13 @@ _MARCH = ["H"]
 )
 def make_sdtrig_h_mcontrol6(test_data: TestData) -> list[TestChunk]:
     """mcontrol6 triggers in VS-mode and VU-mode."""
-    return _with_trap_counts(_mcontrol6_mode_tests(test_data))
+    return _with_trap_counts(_mode_tests(test_data, "mcontrol6"))
 
 
 @add_priv_test_generator("Sdtrig", required_extensions=_H_REQUIRED, march_extensions=_MARCH, extra_defines=_H_DEFINES)
 def make_sdtrig_h_icount(test_data: TestData) -> list[TestChunk]:
     """icount triggers in VS-mode and VU-mode."""
-    return _with_trap_counts(_icount_mode_tests(test_data))
+    return _with_trap_counts(_mode_tests(test_data, "icount"))
 
 
 @add_priv_test_generator(
@@ -5354,7 +5313,7 @@ def make_sdtrig_h_icount(test_data: TestData) -> list[TestChunk]:
     extra_defines=[*_H_DEFINES, SDTRIG_IMPRECISE_XEPC],
 )
 def make_sdtrig_h_delegate(test_data: TestData) -> list[TestChunk]:
-    """Guest breakpoints taken into HS-mode and VS-mode."""
+    """Guest breakpoints taken into HS-mode."""
     return _with_trap_counts(_delegate_tests(test_data, "H"))
 
 

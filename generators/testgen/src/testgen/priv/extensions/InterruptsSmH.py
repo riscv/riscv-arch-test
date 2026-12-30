@@ -40,7 +40,7 @@ def _mcsr_tests(test_data: TestData) -> list[str]:
     ]
     # SGEIP is read-only in mip and hip and read-only zero in hvip.  SGEIE is writable in mie and hie when
     # GEILEN > 0; otherwise mideleg[12] and so SGEIE are implementation-defined
-    val_reg, check_reg, mask_reg = test_data.int_regs.get_registers(3, exclude_regs=[10, 11])
+    val_reg, check_reg, mask_reg = test_data.int_regs.get_registers(3)
     lines.extend(
         [
             comment_banner(

@@ -370,21 +370,20 @@ normative_rule_definitions:
   - name: hip_vseip_vseie_op
     coverpoint:
       [
-        "Interrupts_cg/{cp_trigger, cp_enable_zero, cp_hip_write, cp_hie}",
-        "Interrupts_Sm_cg/cp_mie_mip",
-        "Interrupts_Sgei_cg/{cp_trigger_vsei_hgeip, cp_vgein_switch_csrrw, cp_vgein_switch_csrrs, cp_vgein_switch_csrrc}",
-        "Interrupts_Sgei_cg/{cp_trigger_vsei_hgeip_taken, cp_trigger_vsei_hgeip_taken_lower, cp_trigger_vsei_hgeip_taken_vs}",
+        "Interrupts_cg/{cp_trigger, cp_hip_write, cp_hie}",
+        "Interrupts_Sgei_cg/cp_trigger_vsei_hgeip",
       ]
+
+    # Representative coverpoints; also cp_enable_zero, Interrupts_Sm_cg cp_mie_mip, and Interrupts_Sgei_cg
+    # cp_vgein_switch_{csrrw,csrrs,csrrc} and cp_trigger_vsei_hgeip_taken{,_lower,_vs}
 
   # Bits csr:hip[vstip] and csr:hie[vstie] are the interrupt-pending and interrupt-enable
   # bits for VS-level timer interrupts.
   - name: hip_vstip_vstie_acc_op
     coverpoint:
-      [
-        "Interrupts_cg/{cp_trigger, cp_enable_zero, cp_hip_write, cp_hie}",
-        "Interrupts_Sm_cg/cp_mie_mip",
-        "H_hscsr_cg/cp_hcsrwalk",
-      ]
+      ["Interrupts_cg/{cp_trigger, cp_enable_zero, cp_hip_write, cp_hie}"]
+
+    # Representative coverpoints; also Interrupts_Sm_cg cp_mie_mip and H_hscsr_cg cp_hcsrwalk
 
   # csr::[vstip] is read-only in csr:hip[], and is the logical-OR of csr:hvip[vstip] and,
   # when the ext:sstc[] extension is implemented, the timer interrupt signal resulting
@@ -402,9 +401,11 @@ normative_rule_definitions:
   - name: hip_vssip_vssie_op
     coverpoint:
       [
-        "Interrupts_cg/{cp_trigger, cp_enable_zero, cp_hip_write, cp_hie, cp_sip_vs}",
+        "Interrupts_cg/{cp_trigger, cp_hip_write, cp_hie}",
         "Interrupts_Sm_cg/cp_mie_mip",
       ]
+
+    # Representative coverpoints; also cp_enable_zero and cp_sip_vs
 
   # If bit i of sie is read-only zero, the same bit in register hip may be writable or may
   # be read-only. When bit i in hip is writable, a pending interrupt i can be cleared by
@@ -463,28 +464,25 @@ normative_rule_definitions:
   # vsip.SEIP and vsie.SEIE are aliases of hip.VSEIP and hie.VSEIE.
   - name: vsip_vsie_sei
     coverpoint:
-      [
-        "Interrupts_cg/{cp_vsip_vsie, cp_enable_zero_vs, cp_hip_write, cp_hie, cp_vs_alias_write}",
-        "Interrupts_Sm_cg/cp_mie_mip",
-      ]
+      ["Interrupts_cg/{cp_vsip_vsie, cp_hip_write, cp_hie, cp_vs_alias_write}"]
+
+    # Representative coverpoints; also cp_enable_zero_vs and Interrupts_Sm_cg cp_mie_mip
 
   # When bit 6 of hideleg is zero, vsip.STIP and vsie.STIE are read-only zeros. Else,
   # vsip.STIP and vsie.STIE are aliases of hip.VSTIP and hie.VSTIE.
   - name: vsip_vsie_sti
     coverpoint:
-      [
-        "Interrupts_cg/{cp_vsip_vsie, cp_enable_zero_vs, cp_hip_write, cp_hie, cp_vs_alias_write}",
-        "Interrupts_Sm_cg/cp_mie_mip",
-      ]
+      ["Interrupts_cg/{cp_vsip_vsie, cp_hip_write, cp_hie, cp_vs_alias_write}"]
+
+    # Representative coverpoints; also cp_enable_zero_vs and Interrupts_Sm_cg cp_mie_mip
 
   # When bit 2 of hideleg is zero, vsip.SSIP and vsie.SSIE are read-only zeros. Else,
   # vsip.SSIP and vsie.SSIE are aliases of hip.VSSIP and hie.VSSIE.
   - name: vsip_vsie_ssi
     coverpoint:
-      [
-        "Interrupts_cg/cp_{vsip_vsie, sip_vs, enable_zero_vs, hip_write, hie, vs_alias_write}",
-        "Interrupts_Sm_cg/cp_mie_mip",
-      ]
+      ["Interrupts_cg/{cp_vsip_vsie, cp_hip_write, cp_hie, cp_vs_alias_write}"]
+
+    # Representative coverpoints; also cp_sip_vs, cp_enable_zero_vs and Interrupts_Sm_cg cp_mie_mip
 
   # Register hideleg is an HSXLEN-bit read/write register, formatted as shown in
   # &lt;&lt;norm:hideleg_img&gt;&gt;.

@@ -875,8 +875,7 @@ def alias_write_tests(
     every reader.  With write_in_vs the write runs in VS-mode, where sip and sie are vsip and vsie.  Clobbers
     hideleg, hvip and hie.
     """
-    # a0 and a1 carry T-SBI calls
-    val_reg, check_reg, mask_reg = test_data.int_regs.get_registers(3, exclude_regs=[10, 11])
+    val_reg, check_reg, mask_reg = test_data.int_regs.get_registers(3)
     lines = []
     for hname, hideleg in hideleg_values:
         lines.extend([f"LI(x{val_reg}, {hideleg:#x})", f"csrw hideleg, x{val_reg}"])

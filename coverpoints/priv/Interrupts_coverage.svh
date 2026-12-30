@@ -674,10 +674,10 @@ covergroup Interrupts_cg with function sample(ins_t ins);
     // Hypervisor interrupt CSRs, sampled in HS-mode, and sip in VS-mode
     `ifdef H_SUPPORTED
         // csrw, csrs and csrc: csrrw, csrrs and csrrc (reads are csrrs with rs1 = x0, which no alias_bits bin holds)
-        alias_op: coverpoint ins.current.insn[14:12] {
-            bins csrrw = {3'b001};
-            bins csrrs = {3'b010};
-            bins csrrc = {3'b011};
+        alias_op: coverpoint ins.current.insn {
+            wildcard bins csrrw = {CSRRW};
+            wildcard bins csrrs = {CSRRS};
+            wildcard bins csrrc = {CSRRC};
         }
         alias_csr_ip: coverpoint ins.current.insn[31:20] {
             bins hvip = {CSR_HVIP};
@@ -1470,10 +1470,10 @@ covergroup Interrupts_Sm_cg with function sample(ins_t ins);
     // Hypervisor interrupt CSRs from M-mode, and interrupt levels in VS and VU modes
     `ifdef H_SUPPORTED
         // csrw, csrs and csrc: csrrw, csrrs and csrrc (reads are csrrs with rs1 = x0, which no alias_bits bin holds)
-        alias_op: coverpoint ins.current.insn[14:12] {
-            bins csrrw = {3'b001};
-            bins csrrs = {3'b010};
-            bins csrrc = {3'b011};
+        alias_op: coverpoint ins.current.insn {
+            wildcard bins csrrw = {CSRRW};
+            wildcard bins csrrs = {CSRRS};
+            wildcard bins csrrc = {CSRRC};
         }
         alias_csr: coverpoint ins.current.insn[31:20] {
             bins mip  = {CSR_MIP};

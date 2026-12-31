@@ -51,6 +51,7 @@ exclude_extensions:
   # M-mode traps from VS/VU set mstatus.GVA = 1 when mtval is not a guest virtual address, and access faults of
   # HLV, HSV and accesses with MPRV = MPV = 1 leave mstatus.GVA = 0 (qemu#4594, master).
   - PMP_H_hlv
+  - PMP_H_m_translated
   - PMP_H_vs_csr_access
   - PMP_H_vs_mprv_check
   - PMP_H_vu_csr_access

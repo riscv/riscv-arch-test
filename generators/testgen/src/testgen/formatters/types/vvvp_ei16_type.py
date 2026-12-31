@@ -21,7 +21,9 @@ from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig,
 
 vvvp_ei16_config = InstructionTypeConfig(
     required_params={"vd", "vs1", "vs2"},
-    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs1"), ("vd", "vs2")}, index_register="vs1"),
+    vector_data=VectorTypeConfig(
+        overlap_constraints={("vd", "vs1"), ("vd", "vs2")}, index_register="vs1", vlmax_regs={"vs2"}
+    ),
 )
 
 
@@ -59,15 +61,16 @@ def format_vvvp_ei16_type(
         setup.extend(prep_mask_v(params.maskval, test_data, params, clobber_reg=params.vd))
 
     vd_vl = params.vl if params.vector_suite == "base" else "vlmax"
-    vs1_vl = "vlmax" if params.vs1 == params.vs2 else params.vl
+    vector_data = vvvp_ei16_config.vector_data
+    assert vector_data is not None, "VVVP_EI16-type instructions must have vector data"
 
     to_load = [
         VectorLoad(reg="vd", vl=vd_vl, no_fractional_load=True),
-        VectorLoad(reg="vs2", vl="vlmax"),
-        VectorLoad(reg="vs1", vl=vs1_vl, sew=16, lmul=16 * params.lmul / params.sew),
+        VectorLoad(reg="vs2"),
+        VectorLoad(reg="vs1", sew=16, lmul=16 * params.lmul / params.sew),
     ]
 
-    load_code, random_vl_reg = load_vec_regs(to_load, params, test_data)
+    load_code, random_vl_reg = load_vec_regs(to_load, params, test_data, vlmax_regs=vector_data.vlmax_regs)
     setup.extend(load_code)
 
     if not params.ignore_vector_safety:

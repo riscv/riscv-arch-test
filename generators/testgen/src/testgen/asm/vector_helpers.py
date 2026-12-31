@@ -8,7 +8,8 @@
 
 import math
 from collections import defaultdict
-from dataclasses import dataclass
+from collections.abc import Collection
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from testgen.asm.helpers import write_sigupd
@@ -42,7 +43,6 @@ def write_sigupd_v(
     widen_vd: bool = False,
     sew_override: int | None = None,
     check_reg: int | None = None,
-    egs: int = 1,
 ) -> list[str]:
     """
     Write a base suite SIGUPD macro, correctly handling the use of a different check instruction for mask producing
@@ -60,14 +60,16 @@ def write_sigupd_v(
     temp_reg = test_data.int_regs.temp_reg
     label = test_data.current_testcase_label
     vdsew = params.sew * (2 if widen_vd else 1) if sew_override is None else sew_override
+    # Check every element below vl, which covers a whole element group for the element-group instructions
+    check_count = max(1, params.vl) if isinstance(params.vl, int) else 1
 
     # Count the number of bytes the sigupd macro will consume. This is going to be the size of the element
     # group that we are checking in the first index, plus 4 bytes for padding, and then rounded to the nearest
     # multiple of 8 (+7 & ~8) achieves this. This computation is mirrored in RVTEST_SIGUPD_V_ADVANCE
-    max_bytes = vdsew * egs // 8
+    max_bytes = vdsew * check_count // 8
     test_data.test_chunk.sigupd_count += vector_sigupd_bytes(max_bytes, test_data, vdsew)
 
-    if egs == 1:
+    if check_count == 1:
         lines = [
             f"# set SEW={vdsew}, LMUL=1, VL=1 before signature check",
             f"vsetivli x0, 1, e{vdsew}, m1, tu, mu",
@@ -76,8 +78,8 @@ def write_sigupd_v(
     else:
         sig_lmul = int(max(params.lmul or 1, 1))
         lines = [
-            f"# set SEW={vdsew}, LMUL={sig_lmul}, VL={egs} before signature check",
-            f"vsetivli x0, {egs}, e{vdsew}, m{sig_lmul}, tu, mu",
+            f"# set SEW={vdsew}, LMUL={sig_lmul}, VL={check_count} before signature check",
+            f"vsetivli x0, {check_count}, e{vdsew}, m{sig_lmul}, tu, mu",
         ]
         vtmp = test_data.vec_regs.get_register(lmul=sig_lmul, exclude_regs=[0])
         mtmp = test_data.vec_regs.get_register(lmul=1, exclude_regs=[0])
@@ -223,6 +225,19 @@ def write_sigupd_v_mask_prod(
         f"# Special SIGUPD variant that stores a mask in SIGRUN mode and no-ops in SELFCHECK mode. x{sig_reg} is the",
         f"# signature pointer, x{link_reg} is the link register, x{temp_reg} is a temp register, and v{params.vd} is the result of the operation",
         f"RVTEST_SIGUPD_VLMAX_MASK_PROD(x{sig_reg}, x{link_reg}, x{temp_reg}, v{params.vd})",
+    ]
+
+
+def ls_base_address(params: InstructionParams) -> list[str]:
+    """Load rs1 with the address of its data label plus its byte offset, if any."""
+    offset = params.rs1val_pointer_offset
+    if abs(offset) < 2**31:
+        return [f"LA (x{params.rs1}, {params.rs1val_pointer}{f'{offset:+d}' if offset else ''})"]
+    # LA is PC-relative and can't reach this far
+    return [
+        f"LA (x{params.rs1}, {params.rs1val_pointer})",
+        f"LI (x{params.temp_reg}, {offset})",
+        f"add x{params.rs1}, x{params.rs1}, x{params.temp_reg}",
     ]
 
 
@@ -590,24 +605,82 @@ def load_test_vtype(params: InstructionParams, random_vl_reg: str, *, force_vlma
         return f"vsetivli x{params.temp_reg}, {params.vl}, e{params.sew}, {flags}"
 
 
-def load_vec_regs(regs: list[VectorLoad], params: InstructionParams, test_data: TestData) -> tuple[list[str], str]:
+# Fills a store's VLMAX footprint before a length-suite store; vmv.v.i writes it, sign-extended, to every element
+STORE_CANARY = -6
+
+
+def store_target_checks(
+    params: InstructionParams, instr_str: str, operands: str, eew: int, segments: int, field_regs: int
+) -> tuple[list[str], list[str], list[str], InstructionParams]:
+    """Prepare a store's target so the check sees a store that writes the wrong memory or doesn't happen.
+
+    The length suite fills the store's whole VLMAX footprint with a canary, using the test's addressing, and reads it
+    back unmasked at VLMAX, so the signature also holds the memory of mask-inactive and tail elements: a store that
+    writes them, or writes anything at vl = 0, changes the signature.  The canary (STORE_CANARY in every element)
+    differs from the 0xd that fills registers past vl.
+
+    The base suite checks the vl elements the store writes, and the target otherwise holds whatever an earlier test
+    stored there, which can match (index data in vs3/vs2 overlaps, or the one mask bit vsm.v checks at vl = 1). The
+    first vl elements of each field of vd become the complement of vs3's, and the same store, unmasked, writes vd to
+    the target, so a store that doesn't happen changes every checked bit. The tests of offsets that misalign the
+    elements move rs1 after this fill, so it can miss part or all of their target. The access-fault tests skip it,
+    because only the store under test should trap.
+
+    Returns the lines to run before and after the test's vtype is set, the read back, and the params for the check.
+    """
+    assert params.vd is not None and params.vs3 is not None, "vd and vs3 must be allocated before the store target"
+    load = "vl" + instr_str[2:]
+    if params.vector_suite == "length":
+        assert params.temp_reg is not None, "temp_reg must be set for vector stores"
+        vlmax = load_test_vtype(params, "", force_vlmax=True)
+        # Write the canary at the stored data's EEW and EMUL, which can differ from the test's SEW and LMUL
+        canary = [f"vsetvli x{params.temp_reg}, x0, e{eew}, m{field_regs}, ta, ma  # canary in every element of vd"]
+        canary += [f"vmv.v.i v{params.vd + i * field_regs}, {STORE_CANARY}" for i in range(segments)]
+        fill = [*canary, vlmax, f"{instr_str} v{params.vd}, {operands} # fill the VLMAX footprint with the canary"]
+        read_back = [vlmax, f"{load} v{params.vd}, {operands} # read back the whole VLMAX footprint, unmasked"]
+        return fill, [], read_back, replace(params, maskval=None)
+
+    read_back = [f"{load} v{params.vd}, {operands}"]
+    if params.rs1val_pointer == "RVMODEL_ACCESS_FAULT_ADDRESS_STORE":
+        return [], [], read_back, params
+    assert isinstance(params.vl, int), "base-suite stores run at a fixed vl"
+    complement = [f"vsetivli x0, {params.vl}, e{eew}, m{field_regs}, tu, mu  # complement the stored data into vd"]
+    complement += [f"vnot.v v{params.vd + i * field_regs}, v{params.vs3 + i * field_regs}" for i in range(segments)]
+    fill = [f"{instr_str} v{params.vd}, {operands}  # fill the target with the complement"]
+    return complement, fill, read_back, params
+
+
+def load_vec_regs(
+    regs: list[VectorLoad],
+    params: InstructionParams,
+    test_data: TestData,
+    *,
+    vlmax_regs: Collection[str] = (),
+) -> tuple[list[str], str]:
     """
     Loads the vector registers in regs according to their configuration, given default values from
     params.
+
+    Operands in vlmax_regs are loaded at VLMAX. Another operand that shares a register with one of them takes its data:
+    loading both would overwrite it, so the other operand only gets its tail fill, which comes before the loads.
     """
+    vlmax_reg_nums = {unpack_register(reg.reg, params)[0] for reg in regs if reg.reg in vlmax_regs}
+
+    def takes_vlmax_data(reg: VectorLoad) -> bool:
+        return reg.reg not in vlmax_regs and unpack_register(reg.reg, params)[0] in vlmax_reg_nums
 
     vtype_code: defaultdict[tuple[Literal["vlmax", "random"] | int, int | float, int | float], list[str]] = defaultdict(
         list
     )
     max_egs = 1
 
-    for reg in regs:
+    for reg in sorted(regs, key=lambda reg: not takes_vlmax_data(reg)):
         # What needs to happen for a load: Either the tail needs to be deterministically loaded, then the register needs to be loaded at vl
         # or it needs to be loaded at vlmax
 
         reg_num, val_pointer = unpack_register(reg.reg, params)
 
-        vl = params.vl if reg.vl is None else reg.vl
+        vl = "vlmax" if reg.reg in vlmax_regs else params.vl if reg.vl is None else reg.vl
         assert vl is not None, "vl must be provided either through VectorLoad.vl or params.vl for load_vec_regs"
 
         sew = params.sew if reg.sew is None else reg.sew
@@ -625,7 +698,8 @@ def load_vec_regs(regs: list[VectorLoad], params: InstructionParams, test_data: 
         if reg.no_fractional_load:
             lmul = max(lmul, 1)
 
-        if not reg.only_setup_tail:
+        only_setup_tail = reg.only_setup_tail or takes_vlmax_data(reg)
+        if not only_setup_tail:
             # Load what is required at the right vl
             vtype_code[(vl, sew, lmul)].append(
                 f"LA (x{params.temp_reg}, {val_pointer})",
@@ -636,7 +710,7 @@ def load_vec_regs(regs: list[VectorLoad], params: InstructionParams, test_data: 
                     f"vle{sew}.v v{reg_to_load}, (x{params.temp_reg})",
                 )
 
-        if vl != "vlmax" or reg.only_setup_tail:
+        if vl != "vlmax" or only_setup_tail:
             # Create a deterministic tail at vlmax
             for i in range(reg.segments):
                 reg_to_load = reg_num + int(max(1, lmul)) * i
@@ -896,6 +970,25 @@ def prep_vstart(
     test_data.int_regs.return_registers([vstart_reg, vlmax_reg])
 
     return lines
+
+
+def scalar_index_safety(index_reg: int, params: InstructionParams) -> list[str]:
+    """Reduce a scalar index or offset in x{index_reg} to [0, 2*VLMAX), so about half the values are in range.
+
+    Clobbers vtype, vl and x{temp_reg}: the caller must set the test vtype afterward.
+    """
+    assert params.lmul is not None, "LMUL must be set for vector instructions"
+    assert params.sew is not None, "SEW must be set for vector instructions"
+    assert params.temp_reg is not None, "temp_reg must be set for vector instructions"
+
+    # VLMAX is a power of 2, so masking with 2*VLMAX-1 is the remainder mod 2*VLMAX
+    return [
+        f"# x{index_reg} = x{index_reg} mod 2*VLMAX",
+        f"vsetvli x{params.temp_reg}, x0, e{params.sew}, m{get_lmul_flag(params.lmul)}, ta, ma",
+        f"add x{params.temp_reg}, x{params.temp_reg}, x{params.temp_reg}",
+        f"addi x{params.temp_reg}, x{params.temp_reg}, -1",
+        f"and x{index_reg}, x{index_reg}, x{params.temp_reg}",
+    ]
 
 
 def index_register_safety(

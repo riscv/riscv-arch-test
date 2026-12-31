@@ -34,11 +34,13 @@ def make_vs_edges(instr_name: str, instr_type: str, coverpoint: str, test_data: 
     suffix = ""
     vl = 1
     register = coverpoint.split("_")[1]
-    ignore_vector_safety = False
 
     type_config = get_instruction_type_config(instr_type)
     assert type_config.vector_data is not None, "Vector data must be provided for all vector instruction types"
     additional_no_overlap = {("vs3", "vs2")} if "store" in type_config.instruction_class else set()
+    if type_config.vector_data.vlmax_regs:
+        # In a shared register, vs2's data replaces a vs1 edge, and reducing the index changes a vs2 edge
+        additional_no_overlap.add(("vs1", "vs2"))
 
     test_chunks = []
 
@@ -74,10 +76,9 @@ def make_vs_edges(instr_name: str, instr_type: str, coverpoint: str, test_data: 
                 suffix += f"_emul{lmul}"
             elif suffix == "eew16" and register == "vs1":
                 suffix += f"_emul{get_lmul_flag(16 / sew)}"
-                ignore_vector_safety = True
 
         for edge in edges:
-            label = make_and_register_edge_label(register, edge, suffix, test_data, sew)
+            label = make_and_register_edge_label(register, edge, suffix, test_data, sew, instr_type, lmul)
 
             presets = {f"{register}_val_pointer": label}
 
@@ -91,7 +92,6 @@ def make_vs_edges(instr_name: str, instr_type: str, coverpoint: str, test_data: 
                 additional_no_overlap=additional_no_overlap,
                 masked=False,
                 suite="base",
-                ignore_vector_safety=ignore_vector_safety,
                 **presets,
             )
 

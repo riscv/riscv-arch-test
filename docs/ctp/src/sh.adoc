@@ -11,6 +11,8 @@ include::norm/Shvstvecd_norm_rules.adoc[]
 
 include::{testplansdir}/priv/Shcounterenw.adoc[]
 
+include::{testplansdir}/priv/Shcounterenw_Sm.adoc[]
+
 include::norm/Shcounterenw_norm_rules.adoc[]
 
 ==== ext:shvstvala[] vstval Holds Faulting Address or Instruction

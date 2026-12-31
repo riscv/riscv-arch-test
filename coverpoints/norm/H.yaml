@@ -554,7 +554,7 @@ normative_rule_definitions:
   # When VTVM=1, VS-mode sfence.vma and satp accesses raise virtual instruction, but neither mstatus.TVM nor
   # hstatus.VTVM traps hfence.vvma.  SINVAL.VMA is in Svinval; mstatus.TVM is in Sm_H.
   - names: [hstatus_vtvm_op, H_virtinst_vs_sfence_sinval_satp_vtvm1]
-    coverpoint: ["H_inst_cg/{cp_vtvm_sfence, cp_vtvm_satp}"]
+    coverpoint: ["H_inst_cg/{cp_vtvm_sfence, cp_vtvm_satp, cp_vtvm_satp_forms}"]
   - names: [hfence-vvma_tvm]
     coverpoint: ["H_inst_cg/cp_vtvm_hfence_vvma"]
 
@@ -865,11 +865,7 @@ normative_rule_definitions:
   # In HS- and M-modes, pointer masking for these instructions is enabled or disabled by
   # senvcfg.PMM, when their explicit memory access is performed as though in VU-mode.
   - name: hstatus_hupmm_vu_mode
-    coverpoint:
-      [
-        "Ssnpm_H_cg/cp_hlv_hs_spvp0_pmm",
-        "Needs test: HLV and HSV from M-mode with SPVP=0 and senvcfg.PMM set.",
-      ]
+    coverpoint: ["Ssnpm_H_cg/cp_hlv_hs_spvp0_pmm", "Ssnpm_HSm_cg/cp_hlv_m_pmm"]
 
   # Setting henvcfg.PMM enables or disables pointer masking for HLV.* and HSV.* when their explicit
   # memory access is performed as though in VS-mode.
@@ -877,7 +873,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Ssnpm_H_cg/{cp_hlv_hs_spvp1_pmm, cp_hlv_u_spvp1_pmm}",
-        "Needs test: HLV and HSV from M-mode with SPVP=1 and henvcfg.PMM set.",
+        "Ssnpm_HSm_cg/cp_hlv_m_pmm",
       ]
 
   # Value|Description === 00|Pointer masking is disabled (PMLEN = 0)¶ 01|Reserved¶ 10|Pointer

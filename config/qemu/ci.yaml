@@ -185,6 +185,9 @@ exclude_extensions:
   - Ssnpm_H_pmm00_vu_masking
   - Ssnpm_H_pmm10
   - Ssnpm_H_pmm11
+  # A fault on an M-mode access with MPRV = MPV = 1 leaves mstatus.GVA = 0, as an HLV/HSV fault does (qemu#4594,
+  # master).
+  - Ssnpm_HSm
   # QEMU CBOs do not fault on inaccessible addresses in bare mode, shifting trap signatures;
   # same issue as Exceptions_ZicboU/Exceptions_ZicboS and Sv_Zicbom/Sv_Zicboz (qemu#3501, master).
   - Ssnpm_bare_pmm00_sweep

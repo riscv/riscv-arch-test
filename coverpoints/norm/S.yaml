@@ -386,10 +386,7 @@ normative_rule_definitions:
   # instruction that caused the fault, while sepc will point to the beginning of the
   # instruction.
   - name: stval_faulting_address_variable_instr
-    coverpoint:
-      [
-        "Needs test: on a Zca hart, a 32-bit instruction at page offset 0xFFE whose second page faults, checking that stval is the second page's address and sepc the instruction's; cp_misaligned_inst_page_fault_s in Sv_Exceptions_cg describes it, but no test reaches its first bin.",
-      ]
+    coverpoint: ["Sv_Exceptions_cg/cp_misaligned_instr_page_fault_{s,u}"]
 
   # The stval register can optionally also be used to return the faulting
   # instruction bits on an illegal-instruction exception (sepc points to the

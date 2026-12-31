@@ -38,4 +38,27 @@
     `define H_VADDR_WALK_MSB 31
 `endif
 
+`ifdef S_SUPPORTED
+// {trap, cause[4:0]} of the exception into M-mode that this record takes, if any, but not of an interrupt.  A handler's
+// csrr of mcause also sets csr_wb[CSR_MCAUSE], but only a trap writes mepc on the same record.
+function automatic logic [5:0] m_trap(ins_t ins);
+    `XLEN_BITS mcause = get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_MCAUSE);
+    return {ins.current.csr_wb[CSR_MCAUSE] && ins.current.csr_wb[CSR_MEPC] && mcause < 32, mcause[4:0]};
+endfunction
+// 1 when this record takes an exception into M-mode that medeleg cannot delegate: its MEDELEG_DELEGATABLE bit is
+// false, so that bit of medeleg is read-only 0
+function automatic logic medeleg_blocked_trap(ins_t ins);
+    logic [31:0] delegatable = `UDB_MEDELEG_DELEGATABLE_MASK;
+    logic [5:0] trap = m_trap(ins);
+    return trap[5] && !delegatable[trap[4:0]];
+endfunction
+// {trap, cause[4:0]} of the exception into S-mode (HS-mode with H) that this record takes, if any, but not of an
+// interrupt; a medeleg_blocked_trap counts as one.  As above, only a trap writes both scause and sepc.
+function automatic logic [5:0] s_trap(ins_t ins);
+    `XLEN_BITS scause = get_csr_val(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_SCAUSE);
+    if (medeleg_blocked_trap(ins)) return m_trap(ins);
+    return {ins.current.csr_wb[CSR_SCAUSE] && ins.current.csr_wb[CSR_SEPC] && scause < 32, scause[4:0]};
+endfunction
+`endif
+
 `endif // RISCV_COVERAGE_HYPERVISOR_SVH

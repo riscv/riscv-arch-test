@@ -4,10 +4,7 @@
 # Requires Verilator and the CVW repository
 
 ci_enabled: true
-exclude_extensions:
-  # RV32: a write to one half of minstret does not suppress the increment of the other half
-  # (https://github.com/openhwfoundation/cvw/pull/2227)
-  - Sm_mcsr_cntr
+exclude_extensions: []
 apt_packages: "autoconf flex bison help2man libfl-dev ccache"
 install_script: ".github/scripts/install-cvw.sh"
 setup_script: ".github/scripts/setup-cvw.sh"

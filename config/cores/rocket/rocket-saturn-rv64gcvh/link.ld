@@ -1,4 +1,5 @@
-/* Chipyard test harness memory map (device tree of ACTRocketSaturnHConfig):
+/* Chipyard test harness memory map (device trees of ACTRocketSaturnHConfig and
+ * ACTMediumBoomV3Config):
  *   memory@80000000 { reg = <0x80000000 0x10000000>; }
  * 256 MiB of DRAM (SimDRAM) at 0x8000_0000. The ELF is preloaded there with +loadmem and the
  * boot ROM jumps to 0x8000_0000, so TEST_BASE is the DRAM base. Keep in sync with the DRAM

@@ -50,6 +50,10 @@ exclude_extensions:
   - Interrupts_Sm_trigger_VS_vs
   - Interrupts_Sm_trigger_VU_vs
   - Interrupts_Sm_trigger_vsti_sstc
+  # mip.VSTIP and mip.VSEIP are writable from M-mode and also write hvip (qemu#4809).
+  - Interrupts_Sm_h_mcsr
+  # hvip reads also return mip bits that are not hvip bits, such as SSIP (qemu#3133).
+  - Interrupts_h_vs
   # M-mode traps from VS/VU set mstatus.GVA = 1 when mtval is not a guest virtual address (qemu#4594, master).
   - Interrupts_Sm_wfi_timeout_VS
   - Interrupts_Sm_wfi_timeout_VU

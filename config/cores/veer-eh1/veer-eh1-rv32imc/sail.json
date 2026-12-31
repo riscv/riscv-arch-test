@@ -25,7 +25,10 @@
     // If Sscofpmf is supported, the `mhpmevent` CSRs are always 64
     // bits; this value then defines the number, upto 56, of the lowest
     // bits of the CSRs that are used as the event selector.
-    "hpmevent_width_bits": 32,
+    // VeeR EH1 stores bits 5:0 of mhpmevent3..6. A write of a value above 50 stores 50
+    // instead, which Sail does not model.
+    //   https://github.com/chipsalliance/Cores-VeeR-EH1/blob/d04b1c7ae675a63dc4307cacfd10547ec937b928/design/dec/dec_tlu_ctl.sv#L2145-L2171
+    "hpmevent_width_bits": 6,
     "mcountinhibit": {
       // Whether the `mcountinhibit` CSR is implemented.
       "supported": false,

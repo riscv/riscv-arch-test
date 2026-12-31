@@ -171,11 +171,11 @@
       // does not exist.
       "delegatable_bits": {
         "len": "xlen",
-        // C910 can delegate SSI (1), STI (5) and SEI (9).  Bit 13 (LCOFI) is not
-        // implemented - there is no Sscofpmf; counter overflow is a custom
-        // interrupt 17 that mideleg also cannot reach in a standard way.
+        // C910 can delegate SSI (1), STI (5), SEI (9) and its custom counter-overflow
+        // interrupt (17).  Bit 13 (LCOFI) is not implemented - there is no Sscofpmf.
+        // Sail keeps bit 17 in mideleg but never raises interrupt 17.
         //   https://github.com/T-head-Semi/openc910/blob/b91c90914c19f114d35c8f6b73408eb241ed847c/C910_RTL_FACTORY/gen_rtl/cp0/rtl/ct_cp0_regs.v#L1804-L1836
-        "value": "0x0000_0000_0000_0222"
+        "value": "0x0000_0000_0002_0222"
       },
       // A bit set to 1 in this value specifies that the corresponding
       // bit of `mideleg` is read-only one, i.e. the corresponding

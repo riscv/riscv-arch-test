@@ -24,7 +24,7 @@ from itertools import product
 from testgen.asm.helpers import comment_banner, gated, write_sigupd
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
-from testgen.priv.extensions.InterruptsCommon import hideleg_vs_target, int_macro, lower_modes
+from testgen.priv.extensions.InterruptsCommon import hideleg_vs_target, int_bit, int_macro, lower_modes
 from testgen.priv.registry import add_priv_test_generator
 
 _CG = "Interrupts_Sgei_cg"
@@ -354,7 +354,8 @@ def _sgei_tests(test_data: TestData) -> list[str]:
             "csrw hie, zero",
             "csrw hvip, zero",
         ]
-        lines.extend(gated(body, "defined(SSCOFPMF_SUPPORTED)" if lcofi else None))
+        # An S-level interrupt is pending in sip only if mideleg can delegate it
+        lines.extend(gated(body, f"defined(UDB_MIDELEG_DELEGATABLE_{int_bit[s_int]})" if s_int else None))
     lines.append(
         comment_banner(
             "cp_hgeie",

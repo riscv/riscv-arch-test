@@ -201,15 +201,20 @@
 `endif
 // S-level interrupts: SEI, STI, SSI, and LCOFI with Sscofpmf
 `define INTR_S_LEVEL (`INTR_LCOFI | `INTR_SEI | `INTR_STI | `INTR_SSI)
-// Interrupts below M: the S-level ones, plus VSEI, VSTI, and VSSI with H
+// The S-level interrupts mideleg can delegate. One it cannot delegate has its sip and sie bits read-only
+// zero, so it never reaches S-mode.
+`define INTR_S_DELEG (`INTR_S_LEVEL & 16'(`UDB_MIDELEG_DELEGATABLE_MASK))
+// Interrupts below M: the delegatable S-level ones, plus VSEI, VSTI, and VSSI with H
 `ifdef H_SUPPORTED
-  `define INTR_BELOW_M (`INTR_S_LEVEL | 16'h0444)
+  `define INTR_BELOW_M (`INTR_S_DELEG | 16'h0444)
 `else
-  `define INTR_BELOW_M `INTR_S_LEVEL
+  `define INTR_BELOW_M `INTR_S_DELEG
 `endif
-// Every implemented interrupt: MEI, MTI, MSI, plus those below M with S
-`ifdef S_SUPPORTED
-  `define INTR_ALL (`INTR_MEI | `INTR_MTI | `INTR_MSI | `INTR_BELOW_M)
+// Every implemented interrupt: MEI, MTI, MSI, plus the S-level ones and, with H, VSEI, VSTI, and VSSI
+`ifdef H_SUPPORTED
+  `define INTR_ALL (`INTR_MEI | `INTR_MTI | `INTR_MSI | `INTR_S_LEVEL | 16'h0444)
+`elsif S_SUPPORTED
+  `define INTR_ALL (`INTR_MEI | `INTR_MTI | `INTR_MSI | `INTR_S_LEVEL)
 `else
   `define INTR_ALL (`INTR_MEI | `INTR_MTI | `INTR_MSI)
 `endif

@@ -26,12 +26,12 @@ coverpoints:
     bins: "1"
   - name: cp_priority_sgei
     goal: SGEI has lower priority than any S*I and higher priority than VS*I
-    description: With sstatus.SIE = 1, hvip = 0x444, hideleg = 0, hie = 0x1444, sie = 1s, hgeip & hgeie != 0, and sip = {none, SEIP, STIP, SSIP}
+    description: With sstatus.SIE = 1, hvip = 0x444, hideleg = 0, hie = 0x1444, sie = 1s, hgeip & hgeie != 0, and sip = {none, SEIP, STIP, SSIP}, using only the interrupts that mideleg can delegate
     expectation: Take the S-level interrupt first if one is pending, then SGEI (cause 12), then VSEI, VSSI and VSTI
     bins: "4"
   - name: cp_priority_sgei_lcofi
     goal: SGEI has higher priority than LCOFI
-    description: if SSCOFPMF_SUPPORTED, as cp_priority_sgei with LCOFI as the other pending interrupt
+    description: if SSCOFPMF_SUPPORTED and mideleg can delegate LCOFI, as cp_priority_sgei with LCOFI as the other pending interrupt
     expectation: SGEI (cause 12) is taken first, then VSEI, VSSI and VSTI, then LCOFI (cause 13)
     bins: "1"
   - name: cp_hgeie

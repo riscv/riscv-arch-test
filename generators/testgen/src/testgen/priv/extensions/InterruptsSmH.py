@@ -68,8 +68,8 @@ def _priority_level_tests(test_data: TestData, mode: str) -> list[str]:
     tmp_reg = test_data.int_regs.get_register()
     # The software interrupt for each level, as named in RVTEST_SET/CLR_<macro>_INT_M
     macros = {"m": "MSW", "hs": "SSW", "vs": "VSSW"}
-    # VSSI is always implemented with H
-    impl_guards = {"m": "UDB_MSI_INTR_IMPL", "hs": "UDB_SSI_INTR_IMPL"}
+    # HS-mode takes SSI only if mideleg can delegate it. VSSI is always implemented with H.
+    level_guards = {"m": "UDB_MSI_INTR_IMPL", "hs": "UDB_MIDELEG_DELEGATABLE_1"}
     lines = [
         comment_banner(
             coverpoint,
@@ -86,7 +86,7 @@ def _priority_level_tests(test_data: TestData, mode: str) -> list[str]:
         f"csrs vsstatus, x{tmp_reg}",
     ]
     for combo in (("m", "hs"), ("m", "vs"), ("hs", "vs"), ("m", "hs", "vs")):
-        guards = [impl_guards[level] for level in combo if level in impl_guards]
+        guards = [level_guards[level] for level in combo if level in level_guards]
         lines.extend(
             [
                 *[f"#ifdef {guard}" for guard in guards],

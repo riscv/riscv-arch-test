@@ -79,7 +79,7 @@ coverpoints:
       cp_trigger_reg_mip_seip
       cp_trigger_reg_mip_ssip
       cp_trigger_reg_sip_ssip
-    description: Same as cp_trigger, but use mip.SEIP, mip.SSIP, and sip.SSIP rather than macros.
+    description: Same as cp_trigger, but use mip.SEIP, mip.SSIP, and, if mideleg can delegate SSI, sip.SSIP rather than macros.
     expectation: Same as cp_trigger.
     bins: 3 int * 5 priv * 2 MIE * 2 SIE * 2 vecMODE * 2 mideleg
   - name: cp_trigger_sti_sstc
@@ -254,4 +254,4 @@ coverpoints:
     goal: M-level, then HS-level, then VS-level interrupts are taken from VS-mode and VU-mode
     description: "Boots to M-mode: with mstatus.MIE = 0, mideleg.SSI = 1, hideleg.VSSI = 1, mie.MSIE = mie.SSIE = mie.VSSIE = 1 and vsstatus.SIE = 1, raise {MSI+SSI, MSI+VSSI, SSI+VSSI, MSI+SSI+VSSI} and change to {VS, VU} mode"
     expectation: M-mode takes MSI, then HS-mode takes SSI, then VS-mode takes VSSI
-    bins: 4 combinations * 2 modes (combinations with MSI or SSI only where that interrupt is implemented)
+    bins: 4 combinations * 2 modes (combinations with MSI only where it is implemented, and with SSI only where mideleg can delegate it)

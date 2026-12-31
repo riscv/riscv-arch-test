@@ -119,12 +119,12 @@ coverpoints:
     bins: 1 each
   - name: cp_instret_wfi_pending
     goal: wfi retires when a disabled interrupt is already pending
-    description: When supervisor software interrupts are implemented, with mstatus.TW = 0, sstatus.SIE = 0, sie.SSIE = 1 and sip.SSIP set, read instret, execute wfi in S-mode, read instret again and record the difference
+    description: When mideleg can delegate supervisor software interrupts, with mstatus.TW = 0, sstatus.SIE = 0, sie.SSIE = 1 and sip.SSIP set, read instret, execute wfi in S-mode, read instret again and record the difference
     expectation: No trap is taken, because sstatus.SIE = 0; wfi retires and the difference matches the reference model
     bins: "1"
   - name: cp_instret_wfi_wake
     goal: wfi woken by an interrupt retires
-    description: With Sstc (menvcfg.STCE = 1), mstatus.TW = 0, sstatus.SIE = 0 and sie.STIE = 1, set stimecmp to fire soon, read instret, execute wfi in S-mode until sip.STIP is pending, read instret again and record the difference minus the 6 instructions retired by each pass of the wait loop
+    description: When mideleg can delegate supervisor timer interrupts, with Sstc (menvcfg.STCE = 1), mstatus.TW = 0, sstatus.SIE = 0 and sie.STIE = 1, set stimecmp to fire soon, read instret, execute wfi in S-mode until sip.STIP is pending, read instret again and record the difference minus the 6 instructions retired by each pass of the wait loop
     expectation: No trap is taken, because sstatus.SIE = 0; the timer interrupt wakes wfi, which retires, and the corrected difference matches the reference model on every implementation, however many times wfi resumes early
     bins: "1"
   # The S_F, S_V and S_VF rows mirror the Sm_F, Sm_V and Sm_VF rows in Sm.yaml; keep them in step.

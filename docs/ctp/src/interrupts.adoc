@@ -11,7 +11,7 @@ include::{testplansdir}/priv/Interrupts_Sm.adoc[]
 
 ==== Interrupts Supervisor-Mode Interrupts
 
-These tests are run on any configuration with supervisor mode that supports interrupts. They boot to S-mode and also run in U-mode (and VS/VU-mode when the H extension is supported); `mideleg` keeps its boot value with all supervisor-level interrupts delegated.
+These tests are run on any configuration with supervisor mode that supports interrupts. They boot to S-mode and also run in U-mode (and VS/VU-mode when the H extension is supported); `mideleg` keeps its boot value, which delegates every supervisor-level interrupt that it can.
 
 include::{testplansdir}/priv/Interrupts.adoc[]
 

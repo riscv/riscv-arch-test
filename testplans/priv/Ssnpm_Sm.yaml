@@ -28,3 +28,16 @@ coverpoints:
       For write (sw): write unique known value_new to A in M-mode with MPRV=1, read back from scratch (A'), sigupd(value), record any traps.
     expectation: "When senvcfg.PMM=10/11 and MXR=0: A patterns whose upper bits fall within PMLEN resolve to scratch, reads return known value_old, write readbacks return known value_new, regardless of mseccfg.PMM. When senvcfg.PMM=00 or MXR=1: masking disabled : only A=0x0000 resolves to scratch; all other patterns cause a trap."
     bins: 2 MXR * 3 mseccfg.PMM * 3 senvcfg.PMM * 1 MPRV * 1 MPP (U) * 2 satp.MODE * 3 addresses * 2 instructions (lw, sw)
+  - name: |-
+      cp_pmlen_misaligned_seam_sv57
+      cp_pmlen_misaligned_seam_sv48
+    goal: Verify that pointer masking applies to each byte of a misaligned access across the sign bit of the masked address when M-mode accesses memory as U-mode via MPRV.
+    description: |-
+      Same accesses as cp_pmlen_misaligned_seam_sv57 and cp_pmlen_misaligned_seam_sv48 in Ssnpm, made from M-mode with mstatus.MPRV=1 and mstatus.MPP=U, so senvcfg.PMM masks each byte.
+
+      Test Environment:
+       Only if misaligned loads and stores are performed in hardware (MISALIGNED_LDST).
+       In M-mode map the two pages around the seam as user-accessible pages and set senvcfg.PMM=10 with satp.MODE=Sv57, or senvcfg.PMM=11 with satp.MODE=Sv48.
+       Set mstatus.MPRV=1 and mstatus.MPP=U just before each access and clear MPRV after it, so the checks are not translated.
+    expectation: As cp_pmlen_misaligned_seam_sv57 and cp_pmlen_misaligned_seam_sv48 in Ssnpm, with the trap taken in M-mode and mtval = the upper page's address.
+    bins: 1 mode (M) × 1 MPRV × 1 MPP (U) × {Sv57 with PMLEN=7, Sv48 with PMLEN=16} × instructions {lh, lw, ld, sh, sw, sd, flw, fsw, fld, fsd} × {completes, page fault}

@@ -54,6 +54,28 @@ covergroup Ssnpm_cg with function sample(ins_t ins);
     cp_pmlen_misaligned_word: cross priv_mode_u, satp_mode, pmm, a_upper_bits, sw_lw_insn, misaligned_addr;
     cp_pmm_mxr: cross priv_mode_u, pmm, a_upper_bits, mxr_bit, satp_mode, sw_lw_insn;
     cp_pmm_jalr: cross priv_mode_u, pmm, a_upper_bits_jalr, mxr_bit, satp_mode, jalr_insn;
+    // Misaligned accesses across the sign bit of the masked address, with the satp mode as wide as that address and
+    // senvcfg.PMM masking each byte
+    `ifdef UDB_MISALIGNED_LDST
+        `ifdef SV57_SUPPORTED
+            `ifdef UDB_SUPPORTED_PMLEN_SSNPM_7
+                sv57_pmlen7: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode")[3:0],
+                                         get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "pmm")[1:0]} {
+                    bins sv57_pmlen7 = {6'b1010_10};
+                }
+                cp_pmlen_misaligned_seam_sv57: cross priv_mode_u, seam_insn, seam_bit56, sv57_pmlen7, seam_trap;
+            `endif
+        `endif
+        `ifdef SV48_SUPPORTED
+            `ifdef UDB_SUPPORTED_PMLEN_SSNPM_16
+                sv48_pmlen16: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode")[3:0],
+                                          get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "pmm")[1:0]} {
+                    bins sv48_pmlen16 = {6'b1001_11};
+                }
+                cp_pmlen_misaligned_seam_sv48: cross priv_mode_u, seam_insn, seam_bit47, sv48_pmlen16, seam_trap;
+            `endif
+        `endif
+    `endif // UDB_MISALIGNED_LDST
     `ifdef UDB_UXLEN_32
         cp_pmm_uxl_clear: cross priv_mode_s, pmm, uxl_rv32;
     `endif // UDB_UXLEN_32
@@ -113,6 +135,28 @@ covergroup Ssnpm_Sm_cg with function sample(ins_t ins);
     `else
         cp_pm_mprv_mpp_u: cross priv_mode_m, pmm, mprv_bit, mxr_bit, satp_mode_mprv, a_upper_bits_mprv, sw_lw_insn, mpp_field_u;
     `endif // SMMPM_SUPPORTED
+    // Misaligned accesses across the sign bit of the masked address, with the satp mode as wide as that address and
+    // senvcfg.PMM masking each byte
+    `ifdef UDB_MISALIGNED_LDST
+        `ifdef SV57_SUPPORTED
+            `ifdef UDB_SUPPORTED_PMLEN_SSNPM_7
+                sv57_pmlen7: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode")[3:0],
+                                         get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "pmm")[1:0]} {
+                    bins sv57_pmlen7 = {6'b1010_10};
+                }
+                cp_pmlen_misaligned_seam_sv57: cross priv_mode_m, mprv_bit, mpp_field_u, seam_insn, seam_bit56, sv57_pmlen7, seam_trap;
+            `endif
+        `endif
+        `ifdef SV48_SUPPORTED
+            `ifdef UDB_SUPPORTED_PMLEN_SSNPM_16
+                sv48_pmlen16: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SATP, "mode")[3:0],
+                                          get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "pmm")[1:0]} {
+                    bins sv48_pmlen16 = {6'b1001_11};
+                }
+                cp_pmlen_misaligned_seam_sv48: cross priv_mode_m, mprv_bit, mpp_field_u, seam_insn, seam_bit47, sv48_pmlen16, seam_trap;
+            `endif
+        `endif
+    `endif // UDB_MISALIGNED_LDST
 
 endgroup
 `endif // EXCLUDE_SM
@@ -229,8 +273,7 @@ endgroup
 covergroup Ssnpm_H_cg with function sample(ins_t ins);
     option.per_instance = 0;
     `include "general/RISCV_coverage_standard_coverpoints.svh"
-    // Shared pointer-masking coverpoints: sw_lw_insn, jalr_insn, csrw_insn, misaligned_addr, pm_ssamoswap_insn,
-    // pm_ssp_insn.
+    // Shared pointer-masking coverpoints
     `include "general/RISCV_coverage_pmm_coverpoints.svh"
 
     // ---- Instructions ----
@@ -763,6 +806,46 @@ covergroup Ssnpm_H_cg with function sample(ins_t ins);
     // ---- Misaligned accesses, with fully masked tags ----
     cp_vs_pmlen_misaligned_word: cross priv_mode_vs, sw_lw_insn, misaligned_addr, pmm_tag_h, pair_chosen;
     cp_vu_pmlen_misaligned_word: cross priv_mode_vu, sw_lw_insn, misaligned_addr, pmm_tag_s, pair_chosen;
+    // cp_vs_ and cp_vu_pmlen_misaligned_seam_sv57 and _sv48: as cp_pmlen_misaligned_seam_* in Ssnpm_cg, in VS-mode
+    // with henvcfg.PMM and in VU-mode with senvcfg.PMM, with vsatp as wide as the masked address
+    `ifdef UDB_MISALIGNED_LDST
+        `ifdef UDB_SV57_VSMODE_TRANSLATION
+            `ifdef UDB_SV57X4_TRANSLATION
+                `ifdef UDB_SUPPORTED_PMLEN_SSNPM_7
+                    vs_sv57_pmlen7: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode")[3:0],
+                                                get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HENVCFG, "pmm")[1:0]} {
+                        type_option.weight = 0;
+                        bins sv57_pmlen7 = {6'b1010_10};
+                    }
+                    cp_vs_pmlen_misaligned_seam_sv57: cross priv_mode_vs, seam_insn, seam_bit56, vs_sv57_pmlen7, seam_trap;
+                    vu_sv57_pmlen7: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode")[3:0],
+                                                get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "pmm")[1:0]} {
+                        type_option.weight = 0;
+                        bins sv57_pmlen7 = {6'b1010_10};
+                    }
+                    cp_vu_pmlen_misaligned_seam_sv57: cross priv_mode_vu, seam_insn, seam_bit56, vu_sv57_pmlen7, seam_trap;
+                `endif
+            `endif
+        `endif
+        `ifdef UDB_SV48_VSMODE_TRANSLATION
+            `ifdef UDB_SV48X4_TRANSLATION
+                `ifdef UDB_SUPPORTED_PMLEN_SSNPM_16
+                    vs_sv48_pmlen16: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode")[3:0],
+                                                 get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HENVCFG, "pmm")[1:0]} {
+                        type_option.weight = 0;
+                        bins sv48_pmlen16 = {6'b1001_11};
+                    }
+                    cp_vs_pmlen_misaligned_seam_sv48: cross priv_mode_vs, seam_insn, seam_bit47, vs_sv48_pmlen16, seam_trap;
+                    vu_sv48_pmlen16: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSATP, "mode")[3:0],
+                                                 get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "pmm")[1:0]} {
+                        type_option.weight = 0;
+                        bins sv48_pmlen16 = {6'b1001_11};
+                    }
+                    cp_vu_pmlen_misaligned_seam_sv48: cross priv_mode_vu, seam_insn, seam_bit47, vu_sv48_pmlen16, seam_trap;
+                `endif
+            `endif
+        `endif
+    `endif // UDB_MISALIGNED_LDST
 
     // ---- stval and htval on a faulting access ----
     // The cause on the faulting instruction's record tells the two bases of the plan apart: an access fault (5 for a

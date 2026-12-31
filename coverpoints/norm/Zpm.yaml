@@ -182,6 +182,8 @@ normative_rule_definitions:
       [
         "{Smmpm_cg, Smnpm_S_cg, Smnpm_U_cg, Ssnpm_cg}/cp_pmlen_misaligned_word",
         "Ssnpm_H_cg/{cp_vs_pmlen_misaligned_word, cp_vu_pmlen_misaligned_word}",
+        "{Smnpm_S_cg, Smnpm_SSm_cg, Ssnpm_cg, Ssnpm_Sm_cg}/{cp_pmlen_misaligned_seam_sv57, cp_pmlen_misaligned_seam_sv48}",
+        "Ssnpm_H_cg/{cp_vs_pmlen_misaligned_seam_sv57, cp_vs_pmlen_misaligned_seam_sv48, cp_vu_pmlen_misaligned_seam_sv57, cp_vu_pmlen_misaligned_seam_sv48}",
       ]
 
   # No pointer masking operations are applied when software reads/writes to CSRs,

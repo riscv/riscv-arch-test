@@ -810,3 +810,11 @@ coverpoints:
       writer {csrw vsstatus in HS-mode, csrw sstatus in VS-mode} x senvcfg.PMM before the write {10, 11} x vsstatus.UXL after the write = 01
       Sampled on the csrw that sets the field.  That senvcfg.PMM reads 00 afterwards is checked by the signature.
       PMM 10 and 11 only when PMLEN 7 and 16 are supported; only when vsstatus.UXL = 01 is writable
+  - name: cp_henvcfg_pmm_rsv
+    goal: Verify that the reserved henvcfg.PMM = 01 is never stored, and that an access under it works.
+    description: |-
+      In HS-mode with vsatp and hgatp Bare: csrrw henvcfg with PMM = 01 and its other bits unchanged, read henvcfg.PMM
+      back and record whether it is 00 or a supported value. Then write henvcfg.PMM = 01 again and, with
+      hstatus.SPVP = 1, hlv.d through an untagged pointer.
+    expectation: henvcfg.PMM reads back 00 or a supported value. hlv.d returns the seeded value.
+    bins: "1"

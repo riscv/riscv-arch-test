@@ -14,6 +14,12 @@ from testgen.constants import INDENT
 from testgen.data.state import TestData
 
 
+def _pp_name(cond: str) -> str:
+    """The first macro named in a preprocessor condition, lower case, for use in a bin name."""
+    words = "".join(c if c.isalnum() or c == "_" else " " for c in cond).split()
+    return next(word for word in words if word != "defined").lower()
+
+
 def gen_csr_read_sigupd(check_reg: int, csr: tuple, test_data: TestData, mask_reg: int | None = None) -> str:
     """
     Generate assembly for CSR read SIGUPD and increment sigupd_count.
@@ -194,6 +200,7 @@ def _warl_reserved_check(
     check_reg: int,
     warl_mask_reg: int,
     warl_mask: int,
+    legal_values: dict[str, list[tuple[int, str | None]]] | None = None,
 ) -> list[str]:
     """
     Generate the readback for a walk iteration that wrote reserved values to WARL fields.
@@ -216,16 +223,39 @@ def _warl_reserved_check(
         check_reg: Scratch register for the readback
         warl_mask_reg: Scratch register for the mask
         warl_mask: CSR mask with the reserved fields' bits excluded
+        legal_values: Legal values of some fields, as for csr_walk_test.  Such a field is checked for
+            membership in its legal set rather than only for differing from the reserved value.
     """
     field_list = ", ".join(f[0].upper() for f in reserved_fields)
     lines = [
         f"{INDENT}# {field_list} written with a reserved value; legalization is implementation-defined,",
-        f"{INDENT}# so check the other bits exactly and only check {field_list} for a legal (non-reserved) value.",
+        f"{INDENT}# so check the other bits exactly and only check {field_list} for a legal value.",
         f"LI(x{warl_mask_reg}, {warl_mask:#x})    # Load mask excluding {field_list}",
         test_data.add_testcase(bin_name, coverpoint, covergroup),
         gen_csr_read_sigupd(check_reg, (csr_name, warl_mask), test_data, warl_mask_reg),
     ]
     for field_name, lsb, width, reserved in (f[:4] for f in reserved_fields):
+        legal = (legal_values or {}).get(field_name)
+        if legal:
+            # Bit v of warl_mask_reg is set when value v is legal for this config.
+            lines.append(f"LI(x{warl_mask_reg}, 0)    # legal {field_name.upper()} values, one bit per value")
+            for value, cond in legal:
+                set_bit = (
+                    f"ori x{warl_mask_reg}, x{warl_mask_reg}, {1 << value:#x}    # {value:#0{width + 2}b} is legal"
+                )
+                lines.extend(gated([set_bit], cond))
+            lines.extend(
+                [
+                    test_data.add_testcase(f"{bin_name}_{field_name}_legal", coverpoint, covergroup),
+                    f"csrr x{check_reg}, {csr_name}    # Re-read CSR to check {field_name.upper()}",
+                    f"srli x{check_reg}, x{check_reg}, {lsb}",
+                    f"andi x{check_reg}, x{check_reg}, {(1 << width) - 1}    # extract {field_name.upper()} (bits {lsb + width - 1}:{lsb})",
+                    f"srl x{check_reg}, x{warl_mask_reg}, x{check_reg}",
+                    f"andi x{check_reg}, x{check_reg}, 1    # 1 if {field_name.upper()} holds a legal value",
+                    write_sigupd(check_reg, test_data),
+                ]
+            )
+            continue
         lines.extend(
             [
                 test_data.add_testcase(f"{bin_name}_{field_name}_legal", coverpoint, covergroup),
@@ -281,6 +311,7 @@ def csr_walk_test(
     start_bit: int = 0,
     walk_zeros: bool = True,
     warl_fields: list[tuple] | None = None,
+    legal_values: dict[str, list[tuple[int, str | None]]] | None = None,
     maskedwrites: bool = False,
     bin_prefix: str = "",
     unchecked_bits: list[tuple[int, str]] | None = None,
@@ -298,16 +329,19 @@ def csr_walk_test(
             constant is representable on RV32 (bits 32..63 are guarded by #if __riscv_xlen == 64)
         walk_zeros: If True, follow the walking-1s pass with a walking-0s pass
         warl_fields: Optional list of WARL field entries. (field_name, lsb, width, reserved_value)
-            marks a value that is always reserved. (field_name, lsb, width, value, gate_define)
-            marks a value that is legal only when gate_define is #defined for the config and
-            reserved otherwise; the readback is emitted under #ifdef gate_define / #else so one
-            generated test serves both kinds of config. Example: ("mpp", 11, 2, 0b01, "S_SUPPORTED")
-            (MPP=S is legal only with S-mode); the same shape will gate menvcfg/mseccfg PMM
-            encodings on pointer-masking parameters. A field may appear in several entries
+            marks a value that is always reserved. (field_name, lsb, width, value, gate)
+            marks a value that is legal only when the #if expression gate holds for the config and
+            reserved otherwise; the readback is emitted under #if gate / #else so one generated test
+            serves both kinds of config. Example: ("mpp", 11, 2, 0b01, "defined(S_SUPPORTED)")
+            (MPP=S is legal only with S-mode). A field may appear in several entries
             whose legalization of the reserved value is implementation-defined. Iterations that
             write the reserved value to such a field skip the exact-match check for the field's
-            bits and instead check that the field holds a legal (non-reserved) value; all
+            bits and instead check that the field holds a legal value; all
             other iterations check the field exactly as usual (see _warl_reserved_check).
+        legal_values: Optional {field_name: [(value, cond or None), ...]} listing every legal value of a
+            WARL field, each present where the #if expression cond holds. The legality check of such a field
+            then checks that it reads back one of these values instead of only that it differs from the
+            reserved value.
         maskedwrites: If True, the CSR is written with a mask applied to the value being written.
         bin_prefix: Prefix for testcase bin names, to walk the same CSR more than once under one coverpoint.
         unchecked_bits: Optional (bits, cond) pairs, where cond is an #if expression. Where cond holds, the bits
@@ -380,15 +414,16 @@ def csr_walk_test(
                     check_reg,
                     warl_mask_reg,
                     warl_mask_for(reserved),
+                    legal_values,
                 )
             gate, rest = remaining[0], remaining[1:]
             gated = [f for f in matched if len(f) == 5 and f[4] == gate]
             gated_names = ", ".join(f[0].upper() for f in gated)
             return [
-                f"#ifdef {gate}",
+                f"#if {gate}",
                 *branch(name, reserved, rest),
-                f"#else // no {gate}: the value written to {gated_names} is reserved",
-                *branch(f"{name}_no{gate.lower()}", reserved + gated, rest),
+                f"#else // not {gate}: the value written to {gated_names} is reserved",
+                *branch(f"{name}_no{_pp_name(gate)}", reserved + gated, rest),
                 f"#endif // {gate}",
             ]
 

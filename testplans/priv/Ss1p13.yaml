@@ -2,10 +2,10 @@
 suite: Ss1p13
 coverpoints:
   - name: cp_sxlen_ge_uxlen
-    goal: sxlen > uxlen
-    description: From S-mode, attempt to set sstatus.UXL = (1, 2)
-    expectation: Can't write 2 unless SXL is also 2 (64 b)
-    bins: "2"
+    goal: sxlen >= uxlen, and UXL is WARL
+    description: On RV64, from S-mode, write sstatus.UXL = (0, 1, 2, 3) and read UXL back.  Not gated on Ss1p13, because UXL is a WARL field encoding UXLEN in Priv 1.12 too.
+    expectation: UXL reads 2 when UXLEN is fixed at 64, and 1 or 2 (a legal UXLEN no larger than SXLEN) otherwise
+    bins: "4"
   - name: cp_scause
     goal: scause accepts sofware-check and hardware error
     description: Write scause = 18, 19, read back
@@ -13,4 +13,4 @@ coverpoints:
     bins: "2"
     notes: |-
       NOTE : Already covered in cp_scause_write_exception
-  - heading: "NOTE: Tests and coverage are in S.py and S_coverage.svh, guarded by `ifdef S1P13P0_OR_LATER_SUPPORTED."
+  - heading: "NOTE: Tests and coverage are in S.py and S_coverage.svh; cp_sxlen_ge_uxlen runs on every RV64 S-mode hart."

@@ -33,6 +33,7 @@ normative_rule_definitions:
         "Ssnpm_cg/cp_pmlen_masking",
         "Ssnpm_H_cg/cp_vu_pmlen_masking",
         "S_scsr_cg/cp_scsrwalk/senvcfg (the walk writes the reserved PMM=0b01)",
+        "Ssnpm_Sm_cg/cp_senvcfg_pmm_rsv",
         "Ssnpm_H_cg/cp_vu_pmm",
         "Ssnpm_H_cg/cp_vu_pmlen_zicfiss_amo",
         "Ssnpm_H_cg/cp_vu_pmlen_zicfiss_ssp",
@@ -47,5 +48,6 @@ normative_rule_definitions:
         "Ssnpm_H_cg/{cp_vs_pmlen_zicfiss_amo, cp_vs_pmlen_zicfiss_ssp}",
         "Ssnpm_H_cg/{cp_henvcfg_pmm_change_hfence, cp_henvcfg_pmm_change_hfence_sv48x4}",
         "Ssnpm_H_cg/cp_henvcfg_pmm_change_no_hfence",
+        "Ssnpm_H_cg/cp_henvcfg_pmm_rsv",
         "Tested by the signature: henvcfg.PMM does not mask the guest physical address from the VS stage (Ssnpm_H plan, cp_vs_gstage_no_pmm)",
       ]

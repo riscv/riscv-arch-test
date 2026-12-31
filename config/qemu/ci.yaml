@@ -20,6 +20,11 @@ exclude_extensions:
   - Sm_mcsr_walk
   - Sm_shadow
   - Sm_xret
+  # QEMU accepts mstatus.SXL = 1 and UXL = 1 although the configs declare SXLEN and UXLEN fixed at 64 (Sail
+  # cannot model a writable SXL or UXL yet, https://github.com/riscv/sail-riscv/issues/1150; QEMU also lets
+  # UXL exceed SXL, qemu#4821), and it sets SXL and UXL to 2 at reset even without S- or U-mode (qemu-rv64-m,
+  # qemu#4456)
+  - Sm_mstatus_xl
   # QEMU accepts UXL=1, which Sail cannot model yet (https://github.com/riscv/sail-riscv/issues/1150)
   - S-
   # senvcfg.CBIE can be written with reserved 0b10 (same as menvcfg, qemu#4216, master). On RV32, a write to
@@ -193,6 +198,9 @@ exclude_extensions:
   - Smmpm_pmm10_sweep
   - Smnpm_S_bare_pmm00_sweep
   - Smnpm_S_bare_pmm10_sweep
+  # mseccfg.PMM is WARL and 01 is reserved, so a write of 01 must leave a legal value. On QEMU the write aborts
+  # in riscv_pm_get_pmlen (qemu#4818).
+  - Smmpm_pmm_write
   # On a store/AMO page fault from SSPUSH, QEMU writes the untransformed SSPUSH to htinst, but SSPUSH has no
   # defined transformation, so it must be 0. A pending patch fixes this:
   # https://lore.kernel.org/qemu-devel/20261117132638.1452474-3-alvinga@andestech.com/

@@ -237,7 +237,13 @@ def _vl_lmul_bins(cp: str, sew: int) -> str:
         if not sew / 64 <= lmul <= max_lmul:
             continue
         if lmul < min(1, sew / 32):  # fractional LMUL >= SEW / ELEN, so this one needs ELEN = 64
-            lines += ["        `ifdef UDB_ELEN_64", f"            bins {name} = {{{vlmul}}};", "        `endif"]
+            lines.extend(
+                [
+                    "        `ifdef UDB_ELEN_64",
+                    f"            bins {name} = {{{vlmul}}};",
+                    "        `endif",
+                ]
+            )
         else:
             lines.append(f"        bins {name} = {{{vlmul}}};")
     return "\n".join(lines)
@@ -403,7 +409,7 @@ def _gen_instrs(
                 resolved = _resolve_coverpoint(cp, instr, sew, templates)
                 if resolved is None:
                     continue
-                if sew is not None and re.fullmatch(r"cr_vl_lmul(_e\d+)?(_[el]mul\dmax)?", resolved):
+                if sew is not None and resolved.startswith("cr_vl_lmul") and "egs" not in resolved:
                     rendered = customize_template(templates, "cr_vl_lmul", arch, instr, effew=str(sew))
                     rendered = rendered.replace("@SUFFIX@", resolved.removeprefix("cr_vl_lmul"))
                     rendered = rendered.replace("@LMUL_BINS@", _vl_lmul_bins(resolved, sew))

@@ -240,7 +240,7 @@ exclude_extensions:
   # All three Zicfilp suites pass on qemu-rv64-max, but exclusions apply to every QEMU config.
   - Zicfilp_S
   - Zicfilp_U
-  # Zicfiss_U, Zicfiss_S, Zicfiss_Sm excluded due to QEMU bugs:
+  # Zicfiss_U, Zicfiss_S, Zicfiss_Sm, Zicfiss_H excluded due to QEMU bugs:
   #  1. sspopchk raises a software-check exception where a store/AMO access fault must take priority (qemu#4379)
   #  2. the M-mode SSAMOSWAP access fault leaves mtval=0, while QEMU's other store/AMO access faults
   #     report the address (REPORT_VA_IN_MTVAL_ON_STORE_AMO_ACCESS_FAULT) (qemu#4380)
@@ -251,15 +251,18 @@ exclude_extensions:
   #  7. SSPOPCHK with satp.MODE=Bare below M does not fault (qemu#4432, master)
   #  8. senvcfg.SSE keeps 1 after menvcfg.SSE is cleared (qemu#4224)
   #  9. on RV32, a write to mstateen0 clears mstateen0h.ENVCFG, so the S-mode senvcfg setup in Zicfiss_U and
-  #     Zicfiss_S raises an illegal instruction (qemu#4611)
+  #     Zicfiss_S and the HS-mode henvcfg accesses in Zicfiss_H raise an illegal instruction (qemu#4611)
   #  10. SSAMOSWAP from M-mode with mstatus.MPRV=1, MPP=S raises a store/AMO access fault, and the xwr=010
   #     encoding is decoded with the current mode's SSE enable, so MPRV loads and U-mode accesses with
   #     senvcfg.SSE=0 page-fault on an SS page (Zicfiss_Sm; qemu#4674)
   #  11. a faulting SSPUSH writes the untransformed SSPUSH to htinst instead of 0, as in Ssnpm_sv39_pmm00_sweep
-  #     (Zicfiss_S)
+  #     (Zicfiss_S, Zicfiss_H)
+  #  12. an ssp access from VS-mode with menvcfg.SSE=0 raises a virtual instruction instead of an illegal
+  #     instruction (Zicfiss_H; qemu#4226 reports it from VU-mode)
   - Zicfiss_U
   - Zicfiss_S
   - Zicfiss_Sm
+  - Zicfiss_H
   # With 0 < vstart < vl, QEMU writes the scalar to vd[0] for vmv.s.x and vfmv.s.f.
   # The tests expect vd[0] to keep its previous value.
   - ExceptionsZve32x_rv32-vmv.s.x

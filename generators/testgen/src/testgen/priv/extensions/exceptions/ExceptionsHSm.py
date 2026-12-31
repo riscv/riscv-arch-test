@@ -17,8 +17,10 @@ from testgen.data.test_chunk import TestChunk, trap_sigupd_count
 from testgen.priv.extensions.exceptions.ExceptionsHCommon import (
     DELEGATED_FAULTS,
     HEDELEG_WRITABLE,
+    HS_TRAP_CSRS,
     hedeleg_tests,
     hlv_priority_tests,
+    trap_isolation_tests,
     xtinst_exception_tests,
 )
 from testgen.priv.extensions.HCommon import HLV_INSTRS, HLVX_INSTRS, HSV_INSTRS
@@ -115,7 +117,8 @@ def _hlv_fault_tests(test_data: TestData) -> list[str]:
 
 
 def _tsr_tests(test_data: TestData) -> list[str]:
-    """cp_tsr_vs_sret: sret in VS-mode with mstatus.TSR = 1 and hstatus.VTSR = 0 and 1.
+    """cp_tsr_vs_sret and cp_tsr_vu_sret: sret in VS-mode with mstatus.TSR = 1 and hstatus.VTSR = 0 and 1, then in
+    VU-mode with TSR = 1 and VTSR = 0.
 
     sret returns to 1f in VS-mode.  If it traps instead, the handler resumes at the next instruction, which changes rd.
     """
@@ -155,6 +158,18 @@ def _tsr_tests(test_data: TestData) -> list[str]:
         [
             f"LI(x{temp_reg}, HSTATUS_VTSR)",
             f"csrc hstatus, x{temp_reg}",
+            comment_banner(
+                "cp_tsr_vu_sret",
+                "sret is HS-qualified assuming TSR = 0, so with mstatus.TSR = 1, sret in VU-mode still raises virtual\n"
+                "instruction, not illegal instruction",
+            ),
+            "RVTEST_TSBI_GOTO_VUMODE",
+            f"LI(x{rd}, 1)",
+            test_data.add_testcase("vtsr0", "cp_tsr_vu_sret", CG),
+            "sret",
+            f"LI(x{rd}, 2)  # reached after the trap",
+            write_sigupd(rd, test_data),
+            "RVTEST_TSBI_GOTO_MMODE",
             f"LI(x{temp_reg}, MSTATUS_TSR)",
             f"csrc mstatus, x{temp_reg}",
         ]
@@ -188,7 +203,21 @@ def make_exceptionshsm(test_data: TestData) -> list[TestChunk]:
     tc.code.extend([*_hlv_fault_tests(test_data), *hlv_priority_tests(test_data, CG, "m", "m")])
 
     tc = test_data.new_test_chunk(test_chunks, "HSm_xtinst")
-    tc.code.extend(xtinst_exception_tests(test_data, CG, "m"))
+    tc.code.extend(xtinst_exception_tests(test_data, CG, "m", v0=False))
+
+    # The V=0 rows enter their modes with setup_mret, so they precede the medeleg write.  For the trap into VS-mode,
+    # medeleg and hedeleg delegate only illegal instruction, so the T-SBI ecalls go to M-mode.
+    tc = test_data.new_test_chunk(test_chunks, "HSm_trap_csrs")
+    tc.code.extend(
+        [
+            *xtinst_exception_tests(test_data, CG, "m", v0=True),
+            "csrwi medeleg, 1 << CAUSE_ILLEGAL_INSTRUCTION",
+            "csrwi hedeleg, 1 << CAUSE_ILLEGAL_INSTRUCTION",
+            *trap_isolation_tests(test_data, CG, "cp_vs_trap_isolation", "m", HS_TRAP_CSRS),
+            "csrw hedeleg, zero",
+            "csrw medeleg, zero",
+        ]
+    )
 
     test_chunks.append(test_data.end_test_chunk())
     return test_chunks

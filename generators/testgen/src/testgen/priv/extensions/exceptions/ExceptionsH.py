@@ -19,8 +19,10 @@ from testgen.priv.extensions.exceptions.ExceptionsHCommon import (
     DELEGATED_FAULTS,
     HEDELEG_WALK,
     HEDELEG_WRITABLE,
+    VS_TRAP_CSRS,
     hedeleg_tests,
     hlv_priority_tests,
+    trap_isolation_tests,
     xtinst_exception_tests,
 )
 from testgen.priv.extensions.HCommon import P1P13_OFF, P1P13_ON
@@ -215,7 +217,16 @@ def make_exceptionsh(test_data: TestData) -> list[TestChunk]:
         tc.code.extend(hlv_priority_tests(test_data, CG, mode, "s"))
 
     tc = test_data.new_test_chunk(test_chunks, "H_xtinst")
-    tc.code.extend(xtinst_exception_tests(test_data, CG, "s"))
+    tc.code.extend(xtinst_exception_tests(test_data, CG, "s", v0=False))
+
+    tc = test_data.new_test_chunk(test_chunks, "H_trap_csrs")
+    tc.code.extend(
+        [
+            "csrw hedeleg, zero",
+            *trap_isolation_tests(test_data, CG, "cp_hs_trap_isolation", "s", VS_TRAP_CSRS),
+            *xtinst_exception_tests(test_data, CG, "s", v0=True),
+        ]
+    )
 
     test_chunks.append(test_data.end_test_chunk())
     return test_chunks

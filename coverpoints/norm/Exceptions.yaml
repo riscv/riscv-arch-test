@@ -275,7 +275,8 @@ normative_rule_definitions:
   # Loads with a destination of x0 must still raise any exceptions and cause any
   # other side effects even though the load value is discarded.
   - name: load_exc_x0
-    coverpoint: ["Needs test: a load with rd = x0 that takes an exception."]
+    coverpoint:
+      ["Exceptions_Sm_cg/{cp_load_x0_access_fault, cp_load_x0_misaligned}"]
   # Loads and stores whose effective address is not naturally aligned to the
   # referenced datatype (i.e., the effective address is not divisible by the size of
   # the access in bytes) have behavior dependent on the EEI.
@@ -843,24 +844,42 @@ normative_rule_definitions:
       [
         "Exceptions_H_cg/cp_hedeleg_{breakpoint, ecall, hs_u_breakpoint, hs_u_ecall, hs_u_illegal_instruction, hs_u_instr_access_fault, hs_u_instr_misaligned_jalr, hs_u_load_access_fault, hs_u_load_misaligned, hs_u_store_access_fault, hs_u_store_misaligned, illegal_instruction, instr_access_fault, instr_misaligned_jalr, load_access_fault, load_misaligned, store_access_fault, store_misaligned}",
         "Exceptions_HSm_cg/cp_hedeleg_{breakpoint, ecall, illegal_instruction, instr_access_fault, instr_misaligned_jalr, load_access_fault, load_misaligned, store_access_fault, store_misaligned}",
+        "Zicfilp_H_cg/{cp_trap_entry_spelp, cp_vs_trap_delivery}",
+        "Zicfilp_SmH_cg/cp_trap_mpelp_virt",
       ]
 
   # A trap into HS-mode writes sstatus.SPP/SPIE/SIE and hstatus.SPV/GVA, and writes SPVP only for traps from V = 1
+  # cp_hs_trap_isolation: a trap into HS-mode leaves the VS CSRs alone
   - names: [H_trap_hs_csrwrites, hstatus_spv_op, hstatus_spvp_op]
-    coverpoint: ["Exceptions_H_cg/cp_ecall_to_hs"]
+    coverpoint: ["Exceptions_H_cg/{cp_ecall_to_hs, cp_hs_trap_isolation}"]
 
   # A trap into VS-mode writes vsstatus.SPP/SPIE/SIE and goes through vstvec
+  # A trap into VS-mode leaves hstatus, the HS-level sstatus and the other HS CSRs alone
   - names: [H_trap_vs_csrwrites]
-    coverpoint: ["Exceptions_H_cg/cp_ecall_to_vs", "Exceptions_H_cg/cp_vstvec"]
+    coverpoint:
+      [
+        "Exceptions_H_cg/cp_ecall_to_vs",
+        "Exceptions_H_cg/cp_vstvec",
+        "Exceptions_HSm_cg/cp_vs_trap_isolation",
+      ]
   - name: vstvec_sz_acc_op
     coverpoint:
       [
         "Exceptions_H_cg/cp_ecall_to_vs",
         "Exceptions_H_cg/cp_vstvec",
+        "Exceptions_HSm_cg/cp_vs_trap_isolation",
         "Sm_H_mcsr_cg/cp_hcsr_access",
         "Sm_H_mcsr_cg/cp_hcsr_access_zero",
         "Sm_H_mcsr_cg/cp_hcsr_access_masked",
         "Sm_H_mcsr_cg/cp_hcsr_access_ro",
+      ]
+
+  # For traps other than guest-page faults, htval and mtval2 are set to zero, also for traps from V = 0
+  - names: [htval_trapval, mtval2_trapval]
+    coverpoint:
+      [
+        "Exceptions_H_cg/cp_xtinst_v0_{illegalinstr, load_access}",
+        "Exceptions_HSm_cg/cp_xtinst_v0_{illegalinstr, load_access}",
       ]
 
   # The hypervisor extension augments the trap cause encoding. lists the possible M-mode
@@ -892,7 +911,7 @@ normative_rule_definitions:
       [
         "Exceptions_H_cg/cp_virtual_instr_vs_{execute_hypervisor, mstatus_hgatp, mstatus_vsatp, read_vstval_htval, rv32_hedelegh, s_vma_instr, satp, sret}",
         "Exceptions_H_cg/cp_virtual_instr_vu_{execute_h, read_stval, read_vstval_htval, rv32_hedelegh, satp, sfence_vma, sret, vsatp, wfi}",
-        "Exceptions_HSm_cg/cp_tsr_vs_sret",
+        "Exceptions_HSm_cg/cp_tsr_{vs, vu}_sret",
       ]
 
   # On a virtual-instruction trap, mtval or stval is written the same as for an
@@ -936,7 +955,11 @@ normative_rule_definitions:
 
   # or to execute a supervisor instruction (SRET or SFENCE);
   - name: H_virtinst_vu_sret_sfence
-    coverpoint: ["Exceptions_H_cg/cp_virtual_instr_vu_{sret, sfence_vma}"]
+    coverpoint:
+      [
+        "Exceptions_H_cg/cp_virtual_instr_vu_{sret, sfence_vma}",
+        "Exceptions_HSm_cg/cp_tsr_vu_sret",
+      ]
 
   # in VU-mode, attempts to access an implemented non-high-half supervisor CSR when the
   # same access (read/write) would be allowed in HS-mode, assuming mstatus.TVM=0;
@@ -1092,6 +1115,47 @@ normative_rule_definitions:
       [
         "Exceptions_H_cg/cp_xtinst_{breakpoint, ecall, illegalinstr, instr_access, instr_misaligned, load_access, load_misaligned, store_access, store_misaligned, virtinstr}",
         "Exceptions_HSm_cg/cp_xtinst_{breakpoint, ecall, illegalinstr, instr_access, instr_misaligned, load_access, load_misaligned, store_access, store_misaligned, virtinstr}",
+        "Exceptions_H_cg/cp_xtinst_{amo_access, amo_misaligned, lrsc_access, zabha_access, zacas_access, c_load_access, c_store_access, cbom_access, cboz_access}",
+        "Exceptions_HSm_cg/cp_xtinst_{amo_access, amo_misaligned, lrsc_access, zabha_access, zacas_access, c_load_access, c_store_access, cbom_access, cboz_access}",
+        "{Exceptions_H_cg,Exceptions_HSm_cg}/cp_xtinst_v0_{illegalinstr, load_access}",
+      ]
+  # A synchronous exception may write a standard transformation only for explicit memory accesses by loads, stores,
+  # AMOs, CBOs and their compressed forms.  The trap record accepts the reference model's transformation or zero.
+  - name: H_trap_xtinst_std_trans_mem
+    coverpoint:
+      [
+        "Exceptions_H_cg/cp_xtinst_{load_access, load_misaligned, store_access, store_misaligned, amo_access, amo_misaligned, lrsc_access, zabha_access, zacas_access, c_load_access, c_store_access, fp_load_access, fp_store_access, cbom_access, cboz_access}",
+        "Exceptions_HSm_cg/cp_xtinst_{load_access, load_misaligned, store_access, store_misaligned, amo_access, amo_misaligned, lrsc_access, zabha_access, zacas_access, c_load_access, c_store_access, fp_load_access, fp_store_access, cbom_access, cboz_access}",
+      ]
+  # Transformed loads and stores: the immediate offset becomes zero and rs1 the address offset
+  - names: [H_trans_load, H_trans_store, H_trans_ldst_imm_zero]
+    coverpoint:
+      [
+        "Exceptions_H_cg/cp_xtinst_{load_access, load_misaligned, store_access, store_misaligned}",
+        "Exceptions_HSm_cg/cp_xtinst_{load_access, load_misaligned, store_access, store_misaligned}",
+      ]
+  # Transformed LR, SC and AMOs (including Zabha and Zacas)
+  - name: H_trans_atomic
+    coverpoint:
+      [
+        "Exceptions_H_cg/cp_xtinst_{amo_access, amo_misaligned, lrsc_access, zabha_access, zacas_access}",
+        "Exceptions_HSm_cg/cp_xtinst_{amo_access, amo_misaligned, lrsc_access, zabha_access, zacas_access}",
+      ]
+  # A compressed instruction is expanded and transformed, and bit 1 is cleared, so bits 1:0 are 01.  The fp
+  # coverpoints have bins for c.flw, c.fld, c.fsw and c.fsd
+  - names:
+      [H_trans_compressed_lead_in, H_trans_compressed_list, H_trans_bits_1_0]
+    coverpoint:
+      [
+        "Exceptions_H_cg/cp_xtinst_{c_load_access, c_store_access, fp_load_access, fp_store_access}",
+        "Exceptions_HSm_cg/cp_xtinst_{c_load_access, c_store_access, fp_load_access, fp_store_access}",
+      ]
+  # A standard instruction with no transformation writes zero
+  - name: H_trap_xtinst_no_trans_zero
+    coverpoint:
+      [
+        "Exceptions_H_cg/cp_xtinst_{breakpoint, ecall, illegalinstr, instr_access, instr_misaligned, virtinstr}",
+        "Exceptions_HSm_cg/cp_xtinst_{breakpoint, ecall, illegalinstr, instr_access, instr_misaligned, virtinstr}",
       ]
 
   # When a trap is taken into M-mode, virtualization mode V gets set to 0, and fields MPV

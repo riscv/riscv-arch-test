@@ -762,7 +762,7 @@ normative_rule_definitions:
   - names: [henvcfg_sse_op]
     coverpoint:
       [
-        "Not tested: shadow-stack instructions in VS-mode and VU-mode with henvcfg.SSE = 0 and 1 belong to ZicfissH, which has no tests yet",
+        "Zicfiss_H_cg/{cp_ssp_csr_gating_vs,cp_ss_enable_chain_cross,cp_ss_page_enc_virt,cp_envcfg_sse_rdonly0_virt}",
       ]
 
   # With Ssnpm, henvcfg.PMM enables pointer masking for VS-mode; PMM is read-only zero without Ssnpm and on RV32
@@ -927,13 +927,21 @@ normative_rule_definitions:
   # LHU, LW, LWU, LD, FLW, FLD, FLQ, or FLH, the transformed instruction has the format shown in
   # <<transformedloadinst>>.
   - name: H_trans_load
-    coverpoint: ["Exceptions_H_cg/cp_xtinst_load_{misaligned,access}"]
+    coverpoint:
+      [
+        "Exceptions_H_cg/cp_xtinst_load_{misaligned,access}",
+        "{Exceptions_H_cg,Exceptions_HSm_cg}/cp_xtinst_fp_load_access",
+      ]
 
   # For a standard store instruction that is not a compressed instruction and is one of SB, SH, SW,
   # SD, FSW, FSD, FSQ, or FSH, the transformed instruction has the format shown in
   # <<transformedstoreinst>>.
   - name: H_trans_store
-    coverpoint: ["Exceptions_H_cg/cp_xtinst_store_{misaligned,access}"]
+    coverpoint:
+      [
+        "Exceptions_H_cg/cp_xtinst_store_{misaligned,access}",
+        "{Exceptions_H_cg,Exceptions_HSm_cg}/cp_xtinst_fp_store_access",
+      ]
 
   # For a standard virtual-machine load/store instruction (HLV, HLVX, or HSV), the transformed
   # instruction has the format shown in <<transformedvmaccessinst>>.
@@ -963,7 +971,11 @@ normative_rule_definitions:
   # memory accesses (from load, store, AMO, cache-block management, and cache-block zero
   # instructions).
   - name: H_trap_xtinst_std_trans_mem
-    coverpoint: ["Exceptions_H_cg/cp_xtinst_{load,store}_{misaligned,access}"]
+    coverpoint:
+      [
+        "Exceptions_H_cg/cp_xtinst_{load,store}_{misaligned,access}",
+        "{Exceptions_H_cg,Exceptions_HSm_cg}/cp_xtinst_fp_{load,store}_access",
+      ]
 
   # Exception|Zero|Transformed Standard Instruction|Custom Value|Pseudoinstruction Value ===
   # Instruction address misaligned|Yes|No|Yes|No¶ Instruction access fault Illegal instruction

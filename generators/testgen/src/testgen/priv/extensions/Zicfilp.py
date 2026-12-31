@@ -12,6 +12,7 @@
 from itertools import product
 from typing import Literal
 
+from testgen.asm.csr import write_mpv
 from testgen.asm.helpers import arch_block, comment_banner, write_sigupd
 from testgen.asm.tsbi import tsbi_call_or_direct
 from testgen.data.state import TestData
@@ -565,6 +566,51 @@ def elp_state_preservation_tests(test_data: TestData, priv: Mode, covergroup: st
     return test_data.end_test_chunk()
 
 
+def medeleg_tests(test_data: TestData, covergroup: str) -> TestChunk:
+    """Software-check exceptions from M, S and U-mode with medeleg[18] = 1."""
+    coverpoint = "cp_medeleg_software_check_zicfilp"
+    jump_reg, save_reg, temp_reg, medeleg_reg = test_data.int_regs.get_registers(4)
+    tc = test_data.begin_test_chunk(_split(covergroup))
+    lines = [
+        "#ifdef S_SUPPORTED",
+        comment_banner(
+            coverpoint,
+            "medeleg[18] = 1, alone and with the other delegatable exceptions, and xLPE=1 in M, S and U-mode:\n"
+            "jalr through a non-link register to a non-LPAD instruction. The software-check exception goes to S-mode\n"
+            "from S and U-mode and to M-mode from M-mode. The other suites cover medeleg = 0.",
+        ),
+        f"csrr x{medeleg_reg}, medeleg",
+    ]
+    modes: tuple[Mode, ...] = ("M", "S", "U")
+    for (name, medeleg), mode in product((("only", 0), ("all", 0xB1FF)), modes):
+        lines.extend(
+            [
+                "",
+                f"LI(x{temp_reg}, {medeleg | 1 << 18:#x})",
+                f"csrw medeleg, x{temp_reg}",
+                *set_lpe("M", mode, temp_reg, True),
+                *([f"RVTEST_TSBI_GOTO_{mode}MODE"] if mode != "M" else []),
+                *jump_to_target(
+                    test_data,
+                    "jalr",
+                    jump_reg,
+                    0,
+                    ["addi x0, x0, 0 # non-LPAD target"],
+                    f"medeleg18_{name}_{mode.lower()}",
+                    coverpoint,
+                    covergroup,
+                    save_reg,
+                ),
+                *(["RVTEST_TSBI_GOTO_MMODE"] if mode != "M" else []),
+                *set_lpe("M", mode, temp_reg, False),
+            ]
+        )
+    lines.extend([f"csrw medeleg, x{medeleg_reg}", "#endif"])
+    tc.code.extend(lines)
+    test_data.int_regs.return_registers([jump_reg, save_reg, temp_reg, medeleg_reg])
+    return test_data.end_test_chunk()
+
+
 def _set_spelp(csr: str, value: int, reg: int) -> list[str]:
     """Set the SPELP bit of sstatus or vsstatus to value."""
     return [f"LI(x{reg}, SSTATUS_SPELP)", f"{'csrs' if value else 'csrc'} {csr}, x{reg} # {csr}.SPELP = {value}"]
@@ -771,6 +817,7 @@ def make_zicfilpsm(test_data: TestData) -> list[TestChunk]:
         trap_entry_tests(test_data, "M", covergroup),
         guarded_trap_entry_tests(test_data, "M", covergroup),
         elp_state_preservation_tests(test_data, "M", covergroup),
+        medeleg_tests(test_data, covergroup),
         trap_return_tests(test_data, "M", covergroup),
         async_interrupt_tests(test_data, covergroup),
     ]
@@ -809,6 +856,7 @@ def make_zicfilpu(test_data: TestData) -> list[TestChunk]:
 _H_CG = "Zicfilp_H_cg"
 _VMode = Literal["VS", "VU"]
 _V_MODES: tuple[_VMode, ...] = ("VS", "VU")
+_H_MODES: tuple[Mode, ...] = ("S", "U", *_V_MODES)
 # Targets of an ELP-setting indirect jump: a software-check exception whenever the landing pad enable is 1
 _H_TARGETS = {
     "not_lpad": "addi x0, x0, 0 # non-LPAD target",
@@ -932,28 +980,30 @@ def _h_vs_delivery_tests(test_data: TestData, mode: _VMode) -> TestChunk:
 
 
 def _h_trap_entry_tests(test_data: TestData) -> TestChunk:
-    """Traps from VS and VU-mode into VS-mode and HS-mode with ELP = LP_EXPECTED and NO_LP_EXPECTED."""
+    """Traps from every mode below M with ELP = LP_EXPECTED and NO_LP_EXPECTED, with and without hedeleg."""
     coverpoint = "cp_trap_entry_spelp"
     jump_reg, save_reg, temp_reg = test_data.int_regs.get_registers(3)
     tc = test_data.begin_test_chunk(_split(_H_CG))
     lines = [
         comment_banner(
             coverpoint,
-            "With VS-mode and VU-mode landing pads enabled, trap from each mode into VS-mode (hedeleg[3] =\n"
-            "hedeleg[18] = 1) and into HS-mode (hedeleg = 0). A jalr to a non-LPAD instruction traps with\n"
-            "ELP = LP_EXPECTED, and an ebreak with ELP = NO_LP_EXPECTED. The SPELP saved by the trap decides whether\n"
-            "the non-LPAD instruction after the handler returns traps again.",
+            "With landing pads enabled in HS, U, VS and VU-mode, trap from each mode with hedeleg[3] = hedeleg[18] = 1\n"
+            "and with hedeleg = 0. Only traps from VS and VU-mode with hedeleg set go to VS-mode; the others go to\n"
+            "HS-mode. A jalr to a non-LPAD instruction traps with ELP = LP_EXPECTED, and an ebreak with\n"
+            "ELP = NO_LP_EXPECTED. The SPELP saved by the trap decides whether the non-LPAD instruction after the\n"
+            "handler returns traps again.",
         ),
+        *set_lpe("S", "S", temp_reg, True),
         *_set_lpes(1, 1, temp_reg),
     ]
-    for handler, mode in product(("vs", "hs"), _V_MODES):
-        tag = f"{mode.lower()}_to_{handler}"
+    for hedeleg, mode in product((1, 0), _H_MODES):
+        tag = f"{mode.lower()}_hedeleg{hedeleg}"
         lines.extend(
             [
                 "",
                 f"LI(x{temp_reg}, (1 << CAUSE_BREAKPOINT) | (1 << CAUSE_SOFTWARE_CHECK_FAULT))",
-                f"{'csrs' if handler == 'vs' else 'csrc'} hedeleg, x{temp_reg}",
-                f"RVTEST_TSBI_GOTO_{mode}MODE",
+                f"{'csrs' if hedeleg else 'csrc'} hedeleg, x{temp_reg}",
+                *([f"RVTEST_TSBI_GOTO_{mode}MODE"] if mode != "S" else []),
                 *jump_to_target(
                     test_data,
                     "jalr",
@@ -970,10 +1020,10 @@ def _h_trap_entry_tests(test_data: TestData) -> TestChunk:
                 "ebreak",
                 *RESUME,
                 *_check_trap_count(test_data, temp_reg),
-                "RVTEST_TSBI_GOTO_SMODE",
+                *(["RVTEST_TSBI_GOTO_SMODE"] if mode != "S" else []),
             ]
         )
-    lines.extend(["csrw hedeleg, zero", *_set_lpes(0, 0, temp_reg)])
+    lines.extend(["csrw hedeleg, zero", *set_lpe("S", "S", temp_reg, False), *_set_lpes(0, 0, temp_reg)])
     tc.code.extend(lines)
     test_data.int_regs.return_registers([jump_reg, save_reg, temp_reg])
     return test_data.end_test_chunk()
@@ -1195,7 +1245,7 @@ def make_zicfilph(test_data: TestData) -> list[TestChunk]:
 
 
 # SmH group: the test boots to M-mode. medeleg[3] = medeleg[18] = 0, so breakpoints and software-check exceptions
-# from VS-mode and VU-mode are taken in M-mode.
+# are taken in M-mode.
 
 _SMH_CG = "Zicfilp_SmH_cg"
 # Modes whose landing pad enable is henvcfg.LPE, senvcfg.LPE and menvcfg.LPE
@@ -1203,21 +1253,24 @@ _SMH_LPE_MODES: tuple[Mode, ...] = ("VS", "VU", "S")
 
 
 def _smh_trap_tests(test_data: TestData, jump_reg: int, temp_reg: int) -> list[str]:
-    """Traps from VS-mode and VU-mode into M-mode save ELP in MPELP."""
+    """Traps from HS, U, VS and VU-mode into M-mode save ELP in MPELP, whatever hedeleg holds."""
     coverpoint = "cp_trap_mpelp_virt"
     lines = [
         comment_banner(
             coverpoint,
-            "With the landing pad enable of the mode set (henvcfg.LPE in VS-mode, senvcfg.LPE in VU-mode), jalr\n"
+            "With the landing pad enable of the mode set and hedeleg[3] = hedeleg[18] = 0 and 1, jalr\n"
             "through a non-link register to a non-LPAD instruction traps with ELP = LP_EXPECTED, which the trap\n"
-            "saves in MPELP.  The handler's MRET (MPV = 1) restores it, so the next non-LPAD instruction traps again\n"
+            "saves in MPELP.  The handler's MRET restores it, so the next non-LPAD instruction traps again\n"
             "before the lpad.  An ebreak traps with ELP = NO_LP_EXPECTED, so the instruction after it does not trap.",
         ),
     ]
-    for mode in _V_MODES:
+    for hedeleg, mode in product((0, 1), _H_MODES):
+        tag = f"{mode.lower()}_hedeleg{hedeleg}"
         lines.extend(
             [
                 "",
+                f"LI(x{temp_reg}, (1 << CAUSE_BREAKPOINT) | (1 << CAUSE_SOFTWARE_CHECK_FAULT))",
+                f"{'csrs' if hedeleg else 'csrc'} hedeleg, x{temp_reg}",
                 *set_lpe("M", mode, temp_reg, True),
                 f"RVTEST_TSBI_GOTO_{mode}MODE",
                 *jump_to_target(
@@ -1226,12 +1279,12 @@ def _smh_trap_tests(test_data: TestData, jump_reg: int, temp_reg: int) -> list[s
                     jump_reg,
                     0,
                     ["addi x0, x0, 0 # non-LPAD target: software-check exception into M-mode"],
-                    f"{mode.lower()}_lp_expected",
+                    f"{tag}_lp_expected",
                     coverpoint,
                     _SMH_CG,
                     temp_reg,
                 ),
-                test_data.add_testcase(f"{mode.lower()}_no_lp_expected", coverpoint, _SMH_CG),
+                test_data.add_testcase(f"{tag}_no_lp_expected", coverpoint, _SMH_CG),
                 "ebreak",
                 *RESUME,
                 "RVTEST_TSBI_GOTO_MMODE",
@@ -1239,6 +1292,7 @@ def _smh_trap_tests(test_data: TestData, jump_reg: int, temp_reg: int) -> list[s
                 *set_lpe("M", mode, temp_reg, False),
             ]
         )
+    lines.append("csrw hedeleg, zero")
     return lines
 
 
@@ -1262,13 +1316,7 @@ def _smh_mret_tests(test_data: TestData, temp_reg: int) -> list[str]:
         lines.extend(
             [
                 *_set_xret_status("M", "S" if mode == "VS" else "U", mpelp, temp_reg),
-                "#if __riscv_xlen == 64",
-                f"LI(x{temp_reg}, MSTATUS_MPV)",
-                f"csrs mstatus, x{temp_reg}",
-                "#else",
-                f"LI(x{temp_reg}, MSTATUSH_MPV)",
-                f"csrs mstatush, x{temp_reg}",
-                "#endif",
+                *write_mpv("csrs", temp_reg),
                 *_xret_to_non_lpad(
                     test_data, "mret", temp_reg, "software-check exception only if MPELP=1 and the new mode's LPE=1"
                 ),
@@ -1322,7 +1370,7 @@ def _smh_sstatus_spelp_tests(test_data: TestData, mask_reg: int, temp_reg: int) 
     extra_defines=["#define BOOT_TO_MMODE"],
 )
 def make_zicfilpsmh(test_data: TestData) -> list[TestChunk]:
-    """Generate Zicfilp tests of traps from VS-mode and VU-mode into M-mode and of MRETs back."""
+    """Generate Zicfilp tests of traps into M-mode and of MRETs to VS-mode and VU-mode."""
     medeleg_reg, jump_reg, temp_reg = test_data.int_regs.get_registers(3)
     tc = test_data.begin_test_chunk(_split(_SMH_CG))
     tc.code.extend(

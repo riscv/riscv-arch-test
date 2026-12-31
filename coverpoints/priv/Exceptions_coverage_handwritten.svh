@@ -423,6 +423,9 @@ covergroup Exceptions_Sm_cg with function sample(ins_t ins);
     rs1_zero: coverpoint ins.current.insn[19:15] {
         bins zero = {5'b00000};
     }
+    rd_zero: coverpoint ins.current.insn[11:7] {
+        bins zero = {5'b00000};
+    }
     seed: coverpoint ins.current.insn[31:20] {
         bins seed = {CSR_SEED};
     }
@@ -508,6 +511,22 @@ covergroup Exceptions_Sm_cg with function sample(ins_t ins);
         cp_medeleg_msu_ebreak:               cross priv_mode_m_s_u, ebreak,                       medeleg_walk;
         cp_xstatus_ie:                       cross priv_mode_s_u, ecall, mstatus_MIE, mstatus_SIE, medeleg_b8;
     `endif
+    // Loads with rd = x0 still raise their exceptions
+    `ifndef UDB_MISALIGNED_LDST
+        load_multibyte: coverpoint ins.current.insn {
+            wildcard bins lh  = {LH};
+            wildcard bins lhu = {LHU};
+            wildcard bins lw  = {LW};
+            `ifdef UDB_MXLEN_64
+                wildcard bins lwu = {LWU};
+                wildcard bins ld  = {LD};
+            `endif
+        }
+        load_misaligned: coverpoint ins.current.eff_addr[0] {
+            bins misaligned = {1};
+        }
+        cp_load_x0_misaligned:               cross priv_mode_m, load_multibyte, rd_zero, load_misaligned;
+    `endif
 
     // access fault coverpoints
     `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_FETCH
@@ -542,6 +561,7 @@ covergroup Exceptions_Sm_cg with function sample(ins_t ins);
         }
         cp_load_access_fault:                    cross priv_mode_m, loadops, illegal_address_load;
         cp_misaligned_priority_load:             cross priv_mode_m, loadops, adr_LSBs, illegal_address_priority_load;
+        cp_load_x0_access_fault:                 cross priv_mode_m, loadops, rd_zero, illegal_address_load;
         `ifdef S_SUPPORTED
             cp_medeleg_msu_loadaccessfault:          cross priv_mode_m_s_u, loadops,    illegal_address_load,  medeleg_walk;
         `endif
@@ -1595,6 +1615,15 @@ covergroup Exceptions_H_cg with function sample(ins_t ins);
     cp_xtinst_breakpoint:   cross priv_mode_vs, ebreak, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
     cp_xtinst_virtinstr:    cross priv_mode_vs, csrr, vstval, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
     cp_xtinst_ecall:        cross priv_mode_vs, ecall, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+    // Traps from HS-mode and U-mode write htval and htinst too
+    cp_xtinst_v0_illegalinstr: cross priv_mode_s_u, illegal_zeros, medeleg_delegation, htval_htinst_nonzero;
+
+    // A trap from VS-mode or VU-mode into HS-mode leaves the VS CSRs alone.  vsstatus.SPP and SPIE are set before it.
+    vsstatus_spp_spie_set: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "spp")[0],
+                                       get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VSSTATUS, "spie")[0]} {
+        bins set = {2'b11};
+    }
+    cp_hs_trap_isolation: cross priv_mode_vs_vu, illegal_zeros, medeleg_delegation, hedeleg_disabled, vsstatus_spp_spie_set;
     // Misaligned fetches trap only when IALIGN = 32
     `ifndef ZCA_SUPPORTED
         jal: coverpoint ins.current.insn {
@@ -1645,6 +1674,7 @@ covergroup Exceptions_H_cg with function sample(ins_t ins);
         cp_hedeleg_load_access_fault:     cross priv_mode_vs_vu, loadops, illegal_address_load, medeleg_delegation, hedeleg_walk;
         cp_hedeleg_hs_u_load_access_fault:     cross priv_mode_s_u, loadops, illegal_address_load, medeleg_delegation, hedeleg_writable;
         cp_xtinst_load_access:  cross priv_mode_vs, lw, illegal_address_load, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+        cp_xtinst_v0_load_access: cross priv_mode_s_u, lw, illegal_address_load, medeleg_delegation, htval_htinst_nonzero;
         hlv_w: coverpoint ins.current.insn {
             wildcard bins hlv_w = {HLV_W};
         }
@@ -1677,6 +1707,159 @@ covergroup Exceptions_H_cg with function sample(ins_t ins);
         cp_priority_hsv: cross priv_mode_hs_vs_u_vu, hsv_w, hsv_address_legality, hlv_addr_alignment, hstatus_hu;
         // An HSV fault taken into HS-mode sets hstatus.GVA
         cp_hstatus_gva_hsv: cross priv_mode_s_u, hsv_w, hsv_illegal_address, hstatus_gva_set;
+    `endif
+    // Floating-point loads and stores and their compressed forms at the access-fault address, from VS-mode with
+    // hedeleg = 0.  xtinst holds zero or the transformed instruction (H_trans_load, H_trans_store,
+    // H_trans_compressed_list).
+    `ifdef F_SUPPORTED
+        xtinst_fp_loads: coverpoint ins.current.insn {
+            wildcard bins flw = {FLW};
+            `ifdef D_SUPPORTED
+                wildcard bins fld = {FLD};
+            `endif
+            `ifdef ZFHMIN_SUPPORTED
+                wildcard bins flh = {FLH};
+            `endif
+            `ifdef ZCF_SUPPORTED
+                wildcard bins c_flw = {C_FLW};
+            `endif
+            `ifdef ZCD_SUPPORTED
+                wildcard bins c_fld = {C_FLD};
+            `endif
+        }
+        xtinst_fp_stores: coverpoint ins.current.insn {
+            wildcard bins fsw = {FSW};
+            `ifdef D_SUPPORTED
+                wildcard bins fsd = {FSD};
+            `endif
+            `ifdef ZFHMIN_SUPPORTED
+                wildcard bins fsh = {FSH};
+            `endif
+            `ifdef ZCF_SUPPORTED
+                wildcard bins c_fsw = {C_FSW};
+            `endif
+            `ifdef ZCD_SUPPORTED
+                wildcard bins c_fsd = {C_FSD};
+            `endif
+        }
+        `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LOAD
+            cp_xtinst_fp_load_access:  cross priv_mode_vs, xtinst_fp_loads, illegal_address_load, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+        `endif
+        `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
+            cp_xtinst_fp_store_access: cross priv_mode_vs, xtinst_fp_stores, illegal_address_store, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+        `endif
+    `endif
+
+    // Exceptions from VS-mode on explicit memory accesses by AMOs, LR/SC, compressed loads and stores and CBOs write
+    // htval = 0 and htinst = 0 or the transformed instruction (bit 1 = 0 when compressed)
+    `ifdef ZAAMO_SUPPORTED
+        amoswap_w: coverpoint ins.current.insn {
+            wildcard bins amoswap_w = {AMOSWAP_W};
+        }
+        // scratch + 14: the word crosses a 16-byte boundary
+        amo_granule_crossing: coverpoint ins.current.rs1_val[3:0] {
+            bins crossing = {4'd14};
+        }
+        cp_xtinst_amo_misaligned: cross priv_mode_vs, amoswap_w, amo_granule_crossing, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+        `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_AMO
+            illegal_address_amo: coverpoint ins.current.rs1_val {
+                bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_AMO};
+            }
+            // The transformation keeps aq and rl
+            amoswap: coverpoint ins.current.insn {
+                wildcard bins amoswap_w      = {AMOSWAP_W} iff (ins.current.insn[26:25] == 2'b00);
+                wildcard bins amoswap_w_aq   = {AMOSWAP_W} iff (ins.current.insn[26:25] == 2'b10);
+                wildcard bins amoswap_w_rl   = {AMOSWAP_W} iff (ins.current.insn[26:25] == 2'b01);
+                wildcard bins amoswap_w_aqrl = {AMOSWAP_W} iff (ins.current.insn[26:25] == 2'b11);
+                `ifdef UDB_MXLEN_64
+                    wildcard bins amoswap_d  = {AMOSWAP_D};
+                `endif
+            }
+            cp_xtinst_amo_access: cross priv_mode_vs, amoswap, illegal_address_amo, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+            `ifdef ZABHA_SUPPORTED
+                amoadd_b: coverpoint ins.current.insn {
+                    wildcard bins amoadd_b = {AMOADD_B};
+                }
+                cp_xtinst_zabha_access: cross priv_mode_vs, amoadd_b, illegal_address_amo, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+            `endif
+            `ifdef ZACAS_SUPPORTED
+                // amocas.d on RV32 takes register pairs; the test leaves it out there
+                amocas: coverpoint ins.current.insn {
+                    wildcard bins amocas_w = {AMOCAS_W};
+                    `ifdef UDB_MXLEN_64
+                        wildcard bins amocas_d = {AMOCAS_D};
+                    `endif
+                }
+                cp_xtinst_zacas_access: cross priv_mode_vs, amocas, illegal_address_amo, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+            `endif
+        `endif
+    `endif
+    `ifdef ZALRSC_SUPPORTED
+        `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LRSC
+            lr_sc: coverpoint ins.current.insn {
+                wildcard bins lr_w      = {LR_W} iff (ins.current.insn[26:25] == 2'b00);
+                wildcard bins sc_w      = {SC_W} iff (ins.current.insn[26:25] == 2'b00);
+                wildcard bins lr_w_aqrl = {LR_W} iff (ins.current.insn[26:25] == 2'b11);
+                wildcard bins sc_w_aqrl = {SC_W} iff (ins.current.insn[26:25] == 2'b11);
+                `ifdef UDB_MXLEN_64
+                    wildcard bins lr_d  = {LR_D};
+                    wildcard bins sc_d  = {SC_D};
+                `endif
+            }
+            illegal_address_lrsc: coverpoint ins.current.rs1_val {
+                bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_LRSC};
+            }
+            cp_xtinst_lrsc_access: cross priv_mode_vs, lr_sc, illegal_address_lrsc, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+        `endif
+    `endif
+    `ifdef ZCA_SUPPORTED
+        `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LOAD
+            c_loads: coverpoint ins.current.insn {
+                wildcard bins c_lw  = {C_LW};
+                `ifdef UDB_MXLEN_64
+                    wildcard bins c_ld  = {C_LD};
+                `endif
+                `ifdef ZCB_SUPPORTED
+                    wildcard bins c_lbu = {C_LBU};
+                    wildcard bins c_lhu = {C_LHU};
+                    wildcard bins c_lh  = {C_LH};
+                `endif
+            }
+            cp_xtinst_c_load_access: cross priv_mode_vs, c_loads, illegal_address_load, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+        `endif
+        `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
+            c_stores: coverpoint ins.current.insn {
+                wildcard bins c_sw = {C_SW};
+                `ifdef UDB_MXLEN_64
+                    wildcard bins c_sd = {C_SD};
+                `endif
+                `ifdef ZCB_SUPPORTED
+                    wildcard bins c_sb = {C_SB};
+                    wildcard bins c_sh = {C_SH};
+                `endif
+            }
+            cp_xtinst_c_store_access: cross priv_mode_vs, c_stores, illegal_address_store, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+        `endif
+    `endif
+    // CBOs take the store access-fault address; rs1 is their address
+    `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
+        illegal_address_cbo: coverpoint ins.current.rs1_val {
+            bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_STORE};
+        }
+        `ifdef ZICBOM_SUPPORTED
+            cbom_instrs: coverpoint ins.current.insn {
+                wildcard bins cbo_clean = {CBO_CLEAN};
+                wildcard bins cbo_flush = {CBO_FLUSH};
+                wildcard bins cbo_inval = {CBO_INVAL};
+            }
+            cp_xtinst_cbom_access: cross priv_mode_vs, cbom_instrs, illegal_address_cbo, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+        `endif
+        `ifdef ZICBOZ_SUPPORTED
+            cbo_zero: coverpoint ins.current.insn {
+                wildcard bins cbo_zero = {CBO_ZERO};
+            }
+            cp_xtinst_cboz_access: cross priv_mode_vs, cbo_zero, illegal_address_cbo, medeleg_delegation, hedeleg_disabled, htval_htinst_nonzero;
+        `endif
     `endif
 endgroup
 `endif // H_SUPPORTED
@@ -1818,6 +2001,8 @@ covergroup Exceptions_HSm_cg with function sample(ins_t ins);
     // mstatus.TSR affects only HS-mode: sret in VS-mode executes when hstatus.VTSR = 0 and raises virtual instruction
     // when VTSR = 1
     cp_tsr_vs_sret: cross priv_mode_vs, sret, mstatus_tsr_enabled, hstatus_vtsr;
+    // sret is HS-qualified assuming TSR = 0, so in VU-mode it raises virtual instruction even with mstatus.TSR = 1
+    cp_tsr_vu_sret: cross priv_mode_vu, sret, mstatus_tsr_enabled;
     // Every hlv, hlvx and hsv in M-mode at each offset of a doubleword
     cp_hlv_address_misaligned: cross priv_mode_m, hlv_instructions, hlv_adr_LSBs;
     cp_hsv_address_misaligned: cross priv_mode_m, hsv_instructions, hlv_adr_LSBs;
@@ -1830,6 +2015,23 @@ covergroup Exceptions_HSm_cg with function sample(ins_t ins);
     cp_xtinst_breakpoint:   cross priv_mode_vs, ebreak, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
     cp_xtinst_virtinstr:    cross priv_mode_vs, csrr, vstval, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
     cp_xtinst_ecall:        cross priv_mode_vs, ecall, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+    // Traps from M-mode, HS-mode and U-mode write mtval2 and mtinst too
+    cp_xtinst_v0_illegalinstr: cross priv_mode_m_s_u, illegal_zeros, medeleg_delegation, mtval2_mtinst_nonzero;
+
+    // A trap from VS-mode or VU-mode into VS-mode leaves hstatus, the HS-level sstatus and the other HS CSRs alone.
+    // medeleg and hedeleg delegate only illegal instruction, and hstatus.SPV, SPVP and GVA are set before the trap.
+    medeleg_illegal_only: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MEDELEG, "deleg") {
+        bins illegal = {32'h00000004};
+    }
+    hedeleg_illegal_only: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HEDELEG, "deleg") {
+        bins illegal = {32'h00000004};
+    }
+    hstatus_spv_spvp_gva_set: coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "spv")[0],
+                                          get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "spvp")[0],
+                                          get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HSTATUS, "gva")[0]} {
+        bins set = {3'b111};
+    }
+    cp_vs_trap_isolation: cross priv_mode_vs_vu, illegal_zeros, medeleg_illegal_only, hedeleg_illegal_only, hstatus_spv_spvp_gva_set;
     // Misaligned fetches trap only when IALIGN = 32
     `ifndef ZCA_SUPPORTED
         jal: coverpoint ins.current.insn {
@@ -1878,6 +2080,7 @@ covergroup Exceptions_HSm_cg with function sample(ins_t ins);
         cp_hedeleg_load_access_fault:     cross priv_mode_vs_vu, loadops, illegal_address_load, medeleg_delegation, hedeleg_none_all;
         cp_hlv_access_fault: cross priv_mode_m, hlv_instructions, hlv_illegal_address;
         cp_xtinst_load_access:  cross priv_mode_vs, lw, illegal_address_load, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+        cp_xtinst_v0_load_access: cross priv_mode_m_s_u, lw, illegal_address_load, medeleg_delegation, mtval2_mtinst_nonzero;
         hlv_w: coverpoint ins.current.insn {
             wildcard bins hlv_w = {HLV_W};
         }
@@ -1903,6 +2106,159 @@ covergroup Exceptions_HSm_cg with function sample(ins_t ins);
         hsv_address_legality: coverpoint (ins.current.rs1_val & ~`UDB_MXLEN'(3)) == (`UDB_MXLEN'(`RVMODEL_ACCESS_FAULT_ADDRESS_STORE) & ~`UDB_MXLEN'(3)) {}
         // Highest-priority exception of hsv.w on legal and access-fault addresses, aligned and misaligned
         cp_priority_hsv: cross priv_mode_m, hsv_w, hsv_address_legality, hlv_addr_alignment, hstatus_hu;
+    `endif
+    // Floating-point loads and stores and their compressed forms at the access-fault address, from VS-mode with
+    // hedeleg = 0.  xtinst holds zero or the transformed instruction (H_trans_load, H_trans_store,
+    // H_trans_compressed_list).
+    `ifdef F_SUPPORTED
+        xtinst_fp_loads: coverpoint ins.current.insn {
+            wildcard bins flw = {FLW};
+            `ifdef D_SUPPORTED
+                wildcard bins fld = {FLD};
+            `endif
+            `ifdef ZFHMIN_SUPPORTED
+                wildcard bins flh = {FLH};
+            `endif
+            `ifdef ZCF_SUPPORTED
+                wildcard bins c_flw = {C_FLW};
+            `endif
+            `ifdef ZCD_SUPPORTED
+                wildcard bins c_fld = {C_FLD};
+            `endif
+        }
+        xtinst_fp_stores: coverpoint ins.current.insn {
+            wildcard bins fsw = {FSW};
+            `ifdef D_SUPPORTED
+                wildcard bins fsd = {FSD};
+            `endif
+            `ifdef ZFHMIN_SUPPORTED
+                wildcard bins fsh = {FSH};
+            `endif
+            `ifdef ZCF_SUPPORTED
+                wildcard bins c_fsw = {C_FSW};
+            `endif
+            `ifdef ZCD_SUPPORTED
+                wildcard bins c_fsd = {C_FSD};
+            `endif
+        }
+        `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LOAD
+            cp_xtinst_fp_load_access:  cross priv_mode_vs, xtinst_fp_loads, illegal_address_load, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+        `endif
+        `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
+            cp_xtinst_fp_store_access: cross priv_mode_vs, xtinst_fp_stores, illegal_address_store, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+        `endif
+    `endif
+
+    // Exceptions from VS-mode on explicit memory accesses by AMOs, LR/SC, compressed loads and stores and CBOs write
+    // mtval2 = 0 and mtinst = 0 or the transformed instruction (bit 1 = 0 when compressed)
+    `ifdef ZAAMO_SUPPORTED
+        amoswap_w: coverpoint ins.current.insn {
+            wildcard bins amoswap_w = {AMOSWAP_W};
+        }
+        // scratch + 14: the word crosses a 16-byte boundary
+        amo_granule_crossing: coverpoint ins.current.rs1_val[3:0] {
+            bins crossing = {4'd14};
+        }
+        cp_xtinst_amo_misaligned: cross priv_mode_vs, amoswap_w, amo_granule_crossing, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+        `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_AMO
+            illegal_address_amo: coverpoint ins.current.rs1_val {
+                bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_AMO};
+            }
+            // The transformation keeps aq and rl
+            amoswap: coverpoint ins.current.insn {
+                wildcard bins amoswap_w      = {AMOSWAP_W} iff (ins.current.insn[26:25] == 2'b00);
+                wildcard bins amoswap_w_aq   = {AMOSWAP_W} iff (ins.current.insn[26:25] == 2'b10);
+                wildcard bins amoswap_w_rl   = {AMOSWAP_W} iff (ins.current.insn[26:25] == 2'b01);
+                wildcard bins amoswap_w_aqrl = {AMOSWAP_W} iff (ins.current.insn[26:25] == 2'b11);
+                `ifdef UDB_MXLEN_64
+                    wildcard bins amoswap_d  = {AMOSWAP_D};
+                `endif
+            }
+            cp_xtinst_amo_access: cross priv_mode_vs, amoswap, illegal_address_amo, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+            `ifdef ZABHA_SUPPORTED
+                amoadd_b: coverpoint ins.current.insn {
+                    wildcard bins amoadd_b = {AMOADD_B};
+                }
+                cp_xtinst_zabha_access: cross priv_mode_vs, amoadd_b, illegal_address_amo, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+            `endif
+            `ifdef ZACAS_SUPPORTED
+                // amocas.d on RV32 takes register pairs; the test leaves it out there
+                amocas: coverpoint ins.current.insn {
+                    wildcard bins amocas_w = {AMOCAS_W};
+                    `ifdef UDB_MXLEN_64
+                        wildcard bins amocas_d = {AMOCAS_D};
+                    `endif
+                }
+                cp_xtinst_zacas_access: cross priv_mode_vs, amocas, illegal_address_amo, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+            `endif
+        `endif
+    `endif
+    `ifdef ZALRSC_SUPPORTED
+        `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LRSC
+            lr_sc: coverpoint ins.current.insn {
+                wildcard bins lr_w      = {LR_W} iff (ins.current.insn[26:25] == 2'b00);
+                wildcard bins sc_w      = {SC_W} iff (ins.current.insn[26:25] == 2'b00);
+                wildcard bins lr_w_aqrl = {LR_W} iff (ins.current.insn[26:25] == 2'b11);
+                wildcard bins sc_w_aqrl = {SC_W} iff (ins.current.insn[26:25] == 2'b11);
+                `ifdef UDB_MXLEN_64
+                    wildcard bins lr_d  = {LR_D};
+                    wildcard bins sc_d  = {SC_D};
+                `endif
+            }
+            illegal_address_lrsc: coverpoint ins.current.rs1_val {
+                bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_LRSC};
+            }
+            cp_xtinst_lrsc_access: cross priv_mode_vs, lr_sc, illegal_address_lrsc, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+        `endif
+    `endif
+    `ifdef ZCA_SUPPORTED
+        `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_LOAD
+            c_loads: coverpoint ins.current.insn {
+                wildcard bins c_lw  = {C_LW};
+                `ifdef UDB_MXLEN_64
+                    wildcard bins c_ld  = {C_LD};
+                `endif
+                `ifdef ZCB_SUPPORTED
+                    wildcard bins c_lbu = {C_LBU};
+                    wildcard bins c_lhu = {C_LHU};
+                    wildcard bins c_lh  = {C_LH};
+                `endif
+            }
+            cp_xtinst_c_load_access: cross priv_mode_vs, c_loads, illegal_address_load, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+        `endif
+        `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
+            c_stores: coverpoint ins.current.insn {
+                wildcard bins c_sw = {C_SW};
+                `ifdef UDB_MXLEN_64
+                    wildcard bins c_sd = {C_SD};
+                `endif
+                `ifdef ZCB_SUPPORTED
+                    wildcard bins c_sb = {C_SB};
+                    wildcard bins c_sh = {C_SH};
+                `endif
+            }
+            cp_xtinst_c_store_access: cross priv_mode_vs, c_stores, illegal_address_store, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+        `endif
+    `endif
+    // CBOs take the store access-fault address; rs1 is their address
+    `ifdef RVMODEL_ACCESS_FAULT_ADDRESS_STORE
+        illegal_address_cbo: coverpoint ins.current.rs1_val {
+            bins illegal = {`RVMODEL_ACCESS_FAULT_ADDRESS_STORE};
+        }
+        `ifdef ZICBOM_SUPPORTED
+            cbom_instrs: coverpoint ins.current.insn {
+                wildcard bins cbo_clean = {CBO_CLEAN};
+                wildcard bins cbo_flush = {CBO_FLUSH};
+                wildcard bins cbo_inval = {CBO_INVAL};
+            }
+            cp_xtinst_cbom_access: cross priv_mode_vs, cbom_instrs, illegal_address_cbo, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+        `endif
+        `ifdef ZICBOZ_SUPPORTED
+            cbo_zero: coverpoint ins.current.insn {
+                wildcard bins cbo_zero = {CBO_ZERO};
+            }
+            cp_xtinst_cboz_access: cross priv_mode_vs, cbo_zero, illegal_address_cbo, medeleg_delegation, hedeleg_disabled, mtval2_mtinst_nonzero;
+        `endif
     `endif
 endgroup
 `endif // EXCLUDE_SM

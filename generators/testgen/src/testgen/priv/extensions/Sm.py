@@ -1693,6 +1693,43 @@ def _generate_mcsr_cntr_tests(test_data: TestData) -> list[str]:
     )
 
     ######################################
+    coverpoint = "cp_minstret_half_write"
+    ######################################
+    lines.append(
+        comment_banner(
+            coverpoint,
+            "RV32: write one half of minstret while the low half is all 1s.\n"
+            "The write suppresses the increment of the whole 64-bit counter, so the other half does not change.",
+        )
+    )
+
+    lines.extend(
+        [
+            "#if __riscv_xlen == 32",
+            f"LI(x{r_temp}, -1)                    # Load all-ones",
+            f"LI(x{r_counter}, 5)",
+            f"csrw minstret, x{r_temp}            # Low half all 1s",
+            test_data.add_testcase("minstret_minstreth", coverpoint, covergroup),
+            f"csrw minstreth, x{r_counter}         # Must not increment the low half",
+            f"csrr x{r_val}, minstret             # Low half is still all 1s",
+            f"csrr x{r_val2}, minstreth",
+            write_sigupd(r_val, test_data),
+            write_sigupd(r_val2, test_data),
+            "",
+            f"csrw minstreth, x{r_counter}",
+            f"csrw minstret, x{r_temp}            # Low half all 1s",
+            test_data.add_testcase("minstret_minstret", coverpoint, covergroup),
+            f"csrw minstret, x{r_counter}          # Must not carry into the high half",
+            f"csrr x{r_val2}, minstreth           # High half is still 5",
+            f"csrr x{r_val}, minstret",
+            write_sigupd(r_val2, test_data),
+            write_sigupd(r_val, test_data),
+            "#endif",
+            "",
+        ]
+    )
+
+    ######################################
     coverpoint = "cp_mtime_wraparound"
     ######################################
     lines.append(comment_banner(coverpoint, "Write all-ones to memory-mapped mtime and verify it wraps around cleanly"))

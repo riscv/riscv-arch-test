@@ -60,11 +60,14 @@ normative_rule_definitions:
   # illegal-instruction exceptions or, as described in &lt;&lt;sec:hcauses&gt;&gt;,
   # virtual-instruction exceptions.
   - name: Zicsr_illegal_mode
-    coverpoint: ["U_ucsr_cg/cp_csr_insufficient_priv"]
+    coverpoint:
+      [
+        "U_ucsr_cg/{cp_csr_insufficient_priv, cp_csr_insufficient_priv_variants}",
+      ]
 
   # Attempts to write a read-only register raise illegal-instruction exceptions.
   - name: Zicsr_illegal_acc
-    coverpoint: ["U_ucsr_cg/cp_csr_ro"]
+    coverpoint: ["U_ucsr_cg/{cp_csr_ro, cp_csr_ro_variants}"]
 
   # The insn:ecall[] instruction is used to make a service request to the execution
   # environment.

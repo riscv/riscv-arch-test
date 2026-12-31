@@ -8,12 +8,6 @@ ci_enabled: true
 exclude_configs:
   - spike-rv64-experimental
 exclude_extensions:
-  # Spike raises virtual instead of illegal instruction for scountinhibit from VU-mode with menvcfg.CDE = 0
-  # (https://github.com/riscv-software-src/riscv-isa-sim/issues/2537).
-  - H_vucsr
-  # Spike does not raise virtual instruction for scountinhibit from VS-mode with menvcfg.CDE = 1
-  # (https://github.com/riscv-software-src/riscv-isa-sim/issues/2537).
-  - H_vscsr_ro
   # When XLEN < SEW, Spike zero-extends the scalar operand of vclmul.vx and vclmulh.vx, but Sail incorrectly
   # sign-extends it (https://github.com/riscv/sail-riscv/issues/2229).
   - ZvbcZve64x-vclmul.vx

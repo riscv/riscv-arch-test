@@ -806,8 +806,16 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
         [range(0x7B0, 0x7C0)],
         "csr_insufficient_priv",
         "Attempt to read debug-mode registers.  Should throw illegal instruction",
+        variant_csrs=(0x7B0, 0x7BF),
     )
-    csr_ro_write_tests(test_data, test_chunks, covergroup, [range(0xC00, 0x1000)], "csr_ro")
+    csr_ro_write_tests(
+        test_data,
+        test_chunks,
+        covergroup,
+        [range(0xC00, 0x1000)],
+        "csr_ro",
+        variant_csrs=(0xC00, 0xCFF, 0xD00, 0xDFF, 0xE00, 0xEFF, 0xF00, 0xFFF),
+    )
 
     ######################################
     coverpoint = "cp_scsr_from_m"

@@ -51,8 +51,11 @@ def make_u(test_data: TestData) -> list[TestChunk]:
         [range(0x100, 0x400), range(0x500, 0x800), range(0x900, 0xC00), range(0xD00, 0x1000)],
         "ucsr",
         "Attempt to read non-user-mode registers.  Should throw illegal instruction",
+        variant_csrs=(0x100, 0x9FF, 0x200, 0xAFF, 0x300, 0xBFF, 0xD00, 0xDFF, 0xE00, 0xEFF, 0xF00, 0xFFF),
     )
-    csr_ro_write_tests(test_data, test_chunks, "U_ucsr_cg", [range(0xC00, 0xD00)], "ucsr_ro")
+    csr_ro_write_tests(
+        test_data, test_chunks, "U_ucsr_cg", [range(0xC00, 0xD00)], "ucsr_ro", variant_csrs=(0xC00, 0xCFF)
+    )
 
     test_chunks.append(test_data.end_test_chunk())
     return test_chunks

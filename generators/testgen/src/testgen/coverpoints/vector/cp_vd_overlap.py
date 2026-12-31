@@ -26,8 +26,9 @@ def make_vd_overlap(instr_name: str, instr_type: str, coverpoint: str, test_data
     Overlap vd with a source of a different EEW, for every legal LMUL and every legal pair of registers.
 
     A wider vd overlaps the source at its highest-numbered part, and only if the source EMUL is at least 1. A narrower
-    vd overlaps the lowest-numbered part of the source. Each pair runs with vl that fits in one register of the wider
-    group and, if that group has several registers, with vl that ends within its last register.
+    vd overlaps the lowest-numbered part of the source. Reductions are exempt from these rules, so the scalar vd of a
+    widening reduction can be any register of vs2, at any LMUL. Each pair runs with vl that fits in one register of the
+    larger group and, if that group has several registers, with vl that ends within its last register.
     """
     sews, coverpoint = extract_coverpoint_sews(coverpoint)
     source = coverpoint.split("_")[2]
@@ -35,13 +36,14 @@ def make_vd_overlap(instr_name: str, instr_type: str, coverpoint: str, test_data
     assert config.vector_data is not None, "vector_data must be set for vector instruction types"
     info = parse_vector_instruction_info(instr_name, instr_type)
     vd_is_mask = "vd" in config.vector_data.mask_regs
+    vd_is_scalar = "vd" in config.vector_data.scalar_regs
     reads_v0 = config.required_params is not None and "maskval" in config.required_params
 
     chunks: list[TestChunk] = []
     for sew, lmul in ((s, 2.0**log2) for s in sews for log2 in sorted(get_legal_lmuls(s))):
-        vd_emul = 1 if vd_is_mask else lmul * info.get_size_multiplier("vd", sew, config.vector_data)
+        vd_emul = 1 if vd_is_mask or vd_is_scalar else lmul * info.get_size_multiplier("vd", sew, config.vector_data)
         source_emul = lmul * info.get_size_multiplier(source, sew, config.vector_data)
-        widening = not vd_is_mask and vd_emul > source_emul
+        widening = not (vd_is_mask or vd_is_scalar) and vd_emul > source_emul
         if max(vd_emul, source_emul) > 8 or (widening and source_emul < 1):
             continue
 
@@ -49,10 +51,11 @@ def make_vd_overlap(instr_name: str, instr_type: str, coverpoint: str, test_data
         wide_regs = max(vd_regs, source_regs)
         vl_ends: list[Literal["first_reg", "last_reg"]] = ["first_reg", "last_reg"] if wide_regs > 1 else ["first_reg"]
 
-        for vd, vl_end in itertools.product(range(0, test_data.vec_regs.reg_count, wide_regs), vl_ends):
+        vd_step = 1 if vd_is_scalar else wide_regs
+        for vd, vl_end in itertools.product(range(0, test_data.vec_regs.reg_count, vd_step), vl_ends):
             if vd == 0 and reads_v0:
                 continue
-            source_reg = vd + vd_regs - source_regs if widening else vd
+            source_reg = vd + vd_regs - source_regs if widening else vd - vd % source_regs
             registers: dict[str, Any] = {"vd": vd, source: source_reg}
             test_data.vec_regs.allocate_operand("vd", vd, vd_regs)
             test_data.vec_regs.allocate_operand(source, source_reg, source_regs, suppress_overlap=True)

@@ -2258,7 +2258,12 @@ normative_rule_definitions:
   # The destination vector register can overlap the source operands, including the
   # mask register.
   - name: vreduction_vd_overlap_vs
-    coverpoint: ["Zve32x_vredsum_vs_sew16_cg/cmp_vd_vs2"]
+    coverpoint:
+      [
+        "Zve32x_vredsum_vs_sew16_cg/cmp_vd_vs2",
+        "Zve32x_vredsum_vs_sew16_cg/cp_custom_vmask_write_v0_masked",
+        "Zve32x_vwredsum_vs_sew16_cg/cp_vd_vs2_overlap_wred",
+      ]
 
   # The other elements in the destination vector register ( 0 &lt; index &lt;
   # VLEN/SEW) are considered the tail and are managed with the current tail

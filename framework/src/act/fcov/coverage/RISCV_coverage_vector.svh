@@ -494,6 +494,13 @@ function bit [1:0] vl_overlap_check(int hart, int issue, int eew);
   return {vl > vlmax - elements && (vl < vlmax || elements == 1), vl > 0 && vl <= elements};
 endfunction
 
+// Vector registers a and b are in the same register group at the current LMUL
+function bit same_group(int hart, int issue, bit [4:0] a, bit [4:0] b);
+  bit [2:0] vlmul = 3'(get_csr_field(hart, issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul"));
+  int       log2  = vlmul[2] ? 0 : int'(vlmul);
+  return a >> log2 == b >> log2;
+endfunction
+
 
 typedef enum {
   vstart_one,

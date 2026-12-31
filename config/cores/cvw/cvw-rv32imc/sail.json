@@ -367,55 +367,11 @@
     // the `misaligned` PMA attribute for a region, see the comments for
     // `memory.misaligned.exceptions` above.
     "regions": [
-      // ROM
+      // One region per device of config.vh, checked by bin/actconfig-sync, with the attributes of pmachecker.sv
+      // CLINT
       {
-        "base": {
-          "len": 64,
-          "value": "0x1000"
-        },
-        "size": {
-          "len": 64,
-          "value": "0x1000"
-        },
-        "attributes": {
-          "mem_type": "IOMemory",
-          "cacheable": true,
-          "coherent": false,
-          "executable": false,
-          "readable": true,
-          "writable": false,
-          "read_idempotent": true,
-          "write_idempotent": true,
-          "misaligned_exceptions": {
-            "load_store": {
-              "None": null
-            },
-            "vector": {
-              "None": null
-            },
-            "amo": "AccessFault",
-            "lrsc": "AccessFault"
-          },
-          "atomic_support": "AMONone",
-          "misaligned_atomicity_granule_size_exp": 0,
-          "vector_misaligned_atomicity_granule_size_exp": 0,
-          "reservability": "RsrvNone",
-          "supports_cbo_zero": false,
-          "supports_pte_read": false,
-          "supports_pte_write": false
-        },
-        "include_in_device_tree": false
-      },
-      // MMIO
-      {
-        "base": {
-          "len": 64,
-          "value": "0x2000000"
-        },
-        "size": {
-          "len": 64,
-          "value": "0x10000000"
-        },
+        "base": { "len": 64, "value": "0x02000000" },
+        "size": { "len": 64, "value": "0x10000" },
         "attributes": {
           "mem_type": "IOMemory",
           "cacheable": false,
@@ -427,9 +383,7 @@
           "write_idempotent": false,
           "misaligned_exceptions": {
             "load_store": { "Some": "AlignmentException" },
-            "vector": {
-              "Some": "AlignmentException"
-            },
+            "vector": { "Some": "AlignmentException" },
             "amo": "AccessFault",
             "lrsc": "AccessFault"
           },
@@ -443,19 +397,158 @@
         },
         "include_in_device_tree": false
       },
-      // RAM
+      // PLIC, with Sail's interrupt generator at its start.  Wally's takes only words.
       {
-        "base": {
-          "len": 64,
-          "value": "0x80000000"
+        "base": { "len": 64, "value": "0x0C000000" },
+        "size": { "len": 64, "value": "0x04000000" },
+        "attributes": {
+          "mem_type": "IOMemory",
+          "cacheable": false,
+          "coherent": true,
+          "executable": false,
+          "readable": true,
+          "writable": true,
+          "read_idempotent": false,
+          "write_idempotent": false,
+          "misaligned_exceptions": {
+            "load_store": { "Some": "AlignmentException" },
+            "vector": { "Some": "AlignmentException" },
+            "amo": "AccessFault",
+            "lrsc": "AccessFault"
+          },
+          "atomic_support": "AMONone",
+          "misaligned_atomicity_granule_size_exp": 0,
+          "vector_misaligned_atomicity_granule_size_exp": 0,
+          "reservability": "RsrvNone",
+          "supports_cbo_zero": false,
+          "supports_pte_read": false,
+          "supports_pte_write": false
         },
-        "size": {
-          "len": 64,
-          "value": "0x00800000"
+        "include_in_device_tree": false
+      },
+      // UART.  Wally's has 8 bytes and takes only bytes; a region has at least a page.
+      {
+        "base": { "len": 64, "value": "0x10000000" },
+        "size": { "len": 64, "value": "0x1000" },
+        "attributes": {
+          "mem_type": "IOMemory",
+          "cacheable": false,
+          "coherent": true,
+          "executable": false,
+          "readable": true,
+          "writable": true,
+          "read_idempotent": false,
+          "write_idempotent": false,
+          "misaligned_exceptions": {
+            "load_store": { "Some": "AlignmentException" },
+            "vector": { "Some": "AlignmentException" },
+            "amo": "AccessFault",
+            "lrsc": "AccessFault"
+          },
+          "atomic_support": "AMONone",
+          "misaligned_atomicity_granule_size_exp": 0,
+          "vector_misaligned_atomicity_granule_size_exp": 0,
+          "reservability": "RsrvNone",
+          "supports_cbo_zero": false,
+          "supports_pte_read": false,
+          "supports_pte_write": false
         },
+        "include_in_device_tree": false
+      },
+      // PWM.  Wally's has 0x100 bytes and takes only words.
+      {
+        "base": { "len": 64, "value": "0x10020000" },
+        "size": { "len": 64, "value": "0x1000" },
+        "attributes": {
+          "mem_type": "IOMemory",
+          "cacheable": false,
+          "coherent": true,
+          "executable": false,
+          "readable": true,
+          "writable": true,
+          "read_idempotent": false,
+          "write_idempotent": false,
+          "misaligned_exceptions": {
+            "load_store": { "Some": "AlignmentException" },
+            "vector": { "Some": "AlignmentException" },
+            "amo": "AccessFault",
+            "lrsc": "AccessFault"
+          },
+          "atomic_support": "AMONone",
+          "misaligned_atomicity_granule_size_exp": 0,
+          "vector_misaligned_atomicity_granule_size_exp": 0,
+          "reservability": "RsrvNone",
+          "supports_cbo_zero": false,
+          "supports_pte_read": false,
+          "supports_pte_write": false
+        },
+        "include_in_device_tree": false
+      },
+      // SPI.  Wally's takes only words.
+      {
+        "base": { "len": 64, "value": "0x10040000" },
+        "size": { "len": 64, "value": "0x1000" },
+        "attributes": {
+          "mem_type": "IOMemory",
+          "cacheable": false,
+          "coherent": true,
+          "executable": false,
+          "readable": true,
+          "writable": true,
+          "read_idempotent": false,
+          "write_idempotent": false,
+          "misaligned_exceptions": {
+            "load_store": { "Some": "AlignmentException" },
+            "vector": { "Some": "AlignmentException" },
+            "amo": "AccessFault",
+            "lrsc": "AccessFault"
+          },
+          "atomic_support": "AMONone",
+          "misaligned_atomicity_granule_size_exp": 0,
+          "vector_misaligned_atomicity_granule_size_exp": 0,
+          "reservability": "RsrvNone",
+          "supports_cbo_zero": false,
+          "supports_pte_read": false,
+          "supports_pte_write": false
+        },
+        "include_in_device_tree": false
+      },
+      // GPIO.  Wally's has 0x100 bytes and takes only words.
+      {
+        "base": { "len": 64, "value": "0x10060000" },
+        "size": { "len": 64, "value": "0x1000" },
+        "attributes": {
+          "mem_type": "IOMemory",
+          "cacheable": false,
+          "coherent": true,
+          "executable": false,
+          "readable": true,
+          "writable": true,
+          "read_idempotent": false,
+          "write_idempotent": false,
+          "misaligned_exceptions": {
+            "load_store": { "Some": "AlignmentException" },
+            "vector": { "Some": "AlignmentException" },
+            "amo": "AccessFault",
+            "lrsc": "AccessFault"
+          },
+          "atomic_support": "AMONone",
+          "misaligned_atomicity_granule_size_exp": 0,
+          "vector_misaligned_atomicity_granule_size_exp": 0,
+          "reservability": "RsrvNone",
+          "supports_cbo_zero": false,
+          "supports_pte_read": false,
+          "supports_pte_write": false
+        },
+        "include_in_device_tree": false
+      },
+      // DTIM and IROM, not cached
+      {
+        "base": { "len": 64, "value": "0x80000000" },
+        "size": { "len": 64, "value": "0x00800000" },
         "attributes": {
           "mem_type": "MainMemory",
-          "cacheable": true,
+          "cacheable": false,
           "coherent": true,
           "executable": true,
           "readable": true,
@@ -463,12 +556,8 @@
           "read_idempotent": true,
           "write_idempotent": true,
           "misaligned_exceptions": {
-            "load_store": {
-              "None": null
-            },
-            "vector": {
-              "None": null
-            },
+            "load_store": { "None": null },
+            "vector": { "None": null },
             "amo": "AccessFault",
             "lrsc": "AccessFault"
           },
@@ -522,7 +611,7 @@
       // If supported, this must be in a suitable IO memory region (see `memory.regions`).
       // Otherwise, these values can be left as 0.
       "base": 33554432,
-      "size": 786432
+      "size": 65536
     },
     // Very simple MMIO device to generate interrupts for testing
     // purposes. See docs/SimpleInterruptGenerator.md for details.

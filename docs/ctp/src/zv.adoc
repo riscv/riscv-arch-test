@@ -6,7 +6,7 @@ The vector coverpoints are intended to be flexible to support the full V extensi
 The vector extension is huge.  The testplan is partitioned according to the unprivileged embedded vector extensions, discussed here, and two privileged portions: the vector exceptions in <<ExceptionsV/ExceptionsZve* Vector Exceptions>> and <<SsstrictV Vector Strict Decoding>>.
 The machine-, supervisor-, and user-mode vector CSR tests, Sm_V, Sm_VF, S_V, S_VF, U_V, and U_VF, are part of the <<Sm Machine-Mode CSRs and Instructions,Sm>>, <<S Supervisor-Mode CSRs and Instructions,S>>, and <<U User-Mode CSRs and Instructions,U>> suites and their testplans.
 
-The tests adapt to VLMAX up to VLEN_MAX (currently 1024 bits), so the same suites support all VLENs within that limit.
+The tests adapt to VLMAX up to VLEN_MAX (currently 4096 bits), so the same suites support all VLENs within that limit.
 
 ==== Vector Configuration Parameters
 

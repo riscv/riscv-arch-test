@@ -53,7 +53,7 @@ class TestData:
         self._current_testcase_label = ""
         self._fp_load_size: Literal["single", "double", "half", "quad"] | None = None
         self.test_chunk: TestChunk | None = None
-        self._vector_labels: dict[str, tuple[list[int], int]] = {}
+        self._vector_labels: dict[str, tuple[list[int] | int, int]] = {}
 
     def __repr__(self) -> str:
         return f"TestData(config={self._config}, int_regs={self._int_regs}, float_regs={self._float_regs}, test_count={self._test_count})"
@@ -147,7 +147,7 @@ class TestData:
         return self._test_count
 
     @property
-    def vector_labels(self) -> dict[str, tuple[list[int], int]]:
+    def vector_labels(self) -> dict[str, tuple[list[int] | int, int]]:
         return self._vector_labels
 
     def increment_test_count(self) -> None:
@@ -270,6 +270,10 @@ class TestData:
             )
 
         self._vector_labels[label] = (elements, sew)
+
+    def register_shared_vector_data(self, label: str, offset: int) -> None:
+        """Registers a label offset bytes into vector_operand_random_data, which all vector tests share."""
+        self._vector_labels[label] = (offset, 64)  # the EEW is unused
 
 
 def return_testcase_registers(test_data: TestData, params: InstructionParams) -> None:

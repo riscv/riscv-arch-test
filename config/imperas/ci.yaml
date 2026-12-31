@@ -41,9 +41,9 @@ exclude_extensions: []
   # - Zicfiss_S
   # - Zicfiss_Sm
 # Not excluded:
-# - Zama16b is not declared. The model has no misaligned atomicity granule: Zam=T performs every
-#   misaligned AMO, including SSAMOSWAP (riscv-isa-manual#3426), so the configs use Zam=F, where
-#   misaligned AMOs, SSAMOSWAP and LR/SC raise store/AMO access faults.
+# - Zama16b is not declared. The eng build has a misaligned atomicity granule (mag_bytes), but the configs do
+#   not set it. Zam=T performs every misaligned AMO, including SSAMOSWAP (riscv-isa-manual#3426), so they use
+#   Zam=F, where misaligned AMOs, SSAMOSWAP and LR/SC raise store/AMO access faults.
 # - Ssstrict passes on imperas-rv32gcv only because its imperas.ic sets Zvqmac=F: the RV32GCV variant
 #   still executes the draft Zvqmac encodings in VectorInstr-00/-03 with vector_version=1.0-ratified:
 #   https://solvnetplus.synopsys.com/s/case/500WQ00002CEtKrYAL/the-vqmacc-draft-zvqmac-encodings-execute-on-named-v-variants-with-vectorversion10ratified

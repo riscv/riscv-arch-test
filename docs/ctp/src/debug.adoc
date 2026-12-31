@@ -19,6 +19,7 @@ Not tested yet.
 
 Sdtrig is part of RVA23 and can function without the rest of the https://docs.riscv.org/reference/debug-trace-ras/debug/_attachments/riscv-debug-specification.pdf[Debug Specification].
 The suite is divided into groups Sdtrig_Sm, Sdtrig_S and Sdtrig_U that are essentially identical, but are run on different privilege levels and thus produce different results for coverpoints such as reading debug registers or triggering in certain modes.
+The Sdtrig_H and Sdtrig_HSm groups run triggers in VS-mode and VU-mode.
 Sdtrig_Sm is listed in full; the Sdtrig_S and Sdtrig_U plans below list only how they differ, and they cover the same normative rules.
 The Sdtrig_Sm tests require Sm, so they are not part of a certificate without Sm, such as RVA23.
 
@@ -173,6 +174,20 @@ include::{testplansdir}/priv/Sdtrig_S.adoc[]
 ===== Sdtrig_U
 
 include::{testplansdir}/priv/Sdtrig_U.adoc[]
+
+===== Sdtrig_H
+
+These tests are run on any configuration with the hypervisor extension.
+They fire mcontrol6 and icount triggers in VS-mode and VU-mode, take guest breakpoints into HS-mode and VS-mode, match the textra `mcontext`, VMID and `vsatp` ASID selects in the guest, and access `hcontext` from HS-mode.
+
+include::{testplansdir}/priv/Sdtrig_H.adoc[]
+
+===== Sdtrig_HSm
+
+These tests are run on any configuration with machine mode and the hypervisor extension.
+They take guest breakpoints into M-mode, fire itrigger and etrigger on traps taken from VS-mode and VU-mode, and access `hcontext` from M-mode.
+
+include::{testplansdir}/priv/Sdtrig_HSm.adoc[]
 
 ==== DTM Debug Transport Module
 

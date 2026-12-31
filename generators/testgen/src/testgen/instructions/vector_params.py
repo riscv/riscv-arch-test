@@ -429,6 +429,10 @@ def generate_random_vector_params(
     no_overlap = get_overlap_constraints(info, instr_type_config, masked, sew)
     if additional_no_overlap is not None:
         no_overlap |= additional_no_overlap
+    if instr_type == "FVVSRU" and suite == "length":
+        # vs1 is loaded after vs2 and would overwrite its generated data, making an unordered sum of more than one
+        # element depend on the reduction order.
+        no_overlap.add(("vs2", "vs1"))
 
     preset_params.lmul = lmul
     # These are effective lmuls for the operation, but we still must respect the callers choice of lmul

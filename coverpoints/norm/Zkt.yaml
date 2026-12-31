@@ -6,4 +6,45 @@ normative_rule_definitions:
     coverpoint: ["No independent assertion: definition."]
 
   - name: Zkt_impl_must_constant_latency
-    coverpoint: ["Needs infrastructure: execution-latency measurement."]
+    coverpoint:
+      [
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
+      ]
+
+  # The instructions that must have data-independent timing.  Each table has its own entry because the PDF
+  # cannot split a table cell across pages.
+  - name: Zkt_I_insns_tbl
+    coverpoint:
+      [
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
+      ]
+  - name: Zkt_M_insns_tbl
+    coverpoint:
+      [
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
+      ]
+  - name: Zkt_Zca_insns_tbl
+    coverpoint:
+      [
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
+      ]
+  - name: Zkt_Zcb_insns_tbl
+    coverpoint:
+      [
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
+      ]
+  - name: Zkt_Zicond_insns_tbl
+    coverpoint:
+      [
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
+      ]
+  - name: Zkt_Zbk_insns_tbl
+    coverpoint:
+      [
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
+      ]
+  - name: Zkt_Zkn_Zks_insns_tbl
+    coverpoint:
+      [
+        "Out of scope: constant execution time cannot be measured reliably in a software test environment.",
+      ]

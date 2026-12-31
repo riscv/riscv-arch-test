@@ -127,6 +127,9 @@ ZICFISS_POPS = [("sspopchk", 1, False), ("sspopchk", 5, False), ("c.sspopchk", 5
 SS_PAGE = "pm_ss_page"
 # Tables of the 4 KiB identity map of the test image, which holds the SS_PAGE leaf.
 IMAGE_TABLES = "pm_img_slvl{}_pg_tbl"
+# Framework and test data, from the scratch area through the signature. U-mode needs
+# fp_sigupd_temp for RVTEST_SIGUPD_F.
+DATA_RANGE = ("scratch", "end_signature")
 
 # Vector entries contain (instruction, SEW, assembly template).
 VEC_READS = [
@@ -367,8 +370,8 @@ def build_4k_image_map(
     """Map the 2 MiB region containing rvtest_code_begin as 512 identity 4 KiB leaves.
 
     The walk goes from the framework root through the tables named by *table_label*. A page gets
-    PTE_U when its base lies inside one of *user_ranges*, each a (begin label, end label or byte size)
-    pair; everything else, such as the S-mode trap handler, stays supervisor-only.
+    PTE_U when it overlaps one of *user_ranges*, each a (begin label, end label or byte size) pair;
+    everything else, such as the S-mode trap handler, stays supervisor-only.
     All 512 leaves are written supervisor-only first; a second pass sets PTE_U on each range's pages.
     With Zicfiss, *ss_page_user* also makes SS_PAGE a shadow-stack page (xwr=010), with PTE_U if true.
     """
@@ -405,13 +408,11 @@ def build_4k_image_map(
         bound = [f"LA(x{s2}, {end})"] if isinstance(end, str) else [f"LI(x{s2}, {end})", f"add  x{s2}, x{s2}, x{s1}"]
         lines.extend(
             [
-                f"# PTE_U on pages based in [{begin}, {end if isinstance(end, str) else f'{begin} + {end}'})",
+                f"# PTE_U on pages overlapping [{begin}, {end if isinstance(end, str) else f'{begin} + {end}'})",
                 f"LA(x{s1}, {begin})",
                 *bound,
-                f"addi x{s1}, x{s1}, -1",
                 f"srli x{s1}, x{s1}, 12",
-                f"addi x{s1}, x{s1}, 1",
-                f"slli x{s1}, x{s1}, 12                  # first page base at or above {begin}",
+                f"slli x{s1}, x{s1}, 12                  # base of the page holding {begin}",
                 "j    3f",
                 "2:",
                 f"sub  x{count}, x{s1}, x{r0}",
@@ -1532,7 +1533,7 @@ def mprv_setup(test_data: TestData) -> list[str]:
         *build_4k_image_map(
             "sv39",
             _MPRV_TABLE_LABEL + "sv39",
-            [("pm_lo_page", 4096), ("mprv_page", 4096), ("rvtest_data_begin", "end_signature")],
+            [("pm_lo_page", 4096), ("mprv_page", 4096), DATA_RANGE],
             test_data,
         ),
         "sfence.vma",

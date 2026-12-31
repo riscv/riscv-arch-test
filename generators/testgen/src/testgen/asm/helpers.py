@@ -191,14 +191,14 @@ def write_sigupd(
         return (
             f"# Run SIGUPD to see if vstart was correctly set. x{sig_reg} is the signature ptr, x{link_reg}\n"
             f"# is the link ptr, and x{temp_reg} is a temp reg.\n"
-            f"RVTEST_SIGUPD_VSTART(x{sig_reg}, x{link_reg}, x{temp_reg}, {label}, {label}_str)"
+            f"RVTEST_SIGUPD_VSTART(x{sig_reg}, x{link_reg}, x{temp_reg}, {label})"
         )
     elif sig_type == "vxsat":
         test_data.test_chunk.sigupd_count += 1
         return (
             f"# Run SIGUPD to see if vxsat was correctly set. x{sig_reg} is the signature ptr, x{link_reg}\n"
             f"# is the link ptr, and x{temp_reg} is a temp reg.\n"
-            f"RVTEST_SIGUPD_VXSAT(x{sig_reg}, x{link_reg}, x{temp_reg}, {label}, {label}_str)"
+            f"RVTEST_SIGUPD_VXSAT(x{sig_reg}, x{link_reg}, x{temp_reg}, {label})"
         )
     else:
         raise ValueError(f"Unknown sig_type: {sig_type}")

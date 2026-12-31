@@ -32,7 +32,7 @@ RVTEST_BEGIN
 
 /////////////////////////////////
 // PMPS cp_mprv_jalr, cp_mprv_lw and cp_mprv_sw
-//   {jalr, sw, lw} from M mode with mstatus.MPRV = {0, 1} and MPP = S, region L = {0, 1}, XWR = 111.
+//   {jalr, sw, lw} from M-mode with mstatus.MPRV = {0, 1} and MPP = S, region L = {0, 1}, XWR = 111.
 /////////////////////////////////
 
 // Clear every pmpcfg and pmpaddr CSR

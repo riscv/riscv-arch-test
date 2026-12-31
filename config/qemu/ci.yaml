@@ -46,6 +46,16 @@ exclude_extensions:
   - PMP_Svadu_sv39_Svadu_no_pmp_perm
   - PMP_Svadu_sv48_Svadu_no_pmp_perm
   - PMP_Svadu_sv57_Svadu_no_pmp_perm
+  - PMP_H_guest
+  - PMP_H_pt_update
+  # M-mode traps from VS/VU set mstatus.GVA = 1 when mtval is not a guest virtual address, and access faults of
+  # HLV, HSV and accesses with MPRV = MPV = 1 leave mstatus.GVA = 0 (qemu#4594, master).
+  - PMP_H_hlv
+  - PMP_H_m_translated
+  - PMP_H_vs_csr_access
+  - PMP_H_vs_mprv_check
+  - PMP_H_vu_csr_access
+  - PMP_H_vu_mprv_check
   # In VS-mode, sie and sip read 0 for the interrupt that is taken (qemu#4613).
   - Interrupts_Sm_trigger_VS_vs
   - Interrupts_Sm_trigger_VU_vs

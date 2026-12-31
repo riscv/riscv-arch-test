@@ -165,6 +165,8 @@ The `tcontrol` tests check that a trap into M-mode copies MTE to MPTE and clears
 * On a hart that uses interrupt enables, etrigger and itrigger never fire in Sdtrig_S or Sdtrig_U, because those groups keep `medeleg`[3]=1 for these tests.
 They fire only in Sdtrig_Sm, which clears `medeleg`[3] first.
 Sdtrig_S and Sdtrig_U could clear `medeleg`[3] from M-mode, as their breakpoint-delegation test does.
+* No group checks that an etrigger fires on a delegated illegal instruction.
+A DUT that emulates instructions in M-mode takes the exception there first and forwards it to S-mode in software, so the trigger might not fire.
 
 ===== Sdtrig_S
 

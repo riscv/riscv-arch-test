@@ -4058,6 +4058,13 @@ def _generate_etrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
             raised_codes = (code, 2) if raisable and code != 2 else (2,)
             for priv_en in (0, 1):
                 privbits = MODE_PRIVBIT[mode] if priv_en else 0
+                # A DUT that emulates instructions in M-mode takes a delegated illegal instruction there first and
+                # forwards it to S-mode. Unless breakpoints are delegated too, the trigger fires only when S-mode takes
+                # the exception directly.
+                illegal_gate = code == 2 and priv_en and mode != "Sm"
+                if illegal_gate:
+                    no_s = "!defined(S_SUPPORTED) || " if mode == "U" else ""
+                    lines.append(f"#if {no_s}defined(UDB_MEDELEG_DELEGATABLE_3)")
                 for raised_code in raised_codes:
                     raised = ETRIGGER_EXCODE_NAMES[raised_code]
                     binname = f"trig_num_{trig_num}_code_{name}_priv{priv_en}_raise_{raised}"
@@ -4096,6 +4103,8 @@ def _generate_etrigger_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                         lines.append("#endif // paging")
                     if fault_macro:
                         lines.append(f"#endif // {fault_macro}")
+                if illegal_gate:
+                    lines.append("#endif // UDB_MEDELEG_DELEGATABLE_3")
             lines.append(f"#endif // UDB_SDTRIG_ETRIGGER_SUPPORTED_EXCEPTIONS_{code}")
         lines.extend(
             [f"#endif // {_mode_writable(mode)}", f"#endif // UDB_SDTRIG_ETRIGGER_SUPPORTED_TRIGGERS_{trig_num}"]

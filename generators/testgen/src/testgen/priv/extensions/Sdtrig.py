@@ -142,8 +142,6 @@ INSTR_IFDEFS = {
     "c.fldsp": ["#ifdef ZCD_SUPPORTED"],
 }
 ZAAMO_OPS = ("amoswap", "amoadd", "amoand", "amoor", "amoxor", "amomax", "amomaxu", "amomin", "amominu")
-LRSC_SENTINEL = 0xBAD5EED  # preloaded into the lr/sc rd: no load of scratch or SC result writes it
-LRSC_SIG_KEY = 0x5A5A5A5A  # xor'd into recorded lr/sc words so none equals 0 or dataval, which a data trigger may watch
 
 # ── Address translation ─────────────────────────────────────────────────────
 # cp_tdata2_translate: (name, XLEN, VA width, satp setup, superpage PTE macro, root level, alias VA, superpage shift).
@@ -985,7 +983,7 @@ def _write_tdata3(reg: int, tdata3: int | str | list[str], mode: str) -> list[st
     ]
 
 
-def _lrsc_pair(
+def _lrsc_case(
     test_data: TestData,
     coverpoint: str,
     covergroup: str,
@@ -993,64 +991,37 @@ def _lrsc_pair(
     regs: tuple[int, int, int, int, int],
     width: str,
     comments: tuple[str, str],
-    *,
-    data_match: bool = False,
+    config: list[str],
+    mode: str,
 ) -> list[str]:
-    """Emit one lr; nop; sc; nop sequence (an LR bin and an SC bin) after the trigger is configured.
+    """Run an LR alone (the LR bin), then an LR/SC pair (the SC bin), with the trigger set up by ``config``.
 
-    The LR and SC stay contiguous, so the pair is a constrained LR/SC sequence. Afterwards the signature
-    records LR's result (the sentinel if the trigger skipped the LR) and whether the trigger skipped the SC
-    (its rd still holds the sentinel). The SC result itself is not recorded: after a skipped or trapped LR
-    it is implementation-defined.
-
-    Address matches fire before the access on every hart (the suggested timing), so the skips tell an LR
-    fire from an SC fire. A data match may fire before or after the access (Whisper fires load data before,
-    Sail after), so with ``data_match`` a skipped LR records the value it would have loaded, and the SC flag
-    is not recorded; the trap records still count the fires.
+    Each part signs rvtest_trap_count. The LR runs alone first because a breakpoint on the LR of a pair can make the
+    SC fail, and then the pair takes one trap whichever of the two the trigger matched. The results of the LR and SC
+    are not signed: they depend on whether the trigger fires before or after the instruction.
     """
     lr_reg, sc_reg, addr_reg, data_reg, temp_reg = regs
-    lines = [
-        f"LI(x{lr_reg}, 0x{LRSC_SENTINEL:x}) # sentinel: still here if the trigger skips the lr",
-        f"LI(x{sc_reg}, 0x{LRSC_SENTINEL:x}) # sentinel: still here if the trigger skips the sc",
-        _add_tc(test_data, bins[0], coverpoint, covergroup),
+    load = [
+        *_arch_guard(f"lr.{width} x{lr_reg}, (x{addr_reg}) # {comments[0]}", ["zalrsc"]),
+        "nop # spacer (the trigger may fire after the lr)",
     ]
-    lr_label = test_data.current_testcase_label
-    lines.extend(
-        [
-            *_arch_guard(f"lr.{width} x{lr_reg}, (x{addr_reg}) # {comments[0]}", ["zalrsc"]),
-            "nop # spacer (lands here after a trigger that fires after the lr)",
-            _add_tc(test_data, bins[1], coverpoint, covergroup),
-            *_arch_guard(f"sc.{width} x{sc_reg}, x{data_reg}, (x{addr_reg}) # {comments[1]}", ["zalrsc"]),
-            "nop # spacer (lands here after a trigger that fires after the sc)",
-        ]
-    )
-    if data_match:
-        lines.extend(
-            [
-                f"LI(x{temp_reg}, 0x{LRSC_SENTINEL:x})",
-                f"bne x{lr_reg}, x{temp_reg}, 1f # lr ran",
-                f"mv x{lr_reg}, x{data_reg} # data matches use XLEN-wide lr only, so lr loads all of dataval",
-                f"1: # x{lr_reg} = what lr loaded, whether the trigger fired before or after it",
-            ]
-        )
-    lines.extend(
-        [
-            f"LI(x{temp_reg}, 0x{LRSC_SIG_KEY:x}) # key for the recorded words",
-            f"xor x{lr_reg}, x{lr_reg}, x{temp_reg} # lr result ^ key",
-            write_sigupd(lr_reg, test_data, label=lr_label),
-        ]
-    )
-    if not data_match:
-        lines.extend(
-            [
-                f"LI(x{lr_reg}, 0x{LRSC_SENTINEL:x})",
-                f"sub x{sc_reg}, x{sc_reg}, x{lr_reg}",
-                f"seqz x{sc_reg}, x{sc_reg} # 1 = trigger skipped the sc",
-                f"xor x{sc_reg}, x{sc_reg}, x{temp_reg} # sc-skipped flag ^ key",
-                write_sigupd(sc_reg, test_data),
-            ]
-        )
-    return lines
+    return [
+        f"SREG x{data_reg}, 0(x{addr_reg}) # value for the lr",
+        *config,
+        _add_tc(test_data, bins[0], coverpoint, covergroup),
+        *load,
+        *_disable_trigger(mode),
+        *_sign_trap_count(temp_reg, test_data),
+        f"not x{temp_reg}, x{data_reg}",
+        f"SREG x{temp_reg}, 0(x{addr_reg}) # only the sc accesses x{data_reg}'s value, so no data match on the lr",
+        *config,
+        _add_tc(test_data, bins[1], coverpoint, covergroup),
+        *load,
+        *_arch_guard(f"sc.{width} x{sc_reg}, x{data_reg}, (x{addr_reg}) # {comments[1]}", ["zalrsc"]),
+        "nop # spacer (the trigger may fire after the sc)",
+        *_disable_trigger(mode),
+        *_sign_trap_count(temp_reg, test_data),
+    ]
 
 
 def _xlate_guard(name: str, xlen: int) -> list[str]:
@@ -1318,10 +1289,7 @@ def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     )
     regs = (lr_reg, sc_reg, addr_reg, data_reg, temp_reg)
 
-    # bit 31 set so lr.w on RV64 shows the sign extension of the loaded word
-    dataval = random_int(32, signed=False, nonzero=True) << 32 | random_int(32, signed=False) | 0x80000000
-    recorded = {LRSC_SIG_KEY, LRSC_SIG_KEY ^ 1, LRSC_SENTINEL ^ LRSC_SIG_KEY}
-    assert not recorded & {0, dataval & 0xFFFFFFFF}, "a recorded lr/sc word would fire a data trigger"
+    dataval = random_int(32, signed=False, nonzero=True) << 32 | random_int(32, signed=False)
     perms = (0b100, 0b010, 0b001)  # exec / store / load
 
     ######################################
@@ -1330,13 +1298,6 @@ def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.extend(_global_ie(mode, True))
     lines.append(comment_banner(coverpoint, "mcontrol6 fires when lr/sc address == tdata2 (select=address)"))
-    lines.extend(
-        [
-            f"LA(x{addr_reg}, scratch) # x{addr_reg} = &scratch",
-            *_load_reg(data_reg, dataval),
-            f"SREG x{data_reg}, 0(x{addr_reg}) # scratch = dataval before any trigger is armed; sc only rewrites it",
-        ]
-    )
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode)
         lines.extend([*gates, *_select_trigger(temp_reg, trig_num, mode)])
@@ -1350,8 +1311,7 @@ def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                             f"\n# trigger {trig_num}: tdata2={tdata2} xsl={perm:03b} on lr.{width}/sc.{width}",
                             f"LA(x{addr_reg}, scratch) # x{addr_reg} = &scratch",
                             *_load_reg(data_reg, dataval),
-                            *_config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=perm, select=0),
-                            *_lrsc_pair(
+                            *_lrsc_case(
                                 test_data,
                                 coverpoint,
                                 covergroup,
@@ -1365,8 +1325,9 @@ def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                                     "fire iff addr==tdata2 and xsl has load bit",
                                     "fire iff addr==tdata2 and xsl has store bit",
                                 ),
+                                _config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=perm, select=0),
+                                mode,
                             ),
-                            *_disable_trigger(mode),
                         ]
                     )
                     lines.extend(_ifdef_guard(f"lr.{width}", closing=True))
@@ -1379,13 +1340,6 @@ def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     lines = test_data.new_test_chunk(chunks, coverpoint.removeprefix("cp_")).code
     lines.extend(_global_ie(mode, True))
     lines.append(comment_banner(coverpoint, "mcontrol6 fires when lr/sc data == tdata2 (select=data)"))
-    lines.extend(
-        [
-            f"LA(x{addr_reg}, scratch) # x{addr_reg} = &scratch",
-            *_load_reg(data_reg, dataval),
-            f"SREG x{data_reg}, 0(x{addr_reg}) # load scratch with XLEN-wide dataval",
-        ]
-    )
     for trig_num in TRIGGERS:
         gates = _mcontrol6_gates(trig_num, mode, select=1)
         lines.extend([*gates, *_select_trigger(temp_reg, trig_num, mode)])
@@ -1402,8 +1356,7 @@ def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                             f"\n# trigger {trig_num}: tdata2={td2_name} xsl={perm:03b} on lr.{width}/sc.{width} data",
                             f"LA(x{addr_reg}, scratch) # x{addr_reg} = &scratch",
                             *_load_reg(data_reg, dataval),
-                            *_config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=perm, select=1),
-                            *_lrsc_pair(
+                            *_lrsc_case(
                                 test_data,
                                 coverpoint,
                                 covergroup,
@@ -1417,9 +1370,9 @@ def _generate_zalrsc_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                                     "fire iff data==tdata2 and xsl has load bit",
                                     "fire iff data==tdata2 and xsl has store bit",
                                 ),
-                                data_match=True,
+                                _config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=perm, select=1),
+                                mode,
                             ),
-                            *_disable_trigger(mode),
                         ]
                     )
                     if width == "w":
@@ -1453,7 +1406,6 @@ def _generate_zaamo_tests(test_data: TestData, mode: str) -> list[TestChunk]:
     ######################################
     coverpoint = "cp_amo"
     ######################################
-    randval = random_int(32, signed=False, nonzero=True)
     for op in ZAAMO_OPS:  # one file per op keeps the S/U files under 100k dynamic instructions
         lines = test_data.new_test_chunk(chunks, f"amo_{op}").code
         lines.extend(_global_ie(mode, True))
@@ -1473,7 +1425,6 @@ def _generate_zaamo_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                                 _add_tc(test_data, binname, coverpoint, covergroup),
                                 f"LA(x{addr_reg}, scratch) # x{addr_reg} = &scratch",
                                 *_load_reg(data_reg, dataval),
-                                f"LI(x{dest_reg}, 0x{randval:x}) # data for sigupd",
                                 *_config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=perm, select=0),
                                 *_arch_guard(
                                     f"{insn} x{dest_reg}, x{data_reg}, (x{addr_reg}) # fire iff addr==tdata2 and xsl has load or store bit",
@@ -1481,7 +1432,7 @@ def _generate_zaamo_tests(test_data: TestData, mode: str) -> list[TestChunk]:
                                 ),
                                 "nop # spacer",
                                 *_disable_trigger(mode),
-                                write_sigupd(dest_reg, test_data),
+                                *_sign_trap_count(temp_reg, test_data),  # rd depends on when the trigger fires
                             ]
                         )
                         lines.extend(_ifdef_guard(insn, closing=True))
@@ -1897,6 +1848,7 @@ def _generate_address_matches_tests(test_data: TestData, mode: str) -> list[Test
             ".p2align 2",
             "sdtrig_xlate_target:",
             "nop # the execute trigger watches this instruction",
+            "nop # spacer (the trigger may fire after the instruction)",
             "jr ra",
             ".popsection",
             # the breakpoint is taken into M in Sdtrig_Sm; into S in Sdtrig_S, where SIE=1 lets the trigger fire
@@ -2616,6 +2568,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                     *_config_mcontrol6(temp_reg, trig_num, label, mode, xsl=perm, select=0),
                     f"{label}:",
                     "add x0, x1, x2 # execute here; PC == tdata2",
+                    "nop # spacer (the trigger may fire after the add)",
                     *_disable_trigger(mode),
                 ]
             )
@@ -2624,7 +2577,8 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                 [
                     _add_tc(test_data, binname, coverpoint, covergroup),
                     *_config_mcontrol6(temp_reg, trig_num, 0, mode, xsl=perm, select=0),
-                    "add x0, x1, x2 # execute here; PC == tdata2",
+                    "add x0, x1, x2 # must not fire: tdata2 = 0",
+                    "nop # spacer",
                     *_disable_trigger(mode),
                 ]
             )
@@ -2757,7 +2711,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                         _add_tc(test_data, bin1, coverpoint, covergroup),
                         *_config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=0b111, select=1, size=size),
                         "addi x0, x1, 0 # 32-bit target; fires iff tdata2 matches",
-                        # "nop # spacer (does not match tdata2)",
+                        "nop # spacer (does not match tdata2)",
                         *_disable_trigger(mode),
                     ]
                 )
@@ -2958,6 +2912,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                         f"sw x{data_reg}, 0(x{addr_reg})",
                         "nop # spacer (data match fires after)",
                         *_disable_trigger(mode),
+                        *_sign_trap_count(temp_reg, test_data),
                     ]
                 )
             lines.append("#else // XLEN == 64")
@@ -2979,6 +2934,7 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
                         f"sd x{data_reg}, 0(x{addr_reg})",
                         "nop # spacer (data match fires after)",
                         *_disable_trigger(mode),
+                        *_sign_trap_count(temp_reg, test_data),
                     ]
                 )
             lines.append("#endif // __riscv_xlen")
@@ -3107,24 +3063,21 @@ def _generate_mcontrol6_tests(test_data: TestData, mode: str) -> list[TestChunk]
             lines.append(f"\n# Match = {match}")
             lines.append(f"#ifdef {_match_legal(match)}")
             for xlen, store, tdata2, store_values in mask_cases:
-                lines.extend(
-                    [
-                        f"#if __riscv_xlen == {xlen}",
-                        *_config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=0b010, match=match, select=1),
-                        f"LA(x{addr_reg}, scratch)",
-                    ]
-                )
+                lines.extend([f"#if __riscv_xlen == {xlen}", f"LA(x{addr_reg}, scratch)"])
                 for data in store_values:
                     binname = f"RV{xlen}_trig_num_{trig_num}_match_{match}_data_{data:x}"
                     lines.extend(
                         [
                             _add_tc(test_data, binname, coverpoint, covergroup),
+                            *_config_mcontrol6(temp_reg, trig_num, tdata2, mode, xsl=0b010, match=match, select=1),
                             f"LI(x{data_reg}, 0x{data:x})",
                             f"{store} x{data_reg}, 0(x{addr_reg})",
                             "nop # spacer (data match fires after)",
+                            *_disable_trigger(mode),
+                            *_sign_trap_count(temp_reg, test_data),
                         ]
                     )
-                lines.extend([*_disable_trigger(mode), "#endif // __riscv_xlen"])
+                lines.append("#endif // __riscv_xlen")
             lines.append(f"#endif // {_match_legal(match)}")
         lines.extend(["#endif // UDB_SDTRIG_MCONTROL6_XSL_WRITABLE"] * len(_xsl_ifdefs(0b010)))
         lines.extend(_close_gates(gates))
@@ -3567,6 +3520,7 @@ def _generate_match_size_tests(test_data: TestData, mode: str) -> list[TestChunk
         return [
             *arm,
             f"{target} # {note}",
+            "csrw tdata1, x0 # spacer: skipped if the trigger fires after the target",
             "csrw tdata1, x0 # disarm: never matches this group's tdata2",
             *_sign_trap_count(data_reg, test_data),
         ]

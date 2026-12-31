@@ -65,6 +65,8 @@ coverpoints:
       Perform LR.W, SC.W 0x12345678 to scratch
       if RV64:
       Perform LR.D, SC.D 0x123456789ABCDEF0 to scratch
+      First perform the LR alone. Then perform the LR/SC pair.
+      After the LR and after the pair, rvtest_trap_count is written to the signature.
     expectation: |-
       Breakpoint exception when mem access address matches tdata2 and
       - sc is performed while Store = 1 or
@@ -88,6 +90,9 @@ coverpoints:
       if RV64:
       tdata2 = {0x123456789ABCDEF0/0}
       Perform LR.D, SC.D 0x123456789ABCDEF0 to scratch
+      First perform the LR alone, with scratch = the SC data. Then perform the LR/SC pair, with scratch = the
+      complement of the SC data so that only the SC can match.
+      After the LR and after the pair, rvtest_trap_count is written to the signature.
     expectation: |-
       Breakpoint exception when mem access data matches tdata2 and
       - sc is performed while Store = 1 or
@@ -101,6 +106,7 @@ coverpoints:
       tdata1.select = 0 (adr)
       tdata1.XSL = {100/010/001}
       Perform each AMO (amoswap/add/and/or/xor/max/maxu/min/minu .w, and .d if RV64) to scratch with rd != x0
+      After each case, rvtest_trap_count is written to the signature.
     expectation: Breakpoint exception if load or store are set and the access address matches tdata2
     bins: 2 address * 3 XSL * 9 (RV64 18) AMOs
   - heading: "Notes:\nUNSPECIFIED whether failing SC instructions are stores; do not test.\nUNSPECIFIED whether amo's match on data: do not test"
@@ -429,6 +435,7 @@ coverpoints:
       if RV64:
       tdata2 = {0x123456789ABCDEF0}
       perform SD{0x0},{0x123456789ABCDEF0-1} {0x123456789ABCDEF0},{0x123456789ABCDEF0+1},{0xFFFFFFFFFFFFFFFF} to scratch
+      After each case, rvtest_trap_count is written to the signature.
     expectation: Breakpoint exception if the store data meets the condition set by tdata1.match
     bins: legal matches (up to 4) * 5 ops
   - name: cp_mcontrol6_match_napot
@@ -465,6 +472,7 @@ coverpoints:
       low half {0x00000000_A0B0C0D0}, {0x00000000_A1B2C3D4}, {0x00000000_F0F0F0F0}, {0x00000001_A0B0C0D0},
       high half {0xA0B0C0D0_00000000}, {0xA1B2C3D4_00000000}, {0xF0F0F0F0_00000000}, {0xA0B0C0D0_00000001} to scratch
       in each half: the value, differs only outside the mask, differs inside the mask, the value with the other half nonzero
+      After each case, rvtest_trap_count is written to the signature.
     expectation: Breakpoint exception if the store data meets the condition set by tdata1.match
     bins: legal matches (up to 4) * 11 values
   - name: cp_mcontrol6_match_size_store

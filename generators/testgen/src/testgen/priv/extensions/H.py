@@ -23,6 +23,7 @@ from testgen.priv.extensions.HCommon import (
     CDE_OFF,
     CDE_ON,
     H_HS_CSRS,
+    H_SSTC_CSRS,
     H_VS_CSRS,
     HSTATUS_MASK,
     REPLICA_ATP_GATE,
@@ -31,6 +32,7 @@ from testgen.priv.extensions.HCommon import (
     guest_page_fault_tests,
     hcsr_semantics_tests,
     hcsr_tests,
+    hcsr_walk_tests,
     hlv_tests,
     replica_read,
     replica_rw_tests,
@@ -550,6 +552,19 @@ _ZICNTR_WALKS: list[tuple[str, Mode, str, Counteren | None, Counteren | None, Co
     ("cp_hcounteren_access_vu", "VU", "hcounteren", "ones", None, "ones"),
     ("cp_scounteren_access_vu", "VU", "scounteren", "ones", "ones", None),
 ]
+
+
+@add_priv_test_generator(
+    "H",
+    required_extensions=["H", "Sstc"],
+    extra_defines=["#define BOOT_TO_SMODE"],
+)
+def make_h_sstc(test_data: TestData) -> list[TestChunk]:
+    """Generate H walks of the VS CSRs that Sstc adds."""
+    test_chunks: list[TestChunk] = []
+    hcsr_walk_tests(test_data, test_chunks, H_SSTC_CSRS, HS_CG, "hcsr_walk_sstc")
+    test_chunks.append(test_data.end_test_chunk())
+    return test_chunks
 
 
 @add_priv_test_generator(

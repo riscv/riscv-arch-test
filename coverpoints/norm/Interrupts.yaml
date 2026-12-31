@@ -162,7 +162,12 @@ normative_rule_definitions:
   # to a CSR on which these interrupt trap conditions expressly depend (including
   # mip, mie, mstatus, and mideleg).
   - name: intr_mip_mie_xret_csrwr
-    coverpoint: ["Needs infrastructure: a way to measure interrupt latency."]
+    # Representative of each trigger; the other cp_trigger, cp_enable and cp_priority tests also check xEPC
+    coverpoint:
+      [
+        "Interrupts_cg/{cp_undeleg_hideleg, cp_vs_enable_immediate}",
+        "Interrupts_Sm_cg/{cp_xret_same_mode, cp_priority_mstatus, cp_priority_mip, cp_enable_one, cp_undeleg_mideleg}",
+      ]
 
   # Interrupts to M-mode take priority over any interrupts to lower privilege modes.
   - name: intr_m_mode_highest_pri
@@ -507,7 +512,7 @@ normative_rule_definitions:
   - name: hideleg_trans
     coverpoint:
       [
-        "Interrupts_cg/{cp_trigger_tsbi_vs, cp_priority_sip_tsbi}",
+        "Interrupts_cg/{cp_trigger_tsbi_vs, cp_priority_sip_tsbi, cp_vs_enable_immediate, cp_vs_enable_immediate_sip}",
         "Interrupts_Sm_cg/cp_trigger_tsbi_vs",
         "Interrupts_Sgei_cg/cp_trigger_vsei_hgeip_taken_vs",
       ]

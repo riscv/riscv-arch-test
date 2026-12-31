@@ -152,7 +152,10 @@ normative_rule_definitions:
   # instruction or an explicit write to a CSR on which these interrupt trap
   # conditions expressly depend (including sip, sie and sstatus).
   - name: sie_sip_strap_time_constraint
-    coverpoint: ["Needs infrastructure: a way to measure interrupt latency."]
+    coverpoint:
+      [
+        "Interrupts_cg/{cp_xret_same_mode, cp_priority_sstatus, cp_priority_sip, cp_trigger_reg_sip_ssip}",
+      ]
 
   # Interrupts to S-mode take priority over any interrupts to lower privilege modes.
   # HS-mode takes an undelegated interrupt before one delegated to VS-mode, from VS and VU modes

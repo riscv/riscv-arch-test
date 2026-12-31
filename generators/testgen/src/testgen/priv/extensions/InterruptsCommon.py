@@ -11,7 +11,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from itertools import combinations, product
+from itertools import combinations, pairwise, product
 
 from testgen.asm.csr import write_stce
 from testgen.asm.helpers import comment_banner, write64_csr, write_sigupd
@@ -32,6 +32,11 @@ sstc_ints = {"SSTC_STCE0": 5, "SSTC_STCE1": 5}
 vs_ints = {"VSEI": 10, "VSTI": 6, "VSSI": 2}
 # mip/mie bit position of every interrupt type
 int_bit = machine_ints | supervisor_ints | reg_ints | sstc_ints | vs_ints
+# Interrupts that RVTEST_SET_<int>_INT raises with a CSR write (mip, sip or hvip), directly or through
+# T-SBI, so an enabled one is taken right after that write (or the T-SBI xRET) and its xEPC is checked.
+# SSI and SEI may be raised through the platform (RVMODEL_SET_SSW_INT, RVMODEL_SET_SEXT_INT), and MSI,
+# MTI and MEI always are, so they become pending after an unspecified delay.
+csr_raised_ints = reg_ints | vs_ints | {"LCOFI": 13, "STI": 5}
 # Guard symbol and coverpoint for types that do not use the UDB_<int>_INTR_IMPL / cp_trigger defaults
 int_guard = {"MIP_SEIP": "UDB_SEI_INTR_IMPL", "MIP_SSIP": "UDB_SSI_INTR_IMPL", "SIP_SSIP": "UDB_SSI_INTR_IMPL"}
 int_guard |= {"LCOFI": "SSCOFPMF_SUPPORTED", "SIP_LCOFIP": "SSCOFPMF_SUPPORTED"}
@@ -116,7 +121,9 @@ class InterruptSuite:
     ip: str  # pending CSR
     ie: str  # enable CSR
     status: dict  # global enable written in the boot mode: csr, mask, field
-    wfi: dict  # cp_wfi timer: guard, timer macro, ie (name, mask), ip (csr, name, mask), stce
+    # cp_wfi timer: timer macro, ie (name, mask), ip (csr, name, mask), stce. The generators that run cp_wfi
+    # require the timer.
+    wfi: dict
     deleg: list[str]  # default delegation setup before each case
     hie: bool = False  # also write the enables to hie, which holds the VS-level enables that sie cannot reach
 
@@ -189,6 +196,34 @@ def hideleg_vs_target(hideleg: int, int_type: str, mode: int, sie: int, reg: int
     ]
 
 
+def int_xepc_label(test_data: TestData) -> str:
+    """Label of the instruction after the current testcase's checked CSR write or xRET (see int_xepc_checked)."""
+    return f"{test_data.current_testcase_label}_xepc"
+
+
+def int_xepc_checked(test_data: TestData, reg: int, lines: list[str], checked: bool = True) -> list[str]:
+    """Arm rvtest_int_xepc around ``lines``, which enable a pending interrupt or raise an enabled one, so that the
+    trap handler records its xEPC, which must be int_xepc_label. Return ``lines`` alone if not ``checked``.
+
+    An interrupt that arrives after an unspecified delay must not be taken while armed. Harts before Priv 1.12 may
+    take the interrupt a few instructions later, so they are not checked.
+    """
+    if not checked:
+        return lines
+    return [
+        "#ifdef SM1P12P0_OR_LATER_SUPPORTED",
+        f"LA(x{reg}, rvtest_int_xepc)",
+        f"SREG x{reg}, 0(x{reg}) # arm: the trap handler records the xEPC of interrupts",
+        "#endif // SM1P12P0_OR_LATER_SUPPORTED",
+        *lines,
+        f"{int_xepc_label(test_data)}: # an interrupt enabled by the previous instruction is taken here",
+        "#ifdef SM1P12P0_OR_LATER_SUPPORTED",
+        f"LA(x{reg}, rvtest_int_xepc)",
+        f"SREG x0, 0(x{reg}) # disarm",
+        "#endif // SM1P12P0_OR_LATER_SUPPORTED",
+    ]
+
+
 def generate_cp_enable(test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str) -> None:
     """Raise each interrupt with only its enable bit set, then with every enable bit but its own.
 
@@ -215,6 +250,8 @@ def generate_cp_enable(test_data: TestData, test_chunks: list[TestChunk], suite:
         bit = int_bit[int_type]
         # enable only this interrupt (fires), then every interrupt except this one (does not fire)
         for enable, ie_val in [("only", 1 << bit), ("others", STANDARD_INTERRUPT_BITS & ~(1 << bit))]:
+            # A CSR write raises these, so an enabled one is taken right after it: check its xEPC
+            checked = enable == "only" and int_type in csr_raised_ints
             tc.code += [
                 f"#ifdef {guard}",
                 *suite.deleg,
@@ -228,7 +265,9 @@ def generate_cp_enable(test_data: TestData, test_chunks: list[TestChunk], suite:
                     suite.covergroup,
                 ),
                 *mode_enter(suite, priv),
-                f"RVTEST_SET_{macro}_INT_{flavor(priv)} # Set the interrupt",
+                *int_xepc_checked(
+                    test_data, tmp_reg, [f"RVTEST_SET_{macro}_INT_{flavor(priv)} # Set the interrupt"], checked
+                ),
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait for interrupt to fire",
                 f"RVTEST_CLR_{macro}_INT_{flavor(priv)} # Clear the interrupt if the interrupt handler hasn't done so",
                 *mode_exit(suite, priv),
@@ -331,7 +370,7 @@ def generate_cp_priority(
     priv: str,
     vary: str,
     *,
-    split_vs: bool = False,
+    vs_pairs: bool | None = None,
 ) -> None:
     """Raise pairs of interrupts so the higher priority one is taken first.
 
@@ -341,7 +380,8 @@ def generate_cp_priority(
     VS-mode, with vsstatus.SIE = 1. HS-mode takes an undelegated member first. A delegated member is taken only
     when the test runs in VS-mode or VU-mode.
 
-    With ``split_vs``, the pairs that include a VS-level interrupt go in their own test file.
+    With ``vs_pairs`` False, only the pairs without a VS-level interrupt are raised. With True, only the pairs
+    with one, in their own test file, so a generator that requires H can raise them.
     """
     ie = suite.ie
     status = suite.status
@@ -349,7 +389,7 @@ def generate_cp_priority(
     ######################################
     coverpoint = f"cp_priority_{csr}"
     ######################################
-    split_name = f"priority_{csr}_{priv}"
+    split_name = f"priority_{csr}_{priv}{'_vs' if vs_pairs else ''}"
     title = (
         f"Priority of pairs of interrupts distinguished by {csr} in {priv} mode that are otherwise enabled and pending"
     )
@@ -370,12 +410,9 @@ def generate_cp_priority(
         if int_bit[int_type] in supervisor_bits:
             delegatable.append(int_type)
     pairs = list(combinations(types, 2))
-    if split_vs:
-        pairs.sort(key=lambda pair: any(int_type in vs_ints for int_type in pair))
+    if vs_pairs is not None:
+        pairs = [pair for pair in pairs if any(int_type in vs_ints for int_type in pair) == vs_pairs]
     for first, second in pairs:
-        if split_vs and tc.split_name == split_name and (first in vs_ints or second in vs_ints):
-            tc = test_data.new_test_chunk(test_chunks, f"{split_name}_vs")
-            tc.section_header = comment_banner(coverpoint, title)
         pair = [first, second]
         # ie: everything is pending and only the pair is enabled; otherwise only the pair is pending
         raised = types if vary == "ie" else pair
@@ -395,10 +432,8 @@ def generate_cp_priority(
             bin_name = f"priv_{priv}_{first}_{second}"
             if deleg is not None:
                 deleg_lines = [
-                    "#ifdef S_SUPPORTED",
                     f"LI(x{tmp_reg}, {1 << int_bit[deleg]:#x})",
                     f"csrw mideleg, x{tmp_reg} # mideleg = {deleg}",
-                    "#endif // S_SUPPORTED",
                 ]
                 bin_name += f"_deleg_{deleg}"
             hideleg_lines, hideleg_clear = [], []
@@ -442,9 +477,13 @@ def generate_cp_priority(
                 f"LI(x{tmp_reg}, {raised_mask:#x})",
                 f"and x{check_reg}, x{check_reg}, x{tmp_reg} # raised interrupts that are pending",
                 write_sigupd(check_reg, test_data),
-                # Enable last, so the pending interrupts are taken in priority order
-                f"LI(x{tmp_reg}, {ie_after})",
-                *_enable_pair(suite, tmp_reg, ie_after, pair, priv),
+                # Enable last, so the pending interrupts are taken in priority order, before the next instruction
+                *int_xepc_checked(
+                    test_data,
+                    tmp_reg,
+                    [f"LI(x{tmp_reg}, {ie_after})", *_enable_pair(suite, tmp_reg, ie_after, pair, priv)],
+                ),
+                f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait for the interrupts to fire",
                 *_raise(raised, pair, "CLR", priv),
                 *mode_exit(suite, priv),
                 *hideleg_clear,
@@ -470,6 +509,175 @@ def generate_cp_priority_enable(
     generate_cp_priority(test_data, test_chunks, suite, priv, "ie")
 
 
+def generate_cp_priority_status(
+    test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str
+) -> None:
+    """Priority of two pending, enabled interrupts when a csrsi of mstatus.MIE (sstatus.SIE) unmasks them.
+
+    The higher-priority one is taken first, before the next instruction (norm:intr_mip_mie_xret_csrwr). The pairs
+    are adjacent among the types raised here; cp_priority_* covers every pair.
+    """
+
+    m = suite.boot == "M"
+    csr, xie = suite.status["csr"], suite.status["field"]
+    ie_bit = 0x8 if m else 0x2
+    ######################################
+    coverpoint = f"cp_priority_{csr}"
+    ######################################
+    tc = test_data.new_test_chunk(test_chunks, f"priority_{csr}_{priv}")
+    tc.section_header = comment_banner(coverpoint, f"csrsi of {csr}.{xie} with two enabled interrupts pending")
+    tmp_reg = test_data.int_regs.get_register()
+
+    if m:  # SEI is raised through mip.SEIP, as in cp_priority. M-mode does not take the VS-level interrupts.
+        pairs = [*pairwise(["MEI", "MSI", "MTI", "MIP_SEIP", "SSI", "STI", "LCOFI"])]
+    else:  # LCOFI follows STI without H
+        pairs = [*pairwise(["SEI", "SSI", "STI", "VSEI", "VSSI", "VSTI", "LCOFI"]), ("STI", "LCOFI")]
+    for first, second in pairs:
+        pair = [first, second]
+        tc.code += [
+            f"#ifdef {guard_symbol(first)}",
+            f"#ifdef {guard_symbol(second)}",
+            *suite.deleg,
+            f"csrci {csr}, {ie_bit:#x} # {csr}.{xie} = 0",
+            f"LI(x{tmp_reg}, {STANDARD_INTERRUPT_BITS:#x})",
+            *write_ie(suite, tmp_reg, "all"),
+            test_data.add_testcase(f"priv_{priv}_{first}_{second}", coverpoint, suite.covergroup),
+            *_raise(pair, pair, "SET", priv),
+            f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait until both interrupts are pending",
+            *int_xepc_checked(test_data, tmp_reg, [f"csrsi {csr}, {ie_bit:#x} # {csr}.{xie} = 1"]),
+            f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait for the interrupts to fire",
+            *_raise(pair, pair, "CLR", priv),
+            f"#endif // {guard_symbol(second)}",
+            f"#endif // {guard_symbol(first)}",
+            "",
+        ]
+
+    test_data.int_regs.return_register(tmp_reg)
+
+
+def generate_cp_xret_same_mode(
+    test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str
+) -> None:
+    """xRET from the boot mode back to itself restores the global enable from xPIE.
+
+    One interrupt is pending and enabled in the enable CSR, but masked by mstatus.MIE = 0 (sstatus.SIE = 0).
+    With xPIE = 1 the xRET enables it, so it is taken at the xRET's target, the next instruction
+    (norm:intr_mip_mie_xret_csrwr). With xPIE = 0 it stays masked. VS-level interrupts are never taken
+    in M-mode, so Interrupts_Sm records no interrupt for them.
+    """
+
+    ######################################
+    coverpoint = "cp_xret_same_mode"
+    ######################################
+    m = suite.boot == "M"
+    csr = suite.status["csr"]
+    xie, xpie, xpp = ("MIE", "MPIE", "MPP") if m else ("SIE", "SPIE", "SPP")
+    xepc, xret = ("mepc", "mret") if m else ("sepc", "sret")
+    ie_bit, pie_bit, pp_bits = (0x8, 0x80, 0x1800) if m else (0x2, 0x20, 0x100)
+    tc = test_data.new_test_chunk(test_chunks, f"xret_same_mode_{priv}")
+    tc.section_header = comment_banner(
+        coverpoint,
+        f"{xret} to {priv}-mode with {csr}.{xie} = 0, {xpie} = 0/1 and one pending interrupt enabled in {suite.ie}",
+    )
+    tmp_reg = test_data.int_regs.get_register()
+
+    for int_type in suite.types:
+        macro = int_macro[int_type]
+        for pie in [0, 1]:
+            case_name = f"priv_{priv}_{int_type}_{xpie.lower()}_{pie}"
+            tc.code += [
+                f"#ifdef {guard_symbol(int_type)}",
+                *suite.deleg,
+                f"LI(x{tmp_reg}, {ie_bit:#x})",
+                f"csrc {csr}, x{tmp_reg} # {csr}.{xie} = 0",
+                f"LI(x{tmp_reg}, {1 << int_bit[int_type]:#x})",
+                *write_ie(suite, tmp_reg, f"{int_type} only"),
+                test_data.add_testcase(case_name, coverpoint, suite.covergroup),
+                f"RVTEST_SET_{macro}_INT_{priv} # pending, masked by {csr}.{xie} = 0",
+                f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait until the interrupt is pending",
+                f"LI(x{tmp_reg}, {pie_bit:#x})",
+                f"{'csrs' if pie else 'csrc'} {csr}, x{tmp_reg} # {csr}.{xpie} = {pie}",
+                f"LI(x{tmp_reg}, {pp_bits:#x})",
+                f"csrs {csr}, x{tmp_reg} # {csr}.{xpp} = {priv}",
+                *(
+                    []
+                    if m
+                    else [
+                        "#ifdef H_SUPPORTED",
+                        f"LI(x{tmp_reg}, 0x80)",
+                        f"csrc hstatus, x{tmp_reg} # hstatus.SPV = 0: sret stays in HS-mode",
+                        "#endif // H_SUPPORTED",
+                    ]
+                ),
+                f"LA(x{tmp_reg}, {int_xepc_label(test_data)})",
+                f"csrw {xepc}, x{tmp_reg} # {xret} to the next instruction",
+                *int_xepc_checked(test_data, tmp_reg, [f"{xret} # {csr}.{xie} = {xpie} = {pie}"]),
+                f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait for interrupt to fire",
+                f"RVTEST_CLR_{macro}_INT_{priv} # Clear the interrupt if the handler hasn't done so",
+                f"#endif // {guard_symbol(int_type)}",
+                "",
+            ]
+
+    test_data.int_regs.return_register(tmp_reg)
+
+
+def generate_cp_undeleg(test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str) -> None:
+    """A delegation write that takes back a pending, enabled interrupt.
+
+    Interrupts_Sm in M-mode delegates one S-level interrupt with mideleg, and Interrupts in HS-mode one
+    VS-level interrupt with hideleg, so the pending interrupt is not taken in the current mode. Clearing
+    the delegation bit makes it a pending, enabled interrupt of the current mode, which is taken before
+    the next instruction (norm:intr_mip_mie_xret_csrwr).
+    """
+
+    m = suite.boot == "M"
+    deleg_csr = "mideleg" if m else "hideleg"
+    ######################################
+    coverpoint = f"cp_undeleg_{deleg_csr}"
+    ######################################
+    csr = suite.status["csr"]
+    xie, ie_bit = ("MIE", 0x8) if m else ("SIE", 0x2)
+    # mideleg delegates the S-level interrupts (SEI raised through mip.SEIP, as in cp_priority);
+    # hideleg delegates the VS-level ones
+    types = ["MIP_SEIP", "STI", "SSI", "LCOFI"] if m else list(vs_ints)
+    # mie gets only bits 15:0, which hold every interrupt this test raises.  Bits 16 and up are platform,
+    # custom or AIA local interrupts, and with mstatus.MIE = 1 an always-pending one would be taken.  sie and
+    # hie bits 16 and up are read-only zero unless delegated, so they get all 1s.
+    ie_val = f"{STANDARD_INTERRUPT_BITS:#x}" if m else "-1"
+    ie_desc = ie_val if m else "1s"
+    tc = test_data.new_test_chunk(test_chunks, f"undeleg_{deleg_csr}_{priv}")
+    tc.section_header = comment_banner(
+        coverpoint,
+        f"Clear the {deleg_csr} bit of a pending interrupt enabled by {suite.ie} = {ie_desc} and {csr}.{xie} = 1 in "
+        f"{priv}-mode",
+    )
+    tmp_reg = test_data.int_regs.get_register()
+
+    for int_type in types:
+        macro = int_macro[int_type]
+        case_name = f"priv_{priv}_{int_type}"
+        guard = f"UDB_MIDELEG_DELEGATABLE_{int_bit[int_type]}" if m else guard_symbol(int_type)
+        tc.code += [
+            f"#ifdef {guard}",
+            f"LI(x{tmp_reg}, {1 << int_bit[int_type]:#x})",
+            f"csrw {deleg_csr}, x{tmp_reg} # {deleg_csr} = {int_type}",
+            f"LI(x{tmp_reg}, {ie_val})",
+            *write_ie(suite, tmp_reg, ie_desc),
+            f"LI(x{tmp_reg}, {ie_bit:#x})",
+            f"csrs {csr}, x{tmp_reg} # {csr}.{xie} = 1",
+            test_data.add_testcase(case_name, coverpoint, suite.covergroup),
+            f"RVTEST_SET_{macro}_INT_{priv} # pending, but delegated below {priv}-mode",
+            f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait until the interrupt is pending",
+            *int_xepc_checked(test_data, tmp_reg, [f"csrw {deleg_csr}, zero # {int_type} is now taken in {priv}-mode"]),
+            f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait for interrupt to fire",
+            f"RVTEST_CLR_{macro}_INT_{priv} # Clear the interrupt if the handler hasn't done so",
+            f"#endif // {guard}",
+            "",
+        ]
+
+    test_data.int_regs.return_register(tmp_reg)
+
+
 def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str) -> None:
     """WFI waits for a timer interrupt whether or not the interrupt is globally enabled.
 
@@ -491,9 +699,6 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
         coverpoint,
         f"WFI until the timer interrupt in {priv} mode with {status['csr']}.{status['field']} = 0/1",
     )
-    if priv == "U":
-        # With S-mode, U-mode WFI traps after a bounded time; without it, WFI_U_MODE says whether it is legal at all
-        tc.code.append("#if !defined(S_SUPPORTED) && defined(UDB_WFI_U_MODE) // U-mode WFI waits only without S")
     addr_reg, tmp_reg = test_data.int_regs.get_registers(2)
 
     # mstatus.TW only affects modes below M, so sweep it in M-mode where it must not matter
@@ -505,7 +710,6 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
             # S-mode suite with SIE = 0); lower modes take it regardless of the global enable.
             taken = enable == 1 or priv != boot
             tc.code += [
-                f"#ifdef {wfi['guard']}",
                 *suite.deleg,
                 *(write_stce(test_data, True, boot) if wfi["stce"] else []),
                 f"LI(x{tmp_reg}, 0x200000)",
@@ -529,13 +733,10 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
                 *wait_loop(test_data, tmp_reg, ["wfi"], None if taken else (ip_csr, ip_mask)),
                 f"RVTEST_CLR_{wfi['timer']}_INT_{flavor(priv)} # Clear the timer interrupt",
                 *mode_exit(suite, priv),
-                f"#endif // {wfi['guard']}",
                 "",
             ]
 
     test_data.int_regs.return_registers([addr_reg, tmp_reg])
-    if priv == "U":
-        tc.code.append("#endif // !S_SUPPORTED && UDB_WFI_U_MODE")
 
 
 def generate_cp_wfi_vsti(test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str) -> None:
@@ -567,8 +768,6 @@ def generate_cp_wfi_vsti(test_data: TestData, test_chunks: list[TestChunk], suit
     )
     addr_reg, tmp_reg = test_data.int_regs.get_registers(2)
     tc.code += [
-        "#ifdef H_SUPPORTED",
-        "#ifdef SSTC_SUPPORTED",
         *suite.deleg,
         f"csrw {suite.ie}, zero # Only hie.VSTIE is set below",
         *write_stce(test_data, True, boot),
@@ -607,7 +806,7 @@ def generate_cp_wfi_vsti(test_data: TestData, test_chunks: list[TestChunk], suit
                 f"csrc {status['csr']}, x{tmp_reg} # {status['csr']}.{status['field']} = 0",
                 "",
             ]
-    tc.code += ["csrw hideleg, zero", "#endif // SSTC_SUPPORTED", "#endif // H_SUPPORTED", ""]
+    tc.code += ["csrw hideleg, zero", ""]
     test_data.int_regs.return_registers([addr_reg, tmp_reg])
 
 
@@ -643,8 +842,6 @@ def generate_cp_trigger_vsti_sstc(
     )
     tmp_reg = test_data.int_regs.get_register()
     tc.code += [
-        "#ifdef H_SUPPORTED",
-        "#ifdef SSTC_SUPPORTED",
         *write_stce(test_data, True, boot),
         *write_stce(test_data, True, boot, henvcfg=True),
         f"LI(x{tmp_reg}, SSTATUS_SIE)",
@@ -729,8 +926,6 @@ def generate_cp_trigger_vsti_sstc(
         f"csrc vsstatus, x{tmp_reg} # vsstatus.SIE = 0",
         *write_stce(test_data, False, boot, henvcfg=True),
         *write_stce(test_data, False, boot),
-        "#endif // SSTC_SUPPORTED",
-        "#endif // H_SUPPORTED",
         "",
     ]
     test_data.int_regs.return_register(tmp_reg)

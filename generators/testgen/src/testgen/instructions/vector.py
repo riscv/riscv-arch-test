@@ -113,6 +113,29 @@ def get_legal_lmuls(sew: int) -> list[int]:
     return legal_lmuls
 
 
+def get_max_lmul(instruction: str, instr_type: str, sew: int, vector_config: VectorTypeConfig) -> float | int:
+    """Return the largest LMUL at which an instruction is legal for an SEW, independent of VLEN.
+
+    Every register group must have EMUL <= 8, and a segment access needs EMUL * NFIELDS <= 8 for its
+    data. Unit-stride and strided accesses have data EMUL = EEW / SEW * LMUL; indexed accesses have
+    data EMUL = LMUL and index EMUL = EEW / SEW * LMUL. A widened register group caps LMUL at 4; a widened
+    scalar (vd and vs1 of a widening reduction) doesn't.
+    """
+    info = parse_vector_instruction_info(instruction, instr_type)
+    if info.whole_registers is not None:
+        # These ignore vtype, but the testplans cap the loads at LMUL * registers = 8
+        return 8 // info.whole_registers if instr_type == "VLR" else 8
+    cap = 4 if vector_config.widened_regs - vector_config.scalar_regs else 8
+    if info.index_eew is not None:
+        cap = min(cap, 8 / info.segments, 8 * sew / info.index_eew)
+    elif info.load_store_eew is not None:
+        cap = min(cap, 8 * sew / (info.load_store_eew * info.segments))
+    lmul: float | int = 8
+    while lmul > cap:
+        lmul /= 2
+    return int(lmul) if lmul >= 1 else lmul
+
+
 def get_base_lmul(instruction: str, instr_type: str, sew: int) -> float | int:
     """Return an LMUL that satisfies whole-register and indexed-operation constraints."""
     if instr_type == "VMVR":

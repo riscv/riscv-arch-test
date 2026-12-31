@@ -14,7 +14,6 @@ normative_rule_definitions:
   - name: Zvknhb_sha512_egw256b_elem64b
     coverpoint:
       [
-        "ZvknhbZve64x_vsha2ch_vv_sew64_cg/cp_csr_vtype_lmul_egs4_sew64",
         "ZvknhbZve64x_vsha2ch_vv_sew64_cg/cr_vl_lmul_egs4_sew64",
         "ZvknhbZve64x_vsha2cl_vv_sew64_cg/cr_vl_lmul_egs4_sew64",
         "ZvknhbZve64x_vsha2ms_vv_sew64_cg/cr_vl_lmul_egs4_sew64",
@@ -108,7 +107,6 @@ normative_rule_definitions:
     # Representative coverpoints; also the Zvknha and Zvknhb SEW=32 vsha2cl covergroups
     coverpoint:
       [
-        "Zvknha_vsha2ch_vv_sew32_cg/cp_csr_vtype_lmul_egs4_sew32",
         "Zvknha_vsha2ch_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
         "Zvknha_vsha2ms_vv_sew32_cg/cr_vl_lmul_egs4_sew32",
         "Zvknhb_vsha2ch_vv_sew32_cg/cr_vl_lmul_egs4_sew32",

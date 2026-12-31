@@ -1339,7 +1339,7 @@ normative_rule_definitions:
   # The data vector register group has EEW=SEW, EMUL=LMUL, while the index vector register
   # group has EEW encoded in the instruction with EMUL=(EEW/SEW)*LMUL.
   - name: vector_ls_seg_indexed_eew_emul_op
-    coverpoint: ["Zve32x_vloxseg2ei8_v_sew16_cg/cr_vl_lmul_e8_emul4max_sew16"]
+    coverpoint: ["Zve32x_vloxseg2ei8_v_sew16_cg/cr_vl_lmul_ei8_lmul4max_sew16"]
 
   # The EMUL * NFIELDS ≤ 8 constraint applies to the data vector register group.
   - name: vector_ls_seg_indexed_emul_nfields_val
@@ -2906,7 +2906,7 @@ normative_rule_definitions:
   # elements updated with source values, and remaining elements past csr:vl[] are handled
   # according to the current tail policy (&lt;&lt;sec-agnostic&gt;&gt;).
   - name: vslide1up-vx_op_vl
-    coverpoint: ["Zve32x_vslide1up_vx_sew16_cg/cp_csr_vl_edges"]
+    coverpoint: ["Zve32x_vslide1up_vx_sew16_cg/cr_vl_lmul_sew16"]
 
   # The vslide1up instruction requires that the destination vector register group
   # does not overlap the source vector register group. Otherwise, the instruction
@@ -2930,7 +2930,7 @@ normative_rule_definitions:
   # elements written with source values, and remaining elements past csr:vl[] are handled
   # according to the current tail policy (&lt;&lt;sec-agnostic&gt;&gt;).
   - name: vslide1down-vx_op_vl
-    coverpoint: ["Zve32x_vslide1down_vx_sew16_cg/cp_csr_vl_edges"]
+    coverpoint: ["Zve32x_vslide1down_vx_sew16_cg/cr_vl_lmul_sew16"]
 
   # The insn:vslide1down[] instruction places the x register argument at location
   # csr:vl[]-1 in the destination vector register, provided that element csr:vl[]-1 is
@@ -3417,7 +3417,7 @@ normative_rule_definitions:
   # is an element group, SEW and EEW refer to the number of bits in each individual
   # element within a group not the number of bits in the group as a whole.
   - name: egs_sew_eew
-    coverpoint: ["Zvknha_vsha2ch_vv_sew32_cg/cp_csr_vtype_lmul_egs4_sew32"]
+    coverpoint: ["Zvknha_vsha2ch_vv_sew32_cg/cr_vl_lmul_egs4_sew32"]
 
   # The vtype LMUL setting can be used to indicate or calculate the effective length
   # multiplier (EMUL) for one or more operands. Element group instructions tend to

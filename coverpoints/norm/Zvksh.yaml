@@ -8,7 +8,6 @@ normative_rule_definitions:
   - name: Zvksh_egw256b_elem32b
     coverpoint:
       [
-        "Zvksh_vsm3c_vi_sew32_cg/cp_csr_vtype_lmul_egs8_sew32",
         "Zvksh_vsm3c_vi_sew32_cg/cr_vl_lmul_egs8_sew32",
         "Zvksh_vsm3me_vv_sew32_cg/cr_vl_lmul_egs8_sew32",
       ]

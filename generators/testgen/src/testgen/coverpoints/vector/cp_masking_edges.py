@@ -11,11 +11,11 @@ from testgen.constants import VLEN_MAX
 from testgen.coverpoints.registry import add_coverpoint_generator
 from testgen.coverpoints.vector.helpers import extract_coverpoint_sews
 from testgen.data.params import PresetMask
-from testgen.data.random import random_range
+from testgen.data.random import random_int, random_range
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase, get_instruction_type_config
-from testgen.instructions.vector import get_base_lmul
+from testgen.instructions.vector import get_base_lmul, get_max_lmul
 from testgen.instructions.vector_params import generate_random_vector_params
 
 
@@ -40,7 +40,11 @@ def make_mask_edges(instr_name: str, instr_type: str, coverpoint: str, test_data
         "cp_mask_random",
     ]
 
-    test_data.register_vector_data("cp_mask_random", 64, random_elements=VLEN_MAX // 64)
+    # Element 0 inactive and element 1 active, so the random mask is never zero, all ones, VLMAX-1 ones or
+    # VLMAX/2+1 ones, whatever VLMAX is
+    random_mask = [random_int(64, signed=False) for _ in range(VLEN_MAX // 64)]
+    random_mask[0] = (random_mask[0] & ~0b11) | 0b10
+    test_data.register_vector_data("cp_mask_random", 64, elements=random_mask)
 
     test_chunks = []
 
@@ -51,7 +55,12 @@ def make_mask_edges(instr_name: str, instr_type: str, coverpoint: str, test_data
         desc = f"cp_masking_edges (Test v0 = {m}, sew={sew})"
         bin_name = f"cp_masking_edges_maskval_{m}_sew{sew}"
 
-        lmul = get_base_lmul(instr_name, instr_type, sew)
+        # VLMAX-1 ones and the random mask need VLMAX >= 2 and VLMAX/2+1 ones needs VLMAX >= 8 to differ from
+        # zero, all ones and each other, so run them at the largest legal LMUL to reach them at the smallest VLEN.
+        if m in (PresetMask.ONES, PresetMask.ZEROS):
+            lmul = get_base_lmul(instr_name, instr_type, sew)
+        else:
+            lmul = get_max_lmul(instr_name, instr_type, sew, config.vector_data)
         params = generate_random_vector_params(
             test_data,
             instr_name,

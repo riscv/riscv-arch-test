@@ -60,12 +60,12 @@ covergroup V_vmulh_vv_sew64_cg with function sample(ins_t ins);
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register), where VLEN makes them distinct
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -150,23 +150,27 @@ covergroup V_vmulh_vv_sew64_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew64
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew64_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 64
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
-    }
-
-    cr_vl_lmul_sew64 : cross cp_csr_vtype_lmul_all_sew64_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
-        // Cross coverage all legal LMULs for SEW = 64 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
+        // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
+        bins one_one = {{3'b000, 3'(vl_one)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
+        `endif
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
+        `endif
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -225,12 +229,12 @@ covergroup V_vmulh_vx_sew64_cg with function sample(ins_t ins);
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register), where VLEN makes them distinct
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     cp_rs1 : coverpoint ins.get_gpr_reg(ins.current.rs1)  iff (ins.trap == 0 )  {
@@ -323,23 +327,27 @@ covergroup V_vmulh_vx_sew64_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew64
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew64_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 64
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
-    }
-
-    cr_vl_lmul_sew64 : cross cp_csr_vtype_lmul_all_sew64_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
-        // Cross coverage all legal LMULs for SEW = 64 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
+        // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
+        bins one_one = {{3'b000, 3'(vl_one)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
+        `endif
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
+        `endif
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -428,12 +436,12 @@ covergroup V_vmulhsu_vv_sew64_cg with function sample(ins_t ins);
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register), where VLEN makes them distinct
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -518,23 +526,27 @@ covergroup V_vmulhsu_vv_sew64_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew64
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew64_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 64
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
-    }
-
-    cr_vl_lmul_sew64 : cross cp_csr_vtype_lmul_all_sew64_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
-        // Cross coverage all legal LMULs for SEW = 64 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
+        // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
+        bins one_one = {{3'b000, 3'(vl_one)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
+        `endif
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
+        `endif
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -593,12 +605,12 @@ covergroup V_vmulhsu_vx_sew64_cg with function sample(ins_t ins);
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register), where VLEN makes them distinct
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     cp_rs1 : coverpoint ins.get_gpr_reg(ins.current.rs1)  iff (ins.trap == 0 )  {
@@ -691,23 +703,27 @@ covergroup V_vmulhsu_vx_sew64_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew64
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew64_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 64
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
-    }
-
-    cr_vl_lmul_sew64 : cross cp_csr_vtype_lmul_all_sew64_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
-        // Cross coverage all legal LMULs for SEW = 64 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
+        // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
+        bins one_one = {{3'b000, 3'(vl_one)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
+        `endif
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
+        `endif
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -796,12 +812,12 @@ covergroup V_vmulhu_vv_sew64_cg with function sample(ins_t ins);
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register), where VLEN makes them distinct
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -886,23 +902,27 @@ covergroup V_vmulhu_vv_sew64_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew64
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew64_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 64
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
-    }
-
-    cr_vl_lmul_sew64 : cross cp_csr_vtype_lmul_all_sew64_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
-        // Cross coverage all legal LMULs for SEW = 64 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
+        // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
+        bins one_one = {{3'b000, 3'(vl_one)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
+        `endif
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
+        `endif
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -961,12 +981,12 @@ covergroup V_vmulhu_vx_sew64_cg with function sample(ins_t ins);
     }
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register), where VLEN makes them distinct
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     cp_rs1 : coverpoint ins.get_gpr_reg(ins.current.rs1)  iff (ins.trap == 0 )  {
@@ -1059,23 +1079,27 @@ covergroup V_vmulhu_vx_sew64_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew64
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew64_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 64
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
-    }
-
-    cr_vl_lmul_sew64 : cross cp_csr_vtype_lmul_all_sew64_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
-        // Cross coverage all legal LMULs for SEW = 64 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
+        // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
+        bins one_one = {{3'b000, 3'(vl_one)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
+        `endif
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
+        `endif
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1174,12 +1198,12 @@ covergroup V_vsmul_vv_sew64_cg with function sample(ins_t ins);
     //// end cp_csr_vxsat ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register), where VLEN makes them distinct
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1264,23 +1288,27 @@ covergroup V_vsmul_vv_sew64_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew64
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew64_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 64
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
-    }
-
-    cr_vl_lmul_sew64 : cross cp_csr_vtype_lmul_all_sew64_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
-        // Cross coverage all legal LMULs for SEW = 64 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
+        // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
+        bins one_one = {{3'b000, 3'(vl_one)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
+        `endif
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
+        `endif
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////
@@ -1373,12 +1401,12 @@ covergroup V_vsmul_vx_sew64_cg with function sample(ins_t ins);
     //// end cp_csr_vxsat_no_rv32_sew64 ////////////////////////////////////////////////
 
     cp_masking_edges : coverpoint mask_edges_check(ins.hart, ins.issue, ins.prev.v_wdata[0])  iff (ins.trap == 0 & ins.current.vm == 0)  {
-        // Edges values of v0 (vector mask register)
-        bins zero           = {mask_zero            };
-        bins ones           = {mask_ones            };
-        bins vlmaxm1ones    = {mask_vlmaxm1ones     };
-        bins vlmaxd2p1ones  = {mask_vlmaxd2p1ones   };
-        bins random         = {mask_random          };
+        // Edge values of v0 (vector mask register), where VLEN makes them distinct
+        bins zero = {mask_zero};
+        bins ones = {mask_ones};
+        bins vlmaxm1ones = {mask_vlmaxm1ones};
+        bins vlmaxd2p1ones = {mask_vlmaxd2p1ones};
+        bins random = {mask_random};
     }
 
     cp_rs1 : coverpoint ins.get_gpr_reg(ins.current.rs1)  iff (ins.trap == 0 )  {
@@ -1471,23 +1499,27 @@ covergroup V_vsmul_vx_sew64_cg with function sample(ins_t ins);
     // cr_vl_lmul_sew64
     //////////////////////////////////////////////////////////////////////////////////
 
-    cp_csr_vtype_lmul_all_sew64_lmul_le_8 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3) {
-        // Value of VTYPE.vlmul (vector register grouping), SEW = 64
-        bins one    = {0};
-        bins two    = {1};
-        bins four   = {2};
-        bins eight  = {3};
-    }
-
-    cp_csr_vl_edges : coverpoint vl_check(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        // Edges values of VL (vector length)
-        bins one        = {vl_one       };
-        bins vlmax      = {vl_vlmax     };
-        bins legal      = {vl_legal     };
-    }
-
-    cr_vl_lmul_sew64 : cross cp_csr_vtype_lmul_all_sew64_lmul_le_8, cp_csr_vl_edges  iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
-        // Cross coverage all legal LMULs for SEW = 64 and vl edges (1, random, vlmax)
+    cr_vl_lmul_sew64 : coverpoint {get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")[2:0], 3'(vl_check(ins.hart, ins.issue, 1))}
+        iff (ins.trap == 0 & get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vsew") == 3)  {
+        // Each legal LMUL at SEW = 64 with vl = 1, VLMAX and a value in between, where VLEN makes them distinct
+        bins one_one = {{3'b000, 3'(vl_one)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins one_vlmax = {{3'b000, 3'(vl_vlmax)}};
+        `endif
+        `ifdef ZVL256B_SUPPORTED
+            bins one_legal = {{3'b000, 3'(vl_legal)}};
+        `endif
+        bins two_one = {{3'b001, 3'(vl_one)}};
+        bins two_vlmax = {{3'b001, 3'(vl_vlmax)}};
+        `ifdef ZVL128B_SUPPORTED
+            bins two_legal = {{3'b001, 3'(vl_legal)}};
+        `endif
+        bins four_one = {{3'b010, 3'(vl_one)}};
+        bins four_vlmax = {{3'b010, 3'(vl_vlmax)}};
+        bins four_legal = {{3'b010, 3'(vl_legal)}};
+        bins eight_one = {{3'b011, 3'(vl_one)}};
+        bins eight_vlmax = {{3'b011, 3'(vl_vlmax)}};
+        bins eight_legal = {{3'b011, 3'(vl_legal)}};
     }
 
     //////////////////////////////////////////////////////////////////////////////////

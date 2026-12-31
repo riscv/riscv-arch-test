@@ -7,7 +7,6 @@
 
 import math
 import random
-import re
 
 from testgen.coverpoints.registry import add_coverpoint_generator
 from testgen.coverpoints.vector.helpers import extract_coverpoint_sews
@@ -15,7 +14,7 @@ from testgen.data.params import PresetMask
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase, get_instruction_type_config
-from testgen.instructions.vector import get_legal_lmuls
+from testgen.instructions.vector import get_legal_lmuls, get_max_lmul
 from testgen.instructions.vector_params import generate_random_vector_params
 
 _NO_OVERLAP_MASKED = {("vs1", "v0"), ("vs2", "v0"), ("vd", "v0"), ("vs3", "v0")}
@@ -28,42 +27,16 @@ def make_vtype_agnostic(instr_name: str, instr_type: str, coverpoint: str, test_
     """
     sews, coverpoint = extract_coverpoint_sews(coverpoint)
 
-    eew = None
-    max_emul = 8
-    egs = 1
     config = get_instruction_type_config(instr_type)
     assert config.vector_data is not None
     masked = config.vector_data.maskable
-    if coverpoint.startswith("cr_vtype_agnostic_"):
-        suffix = coverpoint[len("cr_vtype_agnostic_") :]
-
-        # Capture _e8
-        eew_match = re.match(r"^e(\d+)", suffix)
-        if eew_match is not None:
-            eew = int(eew_match.group(1))
-
-        # Capture _lmulXmax or _emulXmax
-        emul_match = re.search(r"[el]mul(\d)max", suffix)
-        if emul_match is not None:
-            max_emul = int(emul_match.group(1))
-
-        # Capture _egsX
-        egs_match = re.search(r"egs(\d)", suffix)
-        if egs_match:
-            egs = int(egs_match.group(1))
+    egs = config.vector_data.egs
 
     test_chunks = []
     for sew in sews:
-        # Determine maximum supported lmul
-        if eew is None:
-            max_lmul = max_emul
-        elif eew / sew > 1:
-            max_lmul = max_emul / (eew / sew)
-        else:
-            max_lmul = max_emul
-
-        max_lmul = int(math.log2(max_lmul))
-        min_lmul = min(get_legal_lmuls(sew))
+        max_lmul = int(math.log2(get_max_lmul(instr_name, instr_type, sew, config.vector_data)))
+        # A fractional-LMUL test is skipped when SEW / LMUL > ELEN, so use LMUL >= 1 when the instruction allows it
+        min_lmul = min(max(min(get_legal_lmuls(sew)), 0), max_lmul)
 
         if egs != 1:
             # The minlmul for a crypto instruction must assume SEW=32, so lmul >= egs

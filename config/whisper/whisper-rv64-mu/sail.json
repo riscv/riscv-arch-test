@@ -389,9 +389,9 @@
           "read_idempotent": false,
           "write_idempotent": false,
           "misaligned_exceptions": {
-            "load_store": { "Some": "AlignmentException" },
+            "load_store": { "None": null },
             "vector": {
-              "Some": "AlignmentException"
+              "None": null
             },
             "amo": "AccessFault",
             "lrsc": "AccessFault"

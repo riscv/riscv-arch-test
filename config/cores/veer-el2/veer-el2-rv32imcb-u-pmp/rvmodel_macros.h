@@ -1,6 +1,6 @@
 # rvmodel_macros.h
 # RVMODEL macro definitions for the CHIPS Alliance VeeR EL2 core
-# Written against Cores-VeeR-EL2 commit 925f3a34bdadc8f28b12a70cfb73e043b0f5ef3d
+# Written against Cores-VeeR-EL2 commit d83591a0935abb00dbf2ad7d29aa61452e821920
 # Copyright (c) 2026, Harvey Mudd College
 # SPDX-License-Identifier: Apache-2.0
 
@@ -12,7 +12,7 @@
 #define STANDARD_SM_SUPPORTED
 
 # The testbench console/termination mailbox.
-#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/testbench/tb_top.sv#L100
+#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/testbench/tb_top.sv
 .EQU VEER_MAILBOX, 0xd0580000
 
 # The PIC and the external interrupt source that the testbench drives for the tests.
@@ -25,10 +25,10 @@
 
 # Program the region attributes in mrac (0x7C0) as VeeR's hello_world does, so that the
 # mailbox region is side-effect and console stores are not merged in the store buffer.
-#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/testbench/asm/hello_world.s#L41
+#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/testbench/asm/hello_world.s
 # Give the external interrupt source priority 15 and enable it in the PIC. The gateway
 # resets to level-triggered, active-high, and the threshold (meipt) resets to 0.
-#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/interrupts.md#L139-L149
+#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/interrupts.md
 #define RVMODEL_BOOT \
   li t0, 0x5f555555                            ;\
   csrw 0x7c0, t0                               ;\
@@ -42,7 +42,7 @@
 ##### TERMINATION #####
 
 # A byte store of 0xFF to the mailbox ends the simulation with TEST_PASSED.
-#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/testbench/tb_top.sv#L1005
+#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/testbench/tb_top.sv
 #define RVMODEL_HALT_PASS  \
   li t0, VEER_MAILBOX     ;\
   li t1, 0xff             ;\
@@ -51,7 +51,7 @@
     j self_loop_pass      ;
 
 # A byte store of 0x01 ends the simulation with TEST_FAILED.
-#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/testbench/tb_top.sv#L997
+#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/testbench/tb_top.sv
 #define RVMODEL_HALT_FAIL \
   li t0, VEER_MAILBOX     ;\
   li t1, 0x1              ;\
@@ -62,7 +62,7 @@
 ##### IO #####
 
 # Byte stores of 0x06..0x7E to the mailbox are echoed to the console.
-#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/testbench/tb_top.sv#L771
+#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/testbench/tb_top.sv
 #define RVMODEL_IO_WRITE_STR(_R1, _R2, _R3, _STR_PTR) \
 1:                           ;                        \
   lbu  _R1, 0(_STR_PTR)      ; /* Load byte */        \
@@ -80,9 +80,9 @@
 # Loads and stores fault only in the DCCM/PIC region (0xF) outside the DCCM (0xF004_0000)
 # and PIC (0xF00C_0000). The testbench backs every other address with memory.
 # No address faults for all access types, so RVMODEL_ACCESS_FAULT_ADDRESS is not defined.
-#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/memory-map.md#L265-L335
-#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/ifu/el2_ifu_ifc_ctl.sv#L238
-#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/lsu/el2_lsu_addrcheck.sv#L200
+#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/memory-map.md
+#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/ifu/el2_ifu_ifc_ctl.sv
+#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/lsu/el2_lsu_addrcheck.sv
 #define RVMODEL_ACCESS_FAULT_ADDRESS_FETCH 0xE0000000
 #define RVMODEL_ACCESS_FAULT_ADDRESS_LOAD  0xF0000000
 #define RVMODEL_ACCESS_FAULT_ADDRESS_STORE 0xF0000000
@@ -101,7 +101,7 @@
 # A word store of 0x81 | (N << 8) to the mailbox raises external interrupt source N, and 0x90
 # lowers every interrupt line. 0x80, which lowers one source, also pulses NMI, so it is not
 # used. The testbench only pulses the soft and timer lines for one cycle, so MSI is not tested.
-#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/testbench/tb_top.sv#L825-L898
+#   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/testbench/tb_top.sv
 #define RVMODEL_SET_MEXT_INT(_R1, _R2)          \
   li _R1, 0x81 | (VEER_EXT_INT_SRC << 8)       ;\
   li _R2, VEER_MAILBOX                         ;\

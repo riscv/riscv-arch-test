@@ -4,6 +4,12 @@
     background: #dde6f0;
   }
 
+  /* Rule names and coverpoints have no spaces, so let them break anywhere.
+     Otherwise they make their columns too wide. */
+  table.norm-rules > tbody > tr > td:not(:nth-child(2)) {
+    overflow-wrap: anywhere;
+  }
+
   /* Strip default gray background from typewriter font */
   code {
     background: transparent !important;

@@ -80,8 +80,11 @@
     add _TR1, _TR1, _TR0                                        ;\
     SREG _PAR, 0(_TR1)                                          ;
 
+// The PPN holds a 56-bit physical address, so PA bits 63:56 are dropped. Kept, they would set reserved PTE
+// bits 61:54 for an address above 2^56, such as an RVMODEL_ACCESS_FAULT_ADDRESS with its upper bits set.
 #define PTE_SETUP_RV64(_PAR, _PR, _TR0, _TR1, VA, level, mode)  ;\
-    srli _PAR, _PAR, 12                                         ;\
+    slli _PAR, _PAR, 8                                          ;\
+    srli _PAR, _PAR, 20                                         ;\
     slli _PAR, _PAR, 10                                         ;\
     or _PAR, _PAR, _PR                                          ;\
     .if (mode == sv39)                                          ;\

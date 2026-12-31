@@ -506,6 +506,19 @@ class RISCV_instruction
     current.eff_addr = current.rs1_val + current.imm;
   endfunction
 
+  virtual function void add_zilx_eff_address(bit scaled, bit uw);
+    bit [(XLEN-1):0] index;
+
+    index = current.rs1_val;
+    if (uw) begin
+      index = XLEN'(current.rs1_val[31:0]);
+    end
+    if (scaled) begin
+      index = index << current.insn[13:12];
+    end
+    current.eff_addr = current.rs2_val + index;
+  endfunction
+
   virtual function void add_fd(int offset, bit finx=0);
     current.has_fd = 1;
     current.fd = ops[offset].key;

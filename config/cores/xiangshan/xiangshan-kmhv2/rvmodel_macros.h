@@ -14,8 +14,8 @@
 
 # Simulation memory map (SimTop): the UART-lite at 0x4060_0000, the interrupt generator at
 # 0x4007_0000, the CLINT-style timer at 0x3800_0000 and the PLIC at 0x3C00_0000.
-#   https://github.com/OpenXiangShan/XiangShan/blob/e7bab53e66dfb3c4a1d11cf9519b0396f8576cae/src/test/scala/top/SimMMIO.scala#L44
-#   https://github.com/OpenXiangShan/XiangShan/blob/e7bab53e66dfb3c4a1d11cf9519b0396f8576cae/src/main/scala/system/SoC.scala#L77
+#   https://github.com/OpenXiangShan/XiangShan/blob/kunminghu-v2/src/test/scala/top/SimMMIO.scala
+#   https://github.com/OpenXiangShan/XiangShan/blob/kunminghu-v2/src/main/scala/system/SoC.scala
 #define XS_UART_TX 0x40600004
 #define XS_INTRGEN 0x40070000
 #define XS_CLINT 0x38000000
@@ -25,7 +25,7 @@
 
 # The reset vector is the simulated flash at 0x1000_0000, whose default image sets
 # mnstatus.NMIE, clears mstatus.MDT and jumps to 0x8000_0000.
-#   https://github.com/OpenXiangShan/difftest/blob/3729300ae233816d332d057f170472ebe35147b0/src/test/csrc/common/flash.cpp#L64
+#   https://github.com/OpenXiangShan/difftest/blob/master/src/test/csrc/common/flash.cpp
 # RVMODEL_BOOT only enables the IMSIC guest interrupt files (see Guest External Interrupts below).
 
 ##### TERMINATION #####
@@ -33,7 +33,7 @@
 # XiangShan's simulation trap is the custom-2 encoding 0x0000006b with rs1 = code; the emulator
 # reports HIT GOOD TRAP for code 0 and HIT BAD TRAP for code 1.
 #   Quote: def TRAP = BitPat("b000000000000?????000000001101011")
-#   https://github.com/OpenXiangShan/XiangShan/blob/e7bab53e66dfb3c4a1d11cf9519b0396f8576cae/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala#L564
+#   https://github.com/OpenXiangShan/XiangShan/blob/kunminghu-v2/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
 #define RVMODEL_HALT_PASS   \
   li a0, 0                 ;\
   .word 0x0005006b         ;\
@@ -50,7 +50,7 @@
 
 # A byte store to UART-lite offset 4 is written to the emulator's stdout. There is no status
 # register to poll and no initialisation.
-#   https://github.com/OpenXiangShan/XiangShan/blob/e7bab53e66dfb3c4a1d11cf9519b0396f8576cae/src/main/scala/device/AXI4UART.scala#L37
+#   https://github.com/OpenXiangShan/XiangShan/blob/kunminghu-v2/src/main/scala/device/AXI4UART.scala
 #define RVMODEL_IO_WRITE_STR(_R1, _R2, _R3, _STR_PTR) \
 1:                           ;                        \
   lbu  _R1, 0(_STR_PTR)      ;                        \
@@ -65,7 +65,7 @@
 
 # [0x3900_2000, 0x3A00_0000) has no read, write or execute permission in the PMA table, so
 # every access raises an access fault in the core without reaching the bus.
-#   https://github.com/OpenXiangShan/XiangShan/blob/e7bab53e66dfb3c4a1d11cf9519b0396f8576cae/src/main/scala/system/SoC.scala#L65
+#   https://github.com/OpenXiangShan/XiangShan/blob/kunminghu-v2/src/main/scala/system/SoC.scala
 #define RVMODEL_ACCESS_FAULT_ADDRESS 0x39800000
 
 ##### Machine Timer #####
@@ -88,7 +88,7 @@
 #   https://github.com/OpenXiangShan/XiangShan/issues/6366
 # External interrupts: interrupt-generator bit 0 drives PLIC source 1. Context 0 is hart 0 M-mode.
 # The generator applies a nonzero write after 1000 cycles and a zero write immediately.
-#   https://github.com/OpenXiangShan/XiangShan/blob/e7bab53e66dfb3c4a1d11cf9519b0396f8576cae/src/main/scala/device/AXI4IntrGenerator.scala#L60
+#   https://github.com/OpenXiangShan/XiangShan/blob/kunminghu-v2/src/main/scala/device/AXI4IntrGenerator.scala
 #define RVMODEL_SET_MEXT_INT(_R1, _R2)   \
   li _R2, XS_PLIC                       ;\
   li _R1, 7                             ;\

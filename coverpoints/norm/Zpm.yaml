@@ -11,6 +11,8 @@ normative_rule_definitions:
         "Ssnpm_H_cg/{cp_vs_pmlen_masking, cp_vu_pmlen_masking}",
         "Ssnpm_H_cg/{cp_vs_pmlen_zicfiss_amo, cp_vu_pmlen_zicfiss_amo, cp_vs_pmlen_zicfiss_ssp, cp_vu_pmlen_zicfiss_ssp}",
         "Ssnpm_H_cg/cp_vs_pmm",
+        "Ssnpm_cg/cp_pmlen_zicfiss_amo",
+        "Ssnpm_cg/cp_pmlen_zicfiss_ssp",
       ]
 
   # The ignore transformation differs depending on whether it applies to a virtual
@@ -26,6 +28,8 @@ normative_rule_definitions:
         "Ssnpm_H_cg/{cp_hlv_hs_spvp1_pmm, cp_hlv_hs_spvp0_pmm}",
         "Ssnpm_H_cg/{cp_vs_pmm_upper, cp_vu_pmm_upper, cp_hlv_hs_spvp1_pmm_upper, cp_hlv_hs_spvp0_pmm_upper}",
         "Ssnpm_H_cg/{cp_hlv_u_spvp1_pmm_upper, cp_hlv_u_spvp0_pmm_upper}",
+        "Ssnpm_cg/cp_pmlen_zicfiss_amo",
+        "Ssnpm_cg/cp_pmlen_zicfiss_ssp",
       ]
 
   # When applied to a physical address, including guest-physical addresses (i.e.,
@@ -54,6 +58,8 @@ normative_rule_definitions:
         "Ssnpm_H_cg/{cp_vs_pmlen_masking, cp_vu_pmlen_masking}",
         "Ssnpm_H_cg/{cp_vs_pmlen_zicfiss_amo, cp_vu_pmlen_zicfiss_amo, cp_vs_pmlen_zicfiss_ssp, cp_vu_pmlen_zicfiss_ssp}",
         "Ssnpm_H_cg/{cp_vs_pmm, cp_vu_pmm, cp_hlv_hs_spvp1_pmm, cp_hlv_hs_spvp0_pmm}",
+        "Ssnpm_cg/cp_pmlen_zicfiss_amo",
+        "Ssnpm_cg/cp_pmlen_zicfiss_ssp",
       ]
 
   # The transformation does not apply to implicit accesses such as page-table walks
@@ -73,6 +79,7 @@ normative_rule_definitions:
       [
         "{Smmpm_cg, Smnpm_S_cg, Smnpm_U_cg, Ssnpm_cg}/cp_pmlen_masking",
         "Ssnpm_H_cg/{cp_vs_pmlen_masking, cp_vu_pmlen_masking}",
+        "Ssnpm_H_cg/cp_vs_pmm",
       ]
 
   # The current standard only supports PMLEN=XLEN-48 (i.e., PMLEN=16 in RV64) and
@@ -164,6 +171,7 @@ normative_rule_definitions:
   - name: pm_cpu_only
     coverpoint: [
         "{Smmpm_cg, Smnpm_S_cg, Smnpm_U_cg, Ssnpm_cg}/cp_pmlen_masking",
+        "Ssnpm_H_cg/cp_vs_pmlen_masking",
       ] #Access from HPTW or other devices not tested.
 
   # Misaligned accesses are supported, subject to the same limitations as in the
@@ -194,6 +202,7 @@ normative_rule_definitions:
         "{Smmpm_cg, Smnpm_S_cg, Smnpm_U_cg, Ssnpm_cg}/cp_hardware_csr_writes_fault_load",
         "{Smmpm_cg, Smnpm_S_cg, Smnpm_U_cg, Ssnpm_cg}/cp_hardware_csr_writes_fault_store",
         "Ssnpm_H_cg/{cp_vs_hardware_csr_writes_fault_load, cp_vs_hardware_csr_writes_fault_store, cp_vu_hardware_csr_writes_fault_load, cp_vu_hardware_csr_writes_fault_store}",
+        "Ssnpm_H_cg/cp_vs_pmm",
       ]
 
   # Pointer masking is also applied, when applicable, to the memory access address
@@ -268,4 +277,5 @@ normative_rule_definitions:
         "Sm_mcsr_cg/cp_mcsrwalk_masked/{menvcfg, mseccfg, menvcfgh, mseccfgh}",
         "S_scsr_cg/cp_scsrwalk/senvcfg",
         "Ssnpm_H_cg/{cp_pmm_vsxl_clear, cp_pmm_vsuxl_clear}",
+        "Ssnpm_cg/cp_pmm_uxl_clear",
       ]

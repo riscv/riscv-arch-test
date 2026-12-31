@@ -1656,7 +1656,7 @@ Sv_HZicbo_cg_cp_vs_pte_vu_sv32_l0_d0_cbo_zero:
   LA(x13, svhzicbo_data)
   srli x13, x13, 12
   slli x13, x13, 10
-  LI(x15, PTE_U | PTE_V)
+  LI(x15, PTE_V)
   or x13, x13, x15
   SREG x13, 0(x8)
   hfence.gvma

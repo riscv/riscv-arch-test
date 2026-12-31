@@ -3,17 +3,48 @@ suite: S
 coverpoints:
   - name: cp_scsr_access
     description: csr read, write all 1s, write all 0s, set all 1s, clear all 1s, write back initial value of each register below
-    rules:
-      - csrrs and csrrc to each bit
+    notes: csrrs and csrrc to each bit
   - name: cp_scsrwalk
     goal: Walking 1s of legal supervisor CSRs
     description: "Set and clear each bit of each writable S-mode CSR to exercise bitfields: sstatus, scause, sie, stvec, scounteren, senvcfg, sscratch, sip.  Iterations that write a reserved senvcfg.CBIE (0b10) or senvcfg.PMM (0b01) value check the other bits exactly and only check that the field reads back a legal value.  sepc and stval are not tested because it is hard to express what values are legal."
-    rules:
-      - Illegal Instruction
+    notes: Illegal Instruction
+  - name: |-
+      cp_stvec_vaddr_walk1
+      cp_stvec_vaddr_walk0
+      cp_stvec_vaddr_pc
+      cp_stvec_vaddr_scratch
+    goal: stvec.BASE holds every valid 4-byte-aligned address when stvec.MODE = Direct
+    description: In S-mode, csrw stvec with MODE = Direct and BASE = each canonical virtual address with a walking 1 (0s in the msbs) and a walking 0 (1s in the msbs) through bits 2 to VALEN-2 of the largest supported Sv mode (bit 31 for Sv32), and with two physical addresses, the current pc and the scratch area, and read it back.  The walks need Sv32 or Sv39; the physical addresses are valid even when address translation is off.  Only valid addresses are written, because an invalid address may legally be converted.
+    expectation: stvec gets value written
+    bins: |-
+      walk1, walk0: 30 (Sv32), 36 (Sv39), 45 (Sv48) or 54 (Sv57) each
+      pc, scratch: 1 each
+  - name: |-
+      cp_sepc_vaddr_walk1
+      cp_sepc_vaddr_walk0
+      cp_sepc_vaddr_pc
+      cp_sepc_vaddr_scratch
+      cp_stval_vaddr_walk1
+      cp_stval_vaddr_walk0
+      cp_stval_vaddr_pc
+      cp_stval_vaddr_scratch
+    goal: sepc and stval hold every valid address
+    description: In S-mode, csrw sepc and stval with each canonical virtual address with a walking 1 (0s in the msbs) and a walking 0 (1s in the msbs) through bits 0 to VALEN-2 of the largest supported Sv mode, and with two physical addresses, the current pc and the scratch area, and read them back.  The walks need Sv32 or Sv39; the physical addresses are valid even when address translation is off.  Only valid addresses are written, because an invalid address may legally be converted.
+    expectation: Each value reads back as written (sepc bit 0 reads 0, and bit 1 reads 0 unless 2-byte instruction alignment is allowed).
+    bins: |-
+      walk1, walk0: 2 CSRs * (32 (Sv32), 38 (Sv39), 47 (Sv48) or 56 (Sv57)) each
+      pc, scratch: 2 CSRs * 1 each
+  - name: |-
+      cp_stval_zero
+      cp_stval_ilen_walk1
+      cp_stval_ilen_ones
+    goal: stval holds 0 and every ILEN-bit value
+    description: In S-mode, csrw stval with 0 and, when the illegal instruction encoding is reported in stval (REPORT_ENCODING_IN_STVAL_ON_ILLEGAL_INSTRUCTION), with a walking 1 through bits 0 to 31 and with all 32 bits set, and read it back.
+    expectation: Each value reads back as written
+    bins: 1 + 32 + 1
   - name: cp_csr_ro
     description: Write read-only CSRs (C00-EFF)
-    rules:
-      - Turning on satp.mode without having page tables will hang the system
+    notes: Turning on satp.mode without having page tables will hang the system
   - name: cp_satp
     goal: Read satp
     description: Read satp
@@ -35,22 +66,67 @@ coverpoints:
       Writing to the CSR field
       (WARL)
     description: Write 1 and 0 to SD with FS/VS/XS all 0.  Write cross-product of all bits of SD/ FS/ VS/XS.  128 bins of writes.
-    rules:
-      - Illegal instruction exception
+    notes: Illegal instruction exception
+  - name: cp_sxlen_ge_uxlen
+    goal: sstatus.UXL never makes UXLEN greater than SXLEN
+    description: On RV64 with Ss1p13, from S-mode csrw sstatus with UXL = 1 and with UXL = 2, the other bits unchanged, and read it back.
+    expectation: UXL reads back a legal value, which never makes UXLEN greater than SXLEN, matching the reference model.
+    bins: "2"
   - name: cp_sprivinst
     description: Execute ecall and ebreak and mret and and sfence.vma in supervisor mode
     bins: |-
       Changes affecting coverpoints:
       moved scsr accesses from M to Sm
       duplicated cp_sret_s to Sm and stripped TSR out of the S version.
-    rules:
-      - sepc should be pointing two instructions ahead.
+    notes: sepc should be pointing two instructions ahead.
   - name: cp_sret_s
     description: Execute sret in supervisor mode with cross-product of all values of sstatus.SPP/SPIE/SIE.  Return to supervisor mode after each sret.
-    rules:
-      - sepc should be pointing two instructions ahead.
+    notes: sepc should be pointing two instructions ahead.
   - heading: SXL tested with EndianS
   - heading: "*** if other supervisor extensions are supported, ifdef them in to run in M-mode, such as sstc to test access to stimecmp."
+  - heading: "S_Zicntr tests: counter access from S-mode and U-mode and instret counting in S-mode, run when Zicntr is also supported. The counters are cycle, time, instret and each hpmcounter that HPM_COUNTER_EN implements."
+  - name: cp_mcounteren_access_s
+    goal: mcounteren gates counter reads in S-mode
+    description: Write walking 1s and 0s to mcounteren.  Read from corresponding counter and counterh in S-mode and attempt to write it
+    expectation: Reads raise illegal instruction when the mcounteren bit is 0 and succeed when it is 1; writes raise illegal instruction, because the counters are read-only
+    bins: "{csrr, csrw} x counters x mcounteren bit {0, 1}"
+  - name: cp_scounteren_access_u
+    goal: scounteren gates counter reads in U-mode
+    description: Write walking 1s and 0s to scounteren with mcounteren = all 1s.  Read from corresponding counter and counterh in U-mode and attempt to write it
+    expectation: Reads raise illegal instruction when the scounteren bit is 0 and succeed when it is 1; writes raise illegal instruction
+    bins: "{csrr, csrw} x counters x scounteren bit {0, 1}"
+  - name: cp_mscounteren_access_u
+    goal: mcounteren and scounteren together gate counter reads in U-mode
+    description: Write walking 1s and 0s to both mcounteren and scounteren (the same value in each).  Read from corresponding counter and counterh in U-mode and attempt to write it
+    expectation: Reads raise illegal instruction when the counter's bit is 0 and succeed when it is 1; writes raise illegal instruction
+    bins: "{csrr, csrw} x counters x counter-enable bit {0, 1}"
+  - name: cp_mcounter_inc_inaccessible
+    goal: instret keeps counting while it is inaccessible
+    description: In S-mode, set mcounteren to all 1s and read instret, clear mcounteren so instret is inaccessible in S-mode, set mcounteren to all 1s again, then read instret and record the difference
+    expectation: The difference counts the instructions retired while instret was inaccessible, matching the reference model
+    bins: "1"
+  - name: cp_instret_add
+    goal: instret counts a retired instruction
+    description: In S-mode, read instret, execute add, read instret again and record the difference
+    expectation: The add retires and is counted; the difference matches the reference model
+    bins: "1"
+  - name: |-
+      cp_instret_ecall
+      cp_instret_ebreak
+    goal: ecall and ebreak do not retire
+    description: In S-mode, read instret, execute ecall (a T-SBI test call) or ebreak, read instret again after the trap returns and record the difference
+    expectation: ecall and ebreak raise exceptions and are not counted as retired; the difference matches the reference model
+    bins: 1 each
+  - name: cp_instret_wfi_pending
+    goal: wfi retires when a disabled interrupt is already pending
+    description: When supervisor software interrupts are implemented, with mstatus.TW = 0, sstatus.SIE = 0, sie.SSIE = 1 and sip.SSIP set, read instret, execute wfi in S-mode, read instret again and record the difference
+    expectation: No trap is taken, because sstatus.SIE = 0; wfi retires and the difference matches the reference model
+    bins: "1"
+  - name: cp_instret_wfi_wake
+    goal: wfi woken by an interrupt retires
+    description: With Sstc (menvcfg.STCE = 1), mstatus.TW = 0, sstatus.SIE = 0 and sie.STIE = 1, set stimecmp to fire soon, read instret, execute wfi in S-mode until sip.STIP is pending, read instret again and record the difference minus the 6 instructions retired by each pass of the wait loop
+    expectation: No trap is taken, because sstatus.SIE = 0; the timer interrupt wakes wfi, which retires, and the corrected difference matches the reference model on every implementation, however many times wfi resumes early
+    bins: "1"
   # The S_F, S_V and S_VF rows mirror the Sm_F, Sm_V and Sm_VF rows in Sm.yaml; keep them in step.
   - heading: "S_F tests (S_F-NN.S): the floating-point CSRs and sstatus.FS from S-mode, run when F is also supported."
   - name: cp_fcsr_access
@@ -63,9 +139,6 @@ coverpoints:
       Writing to the CSR field
       (WARL)
     description: Each different type of floating-point instruction crossed with four values of FS. Includes integer-result instructions that raise a flag after fflags is cleared (feq.s with a signaling NaN, fcvt.w.s of an inexact value, fcvt.wu.s of an out-of-range value, fcvtmod.w.d of a NaN).
-    rules:
-      - check FS becomes dirty where appropriate
-      - instructions that set fflags must set FS to dirty even if they write no floating-point register
   - name: cp_sstatus_FS_transition_nondeterministic
     goal: |-
       Writing to the CSR field
@@ -207,13 +280,12 @@ coverpoints:
       sew must be supported and rs2[XLEN-2:8] zero to verify the configuration is illegal due to the vill bit being set
     expectation: vill bit should be set
     notes: "spec: A vtype value with vill set is treated as an unsupported configuration."
-  - name: cp_vset_vill
-    goal: Confirm that writing 1 to vill clears other bits of vtype
+  - goal: Confirm that writing 1 to vill clears other bits of vtype
     description: Set rs1 nonzero, rs1 = 1 in XLEN-1, 11 in 7:6 (vma/vta). vsetvl rd, rs1, rs2 and vtype.vill = {0}
     expectation: vtype.vill becomes 1 and other bits become 0
     bins: "1"
     notes: |-
-      feature (coverpoint written): covered by coverpoint above
+      Covered by cp_vsetvl_rs2_vill.
       spec: When the vill bit is set, the other XLEN-1 bits in vtype shall be zero.
   - name: cp_vtype_vill_set_vl_0
     goal: Confirm that if an unsupported configuration is set, that vl is set to zero
@@ -313,9 +385,9 @@ coverpoints:
     notes: |-
       test written: yes
       spec: The vstart CSR is defined to have only enough writable bits to hold the largest element index (one less than the maximum VLMAX). Try to write a number greater than what is legal
-  - name: cp_sew_illegal
-    description: Cannot set SEW < 8, all set SEW must be powers of 2 (can accomplish this by looping and setting sew of 2x until vill bit is set and then confirm that vill bit is set whenever setting a non power of 2 sew in that range)
-    notes: "feature (coverpoint written): can't be tested"
+  - description: Cannot set SEW < 8, all set SEW must be powers of 2 (can accomplish this by looping and setting sew of 2x until vill bit is set and then confirm that vill bit is set whenever setting a non power of 2 sew in that range)
+    status: Not tested
+    notes: Cannot be tested.
   - name: cp_vl_walking1s_sew_lmul
     goal: Confirm that all vl CSR bit fields are correctly set for all combinations of sew and lmul (thus all VLMAX)
     description: |-
@@ -324,12 +396,11 @@ coverpoints:
       This is done by conducting a vsetivli every time followed by a walking one csr write to ensure the target sew and lmul were attempted to be written
     expectation: vl register will be set in accordance with vlmax
     bins: 4sew * 7 lmul * XLEN 1-hot values
-  - name: cp_vlen_illegal
-    description: Cannot set VLEN greater than 2^16, can check vl with eew = 8
+  - description: Cannot set VLEN greater than 2^16, can check vl with eew = 8
     expectation: |-
       vsetvli rs1={0, 1, 2, 3, 4, 7, 8, 9, 16, 32, 64... 2^16}
       corners: (rs1 - 1)
-    notes: "feature (coverpoint written): covered by csr writing tests"
+    notes: Covered by the vector CSR write tests.
   - description: The vector extension must have a consistent state at reset. In particular, vtype and vl must have values that can be read and then restored with a single vsetvl instruction. (make sure reset is called)
     notes: "feature (coverpoint written): untestable"
   - heading: "S_VF tests (S_VF-NN.S): vector floating-point instructions and sstatus.FS from S-mode, run when Zve32f is also supported."

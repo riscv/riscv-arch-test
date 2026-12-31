@@ -13,7 +13,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 INSTALL_DIR="${1:?Usage: install-xiangshan.sh <install-dir>}"
 XIANGSHAN_REPO="https://github.com/OpenXiangShan/XiangShan.git"
-XIANGSHAN_COMMIT="e7bab53e66dfb3c4a1d11cf9519b0396f8576cae" # kunminghu-v2
+XIANGSHAN_COMMIT="f2145ad6dd8cd2568711123c28ea5859ef1a60f6" # kunminghu-v2
 MILL_VERSION="0.12.3"
 VERILATOR_VERSION="v5.036"
 
@@ -49,10 +49,12 @@ git init "$INSTALL_DIR/XiangShan"
 # 4. Elaborate KunminghuV2Config and build the single-threaded emulator. KunminghuV2Config is the
 #    Kunminghu V2 system (CHI bus and OpenLLC); the cache-block management instructions are only
 #    enabled on CHI configurations ("def HasCMO = coreParams.HasCMO && p(EnableCHI)"). The
-#    Makefile's default OPT_FAST contains a clang-only flag, so the C++ is compiled with clang.
+#    Makefile's default OPT_FAST contains a clang-only flag, so the C++ is compiled with clang. It is
+#    also linked with clang: Verilator links with g++ by default, which fails when clang compiled
+#    against a newer libstdc++ than g++ links (undefined std::__glibcxx_assert_fail).
 (
   cd "$INSTALL_DIR/XiangShan"
-  NOOP_HOME="$PWD" make emu CONFIG=KunminghuV2Config EMU_THREADS=0 CXX=clang++ -j"$(nproc)"
+  NOOP_HOME="$PWD" make emu CONFIG=KunminghuV2Config EMU_THREADS=0 CXX=clang++ LINK=clang++ -j"$(nproc)"
 )
 cp -L "$INSTALL_DIR/XiangShan/build/emu" "$INSTALL_DIR/bin/emu"
 install -m 0755 "$SCRIPT_DIR/run-xiangshan.sh" "$INSTALL_DIR/bin/run-xiangshan.sh"

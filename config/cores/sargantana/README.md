@@ -2,8 +2,8 @@
 
 [Sargantana](https://github.com/bsc-loca/sargantana) is a 64-bit RISC-V core from the Barcelona
 Supercomputing Center. It is tested as integrated in [core_tile](https://github.com/bsc-loca/core_tile)
-(Vidriol instruction cache, OpenHW HPDcache and MMU) under Verilator, pinned to core_tile `1b9529b5`
-(v4.0.0; core `8db4398b`, v4.0) with the default `drac_pkg::DracDefaultConfig`.
+(Vidriol instruction cache, OpenHW HPDcache and MMU) under Verilator, pinned to core_tile `81e857ea`
+(v4.1.0; core `47291ebf`, v4.1) with the default `drac_pkg::DracDefaultConfig`.
 
 | Config                 | ISA                                                                                                                          | Modes         |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------- |

@@ -45,11 +45,11 @@ def run_act(
     ] = None,
     extensions: Annotated[
         str,
-        typer.Option("--extensions", "-e", help="Comma-separated list of extensions to generate tests for"),
+        typer.Option("--extensions", "-e", help="Comma-separated list of extensions or test groups to select"),
     ] = "all",
     exclude: Annotated[
         str,
-        typer.Option("--exclude", "-x", help="Comma-separated list of extensions to exclude from test generation"),
+        typer.Option("--exclude", "-x", help="Comma-separated list of extensions or test groups to exclude"),
     ] = "",
     certificate: Annotated[
         str | None,

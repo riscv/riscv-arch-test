@@ -1,0 +1,159 @@
+
+=== Cryptography Extensions
+
+==== Scalar Cryptography
+
+===== ext:zknd[] NIST AES Decryption
+
+include::{testplansdir}/Zknd.adoc[]
+
+include::norm/Zknd_norm_rules.adoc[]
+
+===== ext:zkne[] NIST AES Encryption
+
+include::{testplansdir}/Zkne.adoc[]
+
+include::norm/Zkne_norm_rules.adoc[]
+
+===== ext:zknh[] NIST SHA-2 Hashing
+
+include::{testplansdir}/Zknh.adoc[]
+
+include::norm/Zknh_norm_rules.adoc[]
+
+===== ext:zksed[] ShangMi SM4 Block Cipher
+
+include::{testplansdir}/Zksed.adoc[]
+
+include::norm/Zksed_norm_rules.adoc[]
+
+===== ext:zksh[] ShangMi SM3 Hashing
+
+include::{testplansdir}/Zksh.adoc[]
+
+include::norm/Zksh_norm_rules.adoc[]
+
+===== ext:zkr[] Entropy Source
+
+These test CSRs when the Zkr entropy extension is supported.  The seed CSR tests run once per
+privilege mode: Zkr_Sm in M-mode, Zkr_S in S-mode, and Zkr_U in U-mode.
+With the H extension, Zkr_H repeats the seed accesses from VS-mode and VU-mode.
+
+====== Zkr_Sm
+
+include::{testplansdir}/priv/Zkr_Sm.adoc[]
+
+====== Zkr_S
+
+include::{testplansdir}/priv/Zkr_S.adoc[]
+
+====== Zkr_U
+
+include::{testplansdir}/priv/Zkr_U.adoc[]
+
+====== Zkr_H
+
+include::{testplansdir}/priv/Zkr_H.adoc[]
+
+include::norm/Zkr_norm_rules.adoc[]
+
+===== ext:zkn[] NIST Algorithm Suite
+
+Zkn has no tests of its own.  It is tested by Zbkb, Zbkc, Zbkx, Zkne, Zknd, and Zknh.
+
+===== ext:zks[] ShangMi Algorithm Suite
+
+Zks has no tests of its own.  It is tested by Zbkb, Zbkc, Zbkx, Zksed, and Zksh.
+
+===== ext:zk[] Standard Scalar Cryptography
+
+Zk has no tests of its own.  Its Zkn and Zkr parts are tested by those suites.  Zkt is out of scope (<<t-untested>>).
+
+==== ext:zkt[] Data-Independent Execution Latency
+
+Zkt requires the instructions it lists to have data-independent latency.
+Latency is not architecturally visible, and measuring it with a cycle counter is unreliable: instruction fetch, branch prediction, superscalar issue, and out-of-order execution make the count depend on where the instruction is and what surrounds it, not only on its operand data.
+Zkt is therefore out of scope for certification and is not tested (<<t-untested>>).
+
+include::norm/Zkt_norm_rules.adoc[]
+
+==== Vector Cryptography
+
+===== ext:zvkb[] Vector Cryptography Bit Manipulation
+
+There are several Zvk* vector cryptography extensions.
+
+include::{testplansdir}/Zvkb.adoc[]
+
+include::norm/Zvkb_norm_rules.adoc[]
+
+===== ext:zvkg[] Vector GCM/GMAC
+
+Only SEW=32 is defined.
+
+include::{testplansdir}/Zvkg.adoc[]
+
+include::norm/Zvkg_norm_rules.adoc[]
+
+===== ext:zvkned[] Vector NIST AES Block Cipher
+
+Only SEW=32 is defined.
+
+include::{testplansdir}/Zvkned.adoc[]
+
+include::norm/Zvkned_norm_rules.adoc[]
+
+===== ext:zvknha[] and ext:zvknhb[] Vector NIST SHA-2 Hashing
+
+Zvknha uses SEW=32.  Zvknhb uses SEW=32 and SEW=64.
+
+<<t-Zvknha-coverpoints>> and <<t-Zvknhb-coverpoints>> list the vector hashing instructions for Zvknha and Zvknhb respectively.
+
+include::{testplansdir}/Zvknha.adoc[]
+include::{testplansdir}/Zvknhb.adoc[]
+
+include::norm/Zvknh_norm_rules.adoc[]
+
+===== ext:zvksed[] Vector ShangMi SM4 Block Cipher
+
+Only SEW=32 is defined.
+
+include::{testplansdir}/Zvksed.adoc[]
+
+include::norm/Zvksed_norm_rules.adoc[]
+
+===== ext:zvksh[] Vector ShangMi SM3 Hashing
+
+Only SEW=32 is defined.
+
+include::{testplansdir}/Zvksh.adoc[]
+
+include::norm/Zvksh_norm_rules.adoc[]
+
+===== ext:zvkn[] Vector NIST Algorithm Suite
+
+Zvkn has no tests of its own.  Its Zvkned, Zvknhb, and Zvkb parts are tested by those suites.  Zvkt is out of scope (<<t-untested>>).
+
+===== ext:zvknc[] Vector NIST Algorithm Suite with Carry-Less Multiplication
+
+Zvknc has no tests of its own.  It is tested by Zvkn and Zvbc.
+
+===== ext:zvkng[] Vector NIST Algorithm Suite with GCM
+
+Zvkng has no tests of its own.  It is tested by Zvkn and Zvkg.
+
+===== ext:zvks[] Vector ShangMi Algorithm Suite
+
+Zvks has no tests of its own.  Its Zvksed, Zvksh, and Zvkb parts are tested by those suites.  Zvkt is out of scope (<<t-untested>>).
+
+===== ext:zvksc[] Vector ShangMi Algorithm Suite with Carry-Less Multiplication
+
+Zvksc has no tests of its own.  It is tested by Zvks and Zvbc.
+
+===== ext:zvksg[] Vector ShangMi Algorithm Suite with GCM
+
+Zvksg has no tests of its own.  It is tested by Zvks and Zvkg.
+
+===== ext:zvkt[] Vector Data-Independent Execution Latency
+
+Zvkt is out of scope for certification and is not tested (<<t-untested>>).

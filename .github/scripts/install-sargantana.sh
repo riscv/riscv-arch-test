@@ -9,9 +9,9 @@ set -euo pipefail
 
 INSTALL_DIR="${1:?Usage: install-sargantana.sh <install-dir>}"
 CORE_TILE_REPO="https://github.com/bsc-loca/core_tile.git"
-# core_tile v4.0.0; rtl/core/sargantana is pinned by the superproject to
-# bsc-loca/sargantana 8db4398bd91a42e581c1ba83858d420ddfa6e923 (v4.0).
-CORE_TILE_COMMIT="1b9529b556b2fb88d73f1b76e790743572500efb"
+# core_tile v4.1.0; rtl/core/sargantana is pinned by the superproject to
+# bsc-loca/sargantana 47291ebf59d229c7eedbb8e83b9df61262bd69f7 (v4.1).
+CORE_TILE_COMMIT="81e857ea79827dff90fc9b52c0d728af333e160e"
 # README: "| Verilator | 5.004 |" is the documented minimum.
 VERILATOR_VERSION="v5.052"
 

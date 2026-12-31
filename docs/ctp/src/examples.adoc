@@ -2,11 +2,11 @@
 [appendix]
 == Examples
 
-This appendix gives examples of coverpoints and tests consistent with the test plan.  These examples are not the only way to satisfy the testplan.
+This appendix gives examples of coverpoints and tests consistent with the testplan.  These examples are not the only way to satisfy the testplan.
 
 === Unprivileged example: `add`
 
-Coverage is in I_coverage.svh:
+Coverage is in `coverpoints/unpriv/I_coverage.svh`:
 
 [[f-add-covergroup]]
 .`add` Covergroup
@@ -14,19 +14,35 @@ Coverage is in I_coverage.svh:
 ----
 covergroup I_add_cg with function sample(ins_t ins);
     option.per_instance = 0;
+    cmp_rd_rs1 : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.current.rd == ins.current.rs1 & ins.trap == 0 )  {
+        // Compare assignments of all registers
+    }
+
+    cmp_rd_rs1_rs2 : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.current.rd == ins.current.rs1 & ins.current.rd == ins.current.rs2 & ins.trap == 0 )  {
+        // Compare assignments of all registers
+    }
+
+    cmp_rd_rs2 : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.current.rd == ins.current.rs2 & ins.trap == 0 )  {
+        // Compare assignments of all registers
+    }
+
+    cmp_rs1_rs2 : coverpoint ins.get_gpr_reg(ins.current.rs1)  iff (ins.current.rs1 == ins.current.rs2 & ins.trap == 0 )  {
+        // Compare assignments of all registers
+    }
+
     cp_asm_count : coverpoint ins.ins_str == "add"  iff (ins.trap == 0 )  {
-        //Number of times instruction is executed
+        // Number of times instruction is executed
         bins count[]  = {1};
     }
-    cp_rs1 : coverpoint ins.get_gpr_reg(ins.current.rs1)  iff (ins.trap == 0 )  {
-        //RS1 register assignment
-    }
-    cp_rs2 : coverpoint ins.get_gpr_reg(ins.current.rs2)  iff (ins.trap == 0 )  {
-        //RS2 register assignment
-    }
+
     cp_rd : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.trap == 0 )  {
-        //RD register assignment
+        // RD register assignment
     }
+
+    cp_rs1 : coverpoint ins.get_gpr_reg(ins.current.rs1)  iff (ins.trap == 0 )  {
+        // RS1 register assignment
+    }
+
     cp_rs1_edges : coverpoint unsigned'(ins.current.rs1_val)  iff (ins.trap == 0 )  {
         `ifdef UDB_MXLEN_32
             bins zero     = {0};
@@ -42,7 +58,7 @@ covergroup I_add_cg with function sample(ins_t ins);
             bins walkeven = {32'b01010101010101010101010101010101};
             wildcard bins random = {32'b01???????????????????????????010};
         `else
-            bins zero     = {0};
+            bins zero  = {0};
             bins one      = {64'b0000000000000000000000000000000000000000000000000000000000000001};
             bins two      = {64'b0000000000000000000000000000000000000000000000000000000000000010};
             bins min      = {64'b1000000000000000000000000000000000000000000000000000000000000000};
@@ -62,33 +78,23 @@ covergroup I_add_cg with function sample(ins_t ins);
             wildcard bins random = {64'b01???????????????????????????????????????????????????????????010};
         `endif
     }
+
+    cp_rs2 : coverpoint ins.get_gpr_reg(ins.current.rs2)  iff (ins.trap == 0 )  {
+        // RS2 register assignment
+    }
+
     cp_rs2_edges : coverpoint unsigned'(ins.current.rs2_val)  iff (ins.trap == 0 )  {
         `ifdef UDB_MXLEN_32
-            bins zero  =    {0};
- ...
+            bins zero     = {0};
+            ...
         `else
-            bins zero  = {0};
+            bins zero     = {0};
             ...
         `endif
     }
+
     cr_rs1_rs2_edges : cross cp_rs1_edges,cp_rs2_edges  iff (ins.trap == 0 )  {
-        //Cross coverage of RS1 edges and RS2 edges
-    }
-    cmp_rs1_rs2 : coverpoint ins.get_gpr_reg(ins.current.rs1)  iff (ins.current.rs1 == ins.current.rs2 & ins.trap == 0 )  {
-        //Compare assignments of all registers
-    }
-    cmp_rd_rs1 : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.current.rd == ins.current.rs1 & ins.trap == 0 )  {
-        //Compare assignments of all registers
-    }
-    cmp_rd_rs2 : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.current.rd == ins.current.rs2 & ins.trap == 0 )  {
-        //Compare assignments of all registers
-    }
-    cmp_rd_rs1_rs2 : coverpoint ins.get_gpr_reg(ins.current.rd)  iff (ins.current.rd == ins.current.rs1 & ins.current.rd == ins.current.rs2 & ins.trap == 0 )  {
-        //Compare assignments of all registers
-    }
-    cp_gpr_hazard_rw : coverpoint check_gpr_hazards(ins.hart, ins.issue)  iff (ins.trap == 0 )  {
-        //GPR Hazard
-        bins hazards[]  = {NO_HAZARD, RAW_HAZARD, WAW_HAZARD, WAR_HAZARD};
+        // Cross coverage of RS1 edges and RS2 edges
     }
 endgroup
 ----
@@ -104,6 +110,7 @@ Corresponding RV32 tests are in `tests/rv32i/I/I-add-00.S` and any subsequent nu
   RVTEST_TESTDATA_LOAD_INT(x3, x29) # load rs2: x29 = 0x3d120729
 I_add_cg_cp_rs1_b0:
   add x28, x0, x29 # perform operation
+  # Check if x28 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x28, I_add_cg_cp_rs1_b0, I_add_cg_cp_rs1_b0_str)
 
 # Testcase cp_rs1 (Test source rs1 = x1)
@@ -111,6 +118,7 @@ I_add_cg_cp_rs1_b0:
   RVTEST_TESTDATA_LOAD_INT(x3, x10) # load rs2: x10 = 0x1f8b4c83
 I_add_cg_cp_rs1_b1:
   add x25, x1, x10 # perform operation
+  # Check if x25 contains the expected result. x2 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x2, x5, x4, x25, I_add_cg_cp_rs1_b1, I_add_cg_cp_rs1_b1_str)
 
   mv x30, x2 # switch signature pointer register to avoid conflict with test
@@ -119,6 +127,7 @@ I_add_cg_cp_rs1_b1:
   RVTEST_TESTDATA_LOAD_INT(x3, x9) # load rs2: x9 = 0x6b5ec0b1
 I_add_cg_cp_rs1_b2:
   add x26, x2, x9 # perform operation
+  # Check if x26 contains the expected result. x30 is the signature ptr, x5 is the link ptr, x4 is a temp reg.
   RVTEST_SIGUPD(x30, x5, x4, x26, I_add_cg_cp_rs1_b2, I_add_cg_cp_rs1_b2_str)
 ----
 

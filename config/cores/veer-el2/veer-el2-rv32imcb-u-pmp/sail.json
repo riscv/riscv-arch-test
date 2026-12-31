@@ -21,11 +21,11 @@
     // The counters increment from mhpmc_inc_r, decoded from the mhpmevent value held
     // while the writing instruction is in the r stage; the new event takes effect only
     // after the write.
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L2603-L2605
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
     "hpmcounter_increments_in_self_hpmevent_write": false,
     // The precision of the HPM counter, upto 64 bits.
     // mhpmcounter3..6 are 64-bit counters: {mhpmcNh, mhpmcN} increment together.
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L2746-L2753
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
     "hpmcounter_width_bits": 64,
     // The width of the `mhpmevent` CSRs, upto 64 bits, if Sscofpmf is
     // not supported.  On RV32 without Sscofpmf, this can be upto 32,
@@ -35,7 +35,7 @@
     // bits of the CSRs that are used as the event selector.
     // VeeR EL2 stores bits 9:0 of mhpmevent3..6. A write of an unsupported event, or with any
     // of bits 31:10 set, stores 0 instead, which Sail does not model.
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L2807-L2829
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
     "hpmevent_width_bits": 10,
     "mcountinhibit": {
       // Whether the `mcountinhibit` CSR is implemented.
@@ -44,16 +44,16 @@
       // bits of the CSR are writable.  Note that bit 1 cannot be written
       // to as it is read-only zero.
       // VeeR EL2 implements CY (0), IR (2) and HPM3..HPM6 (6:3); bits 31:7 read zero.
-      //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L2871-L2872
+      //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
       "writable_bits": { "len": 32, "value": "0x0000_007D" }
     },
     // menvcfg reads as zero.
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L3002
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
     "writable_fiom": false,
     // VeeR EL2 implements mhpmcounter3..6 / mhpmevent3..6 only (see HPM_COUNTER_EN in
     // veer-el2-rv32imcb-u-pmp.yaml), so bits 3..6 are the only HPM counters that exist.
     //   Quote: "0xB03 ... mhpmcounter3" through "0xB06 ... mhpmcounter6"
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/csrs.md
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/csrs.md
     "writable_hpm_counters": {
       "len": 32,
       "value": "0x0000_0078"
@@ -74,7 +74,7 @@
     // VeeR EL2 makes CY (0), IR (2) and HPM3..HPM6 (6:3) writable; TM (1) is read-only zero
     // because there is no time CSR. MCOUNTENABLE_EN in the yaml marks only bits 3..6, because
     // UDB requires bits 0..2 to be read-only zero without Zicntr.
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L2856
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
     "mcounteren_writable_bits": {
       "len": 32,
       "value": "0x0000_007D"
@@ -97,7 +97,7 @@
     // 4-byte aligned (base_alignment 2) and both MODE=0 (Direct) and MODE=1 (Vectored)
     // are representable. Must agree with MTVEC_MODES and MTVEC_BASE_ALIGNMENT_* in the
     // UDB config.
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L1691
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
     "mtvec": {
       "direct": {
         "supported": true,
@@ -160,7 +160,7 @@
     // `xtval` registers.
     // mtval takes the PC for ebreak and fetch access faults, the encoding for illegal
     // instructions, and the address for load/store misaligned and access faults.
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L1887-L1899
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
     "xtval_nonzero": {
       // A U-mode CSR privilege violation (csr_acc_r) sets mtval to 0 instead, which this
       // single flag cannot express.
@@ -218,7 +218,7 @@
       //                        value is not legal.
       // VeeR EL2 stores one MPP bit: a write of 2 reads back as M, and a write of 1 reads back as U.
       // Sail cannot model this.
-      //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L1661
+      //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
       "illegal_privilege": "IllegalPriv_Lowest",
       // The configuration option determines how to handle the reserved behavior: Odd-numbered registers for RV32Zdinx.
       // "Zdinx_Fatal"  – raise a Sail exception, stopping execution.
@@ -256,7 +256,7 @@
     },
     // The yaml declares Sm 1.11 because EL2 has no mstatush or mconfigptr, but EL2 implements
     // the 1.12 CSRs menvcfg(h) and mseccfg(h), so 1.12 is the closer model here.
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/csrdecode_mu#L79-L85
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/csrdecode_mu
     "privileged_isa_version": "Privileged_ISA_1_12"
   },
   "memory": {
@@ -284,7 +284,7 @@
       // alignment exception is raised there. Accesses that cross a region boundary do
       // raise a misaligned exception, which this global setting cannot express.
       //   Quote: "Accesses across region boundaries always cause a misaligned exception."
-      //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/memory-map.md
+      //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/memory-map.md
       "exceptions": {
         "load_store": { "None": null },
         "vector": { "None": null },
@@ -419,7 +419,7 @@
     "clock_frequency": 1000000000,
     "instructions_per_tick": 2,
     // WFI is a NOP, so it completes at once and never times out when mstatus.TW=1.
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/docs/source/power.md#L631
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/docs/source/power.md
     "wfi_is_nop": true,
     // WFI is optionally available to User mode.  Note that even if
     // `wfi_is_nop` is set to `true` above, it will still not be
@@ -451,7 +451,7 @@
     // width restrictions mentioned above.
     // VeeR EL2 event 21 (MHPME_INST_FENCE) counts committed FENCE instructions. It has no
     // event for misaligned-access exceptions, and no TLB.
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L2627
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
     "event_selectors": [
       {
         "event": "EV_FENCE",
@@ -535,7 +535,7 @@
       }
     },
     // misa.B reads 0, although Zba, Zbb and Zbs are implemented.
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/el2_dec_tlu_ctl.sv#L2945
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/el2_dec_tlu_ctl.sv
     "B": {
       "mutable_misa": false,
       "supported": false
@@ -648,7 +648,7 @@
     // Sail-only: EL2 implements cycle(h) and instret(h) but no time CSR, so the yaml cannot
     // claim Zicntr. Sail makes cycle and instret accessible only with Zicntr
     // (model/extensions/Zicntr/zicntr_control.sail:18-23), so it is enabled here to model them.
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/csrdecode_mu#L86-L89
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/csrdecode_mu
     "Zicntr": {
       "supported": true
     },
@@ -666,7 +666,7 @@
     },
     // The M+U build decodes hpmcounter3..6 and their high halves; writable_hpm_counters
     // above and HPM_COUNTER_EN in the yaml say which counters exist.
-    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/925f3a34/design/dec/csrdecode_mu#L90-L97
+    //   https://github.com/chipsalliance/Cores-VeeR-EL2/blob/main/design/dec/csrdecode_mu
     "Zihpm": {
       "supported": true
     },

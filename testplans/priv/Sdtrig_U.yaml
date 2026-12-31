@@ -73,9 +73,6 @@ coverpoints:
       2 address * 3 XSL * 2 ops
       if RV64:
       2 address * 3 XSL * 4 ops
-    rules:
-      - Sdtrig_Aext_lr_op
-      - Sdtrig_Aext_sc_op
   - name: cp_lrsc_data
     goal: |-
       lr instructions are loads
@@ -95,9 +92,6 @@ coverpoints:
       - sc is performed while Store = 1 or
       - lr is performed while Load = 1
     bins: 2 tdata2 * 3 XSL * 2 ops (lr/sc of XLEN width; size=0 data matches are defined only for XLEN-wide accesses)
-    rules:
-      - Sdtrig_Aext_lr_op
-      - Sdtrig_Aext_sc_op
   - name: cp_amo
     goal: Amo is a load for the read portion and a store for the write portion
     description: |-
@@ -108,11 +102,6 @@ coverpoints:
       Perform each AMO (amoswap/add/and/or/xor/max/maxu/min/minu .w, and .d if RV64) to scratch with rd != x0
     expectation: Breakpoint exception if load or store are set and the access address matches tdata2
     bins: 2 address * 3 XSL * 9 (RV64 18) AMOs
-    rules:
-      - Sdtrig_AMO_read
-      - Sdtrig_AMO_read_addr
-      - Sdtrig_AMO_store
-      - Sdtrig_AMO_store_addr
   - heading: "Notes:\nUNSPECIFIED whether failing SC instructions are stores; do not test.\nUNSPECIFIED whether amo's match on data: do not test"
   - name: Combined Accesses
     description: |-
@@ -131,8 +120,6 @@ coverpoints:
       Perform v{l/s}e{8/16/32/64}.v to scratch
     expectation: Breakpoint exception if the tdata2 matches a address in the vector store and tdata1.size = SEW or 0
     bins: 2 address * legal sizes (up to 7) * 4 SEW * 2 ops
-    rules:
-      - Sdtrig_mult_mem_access
   - name: cp_vector_accesses
     goal: Accesses match as if happened individually
     description: |-
@@ -146,8 +133,6 @@ coverpoints:
       Breakpoint exception if the tdata2 = scratch
       Breakpoint exception when tdata2 = scratch+8 and vl reaches it (AVL 9; vl = VLMAX < 9 for e64 at VLEN 128)
     bins: 3 address * 2 Vector Lengths * 4 SEW * 2 ops
-    rules:
-      - Sdtrig_mult_mem_access
   - name: cp_vector_mask
     goal: Masked vector operations do not match
     description: |-
@@ -162,16 +147,10 @@ coverpoints:
       Breakpoint exception when the element at tdata2 is active
       No breakpoint exception when the element at tdata2 is masked off
     bins: 2 mask states * 4 SEW * 2 ops
-    rules:
-      - Sdtrig_mult_mem_access
   - name: Cache Operations
     description: |-
       Repeat for each of UDB_SDTRIG_NUM_TRIGGERS if UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS[i]:
       tselect = i
-    rules:
-      - Sdtrig_caches_stores_1
-      - Sdtrig_caches_stores_2
-      - Sdtrig_caches_stores_3
   - name: cp_cache_zicbom
     goal: cbo.clean, cbo.flush, and cbo.inval match as if they are stores
     description: |-
@@ -183,8 +162,6 @@ coverpoints:
       Perform CBO.{CLEAN/FLUSH/INVAL} to {scratch}
     expectation: Breakpoint exception when tdata2 = scratch and store = 1 and size = 0 and select = 0
     bins: 4 addrs * 2 selects * legal sizes (up to 7) * 3 XSL * 3 ops
-    rules:
-      - Sdtrig_cache_clears
   - name: cp_cache_zicboz
     goal: cbo.zero matches as if it is a store
     description: |-
@@ -196,8 +173,6 @@ coverpoints:
       Perform CBO.ZERO to scratch
     expectation: Breakpoint exception when tdata2 = scratch and store = 1 and size = 0 and select = 0
     bins: 4 addrs * 2 selects * legal sizes (up to 7) * 3 XSL
-    rules:
-      - Sdtrig_cbo_zero
   - name: cp_cache_zicbop
     goal: The prefetch instructions don’t match at all.
     description: |-
@@ -209,8 +184,6 @@ coverpoints:
       Perform PREFETCH.{i/r/w} to scratch
     expectation: No exceptions
     bins: 2 values * 2 selects * 3 ops
-    rules:
-      - Sdtrig_prefetch
   - name: "Mcontrol6 tests: test fire and don't fire for each scenario"
     description: |-
       Repeat for each of UDB_SDTRIG_NUM_TRIGGERS if UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS[i]:
@@ -248,11 +221,6 @@ coverpoints:
       perform add x0, x1, x2
     expectation: Breakpoint exception on PC of add x0, x1, x2 if tdata2 points to it and tdata1.execute = 1
     bins: 2 values * 8 XSL
-    rules:
-      - Sdtrig_mcontrol6_select_address
-      - Sdtrig_mcontrol6_execute
-      - Sdtrig_mcontrol6_store
-      - Sdtrig_mcontrol6_load
     notes: "comments on test results: Exceptions on triggers when execute = 1"
   - name: cp_mcontrol6_load_store_adr
     description: |-
@@ -264,11 +232,6 @@ coverpoints:
       Breakpoint exception on LW if access address matches tdata2 and tdata1.load = 1
       Breakpoint exception on SW if access address matches tdata2 and tdata1.store = 1
     bins: 3 addresses * 8 XSL * 2 ops * 2 offsets
-    rules:
-      - Sdtrig_mcontrol6_select_address
-      - Sdtrig_mcontrol6_execute
-      - Sdtrig_mcontrol6_store
-      - Sdtrig_mcontrol6_load
     notes: "comments on test results: Exceptions when XSL = 2 or 1 when tdata2 = scratch"
   - name: cp_mcontrol6_execute_data
     description: |-
@@ -280,11 +243,6 @@ coverpoints:
       on RV64, size = 0 with a 32-bit instruction relies on the zero-extension in Sdtrig_mcontrol6_select_data
     expectation: Breakpoint exception on fetched instruction if tdata2 matches opcode and tdata1.execute = 1
     bins: 2 values * 8 XSL
-    rules:
-      - Sdtrig_mcontrol6_select_data
-      - Sdtrig_mcontrol6_execute
-      - Sdtrig_mcontrol6_store
-      - Sdtrig_mcontrol6_load
     notes: "comments on test results: Exceptions when tdata2 = 0x00008013, and execute = 1"
   - name: cp_mcontrol6_load_store_data
     description: |-
@@ -297,11 +255,6 @@ coverpoints:
       Breakpoint exception on the load if access data matches tdata2 and tdata1.load = 1
       Breakpoint exception on the store if access data matches tdata2 and tdata1.store = 1
     bins: 8 XSL * 2 ops (tdata2 values not binned because the data a load reads is not visible to coverage)
-    rules:
-      - Sdtrig_mcontrol6_select_data
-      - Sdtrig_mcontrol6_execute
-      - Sdtrig_mcontrol6_store
-      - Sdtrig_mcontrol6_load
     notes: "comments on test results: Exceptions when td2 = the stored value, and XSL = 1/2/3"
   - name: cp_mcontrol6_execute_size
     description: |-
@@ -315,12 +268,6 @@ coverpoints:
       size = 0 with c.nop, or with addi on RV64, relies on the zero-extension in Sdtrig_mcontrol6_select_data
     expectation: Breakpoint exception if the size of the instruction matches the trigger size in mcontrol6 and tdata1.execute = 1
     bins: 2 values * legal sizes (up to 7) * 2 ops
-    rules:
-      - Sdtrig_mcontrol6_size_8bit
-      - Sdtrig_mcontrol6_size_16bit
-      - Sdtrig_mcontrol6_size_32bit
-      - Sdtrig_mcontrol6_size_48bit
-      - Sdtrig_mcontrol6_size_64bit
     notes: "comments on test results: Exceptions when td2 = op, size = 0. Note: warls size to zero"
   - name: cp_mcontrol6_load_store_size
     description: |-
@@ -341,11 +288,6 @@ coverpoints:
       if ZCD_SUPPORTED, also perform c.{fld/fldsp/fsd/fsdsp}
     expectation: Breakpoint exception if the size of the memory access matches the trigger size in mcontrol6
     bins: 2 values * legal sizes (up to 5) * up to 36 instructions
-    rules:
-      - Sdtrig_mcontrol6_size_8bit
-      - Sdtrig_mcontrol6_size_16bit
-      - Sdtrig_mcontrol6_size_32bit
-      - Sdtrig_mcontrol6_size_64bit
     notes: Sizes 4 (48-bit) and 6 (128-bit) are not tested; size 6 is never written (Sail 0.16 disables sizes above XLEN)
   - name: cp_mcontrol6_match
     goal: Test boundaries for match conditions
@@ -361,11 +303,6 @@ coverpoints:
       perform SD{0x0},{0x123456789ABCDEF0-1} {0x123456789ABCDEF0},{0x123456789ABCDEF0+1},{0xFFFFFFFFFFFFFFFF} to scratch
     expectation: Breakpoint exception if the store data meets the condition set by tdata1.match
     bins: legal matches (up to 4) * 5 ops
-    rules:
-      - Sdtrig_mcontrol6_match_equal
-      - Sdtrig_mcontrol6_match_ge
-      - Sdtrig_mcontrol6_match_lt
-      - Sdtrig_mcontrol6_match_not_equal
   - name: cp_mcontrol6_match_napot
     description: |-
       tdata1.select = 1 (data)
@@ -383,11 +320,6 @@ coverpoints:
       Breakpoint exception if the store data meets the condition set by tdata1.match
       (zero bit x is a NAPOT range of 2^(x+1) bytes, so every range from 2^1 to 2^min(maskmax6, XLEN-1) is tested)
     bins: legal matches (up to 2) * min(UDB_SDTRIG_MCONTROL6_MASKMAX6, XLEN-1) values * 3 ops
-    rules:
-      - Sdtrig_mcontrol6_match_napot
-      - Sdtrig_mcontrol6_match_not_napot
-      - Sdtrig_mcontrol6_match_napot_legal
-      - Sdtrig_mcontrol6_match_napot_mask
   - name: cp_mcontrol6_match_mask
     description: |-
       tdata1.select = 1 (data)
@@ -407,11 +339,6 @@ coverpoints:
       in each half: the value, differs only outside the mask, differs inside the mask, the value with the other half nonzero
     expectation: Breakpoint exception if the store data meets the condition set by tdata1.match
     bins: legal matches (up to 4) * 11 values
-    rules:
-      - Sdtrig_mcontrol6_match_mask_low
-      - Sdtrig_mcontrol6_match_mask_high
-      - Sdtrig_mcontrol6_match_not_mask_low
-      - Sdtrig_mcontrol6_match_not_mask_high
   - name: cp_mcontrol6_match_size_store
     goal: Every legal match crossed with every legal size on a select = 1 store trigger in U-mode
     description: |-
@@ -419,9 +346,6 @@ coverpoints:
       tdata1 is written through T-SBI.
     expectation: As Sdtrig_Sm cp_mcontrol6_match_size_store
     bins: NTRIG * legal matches * legal sizes * {fired, not fired, other width}
-    rules:
-      - Sdtrig_mcontrol6_comparisons
-      - Sdtrig_mcontrol6_select_data
   - name: cp_mcontrol6_match_size_load
     goal: Every legal match crossed with every legal size on a select = 1 load trigger in U-mode
     description: |-
@@ -429,9 +353,6 @@ coverpoints:
       tdata1 is written through T-SBI.
     expectation: As Sdtrig_Sm cp_mcontrol6_match_size_load
     bins: NTRIG * legal matches * legal sizes * {fired, not fired, other width}
-    rules:
-      - Sdtrig_mcontrol6_comparisons
-      - Sdtrig_mcontrol6_select_data
   - name: MControl6 Chain
     description: |-
       Repeat for each of UDB_SDTRIG_NUM_TRIGGERS if UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS[i] and UDB_SDTRIG_MCONTROL6_SUPPORTED_TRIGGERS[i+1]:
@@ -465,8 +386,6 @@ coverpoints:
       perform SW (RV32) / SD (RV64) {the value/0} to {scratch/scratch+8} (XLEN-wide, as size = 0 needs)
     expectation: Breakpoint exception from final trigger in chain if all triggers match simultaneously
     bins: 2 store values * 2 addresses
-    rules:
-      - Sdtrig_mcontrol6_chain_start
     notes: "comments on test results: Be careful of order when setting up chain, enable chain last"
   - heading: "Notes:"
   - heading: uncertain and uncertainen not tested because optional and unpredictable
@@ -499,8 +418,6 @@ coverpoints:
       breakpoint exception occurs,
       m,s,u,vs,vu are cleared, pending is cleared
     bins: "1"
-    rules:
-      - Sdtrig_icount_match_eq1
   - name: cp_icount_instr
     description: |-
       tdata.pending = 0
@@ -511,41 +428,24 @@ coverpoints:
       CSRR tval
     expectation: Count decreases when the instruction retires after having been fetched in U-mode and tdata1.u = 1. Tval=0 after firing, pending=0 after firing.
     bins: "2 priv bits (tdata1 readback: u clear and count unchanged, u set and counted to 0)"
-    rules:
-      - Sdtrig_icount_access
-      - Sdtrig_icount_match1
-      - Sdtrig_icount_match_gt1
-      - Sdtrig_icount_pending
-      - Sdtrig_icount_action0
   - name: cp_icount_instr_fire
     goal: icount fires after count instructions
     description: |-
       cp_icount_instr with tdata1.u = 1: the breakpoint taken while the icount trigger armed with count = 9 is selected
     expectation: Breakpoint exception with tval = 0, before the instruction after the 9th
     bins: "1"
-    rules:
-      - Sdtrig_icount_match1
-      - Sdtrig_icount_match_gt1
-      - Sdtrig_icount_action0
   - name: cp_icount_trap
     description: |-
       tdata1.count = 1
        perform illegal instruction trap in U-mode, CSRR tdata1.count
     expectation: Count decreases when a trap is taken from a privilege mode where the trigger is enabled
     bins: "2 priv bits (tdata1 readback: u clear and count unchanged, u set and counted to 0)"
-    rules:
-      - Sdtrig_icount_match2
-      - Sdtrig_icount_match_non_reexecuted
-      - Sdtrig_icount_all_traps_match
   - name: cp_icount_trap_fire
     goal: A trap taken in a mode where the trigger is enabled is counted, and pending fires after the handler returns
     description: |-
       cp_icount_trap with tdata1.u = 1: the breakpoint taken on the xRET that returns from the illegal-instruction trap
     expectation: Breakpoint exception on return from the trap handler
     bins: "1"
-    rules:
-      - Sdtrig_icount_match2
-      - Sdtrig_icount_pending_set
   - name: cp_icount_eq0
     description: |-
       tdata1.pending = {0/1}
@@ -556,16 +456,12 @@ coverpoints:
       Count stays at 0 until explicitly written
       Breakpoint exception occurs when tdata1.pending = 1
     bins: "2 pending (tdata1 readback: count stays 0, pending cleared)"
-    rules:
-      - Sdtrig_icount_count_zero
   - name: cp_icount_eq0_fire
     goal: A pending icount trigger fires before the next instruction
     description: |-
       cp_icount_eq0 with tdata1.pending = 1: the breakpoint taken on return to U-mode after the CSRW that writes count = 0, pending = 1
     expectation: Breakpoint exception before the next U-mode instruction (after the T-SBI return); pending is cleared
     bins: "1"
-    rules:
-      - Sdtrig_icount_pending
   - name: "Itrigger tests: test fire and don't fire for each scenario"
     description: |-
       Repeat for each of UDB_SDTRIG_NUM_TRIGGERS if UDB_SDTRIG_ITRIGGER_SUPPORTED_TRIGGERS[i]:
@@ -670,10 +566,6 @@ coverpoints:
       After each case, rvtest_trap_count is written to the signature.
     expectation: Breakpoint exception if mhvalue equals mcontext
     bins: triggers that support the type * 3 mhvalues
-    rules:
-      - Sdtrig_icount_textra
-      - Sdtrig_mcontrol6_textra
-      - Sdtrig_textra32_mhselect_mcontext
   - name: |-
       cp_textra_scontext_icount
       cp_textra_scontext_mcontrol6
@@ -709,14 +601,6 @@ coverpoints:
       triggers that support the type * 4 svalues * 4 masks
       if RV64:
       triggers that support the type * 6 svalues * 6 masks
-    rules:
-      - Sdtrig_icount_textra
-      - Sdtrig_mcontrol6_textra
-      - Sdtrig_textra32_sselect_scontext
-      - Sdtrig_textra32_sbytemask
-      - Sdtrig_textra64_sbytemask
-      - Sdtrig_textra32_byte_granular
-      - Sdtrig_textra64_byte_granular
   - name: |-
       cp_textra_scontext_all_icount
       cp_textra_scontext_all_mcontrol6
@@ -765,9 +649,4 @@ coverpoints:
       After each case, rvtest_trap_count is written to the signature.
     expectation: Breakpoint exception when all enabled context numbers match
     bins: 2 mhselect * 2 sselect * 2 mhvalue * 2 svalue
-    rules:
-      - Sdtrig_textra32_mhselect_mcontext
-      - Sdtrig_textra32_sselect_scontext
-      - Sdtrig_textra32_mhselect_ignore
-      - Sdtrig_textra32_sselect_ignore
   - heading: "Actions: only action 0 (breakpoint) is tested here (sufficient for RVA23). Eventually add SdtrigSdext with action 1, SdtrigEtrace for Trace 2-4, SdtrigExternal for 8-9"

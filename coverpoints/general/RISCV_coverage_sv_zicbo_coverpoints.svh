@@ -28,8 +28,7 @@
     }
 
     PTE_nonleaf_lvl0_d: coverpoint ins.current.pte_d[7:0] {
-        wildcard bins lvl0_s = {8'b???00001};
-        wildcard bins lvl0_u = {8'b???10001};
+        wildcard bins pointer = {8'b???00001};
     }
 
     PTE_r_set_w_unset_spage_d: coverpoint ins.current.pte_d[7:0] {
@@ -175,13 +174,9 @@
         ignore_bins ig2 = binsof(PTE_d_res_rwx.leaflvl_noexec_s);
     }
 
-    cp_PTE_nonleaf_lvl0_cbo_s: cross PTE_nonleaf_lvl0_d, kilo_page, mode, store_page_fault, cbo_ins, priv_mode_s {
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_d.lvl0_u);
-    }
+    cp_PTE_nonleaf_lvl0_cbo_s: cross PTE_nonleaf_lvl0_d, kilo_page, mode, store_page_fault, cbo_ins, priv_mode_s;
 
-    cp_PTE_nonleaf_lvl0_cbo_u: cross PTE_nonleaf_lvl0_d, kilo_page, mode, store_page_fault, cbo_ins, priv_mode_u {
-        ignore_bins ig1 = binsof(PTE_nonleaf_lvl0_d.lvl0_s);
-    }
+    cp_PTE_nonleaf_lvl0_cbo_u: cross PTE_nonleaf_lvl0_d, kilo_page, mode, store_page_fault, cbo_ins, priv_mode_u;
 
     cp_spage_rwx_cbo_u: cross PTE_spage_d, PageType_d, store_page_fault, cbo_ins, priv_mode_u;
 

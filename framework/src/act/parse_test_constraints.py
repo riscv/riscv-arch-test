@@ -163,16 +163,16 @@ def extract_yaml_config(file: Path) -> TestMetadata:
         raise TestYamlHeaderError(file, _describe_validation_error(e)) from None
 
 
-def _is_excluded(test_file: Path, exclude_list: list[str]) -> bool:
-    """Returns true if the test is excluded.
+def _matches_filter(test_file: Path, filter_list: list[str]) -> bool:
+    """Returns true if the test matches an entry in an EXTENSIONS or EXCLUDE_EXTENSIONS list.
 
-    An exclusion entry names a suite directory (Sm) or a group of tests whose file names start with
+    An entry names a suite directory (Sm) or a group of tests whose file names start with
     the entry followed by _ or - (Sm_mcsr_walk matches Sm_mcsr_walk-00.S; I-add matches I-add-00.S).
     An entry ending in - matches only that group, not longer groups that extend its name
     (S_scsr- matches S_scsr-00.S but not S_scsr_addr-00.S; S- matches S-00.S but not S_F-00.S).
     """
-    return test_file.parent.name in exclude_list or (
-        any(test_file.name.startswith(ext if ext.endswith("-") else (f"{ext}_", f"{ext}-")) for ext in exclude_list)
+    return test_file.parent.name in filter_list or (
+        any(test_file.name.startswith(ext if ext.endswith("-") else (f"{ext}_", f"{ext}-")) for ext in filter_list)
     )
 
 
@@ -181,13 +181,12 @@ def generate_test_dict(tests_dir: Path, extensions: str, exclude: str = "") -> d
 
     Args:
         tests_dir: Directory containing test files.
-        extensions: Comma-separated list of extensions to include, or "all" for all extensions.
+        extensions: Comma-separated list of extensions or test groups to include, or "all" for all tests.
         exclude: Comma-separated list of extensions or test groups to exclude (applied after extensions filter).
 
     Returns:
         Dictionary mapping test file paths to their metadata.
     """
-
     extension_list: list[str] = []
     if extensions != "all":
         extension_list.extend(ext.strip() for ext in extensions.split(",") if ext.strip())
@@ -197,25 +196,14 @@ def generate_test_dict(tests_dir: Path, extensions: str, exclude: str = "") -> d
         exclude_list.extend(ext.strip() for ext in exclude.split(",") if ext.strip())
 
     test_list: dict[str, TestMetadata] = {}
-
-    if extension_list:
-        for ext in extension_list:
-            if ext in exclude_list:
+    for suffix in _TEST_FILE_SUFFIXES:
+        for test_file in tests_dir.rglob(f"*{suffix}"):
+            if test_file.parent.name == "env":
                 continue
-            for suffix in _TEST_FILE_SUFFIXES:
-                for test_file in tests_dir.rglob(f"*/{ext}/*{suffix}"):
-                    if _is_excluded(test_file, exclude_list):
-                        continue
-                    config = extract_yaml_config(test_file)
-                    test_file_unique_name = str(test_file.relative_to(tests_dir))
-                    test_list[test_file_unique_name] = config
-    else:
-        for suffix in _TEST_FILE_SUFFIXES:
-            for test_file in tests_dir.rglob(f"*{suffix}"):
-                if test_file.parent.name == "env" or _is_excluded(test_file, exclude_list):
-                    continue
-                config = extract_yaml_config(test_file)
-                test_file_unique_name = str(test_file.relative_to(tests_dir))
-                test_list[test_file_unique_name] = config
+            if extension_list and not _matches_filter(test_file, extension_list):
+                continue
+            if _matches_filter(test_file, exclude_list):
+                continue
+            test_list[str(test_file.relative_to(tests_dir))] = extract_yaml_config(test_file)
 
     return test_list

@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=testplan.schema.json
 suite: Zkr_H
 notes: |
-  covergroup Zkr_H
   The tests boot to HS-mode, enter VS-mode and then VU-mode, and write mseccfg through T-SBI.
   At V=1 every seed access traps, and only mseccfg.SSEED decides which exception.
 coverpoints:

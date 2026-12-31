@@ -121,6 +121,7 @@ normative_rule_definitions:
       [
         "Interrupts_cg/cp_wfi_timeout",
         "Not tested: permission; no test executes WFI below M-mode with TW=1 while an interrupt is pending, so both behaviors pass",
+        "Interrupts_Sm_cg/cp_wfi_timeout",
       ]
 
   # Interrupt cause number i (as reported in CSR csr:mcause[], &lt;&lt;mcause&gt;&gt;)
@@ -226,14 +227,20 @@ normative_rule_definitions:
   # the interrupt signal from the interrupt controller
   - name: mip_seip_rdcsr
     coverpoint:
-      ["Interrupts_Sm_cg/cp_mip_seip", "Interrupts_Sm_cg/cp_trigger_reg"]
+      [
+        "Interrupts_Sm_cg/cp_mip_seip",
+        "Interrupts_Sm_cg/cp_trigger_reg_mip_seip",
+      ]
 
   # the signal from the interrupt controller is not used to calculate the value
   # written to SEIP. Only the software-writable SEIP bit participates in the
   # read-modify-write sequence of a CSRRS or CSRRC instruction.
   - name: mip_seip_wrcsr
     coverpoint:
-      ["Interrupts_Sm_cg/cp_mip_seip", "Interrupts_Sm_cg/cp_trigger_reg"]
+      [
+        "Interrupts_Sm_cg/cp_mip_seip",
+        "Interrupts_Sm_cg/cp_trigger_reg_mip_seip",
+      ]
 
   # If the stimecmp register is not implemented, STIP is writable in mip
   - name: mip_stip_no_stimecmp_acc

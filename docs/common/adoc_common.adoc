@@ -30,9 +30,9 @@ endif::[]
 :footnote:
 :source-highlighter: rouge
 // Table of contents
-// Limit levels to level 0 (parts), level 1 (2 equals signs), and level 2 (3 equals signs).
+// Limit levels to level 0 (parts) through level 3 (4 equals signs).
 :toc: left
-:toclevels: 2
+:toclevels: 3
 // The number of levels in the PDF outline. Max is 5.
 // See https://docs.asciidoctor.org/pdf-converter/latest/pdf-outline/#levels.
 :outlinelevels: 5

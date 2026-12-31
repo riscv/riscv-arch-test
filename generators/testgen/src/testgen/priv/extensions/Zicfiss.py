@@ -456,7 +456,7 @@ def map_zicfiss_pages(
 # ============================================================================
 # ZicfissSm test generator.
 #
-# The ZicfissSm sheet of the testplan linked from docs/ctp/src/privmisc23.adoc: what needs
+# The testplans/priv/Zicfiss_Sm.yaml testplan: what needs
 # M-mode to set up or observe. Use of Zicfiss in M-mode is not supported by the
 # architecture, so what is testable here is the gating (menvcfg.SSE at the top of the
 # enable chain, and the read-only-zero propagation into senvcfg/henvcfg), PMP, satp.MODE=Bare,
@@ -1094,8 +1094,8 @@ def make_zicfisssm(test_data: TestData) -> list[TestChunk]:
 # ============================================================================
 # ZicfissS test generator.
 #
-# Shadow stack behaviour seen from S/HS-mode, following the ZicfissS sheet of the testplan
-# linked from docs/ctp/src/privmisc23.adoc:
+# Shadow stack behaviour seen from S/HS-mode, following the
+# testplans/priv/Zicfiss_S.yaml testplan:
 #
 #   1. S-specific gating -- menvcfg.SSE alone gates S/HS. senvcfg.SSE is swept to show that
 #      it has no effect at S/HS.
@@ -1593,7 +1593,7 @@ def make_zicfisss(test_data: TestData) -> list[TestChunk]:
 # The suite boots to U-mode. Each section steps up to S-mode through T-SBI to build the
 # page tables and set the SSE bits, drops back to U-mode, turns translation on (see
 # ``_umode_prologue``), runs its testcases, and turns translation off again. The testplan
-# is the ZicfissU sheet linked from docs/ctp/src/privmisc23.adoc.
+# is testplans/priv/Zicfiss_U.yaml.
 
 _CG_U = "Zicfiss_U_cg"
 
@@ -1990,7 +1990,7 @@ def _generate_target_page(test_data: TestData) -> list[str]:
         lines.extend(
             [
                 f"# --- pte.xwr = {xwr} ---",
-                *_umode_prologue(test_data, ss_perms=perms),
+                *_umode_prologue(test_data, ss_perms=perms, ss_page_user=xwr != "000"),
                 *ss_forms_against(test_data, PUSH_FORMS + POP_FORMS, mid, "0xDEADBEEF", f"xwr{xwr}", coverpoint, _CG_U),
                 *ssamoswap_forms(test_data, mid, f"xwr{xwr}", coverpoint, _CG_U),
                 *_SATP_OFF,

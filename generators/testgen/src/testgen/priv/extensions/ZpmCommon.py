@@ -15,7 +15,7 @@ test generators.
 from dataclasses import dataclass
 
 from testgen.asm.csr import gen_csr_write_sigupd
-from testgen.asm.helpers import arch_block, comment_banner, write_sigupd
+from testgen.asm.helpers import arch_block, comment_banner, indexed_load, write_sigupd
 from testgen.asm.tsbi import tsbi_call
 from testgen.data.state import TestData
 from testgen.priv.extensions.sv.page_tables import RV64_SV_MODES, SV39, PteFlags, create_page_mapping
@@ -65,6 +65,27 @@ CP_MASKING = "cp_pmlen_masking"
 # Scalar loads and stores. Store entries are (store mnemonic, readback load).
 READS = ["lb", "lbu", "lh", "lhu", "lw", "lwu", "ld"]
 WRITES = [("sb", "lbu"), ("sh", "lhu"), ("sw", "lwu"), ("sd", "ld")]
+ZILX_LOAD_OPS = (
+    "lxh",
+    "lxw",
+    "lxd",
+    "lxhu",
+    "lxwu",
+    "lxsb",
+    "lxsh",
+    "lxsw",
+    "lxsd",
+    "lxsbu",
+    "lxshu",
+    "lxswu",
+    "lxsuwb",
+    "lxsuwh",
+    "lxsuww",
+    "lxsuwd",
+    "lxsuwbu",
+    "lxsuwhu",
+    "lxsuwwu",
+)
 AMO_OPS = ["swap", "add", "xor", "and", "or", "min", "max", "minu", "maxu"]
 # AMO tables contain (mnemonic, readback instruction).
 RV64A_AMOS = [(f"amo{op}.{size}", readback) for op in AMO_OPS for size, readback in (("w", "lw"), ("d", "ld"))]
@@ -98,6 +119,9 @@ ZICFISS_POPS = [("sspopchk", 1, False), ("sspopchk", 5, False), ("c.sspopchk", 5
 SS_PAGE = "pm_ss_page"
 # Tables of the 4 KiB identity map of the test image, which holds the SS_PAGE leaf.
 IMAGE_TABLES = "pm_img_slvl{}_pg_tbl"
+# Framework and test data, from the scratch area through the signature. U-mode needs
+# fp_sigupd_temp for RVTEST_SIGUPD_F.
+DATA_RANGE = ("scratch", "end_signature")
 
 # Vector entries contain (instruction, SEW, assembly template).
 VEC_READS = [
@@ -329,8 +353,8 @@ def build_4k_image_map(
     """Map the 2 MiB region containing rvtest_code_begin as 512 identity 4 KiB leaves.
 
     The walk goes from the framework root through the tables named by *table_label*. A page gets
-    PTE_U when its base lies inside one of *user_ranges*, each a (begin label, end label or byte size)
-    pair; everything else, such as the S-mode trap handler, stays supervisor-only.
+    PTE_U when it overlaps one of *user_ranges*, each a (begin label, end label or byte size) pair;
+    everything else, such as the S-mode trap handler, stays supervisor-only.
     All 512 leaves are written supervisor-only first; a second pass sets PTE_U on each range's pages.
     With Zicfiss, *ss_page_user* also makes SS_PAGE a shadow-stack page (xwr=010), with PTE_U if true.
     """
@@ -367,13 +391,11 @@ def build_4k_image_map(
         bound = [f"LA(x{s2}, {end})"] if isinstance(end, str) else [f"LI(x{s2}, {end})", f"add  x{s2}, x{s2}, x{s1}"]
         lines.extend(
             [
-                f"# PTE_U on pages based in [{begin}, {end if isinstance(end, str) else f'{begin} + {end}'})",
+                f"# PTE_U on pages overlapping [{begin}, {end if isinstance(end, str) else f'{begin} + {end}'})",
                 f"LA(x{s1}, {begin})",
                 *bound,
-                f"addi x{s1}, x{s1}, -1",
                 f"srli x{s1}, x{s1}, 12",
-                f"addi x{s1}, x{s1}, 1",
-                f"slli x{s1}, x{s1}, 12                  # first page base at or above {begin}",
+                f"slli x{s1}, x{s1}, 12                  # base of the page holding {begin}",
                 "j    3f",
                 "2:",
                 f"sub  x{count}, x{s1}, x{r0}",
@@ -847,6 +869,24 @@ def generate_instruction_sweep_tests(
             lines.extend(probe_load(mn, upper, _binname(prefix, upper, mn), test_data, cg))
         for mn, rb in WRITES:
             lines.extend(probe_store(mn, rb, upper, _binname(prefix, upper, mn), test_data, cg))
+        lines.append("#ifdef ZILX_SUPPORTED")
+        for mn in ZILX_LOAD_OPS:
+            addr, base, result, index = test_data.int_regs.get_registers(4)
+            setup, load, cleanup = indexed_load(mn, result, addr, index)
+            lines.extend(
+                [
+                    *_tagged_address(base, addr, "pm_lo_page", upper),
+                    *_seed(base, result),
+                    f"LI(x{result}, {hex(SENTINEL)})",
+                    *setup,
+                    test_data.add_testcase(_binname(prefix, upper, mn), CP_MASKING, cg),
+                    load,
+                    *cleanup,
+                    write_sigupd(result, test_data),
+                ]
+            )
+            test_data.int_regs.return_registers([addr, base, result, index])
+        lines.append("#endif")
 
         amos = []
         for mn, rb in RV64A_AMOS:
@@ -1264,7 +1304,8 @@ def set_mprv(enable: bool, test_data: TestData, mpp: str = "PRV_M") -> list[str]
 
 def _mprv_lw_sw_probe(mpp: str, cp: str, prefix: str, test_data: TestData, cg: str) -> list[str]:
     """lw/sw through a pointer with MPRV=1/MPP=mpp, swept over _MPRV_UPPER_PATTERNS.
-    MPRV stays set between accesses and is cleared once the sweep is done.
+    MPRV is set for each probe access and cleared before each signature update, so the
+    signature access uses M-mode rules, not the translation and protection of MPP.
     """
     b, a, data, chk = test_data.int_regs.get_registers(4)
     lines = []
@@ -1277,6 +1318,7 @@ def _mprv_lw_sw_probe(mpp: str, cp: str, prefix: str, test_data: TestData, cg: s
                 *set_mprv(True, test_data, mpp),
                 test_data.add_testcase(_binname(prefix, upper, "lw"), cp, cg),
                 f"lw x{chk}, 0(x{a})",
+                *set_mprv(False, test_data),
                 write_sigupd(chk, test_data),
                 *_seed(b, data),
                 f"LI(x{data}, {hex(VALUE_NEW)})",
@@ -1285,6 +1327,7 @@ def _mprv_lw_sw_probe(mpp: str, cp: str, prefix: str, test_data: TestData, cg: s
                 f"sw x{data}, 0(x{a})",
                 *set_mprv(True, test_data, mpp),
                 f"lw x{chk}, 0(x{b})",
+                *set_mprv(False, test_data),
                 write_sigupd(chk, test_data),
             ]
         )
@@ -1305,7 +1348,7 @@ def mprv_setup(test_data: TestData) -> list[str]:
         *build_4k_image_map(
             "sv39",
             _MPRV_TABLE_LABEL + "sv39",
-            [("pm_lo_page", 4096), ("mprv_page", 4096), ("rvtest_data_begin", "end_signature")],
+            [("pm_lo_page", 4096), ("mprv_page", 4096), DATA_RANGE],
             test_data,
         ),
         "sfence.vma",

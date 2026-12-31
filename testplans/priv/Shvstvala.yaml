@@ -10,8 +10,6 @@ coverpoints:
     description: In VS-mode and VU-mode under two-stage translation, load from a VS-stage page without R
     expectation: vstval written with VA
     bins: "{VS, VU} x lw x load page fault x vstval = address"
-    rules:
-      - Shvstvala_vstval_written
   - name: cp_store_page_fault
     goal: Fault writes VA to vstval
     description: In VS-mode and VU-mode under two-stage translation, store to a VS-stage page without W
@@ -69,7 +67,5 @@ coverpoints:
   - heading: Not tested
   - goal: Breakpoint exceptions that write an address write it to vstval
     status: Not tested
-    rules:
-      - Shvstvala_vstval_written
     notes: |-
       In VS-mode and VU-mode these come only from Sdtrig triggers.  The SdtrigH suite, which is not yet in act4, delegates them to VS-mode (hedeleg[3] = 1), where the trap handler records vstval.

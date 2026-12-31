@@ -504,7 +504,7 @@ Sv_Zicbom_cg_cp_spage_rwx_cbo_u_test16_inval:
 
   // Test case 17: Pointer encoding (V only) in the leaf | Test in U-Mode | expected = Store page fault
   PTE_SETUP_SV32(rvtest_slvl0_pg_tbl, (PTE_V), va_data, LEVEL1)
-  PTE_SETUP_SV32(rvtest_data_1, (PTE_U | PTE_V), va_data, LEVEL0)
+  PTE_SETUP_SV32(rvtest_data_1, (PTE_V), va_data, LEVEL0)
   sfence.vma
 
   LI(x15, va_data)

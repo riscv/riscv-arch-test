@@ -125,6 +125,12 @@ covergroup Ssstrict_S_instr_cg with function sample(ins_t ins);
     cp_fstore:            cross priv_mode_s, fstore;
     cp_atomic_funct3:     cross priv_mode_s, atomic_funct3;
     cp_atomic_funct7:     cross priv_mode_s, atomic_funct7;
+    cp_zilx_aqrl:         cross priv_mode_s, zilx_aqrl;
+    cp_zilx_funct3_rsv:   cross priv_mode_s, zilx_funct3_rsv;
+    cp_zilx_unscaled_byte_rsv: cross priv_mode_s, zilx_unscaled_byte_rsv;
+    `ifdef UDB_MXLEN_32
+        cp_zilx_rv32_rsv: cross priv_mode_s, zilx_rv32_rsv;
+    `endif
     cp_lrsc:              cross priv_mode_s, lrsc;
     cp_Rtype:             cross priv_mode_s, Rtype;
     cp_RWtype:            cross priv_mode_s, RWtype;
@@ -301,6 +307,12 @@ covergroup Ssstrict_U_instr_cg with function sample(ins_t ins);
     cp_fstore:            cross priv_mode_u, fstore;
     cp_atomic_funct3:     cross priv_mode_u, atomic_funct3;
     cp_atomic_funct7:     cross priv_mode_u, atomic_funct7;
+    cp_zilx_aqrl:         cross priv_mode_u, zilx_aqrl;
+    cp_zilx_funct3_rsv:   cross priv_mode_u, zilx_funct3_rsv;
+    cp_zilx_unscaled_byte_rsv: cross priv_mode_u, zilx_unscaled_byte_rsv;
+    `ifdef UDB_MXLEN_32
+        cp_zilx_rv32_rsv: cross priv_mode_u, zilx_rv32_rsv;
+    `endif
     cp_lrsc:              cross priv_mode_u, lrsc;
     cp_Rtype:             cross priv_mode_u, Rtype;
     cp_RWtype:            cross priv_mode_u, RWtype;
@@ -562,6 +574,12 @@ covergroup Ssstrict_H_instr_cg with function sample(ins_t ins);
     cp_fstore:            cross priv_mode_vs_vu, fstore;
     cp_atomic_funct3:     cross priv_mode_vs_vu, atomic_funct3;
     cp_atomic_funct7:     cross priv_mode_vs_vu, atomic_funct7;
+    cp_zilx_aqrl:         cross priv_mode_vs_vu, zilx_aqrl;
+    cp_zilx_funct3_rsv:   cross priv_mode_vs_vu, zilx_funct3_rsv;
+    cp_zilx_unscaled_byte_rsv: cross priv_mode_vs_vu, zilx_unscaled_byte_rsv;
+    `ifdef UDB_MXLEN_32
+        cp_zilx_rv32_rsv: cross priv_mode_vs_vu, zilx_rv32_rsv;
+    `endif
     cp_lrsc:              cross priv_mode_vs_vu, lrsc;
     cp_Rtype:             cross priv_mode_vs_vu, Rtype;
     cp_RWtype:            cross priv_mode_vs_vu, RWtype;

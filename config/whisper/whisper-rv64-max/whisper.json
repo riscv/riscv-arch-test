@@ -57,6 +57,9 @@
       "poke_mask": "0x4"
     },
     "time": { "exists": "false" }, // Exercise M-mode emulation of time reads from S-mode and U-mode.
+    // Reset values are unspecified. Use values other than 0 (as on Sail) to catch tests that read them first.
+    "stimecmp": { "reset": "0x5a5a5a5a5a5a5a5a" },
+    "vstimecmp": { "reset": "0xa5a5a5a5a5a5a5a5" },
     "vstart": {
       "mask": "0xff",
       "poke_mask": "0xff"

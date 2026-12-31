@@ -6,5 +6,3 @@ coverpoints:
     description: With sstatus.UXL = 2, in U-mode, set bit 63 of a GPR and read back
     expectation: bit 63 is set
     bins: "1"
-    rules:
-      - Ssu64xl_uxl_sstatus

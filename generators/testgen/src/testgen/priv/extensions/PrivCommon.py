@@ -520,10 +520,76 @@ _CSR_EXISTENCE_GATES = {
     0x615: "!defined(H_SUPPORTED) || defined(UDB_TIME_CSR_IMPLEMENTED) || __riscv_xlen == 64",  # htimedeltah
 }
 
+# CSRs of extensions that Sail does not model yet.  Sail traps on them, so sweeps skip them when the extension is
+# supported, unless the condition next to the CSR holds.
+_RV64 = "__riscv_xlen == 64"  # RV32-only CSR
+_SAIL_UNMODELED_CSRS: dict[str, dict[int, str | None]] = {
+    "Smaia": {
+        0x308: None,  # mvien
+        0x309: None,  # mvip
+        0x313: _RV64,  # midelegh
+        0x314: _RV64,  # mieh
+        0x318: _RV64,  # mvienh
+        0x319: _RV64,  # mviph
+        0x350: "defined(SMCSRIND_SUPPORTED)",  # miselect
+        0x351: "defined(SMCSRIND_SUPPORTED)",  # mireg
+        0x354: _RV64,  # miph
+        0x35C: None,  # mtopei
+        0xFB0: None,  # mtopi
+    },
+    "Ssaia": {
+        0x114: _RV64,  # sieh
+        0x150: "defined(SSCSRIND_SUPPORTED)",  # siselect
+        0x151: "defined(SSCSRIND_SUPPORTED)",  # sireg
+        0x154: _RV64,  # siph
+        0x15C: None,  # stopei
+        0x214: _RV64,  # vsieh
+        0x250: "defined(SSCSRIND_SUPPORTED)",  # vsiselect
+        0x251: "defined(SSCSRIND_SUPPORTED)",  # vsireg
+        0x254: _RV64,  # vsiph
+        0x25C: None,  # vstopei
+        0x608: None,  # hvien
+        0x609: None,  # hvictl
+        0x613: _RV64,  # hidelegh
+        0x618: _RV64,  # hvienh
+        0x646: None,  # hviprio1
+        0x647: None,  # hviprio2
+        0x655: _RV64,  # hviph
+        0x656: _RV64,  # hviprio1h
+        0x657: _RV64,  # hviprio2h
+        0xDB0: None,  # stopi
+        0xEB0: None,  # vstopi
+    },
+    "Smctr": {0x34E: None},  # mctrctl
+    "Ssctr": {
+        0x14E: None,  # sctrctl
+        0x14F: None,  # sctrstatus
+        0x15F: None,  # sctrdepth
+        0x24E: None,  # vsctrctl
+    },
+    "Smrnmi": {
+        0x740: None,  # mnscratch
+        0x741: None,  # mnepc
+        0x742: None,  # mncause
+        0x744: None,  # mnstatus
+    },
+    "Zcmt": {0x017: None},  # jvt
+}
+_SAIL_UNMODELED_GATES = {
+    csr: f"!defined({ext.upper()}_SUPPORTED)" + (f" || {cond}" if cond else "")
+    for ext, csrs in _SAIL_UNMODELED_CSRS.items()
+    for csr, cond in csrs.items()
+}
+# Highest CSR privilege level (CSR number bits 9:8) for which an access from each mode can do more than raise
+# illegal instruction.  From VU-mode, implemented S-level and H-level CSRs raise virtual instruction.
+_MODE_MAX_CSR_LEVEL = {"U": 0, "S": 2, "VS": 2, "VU": 2, "M": 3}
+
 
 def csr_existence_gate(csr: int, mode: str) -> str | None:
     """The condition under which an access to csr from mode has a known result, or None if it always has one."""
-    return None if mode == "U" else _CSR_EXISTENCE_GATES.get(csr)
+    if (csr >> 8) & 0b11 > _MODE_MAX_CSR_LEVEL[mode]:
+        return None
+    return _CSR_EXISTENCE_GATES.get(csr) or _SAIL_UNMODELED_GATES.get(csr)
 
 
 def _csr_chunks(csr_ranges: list[range], csrs_per_chunk: int) -> list[list[int]]:

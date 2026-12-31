@@ -52,11 +52,9 @@ rocket)
   BASE_CONFIG="chipyard.MINV128D64RocketConfig"
   ;;
 boom)
-  # Chipyard 1.14.0 with the BOOM and rocket-chip it pins, unpatched.
-  BOOM_COMMIT="5223e44cfeb26f41380057a2eb4d651197475f69" # generators/boom at Chipyard 1.14.0
+  # Chipyard with the BOOM and rocket-chip it pins, unpatched.
   init_generators() {
     ./scripts/init-submodules-no-riscv-tools.sh
-    test "$(git -C generators/boom rev-parse HEAD)" = "$BOOM_COMMIT"
   }
   # Chipyard's MediumBoomV3Config (2-wide BOOM v3).
   CONFIG="ACTMediumBoomV3Config"

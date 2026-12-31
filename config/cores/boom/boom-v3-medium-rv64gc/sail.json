@@ -1,8 +1,6 @@
 // Copyright (c) 2026, Harvey Mudd College
 // SPDX-License-Identifier: Apache-2.0
-// Sail configuration for BOOM v3 (Chipyard ACTMediumBoomV3Config). Source citations are pinned to
-// BOOM 5223e44cfeb26f41380057a2eb4d651197475f69 and rocket-chip
-// 55bcad0f59436de98ea510334121de8546b9e9d7 (Chipyard 1.14.0).
+// Sail configuration for BOOM v3 (Chipyard ACTMediumBoomV3Config).
 {
   "$schema": "https://github.com/riscv/sail-riscv/releases/download/0.17.1/sail_riscv_config_schema.json",
   "base": {
@@ -16,12 +14,12 @@
     // Whether a `mhpmcounter` increments if the event it is counting
     // was generated during a write to its corresponding `mhpmevent`
     // CSR (which could change the monitored event).
-    // BOOM registers the event increments a cycle before the CSR file adds them (BOOM
-    // src/main/scala/v3/exu/core.scala:283), so a write to mhpmevent does not count the events of
-    // the writing instruction with the new selector.
+    // BOOM registers the event increments a cycle before the CSR file adds them,
+    // so a write to mhpmevent does not count the events of the writing instruction with the new
+    // selector.
     "hpmcounter_increments_in_self_hpmevent_write": false,
     // The precision of the HPM counter, upto 64 bits.
-    // rocket-chip CSR file: hpmWidth = 40 (rocket-chip src/main/scala/rocket/CSR.scala:212).
+    // rocket-chip CSR file: hpmWidth = 40.
     "hpmcounter_width_bits": 40,
     // The width of the `mhpmevent` CSRs, upto 64 bits, if Sscofpmf is
     // not supported.  On RV32 without Sscofpmf, this can be upto 32,
@@ -30,12 +28,9 @@
     // bits; this value then defines the number, upto 56, of the lowest
     // bits of the CSRs that are used as the event selector.
     // BOOM: mhpmevent keeps bits 1:0 (event set, 3 sets) and 13:8 (event mask, 6 events in the
-    // largest set): rocket-chip src/main/scala/rocket/Events.scala:29-35 and BOOM
-    // src/main/scala/v3/exu/core.scala:247-270. Bits 7:2 read 0 on BOOM; Sail models only a low
-    // field.
+    // largest set). Bits 7:2 read 0 on BOOM; Sail models only a low field.
     "hpmevent_width_bits": 14,
-    // mcountinhibit has 3 + nPerfCounters = 9 bits: CY, IR and HPM3-8 are writable
-    // (rocket-chip src/main/scala/rocket/CSR.scala:591,1308).
+    // mcountinhibit has 3 + nPerfCounters = 9 bits: CY, IR and HPM3-8 are writable.
     "mcountinhibit": {
       // Whether the `mcountinhibit` CSR is implemented.
       "supported": true,
@@ -45,12 +40,12 @@
       "writable_bits": { "len": 32, "value": "0x0000_01FD" }
     },
     "writable_fiom": true,
-    // nPerfCounters = 6: mhpmcounter3-8 (BOOM src/main/scala/v3/common/config-mixins.scala:155).
+    // nPerfCounters = 6: mhpmcounter3-8.
     "writable_hpm_counters": {
       "len": 32,
       "value": "0x0000_01F8"
     },
-    // delegable_counters = bits 0-8 (rocket-chip src/main/scala/rocket/CSR.scala:530-538).
+    // delegable_counters = bits 0-8.
     "scounteren_writable_bits": {
       "len": 32,
       "value": "0x0000_01FF"
@@ -91,8 +86,7 @@
         "base_alignment": 8
       }
     },
-    // delegable_base_exceptions (rocket-chip src/main/scala/rocket/CSR.scala:434-455); mideleg:
-    // SSI, STI and SEI (CSR.scala:406-431).
+    // delegable_base_exceptions in rocket-chip CSR.scala; mideleg: SSI, STI and SEI.
     "medeleg": {
       "delegatable_bits": {
         "len": 64,
@@ -107,8 +101,7 @@
       "read_only_one_bits": { "len": "xlen", "value": "0x0" }
     },
     "xtval_nonzero": {
-      // BOOM writes 0 to xtval for illegal instructions and fetch-address-misaligned exceptions
-      // (BOOM src/main/scala/v3/exu/core.scala:1026-1040).
+      // BOOM writes 0 to xtval for illegal instructions and fetch-address-misaligned exceptions.
       "illegal_instruction": false,
       "virtual_instruction": false,
       "load_guest_page_fault": true,
@@ -135,7 +128,7 @@
       "pmpcfg_write_only": "PMP_ClearPermissions",
       "xenvcfg_cbie": "Xenvcfg_ClearPermissions",
       "xtvec_mode": "Xtvec_Ignore",
-      // An mstatus.MPP write of 2 reads back as U (legalizePrivilege, RC/src/main/scala/rocket/CSR.scala).
+      // An mstatus.MPP write of 2 reads back as U (legalizePrivilege in rocket-chip CSR.scala).
       "illegal_privilege": "IllegalPriv_Lowest",
       "rv32zdinx_odd_register": "Zdinx_Illegal"
     },
@@ -146,9 +139,9 @@
       "henvcfg_legal_cbie": "CBIE_AllowFlushAndInval"
     },
     "mstatus": {
-      // haveFSDirty = true (BOOM src/main/scala/v3/common/parameters.scala:112).
+      // haveFSDirty = true.
       "fs_legal_states": "ExtContext_FourState",
-      // No vector unit: mstatus.VS is read-only zero (rocket-chip src/main/scala/rocket/CSR.scala:1671).
+      // No vector unit: mstatus.VS is read-only zero.
       "vs_legal_states": "ExtContext_Off"
     },
     "privileged_isa_version": "Privileged_ISA_1_12"
@@ -182,7 +175,7 @@
     "asidlen": 0,
     "vmidlen": 0,
     "pmp": {
-      // nPMPs = 8, pmpGranularity = 4 (BOOM src/main/scala/v3/common/parameters.scala:57,113).
+      // nPMPs = 8, pmpGranularity = 4.
       "grain": 0,
       "count": 16,
       "usable_count": 8,
@@ -192,8 +185,7 @@
     },
     "misaligned": {
       // BOOM raises a misaligned exception before translation, with priority over page and
-      // access faults (BOOM src/main/scala/v3/exu/execution-units/functional-unit.scala:515-546,
-      // src/main/scala/v3/lsu/lsu.scala:673-679).
+      // access faults.
       "exceptions": {
         "load_store": {
           "Some": "AlignmentException"
@@ -494,8 +486,7 @@
     "reservation": {
       "reservation_set_size_exp": 6,
       "require_exact_reservation_addr": false,
-      // Any data-cache access after the LR clears the reservation
-      // (BOOM src/main/scala/v3/lsu/dcache.scala:667-676).
+      // Any data-cache access after the LR clears the reservation.
       "invalidate_on_same_hart_store": true,
       "invalidate_on_xret": false
     },
@@ -551,7 +542,7 @@
     "event_selectors": []
   },
   "extensions": {
-    // BOOM: misaWritable = false (BOOM src/main/scala/v3/common/parameters.scala:77).
+    // BOOM: misaWritable = false.
     "M": {
       "mutable_misa": false,
       "supported": true
@@ -564,7 +555,7 @@
       "mutable_misa": false,
       "supported": true,
       // Every committed FP instruction other than a store sets FS to Dirty, whether or not it
-      // changes fflags (BOOM src/main/scala/v3/exu/rob.scala:602-623).
+      // changes fflags.
       "fflags_dirty_policy": "Fflags_Dirty_Instruction"
     },
     "D": {

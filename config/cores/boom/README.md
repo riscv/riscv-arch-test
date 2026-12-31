@@ -2,9 +2,8 @@
 
 [BOOM](https://github.com/riscv-boom/riscv-boom) (the Berkeley Out-of-Order Machine) is a
 superscalar out-of-order RV64 core. This configuration runs BOOM v3 as Chipyard's
-`MediumBoomV3Config`, built through [Chipyard](https://github.com/ucb-bar/chipyard) 1.14.0
-(`0acc1e1`, BOOM `5223e44`, rocket-chip `55bcad0`) without changes, and simulated with
-Verilator 5.036.
+`MediumBoomV3Config`. It is built with unpatched [Chipyard](https://github.com/ucb-bar/chipyard) and
+simulated with Verilator. `.github/scripts/install-chipyard.sh` pins all versions.
 
 | Config                  | ISA                                                   | Modes     |
 | ----------------------- | ----------------------------------------------------- | --------- |
@@ -20,11 +19,6 @@ Verilator 5.036.
   priority over page and access faults (`MISALIGNED_LDST_EXCEPTION_PRIORITY: high`).
 - BOOM v3 has no bit-manipulation, Zicond, Zfh or vector support (`useZba`, `useZbb`, `useZbs`
   and `useConditionalZero` are false in `BoomCoreParams`), and no hypervisor or debug triggers.
-
-The microarchitecture is that of `MediumBoomV3Config`: 2-wide decode, dispatch and commit, 4-wide
-fetch, a 64-entry ROB, separate memory (1-wide, 12 entries), integer (2-wide, 20 entries) and FP
-(1-wide, 16 entries) issue queues, 80 integer and 64 FP physical registers, 16-entry load and store
-queues, a TAGE-L branch predictor, and 16 KiB 4-way L1 instruction and data caches.
 
 ## Chipyard configuration
 
@@ -47,32 +41,6 @@ The script builds without Chipyard's conda environment: it installs Verilator, a
 firtool, espresso and Spike's `libfesvr`/`libriscv`. espresso is required: without it Chisel falls
 back to its QMC minimizer, which can run out of memory on large decoders.
 
-## Zalrsc SC tests
-
-`Zalrsc-sc.w` and `Zalrsc-sc.d` are excluded. Their `cp_custom_sc_addresses` cases retry an SC to an
-address 8-248 bytes past its LR, outside the reservation set, up to 100 times. Each SC fails, as it
-must, and a simulation-only assertion in `lsu/dcache.scala` stops the simulation after 100 failed
-SCs in a row.
-
-## Comparison with the UDB feature extractor
-
-The configuration was checked against the UDB feature extractor (riscv/riscv-arch-test#2442) run
-on this simulator. These differences are kept:
-
-- `Zicntr` with `TIME_CSR_IMPLEMENTED: false`: the extractor does not report Zicntr because `time`
-  traps; `cycle` and `instret` exist and ACT emulates `time` from the CLINT.
-- `Svade`, `Za64rs` and `Za128rs`: the extractor does not test them; they follow the RTL.
-- `LRSC_FAIL_ON_VA_SYNONYM: false`: the extractor measures true, but its probe executes a load
-  between the LR and the SC, and on BOOM every data-cache access clears the reservation. The
-  reservation holds the physical block address.
-- `PRECISE_SYNCHRONOUS_EXCEPTIONS: true` and `PMA_GRANULARITY: 12` cannot be measured; BOOM traps
-  precisely, and every region in the device tree is 4 KiB aligned.
-- `REPORT_VA_IN_{M,S}TVAL_ON_INSTRUCTION_MISALIGNED: false` (not measurable, because C cannot be
-  disabled) and `REPORT_VA_IN_STVAL_ON_*_ACCESS_FAULT: true` (not observable, because access faults
-  cannot be delegated) follow the RTL.
-- `WFI_U_MODE: true`: not measured by the extractor; WFI in U-mode with `mstatus.TW` = 0 does not
-  trap in the RTL.
-
 ## Building and running
 
 ```bash
@@ -81,6 +49,9 @@ export PATH=$HOME/boom-act/bin:$PATH
 make CONFIG_FILES=config/cores/boom/boom-v3-medium-rv64gc/test_config.yaml
 ./run_tests.py "run-chipyard.sh --elf" work/boom-v3-medium-rv64gc/elfs
 ```
+
+`ci.yaml` excludes the test groups that fail on BOOM or stop its simulator, and gives the cause of
+each.
 
 ## Platform
 

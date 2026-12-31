@@ -90,11 +90,12 @@ params:
   LRSC_FAIL_ON_NON_EXACT_LRSC: false
 
   # ---------------------------------------------------------------- F/D
-  # haveFSDirty = true: mstatus.FS holds all four states, and an FP instruction that writes FP
-  # state or fflags sets it to Dirty.
+  # haveFSDirty = true: mstatus.FS holds all four states. Every committed FP instruction other than
+  # a store sets it to Dirty, even one like feq.s that writes no FP register.
+  #   BOOM/src/main/scala/v3/exu/rob.scala#L602-L623
   #   BOOM/src/main/scala/v3/common/parameters.scala#L112
   #   RC/src/main/scala/rocket/CSR.scala#L1670
-  HW_MSTATUS_FS_DIRTY_UPDATE: precise
+  HW_MSTATUS_FS_DIRTY_UPDATE: imprecise
   MSTATUS_FS_LEGAL_VALUES: [0, 1, 2, 3]
 
   # ---------------------------------------------------------------- Zicntr

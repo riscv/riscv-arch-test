@@ -600,7 +600,7 @@
       //                      if that flag is already set.
       // - Fflags_Dirty_Instruction: Set FS/SD when we execute an instruction that
       //                             might set a flag, even if it actually doesn't.
-      "fflags_dirty_policy": "Fflags_Dirty_Flag"
+      "fflags_dirty_policy": "Fflags_Dirty_Instruction"
     },
     "D": {
       "mutable_misa": true,

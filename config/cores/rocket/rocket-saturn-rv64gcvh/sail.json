@@ -137,9 +137,8 @@
     "privileged_isa_version": "Privileged_ISA_1_12"
   },
   "memory": {
-    // Rocket implements 32 physical address bits. 56 is used because Sail masks the virtual
-    // address it reports in xtval on a translated access to physaddr_bits.
-    "physaddr_bits": 56,
+    // Rocket implements 32 physical address bits, so pmpaddr has 30.
+    "physaddr_bits": 32,
     // Whether physical addresses reported in `xtval` are truncated to
     // `physaddr_bits` can be specified.  When valid physical
     // addresses result from truncating invalid physical addresses to

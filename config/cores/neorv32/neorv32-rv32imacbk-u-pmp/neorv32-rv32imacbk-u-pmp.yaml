@@ -6,9 +6,9 @@
 # UDB Architecture Configuration for the NEORV32 processor in the microcontroller configuration of
 # .github/scripts/neorv32-act-top.vhd.
 #
-# Written against stnolting/neorv32 v1.13.7, commit b1f307244928161a3fca1a010af11d5a736b5339.
+# Written against stnolting/neorv32 v1.14.0, commit 9d5abacac5359c0df09455fc7d0b7937317b3968.
 # Paths below are under
-#   https://github.com/stnolting/neorv32/blob/b1f307244928161a3fca1a010af11d5a736b5339/
+#   https://github.com/stnolting/neorv32/blob/9d5abacac5359c0df09455fc7d0b7937317b3968/
 # Sources, in order of preference: the data sheet under docs/datasheet/, then the RTL under
 # rtl/core/. cpu_control.vhd is rtl/core/neorv32_cpu_control.vhd.
 ---
@@ -16,9 +16,9 @@ $schema: config_schema.json#
 kind: architecture configuration
 type: fully configured
 name: neorv32-rv32imacbk-u-pmp
-description: NEORV32 v1.13.7 microcontroller configuration - RV32IMACB_Zbc_Zcb_Zcmop_Zicond_Zimop_Zkn_Zks with U-mode, 16 PMP regions and 4 HPM counters
+description: NEORV32 v1.14.0 microcontroller configuration - RV32IMACB_Zbc_Zcb_Zcmop_Zicond_Zimop_Zkn_Zks with U-mode, 16 PMP regions and 4 HPM counters
 
-# misa reads 0x40901107: MXL=1, A, B, C, I, M, U and X (cpu_control.vhd#L1217-L1227).
+# misa reads 0x40901107: MXL=1, A, B, C, I, M, U and X (cpu_control.vhd#L190-L206).
 implemented_extensions:
   - { name: I, version: "= 2.1" }
   - { name: M, version: "= 2.0" }
@@ -26,30 +26,30 @@ implemented_extensions:
   # A is reported in misa when Zaamo and Zalrsc are both enabled.
   #   Quote: "The `A` extension is shorthand for the following set of other extensions:
   #   Zaamo ... Zalrsc"
-  #   docs/datasheet/cpu_isa.adoc#L103-L111
+  #   docs/datasheet/cpu_isa.adoc#L105-L113
   - { name: A, version: "= 2.1.0" }
   - { name: Zaamo, version: "= 1.0.0" }
   - { name: Zalrsc, version: "= 1.0.0" }
   # B is reported in misa when Zba, Zbb and Zbs are all enabled.
-  #   docs/datasheet/cpu_isa.adoc#L121-L131
+  #   docs/datasheet/cpu_isa.adoc#L123-L133
   - { name: B, version: "= 1.0.0" }
   - { name: Zba, version: "= 1.0.0" }
   - { name: Zbb, version: "= 1.0.0" }
   - { name: Zbs, version: "= 1.0.0" }
   - { name: Zbc, version: "= 1.0.0" }
   # Scalar cryptography: RISCV_ISA_Zbkb/Zbkc/Zbkx/Zknd/Zkne/Zknh/Zksed/Zksh are all set, so mxisa
-  # also reports the Zkn and Zks suites (cpu_control.vhd#L1295-L1304).
+  # also reports the Zkn and Zks suites (cpu_control.vhd#L220-L229).
   #   Quote: "constant riscv_zkn_c : boolean := RISCV_ISA_Zbkb and RISCV_ISA_Zbkc and
   #   RISCV_ISA_Zbkx and RISCV_ISA_Zkne and RISCV_ISA_Zknd and RISCV_ISA_Zknh;"
-  #   rtl/core/neorv32_cpu.vhd#L117-L120
-  #   docs/datasheet/cpu_isa.adoc#L542-L700
+  #   rtl/core/neorv32_cpu.vhd#L125-L128
+  #   docs/datasheet/cpu_isa.adoc#L578-L736
   # Zbkb (pack, packh, zip, unzip, brev8 on top of the Zbb rotates, rev8 and andn/orn/xnor),
   # Zbkc (clmul, clmulh, shared with Zbc) and Zbkx (xperm4, xperm8) are decoded in
-  # rtl/core/neorv32_cpu_alu_bitmanip.vhd#L191-L222.
+  # rtl/core/neorv32_cpu_bitmanip.vhd#L199-L230.
   - { name: Zbkb, version: "= 1.0.0" }
   - { name: Zbkc, version: "= 1.0.0" }
   - { name: Zbkx, version: "= 1.0.0" }
-  # AES, SHA-2, SM3 and SM4 are decoded in rtl/core/neorv32_cpu_alu_crypto.vhd#L217-L233.
+  # AES, SHA-2, SM3 and SM4 are decoded in rtl/core/neorv32_cpu_crypto.vhd#L217-L233.
   - { name: Zkn, version: "= 1.0.0" }
   - { name: Zknd, version: "= 1.0.0" }
   - { name: Zkne, version: "= 1.0.0" }
@@ -58,56 +58,56 @@ implemented_extensions:
   - { name: Zksed, version: "= 1.0.0" }
   - { name: Zksh, version: "= 1.0.0" }
   # Quote: "Note that the NEORV32 `C` ISA extension only includes the `Zca` instructions"
-  #   docs/datasheet/cpu_isa.adoc#L151-L152
+  #   docs/datasheet/cpu_isa.adoc#L153-L154
   - { name: C, version: "= 2.0" }
   - { name: Zca, version: "= 1.0.0" }
   - { name: Zcb, version: "= 1.0.0" }
   - { name: Zicond, version: "= 1.0.0" }
-  # Zcmop needs C and Zimop (rtl/core/neorv32_cpu.vhd#L115); the decompressor expands c.mop.n
-  # to mop.r.n with rd = rs1 = x0 (rtl/core/neorv32_cpu_decompressor.vhd#L167-L181).
+  # Zcmop needs C and Zimop (rtl/core/neorv32_cpu.vhd#L123); the decompressor expands c.mop.n
+  # to mop.r.n with rd = rs1 = x0 (rtl/core/neorv32_cpu_decompressor.vhd#L193-L207).
   - { name: Zcmop, version: "= 1.0.0" }
-  # mop.r.n and mop.rr.n are legal SYSTEM instructions with funct3 = 100 (cpu_control.vhd#L773-L778)
-  # that read no CSR and write none (cpu_control.vhd#L412, #L470), so rd gets the all-zero CSR
-  # read data (cpu_control.vhd#L1202).
+  # mop.r.n and mop.rr.n are legal SYSTEM instructions with funct3 = 100 (cpu_control.vhd#L910-L915)
+  # that read no CSR and write none (cpu_control.vhd#L506, #L574), so rd gets the all-zero CSR
+  # read data (cpu_control.vhd#L1388).
   - { name: Zimop, version: "= 1.0.0" }
   - { name: Zicsr, version: "= 2.0" }
   - { name: Zifencei, version: "= 2.0" }
   # cycle, time and instret all exist; time shadows the CLINT MTIMER.
   #   Quote: "The `time[h]` CSRs are user-mode shadow copies the memory-mapped machine timer"
-  #   docs/datasheet/cpu_csr.adoc#L601-L602
+  #   docs/datasheet/cpu_csr.adoc#L604-L605
   - { name: Zicntr, version: "= 2.0" }
   # hpmcounter3..31 are readable from U-mode when the mcounteren bit is set.
-  #   docs/datasheet/cpu_csr.adoc#L740-L741
+  #   docs/datasheet/cpu_csr.adoc#L745-L746
   - { name: Zihpm, version: "= 2.0.0" }
   # PAUSE is FENCE with pred=W, succ=0, and FENCE accepts every value of the unused fields
-  # (only funct3 is decoded, cpu_control.vhd#L755-L758). The NTL hints are ADD with rd=x0.
+  # (only funct3 is decoded, cpu_control.vhd#L892-L895). The NTL hints are ADD with rd=x0.
   - { name: Zihintpause, version: "= 2.0.0" }
   - { name: Zihintntl, version: "= 1.0.0" }
   # Zkt is reported in mxisa whenever CPU_FAST_SHIFT_EN is set, which this configuration does.
   #   Quote: "constant riscv_zkt_c   : boolean := CPU_FAST_SHIFT_EN;"
-  #   rtl/core/neorv32_cpu.vhd#L116
-  #   docs/datasheet/cpu_isa.adoc#L702-L726
+  #   rtl/core/neorv32_cpu.vhd#L124
+  #   docs/datasheet/cpu_isa.adoc#L738-L762
   - { name: Zkt, version: "= 1.0.0" }
   - { name: U, version: "= 1.0.0" }
   # Privileged 1.13: mstatush (read-only zero), menvcfg/menvcfgh (read-only zero) and mconfigptr
   # all exist, and misa is read-only. The 1.13 additions that need S-mode (medelegh) are absent,
   # as 1.13 requires for an M+U core.
-  #   docs/datasheet/cpu_csr.adoc#L321-L331, #L451-L476, #L907-L917
+  #   docs/datasheet/cpu_csr.adoc#L324-L334, #L454-L479, #L912-L922
   - { name: Sm, version: "= 1.13.0" }
   # mcyclecfgh/minstretcfgh hold MINH (bit 30) and UINH (bit 28).
-  #   docs/datasheet/cpu_csr.adoc#L776-L825
+  #   docs/datasheet/cpu_csr.adoc#L781-L830
   - { name: Smcntrpmf, version: "= 1.0.0" }
 
 params:
   MXLEN: 32
   # pmpaddr bits 31:30 (address bits 33:32) are hardwired to zero.
-  #   docs/datasheet/cpu_csr.adoc#L558-L565
+  #   docs/datasheet/cpu_csr.adoc#L561-L568
   PHYS_ADDR_WIDTH: 32
 
   # misa is read-only, and writes are ignored without a trap.
   #   Quote: "The NEORV32 `misa` CSR is read-only. ... any write access to this CSR is simply
   #   ignored and will _not_ cause an illegal instruction exception."
-  #   docs/datasheet/cpu_csr.adoc#L214-L217
+  #   docs/datasheet/cpu_csr.adoc#L217-L220
   MISA_CSR_IMPLEMENTED: true
   MUTABLE_MISA_A: false
   MUTABLE_MISA_B: false
@@ -116,7 +116,7 @@ params:
   MUTABLE_MISA_U: false
   # misa.X is always set.
   #   Quote: "**X**: bit is always set to indicate non-standard / NEORV32-specific extensions"
-  #   docs/datasheet/cpu_csr.adoc#L225
+  #   docs/datasheet/cpu_csr.adoc#L228
   NON_STANDARD_EXTENSION_IMPLEMENTED: true
 
   # mstatush is read-only zero, so MBE is 0; mstatus has no UBE.
@@ -124,13 +124,13 @@ params:
   U_MODE_ENDIANNESS: little
   UXLEN: [32]
 
-  # Trap listing: docs/datasheet/cpu.adoc#L725-L761
+  # Trap listing: docs/datasheet/cpu.adoc#L778-L814
   TRAP_ON_ECALL_FROM_M: true
   TRAP_ON_ECALL_FROM_U: true
   TRAP_ON_EBREAK: true
   # Quote: "All reserved, unsupported, unavailable, or illegal instructions always raise a
   # precise exception"
-  #   docs/datasheet/cpu.adoc#L324-L325
+  #   docs/datasheet/cpu.adoc#L364-L365
   TRAP_ON_UNIMPLEMENTED_INSTRUCTION: true
   TRAP_ON_RESERVED_INSTRUCTION: true
   # Quote: "Any access to such a CSR will raise an illegal instruction exception."
@@ -138,11 +138,11 @@ params:
   TRAP_ON_UNIMPLEMENTED_CSR: true
   # Writes to WLRL fields are masked, not trapped: mcause keeps bits 31 and 4:0 only.
   #   Quote: "csr.mcause <= csr_wdata(31) & csr_wdata(4 downto 0);"
-  #   cpu_control.vhd#L1077
+  #   cpu_control.vhd#L1268
   TRAP_ON_ILLEGAL_WLRL: false
 
-  # mtval values per cause, from the trap listing (docs/datasheet/cpu.adoc#L725-L740) and the
-  # trap-entry logic (cpu_control.vhd#L1114-L1131): the access address for load/store
+  # mtval values per cause, from the trap listing (docs/datasheet/cpu.adoc#L778-L793) and the
+  # trap-entry logic (cpu_control.vhd#L1298-L1315): the access address for load/store
   # misaligned and access faults, the instruction word for illegal instructions (zero-extended
   # for a compressed one), and zero for everything else, including breakpoints and instruction
   # access faults.
@@ -152,7 +152,7 @@ params:
   # With C enabled no instruction-address-misaligned exception is ever raised.
   #   Quote: "If the `C` extension is implemented there will **never** be a misaligned
   #   instruction exception at all."
-  #   docs/datasheet/cpu.adoc#L680-L682
+  #   docs/datasheet/cpu.adoc#L733-L735
   REPORT_VA_IN_MTVAL_ON_INSTRUCTION_MISALIGNED: false
   REPORT_VA_IN_MTVAL_ON_LOAD_ACCESS_FAULT: true
   REPORT_VA_IN_MTVAL_ON_STORE_AMO_ACCESS_FAULT: true
@@ -162,17 +162,17 @@ params:
 
   # Every misaligned load, store, AMO, LR or SC raises a misaligned exception.
   #   Quote: "Any unaligned access will raise a bus load/store unaligned address exception."
-  #   docs/datasheet/cpu.adoc#L187-L191
+  #   docs/datasheet/cpu.adoc#L227-L231
   #   Quote: "Accessing an unaligned address will raise an alignment exception (and not a bus
   #   fault exception which is also valid according to the RISC-V spec)."
-  #   docs/datasheet/cpu_isa.adoc#L113-L118
+  #   docs/datasheet/cpu_isa.adoc#L115-L120
   MISALIGNED_LDST: false
   # The misaligned check is made before the access, so a misaligned access never reaches PMP
   # or the bus, and the trap priority encoder ranks misaligned above access faults.
   #   Quote: "exceptions caused by a misaligned memory address a physical memory protection
   #   fault do not trigger a memory access request at all."
-  #   docs/datasheet/cpu.adoc#L677-L678
-  #   cpu_control.vhd#L886-L896
+  #   docs/datasheet/cpu.adoc#L730-L731
+  #   cpu_control.vhd#L1083-L1093
   MISALIGNED_LDST_EXCEPTION_PRIORITY: high
   MISALIGNED_AMO: false
   LRSC_MISALIGNED_BEHAVIOR: "always raise misaligned exception"
@@ -182,22 +182,22 @@ params:
   #   Quote: "In NEORV32 a reservation is defined by a 64-byte address granule ... If the
   #   reservation is still valid (same owner core ... and same address granule) the
   #   write access performed by the `SC` instruction is finally executed"
-  #   docs/datasheet/soc.adoc#L700-L705
+  #   docs/datasheet/soc.adoc#L671-L676
   LRSC_RESERVATION_STRATEGY: "reserve naturally-aligned 64-byte region"
   LRSC_FAIL_ON_NON_EXACT_LRSC: false
   LRSC_FAIL_ON_VA_SYNONYM: false
 
   # mvendorid is OCD_JEDEC_ID, left at its default of zero; marchid is 19; mimpid is the
-  # BCD version 01.13.07.00; mconfigptr is read-only zero.
-  #   docs/datasheet/cpu_csr.adoc#L839-L917
-  #   Quote: "constant hw_version_c  : std_ulogic_vector(31 downto 0) := x"01130700";"
+  # BCD version 01.14.00.00; mconfigptr is read-only zero.
+  #   docs/datasheet/cpu_csr.adoc#L844-L922
+  #   Quote: "constant hw_version_c  : std_ulogic_vector(31 downto 0) := x"01140000";"
   #   rtl/core/neorv32_package.vhd#L23
   VENDOR_ID_BANK: 0x0
   VENDOR_ID_OFFSET: 0x0
   MARCHID_IMPLEMENTED: true
   ARCH_ID_VALUE: 0x13
   MIMPID_IMPLEMENTED: true
-  IMP_ID_VALUE: 0x01130700
+  IMP_ID_VALUE: 0x01140000
   CONFIG_PTR_ADDRESS: 0x0
 
   # mtvec: Direct with a 4-byte-aligned BASE, or Vectored with a 128-byte-aligned BASE whose low
@@ -206,8 +206,8 @@ params:
   #   Quote: "in VECTORED mode = 128-byte-aligned base address of trap vector table ...
   #   `00` = DIRECT, `01` = VECTORED; other encodings are _reserved_ and will fall back to DIRECT
   #   mode; the lowest address bits are hardwired to zero in VECTORED mode"
-  #   docs/datasheet/cpu_csr.adoc#L285-L289
-  #   cpu_control.vhd#L1060-L1065
+  #   docs/datasheet/cpu_csr.adoc#L288-L292
+  #   cpu_control.vhd#L1255-L1260
   MTVEC_MODES: [0, 1]
   MTVEC_ACCESS: rw
   MTVEC_ILLEGAL_WRITE_BEHAVIOR: custom
@@ -216,15 +216,15 @@ params:
 
   PRECISE_SYNCHRONOUS_EXCEPTIONS: true
   # MEI comes from the irq_mei_i pin (driven by the testbench), MTI and MSI from the CLINT.
-  #   docs/datasheet/cpu_csr.adoc#L427-L436
+  #   docs/datasheet/cpu_csr.adoc#L430-L439
   MEI_INTR_IMPL: true
   MSI_INTR_IMPL: true
   MTI_INTR_IMPL: true
   # WFI in U-mode is legal unless mstatus.TW is set, and sleeps until an enabled interrupt is
   # pending.
   #   Quote: "when funct12_wfi_c    => illegal_cmd <= (not csr.prv_level) and csr.mstatus_tw;"
-  #   cpu_control.vhd#L769
-  #   docs/datasheet/cpu.adoc#L295-L300
+  #   cpu_control.vhd#L906
+  #   docs/datasheet/cpu.adoc#L335-L340
   WFI_U_MODE: true
   WFI_FINITE: false
   # Bus transfers are 32 bits wide with byte enables.
@@ -232,7 +232,7 @@ params:
 
   # PMP_NUM_REGIONS=16, PMP_MIN_GRANULARITY=4 (G=0, so NA4 is available), and TOR, NA4 and
   # NAPOT all implemented (PMP_TOR_MODE_EN, PMP_NAP_MODE_EN).
-  #   docs/datasheet/cpu_isa.adoc#L766-L784
+  #   docs/datasheet/cpu_isa.adoc#L802-L820
   NUM_PMP_ENTRIES: 16
   NUM_USABLE_PMP_ENTRIES: 16
   PMP_GRANULARITY: 2
@@ -247,9 +247,9 @@ params:
   #   Quote: "If trying to access an HPM-related CSR beyond `HPM_NUM_CNTS` **no illegal
   #   instruction exception is triggered**. These CSRs are read-only, writes are ignored and
   #   reads always return zero."
-  #   docs/datasheet/cpu_csr.adoc#L668-L675
-  # mhpmevent has one bit per event, 0 to 8. Any OR of these values is also legal.
-  HPM_EVENTS: [0, 1, 2, 4, 8, 16, 32, 64, 128, 256]
+  #   docs/datasheet/cpu_csr.adoc#L671-L678
+  # mhpmevent has one bit per event, 0 to 10. Any OR of these values is also legal.
+  HPM_EVENTS: [0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]
   HPM_COUNTER_EN: [
       false,
       false,
@@ -290,7 +290,7 @@ params:
   HPM_COUNTER6_WIDTH: 64
 
   # mcountinhibit: CY, IR and the four implemented HPM counters; TM is read-only zero.
-  #   docs/datasheet/cpu_csr.adoc#L764-L773
+  #   docs/datasheet/cpu_csr.adoc#L769-L778
   MCOUNTINHIBIT_IMPLEMENTED: true
   COUNTINHIBIT_EN: [
       true,
@@ -331,7 +331,7 @@ params:
   # read-only-zero HPM counters.
   #   Quote: "when csr_mcounteren_c => -- machine counter access enable
   #   csr.mcounteren <= csr_wdata;"
-  #   cpu_control.vhd#L1067-L1068
+  #   cpu_control.vhd#L1261-L1262
   MCOUNTENABLE_EN: [
       true,
       true,

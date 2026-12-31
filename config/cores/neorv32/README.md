@@ -14,8 +14,7 @@ NEORV32 implements privileged specification 1.13.
 microcontroller with a 4 KB instruction cache and every ratified standard extension NEORV32
 implements, with these exceptions:
 
-- Zfinx has no fused multiply-add, division or square root, and it flushes subnormals to zero, so it
-  does not conform to IEEE 754.
+- F, Zcf and Zfinx: the floating-point unit became complete in v1.14.0 and is not enabled yet.
 - Zibi: ACT still builds its tests only with `--enable-experimental-extensions`.
 - Sdext and Sdtrig: the on-chip debugger is not enabled.
 

@@ -24,8 +24,8 @@
     // If Sscofpmf is supported, the `mhpmevent` CSRs are always 64
     // bits; this value then defines the number, upto 56, of the lowest
     // bits of the CSRs that are used as the event selector.
-    // mhpmevent keeps only its 9 event-enable bits.
-    "hpmevent_width_bits": 9,
+    // mhpmevent keeps only its 11 event-enable bits.
+    "hpmevent_width_bits": 11,
     // mcountinhibit keeps CY, IR and the bits of the HPM_NUM_CNTS=4 counters (3..6).
     // Must agree with COUNTINHIBIT_EN in neorv32-rv32imacbk-u-pmp.yaml.
     "mcountinhibit": {
@@ -315,10 +315,10 @@
     ]
   },
   "platform": {
-    // mvendorid = OCD_JEDEC_ID = 0, marchid = 19, mimpid = 0x01130700 (the release version).
+    // mvendorid = OCD_JEDEC_ID = 0, marchid = 19, mimpid = 0x01140000 (the release version).
     "vendorid": 0,
     "archid": 19,
-    "impid": 18024192,
+    "impid": 18087936,
     "hartid": 0,
     // Cache block size, specified as a power of 2.
     "cache_block_size_exp": 6,

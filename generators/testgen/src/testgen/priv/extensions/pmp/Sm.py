@@ -7,7 +7,8 @@
 
 """PMP Sm group: pmpcfg/pmpaddr WARL behaviour and M-mode PMP enforcement."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from functools import partial
 
 from testgen.asm.csr import gen_csr_write_sigupd
 from testgen.asm.helpers import comment_banner, write_sigupd
@@ -16,15 +17,19 @@ from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.pmp.helpers import (
     CSR_CHECK_REG,
     LOCKED_LXWR_CASES,
+    NAPOT_REGION_BYTES,
+    PARTIAL_CASES,
+    PARTIAL_DATA,
     REGION_BLOBS,
     RETURN_TRAMPOLINE,
-    TOR_ENTRIES,
     TOR_REGION_WORDS,
     cfg_byte,
     cfg_shift,
     entry_walk,
+    lxwr_parts,
     lxwr_walk_body,
     napot_mask_defines,
+    partial_match_body,
     set_pmpaddr,
     set_pmpcfg,
     zero_pmp_regs,
@@ -113,11 +118,99 @@ def _make_pmpcfg_walk_chunk(test_data: TestData, number: int, byte: int) -> Test
 
 
 #####################################################################
+# pmpcfg_xwr: every XWR value, including the reserved R=0/W=1
+#####################################################################
+
+_XWR_VALUES = ("000", "001", "010", "011", "100", "101", "110", "111")
+
+
+def _make_pmpcfg_xwr_chunk(test_data: TestData) -> TestChunk:
+    chunk = test_data.begin_test_chunk("Sm_pmpcfg_xwr")
+    chunk.section_header = comment_banner(
+        "cp_pmpcfg_xwr_all and cp_pmpcfg_rw01_rsv",
+        "Write pmpcfg0 with pmp0cfg = L = 0, A = OFF or NAPOT and each XWR value, and read it back.\n"
+        "A legal XWR reads back as written. R = 0, W = 1 is reserved, and the WARL field may read back\n"
+        "any legal value, so for those writes the test records only whether pmp0cfg reads R = 0, W = 1.",
+    )
+    chunk.code.extend([*zero_pmp_regs(), "", "RVTEST_PMP_SET_BACKGROUND x4"])
+    for amode in ("off", "napot"):
+        block: list[str] = []
+        for xwr in _XWR_VALUES:
+            value = cfg_byte(f"0{xwr}", amode, "0")
+            block.extend(
+                ["", f"// pmp0cfg = L = 0, A = {amode.upper()}, XWR = {xwr}", f"LI(x{CSR_CHECK_REG}, {value})"]
+            )
+            if xwr[1:] == "10":
+                block.extend(
+                    [
+                        test_data.add_testcase(f"{amode}_xwr{xwr}", "cp_pmpcfg_rw01_rsv", "PMP_Sm_cg"),
+                        f"csrw pmpcfg0, x{CSR_CHECK_REG}",
+                        f"csrr x{CSR_CHECK_REG}, pmpcfg0",
+                        f"andi x{CSR_CHECK_REG}, x{CSR_CHECK_REG}, PMP_W | PMP_R",
+                        f"xori x{CSR_CHECK_REG}, x{CSR_CHECK_REG}, PMP_W",
+                        f"snez x{CSR_CHECK_REG}, x{CSR_CHECK_REG}  // 1 unless pmp0cfg reads R = 0, W = 1",
+                        write_sigupd(CSR_CHECK_REG, test_data),
+                    ]
+                )
+            else:
+                block.extend(
+                    [
+                        test_data.add_testcase(f"{amode}_xwr{xwr}", "cp_pmpcfg_xwr_all", "PMP_Sm_cg"),
+                        gen_csr_write_sigupd(CSR_CHECK_REG, "pmpcfg0", test_data),
+                    ]
+                )
+        chunk.code.extend(["#ifdef UDB_PMP_NAPOT_SUPPORTED", *block, "#endif"] if amode == "napot" else block)
+    chunk.code.extend(["", "csrw pmpcfg0, x0"])
+    return test_data.end_test_chunk()
+
+
+#####################################################################
+# na4_boundary / tor_boundary: an entry that matches part of an access
+#####################################################################
+
+
+def _make_partial_chunk(test_data: TestData, amode: str, part: int) -> TestChunk:
+    chunk = test_data.begin_test_chunk(f"Sm_{amode}_boundary-{part:02d}")
+    chunk.section_header = comment_banner(
+        f"cp_{amode}_boundary",
+        f"sd and ld in M mode at an aligned doubleword whose lower or upper word is a {amode.upper()} region with\n"
+        "XWR = 111: the entry matches only part of each access, so both fault, with L = 0 as well as L = 1.",
+    )
+    chunk.code.extend(partial_match_body(test_data, amode, PARTIAL_CASES[part - 1]))
+    chunk.raw_data.extend(PARTIAL_DATA)
+    return test_data.end_test_chunk()
+
+
+#####################################################################
 # cfg_*: pmpcfg A/L/XWR enforcement
 #####################################################################
 
 #: The 15 PMP entries below the background entry of a 16-entry PMP, lowest priority first.
 _ENTRIES = tuple(range(14, -1, -1))
+
+#: The TOR walks' entries below a 16-entry background: each is bounded below by the preceding
+#: pmpaddr, and entry 14 is left alone because pmpaddr14 is the bottom of a TOR background.
+_TOR_ENTRIES = tuple(range(13, 0, -1))
+_TOR_ODD_ENTRIES = tuple(range(13, 0, -2))
+
+#: The pmpcfg CSRs, in groups with the #if condition the config needs for each: the odd CSRs exist only on RV32,
+#: and pmpcfg4-15 only with 64 PMP entries
+_PMPCFG_CSR_GROUPS = (
+    ((0, 2), None),
+    ((1, 3), "__riscv_xlen == 32"),
+    ((4, 6, 8, 10, 12, 14), "UDB_NUM_PMP_ENTRIES == 64"),
+    ((5, 7, 9, 11, 13, 15), "UDB_NUM_PMP_ENTRIES == 64 && __riscv_xlen == 32"),
+)
+
+
+def _for_each_pmpcfg_group(code: list[str], emit: Callable[[tuple[int, ...]], None]) -> None:
+    """emit(csrs) for each group of pmpcfg CSRs the config has, inside the group's #if."""
+    for csrs, cond in _PMPCFG_CSR_GROUPS:
+        if cond:
+            code.append(f"#if {cond}")
+        emit(csrs)
+        if cond:
+            code.append("#endif")
 
 
 # ---------------------------------------------------------------------------
@@ -148,6 +241,9 @@ def _make_a_all_chunk(test_data: TestData, chunk_name: str, amodes: tuple[str, .
 
     for name in amodes:
         const = None if name == "OFF" else f"PMP_{name}"
+        if name == "NAPOT":
+            # Without NAPOT, cp_cfg_A_unsupported checks only that A does not read back NAPOT.
+            chunk.code.extend(["", "#ifdef UDB_PMP_NAPOT_SUPPORTED"])
         chunk.code.extend(["", f"// PMP configuration: write A = {name} to every byte of every pmpcfg CSR"])
         if const:
             rv32_bytes = "|".join(f"(({const}&0xFF) << PMP{i}_CFG_SHIFT)" for i in range(4))
@@ -161,14 +257,66 @@ def _make_a_all_chunk(test_data: TestData, chunk_name: str, amodes: tuple[str, .
                     "#endif",
                 ]
             )
-        add_csr_checks(name, const, (0, 2))
-        chunk.code.append("#if __riscv_xlen == 32")
-        add_csr_checks(name, const, (1, 3))
-        chunk.code.extend(["#endif", "#if UDB_NUM_PMP_ENTRIES == 64"])
-        add_csr_checks(name, const, (4, 6, 8, 10, 12, 14))
-        chunk.code.extend(["#endif", "#if UDB_NUM_PMP_ENTRIES == 64 && __riscv_xlen == 32"])
-        add_csr_checks(name, const, (5, 7, 9, 11, 13, 15))
-        chunk.code.append("#endif")
+        _for_each_pmpcfg_group(chunk.code, partial(add_csr_checks, name, const))
+        if name == "NAPOT":
+            chunk.code.append("#endif // UDB_PMP_NAPOT_SUPPORTED")
+    return test_data.end_test_chunk()
+
+
+# ---------------------------------------------------------------------------
+# cfg_A_unsupported: an unsupported A mode is not stored
+# ---------------------------------------------------------------------------
+
+
+def _li_xlen(reg: int, value: int) -> list[str]:
+    """Load the byte ``value`` repeated in every byte of ``reg``."""
+    rv64, rv32 = (hex(int.from_bytes(bytes([value]) * n, "little")) for n in (8, 4))
+    return ["#if __riscv_xlen == 64", f"LI(x{reg}, {rv64})", "#else", f"LI(x{reg}, {rv32})", "#endif"]
+
+
+def _make_a_unsupported_chunk(test_data: TestData, name: str, amode: int) -> TestChunk:
+    """Write the unsupported address-matching mode ``name`` (A = ``amode``) into every pmpcfg byte."""
+    chunk = test_data.begin_test_chunk(f"Sm_cfg_A_{name.lower()}_unsupported")
+    chunk.section_header = comment_banner(
+        "cp_cfg_A_unsupported",
+        f"{name} is not supported. Write every byte of every pmpcfg CSR with L = 0, XWR = 111 and A = OFF,\n"
+        f"then with the same bytes and A = {name}, and read the CSR back. A is WARL, so it may read back\n"
+        f"any supported mode: the test records only whether some byte reads A = {name}. The other bits\n"
+        "are checked exactly; they read XWR = 111 whether the second write updates them or is ignored.",
+    )
+    chunk.code.extend(zero_pmp_regs())
+    xwr = 0x07  # L = 0, A = OFF, XWR = 111
+    rd = CSR_CHECK_REG
+
+    def csr_checks(csrs: tuple[int, ...]) -> None:
+        for csr in csrs:
+            chunk.code.extend(
+                [
+                    "",
+                    f"// pmpcfg{csr}: XWR = 111 with A = OFF, then with A = {name}",
+                    *_li_xlen(13, xwr),
+                    f"csrw pmpcfg{csr}, x13",
+                    *_li_xlen(13, xwr | amode),
+                    *_li_xlen(14, 0xFF & ~0x18),
+                    test_data.add_testcase(f"{name.lower()}_pmpcfg{csr}", "cp_cfg_A_unsupported", "PMP_Sm_cg"),
+                    f"csrrw x0, pmpcfg{csr}, x13",
+                    f"csrr x{rd}, pmpcfg{csr}",
+                    f"and x14, x{rd}, x14  // every bit but A, checked exactly",
+                    write_sigupd(14, test_data),
+                    f"xor x{rd}, x{rd}, x13  // the A bits of a byte become 00 where it reads A = {name}",
+                    *_li_xlen(15, 0x18),
+                    f"and x{rd}, x{rd}, x15",
+                    f"srli x15, x{rd}, 1",
+                    f"or x{rd}, x{rd}, x15",
+                    *_li_xlen(15, 0x08),
+                    f"and x{rd}, x{rd}, x15",
+                    f"xor x{rd}, x{rd}, x15  // 0 unless some byte reads A = {name}",
+                    write_sigupd(rd, test_data),
+                    f"csrw pmpcfg{csr}, x0",
+                ]
+            )
+
+    _for_each_pmpcfg_group(chunk.code, csr_checks)
     return test_data.end_test_chunk()
 
 
@@ -298,13 +446,16 @@ def _make_a_tor_zero_chunk(test_data: TestData) -> TestChunk:
 # ---------------------------------------------------------------------------
 
 
-def _make_l_access_all_chunk(test_data: TestData) -> TestChunk:
-    chunk = test_data.begin_test_chunk("Sm_cfg_L_access_all")
+def _make_l_access_all_chunk(test_data: TestData, amode: str) -> TestChunk:
+    """L = 0 never restricts M-mode. TOR walks entries 13..1, each bounded below by the
+    preceding pmpaddr; entries that would reach the background entry are compiled out."""
+    tor = "_tor" if amode == "tor" else ""
+    chunk = test_data.begin_test_chunk(f"Sm_cfg_L_access_all{tor}")
     body = [
         *zero_pmp_regs(),
         "",
         "#define REGIONSTART TEST_FOR_EXECUTION",
-        *napot_mask_defines(),
+        *([] if tor else napot_mask_defines()),
         "",
         "// PMP configuration 0: M-mode access succeeds when every PMP entry is off",
         "RVTEST_SFENCE_VMA_IF_SUPPORTED",
@@ -313,16 +464,24 @@ def _make_l_access_all_chunk(test_data: TestData) -> TestChunk:
         "RVTEST_PMP_SET_BACKGROUND x4",
         *entry_walk(
             test_data,
-            _ENTRIES,
-            "napot",
-            lambda e: f"({cfg_byte('0000', 'napot', '0')} << {cfg_shift(e)})",
+            _TOR_ENTRIES if tor else _ENTRIES,
+            amode,
+            lambda e: f"({cfg_byte('0000', amode, '0')} << {cfg_shift(e)})",
             gen_rwx,
-            cross_by_access(execute="cp_cfg_L_access_exec", load="cp_cfg_L_access_read", store="cp_cfg_L_access_write"),
+            cross_by_access(
+                execute=f"cp_cfg_L_access_exec{tor}",
+                load=f"cp_cfg_L_access_read{tor}",
+                store=f"cp_cfg_L_access_write{tor}",
+            ),
+            tor_bytes=NAPOT_REGION_BYTES,
         ),
     ]
+    entries = "entries 13..1 (bounded below by the preceding pmpaddr)" if tor else "every entry"
     chunk.section_header = comment_banner(
-        "cp_cfg_L_access_exec, cp_cfg_L_access_read, cp_cfg_L_access_write, cp_none_jalr, cp_none_lw and cp_none_sw",
-        "{jalr, sw, lw} with every PMP entry off, then at a region whose entry has L = 0, A = NAPOT, XWR = 000, for every entry; all succeed.",
+        f"cp_cfg_L_access_exec{tor}, cp_cfg_L_access_read{tor}, cp_cfg_L_access_write{tor}, "
+        "cp_none_jalr, cp_none_lw and cp_none_sw",
+        "{jalr, sw, lw} with every PMP entry off, then at a region whose entry has L = 0, "
+        f"A = {amode.upper()}, XWR = 000, for {entries}; all succeed.",
     )
     chunk.code.extend(body)
     chunk.raw_data.extend(tuple(REGION_BLOBS["napot_pad"]))
@@ -382,7 +541,7 @@ def _make_l_modify_chunk(test_data: TestData, amode: str) -> TestChunk:
 # cfg_XWR_all: every legal XWR encoding in every region
 # ---------------------------------------------------------------------------
 
-#: The XWR code written to each region, lowest priority first, across the four files.
+#: The XWR code written to each region, lowest priority first, across the four NAPOT files.
 _XWR_ROLL = (
     "000 100 001 101 011 111 000 100 001 101 011 111 000 100 001",
     "101 011 111 000 100 001 101 011 111 000 100 001 101 011 111",
@@ -390,42 +549,66 @@ _XWR_ROLL = (
     "001 100 000 111 001 101 001 100 000 111 011 101 001 100 000",
 )
 
+#: The six legal XWR, rolled over the odd TOR entries 13..1 so that each entry gets each one
+#: across the six TOR files.
+_LEGAL_XWR = ("000", "100", "001", "101", "011", "111")
 
-def _make_xwr_all_chunk(test_data: TestData, part: int) -> TestChunk:
-    chunk = test_data.begin_test_chunk(f"Sm_cfg_XWR_all-{part:02d}")
-    codes = _XWR_ROLL[part - 1].split()
+
+def _make_xwr_all_chunk(test_data: TestData, part: int, amode: str) -> TestChunk:
+    """Roll the six legal XWR over locked regions on entries 14..0 (NAPOT) or 13, 11, ..., 1 (TOR, each bounded below
+    by the preceding pmpaddr). TOR entries that would reach the bottom of the background entry are compiled out."""
+    if amode == "tor":
+        tor, entries, which = "_tor", _TOR_ODD_ENTRIES, "13, 11, ..., 1"
+        codes = [_LEGAL_XWR[(part - 1 + index) % 6] for index in range(len(entries))]
+        masks, set_regions = [], []
+    else:
+        tor, entries, which = "", _ENTRIES, "14..0"
+        codes = _XWR_ROLL[part - 1].split()
+        masks = napot_mask_defines()
+        set_regions = [
+            "",
+            "// Every entry covers the region; only its permissions vary below.",
+            *set_pmpaddr("napot", 0)[:-1],
+            ".set pmpaddri, CSR_PMPADDR0",
+            ".rept UDB_NUM_PMP_ENTRIES",
+            "csrw pmpaddri, x5",
+            ".set pmpaddri, pmpaddri+1",
+            ".endr",
+            "",
+        ]
+    chunk = test_data.begin_test_chunk(f"Sm_cfg_XWR_all{tor}-{part:02d}")
     body = [
         *zero_pmp_regs(),
         "",
-        *(f"#define PMPREGION_XWR_{xwr} {cfg_byte(f'1{xwr}', 'napot', '0')}" for xwr in sorted(set(codes))),
+        *(f"#define PMPREGION_XWR_{xwr} {cfg_byte(f'1{xwr}', amode, '0')}" for xwr in sorted(set(codes))),
         "#define REGIONSTART TEST_FOR_EXECUTION",
-        *napot_mask_defines(),
+        *masks,
         "",
         "RVTEST_PMP_SET_BACKGROUND x4",
-        "",
-        "// Every entry covers the region; only its permissions vary below.",
-        *set_pmpaddr("napot", 0)[:-1],
-        ".set pmpaddri, CSR_PMPADDR0",
-        ".rept UDB_NUM_PMP_ENTRIES",
-        "csrw pmpaddri, x5",
-        ".set pmpaddri, pmpaddri+1",
-        ".endr",
-        "",
+        *set_regions,
     ]
-    first = 15 * (part - 1) + 1
-    for n, (entry, xwr) in enumerate(zip(_ENTRIES, codes, strict=True), start=first):
-        body.extend(["", f"// PMP configuration {n}: L = 1 and XWR = {xwr} on PMP entry {entry}"])
-        body.extend(set_pmpcfg(entry, f"(PMPREGION_XWR_{xwr} << {cfg_shift(entry)})"))
+    for n, (entry, xwr) in enumerate(zip(entries, codes, strict=True), start=len(entries) * (part - 1) + 1):
         crosses = cross_by_access(
-            execute=f"cp_cfg_X{xwr[0]}_all",
-            load=f"cp_cfg_Rw{xwr[2]}{xwr[1]}_all",
-            store=f"cp_cfg_rW{xwr[2]}{xwr[1]}_all",
+            execute=f"cp_cfg_X{xwr[0]}_all{tor}",
+            load=f"cp_cfg_Rw{xwr[2]}{xwr[1]}_all{tor}",
+            store=f"cp_cfg_rW{xwr[2]}{xwr[1]}_all{tor}",
         )
-        body.extend(["RVTEST_SFENCE_VMA_IF_SUPPORTED", *gen_rwx_all(test_data, f"entry{entry}_lxwr{xwr}", crosses)])
+        title = f"// PMP configuration {n}: L = 1 and XWR = {xwr} on PMP entry {entry}"
+        probe = [
+            *set_pmpcfg(entry, f"(PMPREGION_XWR_{xwr} << {cfg_shift(entry)})"),
+            "RVTEST_SFENCE_VMA_IF_SUPPORTED",
+            *gen_rwx_all(test_data, f"entry{entry}_lxwr{xwr}", crosses),
+        ]
+        if tor:
+            region = set_pmpaddr("tor", entry, tor_bytes=NAPOT_REGION_BYTES)
+            body.extend(["", f"#if UDB_NUM_USABLE_PMP_ENTRIES >= {entry + 3}", title, *region, *probe, "#endif"])
+        else:
+            body.extend(["", title, *probe])
     chunk.section_header = comment_banner(
-        "cp_cfg_X0_all, cp_cfg_X1_all, cp_cfg_Rw00_all, cp_cfg_Rw10_all, cp_cfg_Rw11_all, "
-        "cp_cfg_rW00_all, cp_cfg_rW10_all and cp_cfg_rW11_all",
-        "Every load and store width plus a jalr at a locked NAPOT region, rolling the six legal XWR over entries 14..0.",
+        f"cp_cfg_X0_all{tor}, cp_cfg_X1_all{tor}, cp_cfg_Rw00_all{tor}, cp_cfg_Rw10_all{tor}, cp_cfg_Rw11_all{tor}, "
+        f"cp_cfg_rW00_all{tor}, cp_cfg_rW10_all{tor} and cp_cfg_rW11_all{tor}",
+        f"Every load and store width plus a jalr at a locked {amode.upper()} region, rolling the six legal XWR over "
+        f"entries {which}.",
     )
     chunk.code.extend(body)
     chunk.raw_data.extend(tuple(REGION_BLOBS["napot_pad"]))
@@ -662,8 +845,10 @@ def _make_grain_chunk(test_data: TestData) -> TestChunk:
                     "and x7, x7, t3",
                     write_sigupd(7, test_data),
                 ]
-                if read_mode == "TOR":
-                    block = ["#ifdef UDB_PMP_TOR_SUPPORTED", *block, "#endif"]
+                modes = sorted({write_mode, read_mode} - {"OFF"})
+                if modes:
+                    guard = " && ".join(f"defined(UDB_PMP_{mode}_SUPPORTED)" for mode in modes)
+                    block = [f"#if {guard}", *block, "#endif"]
                 chunk.code.extend(block)
     return test_data.end_test_chunk()
 
@@ -732,20 +917,8 @@ def _make_pmpaddr_upper_chunk(test_data: TestData) -> TestChunk:
 #####################################################################
 
 
-def _make_legal_chunk(test_data: TestData, amode: str, part: int | None = None) -> TestChunk:
+def _make_legal_chunks(test_data: TestData, amode: str) -> list[TestChunk]:
     generator = {"na4": gen_rwx_na4, "napot": gen_rwx_napot, "tor": gen_rwx_legal}[amode]
-    if part is None:
-        cases, first, name = LOCKED_LXWR_CASES, 1, f"{amode}_legal_lxwr"
-    else:
-        cases = LOCKED_LXWR_CASES[3 * (part - 1) : 3 * part]
-        if amode == "tor":
-            cases = list(zip([lxwr for lxwr, _ in cases], TOR_ENTRIES[part - 1], strict=True))
-        first, name = 3 * (part - 1) + 1, f"{amode}_legal_lxwr-{part:02d}"
-    chunk = test_data.begin_test_chunk(f"Sm_{name}")
-    chunk.section_header = comment_banner(
-        f"cp_cfg_A_{amode}_x, cp_cfg_A_{amode}_r and cp_cfg_A_{amode}_w",
-        f"{{jalr, sw, lw}} in M mode at and around a locked {amode.upper()} region, each legal XWR.",
-    )
     crosses = cross_by_access(
         execute=f"cp_cfg_A_{amode}_x",
         load="cp_cfg_R",
@@ -753,9 +926,17 @@ def _make_legal_chunk(test_data: TestData, amode: str, part: int | None = None) 
         lw=f"cp_cfg_A_{amode}_r",
         sw=f"cp_cfg_A_{amode}_w",
     )
-    chunk.code.extend(lxwr_walk_body(test_data, cases, amode, generator, crosses, first=first))
-    chunk.raw_data.extend(tuple(REGION_BLOBS[amode]))
-    return test_data.end_test_chunk()
+    chunks = []
+    for name, cases, first in lxwr_parts(f"Sm_{amode}_legal_lxwr", LOCKED_LXWR_CASES, amode, split=amode == "napot"):
+        chunk = test_data.begin_test_chunk(name)
+        chunk.section_header = comment_banner(
+            f"cp_cfg_A_{amode}_x, cp_cfg_A_{amode}_r and cp_cfg_A_{amode}_w",
+            f"{{jalr, sw, lw}} in M mode at and around a locked {amode.upper()} region, each legal XWR.",
+        )
+        chunk.code.extend(lxwr_walk_body(test_data, cases, amode, generator, crosses, first=first))
+        chunk.raw_data.extend(tuple(REGION_BLOBS[amode]))
+        chunks.append(test_data.end_test_chunk())
+    return chunks
 
 
 #####################################################################
@@ -764,6 +945,19 @@ def _make_legal_chunk(test_data: TestData, amode: str, part: int | None = None) 
 
 #: LXWR code of each of the seven nested NAPOT regions, smallest (highest priority) first.
 _PRIORITY_CODES = ("1000", "1101", "1011", "1100", "1001", "1111", "1000")
+
+
+_PRIORITY_DATA = [
+    ".p2align 12",
+    "TEST_FOR_EXECUTION_0:",
+    "jr ra",
+    ".balign (64 * PMP_NAPOT_REGION_BYTES)",
+    "TEST_FOR_EXECUTION:",
+    ".rept (16 * PMP_NAPOT_REGION_BYTES)",
+    "nop",
+    ".endr",
+    *RETURN_TRAMPOLINE,
+]
 
 
 def _make_priority_chunk(test_data: TestData) -> TestChunk:
@@ -818,46 +1012,110 @@ def _make_priority_chunk(test_data: TestData) -> TestChunk:
                 ),
             ]
         )
-    data = [
-        ".p2align 12",
-        "TEST_FOR_EXECUTION_0:",
-        "jr ra",
-        ".balign (64 * PMP_NAPOT_REGION_BYTES)",
-        "TEST_FOR_EXECUTION:",
-        ".rept (16 * PMP_NAPOT_REGION_BYTES)",
-        "nop",
-        ".endr",
-        *RETURN_TRAMPOLINE,
-    ]
     chunk.section_header = comment_banner(
         "cp_priority_jalr, cp_priority_lw and cp_priority_sw",
         "{jalr, sw, lw} at the last word of each of seven nested NAPOT regions cycling the six legal XWR; the smallest matching region decides.",
     )
     chunk.code.extend(body)
-    chunk.raw_data.extend(tuple(data))
+    chunk.raw_data.extend(_PRIORITY_DATA)
     return test_data.end_test_chunk()
 
 
-def _make_priority_off_chunk(test_data: TestData) -> TestChunk:
-    chunk = test_data.begin_test_chunk("Sm_priority_off")
-    codes = (("1000", "off"), ("1101", "napot"), ("1000", "off"), ("1111", "napot"))
+#: LXWR of the three nested TOR regions on entries 1, 3 and 5, smallest (highest priority) first.
+_PRIORITY_TOR_CODES = ("1000", "1101", "1011")
+
+
+def _make_priority_tor_chunk(test_data: TestData) -> TestChunk:
+    """Three nested TOR regions with a common base on entries 1, 3 and 5; entry 2i+1 covers
+    PMP_NAPOT_REGION_BYTES * 2^i bytes. The last word of region i lies in regions i..2 only."""
+    chunk = test_data.begin_test_chunk("Sm_priority_tor")
+    entries = (1, 3, 5)
     body = [
         *zero_pmp_regs(),
         "",
         *(
-            f"#define PMPREGION{e}_LXWR_{lxwr} {cfg_byte(lxwr, amode, cfg_shift(e))}"
-            for e, (lxwr, amode) in enumerate(codes)
+            f"#define PMPREGION{e}_LXWR_{lxwr} {cfg_byte(lxwr, 'tor', cfg_shift(e))}"
+            for e, lxwr in zip(entries, _PRIORITY_TOR_CODES, strict=True)
         ),
-        "#define REGIONSTART TEST_FOR_EXECUTION",
-        *napot_mask_defines(),
         "",
         "RVTEST_PMP_SET_BACKGROUND x4",
         "",
-        "// pmpaddr0 and pmpaddr2: OFF regions; pmpaddr1 and pmpaddr3: NAPOT regions at REGIONSTART",
-        *set_pmpaddr("na4", 0),
-        "csrw pmpaddr2, x5",
-        *set_pmpaddr("napot", 1),
-        "csrw pmpaddr3, x5",
+        "// Three nested TOR regions based at TEST_FOR_EXECUTION, of PMP_NAPOT_REGION_BYTES times 1, 2 and 4",
+    ]
+    for index, entry in enumerate(entries):
+        body.extend(
+            set_pmpaddr("tor", entry, "TEST_FOR_EXECUTION", tor_bytes=f"({1 << index} * PMP_NAPOT_REGION_BYTES)")
+        )
+    codes = dict(zip(entries, _PRIORITY_TOR_CODES, strict=True))
+    cfg_values = [f"PMPREGION{e}_LXWR_{codes[e]}" if e in codes else "0" for e in range(max(entries) + 1)]
+    body.extend(
+        [
+            "#if __riscv_xlen == 64",
+            *_packed_pmpcfg_writes(cfg_values, 64),
+            "#else",
+            *_packed_pmpcfg_writes(cfg_values, 32),
+            "#endif",
+            "RVTEST_SFENCE_VMA_IF_SUPPORTED",
+        ]
+    )
+    for index, (entry, lxwr) in enumerate(zip(entries, _PRIORITY_TOR_CODES, strict=True)):
+        size = 1 << index
+        body.extend(
+            [
+                "",
+                f"// PMP configuration {index + 1}: access the last word of region {index} (entry {entry}, size {size}x), permissions {lxwr}",
+                *gen_rwx(
+                    test_data,
+                    f"region{index}_lxwr{lxwr}",
+                    cross_by_access(
+                        execute="cp_priority_tor_jalr", load="cp_priority_tor_lw", store="cp_priority_tor_sw"
+                    ),
+                    f"(TEST_FOR_EXECUTION + {size} * PMP_NAPOT_REGION_BYTES - 4)",
+                ),
+            ]
+        )
+    chunk.section_header = comment_banner(
+        "cp_priority_tor_jalr, cp_priority_tor_lw and cp_priority_tor_sw",
+        "{jalr, sw, lw} at the last word of each of three nested TOR regions on entries 1, 3 and 5; "
+        "the lowest-numbered matching entry decides.",
+    )
+    chunk.code.extend(body)
+    chunk.raw_data.extend(_PRIORITY_DATA)
+    return test_data.end_test_chunk()
+
+
+def _make_priority_off_chunk(test_data: TestData, amode: str) -> TestChunk:
+    """Entries 0..3 = OFF, XR, OFF, XWR over one region. For TOR, each OFF entry holds the bottom of the next entry."""
+    tor = "_tor" if amode == "tor" else ""
+    chunk = test_data.begin_test_chunk(f"Sm_priority_off{tor}")
+    codes = (("1000", "off"), ("1101", amode), ("1000", "off"), ("1111", amode))
+    if tor:
+        set_regions = [
+            "// pmpaddr0 and pmpaddr2: OFF entries at REGIONSTART; entries 1 and 3: TOR regions above them",
+            *set_pmpaddr("tor", 1, tor_bytes=NAPOT_REGION_BYTES),
+            *set_pmpaddr("tor", 3, tor_bytes=NAPOT_REGION_BYTES),
+        ]
+    else:
+        set_regions = [
+            "// pmpaddr0 and pmpaddr2: OFF regions; pmpaddr1 and pmpaddr3: NAPOT regions at REGIONSTART",
+            *set_pmpaddr("na4", 0),
+            "csrw pmpaddr2, x5",
+            *set_pmpaddr("napot", 1),
+            "csrw pmpaddr3, x5",
+        ]
+    body = [
+        *zero_pmp_regs(),
+        "",
+        *(
+            f"#define PMPREGION{e}_LXWR_{lxwr} {cfg_byte(lxwr, mode, cfg_shift(e))}"
+            for e, (lxwr, mode) in enumerate(codes)
+        ),
+        "#define REGIONSTART TEST_FOR_EXECUTION",
+        *([] if tor else napot_mask_defines()),
+        "",
+        "RVTEST_PMP_SET_BACKGROUND x4",
+        "",
+        *set_regions,
         "",
         "// PMP configuration 1: an OFF region does not match, and the first matching region takes priority",
         *set_pmpcfg(0, "|".join(f"PMPREGION{e}_LXWR_{lxwr}" for e, (lxwr, _) in enumerate(codes))),
@@ -865,12 +1123,15 @@ def _make_priority_off_chunk(test_data: TestData) -> TestChunk:
         *gen_rwx(
             test_data,
             "entry1",
-            cross_by_access(execute="cp_priority_off_jalr", load="cp_priority_off_lw", store="cp_priority_off_sw"),
+            cross_by_access(
+                execute=f"cp_priority_off{tor}_jalr", load=f"cp_priority_off{tor}_lw", store=f"cp_priority_off{tor}_sw"
+            ),
         ),
     ]
     chunk.section_header = comment_banner(
-        "cp_priority_off_jalr, cp_priority_off_lw and cp_priority_off_sw",
-        "{jalr, sw, lw} at a region covered by entries 0..3 = OFF, NAPOT XR, OFF, NAPOT XWR; entry 1 decides.",
+        f"cp_priority_off{tor}_jalr, cp_priority_off{tor}_lw and cp_priority_off{tor}_sw",
+        "{jalr, sw, lw} at a region covered by entries 0..3 = "
+        f"OFF, {amode.upper()} XR, OFF, {amode.upper()} XWR; entry 1 decides.",
     )
     chunk.code.extend(body)
     chunk.raw_data.extend(tuple(REGION_BLOBS["napot_pad"]))
@@ -882,51 +1143,56 @@ def _make_priority_off_chunk(test_data: TestData) -> TestChunk:
 #####################################################################
 
 
-#: cp_pmp64_{read,write} sample only lw and sw; the jalr probes of the XR region belong to cp_cfg_X.
-_ALL_ENTRIES_CROSSES = cross_by_access(execute="cp_cfg_X", load="cp_pmp64_read", store="cp_pmp64_write")
+def _make_all_entries_chunk(test_data: TestData, amode: str) -> TestChunk:
+    """A locked XR region on every entry (NAPOT) or every odd entry (TOR) below the background entry."""
+    if amode == "tor":
+        tor = "_tor"
+        coverpoints = "cp_all_entries_tor_jalr, cp_all_entries_tor_lw and cp_all_entries_tor_sw"
+        crosses = cross_by_access(
+            execute="cp_all_entries_tor_jalr", load="cp_all_entries_tor_lw", store="cp_all_entries_tor_sw"
+        )
+        entries64, entries16 = range(61, 0, -2), _TOR_ODD_ENTRIES
+        which, count = "odd entry", ""
+    else:
+        tor = ""
+        coverpoints = "cp_pmp64_read, cp_pmp64_write and cp_cfg_X"
+        # cp_pmp64_{read,write} sample only lw and sw; the jalr probes of the XR region belong to cp_cfg_X.
+        crosses = cross_by_access(execute="cp_cfg_X", load="cp_pmp64_read", store="cp_pmp64_write")
+        entries64, entries16 = range(62, -1, -1), _ENTRIES
+        which, count = "entry", " (16 or 64 entries)"
+    chunk = test_data.begin_test_chunk(f"Sm_all_entries_check{tor}")
 
-
-def _make_all_entries_chunk(test_data: TestData) -> TestChunk:
-    chunk = test_data.begin_test_chunk("Sm_all_entries_check")
-
-    def _all_entries_cfg(entry: int) -> str:
-        return f"(PMP_REGION_CFG << {cfg_shift(entry)})"
+    def walk(entries: Iterable[int], case_prefix: str) -> list[str]:
+        return entry_walk(
+            test_data,
+            entries,
+            amode,
+            lambda entry: f"(PMP_REGION_CFG << {cfg_shift(entry)})",
+            gen_rwx,
+            crosses,
+            case_prefix=case_prefix,
+            tor_bytes=NAPOT_REGION_BYTES,
+        )
 
     body = [
         *zero_pmp_regs(),
         "",
-        f"#define PMP_REGION_CFG {cfg_byte('1101', 'napot', '0')}",
+        f"#define PMP_REGION_CFG {cfg_byte('1101', amode, '0')}",
         "#define REGIONSTART TEST_FOR_EXECUTION",
-        *napot_mask_defines(),
+        *([] if tor else napot_mask_defines()),
         "",
         "RVTEST_PMP_SET_BACKGROUND x4",
         "",
-        "// Every entry below the background entry, lowest priority first.",
+        f"// Every {which} below the background entry, lowest priority first.",
         "#if UDB_NUM_PMP_ENTRIES == 64",
-        *entry_walk(
-            test_data,
-            range(62, -1, -1),
-            "napot",
-            _all_entries_cfg,
-            gen_rwx,
-            _ALL_ENTRIES_CROSSES,
-            case_prefix="pmp64_entry",
-        ),
+        *walk(entries64, "pmp64_entry"),
         "#else",
-        *entry_walk(
-            test_data,
-            range(14, -1, -1),
-            "napot",
-            _all_entries_cfg,
-            gen_rwx,
-            _ALL_ENTRIES_CROSSES,
-            case_prefix="pmp16_entry",
-        ),
+        *walk(entries16, "pmp16_entry"),
         "#endif",
     ]
     chunk.section_header = comment_banner(
-        "cp_pmp64_read, cp_pmp64_write and cp_cfg_X",
-        "{jalr, sw, lw} at a locked NAPOT XR region, for every entry below the background entry (16 or 64 entries).",
+        coverpoints,
+        f"{{jalr, sw, lw}} at a locked {amode.upper()} XR region, for every {which} below the background entry{count}.",
     )
     chunk.code.extend(body)
     chunk.raw_data.extend(tuple(REGION_BLOBS["napot_pad"]))
@@ -948,11 +1214,10 @@ def make_pmpsm_base(test_data: TestData) -> list[TestChunk]:
         *(_make_pmpcfg_walk_chunk(test_data, byte + 2, byte) for byte in range(4)),
         _make_a_all_chunk(test_data, "cfg_A_all", ("NAPOT", "OFF")),
         _make_a_off_all_chunk(test_data),
-        _make_l_access_all_chunk(test_data),
         _make_l_modify_chunk(test_data, "off"),
-        *(_make_xwr_all_chunk(test_data, part) for part in range(1, 5)),
         _make_grain_chunk(test_data),
         _make_grain_check_chunk(test_data),
+        _make_pmpcfg_xwr_chunk(test_data),
     ]
 
 
@@ -979,8 +1244,39 @@ def make_pmpsm_na4(test_data: TestData) -> list[TestChunk]:
     return [
         _make_a_all_chunk(test_data, "cfg_A_all_na4", ("NA4",)),
         _make_amode_all_chunk(test_data, "na4"),
-        _make_legal_chunk(test_data, "na4"),
+        *_make_legal_chunks(test_data, "na4"),
     ]
+
+
+# NA4 is not selectable when G >= 1, so PMP_NA4_SUPPORTED is false there too.
+@add_priv_test_generator(
+    "PMP",
+    extra_defines=["#define BOOT_TO_MMODE"],
+    required_extensions=["Sm"],
+    params=["NUM_PMP_ENTRIES: '>0'", "PMP_NA4_SUPPORTED: false"],
+)
+def make_pmpsm_no_na4(test_data: TestData) -> list[TestChunk]:
+    return [_make_a_unsupported_chunk(test_data, "NA4", 0x10)]
+
+
+@add_priv_test_generator(
+    "PMP",
+    extra_defines=["#define BOOT_TO_MMODE"],
+    required_extensions=["Sm"],
+    params=["NUM_PMP_ENTRIES: '>0'", "PMP_TOR_SUPPORTED: false"],
+)
+def make_pmpsm_no_tor(test_data: TestData) -> list[TestChunk]:
+    return [_make_a_unsupported_chunk(test_data, "TOR", 0x08)]
+
+
+@add_priv_test_generator(
+    "PMP",
+    extra_defines=["#define BOOT_TO_MMODE"],
+    required_extensions=["Sm"],
+    params=["NUM_PMP_ENTRIES: '>0'", "PMP_NAPOT_SUPPORTED: false"],
+)
+def make_pmpsm_no_napot(test_data: TestData) -> list[TestChunk]:
+    return [_make_a_unsupported_chunk(test_data, "NAPOT", 0x18)]
 
 
 @add_priv_test_generator(
@@ -991,12 +1287,14 @@ def make_pmpsm_na4(test_data: TestData) -> list[TestChunk]:
 )
 def make_pmpsm_napot(test_data: TestData) -> list[TestChunk]:
     return [
+        _make_l_access_all_chunk(test_data, "napot"),
+        *(_make_xwr_all_chunk(test_data, part, "napot") for part in range(1, 5)),
         _make_l_modify_chunk(test_data, "napot"),
         _make_amode_all_chunk(test_data, "napot"),
-        *(_make_legal_chunk(test_data, "napot", part) for part in (1, 2)),
+        *_make_legal_chunks(test_data, "napot"),
         _make_priority_chunk(test_data),
-        _make_priority_off_chunk(test_data),
-        _make_all_entries_chunk(test_data),
+        _make_priority_off_chunk(test_data, "napot"),
+        _make_all_entries_chunk(test_data, "napot"),
     ]
 
 
@@ -1014,5 +1312,31 @@ def make_pmpsm_tor(test_data: TestData) -> list[TestChunk]:
         _make_l_modify_chunk(test_data, "tor"),
         _make_tor_all_chunk(test_data),
         *(_make_tor_check_chunk(test_data, part) for part in (1, 2, 3)),
-        *(_make_legal_chunk(test_data, "tor", part) for part in (1, 2)),
+        *_make_legal_chunks(test_data, "tor"),
+        _make_l_access_all_chunk(test_data, "tor"),
+        *(_make_xwr_all_chunk(test_data, part, "tor") for part in range(1, 7)),
+        _make_priority_tor_chunk(test_data),
+        _make_priority_off_chunk(test_data, "tor"),
+        _make_all_entries_chunk(test_data, "tor"),
     ]
+
+
+@add_priv_test_generator(
+    "PMP",
+    extra_defines=["#define BOOT_TO_MMODE"],
+    required_extensions=["Sm"],
+    params=["MXLEN: 64", "NUM_PMP_ENTRIES: '>0'", "PMP_NA4_SUPPORTED: true"],
+)
+def make_pmpsm_na4_boundary(test_data: TestData) -> list[TestChunk]:
+    return [_make_partial_chunk(test_data, "na4", part) for part in (1, 2)]
+
+
+# A 4-byte TOR region needs a 4-byte grain.
+@add_priv_test_generator(
+    "PMP",
+    extra_defines=["#define BOOT_TO_MMODE"],
+    required_extensions=["Sm"],
+    params=["MXLEN: 64", "NUM_PMP_ENTRIES: '>0'", "PMP_TOR_SUPPORTED: true", "PMP_GRANULARITY: 2"],
+)
+def make_pmpsm_tor_boundary(test_data: TestData) -> list[TestChunk]:
+    return [_make_partial_chunk(test_data, "tor", part) for part in (1, 2)]

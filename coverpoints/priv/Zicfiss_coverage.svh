@@ -15,11 +15,17 @@
 `define COVER_ZICFISS
 
 // The PMP test covers the 4 KiB shadow stack page with PMP entry 0 as one NAPOT region and the
-// rest of memory with entry 1. It needs NAPOT, a granularity of at most 4 KiB (G <= 12) and two
-// usable entries.
+// rest of memory with entry 1, or, without NAPOT, with TOR entry 1 between TOR entries 0 and 2.
+// It needs NAPOT or TOR, a granularity of at most 4 KiB (G <= 12) and three usable entries.
 `ifdef UDB_PMP_NAPOT_SUPPORTED
+  `define ZICFISS_PMP_AMODE
+`elsif UDB_PMP_TOR_SUPPORTED
+  `define ZICFISS_PMP_AMODE
+`endif
+`ifdef ZICFISS_PMP_AMODE
 `ifndef UDB_NUM_USABLE_PMP_ENTRIES_0
 `ifndef UDB_NUM_USABLE_PMP_ENTRIES_1
+`ifndef UDB_NUM_USABLE_PMP_ENTRIES_2
     `ifdef UDB_PMP_GRANULARITY_2
         `define ZICFISS_PMP_TEST
     `elsif UDB_PMP_GRANULARITY_3
@@ -46,6 +52,7 @@
 `endif
 `endif
 `endif
+`endif
 
 `ifndef EXCLUDE_SM
 covergroup Zicfiss_Sm_cg with function sample(ins_t ins);
@@ -66,11 +73,20 @@ covergroup Zicfiss_Sm_cg with function sample(ins_t ins);
     // pmp0cfg R is bit 0, W is bit 1. Shadow stack instructions require read-write.
     // R=0 with W=1 is a reserved combination, so it cannot be configured.
     `ifdef ZICFISS_PMP_TEST
-        pmp0_rw: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG0, "pmp0cfg_xwr")[1:0] {
-            bins no_perm    = {2'b00};
-            bins read_only  = {2'b01};
-            bins read_write = {2'b11};
-        }
+        // The entry over the shadow stack page: entry 0 with NAPOT, else TOR entry 1
+        `ifdef UDB_PMP_NAPOT_SUPPORTED
+            pmp0_rw: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG0, "pmp0cfg_xwr")[1:0] {
+                bins no_perm    = {2'b00};
+                bins read_only  = {2'b01};
+                bins read_write = {2'b11};
+            }
+        `else
+            pmp0_rw: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_AFTER, CSR_PMPCFG0, "pmp1cfg_xwr")[1:0] {
+                bins no_perm    = {2'b00};
+                bins read_only  = {2'b01};
+                bins read_write = {2'b11};
+            }
+        `endif
     `endif
     senvcfg_csr: coverpoint ins.current.insn[31:20] {
         bins senvcfg = {CSR_SENVCFG};
@@ -323,6 +339,26 @@ covergroup Zicfiss_S_cg with function sample(ins_t ins);
     `endif
     cp_ss_page_access_store_misaligned_s: cross priv_mode_s, ordinary_storeops, store_addr_lsb, pte_ss_page;
 
+    // Ordinary stores and AMOs to an SS page with each pte.A/D. The shadow-stack access fault comes
+    // before pte.A/D are examined. pte.A is bit 6 and pte.D is bit 7.
+    pte_ad: coverpoint ins.current.pte_d[7:6] {
+        bins a0_d0 = {2'b00};
+        bins a1_d0 = {2'b01};
+        bins a0_d1 = {2'b10};
+        bins a1_d1 = {2'b11};
+    }
+    ordinary_amoops: coverpoint ins.current.insn {
+        wildcard bins amoswap_w = {AMOSWAP_W};
+        wildcard bins amoadd_w  = {AMOADD_W};
+        wildcard bins amoor_w   = {AMOOR_W};
+        `ifdef UDB_MXLEN_64
+            wildcard bins amoswap_d = {AMOSWAP_D};
+            wildcard bins amoadd_d  = {AMOADD_D};
+        `endif
+    }
+    cp_ss_page_access_store_ad_s:  cross priv_mode_s, ordinary_storeops, pte_ss_page, pte_ad;
+    cp_ss_page_access_amo_ad_s:    cross priv_mode_s, ordinary_amoops, pte_ss_page, pte_ad;
+
 endgroup
 `endif
 
@@ -391,11 +427,13 @@ covergroup Zicfiss_U_cg with function sample(ins_t ins);
     // rd is insn[11:7], rs1 insn[19:15], rs2 insn[24:20].
     swap_reg_edge: coverpoint {ins.current.insn[11:7] == 5'd0,
                                ins.current.insn[24:20] == 5'd0,
-                               ins.current.insn[11:7] == ins.current.insn[19:15]} {
-        bins all_distinct = {3'b000};
-        bins rd_eq_rs1    = {3'b001};
-        bins rs2_x0       = {3'b010};
-        bins rd_x0        = {3'b100};
+                               ins.current.insn[11:7] == ins.current.insn[19:15],
+                               ins.current.insn[11:7] == ins.current.insn[24:20]} {
+        bins all_distinct = {4'b0000};
+        bins rd_eq_rs2    = {4'b0001};
+        bins rd_eq_rs1    = {4'b0010};
+        bins rs2_x0       = {4'b0100};
+        bins rd_x0        = {4'b1000};
     }
 
     // ── Enable-chain (SSE) building blocks ────────────────────────────────
@@ -601,6 +639,9 @@ covergroup Zicfiss_U_cg with function sample(ins_t ins);
     cp_ss_page_access_store:       cross priv_mode_u, ordinary_storeops, pte_ss_page;
     cp_ss_page_access_load:        cross priv_mode_u, ordinary_loadops, pte_ss_page, sstatus_mxr;
     cp_ss_page_access_amo:         cross priv_mode_u, ordinary_amoops, pte_ss_page;
+    // The shadow-stack access fault comes before pte.A/D are examined
+    cp_ss_page_access_store_ad:    cross priv_mode_u, ordinary_storeops, pte_ss_page, pte_ad;
+    cp_ss_page_access_amo_ad:      cross priv_mode_u, ordinary_amoops, pte_ss_page, pte_ad;
     `ifdef ZICBOM_SUPPORTED
         cp_ss_page_access_cbo:     cross priv_mode_u, cbo_ops, pte_ss_page;
     `endif

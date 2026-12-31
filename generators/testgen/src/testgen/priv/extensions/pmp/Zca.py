@@ -12,11 +12,13 @@ from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.pmp.helpers import (
     LOCKED_LXWR_CASES,
+    NAPOT_REGION_BYTES,
     NAPOT_REGION_WORDS,
     RETURN_TRAMPOLINE,
     TOR_REGION_WORDS,
     cfg_byte,
     cfg_shift,
+    lxwr_parts,
     lxwr_walk_body,
     make_exec_region,
     napot_mask_defines,
@@ -25,6 +27,7 @@ from testgen.priv.extensions.pmp.helpers import (
     zero_pmp_regs,
 )
 from testgen.priv.extensions.pmp.probes import (
+    ProbeGenerator,
     cross_by_access,
     gen_compressed_execute,
     gen_zca,
@@ -39,8 +42,8 @@ _JALR = "jalr x0, x1, 0"
 #: Bytes in the smallest region of each address mode.
 _REGION_BYTES = {
     "na4": "4",
-    "napot": "PMP_NAPOT_REGION_BYTES",
-    "off": "PMP_NAPOT_REGION_BYTES",
+    "napot": NAPOT_REGION_BYTES,
+    "off": NAPOT_REGION_BYTES,
     "tor": "PMP_TOR_REGION_BYTES",
 }
 
@@ -255,42 +258,43 @@ def _make_region_chunk(test_data: TestData, amode: str, misaligned: bool) -> Tes
 # compressed loads, stores and jumps
 #####################################################################
 
-_ZCA_LEGAL_TEST_CASES = (
-    "Compressed integer loads, stores, stack-pointer accesses, and c.jalr against a locked NAPOT region "
-    "with each legal XWR."
-)
-_ZC_TEST_CASES = {
-    "zcb": "Compressed byte and halfword loads and stores against a locked NAPOT region with each legal XWR.",
-    "zcd": "Compressed double-precision floating-point loads and stores against a locked NAPOT region with each legal XWR.",
-    "zcf": "Compressed single-precision floating-point loads and stores against a locked NAPOT region with each legal XWR.",
+#: Chunk name, probes and what they access, for each compressed extension.
+_LEGAL_WALKS: dict[str, tuple[str, ProbeGenerator, str]] = {
+    "zca": (
+        "Zca_legal_lwrx",
+        gen_zca,
+        "Compressed integer loads, stores, stack-pointer accesses, and c.jalr",
+    ),
+    "zcb": ("Zca_zcb_legal_lxwr", gen_zcb, "Compressed byte and halfword loads and stores"),
+    "zcd": ("Zca_zcd_legal_lxwr", gen_zcd, "Compressed double-precision floating-point loads and stores"),
+    "zcf": ("Zca_zcf_legal_lxwr", gen_zcf, "Compressed single-precision floating-point loads and stores"),
 }
-
-
-#: No PMPZca cross samples c.jalr into a single region, so those probes name its coverpoint.
-_LEGAL_CROSSES = cross_by_access(execute="exec_c_instr", load="cp_cfg_R", store="cp_cfg_W")
 
 #: The NAPOT pad keeps the walk region 8-byte aligned at every grain, so the 8-byte
 #: c.ld/c.sd/c.fld/c.fsd probes and their sp forms stay naturally aligned.
 _NAPOT_PAD = (NAPOT_REGION_WORDS, "jr ra")
 
 
-def _make_legal_chunk(test_data: TestData) -> TestChunk:
-    chunk = test_data.begin_test_chunk("Zca_legal_lwrx")
-    chunk.section_header = comment_banner("cp_cfg_R and cp_cfg_W", _ZCA_LEGAL_TEST_CASES)
-    chunk.code.extend(lxwr_walk_body(test_data, LOCKED_LXWR_CASES, "napot", gen_zca, _LEGAL_CROSSES))
-    chunk.raw_data.extend(make_exec_region((TOR_REGION_WORDS, "c.nop\nc.nop"), pad=_NAPOT_PAD))
-    return test_data.end_test_chunk()
-
-
-def _make_zc_chunk(test_data: TestData, subset: str) -> TestChunk:
-    chunk = test_data.begin_test_chunk(f"Zca_{subset}_legal_lxwr")
-    chunk.section_header = comment_banner("cp_cfg_R and cp_cfg_W", _ZC_TEST_CASES[subset])
-    generator = {"zcb": gen_zcb, "zcd": gen_zcd, "zcf": gen_zcf}[subset]
-    chunk.code.extend(lxwr_walk_body(test_data, LOCKED_LXWR_CASES, "napot", generator, _LEGAL_CROSSES))
-    # Two c.nops per .rept word: these tests build with Zca, where a bare `nop` compresses
-    # to 2 bytes and leaves the region half a PMP grain short (see _make_legal_chunk).
-    chunk.raw_data.extend(make_exec_region((TOR_REGION_WORDS, "c.nop\nc.nop"), pad=_NAPOT_PAD))
-    return test_data.end_test_chunk()
+def _make_legal_chunks(test_data: TestData, extension: str, amode: str) -> list[TestChunk]:
+    tor = "_tor" if amode == "tor" else ""
+    chunk_name, generator, accesses = _LEGAL_WALKS[extension]
+    # No PMPZca cross samples c.jalr into a single region, so those probes name its coverpoint.
+    crosses = cross_by_access(execute="exec_c_instr", load=f"cp_cfg_R{tor}", store=f"cp_cfg_W{tor}")
+    chunks = []
+    for name, cases, first in lxwr_parts(f"{chunk_name}{tor}", LOCKED_LXWR_CASES, amode):
+        chunk = test_data.begin_test_chunk(name)
+        chunk.section_header = comment_banner(
+            f"cp_cfg_R{tor} and cp_cfg_W{tor}",
+            f"{accesses} against a locked {amode.upper()} region with each legal XWR.",
+        )
+        chunk.code.extend(
+            lxwr_walk_body(test_data, cases, amode, generator, crosses, first=first, tor_bytes=NAPOT_REGION_BYTES)
+        )
+        # Two c.nops per .rept word: these tests build with Zca, where a bare `nop` compresses
+        # to 2 bytes and leaves the region half a PMP grain short.
+        chunk.raw_data.extend(make_exec_region((TOR_REGION_WORDS, "c.nop\nc.nop"), pad=_NAPOT_PAD))
+        chunks.append(test_data.end_test_chunk())
+    return chunks
 
 
 @add_priv_test_generator(
@@ -333,10 +337,10 @@ def make_pmpzca_napot(test_data: TestData) -> list[TestChunk]:
     "PMP",
     extra_defines=["#define BOOT_TO_MMODE"],
     required_extensions=["Zca", "Sm"],
-    params=["NUM_PMP_ENTRIES: '>0'"],
+    params=["NUM_PMP_ENTRIES: '>0'", "PMP_NAPOT_SUPPORTED: true"],
 )
 def make_pmpzca_legal(test_data: TestData) -> list[TestChunk]:
-    return [_make_legal_chunk(test_data)]
+    return _make_legal_chunks(test_data, "zca", "napot")
 
 
 @add_priv_test_generator(
@@ -349,6 +353,7 @@ def make_pmpzca_tor(test_data: TestData) -> list[TestChunk]:
     return [
         _make_cret_chunk(test_data, "tor"),
         *(_make_region_chunk(test_data, "tor", misaligned) for misaligned in (False, True)),
+        *_make_legal_chunks(test_data, "zca", "tor"),
     ]
 
 
@@ -357,10 +362,21 @@ def make_pmpzca_tor(test_data: TestData) -> list[TestChunk]:
     extra_defines=["#define BOOT_TO_MMODE"],
     required_extensions=["Zcb", "Sm"],
     march_extensions=["Zca", "Zcb"],
-    params=["NUM_PMP_ENTRIES: '>0'"],
+    params=["NUM_PMP_ENTRIES: '>0'", "PMP_NAPOT_SUPPORTED: true"],
 )
 def make_pmpzca_zcb(test_data: TestData) -> list[TestChunk]:
-    return [_make_zc_chunk(test_data, "zcb")]
+    return _make_legal_chunks(test_data, "zcb", "napot")
+
+
+@add_priv_test_generator(
+    "PMP",
+    extra_defines=["#define BOOT_TO_MMODE"],
+    required_extensions=["Zcb", "Sm"],
+    march_extensions=["Zca", "Zcb"],
+    params=["NUM_PMP_ENTRIES: '>0'", "PMP_TOR_SUPPORTED: true"],
+)
+def make_pmpzca_zcb_tor(test_data: TestData) -> list[TestChunk]:
+    return _make_legal_chunks(test_data, "zcb", "tor")
 
 
 @add_priv_test_generator(
@@ -368,10 +384,21 @@ def make_pmpzca_zcb(test_data: TestData) -> list[TestChunk]:
     extra_defines=["#define BOOT_TO_MMODE"],
     required_extensions=["Zcd", "Sm"],
     march_extensions=["Zca", "Zcd"],
-    params=["NUM_PMP_ENTRIES: '>0'"],
+    params=["NUM_PMP_ENTRIES: '>0'", "PMP_NAPOT_SUPPORTED: true"],
 )
 def make_pmpzca_zcd(test_data: TestData) -> list[TestChunk]:
-    return [_make_zc_chunk(test_data, "zcd")]
+    return _make_legal_chunks(test_data, "zcd", "napot")
+
+
+@add_priv_test_generator(
+    "PMP",
+    extra_defines=["#define BOOT_TO_MMODE"],
+    required_extensions=["Zcd", "Sm"],
+    march_extensions=["Zca", "Zcd"],
+    params=["NUM_PMP_ENTRIES: '>0'", "PMP_TOR_SUPPORTED: true"],
+)
+def make_pmpzca_zcd_tor(test_data: TestData) -> list[TestChunk]:
+    return _make_legal_chunks(test_data, "zcd", "tor")
 
 
 @add_priv_test_generator(
@@ -379,7 +406,18 @@ def make_pmpzca_zcd(test_data: TestData) -> list[TestChunk]:
     extra_defines=["#define BOOT_TO_MMODE"],
     required_extensions=["Zcf", "Sm"],
     march_extensions=["Zca", "Zcf"],
-    params=["MXLEN: 32", "NUM_PMP_ENTRIES: '>0'"],
+    params=["MXLEN: 32", "NUM_PMP_ENTRIES: '>0'", "PMP_NAPOT_SUPPORTED: true"],
 )
 def make_pmpzca_zcf(test_data: TestData) -> list[TestChunk]:
-    return [_make_zc_chunk(test_data, "zcf")]
+    return _make_legal_chunks(test_data, "zcf", "napot")
+
+
+@add_priv_test_generator(
+    "PMP",
+    extra_defines=["#define BOOT_TO_MMODE"],
+    required_extensions=["Zcf", "Sm"],
+    march_extensions=["Zca", "Zcf"],
+    params=["MXLEN: 32", "NUM_PMP_ENTRIES: '>0'", "PMP_TOR_SUPPORTED: true"],
+)
+def make_pmpzca_zcf_tor(test_data: TestData) -> list[TestChunk]:
+    return _make_legal_chunks(test_data, "zcf", "tor")

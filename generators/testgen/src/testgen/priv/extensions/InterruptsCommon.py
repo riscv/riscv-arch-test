@@ -483,6 +483,7 @@ def generate_cp_priority(
                     tmp_reg,
                     [f"LI(x{tmp_reg}, {ie_after})", *_enable_pair(suite, tmp_reg, ie_after, pair, priv)],
                 ),
+                f"RVTEST_IDLE_FOR_INTERRUPT(x{tmp_reg}) # Wait for the interrupts to fire",
                 *_raise(raised, pair, "CLR", priv),
                 *mode_exit(suite, priv),
                 *hideleg_clear,

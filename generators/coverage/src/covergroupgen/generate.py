@@ -225,7 +225,7 @@ _LMUL_BINS = (
 def _vl_lmul_bins(cp: str, sew: int) -> str:
     """Return the LMUL bins of cr_vl_lmul[_e<EEW>][_emul<N>max|_lmul<N>max] at an SEW.
 
-    The largest LMUL has EMUL <= N (default 8), where EMUL = LMUL * EEW / SEW if EEW > SEW and LMUL otherwise.
+    The largest LMUL tested is N (default 8), scaled by SEW / EEW if EEW > SEW so that EMUL = EEW / SEW * LMUL <= N.
     These must be the LMULs that make_vl_lmul in testgen generates tests for.
     """
     cap = re.search(r"mul(\d)max", cp)

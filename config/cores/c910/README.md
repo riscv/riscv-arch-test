@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 [OpenC910](https://github.com/T-head-Semi/openc910) is T-Head's open-source 64-bit, 3-issue
 out-of-order application-class core. The configuration runs the `smart_run/` SoC under Verilator
-5.036, pinned to `b91c909`.
+5.052, pinned to `b91c909`.
 
 | Config          | ISA        | Modes                  |
 | --------------- | ---------- | ---------------------- |

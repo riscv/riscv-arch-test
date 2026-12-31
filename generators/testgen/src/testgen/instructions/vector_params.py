@@ -179,15 +179,9 @@ def randomize_registers(
         if new_params.rs1val_pointer is None and (
             "load" in instr_type_config.instruction_class or "store" in instr_type_config.instruction_class
         ):
-            random_ptr = "vector_ls_random_base"
-            new_params.rs1val_pointer = random_ptr
-
-            if random_ptr not in test_data.vector_labels:
-                test_data.register_vector_data(
-                    "vector_ls_random_base",
-                    preset_params.sew,
-                    random_elements=VLEN_MAX // preset_params.sew,
-                )
+            new_params.rs1val_pointer = "vector_ls_random_base"
+            # tests/env/vector_random_data.h holds the elements
+            test_data.register_vector_data("vector_ls_random_base", 8, elements=[])
         elif new_params.rs1val is None:
             new_params.rs1val = random_int(test_data.config.xlen or 32)
     if "rd" in registers:
@@ -496,6 +490,10 @@ def generate_random_vector_params(
     if instr_type_config.required_params is not None:
         registers &= instr_type_config.required_params
 
+    # Distinct offsets into the 2*VLEN_MAX bytes of vector_operand_random_data for this testcase's operands and mask.
+    # Each leaves room for an EMUL=8 load, which reads VLEN_MAX bytes.
+    shared_offsets = random.sample(range(0, VLEN_MAX + 1, 8), len(registers) + 1)
+
     for register in sorted(registers):
         if params_dict[register] != preset_params_dict[register] and register.startswith("v"):
             segments = info.segments if register in instr_type_config.vector_data.segmented_regs else 1
@@ -507,12 +505,16 @@ def generate_random_vector_params(
             label = f"{register}_random_{suite}_{test_count:03d}"
             setattr(params, f"{register}_val_pointer", label)  # params.register_val_pointer = label
 
-            # Register the label
+            # Register the label. One that holds a whole register group points into the shared operand data, unless
+            # the instruction type generates its own elements.
             eew = int(sew * info.get_size_multiplier(register, sew, instr_type_config.vector_data))
-            element_count = 1 if suite == "base" else math.ceil(VLEN_MAX * lmul / sew)
+            holds_group = suite == "length"
+            element_count = math.ceil(VLEN_MAX * lmul / sew) if holds_group else 1
             if instr_type_config.vector_data.random_element_generator:
                 elements = instr_type_config.vector_data.random_element_generator(element_count, eew, register)
                 test_data.register_vector_data(label, eew, elements=elements)
+            elif holds_group:
+                test_data.register_shared_vector_data(label, shared_offsets.pop())
             else:
                 test_data.register_vector_data(label, eew, random_elements=element_count)
 
@@ -543,14 +545,8 @@ def generate_random_vector_params(
         and "maskval" in instr_type_config.required_params
         and params.maskval is None
     ):
-        # Generate a whole mask worth of data
-        element_count = math.ceil(VLEN_MAX / sew)
         params.maskval = f"maskval_random_{suite}_{test_count:03d}"
-        test_data.register_vector_data(
-            f"maskval_random_{suite}_{test_count:03d}",
-            sew,
-            random_elements=element_count,
-        )
+        test_data.register_shared_vector_data(params.maskval, shared_offsets.pop())
 
     params.temp_reg = test_data.int_regs.get_register(exclude_regs=[0])
     params.sew = sew

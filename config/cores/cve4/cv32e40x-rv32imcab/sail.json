@@ -227,7 +227,7 @@
     },
     "misaligned": {
       "exceptions": {
-        // Regular loads/stores: handled in hardware for main memory; access fault in I/O.
+        // Regular loads/stores: handled in hardware.
         "load_store": { "None": null },
         // SCHEMA-REQUIRED: no V extension.
         "vector": { "None": null },
@@ -256,7 +256,7 @@
         },
         "size": {
           "len": 64,
-          "value": "0x2000000"
+          "value": "0x400000"
         },
         "attributes": {
           "mem_type": "MainMemory",
@@ -273,7 +273,7 @@
             "vector": { "None": null },
             // Misaligned AMO in main memory raises address misaligned (before PMA check).
             "amo": "AlignmentException",
-            "lrsc": "AccessFault"
+            "lrsc": "AlignmentException"
           },
           // A_EXT=A: full AMO (amoswap/amoadd/amoand/amoor/amoxor/amomax/amomin)
           "atomic_support": "AMOArithmetic",
@@ -288,7 +288,7 @@
         "include_in_device_tree": true
       },
       // IO memory: covers CLINT at 0x2000000, Sail interrupt generator at 0xC000000.
-      // Atomics NOT supported in I/O regions (PMA access fault for LR/SC/AMO).
+      // The testbench implements atomics only for RAM (mm_ram.sv).
       {
         "base": {
           "len": 64,
@@ -308,14 +308,14 @@
           "read_idempotent": false,
           "write_idempotent": false,
           "misaligned_exceptions": {
-            // Misaligned regular load/store in I/O raises access fault (codes 5/7).
-            "load_store": { "Some": "AccessFault" },
+            // PMA_NUM_REGIONS=0, so misaligned accesses are split here too.
+            "load_store": { "None": null },
             "vector": { "None": null },
-            // LR/SC or AMO in I/O region raises access fault (PMA atomic attribute not set).
+            // The testbench implements atomics only for RAM.
             "amo": "AccessFault",
             "lrsc": "AccessFault"
           },
-          // No atomic support in I/O regions.
+          // The testbench implements atomics only for RAM.
           "atomic_support": "AMONone",
           "misaligned_atomicity_granule_size_exp": 0,
           "vector_misaligned_atomicity_granule_size_exp": 0,
@@ -339,8 +339,8 @@
     "reservation": {
       // A_EXT=A; reservation set managed externally by memory subsystem.
       "reservation_set_size_exp": 3,
-      "require_exact_reservation_addr": false,
-      "invalidate_on_same_hart_store": false,
+      "require_exact_reservation_addr": true,
+      "invalidate_on_same_hart_store": true,
       // Whether xRET clears any outstanding LR reservation.
       "invalidate_on_xret": false
     },

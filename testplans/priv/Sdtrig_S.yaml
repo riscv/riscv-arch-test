@@ -702,12 +702,12 @@ coverpoints:
       repeat for each trigger type supported:
       tdata3.sselect = 1
       if RV32:
-      scontext = {00001234}
-      tdata3.svalue = 0x{0000/0034/1200/1234}
+      scontext = {00001357}
+      tdata3.svalue = 0x{0000/0057/1300/1357}
       tdata3.sbytemask = 4 combinations
       if RV64:
-      scontext = {0x12345678}
-      tdata3.svalue = 0x{00000000/12345600/12340078/12005678/00345678/12345678}
+      scontext = {0x13579BDF}
+      tdata3.svalue = 0x{00000000/13579B00/135700DF/13009BDF/00579BDF/13579BDF}
       tdata3.sbytemask = {0000/0001/0010/0100/1000/1111}
 
       if ICOUNT_SUPPORTED:

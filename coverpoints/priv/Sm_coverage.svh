@@ -656,6 +656,10 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
         `endif
     `endif
 
+    sw: coverpoint ins.current.insn {
+        wildcard bins sw = {SW};
+    }
+
     `ifdef SM1P13P0_OR_LATER_SUPPORTED
         misa_b_bit: coverpoint ins.current.rs1_val[1] {}
         misa_v_bit: coverpoint ins.current.rs1_val[21] {}
@@ -691,9 +695,6 @@ covergroup Sm_mcsr_cg with function sample(ins_t ins);
         }
     `endif
 
-    sw: coverpoint ins.current.insn {
-        wildcard bins sw = {SW};
-    }
     `ifdef UDB_MXLEN_64
         sd: coverpoint ins.current.insn {
             wildcard bins sd = {SD};

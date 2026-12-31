@@ -638,7 +638,8 @@ normative_rule_definitions:
         "I_fence_cg/cp_custom_fence_reserved",
         "Zihintntl_ntl_{p1,pall,s1,all}_cg/cp_asm_count",
         "Zihintpause_pause_cg/cp_asm_count",
-        "Needs test: the custom-use HINTs SLTI, SLTIU, SLLI, SRLI, SRAI, SLT and SLTU with rd=x0, and the SLLI and SRAI semihosting markers; their covergroups exclude rd=x0.",
+        "Out of scope: custom HINTs are not tested. They are SLTI, SLTIU, SLLI, SRLI, SRAI, SLT and SLTU with rd=x0.",
+        "Needs test: the SLLI and SRAI semihosting markers; their covergroups exclude rd=x0.",
       ]
 
   # Instruction|Constraints|Code Points|Purpose === insn:lui[]|rd=x0|220|Designated for future
@@ -666,7 +667,8 @@ normative_rule_definitions:
         "I_fence_cg/cp_custom_fence_reserved",
         "Zihintntl_ntl_{p1,pall,s1,all}_cg/cp_asm_count",
         "Zihintpause_pause_cg/cp_asm_count",
-        "Needs test: the custom-use HINTs SLTI, SLTIU, SLLI, SRLI, SRAI, SLLIW, SRLIW, SRAIW, SLT and SLTU with rd=x0, and the SLLI and SRAI semihosting markers; their covergroups exclude rd=x0.",
+        "Out of scope: custom HINTs are not tested. They are SLTI, SLTIU, SLLI, SRLI, SRAI, SLLIW, SRLIW, SRAIW, SLT and SLTU with rd=x0.",
+        "Needs test: the SLLI and SRAI semihosting markers; their covergroups exclude rd=x0.",
       ]
 
   # === inst[4:2]|000|001|010|011|100|101|110|111 (>32b)¶ inst[6:5]¶

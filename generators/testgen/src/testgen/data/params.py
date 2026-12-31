@@ -79,6 +79,8 @@ class InstructionParams:
     lmul: int | float | None = None
     sew: int | None = None
     vl: int | Literal["vlmax", "random"] | None = None
+    # Register of the widest group in which a random vl ends, and the LMUL that fills one register of that group
+    random_vl_in: tuple[Literal["first_reg", "last_reg"], float] | None = None
     vstart: int | None = None
     vector_suite: Literal["length", "base"] | None = None
     vxrm: str | None = None  # Vector Fixed Point Rounding Mode

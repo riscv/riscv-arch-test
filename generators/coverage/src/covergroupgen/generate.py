@@ -370,7 +370,8 @@ def _gen_instrs(
                 resolved = _resolve_coverpoint(cp, instr, sew, templates)
                 if resolved is None:
                     continue
-                covergroup_lines.append(customize_template(templates, resolved, arch, instr) + "\n")
+                effew = "" if sew is None else str(sew)
+                covergroup_lines.append(customize_template(templates, resolved, arch, instr, effew) + "\n")
 
             # Instruction footer
             covergroup_lines.append(customize_template(templates, "endgroup", name, instr))

@@ -484,6 +484,17 @@ function vl_t vl_check(int hart, int issue, int egs = 1);
 endfunction
 
 
+// {vl ends within the last register of a group, vl fits in one register}, for a group of vlmax elements of the given EEW.
+// A register that holds one element can only be full. A group of at most one register sets both.
+function bit [1:0] vl_overlap_check(int hart, int issue, int eew);
+  int vl       = int'(get_csr_val(hart, issue, `SAMPLE_BEFORE, CSR_VL));
+  int vlmax    = get_vtype_vlmax(hart, issue, `SAMPLE_BEFORE);
+  int elements = int'(get_csr_val(hart, issue, `SAMPLE_BEFORE, CSR_VLENB)) * 8 / eew;
+  if (elements > vlmax) elements = vlmax;
+  return {vl > vlmax - elements && (vl < vlmax || elements == 1), vl > 0 && vl <= elements};
+endfunction
+
+
 typedef enum {
   vstart_one,
   vstart_vlmaxm1,

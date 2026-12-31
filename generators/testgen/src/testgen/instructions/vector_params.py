@@ -322,7 +322,7 @@ def get_occupied_v_registers(
         start_no_register_overlap = 1
         end_register_no_overlap = emul
     else:
-        start_no_register_overlap = smallest_emul if top_no_overlap and smallest_emul >= 1 else 0
+        start_no_register_overlap = max(smallest_emul, 1) if top_no_overlap else 0
         # need to include nfields (there is no bottom or top overlap allowed)
         end_register_no_overlap = emul - smallest_emul if bottom_no_overlap and smallest_emul >= 1 else emul
 

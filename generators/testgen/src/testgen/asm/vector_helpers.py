@@ -542,6 +542,22 @@ def generate_random_vl(params: InstructionParams, test_data: TestData, egs: int)
     temp_reg = test_data.int_regs.get_register(exclude_regs=[0])
 
     randomVl = random_int(32, signed=False)
+    if params.random_vl_in is not None:
+        position, one_reg_lmul = params.random_vl_in
+        end_lmul = one_reg_lmul if position == "first_reg" else params.lmul
+        code.extend(
+            [
+                f"# Load a random vl that ends within the {position.replace('_reg', '')} register of the widest group",
+                f"LI(x{temp_reg}, {randomVl | 1})",
+                f"vsetvli x{params.temp_reg}, x0, e{params.sew}, m{get_lmul_flag(one_reg_lmul)}, tu, mu",
+                f"addi x{params.temp_reg}, x{params.temp_reg}, -1",
+                f"and x{temp_reg}, x{temp_reg}, x{params.temp_reg} # 0 if a register holds one element, otherwise odd",
+                f"vsetvli x{params.temp_reg}, x0, e{params.sew}, m{get_lmul_flag(end_lmul)}, tu, mu",
+                f"sub x{temp_reg}, x{params.temp_reg}, x{temp_reg}",
+            ]
+        )
+        return code, f"x{temp_reg}"
+
     code.extend(
         [
             "# Load vl=random",

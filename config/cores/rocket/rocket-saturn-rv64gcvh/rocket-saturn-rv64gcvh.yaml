@@ -674,3 +674,22 @@ params:
       true,
       true,
     ]
+
+# Device addresses and timings baked into test objects. The objects are built
+# without rvmodel_macros.h, and the reference model needs the same values.
+dut_environment:
+  # Nothing is mapped at 0x4000_0000, so every access there takes an access fault.
+  RVMODEL_ACCESS_FAULT_ADDRESS: 0x40000000
+  # CLINT at 0x0200_0000. mtime advances once per 1000 core cycles in the harness (timebase
+  # 500 kHz, core clock 500 MHz in the device tree).
+  RVMODEL_MSIP_ADDRESS: 0x02000000
+  RVMODEL_MTIME_ADDRESS: 0x0200BFF8
+  RVMODEL_MTIMECMP_ADDRESS: 0x02004000
+  # An interrupt raised through the CLINT or the PLIC reaches mip within a few tens of cycles.
+  # RVTEST_IDLE_FOR_INTERRUPT spins the full count, so a larger value slows the interrupt tests.
+  RVMODEL_INTERRUPT_LATENCY: 100
+  # 8 ticks (8000 cycles) covers the four T-SBI round trips that arm the timer from U-mode.
+  RVMODEL_TIMER_INT_SOON_DELAY: 8
+  STANDARD_SM_SUPPORTED: true
+  # The driver raises SEI through the platform (RVMODEL_SET_SEXT_INT), not only through mip.SEIP.
+  SEXT_INT_EXTERNAL: true

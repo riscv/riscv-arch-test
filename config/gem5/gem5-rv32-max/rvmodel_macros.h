@@ -7,6 +7,10 @@
 #ifndef _RVMODEL_MACROS_H
 #define _RVMODEL_MACROS_H
 
+// Device addresses, interrupt timings and STANDARD_SM_SUPPORTED are in the
+// dut_environment block of the config's UDB yaml. Only the driver library
+// (librvmodel.a) is built from this file; test objects never see it.
+
 #define RVMODEL_DATA_SECTION \
         .pushsection .data,"aw",@progbits;                             \
         .p2align 3; .global _semihost_exit_pass;                          \
@@ -15,7 +19,6 @@
         _semihost_exit_fail: .dword 0x20023; .dword 1;                  \
         .popsection
 
-#define STANDARD_SM_SUPPORTED
 
 ##### STARTUP #####
 
@@ -164,20 +167,14 @@
 
 ##### Machine Timer #####
 
-#define RVMODEL_MTIME_ADDRESS  0x0200BFF8  /* Address of mtime CSR */
-
-#define RVMODEL_MTIMECMP_ADDRESS 0x02004000 /* Address of mtimecmp CSR */
 
 ##### Machine Interrupts #####
 
 # The gem5 8250 UART holds back a TX-empty interrupt raised within 225 ns of the previous one
 # (src/dev/serial/uart8250.cc), so the external interrupt tests must wait longer than on QEMU.
-#define RVMODEL_INTERRUPT_LATENCY 300
 
-#define RVMODEL_TIMER_INT_SOON_DELAY 1000
 
 #define CLINT_BASE_ADDRESS 0x02000000
-#define RVMODEL_MSIP_ADDRESS (CLINT_BASE_ADDRESS + 0x0)
 
 #define PLIC_BASE_ADDRESS    0x0c000000
 #define PLIC_ENABLE_ADDRESS  0x0c002000
@@ -188,7 +185,6 @@
 #define PLIC_SCLAIM_ADDRESS  0x0c201004
 #define NS16550_BASE_ADDRESS 0x10000000
 #define UART_INT_SRC         10           /* HiFive.uart_int_id */
-
 
 
 /* Generates machine external interrupt via PLIC + NS16550 UART transmitter interrupt.
@@ -251,8 +247,6 @@
 
 
 ##### Sscofpmf #####
-#define RVMODEL_HPM_COUNTER 3   // HPM counter used by the Sscofpmf tests (3 to 31)
-#define RVMODEL_MHPMEVENT_VAL  0x02   // RISCV_PMU_EVENT_HW_INSTRUCTIONS
 #define RVMODEL_MHPMEVENT_CODE(_R1, _R2) \
     nop
 

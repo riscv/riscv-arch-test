@@ -6,6 +6,10 @@
 #ifndef _RVMODEL_MACROS_H
 #define _RVMODEL_MACROS_H
 
+// Device addresses, interrupt timings and STANDARD_SM_SUPPORTED are in the
+// dut_environment block of the config's UDB yaml. Only the driver library
+// (librvmodel.a) is built from this file; test objects never see it.
+
 # The harness speaks HTIF: fesvr finds tohost/fromhost in the ELF symbol table and polls them
 # over the serial-TileLink (TSI) port.
 #define RVMODEL_DATA_SECTION \
@@ -14,7 +18,6 @@
         .balign 8; .global fromhost; fromhost: .dword 0;     \
         .popsection
 
-#define STANDARD_SM_SUPPORTED
 
 # The PLIC (0x0C00_0000) has one source, the SiFive UART at 0x1002_0000 (source 1). Context 0 is
 # hart 0 M-mode and context 1 is hart 0 S-mode. The UART's transmit-watermark interrupt is
@@ -86,22 +89,16 @@
 ##### Access Fault #####
 
 # Nothing is mapped at 0x4000_0000, so every access there takes an access fault.
-#define RVMODEL_ACCESS_FAULT_ADDRESS 0x40000000
 
 ##### Machine Timer #####
 
 # CLINT at 0x0200_0000. mtime advances once per 1000 core cycles in the harness (timebase
 # 500 kHz, core clock 500 MHz in the device tree).
 #define CLINT_BASE_ADDRESS 0x02000000
-#define RVMODEL_MTIME_ADDRESS    (CLINT_BASE_ADDRESS + 0xBFF8)
-#define RVMODEL_MTIMECMP_ADDRESS (CLINT_BASE_ADDRESS + 0x4000)
-#define RVMODEL_MSIP_ADDRESS     (CLINT_BASE_ADDRESS + 0x0)
 
 # 8 ticks (8000 cycles) covers the four T-SBI round trips that arm the timer from U-mode.
-#define RVMODEL_TIMER_INT_SOON_DELAY 8
 # An interrupt raised through the CLINT or the PLIC reaches mip within a few tens of cycles.
 # RVTEST_IDLE_FOR_INTERRUPT spins the full count, so a larger value slows the interrupt tests.
-#define RVMODEL_INTERRUPT_LATENCY 100
 
 ##### External Interrupts #####
 

@@ -122,6 +122,21 @@ covergroup Zicfilp_Sm_cg with function sample(ins_t ins);
     }
     `ifdef S_SUPPORTED
         cp_elp_state_preservation_zicfilp: cross priv_mode_s_u, origin_lpe_enabled, trap_case;
+
+        // A missing landing pad in M, S and U-mode with medeleg[18] = 1, alone and with the other delegatable exceptions
+        missing_lpad: coverpoint (`ZICFILP_LP_JALR(ins.prev) && !(ins.current.insn ==? LPAD)) {
+            bins missing_lpad = {1'b1};
+        }
+        mode_lpe_enabled: coverpoint ((ins.prev.mode == 2'b11) ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MSECCFG, "mlpe") :
+                                      (ins.prev.mode == 2'b01) ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "lpe") :
+                                                                 get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "lpe")) {
+            bins enabled = {1};
+        }
+        medeleg_18: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MEDELEG) {
+            bins only         = {20'b0100_0000_0000_0000_0000};
+            wildcard bins all = {20'b0100_1011_00?1_1111_111?};
+        }
+        cp_medeleg_software_check_zicfilp: cross priv_mode_m_s_u, mode_lpe_enabled, missing_lpad, medeleg_18;
     `elsif U_SUPPORTED
         cp_elp_state_preservation_zicfilp: cross priv_mode_u, origin_lpe_enabled, trap_case;
     `endif
@@ -530,20 +545,21 @@ covergroup Zicfilp_H_cg with function sample(ins_t ins);
     // senvcfg.LPE, not henvcfg.LPE, enables landing pads in VU-mode
     cp_vu_lpe: cross priv_mode_vu, senvcfg_lpe, henvcfg_lpe, lp_branch_prev, lp_target;
 
-    // Trap from VS or VU-mode with ELP = LP_EXPECTED (a non-LPAD target of an ELP-setting jalr)
-    // or NO_LP_EXPECTED (an ebreak after anything else), into VS-mode or HS-mode
+    // Trap from HS, VS, U or VU-mode with ELP = LP_EXPECTED (a non-LPAD target of an ELP-setting jalr)
+    // or NO_LP_EXPECTED (an ebreak after anything else)
     trap_elp: coverpoint {(`ZICFILP_LP_JALR(ins.prev) && !(ins.current.insn ==? LPAD)),
                           (!`ZICFILP_LP_BRANCH(ins.prev) && (ins.current.insn == EBREAK))} {
         bins lp_expected    = {2'b10};
         bins no_lp_expected = {2'b01};
     }
-    // hedeleg[3] and hedeleg[18] are set together, so bit 18 names the handler for both traps
-    trap_to: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HEDELEG, "deleg")[SOFTWARE_CHECK] {}
-    mode_lpe_enabled: coverpoint (ins.prev.mode == 2'b01 ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HENVCFG, "lpe")
-                                                         : get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "lpe")) {
+    // hedeleg[3] and hedeleg[18] are set together. They send traps from VS-mode and VU-mode to VS-mode.
+    hedeleg_18: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HEDELEG, "deleg")[SOFTWARE_CHECK] {}
+    mode_lpe_enabled: coverpoint ((ins.prev.mode == 2'b00) ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "lpe") :
+                                  ins.prev.mode_virt       ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HENVCFG, "lpe") :
+                                                             get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "lpe")) {
         bins enabled = {1};
     }
-    cp_trap_entry_spelp: cross priv_mode_vs_vu, mode_lpe_enabled, trap_elp, trap_to;
+    cp_trap_entry_spelp: cross priv_mode_hs_vs_u_vu, mode_lpe_enabled, trap_elp, hedeleg_18;
 
     // SRET, which the test places before a non-LPAD instruction. It restores ELP from vsstatus.SPELP
     // when executed in VS-mode and from sstatus.SPELP when executed in HS-mode, only if the LPE of the
@@ -632,7 +648,7 @@ endgroup
 `endif
 
 // SmH group: the test boots to M-mode with medeleg[3] = medeleg[18] = 0, so breakpoints and software-check
-// exceptions from VS-mode and VU-mode are taken in M-mode and save ELP in MPELP. MRET with MPV = 1 restores it.
+// exceptions are taken in M-mode and save ELP in MPELP. MRET with MPV = 1 restores it.
 `ifndef EXCLUDE_SM
 `ifdef H_SUPPORTED
 covergroup Zicfilp_SmH_cg with function sample(ins_t ins);
@@ -665,10 +681,11 @@ covergroup Zicfilp_SmH_cg with function sample(ins_t ins);
     }
     cp_mret_mpelp_virt: cross priv_mode_m, mret, mret_virt_mode, henvcfg_lpe_before, senvcfg_lpe_before, old_mpelp;
 
-    // A trap from VS-mode or VU-mode into M-mode saves ELP in MPELP: a software-check exception at the non-LPAD
-    // target of an ELP-setting jalr (LP_EXPECTED) or an ebreak (NO_LP_EXPECTED)
-    virt_lpe_enabled : coverpoint ((ins.prev.mode == 2'b01) ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HENVCFG, "lpe")
-                                                            : get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "lpe")) {
+    // A trap from HS, VS, U or VU-mode into M-mode saves ELP in MPELP: a software-check exception at the non-LPAD
+    // target of an ELP-setting jalr (LP_EXPECTED) or an ebreak (NO_LP_EXPECTED). hedeleg has no effect.
+    mode_lpe_enabled : coverpoint ((ins.prev.mode == 2'b00) ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_SENVCFG, "lpe") :
+                                   ins.prev.mode_virt       ? get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HENVCFG, "lpe") :
+                                                              get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_MENVCFG, "lpe")) {
         bins enabled = {1};
     }
     // {software-check exception, ebreak, MPELP after the trap}
@@ -685,7 +702,9 @@ covergroup Zicfilp_SmH_cg with function sample(ins_t ins);
         bins lp_expected    = {3'b101};
         bins no_lp_expected = {3'b010};
     }
-    cp_trap_mpelp_virt: cross priv_mode_vs_vu, virt_lpe_enabled, m_trap_elp;
+    // hedeleg[3] and hedeleg[18] are set together
+    hedeleg_18 : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_HEDELEG, "deleg")[SOFTWARE_CHECK] {}
+    cp_trap_mpelp_virt: cross priv_mode_hs_vs_u_vu, mode_lpe_enabled, m_trap_elp, hedeleg_18;
 
     // sstatus.SPELP written in VS-mode is vsstatus.SPELP, for each value of mstatus.SPELP, which must not change
     vs_sstatus_spelp_write : coverpoint ins.current.insn {

@@ -8,6 +8,8 @@
 
 """CSR test utilities for privileged test generation."""
 
+from typing import Literal
+
 from testgen.asm.helpers import gated, write_sigupd
 from testgen.asm.tsbi import tsbi_call_or_direct
 from testgen.constants import INDENT
@@ -550,3 +552,42 @@ def write_stce(test_data: TestData, enable: bool, priv: str, henvcfg: bool = Fal
     ]
     test_data.int_regs.return_register(reg)
     return lines
+
+
+def write_mpv(op: Literal["csrs", "csrc"], reg: int) -> list[str]:
+    """Set (op "csrs") or clear ("csrc") mstatus.MPV, which is in mstatush on RV32, using temporary register reg."""
+    return [
+        "#if __riscv_xlen == 64",
+        f"LI(x{reg}, MSTATUS_MPV)",
+        f"{op} mstatus, x{reg}",
+        "#else",
+        f"LI(x{reg}, MSTATUSH_MPV)",
+        f"{op} mstatush, x{reg}",
+        "#endif",
+    ]
+
+
+def setup_mret(mode: Literal["S", "U", "VS"], reg: int, target: str) -> list[str]:
+    """
+    Set up mstatus.MPP, MPV and mepc in M-mode so that the next mret enters mode at target.
+
+    RVTEST_TSBI_GOTO_* also enters the mode, but it traps, which overwrites the M-mode trap CSRs.  With the invisible
+    trap handler, it also saves medeleg[2] and clears it, and the handler delegates illegal instructions by the saved
+    value.  This leaves medeleg[2] and the saved value alone, so use it only before the test writes medeleg[2].
+
+    Args:
+        mode: Privilege mode to enter: "S" (HS when H is implemented), "U" or "VS"
+        reg: Temporary register
+        target: Label where mode starts
+
+    Returns:
+        List of assembly lines
+    """
+    return [
+        f"LI(x{reg}, MSTATUS_MPP)",
+        f"csrc mstatus, x{reg}",
+        *([f"LI(x{reg}, MPP_SMODE)", f"csrs mstatus, x{reg}"] if mode != "U" else []),
+        *(write_mpv("csrs", reg) if mode == "VS" else gated(write_mpv("csrc", reg), "defined(H_SUPPORTED)")),
+        f"LA(x{reg}, {target})",
+        f"csrw mepc, x{reg}",
+    ]

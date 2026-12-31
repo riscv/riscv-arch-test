@@ -8,7 +8,7 @@
 
 """Exceptions Sm test generator (refactored, calls ExceptionsCommon)."""
 
-from testgen.asm.helpers import comment_banner
+from testgen.asm.helpers import comment_banner, gated
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.exceptions.ExceptionsCommon import (
@@ -202,6 +202,40 @@ def _generate_medeleg_msu_tests(test_data: TestData, mode_tag: str, priv_mode: i
     return lines
 
 
+def _generate_load_x0_tests(test_data: TestData) -> list[str]:
+    """cp_load_x0_access_fault and cp_load_x0_misaligned: loads with rd = x0 still raise their exceptions."""
+    covergroup = _CG
+    addr_reg = test_data.int_regs.get_register()
+    ops = [("lb", False), ("lbu", False), ("lh", False), ("lhu", False), ("lw", False), ("lwu", True), ("ld", True)]
+    lines = [
+        comment_banner(
+            "cp_load_x0_access_fault, cp_load_x0_misaligned",
+            "Each load with rd = x0 from the access-fault address, and each multibyte load with rd = x0 from a\n"
+            "misaligned address when misaligned loads trap.  Each raises its exception",
+        ),
+    ]
+    access = [f"LI_FIXED_LEN(x{addr_reg}, RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)"]
+    misaligned = [f"LA(x{addr_reg}, scratch)"]
+    for op, rv64 in ops:
+        access.extend(
+            gated(
+                [test_data.add_testcase(op, "cp_load_x0_access_fault", covergroup), f"{op} x0, 0(x{addr_reg})"],
+                "__riscv_xlen == 64" if rv64 else None,
+            )
+        )
+        if op not in ("lb", "lbu"):
+            misaligned.extend(
+                gated(
+                    [test_data.add_testcase(op, "cp_load_x0_misaligned", covergroup), f"{op} x0, 1(x{addr_reg})"],
+                    "__riscv_xlen == 64" if rv64 else None,
+                )
+            )
+    lines.extend(gated(access, "defined(RVMODEL_ACCESS_FAULT_ADDRESS_LOAD)"))
+    lines.extend(gated(misaligned, "!defined(UDB_MISALIGNED_LDST)"))
+    test_data.int_regs.return_registers([addr_reg])
+    return lines
+
+
 def _generate_mstatus_ie_tests(test_data: TestData) -> list[str]:
     covergroup, coverpoint = _CG, "cp_mstatus_ie"
     save_reg, mask_reg = test_data.int_regs.get_registers(2)
@@ -306,6 +340,7 @@ def make_exceptionssm(test_data: TestData) -> list[TestChunk]:
     tc.code.extend(generate_breakpoint_tests(test_data, _CG))
     tc.code.extend(generate_illegal_instruction_tests(test_data, _CG))
     tc.code.extend(generate_ecall_tests(test_data, _CG, "cp_ecall_m", "ecall_m", "Ecall Machine Mode"))
+    tc.code.extend(_generate_load_x0_tests(test_data))
     tc.code.extend(_generate_mstatus_ie_tests(test_data))
     tc.code.append("#ifdef S_SUPPORTED")
     tc.code.extend(_generate_xstatus_ie_tests(test_data, "mode_s", priv_mode=1))

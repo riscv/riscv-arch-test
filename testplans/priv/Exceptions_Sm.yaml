@@ -124,6 +124,15 @@ coverpoints:
       Attempt instruction/load/store access fault, instruction/load/store misaligned fault, illegal instruction, ebreak, ecall, crossed with privilege mode S/U/M crossed with medeleg = [ {1011_0001_1111_1111}, {0}, and 12 different walking 1s]
     expectation: Should delegate from user/supervisor but not machine when a 1 is in the appropriate column.   Note medeleg[11] is hardwired to 0 because ecall from M cannot be delegated, and medeleg[9] is 0 because delegating an ecall from supervisor mode makes it impossible to get back to machine mode.
     bins: 9 ops * 3 modes * 14 medeleg
+  - name: |-
+      cp_load_x0_access_fault
+      cp_load_x0_misaligned
+    goal: Loads to x0 still raise exceptions
+    description: |-
+      Attempt lb, lbu, lh, lhu, lw, (lwu, ld) with rd = x0 from the access-fault address.
+      When the hart does not perform misaligned loads (UDB MISALIGNED_LDST = false), also attempt lh, lhu, lw, (lwu, ld) with rd = x0 from scratch + 1.
+    expectation: Load access fault, or load address-misaligned or access fault as the reference model raises, although the load value is discarded.
+    bins: 7 ops, + 5 ops when misaligned loads trap
   - heading: "Notes: xepc, xcause, xtval, xtvec, mstatus.xpp are inherently tested with exceptions taking place"
   - heading: "Note: load/store misaligned, access fault, page fault for Zaamo, Zalrsc, Zicbo* are exercised in PMA, PMP, VM"
   - heading: menvcfg.STCE = 0 causes access to stimecmp outside of M mode to illegal instruction

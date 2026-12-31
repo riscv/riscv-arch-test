@@ -88,3 +88,18 @@ coverpoints:
     bins: "3"
     notes: |-
       cp_xtinst_instr_misaligned is compiled only without Zca, and the load and store cases only when the hart does not perform misaligned loads and stores (UDB MISALIGNED_LDST = false).  None of the current H configurations assembles them.
+  - name: |-
+      cp_xtinst_amo_access
+      cp_xtinst_amo_misaligned
+      cp_xtinst_lrsc_access
+      cp_xtinst_zabha_access
+      cp_xtinst_zacas_access
+      cp_xtinst_c_load_access
+      cp_xtinst_c_store_access
+      cp_xtinst_zcb_access
+      cp_xtinst_cbom_access
+      cp_xtinst_cboz_access
+    goal: AMO, LR/SC, compressed load and store, and CBO exceptions taken into M-mode write mtval2 and mtinst
+    description: As above and as in Exceptions_H, attempt amoswap.w at the AMO access-fault address and at scratch + 14 (Zaamo), lr.w and sc.w at the LR/SC access-fault address (Zalrsc), amoadd.b (Zabha) and amocas.w (Zacas) at the AMO access-fault address, c.lw and c.sw (Zca) and c.lbu (Zcb) at the access-fault address, and cbo.clean, cbo.flush, cbo.inval (Zicbom) and cbo.zero (Zicboz) at the store access-fault address.
+    expectation: The exception traps to M-mode with mtval2 = 0 and mtinst = 0 or the transformed instruction; for a compressed instruction, the transformed 32-bit equivalent with bit 1 = 0.
+    bins: "13"

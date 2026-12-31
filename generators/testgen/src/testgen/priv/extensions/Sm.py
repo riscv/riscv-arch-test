@@ -17,6 +17,7 @@ from testgen.constants import INDENT, STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.FCommon import gen_fcsr_tests
+from testgen.priv.extensions.H import CSR_FORMS
 from testgen.priv.extensions.HCommon import (
     H_HS_CSRS,
     H_M_CSRS,
@@ -482,6 +483,44 @@ def _add_deleg_alias(r1: int, r2: int, rmask: int, coverpoint: str, covergroup: 
     return lines
 
 
+#: satp.MODE values that no write may store, with the macro that makes a standard mode supported.
+#: SXLEN = 64: 1-7 and 11-13 are reserved, Sv39/Sv48/Sv57 are 8/9/10; 14 and 15 are custom.
+_SATP64_UNSUPPORTED_MODES = (
+    *((mode, None) for mode in range(1, 8)),
+    (8, "SV39_SUPPORTED"),
+    (9, "SV48_SUPPORTED"),
+    (10, "SV57_SUPPORTED"),
+    *((mode, None) for mode in range(11, 14)),
+)
+
+
+def _satp_mode_unsupported_tests(test_data: TestData, coverpoint: str, covergroup: str) -> list[str]:
+    """Write satp from M-mode with each MODE the hart cannot hold and check that satp is unchanged."""
+    start_reg, val_reg, check_reg = test_data.int_regs.get_registers(3)
+    start, val = f"x{start_reg}", f"x{val_reg}"
+
+    def write(name: str, value: str) -> list[str]:
+        return [
+            f"LI({val}, {value})",
+            f"csrw satp, {start}",
+            test_data.add_testcase(name, coverpoint, covergroup),
+            f"csrw satp, {val}",
+            gen_csr_read_sigupd(check_reg, ("satp", None), test_data),
+        ]
+
+    lines = ["#ifdef S_SUPPORTED", "#if __riscv_xlen == 64", "#ifdef SV39_SUPPORTED"]
+    # M-mode is not translated, so satp may point anywhere.
+    lines.extend([f"LI({start}, (SATP_MODE_SV39 << 60) | (1 << 44) | 1)", "#else", f"LI({start}, 0)", "#endif"])
+    for mode, supported in _SATP64_UNSUPPORTED_MODES:
+        body = write(f"mode{mode}", f"({mode} << 60) | (2 << 44) | 2")
+        lines.extend([f"#ifndef {supported}", *body, "#endif"] if supported else body)
+    lines.extend(["#else", "#ifndef SV32_SUPPORTED", f"LI({start}, 0)"])
+    lines.extend(write("sv32", "(SATP_MODE_SV32 << 31) | (2 << 22) | 2"))
+    lines.extend(["#endif", "#endif", "csrw satp, zero", "#endif // S_SUPPORTED"])
+    test_data.int_regs.return_registers([start_reg, val_reg, check_reg])
+    return lines
+
+
 def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
     """Generate CSR tests"""
     covergroup = "Sm_mcsr_cg"
@@ -863,6 +902,19 @@ def _generate_mcsr_tests(test_data: TestData, test_chunks: list) -> None:
         ]
     )
     test_data.int_regs.return_registers([temp_reg, tvm_reg])
+
+    ######################################
+    coverpoint = "cp_satp_mode_unsupported"
+    ######################################
+    tc = test_data.new_test_chunk(test_chunks)
+    tc.section_header = comment_banner(
+        coverpoint,
+        "From M-mode, write satp with each reserved MODE and each standard MODE the hart does not\n"
+        "support, with an ASID and PPN that differ from satp's.  The whole write has no effect, so satp\n"
+        "reads back unchanged: Sv39 with ASID = 1 and PPN = 1 when Sv39 is supported, else Bare (0).\n"
+        "MODE 14 and 15 are designated for custom use and are not written.",
+    )
+    tc.code.extend(_satp_mode_unsupported_tests(test_data, coverpoint, covergroup))
 
     ######################################
     coverpoint = "cp_satp_from_s"
@@ -2020,26 +2072,34 @@ def _h_tvm_tests(test_data: TestData) -> list[str]:
 
     lines.append(
         comment_banner(
-            "cp_tvm_vs",
-            "Read and write satp in VS-mode with mstatus.TVM = 0, 1 and hstatus.VTVM = 0, 1.\n"
-            "VTVM = 1 raises virtual instruction; TVM does not affect VS-mode",
+            "cp_tvm_vs, cp_tvm_vu",
+            "Access satp, vsatp and hgatp with csrr, csrrw, csrrs (nonzero rs1) and csrrwi in VS-mode with\n"
+            "mstatus.TVM = 0, 1 and hstatus.VTVM = 0, 1, and in VU-mode with TVM = 0, 1.  Only VTVM traps VS-mode\n"
+            "satp; vsatp and hgatp, and every VU-mode access, raise virtual instruction.  The writes are zero",
         )
     )
-    for tvm in (0, 1):
-        for vtvm in (0, 1):
-            lines.extend(
-                [
-                    *tvm_bits(tvm, vtvm),
-                    "RVTEST_TSBI_GOTO_VSMODE",
-                    f"LI(x{rd}, 42)",
-                    test_data.add_testcase(f"satp_read_tvm{tvm}_vtvm{vtvm}", "cp_tvm_vs", _H_TVM_CG),
-                    f"csrr x{rd}, satp",
-                    write_sigupd(rd, test_data),
-                    test_data.add_testcase(f"satp_write_tvm{tvm}_vtvm{vtvm}", "cp_tvm_vs", _H_TVM_CG),
-                    "csrw satp, zero",
-                    "RVTEST_TSBI_GOTO_MMODE",
-                ]
-            )
+    zero_reg = test_data.int_regs.get_register()
+    lines.append(f"LI(x{zero_reg}, 0)")
+    atp_forms = {form: CSR_FORMS[form] for form in ("csrrs_x0", "csrrw", "csrrs_zero", "csrrwi")}
+    for mode, vtvms in (("VS", (0, 1)), ("VU", (0,))):
+        for tvm in (0, 1):
+            for vtvm in vtvms:
+                suffix = f"tvm{tvm}" if mode == "VU" else f"tvm{tvm}_vtvm{vtvm}"
+                lines.extend([*tvm_bits(tvm, vtvm), f"RVTEST_TSBI_GOTO_{mode}MODE"])
+                for csr in ("satp", "vsatp", "hgatp"):
+                    for form, instr in atp_forms.items():
+                        lines.extend(
+                            [
+                                f"LI(x{rd}, 42)",
+                                test_data.add_testcase(
+                                    f"{mode.lower()}_{csr}_{form}_{suffix}", f"cp_tvm_{mode.lower()}", _H_TVM_CG
+                                ),
+                                instr.format(rd=rd, csr=csr, zero=zero_reg),
+                                write_sigupd(rd, test_data),
+                            ]
+                        )
+                lines.append("RVTEST_TSBI_GOTO_MMODE")
+    test_data.int_regs.return_register(zero_reg)
 
     lines.append(
         comment_banner(
@@ -2067,6 +2127,45 @@ def _h_tvm_tests(test_data: TestData) -> list[str]:
                 )
     lines.extend(tvm_bits(0, 0))
     test_data.int_regs.return_registers([temp_reg, rd])
+    return lines
+
+
+def _hideleg_high_tests(test_data: TestData) -> list[str]:
+    """Write hideleg with all ones while mideleg[XLEN-1:16] is as clear as the hart allows.
+
+    A bit of hideleg is read-only zero when that bit of mideleg is zero.  A bit of mideleg may be read-only one, so
+    the check leaves out the bits still set.
+
+    TODO: Smaia also lets mvien make a hideleg bit writable.  When Sail has mvien, clear it here and drop
+    forbidden_extensions from make_smh_hideleg.
+    """
+    ones_reg, mask_reg, check_reg = test_data.int_regs.get_registers(3)
+    lines = [
+        comment_banner(
+            "cp_hideleg_high_roz",
+            "With mideleg[XLEN-1:16] = 0, write and set hideleg with all ones.  hideleg[XLEN-1:16] reads zero",
+        ),
+        f"LI(x{mask_reg}, -65536)    # bits XLEN-1:16",
+        f"csrc mideleg, x{mask_reg}",
+        "# Check bits XLEN-1:16, except any that are read-only one in mideleg",
+        f"csrr x{check_reg}, mideleg",
+        f"not x{check_reg}, x{check_reg}",
+        f"and x{mask_reg}, x{mask_reg}, x{check_reg}",
+        f"LI(x{ones_reg}, -1)",
+    ]
+    for form, instr in (("csrrw1", "csrw"), ("csrrs1", "csrs")):
+        lines.extend(
+            [
+                "csrw hideleg, zero",
+                test_data.add_testcase(f"hideleg_high_{form}", "cp_hideleg_high_roz", _H_CSR_CG),
+                f"{instr} hideleg, x{ones_reg}",
+                f"csrr x{check_reg}, hideleg",
+                f"and x{check_reg}, x{check_reg}, x{mask_reg}",
+                write_sigupd(check_reg, test_data),
+            ]
+        )
+    lines.append("csrw hideleg, zero")
+    test_data.int_regs.return_registers([ones_reg, mask_reg, check_reg])
     return lines
 
 
@@ -2133,6 +2232,19 @@ def _h_mret_tests(test_data: TestData) -> list[str]:
     lines.extend([f"csrw mstatus, x{save_reg}", "#if __riscv_xlen == 32", f"csrw mstatush, x{save_h_reg}", "#endif"])
     test_data.int_regs.return_registers([save_reg, save_h_reg, mpv_reg, temp_reg, rd])
     return lines
+
+
+@add_priv_test_generator(
+    "Sm",
+    required_extensions=["Sm", "H"],
+    forbidden_extensions=["Smaia"],
+    extra_defines=["#define BOOT_TO_MMODE"],
+)
+def make_smh_hideleg(test_data: TestData) -> list[TestChunk]:
+    """Generate Sm_H_hideleg, separate from make_smh because it does not run with Smaia."""
+    tc = test_data.begin_test_chunk("H_hideleg")
+    tc.code.extend(_hideleg_high_tests(test_data))
+    return [test_data.end_test_chunk()]
 
 
 @add_priv_test_generator(

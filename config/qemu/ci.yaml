@@ -119,9 +119,12 @@ exclude_extensions:
   #   - a PMP fault on a CBO raises a guest-page fault instead of an access fault, and htval is nonzero on
   #     an access fault (qemu#4955, master)
   #   - Zicfilp SPELP uses the wrong sstatus/vsstatus copy (qemu#4822)
+  #   - HS-mode reads vsstatus.SD = 0 when vsstatus.FS or VS is Dirty (H_F_sd and H_V_sd; qemu#4787)
+  - H_F_sd
   - H_F_vs
   - H_F_vu
   - H_VF_VU
+  - H_V_sd
   - H_V_vcsr_VS
   - H_V_vcsr_VU
   - H_V_vset_VU
@@ -169,6 +172,13 @@ exclude_extensions:
   - Svadu_H_sv39x4_implicit_adue
   - Svadu_H_sv48x4_implicit_adue
   - Svadu_H_sv57x4_implicit_adue
+  # HLV ignores henvcfg.ADUE = 0 and henvcfg.PBMTE = 0 in VS-stage translation (qemu#4815, master).
+  - Svadu_H_sv39_vs_adue
+  - Svadu_H_sv48_vs_adue
+  - Svadu_H_sv57_vs_adue
+  - Svpbmt_H_sv39_vs_pbmt
+  - Svpbmt_H_sv48_vs_pbmt
+  - Svpbmt_H_sv57_vs_pbmt
   # The same failures as Ssstrict_S_IllegalInstr and Ssstrict_U_IllegalInstr (qemu#4200, qemu#4201), and on RV32
   # the qemu#4611 bug makes VS-mode senvcfg accesses trap.
   - Ssstrict_H_vs_CSR
@@ -179,6 +189,8 @@ exclude_extensions:
   # writes of hvip.VSTIP are dropped while menvcfg.STCE = henvcfg.STCE = 1 (qemu#4593, master).
   - Sstc_H
   - Sstc_HSm_vstip
+  # On RV32, the qemu#4611 bug makes henvcfgh accesses trap.
+  - Ssdbltrp_H
   # SSPUSH htinst (see Ssnpm_sv39_pmm00_sweep), SSPUSH pointer masking (qemu#4758, master), HS-level
   # sstatus.MXR = 1 does not disable pointer masking in VS/VU-mode (qemu#4819), and HLVX faults (qemu#4595).
   - Ssnpm_H_pmm00_vs_masking
@@ -231,13 +243,21 @@ exclude_extensions:
   - Sscofpmf_Sm_overflow
   - Sscofpmf_S_overflow
   - Sscofpmf_U_overflow
+  # Setting an xINH bit to stop a counter discards the count it made (qemu#4817).
+  - Sscofpmf_Sm_inhibit_hi
+  - Sscofpmf_S_inhibit_hi
+  - Sscofpmf_U_inhibit_hi
+  # pmpcfg stores the reserved R = 0, W = 1 (qemu#4820, master).
+  - PMP_Sm_pmpcfg_xwr
   # An RV32 mstatus write clears mstatush.MPELP, so MRET does not restore ELP (qemu#4488, master), and
-  # mstatush.MPELP is not writable (qemu#4220, master).
+  # mstatush.MPELP is not writable (qemu#4220, master). On every config, traps leave xPELP unchanged when the
+  # trapping mode's xLPE is 0 (qemu#4823).
   - Zicfilp_Sm
   # On RV32 a write to mstateen0 clears mstateen0h.ENVCFG (qemu#4611). Boot writes mstateen0, so an
   # S-mode access to senvcfg then raises an illegal instruction (cause 2, xtval holding the
   # csrrc encoding) and the landing-pad tests diverge from the reference on senvcfg.LPE.
-  # All three Zicfilp suites pass on qemu-rv64-max, but exclusions apply to every QEMU config.
+  # Zicfilp_S also fails on every config on the xPELP bug above (qemu#4823). Zicfilp_U passes on
+  # qemu-rv64-max, but exclusions apply to every QEMU config.
   - Zicfilp_S
   - Zicfilp_U
   # Zicfiss_U, Zicfiss_S, Zicfiss_Sm excluded due to QEMU bugs:

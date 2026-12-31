@@ -520,6 +520,22 @@ _CSR_EXISTENCE_GATES = {
     0x615: "!defined(H_SUPPORTED) || defined(UDB_TIME_CSR_IMPLEMENTED) || __riscv_xlen == 64",  # htimedeltah
 }
 
+# The indirect alias registers whose access is UNSPECIFIED while the select CSR holds a value that is not implemented,
+# such as the 0 that boot leaves there: sireg* from S-mode (HS-mode) and from VS-mode, where they are really vsireg*,
+# and vsireg* from HS-mode (norm:sireg_access_on_illegal_siselect; Sscsrind for vsireg*).  The sweeps skip them from
+# those modes where they exist.  From VU-mode, and for vsireg* from VS-mode, the access raises virtual instruction.
+# mireg* are UNSPECIFIED only from M-mode, which no sweep runs in.
+_SIREG = "!defined(SSAIA_SUPPORTED) && !defined(SSCSRIND_SUPPORTED)"
+_CSR_UNSPECIFIED_GATES: dict[int, tuple[frozenset[str], str]] = {
+    0x151: (frozenset({"S", "VS"}), _SIREG),  # sireg
+    **dict.fromkeys((0x152, 0x153, 0x155, 0x156, 0x157), (frozenset({"S", "VS"}), "!defined(SSCSRIND_SUPPORTED)")),
+    0x251: (frozenset({"S"}), f"!defined(H_SUPPORTED) || ({_SIREG})"),  # vsireg
+    **dict.fromkeys(
+        (0x252, 0x253, 0x255, 0x256, 0x257),
+        (frozenset({"S"}), "!defined(H_SUPPORTED) || !defined(SSCSRIND_SUPPORTED)"),
+    ),
+}
+
 # CSRs of extensions that Sail does not model yet.  Sail traps on them, so sweeps skip them when the extension is
 # supported, unless the condition next to the CSR holds.
 _RV64 = "__riscv_xlen == 64"  # RV32-only CSR
@@ -589,7 +605,12 @@ def csr_existence_gate(csr: int, mode: str) -> str | None:
     """The condition under which an access to csr from mode has a known result, or None if it always has one."""
     if (csr >> 8) & 0b11 > _MODE_MAX_CSR_LEVEL[mode]:
         return None
-    return _CSR_EXISTENCE_GATES.get(csr) or _SAIL_UNMODELED_GATES.get(csr)
+    gates = [_CSR_EXISTENCE_GATES.get(csr), _SAIL_UNMODELED_GATES.get(csr)]
+    modes, unspecified = _CSR_UNSPECIFIED_GATES.get(csr, (frozenset(), None))
+    if mode in modes:
+        gates.append(unspecified)
+    gates = [gate for gate in gates if gate]
+    return " && ".join(f"({gate})" for gate in gates) if len(gates) > 1 else next(iter(gates), None)
 
 
 def _csr_chunks(csr_ranges: list[range], csrs_per_chunk: int) -> list[list[int]]:

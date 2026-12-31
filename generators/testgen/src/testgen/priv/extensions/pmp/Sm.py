@@ -739,7 +739,7 @@ def _make_legal_chunk(test_data: TestData, amode: str, part: int | None = None) 
     else:
         cases = LOCKED_LXWR_CASES[3 * (part - 1) : 3 * part]
         if amode == "tor":
-            cases = list(zip([lxwr for lxwr, _ in cases], TOR_ENTRIES[part - 1], strict=True))
+            cases = list(zip([lxwr for lxwr, _ in cases], TOR_ENTRIES, strict=True))
         first, name = 3 * (part - 1) + 1, f"{amode}_legal_lxwr-{part:02d}"
     chunk = test_data.begin_test_chunk(f"Sm_{name}")
     chunk.section_header = comment_banner(

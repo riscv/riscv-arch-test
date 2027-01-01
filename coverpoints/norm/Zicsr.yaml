@@ -99,7 +99,7 @@ normative_rule_definitions:
   # an explicit CSR write suppresses and overrides any implicit writes or modifications to the
   # same CSR by the same instruction.
   - name: csrw_order
-    coverpoint: ["Sm_mcsr_cg/cp_minstret_wraparound"]
+    coverpoint: ["Sm_mcsr_cg/{cp_minstret_wraparound, cp_minstret_half_write}"]
   # Likewise, any side effects from an explicit CSR access are normally observed to occur
   # synchronously in program order. Unless specified otherwise, the full consequences of any
   # such side effects are observable by the very next instruction, and no consequences may be
@@ -213,14 +213,17 @@ normative_rule_definitions:
   # register's least-significant XLEN bits, leaving the upper bits unchanged.
   - name: Zicsr_wide_csr_access
     # RV32 only
-    coverpoint: ["Sm_mcsr_cg/{cp_mcycle_wraparound, cp_minstret_wraparound}"]
+    coverpoint:
+      [
+        "Sm_mcsr_cg/{cp_mcycle_wraparound, cp_minstret_wraparound, cp_minstret_half_write}",
+      ]
   # The high-half CSR aliases bits 63:32 of its namesake 64-bit CSR, thus providing a way for
   # RV32 software to read and modify the otherwise-unreachable 32 bits.
   - name: Zicsr_high_half_alias
     # RV32 only
     coverpoint:
       [
-        "Sm_mcsr_cg/{cp_mcycleh_wraparound, cp_minstreth_wraparound}",
+        "Sm_mcsr_cg/{cp_mcycleh_wraparound, cp_minstreth_wraparound, cp_minstret_half_write}",
         "Sm_Zicntr_cg/cp_mtimeh_write",
       ]
   # Standard high-half CSRs are accessible only when the base RISC-V instruction set is RV32

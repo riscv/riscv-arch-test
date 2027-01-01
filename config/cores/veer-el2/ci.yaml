@@ -11,6 +11,10 @@ exclude_extensions:
   # files cannot be excluded one at a time.
   - Sm_mcsr_access
   - Sm_mcsr_walk
+  # A write to minstreth still increments minstret, and a write to minstret while its low half is
+  # 0xFFFFFFFF carries into minstreth (https://github.com/chipsalliance/Cores-VeeR-EL2/issues/711
+  # reports the carry)
+  - Sm_mcsr_cntr
   # EL2 writes mtval = 0 for a U-mode CSR privilege trap and the encoding for other illegal
   # instructions, as the spec allows (norm:mtval_instr_bits_lead_in). The trap handler compares mtval
   # exactly with Sail's (only mtval2/htval and xtinst also accept 0), and Sail's one

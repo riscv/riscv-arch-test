@@ -72,7 +72,7 @@ params:
   REPORT_VA_IN_MTVAL_ON_STORE_AMO_ACCESS_FAULT: false
   REPORT_VA_IN_MTVAL_ON_INSTRUCTION_ACCESS_FAULT: false
   REPORT_ENCODING_IN_MTVAL_ON_ILLEGAL_INSTRUCTION: false
-  MTVAL_WIDTH: 32 # 32-bit field, RO hardwired to 0
+  MTVAL_WIDTH: 0 # mtval is read-only zero
 
   # Misaligned load/store (non-atomic -- hardware handled)
   MISALIGNED_LDST: true # VERIFIED -- regular misaligned loads/stores handled in hardware (main memory)

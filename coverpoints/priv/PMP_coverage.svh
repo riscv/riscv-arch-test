@@ -73,6 +73,16 @@
 `endif
 
 
+`ifndef UDB_PMP_NA4_SUPPORTED
+  `define PMP_A_MODE_UNSUPPORTED
+`elsif UDB_PMP_TOR_SUPPORTED
+  `ifndef UDB_PMP_NAPOT_SUPPORTED
+    `define PMP_A_MODE_UNSUPPORTED
+  `endif
+`else
+  `define PMP_A_MODE_UNSUPPORTED
+`endif
+
 `ifdef ZILX_SUPPORTED
 covergroup PMP_Zilx_cg with function sample(ins_t ins,logic [7:0] pmpcfg [63:0],logic [14:0] pmp_hit);
   option.per_instance = 0;
@@ -511,6 +521,18 @@ covergroup PMP_S_cg with function sample(ins_t ins, logic [16*`UDB_MXLEN-1:0] pa
 
   cp_pmpaddr_access_s: cross priv_mode_s, csrrw, pmpaddr_entries ;
   cp_pmpcfg_access_s: cross priv_mode_s, csrrw, pmpcfg_entries ;
+
+  `include "general/RISCV_coverage_pmp_partial_match_coverpoints.svh"
+  `ifdef UDB_MXLEN_64
+    `ifdef UDB_PMP_NA4_SUPPORTED
+      cp_na4_boundary: cross priv_mode_s, pmp0cfg_na4_xwr111, na4_dword_half, ld_sd_instr;
+    `endif
+    `ifdef UDB_PMP_TOR_SUPPORTED
+      `ifdef UDB_PMP_GRANULARITY_2
+        cp_tor_boundary: cross priv_mode_s, pmp1cfg_tor_xwr111, tor_4byte_region, tor_dword_half, ld_sd_instr;
+      `endif
+    `endif
+  `endif
 
 endgroup
 
@@ -1406,6 +1428,31 @@ covergroup PMP_Sm_cg with function sample(
     `endif
   }
   `endif
+
+  legal_pmpcfg_csrs: coverpoint ins.current.insn[31:20] {   // Every pmpcfg CSR of this XLEN
+    bins pmpcfg0   = {CSR_PMPCFG0};
+    bins pmpcfg2   = {CSR_PMPCFG2};
+    `ifdef UDB_MXLEN_32
+      bins pmpcfg1   = {CSR_PMPCFG1};
+      bins pmpcfg3   = {CSR_PMPCFG3};
+    `endif
+    `ifdef UDB_NUM_PMP_ENTRIES_64
+      bins pmpcfg4   = {CSR_PMPCFG4};
+      bins pmpcfg6   = {CSR_PMPCFG6};
+      bins pmpcfg8   = {CSR_PMPCFG8};
+      bins pmpcfg10  = {CSR_PMPCFG10};
+      bins pmpcfg12  = {CSR_PMPCFG12};
+      bins pmpcfg14  = {CSR_PMPCFG14};
+      `ifdef UDB_MXLEN_32
+        bins pmpcfg5   = {CSR_PMPCFG5};
+        bins pmpcfg7   = {CSR_PMPCFG7};
+        bins pmpcfg9   = {CSR_PMPCFG9};
+        bins pmpcfg11  = {CSR_PMPCFG11};
+        bins pmpcfg13  = {CSR_PMPCFG13};
+        bins pmpcfg15  = {CSR_PMPCFG15};
+      `endif
+    `endif
+  }
 //-------------------------------------------------------
 
   `ifdef UDB_NUM_PMP_ENTRIES_64
@@ -1469,7 +1516,9 @@ covergroup PMP_Sm_cg with function sample(
       `ifdef UDB_PMP_NA4_SUPPORTED
         bins NA4   = {32'b00010000000100000001000000010000};
       `endif
-      bins NAPOT = {32'b00011000000110000001100000011000};
+      `ifdef UDB_PMP_NAPOT_SUPPORTED
+        bins NAPOT = {32'b00011000000110000001100000011000};
+      `endif
     `endif
     `ifdef UDB_MXLEN_64
       `ifdef UDB_PMP_TOR_SUPPORTED
@@ -1478,7 +1527,9 @@ covergroup PMP_Sm_cg with function sample(
       `ifdef UDB_PMP_NA4_SUPPORTED
         bins NA4   = {64'b0001000000010000000100000001000000010000000100000001000000010000};
       `endif
-      bins NAPOT = {64'b0001100000011000000110000001100000011000000110000001100000011000};
+      `ifdef UDB_PMP_NAPOT_SUPPORTED
+        bins NAPOT = {64'b0001100000011000000110000001100000011000000110000001100000011000};
+      `endif
     `endif
   }
 
@@ -1573,6 +1624,22 @@ covergroup PMP_Sm_cg with function sample(
   cp_cfg_A_all_even: cross priv_mode_m, rs1_val_for_pmpcfg_A, csrrw, legal_pmpcfg_entries_even ;
   `ifdef UDB_MXLEN_32
     cp_cfg_A_all_odd: cross priv_mode_m, rs1_val_for_pmpcfg_A, csrrw, legal_pmpcfg_entries_odd ;
+  `endif
+
+  // csrrw of each pmpcfg CSR with L = 0, XWR = 111 and an unsupported A in every byte
+  `ifdef PMP_A_MODE_UNSUPPORTED
+    rs1_val_pmpcfg_unsupported_A: coverpoint ins.current.rs1_val {
+      `ifndef UDB_PMP_NA4_SUPPORTED
+        bins na4 = {{(`UDB_MXLEN/8){8'h17}}};
+      `endif
+      `ifndef UDB_PMP_TOR_SUPPORTED
+        bins tor = {{(`UDB_MXLEN/8){8'h0f}}};
+      `endif
+      `ifndef UDB_PMP_NAPOT_SUPPORTED
+        bins napot = {{(`UDB_MXLEN/8){8'h1f}}};
+      `endif
+    }
+    cp_cfg_A_unsupported: cross priv_mode_m, rs1_val_pmpcfg_unsupported_A, csrrw, legal_pmpcfg_csrs ;
   `endif
 
   cp_cfg_A_OFF_all_read : cross priv_mode_m, pmpcfgA_OFF, read_instr_lw, addr_in_region;
@@ -1694,6 +1761,39 @@ covergroup PMP_Sm_cg with function sample(
 
   cp_grain_check_write: cross priv_mode_m, pmpcfg_for_cp_grain_check, value_to_write, csrw_to_pmpaddr0;
   cp_grain_check_read: cross priv_mode_m, pmpcfg_for_cp_grain_check, csrr_to_pmpaddr0;
+
+  // cp_pmpcfg_xwr_all and cp_pmpcfg_rw01_rsv: csrrw pmpcfg0 with pmp0cfg L = 0, A = OFF or NAPOT, each XWR
+  pmpcfg0_csrrw: coverpoint ins.current.insn {
+    wildcard bins csrrw = {CSRRW} iff (ins.current.insn[31:20] == CSR_PMPCFG0);
+  }
+  pmp0cfg_xwr: coverpoint ins.current.rs1_val[2:0] iff (ins.current.rs1_val[7] == 1'b0) {
+    bins xwr[] = {[0:7]};
+  }
+  pmp0cfg_a_off_napot: coverpoint ins.current.rs1_val[4:3] {
+    bins off = {2'b00};
+    `ifdef UDB_PMP_NAPOT_SUPPORTED
+      bins napot = {2'b11};
+    `endif
+  }
+  // R = 0, W = 1 is reserved while mseccfg.MML = 0
+  pmp0cfg_rw01: coverpoint ins.current.rs1_val[7:0] {
+    wildcard bins w_only = {8'b000??010};
+    wildcard bins xw     = {8'b000??110};
+  }
+  cp_pmpcfg_xwr_all: cross priv_mode_m, pmpcfg0_csrrw, pmp0cfg_xwr, pmp0cfg_a_off_napot;
+  cp_pmpcfg_rw01_rsv: cross priv_mode_m, pmpcfg0_csrrw, pmp0cfg_rw01;
+
+  `include "general/RISCV_coverage_pmp_partial_match_coverpoints.svh"
+  `ifdef UDB_MXLEN_64
+    `ifdef UDB_PMP_NA4_SUPPORTED
+      cp_na4_boundary: cross priv_mode_m, pmp0cfg_na4_xwr111, na4_dword_half, ld_sd_instr;
+    `endif
+    `ifdef UDB_PMP_TOR_SUPPORTED
+      `ifdef UDB_PMP_GRANULARITY_2
+        cp_tor_boundary: cross priv_mode_m, pmp1cfg_tor_xwr111, tor_4byte_region, tor_dword_half, ld_sd_instr;
+      `endif
+    `endif
+  `endif
 
 endgroup
 
@@ -2618,6 +2718,18 @@ covergroup PMP_U_cg with function sample(ins_t ins, logic [16*`UDB_MXLEN-1:0] pa
 
   cp_pmpaddr_access_u: cross priv_mode_u, csrrw, pmpaddr_entries ;
   cp_pmpcfg_access_u: cross priv_mode_u, csrrw, pmpcfg_entries ;
+
+  `include "general/RISCV_coverage_pmp_partial_match_coverpoints.svh"
+  `ifdef UDB_MXLEN_64
+    `ifdef UDB_PMP_NA4_SUPPORTED
+      cp_na4_boundary: cross priv_mode_u, pmp0cfg_na4_xwr111, na4_dword_half, ld_sd_instr;
+    `endif
+    `ifdef UDB_PMP_TOR_SUPPORTED
+      `ifdef UDB_PMP_GRANULARITY_2
+        cp_tor_boundary: cross priv_mode_u, pmp1cfg_tor_xwr111, tor_4byte_region, tor_dword_half, ld_sd_instr;
+      `endif
+    `endif
+  `endif
 
 endgroup
 

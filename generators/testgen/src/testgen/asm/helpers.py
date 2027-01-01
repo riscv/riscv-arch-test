@@ -62,6 +62,32 @@ def gated(lines: list[str], gate: str | None) -> list[str]:
     return [f"#if {gate}", *lines, f"#endif // {gate}"]
 
 
+def tvec_alignment(tvec: str) -> list[str]:
+    """Align a trap handler label for ``tvec`` ("mtvec" or "stvec") in either MODE the DUT supports.
+
+    VS-mode uses the stvec alignment for vstvec, as the framework's trap handlers do.
+    """
+    lines = []
+    for mode in ("VECTORED", "DIRECT"):
+        align = f"UDB_{tvec.upper()}_BASE_ALIGNMENT_{mode}"
+        lines += [f"#ifdef {align}", f".balign {align}", "#endif"]
+    return [*lines, ".balign 4"]
+
+
+def point_tvec(tvec: str, handler: str, save_reg: int, temp_reg: int, mode_reg: int) -> list[str]:
+    """Save ``tvec`` in ``save_reg`` and point it at ``handler``, keeping the MODE the DUT uses.
+
+    Align ``handler`` with ``tvec_alignment()``.
+    """
+    return [
+        f"csrr x{save_reg}, {tvec}",
+        f"andi x{mode_reg}, x{save_reg}, 3   # keep the MODE the DUT uses",
+        f"LA(x{temp_reg}, {handler})",
+        f"or x{temp_reg}, x{temp_reg}, x{mode_reg}",
+        f"csrw {tvec}, x{temp_reg}",
+    ]
+
+
 def write64_csr(csr: str, value: int, reg: int) -> list[str]:
     """Write a 64-bit value to a CSR, and to its upper-half CSR first on RV32."""
     value &= (1 << 64) - 1

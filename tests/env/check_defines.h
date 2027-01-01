@@ -74,6 +74,12 @@
 
 ##### MTIME #####
 
+#ifndef RVMODEL_TIME_MAX_POLLS
+  #define RVMODEL_TIME_MAX_POLLS 8192
+#elif RVMODEL_TIME_MAX_POLLS < 1 || (__riscv_xlen == 32 && RVMODEL_TIME_MAX_POLLS > 0xffffffff)
+  #error "RVMODEL_TIME_MAX_POLLS must be a positive poll count that fits in XLEN"
+#endif
+
 #ifdef RVTEST_EMULATE_TIME_CSR
   #ifndef RVMODEL_MTIME_ADDRESS
     #error "RVMODEL_MTIME_ADDRESS is required to emulate the time CSR"

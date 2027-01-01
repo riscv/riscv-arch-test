@@ -149,6 +149,13 @@ defect in it.
   `sstatus.SIE = 1`, and an SRET uses one SPELP bit while the other holds the opposite value.
 - Cover both outcomes of each condition: the access that faults and the similar one that doesn't, the interrupt that is
   taken and the one that stays pending.
+- Every source operand can change the result. For the values a test uses, changing any one operand (including a
+  carry-in, mask, accumulator or old `vd`) changes the expected result in a good share of the cases. Results that look
+  varied don't show this. Watch for results decided by one operand, and for ones that mostly overflow, saturate, or are
+  NaN, infinity, 0 or ±1. Check each instruction; don't skip one because its results are expected to look that way.
+  This applies to randomly chosen operands, not to edge-value tests.
+- When a change improves the operand values for a scalar instruction, check the vector instructions that do the same
+  operation, and the reverse. Fix them in the same PR, or name the follow-up in the description.
 - Loop over a field only in the modes where it has an effect, unless the test shows that the field is ignored.
 - Watch for expected values tuned until a test passes rather than derived from the spec: values copied from one
   simulator's output, or a check loosened to match one DUT.

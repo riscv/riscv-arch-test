@@ -125,7 +125,7 @@
     "vmidlen": 14,
     "pmp": {
       "grain": 1,
-      "count": 64,
+      "count": 16,
       "usable_count": 8,
       "tor_supported": true,
       "na4_supported": false,

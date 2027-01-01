@@ -399,8 +399,8 @@ params:
   #   https://github.com/openhwfoundation/cva6/blob/main/config/target/fpga_linux_cv64a6/rtl_cfg_pkg.sv
   #   https://github.com/openhwfoundation/cva6/blob/main/core/csr_regfile.sv
   #   https://github.com/openhwfoundation/cva6/blob/main/core/csr_regfile.sv
-  # All 64 pmpaddr CSRs exist; entries 8-63 read as zero.
-  NUM_PMP_ENTRIES: 64
+  # 16 entries, as in the manual. The RTL has all 64 pmpaddr CSRs; 8 to 63 read as zero.
+  NUM_PMP_ENTRIES: 16
   NUM_USABLE_PMP_ENTRIES: 8
   PMP_GRANULARITY: 3
   PMP_NA4_SUPPORTED: false

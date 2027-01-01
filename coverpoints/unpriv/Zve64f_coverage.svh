@@ -66,6 +66,24 @@ covergroup Zve64f_vfncvt_f_x_w_sew32_cg with function sample(ins_t ins);
     //// end cp_vd////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
+    // cp_vd_overlap_masked_vs2_narrow
+    //////////////////////////////////////////////////////////////////////////////////
+
+    // masked: vd (EEW = SEW) overlaps vs2 (EEW = 2*SEW) at its lowest-numbered part
+    cp_vd_overlap_masked_vs2_narrow_lmul: coverpoint 3'(get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")) ^ 3'b100
+        iff (ins.current.insn[25] == 0 && ins.current.insn[24:20] == ins.current.insn[11:7]) {
+        // 1/8 = 1, 1/4 = 2, 1/2 = 3, 1 = 4, 2 = 5, 4 = 6, 8 = 7. LMUL is at least SEW/ELEN.
+        `ifdef UDB_ELEN_64
+            bins lmul[] = {[1+2:6]};
+        `else
+            bins lmul[] = {[2+2:6]};
+        `endif
+    }
+    cp_vd_overlap_masked_vs2_narrow: cross std_vec, cp_vd_overlap_masked_vs2_narrow_lmul;
+
+    //// end cp_vd_overlap_masked_vs2_narrow////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
     // cp_vd_vs2_overlap_narrow
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -86,7 +104,7 @@ covergroup Zve64f_vfncvt_f_x_w_sew32_cg with function sample(ins_t ins);
     cp_vd_vs2_overlap_narrow_single_reg: coverpoint ins.current.insn[11:7] iff (ins.current.insn[24:20] == ins.current.insn[11:7]) {
         bins v[] = {[0:31]};
     }
-    cp_vd_vs2_overlap_narrow_single: cross std_vec, cp_vd_vs2_overlap_narrow_vl, cp_vd_vs2_overlap_narrow_single_lmul, cp_vd_vs2_overlap_narrow_single_reg;
+    cp_vd_vs2_overlap_narrow_single: cross std_vec, cp_vd_vs2_overlap_narrow_single_lmul, cp_vd_vs2_overlap_narrow_single_reg;
 
     cp_vd_vs2_overlap_narrow_lmul1_reg: coverpoint ins.current.insn[11:8]
         iff (ins.current.insn[11:7] % 2 == 0 && ins.current.insn[24:20] == ins.current.insn[11:7] && get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 0) {
@@ -267,6 +285,24 @@ covergroup Zve64f_vfncvt_f_xu_w_sew32_cg with function sample(ins_t ins);
     //// end cp_vd////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
+    // cp_vd_overlap_masked_vs2_narrow
+    //////////////////////////////////////////////////////////////////////////////////
+
+    // masked: vd (EEW = SEW) overlaps vs2 (EEW = 2*SEW) at its lowest-numbered part
+    cp_vd_overlap_masked_vs2_narrow_lmul: coverpoint 3'(get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")) ^ 3'b100
+        iff (ins.current.insn[25] == 0 && ins.current.insn[24:20] == ins.current.insn[11:7]) {
+        // 1/8 = 1, 1/4 = 2, 1/2 = 3, 1 = 4, 2 = 5, 4 = 6, 8 = 7. LMUL is at least SEW/ELEN.
+        `ifdef UDB_ELEN_64
+            bins lmul[] = {[1+2:6]};
+        `else
+            bins lmul[] = {[2+2:6]};
+        `endif
+    }
+    cp_vd_overlap_masked_vs2_narrow: cross std_vec, cp_vd_overlap_masked_vs2_narrow_lmul;
+
+    //// end cp_vd_overlap_masked_vs2_narrow////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
     // cp_vd_vs2_overlap_narrow
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -287,7 +323,7 @@ covergroup Zve64f_vfncvt_f_xu_w_sew32_cg with function sample(ins_t ins);
     cp_vd_vs2_overlap_narrow_single_reg: coverpoint ins.current.insn[11:7] iff (ins.current.insn[24:20] == ins.current.insn[11:7]) {
         bins v[] = {[0:31]};
     }
-    cp_vd_vs2_overlap_narrow_single: cross std_vec, cp_vd_vs2_overlap_narrow_vl, cp_vd_vs2_overlap_narrow_single_lmul, cp_vd_vs2_overlap_narrow_single_reg;
+    cp_vd_vs2_overlap_narrow_single: cross std_vec, cp_vd_vs2_overlap_narrow_single_lmul, cp_vd_vs2_overlap_narrow_single_reg;
 
     cp_vd_vs2_overlap_narrow_lmul1_reg: coverpoint ins.current.insn[11:8]
         iff (ins.current.insn[11:7] % 2 == 0 && ins.current.insn[24:20] == ins.current.insn[11:7] && get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 0) {
@@ -490,6 +526,19 @@ covergroup Zve64f_vfwcvt_rtz_x_f_v_sew32_cg with function sample(ins_t ins);
     //// end cp_vd_emul2////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
+    // cp_vd_overlap_masked_vs2_widen
+    //////////////////////////////////////////////////////////////////////////////////
+
+    // masked: vd (EEW = 2*SEW) overlaps vs2 (EEW = SEW) at its highest-numbered part
+    cp_vd_overlap_masked_vs2_widen_lmul: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")
+        iff (ins.current.insn[25] == 0 && ins.current.insn[24:20] == ins.current.insn[11:7] + (1 << get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul"))) {
+        bins lmul[] = {[0:2]}; // vlmul
+    }
+    cp_vd_overlap_masked_vs2_widen: cross std_vec, cp_vd_overlap_masked_vs2_widen_lmul;
+
+    //// end cp_vd_overlap_masked_vs2_widen////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
     // cp_vd_vs2_overlap_widen
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -690,6 +739,19 @@ covergroup Zve64f_vfwcvt_rtz_xu_f_v_sew32_cg with function sample(ins_t ins);
     }
 
     //// end cp_vd_emul2////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_vd_overlap_masked_vs2_widen
+    //////////////////////////////////////////////////////////////////////////////////
+
+    // masked: vd (EEW = 2*SEW) overlaps vs2 (EEW = SEW) at its highest-numbered part
+    cp_vd_overlap_masked_vs2_widen_lmul: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")
+        iff (ins.current.insn[25] == 0 && ins.current.insn[24:20] == ins.current.insn[11:7] + (1 << get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul"))) {
+        bins lmul[] = {[0:2]}; // vlmul
+    }
+    cp_vd_overlap_masked_vs2_widen: cross std_vec, cp_vd_overlap_masked_vs2_widen_lmul;
+
+    //// end cp_vd_overlap_masked_vs2_widen////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_vd_vs2_overlap_widen
@@ -903,6 +965,19 @@ covergroup Zve64f_vfwcvt_x_f_v_sew32_cg with function sample(ins_t ins);
     //// end cp_vd_emul2////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
+    // cp_vd_overlap_masked_vs2_widen
+    //////////////////////////////////////////////////////////////////////////////////
+
+    // masked: vd (EEW = 2*SEW) overlaps vs2 (EEW = SEW) at its highest-numbered part
+    cp_vd_overlap_masked_vs2_widen_lmul: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")
+        iff (ins.current.insn[25] == 0 && ins.current.insn[24:20] == ins.current.insn[11:7] + (1 << get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul"))) {
+        bins lmul[] = {[0:2]}; // vlmul
+    }
+    cp_vd_overlap_masked_vs2_widen: cross std_vec, cp_vd_overlap_masked_vs2_widen_lmul;
+
+    //// end cp_vd_overlap_masked_vs2_widen////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
     // cp_vd_vs2_overlap_widen
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -1112,6 +1187,19 @@ covergroup Zve64f_vfwcvt_xu_f_v_sew32_cg with function sample(ins_t ins);
     }
 
     //// end cp_vd_emul2////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////////////////////
+    // cp_vd_overlap_masked_vs2_widen
+    //////////////////////////////////////////////////////////////////////////////////
+
+    // masked: vd (EEW = 2*SEW) overlaps vs2 (EEW = SEW) at its highest-numbered part
+    cp_vd_overlap_masked_vs2_widen_lmul: coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul")
+        iff (ins.current.insn[25] == 0 && ins.current.insn[24:20] == ins.current.insn[11:7] + (1 << get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul"))) {
+        bins lmul[] = {[0:2]}; // vlmul
+    }
+    cp_vd_overlap_masked_vs2_widen: cross std_vec, cp_vd_overlap_masked_vs2_widen_lmul;
+
+    //// end cp_vd_overlap_masked_vs2_widen////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_vd_vs2_overlap_widen

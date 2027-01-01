@@ -57,6 +57,8 @@ Running long vectors is computationally expensive, so only a subset of vector te
 |cr_vtype_agnostic|4|Cross vta={0/1} and vma={0/1}. Random legal LMUL and vl; where masking is supported, vm=0 and v0 has its lowest VLMAX-1 bits set, others clear.
 |cp_vd_vs2_overlap|varies|vd legally overlaps vs2 of a different EEW.  Cross every legal LMUL with every legal register pair and with vl={ends within the first register, ends within the last register} of the larger group
 |cp_vd_vs1_overlap|varies|vd legally overlaps vs1 of a different EEW.  See cp_vd_vs2_overlap
+|cp_vd_vs1_vs2_overlap|varies|vs1 = vs2, and vd legally overlaps both.  See cp_vd_vs2_overlap.  Omitted for subtracts and compares, whose result when vs1 = vs2 is the same for every value except floating-point NaN and infinity
+|cp_vd_overlap_masked|varies|Masked version of cp_vd_vs2_overlap (or cp_vd_vs1_overlap if only vs1 can overlap), with a random mask in which element 0 is active and element 1 is not.  Every legal LMUL, each with one random register pair
 |cp_csr_vxsat|2|vxsat={0, 1}.  Edge values hit both bins for most instructions.  `vsmul.vx` has a dedicated test that sets vxsat.
 |cp_vl_0|1|vl=0.  LMUL=1, no mask, vma=0, vta=1
 |===
@@ -79,11 +81,11 @@ As with other unprivileged testplans, an x in the testplan CSV indicates to use 
 * ls_e{8/16/32/64}: load/store edges with EEW=8,...,64.  Used to convert strided loads from elements to bytes.
 * ls: load/store edges instead of integer edges: vs2={0, random < 2*VLMAX}.  rs2= {1, 2, -1, -2, 0}
 * f: floating-point edges instead of integer edges.
-* widen, vf2, vf4, vf8, narrow, mask, wred: shape of a cp_vd_vs*_overlap.
+* widen, vf2, vf4, vf8, narrow, mask, red: shape of a cp_vd_vs*_overlap.  cp_vd_overlap_masked names the source first, as in vs2_widen.
 ** widen, vf2, vf4, vf8: vd is 2, 2, 4, or 8 times as wide as the source, and the source is the highest-numbered part of vd.  The source EMUL must be at least 1.
 ** narrow: vs2 is twice as wide as vd, and vd is its lowest-numbered part.
 ** mask: vd is a mask in the lowest-numbered register of the source.  mask_nv0 omits v0, which holds the carry-in.
-** wred: vd is the scalar result of a widening reduction, twice as wide as vs2.  The destination overlap rules do not apply to reductions, so vd is any register of vs2, at any LMUL.
+** red: vd is the scalar result of a reduction.  The destination overlap rules do not apply to reductions, so vd is any register of vs2, at any LMUL.  Each position within vs2 is tested in one random group.
 * SEWS_<n>[_<n>...]: exercise the coverpoint only at the listed SEWs.  It follows any other variant, as in SEWS_8_16, emul2_SEWS_8_16, or f_SEWS_32.
 * cp_custom_*: custom coverpoint.  The coverpoint templates are in `generators/coverage/src/covergroupgen/templates/vector/cp_custom_*.sv`, and the test generators are in `generators/testgen/src/testgen/coverpoints/vector/`.
 

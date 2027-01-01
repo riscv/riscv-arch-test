@@ -19,7 +19,7 @@
     cp_vd_vs2_overlap_narrow_single_reg: coverpoint ins.current.insn[11:7] iff (ins.current.insn[24:20] == ins.current.insn[11:7]) {
         bins v[] = {[0:31]};
     }
-    cp_vd_vs2_overlap_narrow_single: cross std_vec, cp_vd_vs2_overlap_narrow_vl, cp_vd_vs2_overlap_narrow_single_lmul, cp_vd_vs2_overlap_narrow_single_reg;
+    cp_vd_vs2_overlap_narrow_single: cross std_vec, cp_vd_vs2_overlap_narrow_single_lmul, cp_vd_vs2_overlap_narrow_single_reg;
 
     cp_vd_vs2_overlap_narrow_lmul1_reg: coverpoint ins.current.insn[11:8]
         iff (ins.current.insn[11:7] % 2 == 0 && ins.current.insn[24:20] == ins.current.insn[11:7] && get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") == 0) {

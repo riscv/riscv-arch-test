@@ -615,6 +615,7 @@ normative_rule_definitions:
         "Zve64x_vsext_vf8_sew64_cg/cp_vd_vs2_overlap_vf8_lmul8",
         "Zve32x_vwadd_vv_sew16_cg/cp_vd_vs1_overlap_widen_lmul2",
         "Zve32x_vwadd_vv_sew16_cg/cp_vd_vs2_overlap_widen_lmul2",
+        "Zve32x_vwadd_vv_sew16_cg/cp_vd_vs1_vs2_overlap_widen_lmul2",
         "Zve32x_vnclip_wi_sew16_cg/cp_vd_vs2_overlap_narrow_lmul2",
         "Zvfh_vfadd_vf_sew16_cg/cmp_vd_vs2",
         "Zvfh_vfadd_vv_sew16_cg/cmp_vd_vs1",
@@ -651,7 +652,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Zve32x_vnclip_wi_sew16_cg/cp_vd_vs2_overlap_narrow_lmul2",
-        "Zve32x_vnclip_wi_sew16_cg/cp_masking_edges",
+        "Zve32x_vnclip_wi_sew16_cg/cp_vd_overlap_masked_vs2_narrow",
       ]
 
   # The largest vector register group used by an instruction can not be greater than
@@ -2262,7 +2263,7 @@ normative_rule_definitions:
       [
         "Zve32x_vredsum_vs_sew16_cg/cmp_vd_vs2",
         "Zve32x_vredsum_vs_sew16_cg/cp_custom_vmask_write_v0_masked",
-        "Zve32x_vwredsum_vs_sew16_cg/cp_vd_vs2_overlap_wred",
+        "Zve32x_vwredsum_vs_sew16_cg/cp_vd_vs2_overlap_red_lmul8",
       ]
 
   # The other elements in the destination vector register ( 0 &lt; index &lt;

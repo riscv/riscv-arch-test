@@ -17,6 +17,7 @@ from testgen.asm.vector_helpers import prep_vstart
 from testgen.constants import VLEN_MAX
 from testgen.coverpoints.registry import add_coverpoint_generator
 from testgen.coverpoints.vector.helpers import extract_coverpoint_sews
+from testgen.data.params import InstructionParams
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.formatters.registry import InstructionTypeConfig, format_instruction, get_instruction_type_config
@@ -29,7 +30,9 @@ from testgen.instructions.vector import (
 from testgen.instructions.vector_params import generate_random_vector_params
 
 
-def get_data_label(register: str, eew: int, instr_type_config: InstructionTypeConfig, test_data: TestData) -> str:
+def get_data_label(
+    register: str, eew: int, instr_name: str, instr_type_config: InstructionTypeConfig, test_data: TestData
+) -> str:
     """Generates random data labels to be reused throughout vector exceptions tests."""
     assert instr_type_config.vector_data is not None, "vector_data must be provided for vector instructions"
     rng = instr_type_config.vector_data.random_element_generator
@@ -59,17 +62,22 @@ def get_data_label(register: str, eew: int, instr_type_config: InstructionTypeCo
 
     # Assume LMUL=8. These cases are reused, its probably true at some point
     element_count = math.ceil(VLEN_MAX * 8 / eew)
-    if rng is None:
+    # Tests with different operands share the label, so the generator gets empty params
+    elements = rng(element_count, eew, register, instr_name, InstructionParams(), test_data) if rng else None
+    if elements is None:
         test_data.register_vector_data(label, eew, random_elements=element_count)
     else:
-        elements = rng(element_count, eew, register)
         test_data.register_vector_data(label, eew, elements=elements)
 
     return label
 
 
 def get_register_data_labels(
-    instr_info: VectorInstructionInfo, instr_type_config: InstructionTypeConfig, sew: int, test_data: TestData
+    instr_name: str,
+    instr_info: VectorInstructionInfo,
+    instr_type_config: InstructionTypeConfig,
+    sew: int,
+    test_data: TestData,
 ) -> dict:
     """Generates a dictionary with vector sources and relevant data inputs for ExceptionsV tests."""
 
@@ -80,6 +88,7 @@ def get_register_data_labels(
         get_data_label(
             "vd",
             int(sew * instr_info.get_size_multiplier("vd", sew, instr_type_config.vector_data)),
+            instr_name,
             instr_type_config,
             test_data,
         )
@@ -90,6 +99,7 @@ def get_register_data_labels(
         get_data_label(
             "vs1",
             int(sew * instr_info.get_size_multiplier("vs1", sew, instr_type_config.vector_data)),
+            instr_name,
             instr_type_config,
             test_data,
         )
@@ -100,6 +110,7 @@ def get_register_data_labels(
         get_data_label(
             "vs2",
             int(sew * instr_info.get_size_multiplier("vs2", sew, instr_type_config.vector_data)),
+            instr_name,
             instr_type_config,
             test_data,
         )
@@ -110,6 +121,7 @@ def get_register_data_labels(
         get_data_label(
             "vs3",
             int(sew * instr_info.get_size_multiplier("vs3", sew, instr_type_config.vector_data)),
+            instr_name,
             instr_type_config,
             test_data,
         )
@@ -117,7 +129,7 @@ def get_register_data_labels(
         else None
     )
     maskval = (
-        get_data_label("maskval", sew, instr_type_config, test_data)
+        get_data_label("maskval", sew, instr_name, instr_type_config, test_data)
         if "maskval" in instr_type_config.required_params
         else None
     )
@@ -189,7 +201,7 @@ def cp_vstart(
 
             bin_name = f"{vstart_val}_sew_{sew}"
             label_line = test_data.add_testcase(bin_name, coverpoint, f"{test_data.config.testsuite}_{instr_name}_cg")
-            register_data = get_register_data_labels(instr_info, instr_type_config, sew, test_data)
+            register_data = get_register_data_labels(instr_name, instr_info, instr_type_config, sew, test_data)
             params = generate_random_vector_params(
                 test_data, instr_name, instr_type, lmul, suite="length", vl="vlmax", sew=sew, **register_data
             )
@@ -256,7 +268,7 @@ def cp_vill(instr_name: str, instr_type: str, coverpoint: str, test_data: TestDa
     label_line = test_data.add_testcase("", coverpoint, f"{test_data.config.testsuite}_{instr_name}_cg")
 
     # We just need to get a valid test line
-    register_data = get_register_data_labels(instr_info, instr_type_config, sew, test_data)
+    register_data = get_register_data_labels(instr_name, instr_info, instr_type_config, sew, test_data)
     params = generate_random_vector_params(
         test_data,
         instr_name,

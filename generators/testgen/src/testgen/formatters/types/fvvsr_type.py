@@ -59,7 +59,7 @@ def to_fp_words(integers: list[int], precision: int) -> list[int]:
 
 
 # Unordered reductions need special handling for random inputs
-def unordered_sum_rng(element_count: int, sew: int, register: str) -> list[int]:
+def unordered_sum_rng(element_count: int, sew: int, register: str, *_: object) -> list[int]:
     # We want to avoid ever setting a rounding bit because implementations are allowed to differ
     # on intermediate results for unordered floating point reductions, we only use integers representable
     # as floating point values

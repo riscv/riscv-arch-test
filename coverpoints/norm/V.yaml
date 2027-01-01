@@ -1087,8 +1087,11 @@ normative_rule_definitions:
   - name: vector_ls_xlen_dep
     coverpoint:
       [
-        "Zve32x_vloxei16_v_sew16_cg/cp_vs2_edges_ls",
-        "Second half uncovered: no vector extension supports index widths greater than XLEN",
+        "Zve32x_vloxei8_v_sew8_cg/cp_custom_ls_indexed_msb_ei8",
+        "Zve32x_vloxei16_v_sew16_cg/cp_custom_ls_indexed_msb_ei16",
+        "Zve32x_vloxei32_v_sew32_cg/cp_custom_ls_indexed_msb_ei32",
+        "Zve32x_vsoxei32_v_sew32_cg/cp_custom_ls_indexed_msb_ei32",
+        "Out of scope: index widths greater than XLEN, which no vector extension supports",
       ]
 
   # If the implementation does not support the EEW of the offset elements, the

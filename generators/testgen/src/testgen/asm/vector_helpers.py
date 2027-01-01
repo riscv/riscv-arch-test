@@ -8,7 +8,7 @@
 
 import math
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from testgen.asm.helpers import write_sigupd
@@ -223,6 +223,19 @@ def write_sigupd_v_mask_prod(
         f"# Special SIGUPD variant that stores a mask in SIGRUN mode and no-ops in SELFCHECK mode. x{sig_reg} is the",
         f"# signature pointer, x{link_reg} is the link register, x{temp_reg} is a temp register, and v{params.vd} is the result of the operation",
         f"RVTEST_SIGUPD_VLMAX_MASK_PROD(x{sig_reg}, x{link_reg}, x{temp_reg}, v{params.vd})",
+    ]
+
+
+def ls_base_address(params: InstructionParams) -> list[str]:
+    """Load rs1 with the address of its data label plus its byte offset, if any."""
+    offset = params.rs1val_pointer_offset
+    if abs(offset) < 2**31:
+        return [f"LA (x{params.rs1}, {params.rs1val_pointer}{f'{offset:+d}' if offset else ''})"]
+    # LA is PC-relative and can't reach this far
+    return [
+        f"LA (x{params.rs1}, {params.rs1val_pointer})",
+        f"LI (x{params.temp_reg}, {offset})",
+        f"add x{params.rs1}, x{params.rs1}, x{params.temp_reg}",
     ]
 
 
@@ -588,6 +601,49 @@ def load_test_vtype(params: InstructionParams, random_vl_reg: str, *, force_vlma
         return f"vsetvli x{params.temp_reg}, {random_vl_reg}, e{params.sew}, {flags}"
     else:
         return f"vsetivli x{params.temp_reg}, {params.vl}, e{params.sew}, {flags}"
+
+
+# Fills a store's VLMAX footprint before a length-suite store; vmv.v.i writes it, sign-extended, to every element
+STORE_CANARY = -6
+
+
+def store_target_checks(
+    params: InstructionParams, instr_str: str, operands: str, eew: int, segments: int, field_regs: int
+) -> tuple[list[str], list[str], list[str], InstructionParams]:
+    """Prepare a store's target so the check sees a store that writes the wrong memory or doesn't happen.
+
+    The length suite fills the store's whole VLMAX footprint with a canary, using the test's addressing, and reads it
+    back unmasked at VLMAX, so the signature also holds the memory of mask-inactive and tail elements: a store that
+    writes them, or writes anything at vl = 0, changes the signature.  The canary (STORE_CANARY in every element)
+    differs from the 0xd that fills registers past vl.
+
+    The base suite checks only element 0, and the target otherwise holds whatever an earlier test stored there, which
+    can match (index data in vs3/vs2 overlaps, or the one mask bit vsm.v checks at vl = 1). Element 0 of each field
+    of vd becomes the complement of vs3's, and the same store, unmasked, writes vd to the target, so a store that
+    doesn't happen changes every checked bit. The misaligned tests move rs1 after this fill, so it can miss
+    part or all of their target. The access-fault tests skip it, because only the store under test should trap.
+
+    Returns the lines to run before and after the test's vtype is set, the read back, and the params for the check.
+    """
+    assert params.vd is not None and params.vs3 is not None, "vd and vs3 must be allocated before the store target"
+    load = "vl" + instr_str[2:]
+    if params.vector_suite == "length":
+        assert params.temp_reg is not None, "temp_reg must be set for vector stores"
+        vlmax = load_test_vtype(params, "", force_vlmax=True)
+        # Write the canary at the stored data's EEW and EMUL, which can differ from the test's SEW and LMUL
+        canary = [f"vsetvli x{params.temp_reg}, x0, e{eew}, m{field_regs}, ta, ma  # canary in every element of vd"]
+        canary += [f"vmv.v.i v{params.vd + i * field_regs}, {STORE_CANARY}" for i in range(segments)]
+        fill = [*canary, vlmax, f"{instr_str} v{params.vd}, {operands} # fill the VLMAX footprint with the canary"]
+        read_back = [vlmax, f"{load} v{params.vd}, {operands} # read back the whole VLMAX footprint, unmasked"]
+        return fill, [], read_back, replace(params, maskval=None)
+
+    read_back = [f"{load} v{params.vd}, {operands}"]
+    if params.rs1val_pointer == "RVMODEL_ACCESS_FAULT_ADDRESS_STORE":
+        return [], [], read_back, params
+    complement = [f"vsetivli x0, 1, e{eew}, m1, tu, mu  # complement element 0 of the stored data into vd"]
+    complement += [f"vnot.v v{params.vd + i * field_regs}, v{params.vs3 + i * field_regs}" for i in range(segments)]
+    fill = [f"{instr_str} v{params.vd}, {operands}  # fill the target with the complement"]
+    return complement, fill, read_back, params
 
 
 def load_vec_regs(regs: list[VectorLoad], params: InstructionParams, test_data: TestData) -> tuple[list[str], str]:

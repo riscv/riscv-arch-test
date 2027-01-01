@@ -184,14 +184,12 @@ def make_cp_custom_indexed_overlap(
     instr_name: str, instr_type: str, coverpoint: str, test_data: TestData
 ) -> list[TestChunk]:
     """
-    Covers vd/vs2 or vs3/vs2 overlaps for non-segment indexed load/stores.
+    Covers vd/vs2 overlaps for non-segment indexed loads, at vl=VLMAX.
 
-    Valid src/dest overlaps include
-        (a) EEW_dest == EEW_sew --> Always allowed
-        (b) EEW_dest < EEW_src --> Overlaps are only allowed in the lowest part of the source register
-        (c) EEW_dest > EEW_src, EMUL_src >= 1 --> overlap is allowed in the highest part of the dest register
-
-    Src/src overlaps are only valid when the EEWs are the same
+    The legal overlaps are
+        (a) EEW_vd == EEW_vs2 --> any
+        (b) EEW_vd < EEW_vs2 --> vd is the lowest part of vs2
+        (c) EEW_vd > EEW_vs2, EMUL_vs2 >= 1 --> vs2 is the highest part of vd
     """
 
     config = get_instruction_type_config(instr_type)
@@ -213,77 +211,27 @@ def make_cp_custom_indexed_overlap(
     sews, coverpoint = extract_coverpoint_sews(coverpoint)
 
     test_chunks = []
-    for lmul, result_eew in itertools.product((1, 2, 4, 8), sews):
-        data_emul = lmul
-        index_emul = lmul * (index_eew / result_eew)
-        if index_emul > 8:
-            continue  # This is an index EMUL > 8
+    for lmul, sew in itertools.product((1, 2, 4, 8), sews):
+        index_emul = lmul * index_eew / sew
+        if index_emul > 8 or (index_eew < sew and index_emul < 1):
+            continue
 
-        if result_eew == index_eew:
-            # Then all overlaps are legal
-            for reg in range(0, test_data.vec_regs.reg_count, lmul):
-                if "store" in config.instruction_class:
-                    test_data.vec_regs.allocate_operand("vs3", reg, lmul)
-                    test_data.vec_regs.allocate_operand("vs2", reg, lmul, suppress_overlap=True)
-                    params = generate_random_vector_params(
-                        test_data, instr_name, instr_type, lmul, result_eew, vs3=reg, vs2=reg
-                    )
-                else:
-                    test_data.vec_regs.allocate_operand("vd", reg, lmul)
-                    test_data.vec_regs.allocate_operand("vs2", reg, lmul, suppress_overlap=True)
-                    params = generate_random_vector_params(
-                        test_data, instr_name, instr_type, lmul, result_eew, vd=reg, vs2=reg
-                    )
+        index_regs = int(max(index_emul, 1))
+        vs2_offset = lmul - index_regs if index_eew < sew else 0
+        for vd in range(0, test_data.vec_regs.reg_count, max(lmul, index_regs)):
+            vs2 = vd + vs2_offset
+            test_data.vec_regs.allocate_operand("vd", vd, lmul)
+            test_data.vec_regs.allocate_operand("vs2", vs2, index_regs, suppress_overlap=True)
+            params = generate_random_vector_params(
+                test_data, instr_name, instr_type, lmul, sew, suite="length", vl="vlmax", vd=vd, vs2=vs2
+            )
 
-                desc = f"Index Register Overlap (sew={result_eew})"
-                bin_name = f"_v{reg}_lmul{lmul}_sew{result_eew}"
-                test_chunks.append(
-                    format_single_testcase(instr_name, instr_type, test_data, params, desc, bin_name, coverpoint)
-                )
-                return_testcase_registers(test_data, params)
-        elif result_eew < index_eew:
-            # Then the dest is allowed to overlap the lowest part of the register
-            if "store" in config.instruction_class:
-                continue  # This type of overlap is illegal for src/src cases
-
-            alignment = int(max(index_emul, data_emul))
-            for reg in range(0, test_data.vec_regs.reg_count, alignment):
-                test_data.vec_regs.allocate_operand("vd", reg, data_emul)
-                test_data.vec_regs.allocate_operand("vs2", reg, int(max(index_emul, 1)), suppress_overlap=True)
-                params = generate_random_vector_params(
-                    test_data, instr_name, instr_type, data_emul, result_eew, vd=reg, vs2=reg
-                )
-
-                desc = f"Index Register Overlap (sew={result_eew})"
-                bin_name = f"_v{reg}_lmul{lmul}_sew{result_eew}"
-                test_chunks.append(
-                    format_single_testcase(instr_name, instr_type, test_data, params, desc, bin_name, coverpoint)
-                )
-                return_testcase_registers(test_data, params)
-        else:
-            # Then we have an index only at the highest part of the dest group
-            if "store" in config.instruction_class:
-                continue  # This type of overlap is illegal for src/src cases
-            if index_emul < 1:
-                continue  # This type of overlap only works with integer emul
-
-            vs2_offset = int(data_emul - index_emul)
-            assert vs2_offset > 0 and vs2_offset % index_emul == 0
-
-            for reg in range(0, test_data.vec_regs.reg_count, data_emul):
-                vs2_reg = reg + vs2_offset
-                test_data.vec_regs.allocate_operand("vd", reg, data_emul)
-                test_data.vec_regs.allocate_operand("vs2", vs2_reg, int(max(index_emul, 1)), suppress_overlap=True)
-                params = generate_random_vector_params(
-                    test_data, instr_name, instr_type, data_emul, result_eew, vd=reg, vs2=vs2_reg
-                )
-
-                desc = f"Index Register Overlap (sew={result_eew})"
-                bin_name = f"_vd_{reg}_vs2_{vs2_reg}_lmul{lmul}_sew{result_eew}"
-                test_chunks.append(
-                    format_single_testcase(instr_name, instr_type, test_data, params, desc, bin_name, coverpoint)
-                )
-                return_testcase_registers(test_data, params)
+            desc = f"{coverpoint} (vd=v{vd}, vs2=v{vs2}, lmul={lmul}, sew={sew})"
+            bin_name = f"vd_v{vd}_vs2_v{vs2}_lmul{lmul}_sew{sew}"
+            test_chunks.append(
+                format_single_testcase(instr_name, instr_type, test_data, params, desc, bin_name, coverpoint)
+            )
+            return_testcase_registers(test_data, params)
 
     return test_chunks
 

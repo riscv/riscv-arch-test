@@ -12,7 +12,15 @@
 
     // SEW=64, EEW=64 -> rule (a): any vd legal.
     cp_custom_indexed_overlap_eew64_sew64 : coverpoint ins.get_vr_reg(ins.current.vd) iff (
-        (ins.current.vd == ins.current.vs2) & (ins.trap == 0)
+        (ins.current.vd == ins.current.vs2) & (ins.trap == 0) &
+        (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) == `UDB_MXLEN'(get_vtype_vlmax(ins.hart, ins.issue, `SAMPLE_BEFORE)))
     );
+
+    cp_custom_indexed_overlap_eew64_sew64_lmul : coverpoint get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") iff (
+        (ins.current.vd == ins.current.vs2) & (ins.trap == 0) &
+        (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) == `UDB_MXLEN'(get_vtype_vlmax(ins.hart, ins.issue, `SAMPLE_BEFORE)))
+    ) {
+        bins lmul[] = {[0:3]};
+    }
 
     //// end cp_custom_indexed_overlap_eew64////////////////////////////////////////////////

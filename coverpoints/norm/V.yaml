@@ -519,12 +519,12 @@ normative_rule_definitions:
   - name: vreg_lmulge2_op
     coverpoint:
       [
-        "Zve32x_vsext_vf2_sew16_cg/cp_custom_vext2_overlapping_vd_vs2_lmul4",
-        "Zve32x_vsext_vf2_sew16_cg/cp_custom_vext2_overlapping_vd_vs2_lmul8",
-        "Zve64x_vsext_vf8_sew64_cg/cp_custom_vext8_overlapping_vd_vs2_lmul8",
-        "Zve32x_vwaddu_vv_sew16_cg/cp_custom_vdOverlapTopVs1_vd_vs1_lmul4",
-        "Zve32x_vwaddu_vv_sew16_cg/cp_custom_vdOverlapTopVs2_vd_vs2_lmul4",
-        "Zve32x_vwadd_vv_sew16_cg/cp_custom_allVdOverlapTopVs2_vd_vs2_lmul2",
+        "Zve32x_vsext_vf2_sew16_cg/cp_vd_vs2_overlap_vf2_lmul4",
+        "Zve32x_vsext_vf2_sew16_cg/cp_vd_vs2_overlap_vf2_lmul8",
+        "Zve64x_vsext_vf8_sew64_cg/cp_vd_vs2_overlap_vf8_lmul8",
+        "Zve32x_vwaddu_vv_sew16_cg/cp_vd_vs1_overlap_widen_lmul4",
+        "Zve32x_vwaddu_vv_sew16_cg/cp_vd_vs2_overlap_widen_lmul4",
+        "Zve32x_vwadd_vv_sew16_cg/cp_vd_vs2_overlap_widen_lmul2",
         "Zvfh_vfadd_vf_sew16_cg/cr_vl_lmul_sew16",
       ]
 
@@ -565,9 +565,9 @@ normative_rule_definitions:
     coverpoint:
       [
         "Zve32x_vaadd_vv_sew16_cg/cp_vs2_edges",
-        "Zve32x_vwadd_vv_sew16_cg/cp_custom_allVdOverlapTopVs2_vd_vs2_lmul2",
+        "Zve32x_vwadd_vv_sew16_cg/cp_vd_vs2_overlap_widen_lmul2",
         "Zve32x_vwadd_wv_sew16_cg/cr_vl_lmul_lmul4max_sew16",
-        "Zve32x_vsext_vf2_sew16_cg/cp_custom_vext2_overlapping_vd_vs2_lmul4",
+        "Zve32x_vsext_vf2_sew16_cg/cp_vd_vs2_overlap_vf2_lmul4",
       ]
 
   # EEW/EMUL = SEW/LMUL.
@@ -575,7 +575,7 @@ normative_rule_definitions:
     coverpoint:
       [
         "Zve32x_vwadd_wv_sew16_cg/cr_vl_lmul_lmul4max_sew16",
-        "Zve32x_vsext_vf2_sew16_cg/cp_custom_vext2_overlapping_vd_vs2_lmul4",
+        "Zve32x_vsext_vf2_sew16_cg/cp_vd_vs2_overlap_vf2_lmul4",
       ]
 
   # Narrowing instructions have a source operand that has EEW=2*SEW and EMUL=2*LMUL but
@@ -583,8 +583,7 @@ normative_rule_definitions:
   - name: vnarrowing_eew_emul
     coverpoint:
       [
-        "Zve32x_vnclip_wi_sew16_cg/cp_custom_vdOverlapBtmVs2_vd_vs2_lmul2",
-        "Zve32x_vnclip_wi_sew16_cg/cp_custom_allVdOverlapBtmVs2_vd_vs2_lmul2",
+        "Zve32x_vnclip_wi_sew16_cg/cp_vd_vs2_overlap_narrow_lmul2",
         "Zve32x_vnclip_wi_sew16_cg/cr_vl_lmul_lmul4max_sew16",
       ]
 
@@ -611,14 +610,13 @@ normative_rule_definitions:
   - name: vreg_overlap_legal
     coverpoint:
       [
-        "Zve32x_vsext_vf2_sew16_cg/cp_custom_vext2_overlapping_vd_vs2_lmul4",
-        "Zve32x_vsext_vf4_sew32_cg/cp_custom_vext4_overlapping_vd_vs2_lmul4",
-        "Zve64x_vsext_vf8_sew64_cg/cp_custom_vext8_overlapping_vd_vs2_lmul8",
-        "Zve32x_vwaddu_vv_sew16_cg/cp_custom_vdOverlapTopVs1_vd_vs1_lmul2",
-        "Zve32x_vwaddu_vv_sew16_cg/cp_custom_vdOverlapTopVs2_vd_vs2_lmul2",
-        "Zve32x_vwadd_vv_sew16_cg/cp_custom_allVdOverlapTopVs1_vd_vs1_lmul2",
-        "Zve32x_vwadd_vv_sew16_cg/cp_custom_allVdOverlapTopVs2_vd_vs2_lmul2",
-        "Zve32x_vnclip_wi_sew16_cg/cp_custom_vdOverlapBtmVs2_vd_vs2_lmul2",
+        "Zve32x_vsext_vf2_sew16_cg/cp_vd_vs2_overlap_vf2_lmul4",
+        "Zve32x_vsext_vf4_sew32_cg/cp_vd_vs2_overlap_vf4_lmul4",
+        "Zve64x_vsext_vf8_sew64_cg/cp_vd_vs2_overlap_vf8_lmul8",
+        "Zve32x_vwadd_vv_sew16_cg/cp_vd_vs1_overlap_widen_lmul2",
+        "Zve32x_vwadd_vv_sew16_cg/cp_vd_vs2_overlap_widen_lmul2",
+        "Zve32x_vwadd_vv_sew16_cg/cp_vd_vs1_vs2_overlap_widen_lmul2",
+        "Zve32x_vnclip_wi_sew16_cg/cp_vd_vs2_overlap_narrow_lmul2",
         "Zvfh_vfadd_vf_sew16_cg/cmp_vd_vs2",
         "Zvfh_vfadd_vv_sew16_cg/cmp_vd_vs1",
         "Zvfh_vfadd_vv_sew16_cg/cmp_vs1_vs2",
@@ -636,7 +634,11 @@ normative_rule_definitions:
   # For the purpose of determining register group overlap constraints, mask elements
   # have EEW=1.
   - name: vreg_mask_overlap
-    coverpoint: ["SsstrictZve32x_vwadd_wv_cg/cp_ssstrictv_masking_vd_eq_v0"]
+    coverpoint:
+      [
+        "Zve32x_vmseq_vv_sew16_cg/cp_vd_vs2_overlap_mask_lmul8",
+        "SsstrictZve32x_vwadd_wv_cg/cp_ssstrictv_masking_vd_eq_v0",
+      ]
 
   # Any instruction encoding that violates the overlap constraints is reserved.
   - name: vreg_overlap_rsv
@@ -647,7 +649,11 @@ normative_rule_definitions:
   # instruction is mask- and tail-agnostic, regardless of the setting of the vta and
   # vma bits in vtype.
   - name: vreg_overlap_agn
-    coverpoint: ["Zve32x_vnclip_wi_sew16_cg/cp_masking_edges"]
+    coverpoint:
+      [
+        "Zve32x_vnclip_wi_sew16_cg/cp_vd_vs2_overlap_narrow_lmul2",
+        "Zve32x_vnclip_wi_sew16_cg/cp_vd_overlap_masked_vs2_narrow",
+      ]
 
   # The largest vector register group used by an instruction can not be greater than
   # 8 vector registers (i.e., EMUL≤8), and if a vector instruction would require
@@ -2214,8 +2220,7 @@ normative_rule_definitions:
   # These instructions have the same constraints on vector register overlap as other
   # widening instructions (see &lt;&lt;sec-widening&gt;&gt;).
   - name: vfwcvt_vreg_constr
-    coverpoint:
-      ["Zvfh_vfwadd_vv_sew16_cg/cp_custom_allVdOverlapTopVs2_vd_vs2_lmul1"]
+    coverpoint: ["Zvfh_vfwcvt_x_f_v_sew16_cg/cp_vd_vs2_overlap_widen_lmul1"]
 
   # A set of conversion instructions is provided to convert wider integer and
   # floating-point datatypes to a type of half the width.
@@ -2226,7 +2231,10 @@ normative_rule_definitions:
   # narrowing instructions (see &lt;&lt;sec-narrowing&gt;&gt;).
   - name: vfncvt_vreg_constr
     coverpoint:
-      ["SsstrictZve32f_vfncvt_x_f_w_cg/cp_ssstrictv_vnarrow_overlapping_vd_vs2"]
+      [
+        "Zve32f_vfncvt_x_f_w_sew16_cg/cp_vd_vs2_overlap_narrow_lmul1",
+        "SsstrictZve32f_vfncvt_x_f_w_cg/cp_ssstrictv_vnarrow_overlapping_vd_vs2",
+      ]
 
   # Vector reduction operations take a vector register group of elements and a scalar held
   # in element 0 of a vector register group, and perform a reduction using some binary
@@ -2251,7 +2259,12 @@ normative_rule_definitions:
   # The destination vector register can overlap the source operands, including the
   # mask register.
   - name: vreduction_vd_overlap_vs
-    coverpoint: ["Zve32x_vredsum_vs_sew16_cg/cmp_vd_vs2"]
+    coverpoint:
+      [
+        "Zve32x_vredsum_vs_sew16_cg/cp_vd_vs2_overlap_red_lmul8",
+        "Zve32x_vredsum_vs_sew16_cg/cp_custom_vmask_write_v0_masked",
+        "Zve32x_vwredsum_vs_sew16_cg/cp_vd_vs2_overlap_red_lmul8",
+      ]
 
   # The other elements in the destination vector register ( 0 &lt; index &lt;
   # VLEN/SEW) are considered the tail and are managed with the current tail

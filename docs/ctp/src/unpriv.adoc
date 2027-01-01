@@ -98,7 +98,7 @@ Notes:
 
 * Each of these coverpoints can optionally have a modifier appended.  For example, cp_rs1_nx0 is a modified version of cp_rs1, covering all 31 rs1 register numbers excluding x0.  It is used for load/store/jalr instructions that can't rely on address 0 specified by x0 being legal. Modifiers are defined in the extensions that they apply to.
 
-* The cmp_* and planned cp_*_hazard coverpoints occupy the fuzzy land at the edge of certification and verification.  They are included because they are easy.
+* The cmp_* and cp_hazard_* coverpoints occupy the fuzzy land at the edge of certification and verification.  They are included because they are easy.
 
 * It would be possible to add more floating-point coverpoints such as cmp_fd_fs1_fs2_fs3 but the value is considered low.
 

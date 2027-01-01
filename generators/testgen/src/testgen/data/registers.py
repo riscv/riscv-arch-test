@@ -546,3 +546,7 @@ class VectorRegisterFile(RegisterFile):
         new_reg_file.allocation_map = self.allocation_map.copy()
         new_reg_file.operand_map = self.operand_map.copy()
         return new_reg_file
+
+    def restore(self, saved: VectorRegisterFile) -> None:
+        """Return to the state of an earlier copy."""
+        self.reg_list, self.allocation_map, self.operand_map = saved.reg_list, saved.allocation_map, saved.operand_map

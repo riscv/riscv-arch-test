@@ -29,7 +29,8 @@ typedef enum {
 } inst_category_t;
 
 // Hazard coverage (cp_hazard_*): does the previous instruction write or read an operand of the current one?
-// The x/f/v/csr _wb flags mark registers whose value changed, so the hazard tests always write a new value.
+// The x/f/v _wb flags mark registers that an instruction wrote, even with the same value. The test generator makes
+// each write in a hazard change the value.
 
 function bit hz_prev_writes_x(ins_t ins, string r);
   int idx = get_gpr_num(r);
@@ -64,6 +65,37 @@ function bit hz_prev_reads_v(ins_t ins, string r);
   return (ins.prev.has_vs1 && ins.prev.vs1 == r) ||
          (ins.prev.has_vs2 && ins.prev.vs2 == r) ||
          (ins.prev.has_vs3 && ins.prev.vs3 == r);
+endfunction
+
+// The previous instruction reads every register that the instruction before it wrote, and these are several and all
+// changed value. That instruction is the same as the current one. The reader is vmv<n>r.v, vs<n>r.v or vsseg<nf>e<eew>.v.
+function bit hz_prev_reads_result(ins_t ins);
+  bit [31:0] insn = ins.prev.insn;
+  bit [31:0] written = traceDataQ[ins.hart][ins.issue][`SAMPLE_PREV + 1].v_wb;
+  bit [31:0] read;
+  bit [31:0][VLEN-1:0] changes;
+  int first, count, emul_log2;
+  if (insn[31:25] == 7'b1001111 && insn[14:12] == 3'b011 && insn[6:0] == 7'b1010111) begin
+    first = int'(insn[24:20]);
+    count = int'(insn[17:15]) + 1;
+  end else if (insn[28:25] == 4'b0001 && insn[6:0] == 7'b0100111 && insn[14:12] inside {3'b000, 3'b101, 3'b110, 3'b111}) begin
+    first = int'(insn[11:7]);
+    count = int'(insn[31:29]) + 1;
+    if (insn[24:20] == 5'b00000) begin
+      // EMUL = LMUL * EEW / SEW, where EEW is 8, 16, 32 or 64 for width 0, 5, 6 or 7
+      emul_log2 = int'($signed(3'(get_csr_field(ins.hart, ins.issue, `SAMPLE_PREV, CSR_VTYPE, "vlmul")))) +
+                  (insn[14:12] == 3'b000 ? 0 : int'(insn[13:12])) -
+                  int'(get_csr_field(ins.hart, ins.issue, `SAMPLE_PREV, CSR_VTYPE, "vsew"));
+      if (emul_log2 > 0) count = count << emul_log2;
+    end else if (insn[24:20] != 5'b01000) return 0;
+  end else return 0;
+  read = 32'(((64'd1 << count) - 1) << first);
+  if ($countones(written) < 2 || (written & ~read) != 0 ||
+      traceDataQ[ins.hart][ins.issue][`SAMPLE_PREV + 1].insn != ins.current.insn) return 0;
+  changes = traceDataQ[ins.hart][ins.issue][`SAMPLE_PREV + 1].v_wdata ^
+            traceDataQ[ins.hart][ins.issue][`SAMPLE_PREV + 2].v_wdata;
+  foreach (written[i]) if (written[i] && changes[i] == 0) return 0;
+  return 1;
 endfunction
 
 // The previous instruction changed a field of a CSR (traceDataQ holds the state after each retired instruction)

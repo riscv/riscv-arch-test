@@ -55,11 +55,12 @@ def arch_block(lines: list[str], *extensions: str) -> list[str]:
     return [".option push", f".option arch, {adds}", *lines, ".option pop"]
 
 
-def gated(lines: list[str], gate: str | None) -> list[str]:
-    """Wrap *lines* in ``#if gate``, or return *lines* unchanged if gate is None."""
+def gated(lines: list[str], gate: str | None, otherwise: list[str] | None = None) -> list[str]:
+    """Wrap *lines* in ``#if gate`` (with *otherwise* as the ``#else`` branch), or return *lines* if gate is None."""
     if gate is None:
         return lines
-    return [f"#if {gate}", *lines, f"#endif // {gate}"]
+    alternative = ["#else", *otherwise] if otherwise else []
+    return [f"#if {gate}", *lines, *alternative, f"#endif // {gate}"]
 
 
 def write64_csr(csr: str, value: int, reg: int) -> list[str]:

@@ -7,6 +7,7 @@
 
 import itertools
 import re
+from typing import Any
 
 from testgen.asm.vector_helpers import get_egs_lmul_for_register
 from testgen.coverpoints.registry import add_coverpoint_generator
@@ -66,7 +67,7 @@ def make_two_way_cmp(instr_name: str, instr_type: str, coverpoint: str, test_dat
 
     for v, sew in itertools.product(range(lower_bound, upper_bound, emul), sews):
         no_overlap = get_overlap_constraints(info, instr_type_config, False, sew)
-        presets = {v1: v, v2: v}
+        presets: dict[str, Any] = {v1: v, v2: v}
 
         lmul = get_egs_lmul_for_register(v, egs) if egs != 1 else get_base_lmul(instr_name, instr_type, sew)
 
@@ -135,7 +136,7 @@ def make_three_way_cmp(instr_name: str, instr_type: str, coverpoint: str, test_d
     for v, sew in itertools.product(range(lower_bound, upper_bound, emul), sews):
         lmul = get_egs_lmul_for_register(v, egs) if egs != 1 else get_base_lmul(instr_name, instr_type, sew)
 
-        presets = {v1: v, v2: v, v3: v}
+        presets: dict[str, Any] = {v1: v, v2: v, v3: v}
         test_data.vec_regs.allocate_operand(v1, v, int(max(lmul, 1)))
         test_data.vec_regs.allocate_operand(v2, v, int(max(lmul, 1)), suppress_overlap=True)
         test_data.vec_regs.allocate_operand(v3, v, int(max(lmul, 1)), suppress_overlap=True)

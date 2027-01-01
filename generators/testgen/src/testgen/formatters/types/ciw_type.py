@@ -27,8 +27,8 @@ def format_ciw_type(
     assert params.rs1val is not None
     assert params.rd is not None
     assert params.immval is not None
-    # CIW immediates must be multiples of 4 (bottom 2 bits are zero)
-    params.immval = params.immval & ~0b11
+    # CIW immediates must be nonzero multiples of 4 (bottom 2 bits are zero)
+    params.immval = params.immval & ~0b11 or 4
     if instr_name != "c.addi4spn":
         raise ValueError(f"Unexpected CIW-type instruction: {instr_name}. CIW is currently only used for c.addi4spn.")
     setup: list[str] = []

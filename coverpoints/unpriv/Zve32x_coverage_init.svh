@@ -850,6 +850,9 @@
     Zve32x_vse8_v_sew8_cg = new(); Zve32x_vse8_v_sew8_cg.set_inst_name("obj_Zve32x_vse8_v_sew8");
     Zve32x_vse8_v_sew16_cg = new(); Zve32x_vse8_v_sew16_cg.set_inst_name("obj_Zve32x_vse8_v_sew16");
     Zve32x_vse8_v_sew32_cg = new(); Zve32x_vse8_v_sew32_cg.set_inst_name("obj_Zve32x_vse8_v_sew32");
+    Zve32x_vsetivli_cg = new(); Zve32x_vsetivli_cg.set_inst_name("obj_Zve32x_vsetivli");
+    Zve32x_vsetvl_cg = new(); Zve32x_vsetvl_cg.set_inst_name("obj_Zve32x_vsetvl");
+    Zve32x_vsetvli_cg = new(); Zve32x_vsetvli_cg.set_inst_name("obj_Zve32x_vsetvli");
     Zve32x_vsext_vf2_sew16_cg = new(); Zve32x_vsext_vf2_sew16_cg.set_inst_name("obj_Zve32x_vsext_vf2_sew16");
     Zve32x_vsext_vf2_sew32_cg = new(); Zve32x_vsext_vf2_sew32_cg.set_inst_name("obj_Zve32x_vsext_vf2_sew32");
     Zve32x_vsext_vf4_sew32_cg = new(); Zve32x_vsext_vf4_sew32_cg.set_inst_name("obj_Zve32x_vsext_vf4_sew32");

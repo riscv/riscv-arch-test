@@ -341,6 +341,9 @@ exclude_extensions:
   - S_V_vset
   - U_V_vset
   - H_V_vset_VU
+  # cp_hazard_vl: the same bug (C22).
+  - Zve32x-vsetvl
+  - Zve32x-vsetvli
   # Sm_VF_M, S_VF_S, U_VF_U, H_VF_VS, H_VF_VU: fflags is not ordered after vector FP instructions
   # (C2, above).
   - Sm_VF

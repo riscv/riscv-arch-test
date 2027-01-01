@@ -3451,26 +3451,6 @@ covergroup ExceptionsZve32f_vfmv_s_f_sew32_cg with function sample(ins_t ins);
     //// end cp_vill////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_vstart
-    //////////////////////////////////////////////////////////////////////////////////
-
-    vstart_vals: coverpoint vstart_check(ins.hart, ins.issue) {
-        bins vstart_one     = {vstart_one};
-        bins vstart_vlmaxm1 = {vstart_vlmaxm1};
-        bins vstart_vlmaxd2 = {vstart_vlmaxd2};
-        bins vstart_legal   = {vstart_legal};   // random vstart
-    }
-
-    vl_eq_vlmax: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) == get_vtype_vlmax(ins.hart, ins.issue, `SAMPLE_BEFORE)
-    {
-        bins true = { 1 };
-    }
-
-    cp_vstart: cross vstart_vals, vl_eq_vlmax;
-
-    //// end cp_vstart////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_vstart_gt_vl
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -62661,26 +62641,6 @@ covergroup ExceptionsZve32x_vmv_s_x_sew8_cg with function sample(ins_t ins);
     //// end cp_vill////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_vstart
-    //////////////////////////////////////////////////////////////////////////////////
-
-    vstart_vals: coverpoint vstart_check(ins.hart, ins.issue) {
-        bins vstart_one     = {vstart_one};
-        bins vstart_vlmaxm1 = {vstart_vlmaxm1};
-        bins vstart_vlmaxd2 = {vstart_vlmaxd2};
-        bins vstart_legal   = {vstart_legal};   // random vstart
-    }
-
-    vl_eq_vlmax: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) == get_vtype_vlmax(ins.hart, ins.issue, `SAMPLE_BEFORE)
-    {
-        bins true = { 1 };
-    }
-
-    cp_vstart: cross vstart_vals, vl_eq_vlmax;
-
-    //// end cp_vstart////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_vstart_gt_vl
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -62706,26 +62666,6 @@ covergroup ExceptionsZve32x_vmv_s_x_sew16_cg with function sample(ins_t ins);
     //// end cp_vill////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_vstart
-    //////////////////////////////////////////////////////////////////////////////////
-
-    vstart_vals: coverpoint vstart_check(ins.hart, ins.issue) {
-        bins vstart_one     = {vstart_one};
-        bins vstart_vlmaxm1 = {vstart_vlmaxm1};
-        bins vstart_vlmaxd2 = {vstart_vlmaxd2};
-        bins vstart_legal   = {vstart_legal};   // random vstart
-    }
-
-    vl_eq_vlmax: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) == get_vtype_vlmax(ins.hart, ins.issue, `SAMPLE_BEFORE)
-    {
-        bins true = { 1 };
-    }
-
-    cp_vstart: cross vstart_vals, vl_eq_vlmax;
-
-    //// end cp_vstart////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_vstart_gt_vl
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -62749,26 +62689,6 @@ covergroup ExceptionsZve32x_vmv_s_x_sew32_cg with function sample(ins_t ins);
     }
 
     //// end cp_vill////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_vstart
-    //////////////////////////////////////////////////////////////////////////////////
-
-    vstart_vals: coverpoint vstart_check(ins.hart, ins.issue) {
-        bins vstart_one     = {vstart_one};
-        bins vstart_vlmaxm1 = {vstart_vlmaxm1};
-        bins vstart_vlmaxd2 = {vstart_vlmaxd2};
-        bins vstart_legal   = {vstart_legal};   // random vstart
-    }
-
-    vl_eq_vlmax: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) == get_vtype_vlmax(ins.hart, ins.issue, `SAMPLE_BEFORE)
-    {
-        bins true = { 1 };
-    }
-
-    cp_vstart: cross vstart_vals, vl_eq_vlmax;
-
-    //// end cp_vstart////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_vstart_gt_vl
@@ -111797,26 +111717,6 @@ covergroup ExceptionsZve64d_vfmv_s_f_sew64_cg with function sample(ins_t ins);
     //// end cp_vill////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
-    // cp_vstart
-    //////////////////////////////////////////////////////////////////////////////////
-
-    vstart_vals: coverpoint vstart_check(ins.hart, ins.issue) {
-        bins vstart_one     = {vstart_one};
-        bins vstart_vlmaxm1 = {vstart_vlmaxm1};
-        bins vstart_vlmaxd2 = {vstart_vlmaxd2};
-        bins vstart_legal   = {vstart_legal};   // random vstart
-    }
-
-    vl_eq_vlmax: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) == get_vtype_vlmax(ins.hart, ins.issue, `SAMPLE_BEFORE)
-    {
-        bins true = { 1 };
-    }
-
-    cp_vstart: cross vstart_vals, vl_eq_vlmax;
-
-    //// end cp_vstart////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
     // cp_vstart_gt_vl
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -149754,26 +149654,6 @@ covergroup ExceptionsZve64x_vmv_s_x_sew64_cg with function sample(ins_t ins);
     }
 
     //// end cp_vill////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_vstart
-    //////////////////////////////////////////////////////////////////////////////////
-
-    vstart_vals: coverpoint vstart_check(ins.hart, ins.issue) {
-        bins vstart_one     = {vstart_one};
-        bins vstart_vlmaxm1 = {vstart_vlmaxm1};
-        bins vstart_vlmaxd2 = {vstart_vlmaxd2};
-        bins vstart_legal   = {vstart_legal};   // random vstart
-    }
-
-    vl_eq_vlmax: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) == get_vtype_vlmax(ins.hart, ins.issue, `SAMPLE_BEFORE)
-    {
-        bins true = { 1 };
-    }
-
-    cp_vstart: cross vstart_vals, vl_eq_vlmax;
-
-    //// end cp_vstart////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_vstart_gt_vl
@@ -189073,26 +188953,6 @@ covergroup ExceptionsZvfh_vfmv_s_f_sew16_cg with function sample(ins_t ins);
     }
 
     //// end cp_vill////////////////////////////////////////////////
-
-    //////////////////////////////////////////////////////////////////////////////////
-    // cp_vstart
-    //////////////////////////////////////////////////////////////////////////////////
-
-    vstart_vals: coverpoint vstart_check(ins.hart, ins.issue) {
-        bins vstart_one     = {vstart_one};
-        bins vstart_vlmaxm1 = {vstart_vlmaxm1};
-        bins vstart_vlmaxd2 = {vstart_vlmaxd2};
-        bins vstart_legal   = {vstart_legal};   // random vstart
-    }
-
-    vl_eq_vlmax: coverpoint get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) == get_vtype_vlmax(ins.hart, ins.issue, `SAMPLE_BEFORE)
-    {
-        bins true = { 1 };
-    }
-
-    cp_vstart: cross vstart_vals, vl_eq_vlmax;
-
-    //// end cp_vstart////////////////////////////////////////////////
 
     //////////////////////////////////////////////////////////////////////////////////
     // cp_vstart_gt_vl

@@ -100,62 +100,10 @@ def read_testplan(testplan_path: Path) -> list[TestPlanData]:
 
 def expand_coverpoints(coverpoints: list[str]) -> list[str]:
     coverpoint_expansion_map = {
-        "cp_custom_wvv": [
-            "cp_custom_vdOverlapTopVs2_vd_vs2_lmul1",
-            "cp_custom_vdOverlapTopVs1_vd_vs1_lmul1",
-            "cp_custom_vdOverlapTopVs2_vd_vs2_lmul2",
-            "cp_custom_vdOverlapTopVs1_vd_vs1_lmul2",
-            "cp_custom_vdOverlapTopVs2_vd_vs2_lmul4",
-            "cp_custom_vdOverlapTopVs1_vd_vs1_lmul4",
-        ],
-        "cp_custom_wvv_all": [
-            "cp_custom_allVdOverlapTopVs2_vd_vs2_lmul1",
-            "cp_custom_allVdOverlapTopVs2_vd_vs2_lmul2",
-            "cp_custom_allVdOverlapTopVs2_vd_vs2_lmul4",
-            "cp_custom_allVdOverlapTopVs1_vd_vs1_lmul1",
-            "cp_custom_allVdOverlapTopVs1_vd_vs1_lmul2",
-            "cp_custom_allVdOverlapTopVs1_vd_vs1_lmul4",
-        ],
-        "cp_custom_wwv_all": [
-            "cp_custom_allVdOverlapTopVs1_vd_vs1_lmul1",
-            "cp_custom_allVdOverlapTopVs1_vd_vs1_lmul2",
-            "cp_custom_allVdOverlapTopVs1_vd_vs1_lmul4",
-        ],
-        "cp_custom_wwv": [
-            "cp_custom_vdOverlapTopVs1_vd_vs1_lmul1",
-            "cp_custom_vdOverlapTopVs1_vd_vs1_lmul2",
-            "cp_custom_vdOverlapTopVs1_vd_vs1_lmul4",
-        ],
         "cp_custom_shift_vv": ["cp_custom_vshift_upperbits_vs1_ones"],
-        "cp_custom_shift_wv": [
-            "cp_custom_vdOverlapBtmVs2_vd_vs2_lmul1",
-            "cp_custom_vdOverlapBtmVs2_vd_vs2_lmul2",
-            "cp_custom_vdOverlapBtmVs2_vd_vs2_lmul4",
-            "cp_custom_vshiftn_upperbits_vs1_ones",
-        ],
-        "cp_custom_wvx": [
-            "cp_custom_allVdOverlapTopVs2_vd_vs2_lmul1",
-            "cp_custom_allVdOverlapTopVs2_vd_vs2_lmul2",
-            "cp_custom_allVdOverlapTopVs2_vd_vs2_lmul4",
-        ],
-        "cp_custom_wvx_all": [
-            "cp_custom_allVdOverlapTopVs2_vd_vs2_lmul1",
-            "cp_custom_allVdOverlapTopVs2_vd_vs2_lmul2",
-            "cp_custom_allVdOverlapTopVs2_vd_vs2_lmul4",
-        ],
+        "cp_custom_shift_wv": ["cp_custom_vshiftn_upperbits_vs1_ones"],
         "cp_custom_shift_vx": ["cp_custom_vshift_upperbits_rs1_ones"],
-        "cp_custom_shift_wx": [
-            "cp_custom_vdOverlapBtmVs2_vd_vs2_lmul1",
-            "cp_custom_vdOverlapBtmVs2_vd_vs2_lmul2",
-            "cp_custom_vdOverlapBtmVs2_vd_vs2_lmul4",
-            "cp_custom_vshiftn_upperbits_rs1_ones",
-        ],
-        "cp_custom_shift_wi": [
-            "cp_custom_allVdOverlapBtmVs2_vd_vs2_lmul1",
-            "cp_custom_allVdOverlapBtmVs2_vd_vs2_lmul2",
-            "cp_custom_allVdOverlapBtmVs2_vd_vs2_lmul4",
-        ],
-        "cp_custom_shift_wi_all": [],  # Generates unique coverage, but not unique testgen
+        "cp_custom_shift_wx": ["cp_custom_vshiftn_upperbits_rs1_ones"],
         "cp_custom_vindexVV": ["cp_custom_vindexedges_index_ge_vlmax", "cp_custom_vindexedges_index_gt_vl_lt_vlmax"],
         "cp_custom_vindexVV_ei16": [
             "cp_custom_vindexedges_index_ge_vlmax",
@@ -184,9 +132,6 @@ def expand_coverpoints(coverpoints: list[str]) -> list[str]:
             "cp_custom_voffgroup_vs1_lmul4",
         ],
         "cp_custom_vreductionw": [],  # Generates unique coverage, but not unique testgen
-        "cp_custom_vext2": ["cp_custom_vext2_overlapping_vd_vs2"],
-        "cp_custom_vext4": ["cp_custom_vext4_overlapping_vd_vs2"],
-        "cp_custom_vext8": ["cp_custom_vext8_overlapping_vd_vs2"],
         "cp_custom_gprwrite": ["cp_custom_gprWriting_vstart_eq_vl"],
         "cp_custom_vmv_s_x": [
             "cp_custom_voffgroup_vd_lmul2",

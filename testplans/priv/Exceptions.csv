@@ -389,8 +389,8 @@ vid.v,VID,x,x,Zve32x,x,SEWS_8_16_32,SEWS_8_16_32,SEWS_8_16_32,,,,,,,,
 vid.v,VID,x,x,Zve64x,x,SEWS_64,SEWS_64,SEWS_64,,,,,,,,
 vmv.x.s,VMVXS,x,x,Zve32x,x,SEWS_8_16_32,SEWS_8_16_32,SEWS_8_16_32,,,,,,,,
 vmv.x.s,VMVXS,x,x,Zve64x,x,SEWS_64,SEWS_64,SEWS_64,,,,,,,,
-vmv.s.x,VMVSX,x,x,Zve32x,x,SEWS_8_16_32,SEWS_8_16_32,SEWS_8_16_32,,,,,,,,
-vmv.s.x,VMVSX,x,x,Zve64x,x,SEWS_64,SEWS_64,SEWS_64,,,,,,,,
+vmv.s.x,VMVSX,x,x,Zve32x,x,SEWS_8_16_32,,SEWS_8_16_32,,,,,,,,
+vmv.s.x,VMVSX,x,x,Zve64x,x,SEWS_64,,SEWS_64,,,,,,,,
 vslideup.vx,VVXP,x,x,Zve32x,x,SEWS_8_16_32,SEWS_8_16_32,SEWS_8_16_32,,,,,,,,
 vslideup.vx,VVXP,x,x,Zve64x,x,SEWS_64,SEWS_64,SEWS_64,,,,,,,,
 vslideup.vi,VVIP,x,x,Zve32x,x,SEWS_8_16_32,SEWS_8_16_32,SEWS_8_16_32,,,,,,,,
@@ -1135,9 +1135,9 @@ vfmv.v.f,FVMVVF,x,x,Zvfh,x,SEWS_16,SEWS_16,SEWS_16,,,,,,SEWS_16,SEWS_16,SEWS_16
 vfmv.f.s,FVMVFS,x,x,Zve32f,x,SEWS_32,SEWS_32,SEWS_32,,,,,,SEWS_32,SEWS_32,SEWS_32
 vfmv.f.s,FVMVFS,x,x,Zve64d,x,SEWS_64,SEWS_64,SEWS_64,,,,,,SEWS_64,SEWS_64,SEWS_64
 vfmv.f.s,FVMVFS,x,x,Zvfh,x,SEWS_16,SEWS_16,SEWS_16,,,,,,SEWS_16,SEWS_16,SEWS_16
-vfmv.s.f,FVMVSF,x,x,Zve32f,x,SEWS_32,SEWS_32,SEWS_32,,,,,,SEWS_32,SEWS_32,SEWS_32
-vfmv.s.f,FVMVSF,x,x,Zve64d,x,SEWS_64,SEWS_64,SEWS_64,,,,,,SEWS_64,SEWS_64,SEWS_64
-vfmv.s.f,FVMVSF,x,x,Zvfh,x,SEWS_16,SEWS_16,SEWS_16,,,,,,SEWS_16,SEWS_16,SEWS_16
+vfmv.s.f,FVMVSF,x,x,Zve32f,x,SEWS_32,,SEWS_32,,,,,,SEWS_32,SEWS_32,SEWS_32
+vfmv.s.f,FVMVSF,x,x,Zve64d,x,SEWS_64,,SEWS_64,,,,,,SEWS_64,SEWS_64,SEWS_64
+vfmv.s.f,FVMVSF,x,x,Zvfh,x,SEWS_16,,SEWS_16,,,,,,SEWS_16,SEWS_16,SEWS_16
 vfslide1up.vf,FVVFP,x,x,Zve32f,x,SEWS_32,SEWS_32,SEWS_32,,,,,,SEWS_32,SEWS_32,SEWS_32
 vfslide1up.vf,FVVFP,x,x,Zve64d,x,SEWS_64,SEWS_64,SEWS_64,,,,,,SEWS_64,SEWS_64,SEWS_64
 vfslide1up.vf,FVVFP,x,x,Zvfh,x,SEWS_16,SEWS_16,SEWS_16,,,,,,SEWS_16,SEWS_16,SEWS_16

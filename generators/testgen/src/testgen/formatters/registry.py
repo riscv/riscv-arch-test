@@ -22,6 +22,10 @@ from testgen.exceptions import MissingRegistryItemError
 # Type alias for instruction formatter functions
 InstructionFormatter = Callable[[str, TestData, InstructionParams], tuple[list[str], list[str], list[str]]]
 
+# Type alias for random_element_generator: (element count, EEW, register, instruction, params, test_data) -> elements,
+# or None for uniformly random elements
+RandomElementGenerator = Callable[[int, int, str, str, InstructionParams, TestData], list[int] | None]
+
 
 class MissingInstructionFormatterError(MissingRegistryItemError):
     """Raised when no instruction formatter is registered for a given instruction type."""
@@ -52,9 +56,15 @@ class VectorTypeConfig:
         widened_regs: Set of registers that are widened
         segmented_regs: Set of registers that are segmented for segmented load-store
         maskable: Whether the instruction admits the optional v0.t operand
-        random_element_generator: Add custom random element generation (used in unordered operations)
+        random_element_generator: Generates a source register's random elements where uniformly random ones would break
+            the test (unordered operations) or make its result uninformative (see vector_data.py). Also called for rs1
+            and fs1, with a count of 1
         egs: Element group size (used in vector crypto instructions)
         index_register: Register used to store index variables (e.g. vs1 for vrgatherei16)
+        vlmax_regs: Source registers loaded at VLMAX in every suite, so their data labels hold a whole register group
+        observed_at_vlmax: Source operands a vl=1 test cannot check (e.g. vs2 of vslide1up), so their register, vector
+            edge and immediate coverpoints run at vl=VLMAX
+        imm_log_random: Random immediates favor small values, as for an element index or slide offset
         require_zero_vstart: Nonzero vstart will trap with an illegal instruction exception
     """
 
@@ -65,9 +75,12 @@ class VectorTypeConfig:
     widened_regs: set[str] = field(default_factory=set)
     segmented_regs: set[str] = field(default_factory=set)
     maskable: bool = True
-    random_element_generator: Callable[[int, int, str], list[int]] | None = None
+    random_element_generator: RandomElementGenerator | None = None
     egs: int = 1
     index_register: str | None = None
+    vlmax_regs: set[str] = field(default_factory=set)
+    observed_at_vlmax: set[str] = field(default_factory=set)
+    imm_log_random: bool = False
     require_zero_vstart: bool = False
 
 

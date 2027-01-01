@@ -21,19 +21,24 @@ from testgen.asm.vector_helpers import (
 from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig, add_instruction_formatter
+from testgen.instructions.vector_data import fp_add_elements, fp_fma_elements
 
 fvvf_config = InstructionTypeConfig(
-    instruction_class=["vector_fp"], required_params={"vd", "fs1", "vs2"}, vector_data=VectorTypeConfig()
+    instruction_class=["vector_fp"],
+    required_params={"vd", "fs1", "vs2"},
+    vector_data=VectorTypeConfig(random_element_generator=fp_add_elements),
 )
 fwvf_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
     required_params={"vd", "fs1", "vs2"},
-    vector_data=VectorTypeConfig(overlap_constraints={("vd_bottom", "vs2")}, widened_regs={"vd"}),
+    vector_data=VectorTypeConfig(
+        overlap_constraints={("vd_bottom", "vs2")}, widened_regs={"vd"}, random_element_generator=fp_add_elements
+    ),
 )
 fwwf_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
     required_params={"vd", "fs1", "vs2"},
-    vector_data=VectorTypeConfig(widened_regs={"vd", "vs2"}),
+    vector_data=VectorTypeConfig(widened_regs={"vd", "vs2"}, random_element_generator=fp_add_elements),
 )
 fvvfm_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
@@ -41,20 +46,26 @@ fvvfm_config = InstructionTypeConfig(
     vector_data=VectorTypeConfig(overlap_constraints={("vd", "v0"), ("vs2", "v0")}),
 )
 fvvf_acc_config = InstructionTypeConfig(
-    instruction_class=["vector_fp"], required_params={"vd", "fs1", "vs2"}, vector_data=VectorTypeConfig()
+    instruction_class=["vector_fp"],
+    required_params={"vd", "fs1", "vs2"},
+    vector_data=VectorTypeConfig(random_element_generator=fp_fma_elements),
 )
 fwvf_acc_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
     required_params={"vd", "fs1", "vs2"},
-    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")}, widened_regs={"vd"}),
+    vector_data=VectorTypeConfig(
+        overlap_constraints={("vd", "vs2")}, widened_regs={"vd"}, random_element_generator=fp_fma_elements
+    ),
 )
 fvvfp_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
     required_params={"vd", "fs1", "vs2"},
-    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")}),
+    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2")}, observed_at_vlmax={"vs2"}),
 )
 fvvfp_down_config = InstructionTypeConfig(
-    instruction_class=["vector_fp"], required_params={"vd", "fs1", "vs2"}, vector_data=VectorTypeConfig()
+    instruction_class=["vector_fp"],
+    required_params={"vd", "fs1", "vs2"},
+    vector_data=VectorTypeConfig(observed_at_vlmax={"vs2"}),
 )
 
 

@@ -13,6 +13,9 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Literal
 
+# A scalar operand that the test computes from VLMAX at run time
+VlmaxExpr = Literal["vlmax/2", "vlmax-1", "vlmax"]
+
 
 class PresetMask(Enum):
     ZEROS = 0
@@ -44,6 +47,7 @@ class InstructionParams:
     # Integer register values
     rs1val: int | None = None
     rs1val_pointer: str | None = None  # Needed for vector load tests
+    rs1val_vlmax: VlmaxExpr | None = None  # rs1 computed from VLMAX at run time
     rs2val: int | None = None
     rs3val: int | None = None
     rdval: int | None = None
@@ -98,6 +102,7 @@ class InstructionParams:
     csr_frm_val: int | None = None  # fcsr.frm value to set when frm="dyn"; None means randomly chosen
     aqrl: str | None = None  # Acquire/Release for atomic operations
     fflags: int | None = None  # Floating-point result flags
+    preset_fflags: int = 0  # fflags value to set before an FP instruction (normally cleared)
 
     # Internal params to pass to formatters
     fp_load_type: Literal["single", "double", "half", "quad"] | None = None  # Type for FP loads/stores

@@ -600,6 +600,11 @@ class VECTOR_EDGES:
         return (eew // -4, eew // -8, 0, eew // 8, eew // 4)
 
     @staticmethod
+    def is_random_edge(value: int, eew: int) -> bool:
+        """Return True if an eew-bit value is none of the fixed vx_edges, so it hits the random bin."""
+        return all(value != VECTOR_EDGES.edge_value(edge, eew) for edge in VECTOR_EDGES.vx_edges if edge != "random")
+
+    @staticmethod
     def edge_value(edge: str, eew: int) -> int:
         if edge == "zero" or edge == "zero_emul8":
             return 0
@@ -624,17 +629,9 @@ class VECTOR_EDGES:
         if edge == "walkodd":
             return sum(1 << i for i in range(eew) if i % 2 == 1)
         if edge == "random":
-            random_val = 0
-            conflict = True
-            while conflict:
+            random_val = random_int(eew, signed=False)
+            while not VECTOR_EDGES.is_random_edge(random_val, eew):
                 random_val = random_int(eew, signed=False)
-                conflict = False
-                for edge2 in VECTOR_EDGES.vx_edges:
-                    if "random" in edge2:
-                        continue
-                    if random_val == VECTOR_EDGES.edge_value(edge2, eew) or random_val == 0x81:
-                        conflict = True
-                        break
             return random_val
         if edge == "random_within_2vlmax":
             random_val = 0

@@ -18,6 +18,7 @@ from testgen.asm.vector_helpers import (
 from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig, add_instruction_formatter
+from testgen.instructions.vector_data import compare_elements
 
 # Mask = Mask op Mask
 mmm_config = InstructionTypeConfig(
@@ -31,13 +32,17 @@ mvv_config = InstructionTypeConfig(
         mask_regs={"vd"},
         overlap_constraints={("vd", "vs1_not_one"), ("vd", "vs2_not_one")},
         masked_constraints={("vs1", "v0"), ("vs2", "v0")},
+        random_element_generator=compare_elements,
     ),
 )
 # Mask = Vector op Integer
 mvx_config = InstructionTypeConfig(
     required_params={"vd", "rs1", "vs2"},
     vector_data=VectorTypeConfig(
-        mask_regs={"vd"}, overlap_constraints={("vd", "vs2_not_one")}, masked_constraints={("vs2", "v0")}
+        mask_regs={"vd"},
+        overlap_constraints={("vd", "vs2_not_one")},
+        masked_constraints={("vs2", "v0")},
+        random_element_generator=compare_elements,
     ),
 )
 # Mask = Vector op Immediate
@@ -45,26 +50,42 @@ mvi_config = InstructionTypeConfig(
     required_params={"vd", "vs2", "immval"},
     imm_bits=5,
     vector_data=VectorTypeConfig(
-        mask_regs={"vd"}, overlap_constraints={("vd", "vs2_not_one")}, masked_constraints={("vs2", "v0")}
+        mask_regs={"vd"},
+        overlap_constraints={("vd", "vs2_not_one")},
+        masked_constraints={("vs2", "v0")},
+        random_element_generator=compare_elements,
     ),
 )
 # Mask = Vector op Vector (carry variant, so not maskable)
 mvvc_config = InstructionTypeConfig(
     required_params={"vd", "vs1", "vs2"},
     vector_data=VectorTypeConfig(
-        mask_regs={"vd"}, overlap_constraints={("vd", "vs2_not_one"), ("vd", "vs1_not_one")}, maskable=False
+        mask_regs={"vd"},
+        overlap_constraints={("vd", "vs2_not_one"), ("vd", "vs1_not_one")},
+        maskable=False,
+        random_element_generator=compare_elements,
     ),
 )
 # Mask = Vector op Integer (carry variant, so not maskable)
 mvxc_config = InstructionTypeConfig(
     required_params={"vd", "rs1", "vs2"},
-    vector_data=VectorTypeConfig(mask_regs={"vd"}, overlap_constraints={("vd", "vs2_not_one")}, maskable=False),
+    vector_data=VectorTypeConfig(
+        mask_regs={"vd"},
+        overlap_constraints={("vd", "vs2_not_one")},
+        maskable=False,
+        random_element_generator=compare_elements,
+    ),
 )
 # Mask = Vector op Immediate (carry variant, so not maskable)
 mvic_config = InstructionTypeConfig(
     required_params={"vd", "vs2", "immval"},
     imm_bits=5,
-    vector_data=VectorTypeConfig(mask_regs={"vd"}, overlap_constraints={("vd", "vs2_not_one")}, maskable=False),
+    vector_data=VectorTypeConfig(
+        mask_regs={"vd"},
+        overlap_constraints={("vd", "vs2_not_one")},
+        maskable=False,
+        random_element_generator=compare_elements,
+    ),
 )
 # Mask = Vector op Vector op Mask
 mvvm_config = InstructionTypeConfig(
@@ -72,6 +93,7 @@ mvvm_config = InstructionTypeConfig(
     vector_data=VectorTypeConfig(
         mask_regs={"vd"},
         overlap_constraints={("vs2", "v0"), ("vs1", "v0"), ("vd", "vs1_not_one"), ("vd", "vs2_not_one")},
+        random_element_generator=compare_elements,
     ),
 )
 # Mask = Vector op Integer op Mask
@@ -80,6 +102,7 @@ mvxm_config = InstructionTypeConfig(
     vector_data=VectorTypeConfig(
         mask_regs={"vd"},
         overlap_constraints={("vs2", "v0"), ("vd", "vs2_not_one")},
+        random_element_generator=compare_elements,
     ),
 )
 # Mask = Vector op Immediate op Mask
@@ -89,6 +112,7 @@ mvim_config = InstructionTypeConfig(
     vector_data=VectorTypeConfig(
         mask_regs={"vd"},
         overlap_constraints={("vs2", "v0"), ("vd", "vs2_not_one")},
+        random_element_generator=compare_elements,
     ),
 )
 # Mask = unary-op(Mask)

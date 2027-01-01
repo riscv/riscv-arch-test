@@ -17,7 +17,7 @@ from testgen.data.random import random_int
 from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase, get_instruction_type_config
-from testgen.instructions.vector_params import generate_random_vector_params
+from testgen.instructions.vector_params import generate_random_vector_params, vlmax_label_length
 
 _KNOWN_REGS = ["vs3", "vs2", "vs1", "vd"]
 
@@ -111,10 +111,14 @@ def make_cross_edges(instr_name: str, instr_type: str, coverpoint: str, test_dat
             suffix2 = f"emul{get_lmul_flag(16 / sew)}"
 
         for r1_edge in edges1:
-            r1_label = make_and_register_edge_label(r1_name, r1_edge, suffix1, test_data, sew)
+            r1_label = make_and_register_edge_label(
+                r1_name, r1_edge, suffix1, test_data, sew, vlmax_label_length(instr_type, r1_name, lmul, sew)
+            )
 
             for r2_edge in edges2:
-                r2_label = make_and_register_edge_label(r2_name, r2_edge, suffix2, test_data, sew)
+                r2_label = make_and_register_edge_label(
+                    r2_name, r2_edge, suffix2, test_data, sew, vlmax_label_length(instr_type, r2_name, lmul, sew)
+                )
 
                 params = generate_random_vector_params(
                     test_data,
@@ -155,7 +159,9 @@ def make_vs2_rs1_edges(instr_name: str, instr_type: str, coverpoint: str, test_d
     test_chunks = []
     for sew in sews:
         for vs2_edge in vs2_edges:
-            vs2_label = make_and_register_edge_label("vs2", vs2_edge, suffix, test_data, sew)
+            vs2_label = make_and_register_edge_label(
+                "vs2", vs2_edge, suffix, test_data, sew, vlmax_label_length(instr_type, "vs2", 1, sew)
+            )
 
             for rs1_edge in rs1_edges:
                 params = generate_random_vector_params(
@@ -192,7 +198,9 @@ def make_vs2_imm_edges(instr_name: str, instr_type: str, coverpoint: str, test_d
     test_chunks = []
     for sew in sews:
         for vs2_edge in vs2_edges:
-            vs2_label = make_and_register_edge_label("vs2", vs2_edge, suffix, test_data, sew)
+            vs2_label = make_and_register_edge_label(
+                "vs2", vs2_edge, suffix, test_data, sew, vlmax_label_length(instr_type, "vs2", 1, sew)
+            )
 
             for imm in imm_edges:
                 params = generate_random_vector_params(

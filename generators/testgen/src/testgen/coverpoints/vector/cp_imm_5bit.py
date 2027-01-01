@@ -13,7 +13,7 @@ from testgen.data.state import TestData, return_testcase_registers
 from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase
 from testgen.formatters.registry import get_instruction_type_config
-from testgen.instructions.vector_params import generate_random_vector_params
+from testgen.instructions.vector_params import generate_random_vector_params, observable_suite_vl
 
 
 @add_coverpoint_generator("cp_imm_5bit")
@@ -28,15 +28,17 @@ def make_imm_5bit(instr_name: str, instr_type: str, coverpoint: str, test_data: 
 
     instr_type_config = get_instruction_type_config(instr_type)
     assert instr_type_config.vector_data is not None, "vector_data must be provided for Vector instruction types"
-    vl = instr_type_config.vector_data.egs
     lmul = instr_type_config.vector_data.egs
+    suite, vl = observable_suite_vl(instr_type, "immval", base_vl=instr_type_config.vector_data.egs)
 
     test_chunks = []
     for imm, sew in itertools.product(imm_vals, sews):
         desc = f"{coverpoint} (Test imm={imm}, sew={sew})"
         bin_name = f"imm{imm}_sew{sew}"
 
-        params = generate_random_vector_params(test_data, instr_name, instr_type, lmul, sew, vl=vl, immval=imm)
+        params = generate_random_vector_params(
+            test_data, instr_name, instr_type, lmul, sew, vl=vl, immval=imm, suite=suite
+        )
         tc = format_single_testcase(instr_name, instr_type, test_data, params, desc, bin_name, coverpoint)
 
         test_chunks.append(tc)

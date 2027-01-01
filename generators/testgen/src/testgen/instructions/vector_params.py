@@ -17,7 +17,7 @@ from typing import Any, Literal
 
 from testgen.constants import VLEN_MAX
 from testgen.data.params import InstructionParams
-from testgen.data.random import random_int, random_range
+from testgen.data.random import random_int, random_log_int, random_range
 from testgen.data.state import TestData
 from testgen.formatters import get_instruction_type_config
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig
@@ -113,6 +113,7 @@ def randomize_register(
 
 
 def randomize_registers(
+    instruction: str,
     preset_params: InstructionParams,
     test_data: TestData,
     instr_type_config: InstructionTypeConfig,
@@ -123,6 +124,7 @@ def randomize_registers(
     Randomize all registers used in an operation, and give the non-vector register random values.
 
     Args:
+        instruction: Name of the instruction
         preset_params: InstructionParams object containing the values that must be in the final params object.
         test_data: TestData object needed for register files
         instr_type_config: InstructionTypeConfig objecting giving information like the required registers
@@ -132,6 +134,8 @@ def randomize_registers(
     assert preset_params.sew is not None, "SEW must be set for vector register randomization"
 
     new_params = copy(preset_params)
+    assert instr_type_config.vector_data is not None, "Vector Data must be provided for vector instructions"
+    generator = instr_type_config.vector_data.random_element_generator
 
     if instr_type_config.required_params is None:
         return new_params
@@ -189,7 +193,8 @@ def randomize_registers(
                     random_elements=VLEN_MAX // preset_params.sew,
                 )
         elif new_params.rs1val is None:
-            new_params.rs1val = random_int(test_data.config.xlen or 32)
+            elements = generator(1, preset_params.sew, "rs1", instruction, new_params, test_data) if generator else None
+            new_params.rs1val = elements[0] if elements else random_int(test_data.config.xlen or 32)
     if "rd" in registers:
         new_params.rd = randomize_register(
             "rd", test_data, instr_type_config, lmul, preset_params.sew, info, new_params.rd
@@ -200,8 +205,8 @@ def randomize_registers(
             "fs1", test_data, instr_type_config, lmul, preset_params.sew, info, new_params.fs1
         )
         if new_params.fs1val is None:
-            assert preset_params.sew is not None, "SEW must be set for vector register randomization"
-            new_params.fs1val = random_int(preset_params.sew, signed=False)
+            elements = generator(1, preset_params.sew, "fs1", instruction, new_params, test_data) if generator else None
+            new_params.fs1val = elements[0] if elements else random_int(preset_params.sew, signed=False)
     if "fd" in registers:
         new_params.fd = randomize_register(
             "fd", test_data, instr_type_config, lmul, preset_params.sew, info, new_params.fd
@@ -381,6 +386,30 @@ def has_invalid_overlap(
     return register_overlap
 
 
+def get_vector_data(instr_type: str) -> VectorTypeConfig:
+    """Return the vector settings of an instruction type."""
+    vector_data = get_instruction_type_config(instr_type).vector_data
+    assert vector_data is not None, f"Vector Data must be provided for vector instruction type {instr_type}"
+    return vector_data
+
+
+def vlmax_label_length(
+    instr_type: str, register: str, lmul: float, sew: int, suite: Literal["length", "base"] = "base"
+) -> int | None:
+    """Return the elements a data label for register must hold if the test loads it at VLMAX, else None."""
+    at_vlmax = suite == "length" or register in get_vector_data(instr_type).vlmax_regs
+    return math.ceil(VLEN_MAX * lmul / sew) if at_vlmax else None
+
+
+def observable_suite_vl(
+    instr_type: str, operand: str, base_vl: int | None
+) -> tuple[Literal["length", "base"], int | Literal["vlmax"] | None]:
+    """Return the suite and vl for tests that vary operand: base_vl, or VLMAX if the operand is only observed there."""
+    if operand in get_vector_data(instr_type).observed_at_vlmax:
+        return "length", "vlmax"
+    return "base", base_vl
+
+
 def generate_random_vector_params(
     test_data: TestData,
     instruction: str,
@@ -415,13 +444,23 @@ def generate_random_vector_params(
 
     test_count = test_data.test_count
 
+    if suite == "base" and instruction.startswith("vslideup."):
+        # vslideup writes only elements at or above its offset, so a vl=1 test moves data only at offset 0
+        fixed_params = {"rs1val": 0, "immval": 0, **fixed_params}
+
     preset_params = InstructionParams(**fixed_params)
     preset_params.sew = sew
+    preset_params.vector_suite = suite
 
     instr_type_config = get_instruction_type_config(instr_type)
     assert instr_type_config.vector_data is not None, (
         f"Vector Data must be provided for vector instruction type {instr_type}"
     )
+    # Any gather index or slide offset is legal, so one the caller fixes (an edge value) stays exact. Load and store
+    # indexes (vs2) keep their safety, which keeps the addresses in range.
+    preset_index = {"vs1": preset_params.vs1_val_pointer, "rs1": preset_params.rs1val}
+    if preset_index.get(instr_type_config.vector_data.index_register or "") is not None:
+        preset_params.ignore_vector_safety = True
     if masked and not instr_type_config.vector_data.maskable:
         raise ValueError(f"vector instruction type {instr_type} is not maskable")
     info = parse_vector_instruction_info(instruction, instr_type)
@@ -449,7 +488,7 @@ def generate_random_vector_params(
     params_dict = vars(params)
 
     while invalid_overlap:
-        params = randomize_registers(preset_params, test_data, instr_type_config, info, lmul)
+        params = randomize_registers(instruction, preset_params, test_data, instr_type_config, info, lmul)
         params_dict = vars(params)
 
         invalid_overlap = has_invalid_overlap(params, info, no_overlap, lmul, sew, instr_type_config.vector_data)
@@ -489,6 +528,26 @@ def generate_random_vector_params(
             params, info, source_dest_different_eew, lmul, sew, instr_type_config.vector_data
         )
 
+    # Immediate handling, before the data, which can depend on the immediate
+    if instr_type_config.required_params and params.immval is None and "immval" in instr_type_config.required_params:
+        if instr_type_config.imm_range is not None:
+            min_val, max_val = instr_type_config.imm_range
+            params.immval = random_range(min_val, max_val, nonzero=instr_type_config.imm_nonzero)
+        elif instr_type_config.imm_bits is not None:
+            imm_bits = instr_type_config.imm_bits
+            if not isinstance(imm_bits, int):
+                raise NotImplementedError("Vector random parameter generation only supports integer values of imm_bits")
+            if instr_type_config.vector_data.imm_log_random:
+                params.immval = random_log_int(imm_bits)
+            else:
+                params.immval = random_int(
+                    imm_bits, signed=instr_type_config.imm_signed, nonzero=instr_type_config.imm_nonzero
+                )
+        else:
+            raise ValueError(
+                f"Instruction type '{instr_type}' requires immval but has no imm_bits or imm_range configured"
+            )
+
     ####################################################################################
     # Randomize the instruction data & take vector registers from the register file
     ####################################################################################
@@ -502,37 +561,38 @@ def generate_random_vector_params(
             width = math.ceil(get_register_emul(register, lmul, sew, instr_type_config.vector_data, info)) * segments
             test_data.vec_regs.allocate_operand(register, params_dict[register], width, suppress_overlap=True)
 
-        if register.startswith("v") and params_dict[f"{register}_val_pointer"] is None:
-            # Set the label
-            label = f"{register}_random_{suite}_{test_count:03d}"
-            setattr(params, f"{register}_val_pointer", label)  # params.register_val_pointer = label
+        if not register.startswith("v"):
+            continue
 
-            # Register the label
-            eew = int(sew * info.get_size_multiplier(register, sew, instr_type_config.vector_data))
-            element_count = 1 if suite == "base" else math.ceil(VLEN_MAX * lmul / sew)
-            if instr_type_config.vector_data.random_element_generator:
-                elements = instr_type_config.vector_data.random_element_generator(element_count, eew, register)
-                test_data.register_vector_data(label, eew, elements=elements)
-            else:
-                test_data.register_vector_data(label, eew, random_elements=element_count)
+        # A source loaded at VLMAX reads a whole register group in every suite, so its label holds one, as in the
+        # length suite.  Other base-suite labels hold the elements below vl (at least one element group).
+        vlmax_count = vlmax_label_length(instr_type, register, lmul, sew)
+        preset_label = params_dict[f"{register}_val_pointer"]
 
-    # immediate handling
-    if instr_type_config.required_params and params.immval is None and "immval" in instr_type_config.required_params:
-        if instr_type_config.imm_range is not None:
-            min_val, max_val = instr_type_config.imm_range
-            params.immval = random_range(min_val, max_val, nonzero=instr_type_config.imm_nonzero)
-        elif instr_type_config.imm_bits is not None:
-            imm_bits = instr_type_config.imm_bits
-            if isinstance(imm_bits, int):
-                params.immval = random_int(
-                    imm_bits, signed=instr_type_config.imm_signed, nonzero=instr_type_config.imm_nonzero
+        if preset_label is not None:
+            preset_elements, preset_eew = test_data.vector_labels[preset_label]
+            if vlmax_count is not None and len(preset_elements) * preset_eew < vlmax_count * sew:
+                raise ValueError(
+                    f"{instruction} loads {register} at VLMAX, so label {preset_label} must hold "
+                    f"{vlmax_count} {sew}-bit elements"
                 )
-            else:
-                raise NotImplementedError("Vector random parameter generation only supports integer values of imm_bits")
+            continue
+
+        eew = int(sew * info.get_size_multiplier(register, sew, instr_type_config.vector_data))
+        label = f"{register}_random_{suite}_{test_count:03d}"
+        setattr(params, f"{register}_val_pointer", label)  # params.register_val_pointer = label
+
+        egs = instr_type_config.vector_data.egs
+        if suite != "base" or vlmax_count is not None:
+            element_count = math.ceil(VLEN_MAX * lmul / sew)
         else:
-            raise ValueError(
-                f"Instruction type '{instr_type}' requires immval but has no imm_bits or imm_range configured"
-            )
+            element_count = max(params.vl, egs) if isinstance(params.vl, int) else egs
+        generator = instr_type_config.vector_data.random_element_generator
+        elements = generator(element_count, eew, register, instruction, params, test_data) if generator else None
+        if elements is not None:
+            test_data.register_vector_data(label, eew, elements=elements)
+        else:
+            test_data.register_vector_data(label, eew, random_elements=element_count)
 
     # All vector floating point instructions use the dyn rounding mode
     if "vector_fp" in instr_type_config.instruction_class and params.csr_frm_val is None:
@@ -554,7 +614,6 @@ def generate_random_vector_params(
 
     params.temp_reg = test_data.int_regs.get_register(exclude_regs=[0])
     params.sew = sew
-    params.vector_suite = suite
     if params.vl is None:
         params.vl = instr_type_config.vector_data.egs
 

@@ -17,7 +17,11 @@ from testgen.data.test_chunk import TestChunk
 from testgen.formatters import format_single_testcase
 from testgen.formatters.registry import get_instruction_type_config
 from testgen.instructions.vector import get_base_lmul, parse_vector_instruction_info
-from testgen.instructions.vector_params import generate_random_vector_params
+from testgen.instructions.vector_params import (
+    generate_random_vector_params,
+    observable_suite_vl,
+    vlmax_label_length,
+)
 
 
 @add_coverpoint_generator("cp_vs2_edges")
@@ -76,8 +80,12 @@ def make_vs_edges(instr_name: str, instr_type: str, coverpoint: str, test_data: 
                 suffix += f"_emul{get_lmul_flag(16 / sew)}"
                 ignore_vector_safety = True
 
+        suite, test_vl = observable_suite_vl(instr_type, register, base_vl=vl)
+
         for edge in edges:
-            label = make_and_register_edge_label(register, edge, suffix, test_data, sew)
+            label = make_and_register_edge_label(
+                register, edge, suffix, test_data, sew, vlmax_label_length(instr_type, register, lmul, sew, suite)
+            )
 
             presets = {f"{register}_val_pointer": label}
 
@@ -87,10 +95,10 @@ def make_vs_edges(instr_name: str, instr_type: str, coverpoint: str, test_data: 
                 instr_type,
                 lmul,
                 sew,
-                vl=vl,
+                vl=test_vl,
                 additional_no_overlap=additional_no_overlap,
                 masked=False,
-                suite="base",
+                suite=suite,
                 ignore_vector_safety=ignore_vector_safety,
                 **presets,
             )

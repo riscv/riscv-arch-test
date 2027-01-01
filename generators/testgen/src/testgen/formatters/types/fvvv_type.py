@@ -10,14 +10,21 @@ from testgen.data.params import InstructionParams
 from testgen.data.state import TestData
 from testgen.formatters.registry import InstructionTypeConfig, VectorTypeConfig, add_instruction_formatter
 from testgen.formatters.types.vvv_type import format_vvv_like_type
+from testgen.instructions.vector_data import fp_add_elements, fp_fma_elements
 
 fvvv_config = InstructionTypeConfig(
-    instruction_class=["vector_fp"], required_params={"vd", "vs1", "vs2"}, vector_data=VectorTypeConfig()
+    instruction_class=["vector_fp"],
+    required_params={"vd", "vs1", "vs2"},
+    vector_data=VectorTypeConfig(random_element_generator=fp_add_elements),
 )
 fwvv_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
     required_params={"vd", "vs1", "vs2"},
-    vector_data=VectorTypeConfig(overlap_constraints={("vd_bottom", "vs1"), ("vd_bottom", "vs2")}, widened_regs={"vd"}),
+    vector_data=VectorTypeConfig(
+        overlap_constraints={("vd_bottom", "vs1"), ("vd_bottom", "vs2")},
+        widened_regs={"vd"},
+        random_element_generator=fp_add_elements,
+    ),
 )
 fwwv_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
@@ -25,15 +32,22 @@ fwwv_config = InstructionTypeConfig(
     vector_data=VectorTypeConfig(
         overlap_constraints={("vd_bottom", "vs1"), ("vs1", "vs2")},
         widened_regs={"vd", "vs2"},
+        random_element_generator=fp_add_elements,
     ),
 )
 fvvv_acc_config = InstructionTypeConfig(
-    instruction_class=["vector_fp"], required_params={"vd", "vs1", "vs2"}, vector_data=VectorTypeConfig()
+    instruction_class=["vector_fp"],
+    required_params={"vd", "vs1", "vs2"},
+    vector_data=VectorTypeConfig(random_element_generator=fp_fma_elements),
 )
 fwvv_acc_config = InstructionTypeConfig(
     instruction_class=["vector_fp"],
     required_params={"vd", "vs1", "vs2"},
-    vector_data=VectorTypeConfig(overlap_constraints={("vd", "vs2"), ("vd", "vs1")}, widened_regs={"vd"}),
+    vector_data=VectorTypeConfig(
+        overlap_constraints={("vd", "vs2"), ("vd", "vs1")},
+        widened_regs={"vd"},
+        random_element_generator=fp_fma_elements,
+    ),
 )
 
 

@@ -393,6 +393,7 @@ exclude_extensions:
   - Zve64x-vminu.vx
   - Zve64x-vmsbc.vx
   - Zve64x-vmsbc.vxm
+  - Zve64x-vmsgt.vx
   - Zve64x-vmsgtu.vx
   - Zve64x-vmsle.vx
   - Zve64x-vmsleu.vx

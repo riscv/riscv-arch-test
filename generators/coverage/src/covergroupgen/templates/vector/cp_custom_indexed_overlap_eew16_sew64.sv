@@ -15,7 +15,8 @@
         (get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul") < 4) &
         (ins.get_vr_reg(ins.current.vs2) > ins.get_vr_reg(ins.current.vd)) &
         (ins.get_vr_reg(ins.current.vs2) < ins.get_vr_reg(ins.current.vd) + (1 << get_csr_field(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VTYPE, "vlmul"))) &
-        (ins.trap == 0)
+        (ins.trap == 0) &
+        (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) == `UDB_MXLEN'(get_vtype_vlmax(ins.hart, ins.issue, `SAMPLE_BEFORE)))
     ) {
         bins v0  = {v0};
         bins v4  = {v4};

@@ -2261,7 +2261,7 @@ normative_rule_definitions:
   - name: vreduction_vd_overlap_vs
     coverpoint:
       [
-        "Zve32x_vredsum_vs_sew16_cg/cmp_vd_vs2",
+        "Zve32x_vredsum_vs_sew16_cg/cp_vd_vs2_overlap_red_lmul8",
         "Zve32x_vredsum_vs_sew16_cg/cp_custom_vmask_write_v0_masked",
         "Zve32x_vwredsum_vs_sew16_cg/cp_vd_vs2_overlap_red_lmul8",
       ]

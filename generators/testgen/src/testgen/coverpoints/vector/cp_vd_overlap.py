@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: Apache-2.0
 ##################################
 
-"""Tests of the legal overlaps between vd and source register groups of a different EEW."""
+"""Tests of the legal overlaps between vd and source register groups."""
 
 import itertools
 import random
@@ -28,11 +28,11 @@ from testgen.instructions.vector_params import generate_random_vector_params
 @add_coverpoint_generator("cp_vd_overlap_masked")
 def make_vd_overlap(instr_name: str, instr_type: str, coverpoint: str, test_data: TestData) -> list[TestChunk]:
     """
-    Overlap vd with the sources named in the coverpoint, which have a different EEW, for every legal LMUL.
+    Overlap vd with the sources named in the coverpoint, for every legal LMUL.
 
     A wider vd overlaps the source at its highest-numbered part, and only if the source EMUL is at least 1. A narrower
-    vd overlaps the lowest-numbered part of the source. Reductions are exempt from these rules, so their scalar vd can be
-    any register of vs2, at any LMUL.
+    vd overlaps the lowest-numbered part of the source. With equal EEWs, vd is the source group. Reductions are exempt
+    from these rules, so their scalar vd can be any register of vs2, at any LMUL.
 
     Unmasked tests use every legal pair of registers, except that reductions use every position of vd within vs2, each
     in a random group. Each pair runs with vl that fits in one register of the larger group and, if that group has
@@ -54,6 +54,9 @@ def make_vd_overlap(instr_name: str, instr_type: str, coverpoint: str, test_data
         mask = [random_int(64, signed=False) for _ in range(VLEN_MAX // 64)]
         mask[0] = (mask[0] & ~0b11) | 0b01  # element 0 is active and element 1 is inactive
         test_data.register_vector_data("vd_overlap_mask_random", 64, elements=mask)
+
+    # An offset of 1 reads a later element of vs2 at any VLMAX > 1
+    slide_offset = {"vslidedown.vx": {"rs1val": 1}, "vslidedown.vi": {"immval": 1}}.get(instr_name, {})
 
     chunks: list[TestChunk] = []
     for sew, lmul in ((s, 2.0**log2) for s in sews for log2 in sorted(get_legal_lmuls(s))):
@@ -78,7 +81,7 @@ def make_vd_overlap(instr_name: str, instr_type: str, coverpoint: str, test_data
             if vd == 0 and reads_v0:
                 continue
             source_reg = vd + vd_regs - source_regs if widening else vd - vd % source_regs
-            fixed: dict[str, Any] = {"vd": vd, **dict.fromkeys(sources, source_reg)}
+            fixed: dict[str, Any] = {"vd": vd, **dict.fromkeys(sources, source_reg), **slide_offset}
             test_data.vec_regs.allocate_operand("vd", vd, vd_regs)
             for source in sources:
                 test_data.vec_regs.allocate_operand(source, source_reg, source_regs, suppress_overlap=True)

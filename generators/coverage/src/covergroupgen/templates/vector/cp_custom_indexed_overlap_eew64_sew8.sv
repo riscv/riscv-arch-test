@@ -12,7 +12,8 @@
 
     // SEW=8, EEW=64 -> rule (b). EMUL_src=8*LMUL, vd aligned to 8, max v24.
     cp_custom_indexed_overlap_eew64_sew8 : coverpoint ins.get_vr_reg(ins.current.vd) iff (
-        (ins.current.vd == ins.current.vs2) & (ins.trap == 0)
+        (ins.current.vd == ins.current.vs2) & (ins.trap == 0) &
+        (get_csr_val(ins.hart, ins.issue, `SAMPLE_BEFORE, CSR_VL) == `UDB_MXLEN'(get_vtype_vlmax(ins.hart, ins.issue, `SAMPLE_BEFORE)))
     ) {
         bins v0  = {v0};
         bins v8  = {v8};
